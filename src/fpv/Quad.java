@@ -292,6 +292,12 @@ public final class Quad {
     public double[] bodyAxis(int i) { return axisOf(q, i); }
 
     /** The body's right: the opposite of column 1. */
+    /** Where the camera really looks, in the flight model's axes (east, north, up). */
+    public double[] camForward() { return axisOf(camQuat(), 0); }
+
+    /** Which way is up for the camera, same axes. */
+    public double[] camUp() { return axisOf(camQuat(), 2); }
+
     public double[] bodyRight() {
         double[] left = axisOf(q, 1);
         return new double[]{ -left[0], -left[1], -left[2] };
@@ -368,15 +374,25 @@ public final class Quad {
             lastRoll = near(lastRoll, Math.toDegrees(Math.atan2(left[2], up[2])));
             return;
         }
+        // Straight up or straight down. Yaw and roll are the same knob here - turning one by an
+        // angle and the other back gives the same picture - and Viewpoint will not take a pitch
+        // past 89 anyway. So the heading is held where it was and the whole turn is handed to
+        // the roll, which has no limit. The picture then keeps turning with the drone instead of
+        // being straightened out, which is what made a roll look like it was swinging about.
         double[] up = axisOf(cq, 2);
         boolean down = f[2] < 0;
-        // Looking down, the top of the picture lies along the camera's own up vector, which is
-        // horizontal here; looking up, it lies the other way.
-        double hx = down ? up[0] : -up[0];
-        double hy = down ? up[1] : -up[1];
         lastPitch = down ? -89 : 89;
-        lastYaw = near(lastYaw, Math.toDegrees(Math.atan2(-hy, hx)));
-        lastRoll = near(lastRoll, 0);
+
+        double yawRad = Math.toRadians(lastYaw);            // kept from the last good frame
+        double pitchRad = Math.toRadians(lastPitch);
+        // The camera's own level right and level up for that heading, in the game's axes.
+        double rx = -Math.sin(yawRad), ry = Math.cos(yawRad);
+        double ux = -Math.cos(yawRad) * Math.sin(pitchRad);
+        double uy = -Math.sin(yawRad) * Math.sin(pitchRad);
+        double uz = Math.cos(pitchRad);
+        // The real camera up, converted from the flight model's axes to the game's.
+        double tx = up[0], ty = -up[1], tz = up[2];
+        lastRoll = near(lastRoll, Math.toDegrees(Math.atan2(tx * rx + ty * ry, tx * ux + ty * uy + tz * uz)));
     }
 
     /**

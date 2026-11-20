@@ -23,6 +23,7 @@ public final class QuadTest {
         rotationKeepsGoing();
         fliesWhereItLooks();
         banksTowardsItsLean();
+        pictureFollowsTheDrone();
         loopsAndFliesInverted();
         disarmedFalls();
         packRunsDown();
@@ -452,6 +453,57 @@ public final class QuadTest {
                     moved > 2 && off < 15);
             check("and the picture says right side down, roll " + r(q.vpRoll()), q.vpRoll() > 10);
         }
+    }
+
+    /**
+     * The check that would have caught the swinging: rebuild the camera from the three angles
+     * the mod hands Viewpoint and compare it with the camera the drone really has, all the way
+     * through a flip and a roll, with the camera tilted on the frame. Both where it looks and
+     * which way up it is have to match - a picture that stays pointed right but rolls about on
+     * its own is exactly what the pilot saw.
+     */
+    private static void pictureFollowsTheDrone() {
+        for (int axis = 0; axis < 2; axis++) {
+            Quad q = fresh();
+            q.camAngle = 25;                       // the tilt is what makes this hard
+            q.throttle = 0.5;
+            if (axis == 0) q.stickRoll = 1; else q.stickPitch = -1;
+            String what = axis == 0 ? "roll" : "flip";
+
+            double worstLook = 0, worstUp = 0;
+            for (int i = 0; i < 240; i++) {        // four seconds, several turns
+                q.step(1 / 60.0);
+                double[] trueF = gameAxes(q.camForward());
+                double[] trueU = gameAxes(q.camUp());
+                double[] shownF = shownForward(q.vpYaw(), q.vpPitch());
+                double[] shownU = shownUp(q.vpYaw(), q.vpPitch(), q.vpRoll());
+                worstLook = Math.max(worstLook, angleBetween(trueF, shownF));
+                worstUp = Math.max(worstUp, angleBetween(trueU, shownU));
+            }
+            check(what + " with a tilted camera: the view points where the drone looks, worst "
+                    + r(worstLook) + " deg", worstLook < 3);
+            check(what + " with a tilted camera: and it is the right way up, worst "
+                    + r(worstUp) + " deg", worstUp < 3);
+        }
+    }
+
+    /** The flight model works in east-north-up; the game and Viewpoint count y southwards. */
+    private static double[] gameAxes(double[] enu) {
+        return new double[]{ enu[0], -enu[1], enu[2] };
+    }
+
+    private static double[] shownForward(double yaw, double pitch) {
+        double y = Math.toRadians(yaw), p = Math.toRadians(pitch);
+        return new double[]{ Math.cos(y) * Math.cos(p), Math.sin(y) * Math.cos(p), Math.sin(p) };
+    }
+
+    private static double[] shownUp(double yaw, double pitch, double roll) {
+        double y = Math.toRadians(yaw), p = Math.toRadians(pitch), r = Math.toRadians(roll);
+        double rx = -Math.sin(y), ry = Math.cos(y);                       // level right
+        double ux = -Math.cos(y) * Math.sin(p), uy = -Math.sin(y) * Math.sin(p), uz = Math.cos(p);
+        return new double[]{ rx * Math.sin(r) + ux * Math.cos(r),
+                             ry * Math.sin(r) + uy * Math.cos(r),
+                             uz * Math.cos(r) };
     }
 
     private static void disarmedFalls() {
