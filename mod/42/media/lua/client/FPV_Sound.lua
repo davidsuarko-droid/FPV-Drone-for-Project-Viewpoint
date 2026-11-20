@@ -35,23 +35,40 @@ local function stop(one)
     if one.emitter and one.sound then
         pcall(function() one.emitter:stopSound(one.sound) end)
     end
-    one.sound, one.emitter = nil, nil
+    one.sound, one.emitter, one.pos = nil, nil, nil
 end
 
---- Where to put the emitter for a drone at x,y,z: its direction from the player, its distance
---- capped so the game keeps the emitter alive. Returns the spot and the true distance.
-local function placeFor(x, y, z)
+--- Where to put the emitter for a drone at x,y,z, and how far it really is.
+---
+--- The distance is squeezed rather than cut. A hard cap meant the emitter jumped between the
+--- drone's true place and the capped one every time it crossed the line, and with Viewpoint's
+--- doppler on, FMOD reads such a jump as a source moving at hundreds of metres a second - which
+--- is the warble - while its HRTF panning throws the jump from one ear to the other. This curve
+--- is exactly the drone's position up close and bends smoothly towards NEAR_ENOUGH far away, so
+--- there is no line to cross and nothing ever teleports.
+local function placeFor(one, x, y, z)
     local p = getPlayer()
     if not p then return x, y, z, 0 end
     local dx, dy = x - p:getX(), y - p:getY()
     local dz = (z - p:getZ()) * 2.45                      -- floors are not squares
     local far = math.sqrt(dx * dx + dy * dy + dz * dz)
-    if far <= NEAR_ENOUGH then return x, y, z, far end
-    local flat = math.sqrt(dx * dx + dy * dy)
-    if flat < 0.001 then return p:getX(), p:getY(), p:getZ(), far end
-    return p:getX() + dx / flat * NEAR_ENOUGH,
-           p:getY() + dy / flat * NEAR_ENOUGH,
-           p:getZ(), far
+
+    local shown = NEAR_ENOUGH * (1 - math.exp(-far / NEAR_ENOUGH))
+    local k = far > 0.001 and shown / far or 0
+    local tx, ty, tz = p:getX() + dx * k, p:getY() + dy * k, p:getZ() + dz * k / 2.45
+
+    -- And eased on top, so even a drone changing direction hard moves the emitter smoothly:
+    -- what the doppler hears is then a real speed rather than a frame's worth of jitter.
+    local at = one.pos
+    if not at then
+        at = { tx, ty, tz }
+        one.pos = at
+    else
+        at[1] = at[1] + (tx - at[1]) * 0.25
+        at[2] = at[2] + (ty - at[2]) * 0.25
+        at[3] = at[3] + (tz - at[3]) * 0.25
+    end
+    return at[1], at[2], at[3], far
 end
 
 --- Tell the layer about one drone. Call it every frame for your own; call it whenever word
@@ -73,7 +90,7 @@ function FPVSound.seen(owner, s)
         return
     end
 
-    local sx, sy, sz, far = placeFor(s.x, s.y, s.z)
+    local sx, sy, sz, far = placeFor(one, s.x, s.y, s.z)
 
     if not one.emitter then
         local ok, e = pcall(function() return getWorld():getFreeEmitter(sx, sy, sz) end)
@@ -132,7 +149,7 @@ end
 
 --- One-shot at a drone, for the crack of one hitting something.
 function FPVSound.bang(x, y, z)
-    local sx, sy, sz = placeFor(x, y, z)
+    local sx, sy, sz = placeFor({}, x, y, z)
     local ok, e = pcall(function() return getWorld():getFreeEmitter(sx, sy, sz) end)
     if ok and e then pcall(function() e:playSound("FPVDroneCrash") end) end
 end
