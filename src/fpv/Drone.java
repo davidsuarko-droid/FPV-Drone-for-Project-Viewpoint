@@ -533,11 +533,13 @@ public final class Drone {
     }
 
     private static void crash(String why) {
-        if (noCrash) { status = "bumped: " + why; return; }   // testing: the drone shrugs it off
+        // Hitting something always stops the drone - "never breaks" means it survives the hit,
+        // not that it flies through walls. Getting that wrong let it pass through houses.
+        quad.vel[0] *= -0.2; quad.vel[1] *= -0.2; quad.vel[2] = 0;
+        if (noCrash) { status = "bumped: " + why; return; }
         if (crashed) return;
         crashed = true;
         quad.armed = false;
-        quad.vel[0] *= -0.2; quad.vel[1] *= -0.2; quad.vel[2] = 0;
         status = "crashed: " + why;
         Main.info(status);
     }
