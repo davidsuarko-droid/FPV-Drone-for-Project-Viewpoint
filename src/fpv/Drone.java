@@ -44,8 +44,6 @@ public final class Drone {
     private static double fov = 100;        // analog FPV cameras are wide
     private static double rangeM = 400;
     private static boolean physicalCamera = true;
-    /** Hear the motors from the pilot rather than from the drone: no panning, but never uneven. */
-    static boolean soundAtPilot = false;
     private static boolean modeSwitchPicksCamera = false;
     private static boolean noCrash = true;
     private static double windScale = 0.3;
@@ -79,7 +77,7 @@ public final class Drone {
 
     /** Every key in settings.properties; each one gets a change notice. */
     private static final String[] SETTING_KEYS = {
-        "mass", "twr", "drag", "fov", "camAngle", "physicalCamera", "soundAtPilot",
+        "mass", "twr", "drag", "fov", "camAngle", "physicalCamera",
         "rateRoll", "ratePitch", "rateYaw", "centreSens", "expo", "maxLean", "mirrorRoll",
         "cells", "capacity", "maxAmps", "range", "hitRadius",
         "joystick", "chRoll", "chPitch", "chThrottle", "chYaw", "chArm", "chMode",
@@ -138,7 +136,6 @@ public final class Drone {
             rangeM = clamp(s.number("range"), 20, 5000, rangeM);
             hitRadius = clamp(s.number("hitRadius"), 0.02, 1.0, hitRadius);
             physicalCamera = s.toggle("physicalCamera");
-            soundAtPilot = s.toggle("soundAtPilot");
             modeSwitchPicksCamera = s.toggle("modeSwitchCamera");
             noCrash = s.toggle("noCrash");
             allow3D = s.toggle("allow3D");

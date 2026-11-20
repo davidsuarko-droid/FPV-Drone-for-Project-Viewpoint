@@ -297,133 +297,39 @@ end
 
 -- ---------------------------------------------------------------- звук
 
-local emitter, motorSound, wasCrashed, atPlayer, fails = nil, nil, false, false, 0
-local gone, lastPos, revs = 0, nil, 0
---- How far from the pilot the sound may be placed. Beyond the loaded squares it is not heard
---- at all, so it stops well inside them.
-local NEAR_ENOUGH = 20
+local wasCrashed = false
 
---- Says a thing to console.txt once and never again, so a sound that will not play leaves an
---- explanation behind without filling the log with it.
-local said = {}
-local function say(key, msg)
-    if said[key] then return end
-    said[key] = true
-    print("[FPVDrone] sound: " .. tostring(msg))
-end
-
---- Motors, heard from where the drone actually is. The clip is three seconds of blade pass and
---- the game stretches its pitch with the throttle, the way a quad's note climbs with the revs.
---- The emitter sits at the drone, so the game does the distance and the direction by itself -
---- fly past your own character and you hear it go by. If the world will not give out a free
---- emitter, or hands back one that plays nothing, the player's own emitter takes over: the
---- sound then comes from the pilot rather than the drone, which is worth more than silence.
+--- Hand this client's own drone to the sound layer, and to the other players if there are any.
+--- Everything about how it is actually heard lives in FPV_Sound.lua, which knows nothing about
+--- whose drone it is - that is what makes other people's drones a matter of adding rows.
 local function soundTick(flying)
+    local me = getPlayer()
+    local owner = me and me:getUsername() or "me"
     if not flying then
-        if emitter and motorSound then pcall(function() emitter:stopSound(motorSound) end) end
-        motorSound = nil
-        emitter, lastPos, gone, revs = nil, nil, 0, 0  -- next flight takes a fresh one, at rest
+        FPVSound.gone(owner)
+        FPVNet.mine(nil)
+        FPVSound.sweep()
         wasCrashed = false
         return
     end
-    local x, y, z = T.wx or 0, T.wy or 0, T.wlevel or 0
-    -- On the first frame of a flight the telemetry has not arrived yet and this reads 0,0,0.
-    -- A free emitter made there sits twelve thousand squares from the drone, and with a
-    -- distanceMax of 55 that is silence - which is exactly why the motors could not be heard
-    -- even though the sound was playing. So nothing is taken until the drone says where it is.
-    if x == 0 and y == 0 then return end
-    say("gate", "flying, armed=" .. tostring(T.armed) .. " thr=" .. tostring(T.thr)
-            .. " at " .. tostring(x) .. "," .. tostring(y) .. "," .. tostring(z))
 
-    -- The pilot's own emitter is the engine's own pattern for a moving sound and never culled,
-    -- so it is the way out if the drone's panning will not behave.
-    local wantPilot = false
-    pcall(function() wantPilot = FPVDroneJ.soundAtPilot() == true end)
-    if emitter and wantPilot ~= atPlayer then
-        if motorSound then pcall(function() emitter:stopSound(motorSound) end) end
-        emitter, motorSound = nil, nil
-    end
-    if not emitter then
-        if fails < 3 and not wantPilot then
-            local ok, e = pcall(function() return getWorld():getFreeEmitter(x, y, z) end)
-            if ok and e then emitter, atPlayer = e, false
-            else say("free", "getFreeEmitter said " .. tostring(e)) end
-        end
-        if not emitter then
-            local ok, e = pcall(function() return getPlayer():getEmitter() end)
-            if ok and e then
-                emitter, atPlayer = e, true
-                say("player", "falling back to the player's emitter")
-            else
-                say("none", "no emitter at all: " .. tostring(e))
-                return
-            end
-        end
-    end
-    -- Where the sound is put, as opposed to where the drone is.
-    --
-    -- A free emitter stops being heard once it sits outside the squares the game has streamed
-    -- in - which is exactly where the drone goes - and that was the long silence: it only woke
-    -- when a crash sound was played on it. So the emitter is kept on the line from the pilot to
-    -- the drone, but no further out than NEAR_ENOUGH squares. The direction is the drone's, so
-    -- it still comes from the right side; only the distance is a polite fiction, and the
-    -- volume below does the real distance anyway.
-    local sx, sy, sz = x, y, z
-    local p = getPlayer()
-    if p then
-        local dx, dy = x - p:getX(), y - p:getY()
-        local d = math.sqrt(dx * dx + dy * dy)
-        if d > NEAR_ENOUGH then
-            sx, sy, sz = p:getX() + dx / d * NEAR_ENOUGH, p:getY() + dy / d * NEAR_ENOUGH, p:getZ()
-        end
-    end
-    if not atPlayer then pcall(function() emitter:setPos(sx, sy, sz) end) end
-
-    -- Armed means the props are turning, so the note is there from the moment you arm; the
-    -- throttle only decides how high and how loud. A handle can stop on its own and an emitter
-    -- can be taken back by the game, so both are checked and taken again when they have gone.
-    if T.armed == 1 then
-        if not motorSound then
-            -- A loop in Project Zomboid is asked for by the call, not just by the script.
-            local ok, h = pcall(function() return emitter:playSoundLooped("FPVDroneMotor") end)
-            if not (ok and h) then
-                ok, h = pcall(function() return emitter:playSound("FPVDroneMotor") end)
-            end
-            motorSound = (ok and h) or nil
-            if not motorSound then
-                say("play", "playSound gave ok=" .. tostring(ok) .. " handle=" .. tostring(h))
-                fails = fails + 1
-                emitter = nil                  -- a dead emitter never plays again, take a new one
-                return
-            end
-            say("ok", "playing, handle=" .. tostring(motorSound)
-                    .. (atPlayer and " (from the player)" or " (from the drone)"))
-        end
-        -- The note follows the motors, not the stick. Driving pitch straight off the throttle
-        -- meant every twitch of the gimbal - and the radio's own jitter - became an audible
-        -- warble; real motors have inertia and take a moment to change speed, so this does too.
-        local want = (T.thr or 0) / 100
-        revs = revs + (want - revs) * 0.12
-        -- On the pilot's emitter the game does no distance for us, so it is done here: the
-        -- drone fades as it goes away, but never to nothing - it is the thing you are flying.
-        -- The emitter may be standing in for the drone, so the fall-off is ours to do: it
-        -- fades as the drone goes away, but never to nothing - it is the thing you are flying.
-        local near = math.max(0.15, 1 - (T.dist or 0) / 60)
-        pcall(function()
-            emitter:setPitch(motorSound, 0.70 + 1.25 * revs)
-            emitter:setVolume(motorSound, (0.30 + 0.70 * revs) * near)
-        end)
-    elseif motorSound then
-        pcall(function() emitter:stopSound(motorSound) end)
-        motorSound = nil
-    end
+    local s = {
+        x = T.wx or 0, y = T.wy or 0, z = T.wlevel or 0,
+        throttle = T.thr or 0, armed = T.armed == 1,
+    }
+    FPVSound.seen(owner, s)
+    FPVNet.mine(s)
 
     if T.crashed == 1 and not wasCrashed then
         wasCrashed = true
-        pcall(function() emitter:playSound("FPVDroneCrash") end)
+        FPVSound.bang(s.x, s.y, s.z)
+        if isClient() then
+            sendClientCommand("FPVDrone", "bang", { x = s.x, y = s.y, z = s.z })
+        end
     elseif T.crashed == 0 then
         wasCrashed = false
     end
+    FPVSound.sweep()
 end
 
 local function tryNum(f, fallback)

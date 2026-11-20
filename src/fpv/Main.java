@@ -34,11 +34,6 @@ public final class Main {
         try { return attached && Drone.flying(); } catch (Throwable t) { return false; }
     }
 
-    /** True when the motors should be heard from the pilot instead of from the drone. */
-    public static Boolean soundAtPilot() {
-        try { return attached && Drone.soundAtPilot; } catch (Throwable t) { return false; }
-    }
-
     public static Boolean keyboardMode() {
         try { return attached && Drone.keyboard; } catch (Throwable t) { return false; }
     }
