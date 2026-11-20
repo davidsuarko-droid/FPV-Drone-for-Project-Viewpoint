@@ -298,6 +298,7 @@ end
 -- ---------------------------------------------------------------- звук
 
 local emitter, motorSound, wasCrashed, atPlayer, fails = nil, nil, false, false, 0
+local gone, lastPos = 0, nil
 
 --- Says a thing to console.txt once and never again, so a sound that will not play leaves an
 --- explanation behind without filling the log with it.
@@ -318,7 +319,7 @@ local function soundTick(flying)
     if not flying then
         if emitter and motorSound then pcall(function() emitter:stopSound(motorSound) end) end
         motorSound = nil
-        emitter = nil                      -- the next flight takes a fresh one where it starts
+        emitter, lastPos, gone = nil, nil, 0   -- the next flight takes a fresh one where it starts
         wasCrashed = false
         return
     end
@@ -348,14 +349,24 @@ local function soundTick(flying)
             end
         end
     end
-    if not atPlayer then pcall(function() emitter:setPos(x, y, z) end) end
+    -- Only when it has actually moved: nudging the emitter every single frame is what made the
+    -- note jump from one ear to the other.
+    if not atPlayer and (not lastPos or math.abs(x - lastPos[1]) > 0.25
+            or math.abs(y - lastPos[2]) > 0.25 or z ~= lastPos[3]) then
+        lastPos = { x, y, z }
+        pcall(function() emitter:setPos(x, y, z) end)
+    end
 
     -- Armed means the props are turning, so the note is there from the moment you arm; the
     -- throttle only decides how high and how loud. A handle can stop on its own and an emitter
     -- can be taken back by the game, so both are checked and taken again when they have gone.
+    -- A handle that reads as silent for a moment is normal; one that reads silent for a whole
+    -- second is really gone. Restarting on the first false reading meant restarting every few
+    -- frames, and every restart anchors the sound afresh - which is the stutter you could hear.
     if motorSound then
         local ok, playing = pcall(function() return emitter:isPlaying(motorSound) end)
-        if ok and playing == false then motorSound = nil end
+        if ok and playing == false then gone = gone + 1 else gone = 0 end
+        if gone > 60 then motorSound, gone = nil, 0 end
     end
     if T.armed == 1 then
         if not motorSound then
