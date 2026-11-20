@@ -298,7 +298,7 @@ end
 -- ---------------------------------------------------------------- звук
 
 local emitter, motorSound, wasCrashed, atPlayer, fails = nil, nil, false, false, 0
-local gone, lastPos = 0, nil
+local gone, lastPos, revs = 0, nil, 0
 
 --- Says a thing to console.txt once and never again, so a sound that will not play leaves an
 --- explanation behind without filling the log with it.
@@ -319,7 +319,7 @@ local function soundTick(flying)
     if not flying then
         if emitter and motorSound then pcall(function() emitter:stopSound(motorSound) end) end
         motorSound = nil
-        emitter, lastPos, gone = nil, nil, 0   -- the next flight takes a fresh one where it starts
+        emitter, lastPos, gone, revs = nil, nil, 0, 0  -- next flight takes a fresh one, at rest
         wasCrashed = false
         return
     end
@@ -332,8 +332,16 @@ local function soundTick(flying)
     say("gate", "flying, armed=" .. tostring(T.armed) .. " thr=" .. tostring(T.thr)
             .. " at " .. tostring(x) .. "," .. tostring(y) .. "," .. tostring(z))
 
+    -- The pilot's own emitter is the engine's own pattern for a moving sound and never culled,
+    -- so it is the way out if the drone's panning will not behave.
+    local wantPilot = false
+    pcall(function() wantPilot = FPVDroneJ.soundAtPilot() == true end)
+    if emitter and wantPilot ~= atPlayer then
+        if motorSound then pcall(function() emitter:stopSound(motorSound) end) end
+        emitter, motorSound = nil, nil
+    end
     if not emitter then
-        if fails < 3 then
+        if fails < 3 and not wantPilot then
             local ok, e = pcall(function() return getWorld():getFreeEmitter(x, y, z) end)
             if ok and e then emitter, atPlayer = e, false
             else say("free", "getFreeEmitter said " .. tostring(e)) end
@@ -349,13 +357,9 @@ local function soundTick(flying)
             end
         end
     end
-    -- Only when it has actually moved: nudging the emitter every single frame is what made the
-    -- note jump from one ear to the other.
-    if not atPlayer and (not lastPos or math.abs(x - lastPos[1]) > 0.25
-            or math.abs(y - lastPos[2]) > 0.25 or z ~= lastPos[3]) then
-        lastPos = { x, y, z }
-        pcall(function() emitter:setPos(x, y, z) end)
-    end
+    -- Every frame, so the panning sweeps rather than steps: moving it only every quarter of a
+    -- square made the sound hop from ear to ear instead of travelling between them.
+    if not atPlayer then pcall(function() emitter:setPos(x, y, z) end) end
 
     -- Armed means the props are turning, so the note is there from the moment you arm; the
     -- throttle only decides how high and how loud. A handle can stop on its own and an emitter
@@ -385,10 +389,18 @@ local function soundTick(flying)
             say("ok", "playing, handle=" .. tostring(motorSound)
                     .. (atPlayer and " (from the player)" or " (from the drone)"))
         end
-        local load = (T.thr or 0) / 100
+        -- The note follows the motors, not the stick. Driving pitch straight off the throttle
+        -- meant every twitch of the gimbal - and the radio's own jitter - became an audible
+        -- warble; real motors have inertia and take a moment to change speed, so this does too.
+        local want = (T.thr or 0) / 100
+        revs = revs + (want - revs) * 0.12
+        -- On the pilot's emitter the game does no distance for us, so it is done here: the
+        -- drone fades as it goes away, but never to nothing - it is the thing you are flying.
+        local near = 1
+        if atPlayer then near = math.max(0.15, 1 - (T.dist or 0) / 60) end
         pcall(function()
-            emitter:setPitch(motorSound, 0.70 + 1.25 * load)
-            emitter:setVolume(motorSound, 0.30 + 0.70 * load)
+            emitter:setPitch(motorSound, 0.70 + 1.25 * revs)
+            emitter:setVolume(motorSound, (0.30 + 0.70 * revs) * near)
         end)
     elseif motorSound then
         pcall(function() emitter:stopSound(motorSound) end)
