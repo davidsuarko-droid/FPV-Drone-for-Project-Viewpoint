@@ -318,10 +318,16 @@ local function soundTick(flying)
     if not flying then
         if emitter and motorSound then pcall(function() emitter:stopSound(motorSound) end) end
         motorSound = nil
+        emitter = nil                      -- the next flight takes a fresh one where it starts
         wasCrashed = false
         return
     end
     local x, y, z = T.wx or 0, T.wy or 0, T.wlevel or 0
+    -- On the first frame of a flight the telemetry has not arrived yet and this reads 0,0,0.
+    -- A free emitter made there sits twelve thousand squares from the drone, and with a
+    -- distanceMax of 55 that is silence - which is exactly why the motors could not be heard
+    -- even though the sound was playing. So nothing is taken until the drone says where it is.
+    if x == 0 and y == 0 then return end
     say("gate", "flying, armed=" .. tostring(T.armed) .. " thr=" .. tostring(T.thr)
             .. " at " .. tostring(x) .. "," .. tostring(y) .. "," .. tostring(z))
 

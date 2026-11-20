@@ -77,7 +77,7 @@ public final class Drone {
 
     /** Every key in settings.properties; each one gets a change notice. */
     private static final String[] SETTING_KEYS = {
-        "mass", "twr", "fov", "camAngle", "physicalCamera",
+        "mass", "twr", "drag", "fov", "camAngle", "physicalCamera",
         "rateRoll", "ratePitch", "rateYaw", "centreSens", "expo", "maxLean", "mirrorRoll",
         "cells", "capacity", "maxAmps", "range", "hitRadius",
         "joystick", "chRoll", "chPitch", "chThrottle", "chYaw", "chArm", "chMode",
@@ -117,6 +117,7 @@ public final class Drone {
             viewpoint.api.AddonSettings s = ctx.settings();
             quad.twr = clamp(s.number("twr"), 1.5, 12, quad.twr);
             quad.mass = clamp(s.number("mass"), 0.1, 5, quad.mass);
+            quad.dragScale = clamp(s.number("drag"), 0.3, 2.5, quad.dragScale);
             quad.rateRoll = clamp(s.number("rateRoll"), 50, 1600, quad.rateRoll);
             quad.ratePitch = clamp(s.number("ratePitch"), 50, 1600, quad.ratePitch);
             quad.rateYaw = clamp(s.number("rateYaw"), 50, 1200, quad.rateYaw);

@@ -32,7 +32,7 @@ public final class Entry implements Addon {
            .button("Land and put the drone away", () -> fpv.Drone.land())
            .button("Arm / disarm", () -> fpv.Drone.toggleArm())
            .section("Airframe")
-           .setting("mass").setting("twr").setting("fov").setting("camAngle")
+           .setting("mass").setting("twr").setting("drag").setting("fov").setting("camAngle")
            .setting("physicalCamera")
            .section("Rates")
            .setting("rateRoll").setting("ratePitch").setting("rateYaw")

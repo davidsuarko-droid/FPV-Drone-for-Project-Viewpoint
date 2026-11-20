@@ -42,6 +42,12 @@ public final class Quad {
     // which is why a quad tilted over for speed stops accelerating around 130 km/h and why a dead
     // one falls at about 17 m/s instead of forever.
     public double dragX = 0.016, dragY = 0.020, dragZ = 0.022;
+    /**
+     * A knob on all of the drag at once, because how much a quad coasts is the one thing a pilot
+     * feels immediately and no table of coefficients can settle: below one it carries its speed
+     * further, above one it scrubs off sooner.
+     */
+    public double dragScale = 1.0;
     public double maxLean = 55.0;       // deg, angle mode
     public double angleP = 7.0;         // 1/s, angle error to rate
     public double hoverVolts = 14.8;    // nominal pack voltage the thrust figure is rated at
@@ -235,9 +241,9 @@ public final class Quad {
         double vbx = rx * bx[0] + ry * bx[1] + rz * bx[2];
         double vby = rx * by[0] + ry * by[1] + rz * by[2];
         double vbz = rx * up[0] + ry * up[1] + rz * up[2];
-        double fbx = -dragX * vbx * Math.abs(vbx);
-        double fby = -dragY * vby * Math.abs(vby);
-        double fbz = -dragZ * vbz * Math.abs(vbz);
+        double fbx = -dragX * dragScale * vbx * Math.abs(vbx);
+        double fby = -dragY * dragScale * vby * Math.abs(vby);
+        double fbz = -dragZ * dragScale * vbz * Math.abs(vbz);
         ax += (bx[0] * fbx + by[0] * fby + up[0] * fbz);
         ay += (bx[1] * fbx + by[1] * fby + up[1] * fbz);
         az += (bx[2] * fbx + by[2] * fby + up[2] * fbz);
