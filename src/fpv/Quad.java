@@ -442,7 +442,24 @@ public final class Quad {
      */
     public double vpYaw() { return fold(lastYaw); }
     public double vpPitch() { return lastPitch; }
-    public double vpRoll() { return fold(mirrorRoll ? -lastRoll : lastRoll); }
+
+    /**
+     * The roll, bent so that Viewpoint draws the roll we meant.
+     *
+     * Viewpoint builds the camera's up vector as its level right times the sine of the roll plus
+     * the *world* up times the cosine. That is exact looking at the horizon and wrong looking
+     * down: the part it takes from the world up only counts for cos(pitch) of itself once it is
+     * squared up against the view, so the roll it actually draws is atan(tan(roll)/cos(pitch)).
+     * Near vertical that multiplies by fifty and more - a roll of one degree is drawn as forty
+     * five, and crossing zero flips the picture right over, which is the lurch a pilot sees
+     * going over the top of a flip. Inverting it here costs nothing at the horizon, where
+     * cos(pitch) is one, and hands back a picture that follows the drone all the way down.
+     */
+    public double vpRoll() {
+        double r = Math.toRadians(mirrorRoll ? -lastRoll : lastRoll);
+        double cp = Math.cos(Math.toRadians(lastPitch));
+        return fold(Math.toDegrees(Math.atan2(Math.sin(r) * cp, Math.cos(r))));
+    }
 
     private static double fold(double degrees) {
         return degrees - 360 * Math.floor(degrees / 360 + 0.5);

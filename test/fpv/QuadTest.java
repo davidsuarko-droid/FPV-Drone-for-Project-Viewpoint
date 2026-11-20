@@ -555,13 +555,22 @@ public final class QuadTest {
         return new double[]{ Math.cos(y) * Math.cos(p), Math.sin(y) * Math.cos(p), Math.sin(p) };
     }
 
+    /**
+     * The up vector the way Viewpoint really builds it, not the way it ought to: its level right
+     * times the sine of the roll, plus the world up times the cosine, squared up against the
+     * view direction afterwards. Reconstructing the picture from the engine's own formula rather
+     * than from the textbook one is what makes these checks able to see the lurch at all.
+     */
     private static double[] shownUp(double yaw, double pitch, double roll) {
-        double y = Math.toRadians(yaw), p = Math.toRadians(pitch), r = Math.toRadians(roll);
-        double rx = -Math.sin(y), ry = Math.cos(y);                       // level right
-        double ux = -Math.cos(y) * Math.sin(p), uy = -Math.sin(y) * Math.sin(p), uz = Math.cos(p);
-        return new double[]{ rx * Math.sin(r) + ux * Math.cos(r),
-                             ry * Math.sin(r) + uy * Math.cos(r),
-                             uz * Math.cos(r) };
+        double[] d = shownForward(yaw, pitch);
+        double flat = Math.hypot(d[0], d[1]);
+        double rx = flat > 1e-9 ? -d[1] / flat : 0, ry = flat > 1e-9 ? d[0] / flat : 0;
+        double sr = Math.sin(Math.toRadians(roll)), cr = Math.cos(Math.toRadians(roll));
+        double[] hint = { rx * sr, ry * sr, cr };
+        double along = hint[0] * d[0] + hint[1] * d[1] + hint[2] * d[2];
+        double[] up = { hint[0] - along * d[0], hint[1] - along * d[1], hint[2] - along * d[2] };
+        double len = Math.sqrt(up[0] * up[0] + up[1] * up[1] + up[2] * up[2]);
+        return len > 1e-9 ? new double[]{ up[0] / len, up[1] / len, up[2] / len } : up;
     }
 
     private static void disarmedFalls() {
