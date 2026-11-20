@@ -230,6 +230,11 @@ function FPVOsd:render()
     self:text(string.format("THR %3d%%", T.thr), cx - 100, h - 72)
     self:bar(cx - 30, h - 68, 130, 10, T.thr / 100, false)
     self:text(string.format("%01d:%02d", math.floor(T.time / 60), math.floor(T.time) % 60), cx + 120, h - 72)
+    -- The sticks as numbers. Hands off, all three must read 0.00: anything else is a standing
+    -- command, and a standing roll is what makes a drone slide away sideways by itself.
+    self:text(string.format("R %+0.2f   P %+0.2f   Y %+0.2f   T %3d%%",
+            T.sRoll or 0, T.sPitch or 0, T.sYaw or 0, T.thr or 0), cx - 100, h - 34,
+            math.max(math.abs(T.sRoll or 0), math.abs(T.sPitch or 0), math.abs(T.sYaw or 0)) > 0.05)
     if T.status and T.status ~= "" then
         self:text(T.status, cx - 100, h - 52, T.crashed == 1)
     end
