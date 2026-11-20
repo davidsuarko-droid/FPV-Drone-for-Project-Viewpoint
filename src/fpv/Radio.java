@@ -49,6 +49,12 @@ public final class Radio {
     public int chToggle = -1;
     /** 0 = take arm / mode / toggle off a channel, 1..32 = take it off that button instead. */
     public int armButton = 0, modeButton = 0, toggleButton = 0;
+    /**
+     * The same three as the calibration file set them. The settings page uses 0 to mean "as
+     * calibrated", so without keeping the file's own value a button number, once set on the
+     * page, could never be taken off again.
+     */
+    public int fileArmButton = 0, fileModeButton = 0, fileToggleButton = 0;
 
     // ---- binding, the way a game binds keys: pick the row, then move the stick you want
     public static final int F_THROTTLE = 0, F_ROLL = 1, F_PITCH = 2, F_YAW = 3, F_MODE = 4, F_GOGGLES = 5;
@@ -373,17 +379,30 @@ public final class Radio {
         int ch = chThrottle;
         if (ch < 0 || ch >= CHANNELS) return 0;
         double span = max[ch] - min[ch];
-        double out = span > 1e-4 ? (raw[ch] - min[ch]) / span : 0;
+        // A collapsed span means the calibration never finished (the radio was unplugged in the
+        // middle of it). Idle is the only safe answer; reversing a zero would give full throttle.
+        if (span <= 1e-4) return 0;
+        double out = (raw[ch] - min[ch]) / span;
         if (out > 1) out = 1; else if (out < 0) out = 0;
         return reversed(ch) ? 1 - out : out;
     }
 
-    /** A two or three position switch: 0 low, 1 middle, 2 high. */
+    /**
+     * A two or three position switch: 0 low, 1 middle, 2 high.
+     *
+     * Measured over the whole travel, not around the calibrated centre. A switch rests at one of
+     * its ends, and the centre step of the calibration records exactly where everything rests -
+     * so for a switch the "centre" is an end, and anything measured against it loses a detent.
+     * That cost us a flight: with the switch resting low, the three detents came out as middle,
+     * high, high, angle mode was unreachable, and the drone flew acro while the pilot believed
+     * it was levelling itself.
+     */
     public int switchPos(int ch) {
-        double v = axis(ch);
-        if (v > 0.4) return 2;
-        if (v < -0.4) return 0;
-        return 1;
+        if (ch < 0 || ch >= CHANNELS) return 1;
+        double span = max[ch] - min[ch];
+        double u = span > 1e-4 ? (raw[ch] - min[ch]) / span : 0.5;      // 0..1 across the travel
+        if (reversed(ch)) u = 1 - u;
+        return u > 0.7 ? 2 : (u < 0.3 ? 0 : 1);
     }
 
     public boolean connected() { return jid >= 0; }
@@ -462,9 +481,9 @@ public final class Radio {
                     chThrottle = Integer.parseInt(p[2].trim()); chYaw = Integer.parseInt(p[3].trim());
                     chArm = Integer.parseInt(p[4].trim()); chMode = Integer.parseInt(p[5].trim());
                 } else if (key.equals("buttons") && p.length >= 2) {
-                    armButton = Integer.parseInt(p[0].trim());
-                    modeButton = Integer.parseInt(p[1].trim());
-                    if (p.length >= 3) toggleButton = Integer.parseInt(p[2].trim());
+                    armButton = fileArmButton = Integer.parseInt(p[0].trim());
+                    modeButton = fileModeButton = Integer.parseInt(p[1].trim());
+                    if (p.length >= 3) toggleButton = fileToggleButton = Integer.parseInt(p[2].trim());
                 } else if (key.equals("device")) {
                     wantDevice = val.trim();
                 } else if (key.equals("toggle")) {

@@ -1,0 +1,163 @@
+/* FPV Drone: building one, fixing one, charging its pack.
+ *
+ * Build 42 craftRecipe scripts. Recipe names are translated in
+ * lua/shared/Translate/<lang>/Recipes.json, keyed by the recipe name itself.
+ *
+ * The skill is Electricity - what the game shows as Electrical. Three builds, because the
+ * difference between Electrical 1 and Electrical 7 should be a different aircraft, not a
+ * faster animation: the numbers each one flies with are in lua/client/FPV_Items.lua.
+ *
+ * Recipes go in module Base because that is where the game looks for them; the parts they
+ * name are ours and fully qualified.
+ */
+
+module Base
+{
+    /* Electrical 1. Taped together out of whatever was in the garage: it lifts, and not much
+       more than that. Learned the moment you can read a wiring diagram. */
+    craftRecipe FPVBuildDroneCrude
+    {
+        timedAction = MakingElectrical,
+        time = 600,
+        AllowBatchCraft = false,
+        Tags = AnySurfaceCraft,
+        category = Electrical,
+        SkillRequired = Electricity:1,
+        AutoLearnAll = Electricity:1,
+        xpAward = Electricity:15,
+        inputs
+        {
+            item 1 tags[base:screwdriver] mode:keep flags[Prop1],
+            item 1 tags[base:pliers] mode:keep flags[MayDegradeVeryLight],
+            item 1 [FPVDrone.Frame],
+            item 1 [FPVDrone.MotorKit],
+            item 1 [FPVDrone.FlightController],
+            item 1 [FPVDrone.Camera],
+            item 1 [FPVDrone.VideoTransmitter],
+            item 1 [FPVDrone.Propellers],
+            item 2 [Base.ElectricWire],
+            item 1 [Base.DuctTape],
+        }
+        outputs
+        {
+            item 1 FPVDrone.DroneCrude,
+        }
+    }
+
+    /* Electrical 4. Soldered and screwed instead of taped: the thrust and the pack a freestyle
+       quad actually has. */
+    craftRecipe FPVBuildDroneSport
+    {
+        timedAction = MakingElectrical,
+        time = 900,
+        AllowBatchCraft = false,
+        Tags = AnySurfaceCraft,
+        category = Electrical,
+        NeedToBeLearn = true,
+        SkillRequired = Electricity:4,
+        AutoLearnAll = Electricity:4,
+        xpAward = Electricity:30,
+        inputs
+        {
+            item 1 tags[base:screwdriver] mode:keep flags[Prop1],
+            item 1 tags[base:pliers] mode:keep flags[MayDegradeVeryLight],
+            item 1 [FPVDrone.Frame] flags[IsUndamaged],
+            item 1 [FPVDrone.MotorKit],
+            item 1 [FPVDrone.FlightController],
+            item 1 [FPVDrone.Camera],
+            item 1 [FPVDrone.VideoTransmitter],
+            item 1 [FPVDrone.Propellers],
+            item 2 [Base.ElectricWire],
+            item 2 [Base.ElectronicsScrap],
+            item 2 [Base.Screws],
+            item 1 [Base.Epoxy],
+        }
+        outputs
+        {
+            item 1 FPVDrone.DroneSport,
+        }
+    }
+
+    /* Electrical 7. A boosted transmitter and a pack twice the size: softer in the air, but it
+       keeps the picture for kilometres. */
+    craftRecipe FPVBuildDroneLongRange
+    {
+        timedAction = MakingElectrical,
+        time = 1200,
+        AllowBatchCraft = false,
+        Tags = AnySurfaceCraft,
+        category = Electrical,
+        NeedToBeLearn = true,
+        SkillRequired = Electricity:7,
+        AutoLearnAll = Electricity:7,
+        xpAward = Electricity:50,
+        inputs
+        {
+            item 1 tags[base:screwdriver] mode:keep flags[Prop1],
+            item 1 tags[base:pliers] mode:keep flags[MayDegradeVeryLight],
+            item 1 [FPVDrone.Frame] flags[IsUndamaged],
+            item 1 [FPVDrone.MotorKit],
+            item 1 [FPVDrone.FlightController],
+            item 1 [FPVDrone.Camera],
+            item 1 [FPVDrone.VideoTransmitter],
+            item 1 [FPVDrone.Propellers],
+            item 1 [Base.Amplifier],
+            item 1 [Base.Receiver],
+            item 3 [Base.ElectronicsScrap],
+            item 2 [Base.ElectricWire],
+            item 1 [Base.Epoxy],
+        }
+        outputs
+        {
+            item 1 FPVDrone.DroneLongRange,
+        }
+    }
+
+    /* What you do after a crash. The drone comes back at condition 0 and will not deploy; this
+       straightens it out and keeps whichever drone it was, so a wreck is not a demotion.
+       New blades and new motors, because those are what a wall takes. */
+    craftRecipe FPVRepairDrone
+    {
+        timedAction = MakingElectrical,
+        time = 450,
+        AllowBatchCraft = false,
+        Tags = AnySurfaceCraft,
+        category = Repair,
+        SkillRequired = Electricity:2,
+        AutoLearnAll = Electricity:2,
+        xpAward = Electricity:15,
+        OnCreate = FPVRecipes.repairDrone,
+        inputs
+        {
+            item 1 tags[base:screwdriver] mode:keep flags[Prop1],
+            item 1 [FPVDrone.DroneCrude;FPVDrone.DroneSport;FPVDrone.DroneLongRange] mode:keep flags[Prop2;IsDamaged],
+            item 1 [FPVDrone.Propellers],
+            item 1 [FPVDrone.MotorKit],
+            item 1 [Base.Epoxy],
+        }
+        outputs
+        {
+        }
+    }
+
+    /* Charging the pack off a car battery charger. Slow, as lithium is: the whole charge in one
+       sitting, and the pack is handed back full. */
+    craftRecipe FPVChargePack
+    {
+        timedAction = MakingElectrical,
+        time = 1500,
+        AllowBatchCraft = false,
+        Tags = AnySurfaceCraft,
+        category = Electrical,
+        OnCreate = FPVRecipes.chargePack,
+        inputs
+        {
+            item 1 [Base.CarBatteryCharger] mode:keep,
+            item 1 [FPVDrone.LipoPack] mode:keep flags[NotFull],
+            item 1 [Base.ElectricWire] mode:keep,
+        }
+        outputs
+        {
+        }
+    }
+}

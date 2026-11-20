@@ -30,7 +30,7 @@ final class GamePad {
     private GamePad() {}
 
     /** Call every frame while flying, and once with false when the drone is put away. */
-    static void mute(boolean on) {
+    static synchronized void mute(boolean on) {
         if (broken) return;
         if (!on && !muted) return;
         try {
@@ -104,7 +104,7 @@ final class GamePad {
     }
 
     /** Forget the controller, so one plugged in later is looked up again. */
-    static void forget() {
+    static synchronized void forget() {
         mute(false);
         controller = null;
         axes = null;

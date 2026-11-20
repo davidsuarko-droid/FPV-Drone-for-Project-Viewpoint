@@ -18,6 +18,7 @@ public final class QuadTest {
         cameraTilt();
         hitbox();
         realQuadBehaviour();
+        switchDetents();
         loopsAndFliesInverted();
         disarmedFalls();
         packRunsDown();
@@ -297,6 +298,43 @@ public final class QuadTest {
             if (q.vel[2] > 0) hi = t; else lo = t;
         }
         return (lo + hi) / 2;
+    }
+
+    /**
+     * A three position switch has to give all three positions wherever it happens to rest. The
+     * centre step of the calibration records where everything rests, and a switch rests at an
+     * end - so measuring it against that "centre" loses a detent and the pilot loses angle mode.
+     */
+    private static void switchDetents() {
+        for (double rest : new double[]{ -1, 0, 1 }) {
+            Radio r = new Radio();
+            int ch = 7;
+            r.chMode = ch;
+            r.min[ch] = -1; r.max[ch] = 1; r.mid[ch] = (float) rest;   // centre taken where it sat
+            r.raw[ch] = -1;
+            check("switch resting at " + r(rest) + ": low detent reads 0, got " + r.switchPos(ch),
+                    r.switchPos(ch) == 0);
+            r.raw[ch] = 0;
+            check("switch resting at " + r(rest) + ": middle reads 1, got " + r.switchPos(ch),
+                    r.switchPos(ch) == 1);
+            r.raw[ch] = 1;
+            check("switch resting at " + r(rest) + ": high detent reads 2, got " + r.switchPos(ch),
+                    r.switchPos(ch) == 2);
+        }
+        Radio flipped = new Radio();
+        flipped.min[3] = -1; flipped.max[3] = 1; flipped.invert[3] = true;
+        flipped.raw[3] = -1;
+        check("a reversed switch turns round: low reads 2, got " + flipped.switchPos(3),
+                flipped.switchPos(3) == 2);
+
+        // A calibration cut short leaves no travel at all; idle is the only safe throttle then.
+        Radio broken = new Radio();
+        broken.chThrottle = 2;
+        broken.min[2] = 0.5f; broken.max[2] = 0.5f; broken.mid[2] = 0.5f;
+        broken.invert[2] = true;
+        broken.raw[2] = 0.5f;
+        check("a collapsed throttle calibration reads idle, got " + r(broken.throttle()),
+                broken.throttle() < 1e-9);
     }
 
     private static void disarmedFalls() {

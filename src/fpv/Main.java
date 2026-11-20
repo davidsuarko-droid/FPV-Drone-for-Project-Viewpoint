@@ -128,9 +128,13 @@ public final class Main {
         try { Drone.tweakCamera(num(tilt), num(fov)); } catch (Throwable t) { error("tweakCamera", t); }
     }
 
+    /** "tilt,fov,switch" — the third field is what the mode switch reads, or "-" if unseen. */
     public static String camera() {
         try {
-            return attached ? Radio.fmt(Drone.cameraTilt()) + "," + Radio.fmt(Drone.cameraFov()) : "";
+            if (!attached) return "";
+            String sw = Drone.radio.hasModeSource()
+                    ? String.valueOf(Drone.radio.switchPos(Drone.radio.chMode)) : "-";
+            return Radio.fmt(Drone.cameraTilt()) + "," + Radio.fmt(Drone.cameraFov()) + "," + sw;
         } catch (Throwable t) { return ""; }
     }
 

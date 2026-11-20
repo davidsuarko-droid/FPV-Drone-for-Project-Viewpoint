@@ -135,10 +135,11 @@ public final class Drone {
             modeSwitchPicksCamera = s.toggle("modeSwitchCamera");
             noCrash = s.toggle("noCrash");
             allow3D = s.toggle("allow3D");
-            double ws = s.number("windScale");
-            if (Double.isFinite(ws) && ws >= 0 && ws <= 1) windScale = ws;
-            double db = s.number("deadband");
-            if (Double.isFinite(db) && db >= 0 && db <= 0.2) radio.deadband = db;
+            // Through the same clamp as every other number: a key that is missing reads as 0,
+            // and a dead band of zero turns a stick resting a percent off centre into a standing
+            // roll command - which is exactly the "it leans away by itself" we chased.
+            windScale = clamp(s.number("windScale"), 0.01, 1, windScale);
+            radio.deadband = clamp(s.number("deadband"), 0.005, 0.2, radio.deadband);
             // Channels and switches come from the calibration file; a setting left at 0 means
             // "as calibrated", so changing something else here cannot wipe the wizard's work.
             radio.chRoll = channel(s.number("chRoll"), radio.chRoll);
@@ -149,13 +150,15 @@ public final class Drone {
             radio.chMode = channel(s.number("chMode"), radio.chMode);
             radio.chToggle = channel(s.number("chToggle"), radio.chToggle);
             int toggleBtn = button(s.number("toggleButton"));
-            if (toggleBtn > 0) radio.toggleButton = toggleBtn;
+            radio.toggleButton = toggleBtn > 0 ? toggleBtn : radio.fileToggleButton;
             int forced = (int) Math.round(s.number("joystick"));
             radio.forceJid = (forced >= 1 && forced <= 16) ? forced - 1 : -1;
+            // 0 on the page means "as calibrated", so fall back to the file's own value rather
+            // than keeping whatever was there - otherwise a button number can never be cleared.
             int armBtn = button(s.number("armButton"));
-            if (armBtn > 0) radio.armButton = armBtn;
+            radio.armButton = armBtn > 0 ? armBtn : radio.fileArmButton;
             int modeBtn = button(s.number("modeButton"));
-            if (modeBtn > 0) radio.modeButton = modeBtn;
+            radio.modeButton = modeBtn > 0 ? modeBtn : radio.fileModeButton;
             // The reverse switches sit on top of whatever the calibration found, so a stick can
             // be turned round without redoing it, and a fresh calibration does not undo them.
             java.util.Arrays.fill(radio.flip, false);
@@ -457,7 +460,12 @@ public final class Drone {
             quad.throttle = radio.throttle();
             // Only let the radio hold arming and the mode if it really sends them; a four axis
             // radio with its switches unmapped would otherwise keep the drone disarmed for good.
-            if (radio.hasArmSource() && !crashed) quad.armed = radio.armOn();
+            // The switch commands arming, but through the same guard the keys use, so a switch
+            // cannot arm a quad with the throttle up either.
+            if (radio.hasArmSource() && !crashed) {
+                boolean want = radio.armOn();
+                if (want != quad.armed) arm(want);
+            }
             if (radio.hasModeSource()) modeSwitch(radio.switchPos(radio.chMode));
         } else {
             keyboard = true;

@@ -1,0 +1,168 @@
+/* FPV Drone: the parts and the aircraft.
+ *
+ * Build 42 item scripts. Names the player reads live in lua/shared/Translate/<lang>/ItemName.json,
+ * keyed "FPVDrone.<item>" - nothing here is shown as written.
+ *
+ * Weights are kilograms, the way the game counts them: a 5 inch quad is about a kilo ready to fly,
+ * its pack is a third of that, and the goggles are the heaviest thing you carry for it.
+ *
+ * Icons and the clothing model are borrowed from the base game. The mod ships no art, so every
+ * Icon = and ClothingItem = here is a name that already exists in media/, not one of ours.
+ */
+
+module FPVDrone
+{
+    /* ---------------------------------------------------------------- parts */
+
+    /* Carbon plates, arms and standoffs. Cracks before anything else does. */
+    item Frame
+    {
+        DisplayCategory = Electronics,
+        ItemType = base:normal,
+        Weight = 0.4,
+        Icon = Bricktoys,
+        ConditionMax = 10,
+        MetalValue = 0.5,
+        Tags = base:showcondition;base:repairwithtape,
+    }
+
+    /* Four brushless motors and the screws that hold them. */
+    item MotorKit
+    {
+        DisplayCategory = Electronics,
+        ItemType = base:normal,
+        Weight = 0.4,
+        Icon = BlowerFan,
+        MetalValue = 2.0,
+        Tags = base:hasmetal,
+    }
+
+    /* Flight controller and the four speed controllers, one stack. The brain: rare. */
+    item FlightController
+    {
+        DisplayCategory = Electronics,
+        ItemType = base:normal,
+        Weight = 0.1,
+        Icon = MotionSensor,
+        ConditionMax = 10,
+        Tags = base:showcondition;base:miscelectronic,
+    }
+
+    /* The analog camera that looks where the drone is going. */
+    item Camera
+    {
+        DisplayCategory = Electronics,
+        ItemType = base:normal,
+        Weight = 0.1,
+        Icon = Camera,
+        ConditionMax = 10,
+        Tags = base:showcondition;base:miscelectronic,
+    }
+
+    /* The video transmitter: how far the picture carries before it tears. */
+    item VideoTransmitter
+    {
+        DisplayCategory = Communications,
+        ItemType = base:normal,
+        Weight = 0.1,
+        Icon = Receiver,
+        ConditionMax = 10,
+        Tags = base:showcondition;base:miscelectronic,
+    }
+
+    /* A set of four propellers. Spares, because the first thing a crash takes is the blades. */
+    item Propellers
+    {
+        DisplayCategory = Electronics,
+        ItemType = base:normal,
+        Weight = 0.1,
+        Icon = CircularSawBlade,
+    }
+
+    /* Lithium polymer pack. Drains while you fly, charges off a car battery charger. Two
+       half empty packs must not stack into one, so consolidation is off. */
+    item LipoPack
+    {
+        DisplayCategory = Electronics,
+        ItemType = base:drainable,
+        Weight = 0.3,
+        Icon = Battery,
+        UseDelta = 0.05,
+        UseWhileEquipped = false,
+        cantBeConsolided = true,
+        Tags = base:hasmetal,
+    }
+
+    /* ---------------------------------------------------------------- what you wear and hold */
+
+    /* The goggles. Without them on your face there is no picture, and while they are on your
+       face you cannot see the room you are standing in - which is exactly the trade. */
+    item Goggles
+    {
+        DisplayCategory = Electronics,
+        ItemType = base:clothing,
+        Weight = 0.6,
+        Icon = SafetyGoggles,
+        BloodLocation = Head,
+        BodyLocation = base:eyes,
+        ClothingItem = Glasses_SafetyGoggles,
+        ChanceToFall = 20,
+        VisionModifier = 0.35,
+        Tags = base:miscelectronic,
+    }
+
+    /* The transmitter. The mod reads a real radio over USB; this is the one in the world that
+       says you have one at all. */
+    item Transmitter
+    {
+        DisplayCategory = Communications,
+        ItemType = base:normal,
+        Weight = 1.0,
+        Icon = RemoteCrafted,
+        ConditionMax = 10,
+        Tags = base:showcondition;base:miscelectronic,
+    }
+
+    /* ---------------------------------------------------------------- the aircraft
+     *
+     * Three of them, one per build. The flight numbers that go with each live in
+     * lua/client/FPV_Items.lua, which is what hands them to the physics on deploy.
+     * Condition 0 means broken: it will not deploy until the repair recipe has been through it.
+     */
+
+    /* Electrical 1: heavy, barely lifts itself, a small pack and a picture that dies down the road. */
+    item DroneCrude
+    {
+        DisplayCategory = Electronics,
+        ItemType = base:normal,
+        Weight = 1.3,
+        Icon = EngineParts,
+        ConditionMax = 10,
+        MetalValue = 2.0,
+        Tags = base:showcondition;base:miscelectronic,
+    }
+
+    /* Electrical 4: a proper freestyle quad. */
+    item DroneSport
+    {
+        DisplayCategory = Electronics,
+        ItemType = base:normal,
+        Weight = 1.0,
+        Icon = EngineParts,
+        ConditionMax = 10,
+        MetalValue = 2.0,
+        Tags = base:showcondition;base:miscelectronic,
+    }
+
+    /* Electrical 7: less punch, a big pack and a transmitter that reaches across town. */
+    item DroneLongRange
+    {
+        DisplayCategory = Electronics,
+        ItemType = base:normal,
+        Weight = 1.2,
+        Icon = EngineParts,
+        ConditionMax = 10,
+        MetalValue = 2.0,
+        Tags = base:showcondition;base:miscelectronic,
+    }
+}
