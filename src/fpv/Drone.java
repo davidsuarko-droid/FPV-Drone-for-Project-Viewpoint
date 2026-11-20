@@ -45,7 +45,7 @@ public final class Drone {
     private static double rangeM = 400;
     private static boolean physicalCamera = true;
     private static boolean modeSwitchPicksCamera = false;
-    private static boolean noCrash = false;
+    private static boolean noCrash = true;
     private static double windScale = 0.3;
     private static boolean allow3D = false;
     // The view to come back to. Left null on purpose: naming an enum constant here would make

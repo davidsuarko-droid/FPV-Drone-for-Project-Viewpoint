@@ -418,7 +418,7 @@ public final class QuadTest {
 
     private static Quad fresh() {
         Quad q = new Quad();
-        q.camAngle = 0;              // the camera tilt has its own check
+        q.camAngle = 0;              // the tilt has its own check; the default is level anyway
         q.reset(0, 0, 10, 0);        // 10 m up, facing east
         q.armed = true;
         return q;

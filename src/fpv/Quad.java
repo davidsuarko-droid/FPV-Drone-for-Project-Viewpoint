@@ -317,7 +317,7 @@ public final class Quad {
      * quad by leaning the camera back. It is what lets you fly fast and still see ahead: the
      * quad holds its nose down, the picture stays level. 0 is a camera bolted straight forward.
      */
-    public double camAngle = 25;
+    public double camAngle = 0;
 
     /** The camera's orientation: the airframe turned up about its own right axis by camAngle. */
     private double[] camQuat() {
