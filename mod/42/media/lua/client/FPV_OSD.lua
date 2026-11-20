@@ -9,7 +9,8 @@
 ]]
 
 local KEY_LAUNCH    = Keyboard.KEY_F8     -- put the drone down / pick it up
-local KEY_ARM       = Keyboard.KEY_F6     -- arm / disarm (F9 is taken by the game)
+-- No arm key: the throttle held at the bottom arms it, from a radio or from the keyboard, and
+-- F6 is what Rax's cheat menu opens with.
 local KEY_MODE      = Keyboard.KEY_F7     -- acro / angle, for radios with no spare switch
 local KEY_CALIBRATE = Keyboard.KEY_F10    -- окно настройки аппаратуры
 
@@ -243,7 +244,7 @@ function FPVOsd:render()
         self:text(hint, cx - 150, cy + 70, true, UIFont.Medium)
     end
     -- The way back out, always on screen: F8 is the only key that puts the drone away.
-    self:text("F8 land and leave   F6 arm   F7 mode (" .. modeName .. ")", 40, h - 20)
+    self:text("F8 land and leave   F7 mode (" .. modeName .. ")", 40, h - 20)
     local cam = FPVDroneJ.camera()
     if cam and cam ~= "" then
         local p = splitCommas(cam, 2)
@@ -280,8 +281,6 @@ local function onKey(key)
             kbThrottle = 0
             FPVDroneJ.launch(p:getX(), p:getY(), p:getZ(), playerYawDegrees(p))
         end
-    elseif key == KEY_ARM then
-        FPVDroneJ.arm(not (T.armed == 1))
     elseif key == KEY_MODE then
         FPVDroneJ.mode(T.angle ~= 1)
     elseif key == KEY_CALIBRATE then
