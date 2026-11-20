@@ -1,0 +1,17 @@
+module FPVDrone {
+
+    /* The motors. One second, loopable, pitched at runtime by the throttle: a quad's note
+       climbs with the revs, so this clip is the blade pass at rest and the game stretches it. */
+    sound FPVDroneMotor
+    {
+        category = Item, loop = true, is3D = true,
+        clip { file = media/sound/fpv_motor.wav, distanceMax = 55, volume = 0.75, }
+    }
+
+    /* Hitting something: the snap of plastic, then the body on the ground. */
+    sound FPVDroneCrash
+    {
+        category = Item, loop = false, is3D = true,
+        clip { file = media/sound/fpv_crash.wav, distanceMax = 45, volume = 0.9, }
+    }
+}

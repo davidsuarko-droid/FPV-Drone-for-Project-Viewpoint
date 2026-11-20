@@ -1,0 +1,563 @@
+package fpv;
+
+import java.util.OptionalDouble;
+
+import viewpoint.api.AddonContext;
+import viewpoint.api.Registration;
+import viewpoint.api.camera.CameraClaim;
+import viewpoint.api.camera.ViewControl;
+import viewpoint.api.view.ViewMode;
+import viewpoint.api.view.ViewState;
+
+/**
+ * The drone in the world: it owns the physics, the transmitter and the camera claim.
+ *
+ * Coordinates. The game counts x east, y south and z in floors; Viewpoint takes a camera pose in
+ * exactly those units (angles in degrees) and renders a floor as 2.4494896 m. The flight model
+ * works in metres on a right handed frame (east, north, up), so Y is the game's -y and the
+ * altitude is divided by the floor height on the way out.
+ *
+ * Threads, and why nothing here imports the game. Viewpoint calls onFrame on its render thread,
+ * which is where the physics, the transmitter and the camera pose live. Everything that belongs to
+ * the game thread - where the pilot is standing, the weather, whether the square ahead is solid,
+ * saving a file - is pushed in from Lua, which runs there. That also keeps this jar compiling
+ * against nothing but Viewpoint and ZombieBuddy.
+ */
+public final class Drone {
+    /** Metres per floor in Viewpoint's renderer (viewpoint.input.Camera: place.z * 2.4494896). */
+    public static final double LEVEL_M = 2.4494895935058594;
+
+    public static final Quad quad = new Quad();
+    public static final Radio radio = new Radio();
+
+    private static AddonContext ctx;
+    private static Registration frames;
+    private static CameraClaim claim;
+    private static ViewControl viewLock;
+
+    private static volatile boolean flying;
+    private static volatile boolean crashed;
+    private static long lastNs;
+    private static double flightSeconds;
+    private static double signal = 1;
+    private static double distance;
+    private static double fov = 100;        // analog FPV cameras are wide
+    private static double rangeM = 400;
+    private static boolean physicalCamera = true;
+    private static boolean modeSwitchPicksCamera = false;
+    private static boolean noCrash = false;
+    private static double windScale = 0.3;
+    private static boolean allow3D = false;
+    // The view to come back to. Left null on purpose: naming an enum constant here would make
+    // this class need Viewpoint's classes the moment it is touched, and the flight model's own
+    // test runs without them.
+    private static ViewMode modeBefore;
+    private static int restoreFrames;
+    private static double homeX, homeY, homeZ;        // launch point, game units
+    private static volatile String status = "idle";
+
+    // Pushed in from Lua on the game thread.
+    private static volatile double pilotX, pilotY, pilotLevel, pilotYaw;
+    private static volatile boolean pilotKnown;
+    private static boolean toggleWasOn;
+    private static boolean armBlocked;
+    private static long lowSince;
+    /** The 3x3 of squares around the drone: bit (dy+1)*3+(dx+1) is set when that one is solid. */
+    private static volatile int solidBits;
+    private static volatile int solidX, solidY;
+    /** Half the span of the airframe, in metres (a tile is about one metre). A 5 inch quad is 25 cm. */
+    private static double hitRadius = 0.15;
+
+    // Keyboard flying, so it can be tested with no transmitter plugged in.
+    public static volatile double kbThrottle, kbRoll, kbPitch, kbYaw;
+    public static volatile boolean keyboard;
+
+    /** Every key in settings.properties; each one gets a change notice. */
+    private static final String[] SETTING_KEYS = {
+        "mass", "twr", "fov", "camAngle", "physicalCamera",
+        "rateRoll", "ratePitch", "rateYaw", "centreSens", "expo", "maxLean", "mirrorRoll",
+        "cells", "capacity", "maxAmps", "range", "hitRadius",
+        "joystick", "chRoll", "chPitch", "chThrottle", "chYaw", "chArm", "chMode",
+        "modeSwitchCamera", "noCrash", "allow3D", "windScale", "deadband", "armButton", "modeButton", "chToggle", "toggleButton", "invRoll", "invPitch", "invThrottle", "invYaw",
+    };
+
+    private Drone() {}
+
+    // ---- addon lifecycle
+
+    public static void attach(Object contextObject) {
+        ctx = (AddonContext) contextObject;
+        readSettings();
+        // Every key needs its own notice: subscribing to one of them means the rest only take
+        // effect after a restart, which is how the reverse switches looked broken.
+        for (String key : SETTING_KEYS) {
+            try {
+                ctx.settings().onChange(key, Drone::readSettings);
+            } catch (Throwable t) {
+                Main.warn("settings: no change notice for " + key + " (" + t + ")");
+            }
+        }
+        frames = ctx.view().listen(Drone::onFrame);
+        Main.info("drone addon attached");
+    }
+
+    public static void detach() {
+        land();
+        GamePad.forget();
+        if (frames != null) { frames.close(); frames = null; }
+        ctx = null;
+    }
+
+    private static void readSettings() {
+        if (ctx == null) return;
+        try {
+            viewpoint.api.AddonSettings s = ctx.settings();
+            quad.twr = clamp(s.number("twr"), 1.5, 12, quad.twr);
+            quad.mass = clamp(s.number("mass"), 0.1, 5, quad.mass);
+            quad.rateRoll = clamp(s.number("rateRoll"), 50, 1600, quad.rateRoll);
+            quad.ratePitch = clamp(s.number("ratePitch"), 50, 1600, quad.ratePitch);
+            quad.rateYaw = clamp(s.number("rateYaw"), 50, 1200, quad.rateYaw);
+            quad.centreSens = clamp(s.number("centreSens"), 20, 800, quad.centreSens);
+            double e = s.number("expo");
+            if (Double.isFinite(e) && e > 0 && e <= 1) quad.expo = e;
+            quad.maxLean = clamp(s.number("maxLean"), 5, 80, quad.maxLean);
+            quad.capacityMah = clamp(s.number("capacity"), 100, 10000, quad.capacityMah);
+            quad.cells = (int) clamp(s.number("cells"), 1, 8, quad.cells);
+            quad.maxAmps = clamp(s.number("maxAmps"), 5, 300, quad.maxAmps);
+            quad.hoverVolts = quad.cells * 3.7;
+            quad.mirrorRoll = s.toggle("mirrorRoll");
+            fov = clamp(s.number("fov"), 15, 150, fov);
+            double tilt = s.number("camAngle");
+            if (Double.isFinite(tilt) && tilt >= 0 && tilt <= 60) quad.camAngle = tilt;
+            rangeM = clamp(s.number("range"), 20, 5000, rangeM);
+            hitRadius = clamp(s.number("hitRadius"), 0.02, 1.0, hitRadius);
+            physicalCamera = s.toggle("physicalCamera");
+            modeSwitchPicksCamera = s.toggle("modeSwitchCamera");
+            noCrash = s.toggle("noCrash");
+            allow3D = s.toggle("allow3D");
+            double ws = s.number("windScale");
+            if (Double.isFinite(ws) && ws >= 0 && ws <= 1) windScale = ws;
+            double db = s.number("deadband");
+            if (Double.isFinite(db) && db >= 0 && db <= 0.2) radio.deadband = db;
+            // Channels and switches come from the calibration file; a setting left at 0 means
+            // "as calibrated", so changing something else here cannot wipe the wizard's work.
+            radio.chRoll = channel(s.number("chRoll"), radio.chRoll);
+            radio.chPitch = channel(s.number("chPitch"), radio.chPitch);
+            radio.chThrottle = channel(s.number("chThrottle"), radio.chThrottle);
+            radio.chYaw = channel(s.number("chYaw"), radio.chYaw);
+            radio.chArm = channel(s.number("chArm"), radio.chArm);
+            radio.chMode = channel(s.number("chMode"), radio.chMode);
+            radio.chToggle = channel(s.number("chToggle"), radio.chToggle);
+            int toggleBtn = button(s.number("toggleButton"));
+            if (toggleBtn > 0) radio.toggleButton = toggleBtn;
+            int forced = (int) Math.round(s.number("joystick"));
+            radio.forceJid = (forced >= 1 && forced <= 16) ? forced - 1 : -1;
+            int armBtn = button(s.number("armButton"));
+            if (armBtn > 0) radio.armButton = armBtn;
+            int modeBtn = button(s.number("modeButton"));
+            if (modeBtn > 0) radio.modeButton = modeBtn;
+            // The reverse switches sit on top of whatever the calibration found, so a stick can
+            // be turned round without redoing it, and a fresh calibration does not undo them.
+            java.util.Arrays.fill(radio.flip, false);
+            radio.flip[radio.chRoll] = s.toggle("invRoll");
+            radio.flip[radio.chPitch] = s.toggle("invPitch");
+            radio.flip[radio.chThrottle] = s.toggle("invThrottle");
+            radio.flip[radio.chYaw] = s.toggle("invYaw");
+        } catch (Throwable t) {
+            Main.warn("settings: using defaults (" + t + ")");
+        }
+    }
+
+    /** 0 (or anything out of range) means "not a button, use the channel". */
+    private static int button(double oneBased) {
+        int b = (int) Math.round(oneBased);
+        return (b < 1 || b > Radio.BUTTONS) ? 0 : b;
+    }
+
+    /** 1..16 picks that channel; anything else (0 = the default) keeps what calibration found. */
+    private static int channel(double oneBased, int current) {
+        int ch = (int) Math.round(oneBased);
+        return (ch >= 1 && ch <= Radio.CHANNELS) ? ch - 1 : current;
+    }
+
+    private static double clamp(double v, double lo, double hi, double fallback) {
+        if (!Double.isFinite(v) || v == 0) return fallback;        // 0 = the setting is not there
+        return Math.max(lo, Math.min(hi, v));
+    }
+
+    // ---- what Lua pushes in from the game thread
+
+    public static void pilot(double x, double y, double level, double yawDeg) {
+        pilotX = x; pilotY = y; pilotLevel = level; pilotYaw = yawDeg;
+        pilotKnown = true;
+    }
+
+    /** Arrow keys in flight: the camera tilt on the frame and how wide the lens is. */
+    public static void tweakCamera(double dTilt, double dFov) {
+        quad.camAngle = Math.max(0, Math.min(60, quad.camAngle + dTilt));
+        fov = Math.max(15, Math.min(150, fov + dFov));
+    }
+
+    public static double cameraTilt() { return quad.camAngle; }
+
+    public static double cameraFov() { return fov; }
+
+    /**
+     * Wind as the game's weather reports it: speed in km/h and the direction it blows towards.
+     * The game's figures are for a storm front, not for a 650 gram quad - taken straight they
+     * push the drone sideways hard enough to look like a fault - so they are scaled and capped.
+     */
+    public static void wind(double kph, double towardsDeg) {
+        double speed = Math.min(15.0, kph * windScale / 3.6);
+        double r = Math.toRadians(towardsDeg);
+        quad.wind[0] = Math.sin(r) * speed;       // east
+        quad.wind[1] = Math.cos(r) * speed;       // north
+        quad.wind[2] = 0;
+    }
+
+    /**
+     * The squares around the drone, as Lua read them on the game thread: the tile the drone is
+     * over, plus its eight neighbours, nine characters of '1' and '0' in reading order from
+     * (dx -1, dy -1). Keeping the whole patch is what lets the drone have a width instead of
+     * being a point - it clips a wall when its props reach it, not when its centre crosses in.
+     */
+    public static void obstacleMap(int ix, int iy, String bits) {
+        int b = 0;
+        if (bits != null) {
+            int n = Math.min(9, bits.length());
+            for (int i = 0; i < n; i++) if (bits.charAt(i) == '1') b |= 1 << i;
+        }
+        solidX = ix; solidY = iy; solidBits = b;
+    }
+
+    /** Does the airframe, as a disc of hitRadius, reach into a solid square? (QuadTest checks it.) */
+    static boolean touchesSolid(double gx, double gy) {
+        int bits = solidBits;
+        if (bits == 0) return false;
+        double r2 = hitRadius * hitRadius;
+        for (int dy = -1; dy <= 1; dy++) {
+            for (int dx = -1; dx <= 1; dx++) {
+                if ((bits & (1 << ((dy + 1) * 3 + dx + 1))) == 0) continue;
+                double tx = solidX + dx, ty = solidY + dy;      // the square spans one tile
+                double cx = Math.max(tx, Math.min(tx + 1, gx)); // nearest point of that square
+                double cy = Math.max(ty, Math.min(ty + 1, gy));
+                double ex = gx - cx, ey = gy - cy;
+                if (ex * ex + ey * ey < r2) return true;
+            }
+        }
+        return false;
+    }
+
+    // ---- commands
+
+    public static synchronized void launch(double x, double y, double level, double yawDeg) {
+        homeX = x; homeY = y; homeZ = level;
+        pilotX = x; pilotY = y; pilotLevel = level;
+        quad.reset(0, 0, 0.3, yawDeg);        // 30 cm off the ground, where you set it down
+        quad.armed = false;
+        quad.angleMode = false;
+        solidBits = 0;
+        crashed = false;
+        flightSeconds = 0;
+        signal = 1;
+        flying = true;
+        restoreFrames = 0;
+        status = "on the ground";
+        lastNs = 0;
+    }
+
+    public static synchronized void land() {
+        flying = false;
+        quad.armed = false;
+        releaseCamera();
+        GamePad.mute(false);
+        status = "idle";
+    }
+
+    /** For radios with no spare switch: the keyboard picks the flight mode. */
+    public static void mode(boolean angle) { quad.angleMode = angle; }
+
+    /**
+     * Arming, the way a flight controller does it: not while the throttle is up. Half a stick of
+     * throttle on a quad that suddenly spins up is how people lose fingers, and a drone that
+     * leaps away the moment it arms is no better.
+     */
+    public static void arm(boolean on) {
+        if (!flying || crashed) return;
+        if (on && quad.throttle > 0.05) {
+            status = "throttle down first, then arm";
+            return;
+        }
+        quad.armed = on;
+        status = on ? "armed" : "disarmed";
+        if (!on) armBlocked = true;          // a deliberate disarm stays until the throttle moves
+    }
+
+    /**
+     * The throttle at the bottom arms it: hold it down for a moment and the motors are live, no
+     * switch needed. Disarming by hand blocks that until the throttle has been up again, so a
+     * deliberate disarm is not undone half a second later.
+     */
+    private static void armOnThrottleDown() {
+        if (!flying || crashed) return;
+        // In 3D the motors stop at the middle of the stick, not at the bottom, so that is where
+        // it is safe to arm.
+        double idle = quad.mode3D ? Math.abs(quad.throttle - 0.5) : quad.throttle;
+        if (idle > 0.10) armBlocked = false;                 // stick moved away: ready to arm again
+        if (quad.armed || armBlocked) { lowSince = 0; return; }
+        if (idle >= 0.02) { lowSince = 0; return; }
+        long now = System.currentTimeMillis();
+        if (lowSince == 0) { lowSince = now; return; }
+        if (now - lowSince >= 400) {
+            quad.armed = true;
+            status = "armed";
+            lowSince = 0;
+            Main.info("armed: throttle at the bottom");
+        }
+    }
+
+    public static boolean flying() { return flying; }
+
+    /**
+     * Read the calibration file again, right now. The wizard outside the game writes it while
+     * the game is running, and this is what saves a restart after every change: run it, press
+     * the button in the settings window, and the new channels and directions are live.
+     */
+    public static String reloadCalibration() {
+        try {
+            String home = System.getenv("ZOMBOID_FOLDER");
+            java.nio.file.Path p = home != null && !home.isEmpty()
+                    ? java.nio.file.Paths.get(home, "fpv-radio.cfg")
+                    : java.nio.file.Paths.get(System.getProperty("user.home"), "Zomboid", "fpv-radio.cfg");
+            if (!java.nio.file.Files.exists(p)) return "no file at " + p;
+            radio.load(new String(java.nio.file.Files.readAllBytes(p),
+                    java.nio.charset.StandardCharsets.UTF_8));
+            readSettings();          // the settings may force a channel on top of the file
+            Main.info("calibration re-read from " + p);
+            return "loaded: throttle ch" + (radio.chThrottle + 1) + ", roll ch" + (radio.chRoll + 1)
+                    + ", pitch ch" + (radio.chPitch + 1) + ", yaw ch" + (radio.chYaw + 1);
+        } catch (Throwable t) {
+            Main.warn("cannot re-read the calibration (" + t + ")");
+            return "failed: " + t;
+        }
+    }
+
+    public static String mapText() {
+        return "thr ch" + (radio.chThrottle + 1) + "  roll ch" + (radio.chRoll + 1)
+                + "  pitch ch" + (radio.chPitch + 1) + "  yaw ch" + (radio.chYaw + 1);
+    }
+
+    /** For the settings window, which keeps working even when the game stops taking keys. */
+    public static void toggleArm() { arm(!quad.armed); }
+
+    public static String statusText() {
+        if (!flying) return "put away";
+        return (quad.armed ? "armed, " : "disarmed, ") + status;
+    }
+
+    /**
+     * Give the camera back. The view is asked to return to whatever it was before the flight
+     * first, and the hold is only let go a few frames later - drop it in the same breath and
+     * Viewpoint stays in first person, which looks exactly like being stuck inside the drone.
+     */
+    private static void releaseCamera() {
+        if (claim != null) { claim.close(); claim = null; }
+        if (viewLock != null && restoreFrames == 0) {
+            ViewMode back = modeBefore == null ? ViewMode.ISOMETRIC : modeBefore;
+            try { viewLock.request(back); } catch (Throwable t) { Main.warn("view restore: " + t); }
+            restoreFrames = 6;
+        }
+    }
+
+    private static void finishRestore(ViewState state) {
+        if (restoreFrames > 0) {
+            if (--restoreFrames == 0 && viewLock != null) { viewLock.close(); viewLock = null; }
+            return;
+        }
+        modeBefore = state.mode();          // remember where to come back to
+    }
+
+    // ---- per frame, on Viewpoint's render thread
+
+    private static void onFrame(ViewState state) {
+        try {
+            radio.poll();
+            toggleSwitch();
+            if (!flying) {
+                releaseCamera();
+                finishRestore(state);
+                GamePad.mute(false);
+                return;
+            }
+            // The sticks fly the drone and nothing else while it is up.
+            if (radio.connected()) GamePad.mute(true);
+
+            long now = System.nanoTime();
+            double dt = lastNs == 0 ? 0 : (now - lastNs) / 1e9;
+            lastNs = now;
+
+            sticks();
+            armOnThrottleDown();
+            quad.step(dt);
+            flightSeconds += dt;
+            world(state);
+            if (quad.soc() <= 0) { quad.armed = false; status = "pack empty"; }
+            pose();
+        } catch (Throwable t) {
+            Main.error("frame", t);
+            land();
+        }
+    }
+
+    /**
+     * The switch on the radio that takes you into the drone and back out. Flicked up it sets the
+     * drone down in front of the pilot and the camera goes to it; flicked down it is put away.
+     * The keyboard's F8 does the same thing and the two do not fight: whoever moves last wins.
+     */
+    private static void toggleSwitch() {
+        if (!radio.connected() || !radio.hasToggleSource()) return;
+        boolean on = radio.toggleOn();
+        if (on == toggleWasOn) return;
+        toggleWasOn = on;
+        if (on && !flying) {
+            if (!pilotKnown) { Main.warn("toggle: the pilot's place is not known yet"); return; }
+            launch(pilotX, pilotY, pilotLevel, pilotYaw);
+            Main.info("toggle switch: drone out");
+        } else if (!on && flying) {
+            land();
+            Main.info("toggle switch: drone away");
+        }
+    }
+
+    /**
+     * A three position switch, which is what most radios have spare. It either picks the flight
+     * mode - down angle, middle acro, up 3D with the throttle counting from the centre - or it
+     * steps the camera tilt through 25, 35 and 45 degrees, which is what the three settings of a
+     * racing quad usually are. Which of the two is a setting.
+     */
+    private static void modeSwitch(int position) {
+        if (modeSwitchPicksCamera) {
+            quad.camAngle = position == 0 ? 25 : position == 1 ? 35 : 45;
+            quad.mode3D = false;
+            return;
+        }
+        quad.angleMode = position == 0;
+        // 3D has to be asked for. In it the throttle counts from the centre of its travel, so
+        // the bottom of the stick is full thrust the other way - switch it on without knowing
+        // that and the drone bolts the moment it arms.
+        quad.mode3D = allow3D && position == 2;
+    }
+
+    private static void sticks() {
+        if (radio.connected()) {
+            keyboard = false;
+            quad.stickRoll = radio.axis(radio.chRoll);
+            quad.stickPitch = radio.axis(radio.chPitch);
+            quad.stickYaw = radio.axis(radio.chYaw);
+            quad.throttle = radio.throttle();
+            // Only let the radio hold arming and the mode if it really sends them; a four axis
+            // radio with its switches unmapped would otherwise keep the drone disarmed for good.
+            if (radio.hasArmSource() && !crashed) quad.armed = radio.armOn();
+            if (radio.hasModeSource()) modeSwitch(radio.switchPos(radio.chMode));
+        } else {
+            keyboard = true;
+            quad.stickRoll = kbRoll;
+            quad.stickPitch = kbPitch;
+            quad.stickYaw = kbYaw;
+            quad.throttle = kbThrottle;
+        }
+        if (crashed || signal <= 0) { quad.armed = false; quad.throttle = 0; }
+        if (signal <= 0) status = "no signal";
+    }
+
+    /** Ground, obstacles, and how far the radio still reaches. */
+    private static void world(ViewState state) {
+        double gx = homeX + quad.pos[0];
+        double gy = homeY - quad.pos[1];
+        double level = homeZ + quad.pos[2] / LEVEL_M;
+
+        // An analog link fades with distance, and the game only keeps the world around the
+        // player loaded anyway, so this is a fence as much as it is flavour.
+        double dx = gx - pilotX, dy = gy - pilotY, dz = (level - pilotLevel) * LEVEL_M;
+        distance = Math.sqrt(dx * dx + dy * dy + dz * dz);
+        signal = Math.max(0, Math.min(1, 1.15 - distance / rangeM));
+
+        OptionalDouble ground = state.terrainHeight(gx, gy);
+        double floorM = (ground.isPresent() ? ground.getAsDouble() : homeZ) * LEVEL_M;
+        double altM = homeZ * LEVEL_M + quad.pos[2];
+        quad.clearance = altM - floorM;        // the flight model floats it near the ground
+        if (altM <= floorM + 0.04) {
+            boolean hard = quad.vel[2] < -3.0 || quad.groundSpeed() > 6.0;
+            if (hard && quad.armed) crash("hit the ground");
+            quad.pos[2] += (floorM + 0.04) - altM;
+            if (quad.vel[2] < 0) quad.vel[2] = 0;
+            quad.vel[0] *= 0.1; quad.vel[1] *= 0.1;
+            quad.rate[0] = quad.rate[1] = quad.rate[2] = 0;
+            if (!crashed) status = quad.armed ? "idling on the ground" : "landed";
+        } else if (!crashed) {
+            status = quad.armed ? (quad.angleMode ? "angle" : "acro") : "falling";
+        }
+
+        // A wall, a window, a tree: hit when the airframe reaches it, not when its centre does.
+        if (quad.armed && touchesSolid(gx, gy)) crash("hit something solid");
+    }
+
+    private static void crash(String why) {
+        if (noCrash) { status = "bumped: " + why; return; }   // testing: the drone shrugs it off
+        if (crashed) return;
+        crashed = true;
+        quad.armed = false;
+        quad.vel[0] *= -0.2; quad.vel[1] *= -0.2; quad.vel[2] = 0;
+        status = "crashed: " + why;
+        Main.info(status);
+    }
+
+    private static void pose() {
+        if (claim == null) {
+            claim = ctx.camera().claim(physicalCamera);
+            viewLock = ctx.camera().view().request(ViewMode.FIRST_PERSON);
+        }
+        if (!claim.held()) { status = "camera taken by something else"; return; }
+        claim.pose(homeX + quad.pos[0], homeY - quad.pos[1], homeZ + quad.pos[2] / LEVEL_M,
+                   quad.vpYaw(), quad.vpPitch(), quad.vpRoll()).fov(fov);
+    }
+
+    // ---- telemetry for the OSD (FPV_OSD.lua names the fields in this order)
+
+    public static String telemetry() {
+        StringBuilder b = new StringBuilder();
+        add(b, flying ? 1 : 0);
+        add(b, quad.armed ? 1 : 0);
+        add(b, crashed ? 1 : 0);
+        add(b, quad.mode3D ? 2 : (quad.angleMode ? 1 : 0));
+        add(b, quad.pos[2]);                       // height above the launch point, m
+        add(b, quad.vel[2]);                       // climb, m/s
+        add(b, quad.groundSpeed() * 3.6);          // km/h
+        add(b, quad.vpRoll());
+        add(b, quad.vpPitch());
+        add(b, quad.vpYaw());
+        add(b, quad.throttle * 100);
+        add(b, quad.volts);
+        add(b, quad.mah);
+        add(b, quad.soc() * 100);
+        add(b, quad.amps);
+        add(b, signal * 100);
+        add(b, flightSeconds);
+        add(b, distance);
+        add(b, Math.sqrt(quad.wind[0] * quad.wind[0] + quad.wind[1] * quad.wind[1]) * 3.6);
+        add(b, homeX + quad.pos[0]);               // where it is in the world: prop noise, squares
+        add(b, homeY - quad.pos[1]);
+        add(b, homeZ + quad.pos[2] / LEVEL_M);
+        add(b, quad.stickRoll);                    // the sticks, for the two boxes on the OSD
+        add(b, quad.stickPitch);
+        add(b, quad.stickYaw);
+        b.append(',').append(radio.connected() ? 1 : 0);
+        b.append(',').append(status.replace(',', ' '));
+        return b.toString();
+    }
+
+    private static void add(StringBuilder b, double v) {
+        if (b.length() > 0) b.append(',');
+        b.append(Radio.fmt(v));
+    }
+}

@@ -1,0 +1,16 @@
+name=FPV Drone for Project Viewpoint
+id=ViewpointFPVDrone
+modversion=0.1.0
+versionMin=42.21.0
+require=\ZombieBuddy,\Viewpoint
+loadModAfter=Viewpoint
+ZBVersionMin=2.3.4
+javaJarFile=media/java/client/FPVDrone.jar
+javaPkgName=fpv
+description=Fly a real FPV quadcopter inside Project Zomboid, through Project Viewpoint's 3D renderer. <LINE>
+description= <LINE>
+description=Takes a transmitter. A RadioMaster (or any EdgeTX radio) in USB Joystick mode is read channel by channel, with its own calibration and channel mapping, arm switch and flight mode switch. No radio: the keyboard flies it. <LINE>
+description= <LINE>
+description=The flight model is a rigid body on quaternions: thrust that rises with the square of the throttle, so it hovers near half stick, pack voltage that sags under current and runs down in minutes, drag per airframe axis, acro and angle modes, wind taken from the game's weather, loops and inverted flight. Hitting the ground hard or flying into a wall breaks it. <LINE>
+description= <LINE>
+description=Requires Project Viewpoint 0.1.7+ and ZombieBuddy 2.3.4+. Approve the mod in ZombieBuddy when it asks.

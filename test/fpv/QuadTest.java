@@ -1,0 +1,347 @@
+package fpv;
+
+/**
+ * The flight model on its own, no game needed: run build.ps1 and it runs this.
+ * It checks the things that would make the drone feel wrong rather than crash:
+ * where hover sits, whether the asked rate is the rate it turns at, which way each stick goes,
+ * that angle mode levels off, and that a dead quad falls.
+ */
+public final class QuadTest {
+    private static int checks;
+
+    public static void main(String[] args) {
+        hoverNearHalfStick();
+        rateCurve();
+        rateMatchesTheSetting();
+        stickDirections();
+        angleModeLevelsOff();
+        cameraTilt();
+        hitbox();
+        realQuadBehaviour();
+        loopsAndFliesInverted();
+        disarmedFalls();
+        packRunsDown();
+        System.out.println("QuadTest: " + checks + " checks passed");
+    }
+
+    /** A 4:1 quad has to hover near half throttle, the way a real one does. */
+    private static void hoverNearHalfStick() {
+        double lo = 0, hi = 1;
+        for (int i = 0; i < 40; i++) {                 // bisect on "does it still climb?"
+            double t = (lo + hi) / 2;
+            Quad q = fresh();
+            q.throttle = t;
+            run(q, 2.0);
+            if (q.vel[2] > 0) hi = t; else lo = t;
+        }
+        double hover = (lo + hi) / 2;
+        check("hover throttle is 0.40..0.56, got " + r(hover), hover > 0.40 && hover < 0.56);
+
+        Quad q = fresh();
+        q.throttle = hover;
+        run(q, 3.0);
+        check("holds height within 1.5 m at hover throttle, drifted " + r(q.pos[2] - 10),
+                Math.abs(q.pos[2] - 10) < 1.5);
+    }
+
+    /** The stick curve itself: full stick is the max rate, and it only ever gets steeper. */
+    private static void rateCurve() {
+        Quad q = new Quad();
+        check("full stick is the max rate, got " + r(Math.toDegrees(q.rateFor(1, q.rateRoll))),
+                Math.abs(Math.toDegrees(q.rateFor(1, q.rateRoll)) - q.rateRoll) < 0.01);
+        check("centre stick is still, got " + r(Math.toDegrees(q.rateFor(0, q.rateRoll))),
+                Math.abs(q.rateFor(0, q.rateRoll)) < 1e-9);
+        double half = Math.toDegrees(q.rateFor(0.5, q.rateRoll));
+        check("half stick is calm, well under half the max: " + r(half),
+                half > 90 && half < q.rateRoll * 0.35);
+        double prev = -1e9, prevSlope = -1;
+        boolean rising = true, steepening = true;
+        for (int i = 0; i <= 100; i++) {
+            double v = Math.toDegrees(q.rateFor(i / 100.0, q.rateRoll));
+            if (v < prev - 1e-9) rising = false;
+            double slope = v - prev;
+            if (i > 1 && slope < prevSlope - 1e-6) steepening = false;
+            prevSlope = slope;
+            prev = v;
+        }
+        check("the curve never goes backwards", rising);
+        check("and gets steeper towards the ends", steepening);
+        check("it is symmetric, " + r(Math.toDegrees(q.rateFor(-0.7, 700))) + " vs "
+                        + r(Math.toDegrees(q.rateFor(0.7, 700))),
+                Math.abs(q.rateFor(-0.7, 700) + q.rateFor(0.7, 700)) < 1e-9);
+    }
+
+    /** Full stick must turn the drone at the rate the settings promise. */
+    private static void rateMatchesTheSetting() {
+        Quad q = fresh();
+        q.throttle = 0.5;
+        q.stickRoll = 1;
+        run(q, 0.3);
+        double got = Math.toDegrees(Math.abs(q.rate[0]));
+        check("roll rate reaches the setting (" + q.rateRoll + "), got " + r(got),
+                Math.abs(got - q.rateRoll) < q.rateRoll * 0.05);
+
+        Quad y = fresh();
+        y.throttle = 0.5;
+        y.stickYaw = 1;
+        run(y, 0.3);
+        double gotYaw = Math.toDegrees(Math.abs(y.rate[2]));
+        check("yaw rate reaches the setting (" + y.rateYaw + "), got " + r(gotYaw),
+                Math.abs(gotYaw - y.rateYaw) < y.rateYaw * 0.05);
+    }
+
+    /** The signs the pilot feels: right rolls right, stick away drops the nose, right yaw turns right. */
+    private static void stickDirections() {
+        Quad q = fresh();
+        q.throttle = 0.5;
+        q.stickRoll = 1;
+        run(q, 0.05);
+        check("right roll stick puts the right side down, roll = " + r(q.vpRoll()), q.vpRoll() > 2);
+
+        q = fresh();
+        q.throttle = 0.5;
+        q.stickPitch = 1;
+        run(q, 0.05);
+        check("pitch stick away drops the nose, pitch = " + r(q.vpPitch()), q.vpPitch() < -2);
+
+        q = fresh();
+        q.throttle = 0.5;
+        q.stickYaw = 1;
+        run(q, 0.05);
+        check("right yaw stick turns the view right, yaw = " + r(q.vpYaw()), q.vpYaw() > 2);
+
+        // Nose down in angle mode has to fly it forwards, towards where it is looking (east).
+        q = fresh();
+        q.angleMode = true;
+        q.throttle = 0.6;
+        q.stickPitch = 1;
+        run(q, 2.0);
+        check("nose down flies east (where it faces), moved " + r(q.pos[0]) + " m", q.pos[0] > 3);
+        check("and does not drift sideways more than a metre, drift " + r(q.pos[1]) + " m",
+                Math.abs(q.pos[1]) < 1.0);
+    }
+
+    private static void angleModeLevelsOff() {
+        Quad q = fresh();
+        q.angleMode = true;
+        q.throttle = 0.5;
+        q.stickRoll = 1;
+        run(q, 1.5);
+        check("angle mode holds the lean limit (" + q.maxLean + "), got " + r(q.vpRoll()),
+                Math.abs(q.vpRoll() - q.maxLean) < 8);
+        q.stickRoll = 0;
+        run(q, 2.0);
+        check("and levels off when the stick is let go, roll = " + r(q.vpRoll()),
+                Math.abs(q.vpRoll()) < 5);
+    }
+
+    /** The camera tilt on the frame: the whole point is seeing ahead while the nose is down. */
+    private static void cameraTilt() {
+        Quad q = new Quad();
+        q.camAngle = 25;
+        q.reset(0, 0, 10, 90);
+        check("a 25 degree camera looks 25 degrees up when the quad is level, got "
+                + r(q.vpPitch()), Math.abs(q.vpPitch() - 25) < 0.01);
+        check("and the tilt does not turn the heading, yaw " + r(q.vpYaw()),
+                Math.abs(q.vpYaw() - 90) < 0.01);
+        check("nor roll it, roll " + r(q.vpRoll()), Math.abs(q.vpRoll()) < 0.01);
+
+        q.armed = true;
+        q.angleMode = true;
+        q.throttle = 0.6;
+        q.stickPitch = 1;                       // nose down to fly forward
+        run(q, 2.0);
+        check("nose 55 down with a 25 degree camera looks about 30 down, got " + r(q.vpPitch()),
+                q.vpPitch() > -33 && q.vpPitch() < -25);
+    }
+
+    /**
+     * A full loop and a roll, which is the thing Viewpoint's pitch limit could have broken.
+     * The camera angles are turned back into a view direction and the turn between two frames is
+     * measured: at 800 deg/s and 60 fps that is about 13 degrees a frame, and it must never jump
+     * the way a broken representation would (a 180 degree snap). It also has to actually go
+     * upside down on the way round.
+     */
+    private static void loopsAndFliesInverted() {
+        for (int axis = 0; axis < 2; axis++) {
+            Quad q = fresh();
+            q.throttle = 0.7;
+            if (axis == 0) q.stickPitch = -1; else q.stickRoll = 1;   // loop, then roll
+            double[] prev = look(q);
+            double worst = 0;
+            boolean inverted = false;
+            for (int i = 0; i < 120; i++) {                            // 2 s: several turns
+                q.step(1 / 60.0);
+                double[] now = look(q);
+                worst = Math.max(worst, angleBetween(prev, now));
+                prev = now;
+                if (upIsDown(q)) inverted = true;
+            }
+            String what = axis == 0 ? "loop" : "roll";
+            check(what + ": the view never snaps, worst frame step " + r(worst) + " deg", worst < 30);
+            check(what + ": it does go upside down", inverted);
+        }
+    }
+
+    /** Where the camera points, from the three angles Viewpoint is given (east, south, up). */
+    private static double[] look(Quad q) {
+        double y = Math.toRadians(q.vpYaw()), p = Math.toRadians(q.vpPitch());
+        return new double[]{Math.cos(y) * Math.cos(p), Math.sin(y) * Math.cos(p), Math.sin(p)};
+    }
+
+    /** The camera's own up axis points below the horizon: upside down. */
+    private static boolean upIsDown(Quad q) {
+        return Math.cos(Math.toRadians(q.vpRoll())) * Math.cos(Math.toRadians(q.vpPitch())) < -0.2;
+    }
+
+    private static double angleBetween(double[] a, double[] b) {
+        double d = a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+        return Math.toDegrees(Math.acos(Math.max(-1, Math.min(1, d))));
+    }
+
+    /**
+     * The hitbox. The drone is a disc of 15 cm on a one metre grid, so it must clip a wall when
+     * its props reach it and not before - and the nine squares have to be read the right way
+     * round, which is the easy thing to get backwards.
+     */
+    private static void hitbox() {
+        //          dx -1  0 +1
+        // dy -1       .  .  .
+        // dy  0       .  X  .      only the square under the drone is solid
+        // dy +1       .  .  .
+        Drone.obstacleMap(10, 20, "000010000");
+        check("inside a solid square is a hit", Drone.touchesSolid(10.5, 20.5));
+        check("20 cm clear of it is not", !Drone.touchesSolid(9.8, 20.5));
+        check("10 cm clear of it is a hit", Drone.touchesSolid(9.92, 20.5));
+
+        // Now only the square to the east (dx +1, dy 0), which is character index 5.
+        Drone.obstacleMap(10, 20, "000001000");
+        check("a wall one square east is a hit at 10 cm", Drone.touchesSolid(10.92, 20.5));
+        check("and not at 25 cm", !Drone.touchesSolid(10.75, 20.5));
+        check("the square the drone is over is now clear", !Drone.touchesSolid(10.5, 20.5));
+
+        // And the one to the south (dx 0, dy +1), character index 7: the game's y grows south.
+        Drone.obstacleMap(10, 20, "000000010");
+        check("a wall one square south is a hit at 10 cm", Drone.touchesSolid(10.5, 20.92));
+        check("nothing to the north", !Drone.touchesSolid(10.5, 20.08));
+
+        Drone.obstacleMap(10, 20, "000000000");
+        check("open air is never a hit", !Drone.touchesSolid(10.5, 20.5));
+    }
+
+    /** The things a quad does that a plain thrust-and-drag model does not. */
+    private static void realQuadBehaviour() {
+        // A hard roll is made by pushing two motors harder, and they run out: height is lost.
+        double hover = hoverThrottle();
+        Quad level = fresh();
+        level.throttle = hover;
+        run(level, 1.5);
+        Quad rolling = fresh();
+        rolling.throttle = hover;
+        rolling.stickRoll = 1;
+        run(rolling, 1.5);
+        check("a hard roll costs lift: " + r(rolling.vel[2]) + " against " + r(level.vel[2]) + " m/s",
+                rolling.vel[2] < level.vel[2] - 0.5);
+
+        // Within a rotor's width of the ground the air comes back and holds it up.
+        Quad low = fresh();
+        low.clearance = 0.05;
+        low.throttle = hover;
+        run(low, 1.0);
+        Quad high = fresh();
+        high.throttle = hover;
+        run(high, 1.0);
+        check("ground effect holds it up near the floor: " + r(low.vel[2]) + " against "
+                + r(high.vel[2]) + " m/s", low.vel[2] > high.vel[2] + 0.3);
+
+        // Motors take a moment: the first instant of a punch gives less than a moment later.
+        Quad punch = fresh();
+        punch.throttle = 1;
+        run(punch, 0.03);
+        double early = punch.vel[2];
+        run(punch, 0.25);
+        double later = punch.vel[2] - early;
+        check("the motors spool rather than jump: " + r(early) + " then " + r(later) + " m/s",
+                later > early * 2);
+
+        // Dropping fast into its own wake shakes it, with the sticks centred.
+        Quad washy = fresh();
+        washy.throttle = 0.35;
+        washy.vel[2] = -9;
+        double worst = 0;
+        for (int i = 0; i < 120; i++) {
+            washy.step(1 / 60.0);
+            worst = Math.max(worst, Math.abs(washy.vpRoll()) + Math.abs(washy.vpPitch()));
+        }
+        check("propwash shakes it on a fast drop, worst tilt " + r(worst) + " deg", worst > 1.5);
+
+        Quad calm = fresh();
+        calm.propwash = 0;
+        calm.throttle = 0.35;
+        calm.vel[2] = -9;
+        double still = 0;
+        for (int i = 0; i < 120; i++) {
+            calm.step(1 / 60.0);
+            still = Math.max(still, Math.abs(calm.vpRoll()) + Math.abs(calm.vpPitch()));
+        }
+        check("and with propwash off it stays put, worst tilt " + r(still) + " deg", still < 0.2);
+    }
+
+    private static double hoverThrottle() {
+        double lo = 0, hi = 1;
+        for (int i = 0; i < 30; i++) {
+            double t = (lo + hi) / 2;
+            Quad q = fresh();
+            q.throttle = t;
+            run(q, 2.0);
+            if (q.vel[2] > 0) hi = t; else lo = t;
+        }
+        return (lo + hi) / 2;
+    }
+
+    private static void disarmedFalls() {
+        Quad q = fresh();
+        q.armed = false;
+        q.throttle = 1;                                 // throttle means nothing while disarmed
+        run(q, 1.0);
+        check("a disarmed quad falls, vz = " + r(q.vel[2]), q.vel[2] < -8);
+    }
+
+    /** 4S 1300 at a mixed throttle is a three to four minute pack, and the voltage sags with it. */
+    private static void packRunsDown() {
+        Quad q = fresh();
+        q.throttle = 0.5;
+        double v0 = q.volts;
+        run(q, 60.0);
+        check("voltage sags under load, " + r(v0) + " -> " + r(q.volts), q.volts < v0 - 1.0);
+        check("a minute at half throttle eats a fifth to a half of the pack, used "
+                + r(q.mah) + " mAh", q.mah > 250 && q.mah < 650);
+        double perMinute = q.mah;
+        check("so the pack lasts 2..6 minutes, got " + r(q.capacityMah / perMinute) + " min",
+                q.capacityMah / perMinute > 2 && q.capacityMah / perMinute < 6);
+    }
+
+    // ---- helpers
+
+    private static Quad fresh() {
+        Quad q = new Quad();
+        q.camAngle = 0;              // the camera tilt has its own check
+        q.reset(0, 0, 10, 0);        // 10 m up, facing east
+        q.armed = true;
+        return q;
+    }
+
+    private static void run(Quad q, double seconds) {
+        for (double t = 0; t < seconds; t += 1 / 60.0) q.step(1 / 60.0);
+    }
+
+    private static void check(String what, boolean ok) {
+        checks++;
+        if (!ok) throw new AssertionError(what);
+        System.out.println("  ok: " + what);
+    }
+
+    private static String r(double v) { return String.format(java.util.Locale.ROOT, "%.2f", v); }
+
+    private QuadTest() {}
+}

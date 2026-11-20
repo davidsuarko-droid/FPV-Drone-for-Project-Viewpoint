@@ -1,0 +1,347 @@
+package fpv;
+
+/**
+ * Rigid-body quadcopter. Pure maths, no game imports, so QuadTest runs it standalone.
+ *
+ * Units: SI. Frame ENU, right handed: X east, Y north, Z up (the game's y axis points south,
+ * so Drone flips it at the boundary). Body: x forward, y right, z up; thrust along body +z.
+ * Angles out (vpYaw/vpPitch/vpRoll) are degrees in Viewpoint's convention:
+ * yaw 0 = east and grows towards the game's +y, pitch+ = nose up, roll+ = right side down.
+ */
+public final class Quad {
+    public static final double G = 9.81;
+
+    // ---- airframe (5 inch freestyle quad, all settable from the settings page)
+    public double mass = 0.65;          // kg
+    public double twr = 4.0;            // max static thrust / weight at a full pack
+    // Rates the way a flight controller states them: Betaflight "actual rates". Full stick gives
+    // the max rate, the centre sensitivity sets how sharp the stick is around the middle, and the
+    // expo bends the travel in between - which is what makes a quad feel calm around centre and
+    // fast at the ends instead of twitchy everywhere. Defaults are what people actually fly.
+    public double rateRoll = 700, ratePitch = 700, rateYaw = 600;   // deg/s at full stick
+    public double centreSens = 200;     // deg/s, the slope around centre stick
+    public double expo = 0.54;
+    public double tauRate = 0.025;      // s, how fast the loop reaches the asked rate
+    public double maxAngAcc = 140.0;    // rad/s^2, motor authority ceiling
+    public double motorTau = 0.045;     // s, how long the motors take to change speed
+    /** How much of the motors' thrust hard rotation eats, 0..1. Flips cost lift on a real quad. */
+    public double rotationCost = 0.30;
+    /** Extra lift within a rotor's width of the ground, 0..1. */
+    public double groundEffect = 0.18;
+    /** Shakiness when dropping through the quad's own wake. */
+    public double propwash = 0.45;
+
+    /** Height above whatever is below, in metres; Drone keeps it fed. Infinite means open air. */
+    public double clearance = Double.POSITIVE_INFINITY;
+
+    private double thrustNow;           // the thrust the motors are actually making
+    private double wash;                // how badly the air under the quad is churned up
+    private double washP, washQ;        // the wobble the loop has not caught yet
+    private final java.util.Random noise = new java.util.Random(7);
+    // Drag per body axis, N per (m/s)^2, from frontal area times Cd: the belly is the big face,
+    // which is why a quad tilted over for speed stops accelerating around 130 km/h and why a dead
+    // one falls at about 17 m/s instead of forever.
+    public double dragX = 0.010, dragY = 0.012, dragZ = 0.022;
+    public double maxLean = 55.0;       // deg, angle mode
+    public double angleP = 7.0;         // 1/s, angle error to rate
+    public double hoverVolts = 14.8;    // nominal pack voltage the thrust figure is rated at
+
+    // ---- battery (4S 1300 mAh)
+    public int cells = 4;
+    public double capacityMah = 1300;
+    public double maxAmps = 85;         // at full throttle, fresh pack
+    public double resistance = 0.030;   // ohm, internal
+
+    // ---- state
+    public double[] pos = {0, 0, 0};    // m, ENU
+    public double[] vel = {0, 0, 0};    // m/s, ENU
+    public double[] q = {1, 0, 0, 0};   // body to world, (w,x,y,z)
+    public double[] rate = {0, 0, 0};   // rad/s, body (p roll, q pitch, r yaw)
+    public double mah = 0;              // consumed
+    public double volts = 16.8;
+    public double amps = 0;
+    public boolean armed = false;
+    public boolean angleMode = false;
+    /**
+     * 3D mode, as on a real quad with reversible props: the throttle counts from the middle of
+     * its travel, down of centre spins the motors the other way and pushes the other way. That
+     * is what lets you hang inverted instead of falling out of a flip.
+     */
+    public boolean mode3D = false;
+    public double[] wind = {0, 0, 0};   // m/s, ENU
+
+    /**
+     * Sticks, -1..1 (throttle 0..1). What the pilot sees in the goggles: roll+ tips the horizon
+     * right side down, pitch+ puts the nose down (elevator away, the quad flies forward),
+     * yaw+ turns the view right. Radio.invert lets a channel be flipped if a stick reads the
+     * other way round. ponytail: the roll sign is the one thing I could not settle without
+     * flying it - the "Mirror roll" setting flips it in place if the horizon tips wrongly.
+     */
+    public double stickRoll, stickPitch, stickYaw, throttle;
+    public boolean mirrorRoll = false;
+
+    public void reset(double x, double y, double z, double yawDeg) {
+        pos = new double[]{x, y, z};
+        vel = new double[]{0, 0, 0};
+        rate = new double[]{0, 0, 0};
+        setYaw(yawDeg);
+        updatePose();
+        mah = 0;
+        thrustNow = 0;
+        wash = 0;
+        washP = 0;
+        washQ = 0;
+        volts = fullVolts();
+        amps = 0;
+    }
+
+    public double fullVolts() { return cells * 4.2; }
+
+    private void setYaw(double vpYawDeg) {
+        // vpYaw grows towards the game's +y, which is -Y here, so the maths heading is its negative.
+        double h = Math.toRadians(-vpYawDeg) * 0.5;
+        q = new double[]{Math.cos(h), 0, 0, Math.sin(h)};
+    }
+
+    /** One step. dt is split so that a 30 fps frame still integrates a 500 Hz loop. */
+    public void step(double dt) {
+        if (dt <= 0) return;
+        if (dt > 0.25) dt = 0.25;                 // a stall must not teleport the drone
+        int n = (int) Math.ceil(dt / 0.002);
+        double h = dt / n;
+        for (int i = 0; i < n; i++) sub(h);
+        updatePose();
+    }
+
+    private void sub(double dt) {
+        // ---- rate target from the sticks.
+        // In this frame a positive body rate p puts the LEFT side down, q puts the nose down and
+        // r turns the view LEFT, while the sticks are named as the pilot sees them, so the two
+        // that disagree carry a minus. euler() reads back the other way round: roll+ is right
+        // side down, pitch+ is nose up.
+        double tp, tq, tr;
+        if (armed && angleMode) {
+            double[] e = euler();
+            double wantRoll = Math.toRadians(maxLean) * clampStick(stickRoll);    // right stick, right side down
+            double wantPitch = -Math.toRadians(maxLean) * clampStick(stickPitch); // stick away, nose down
+            tp = -angleP * (wantRoll - e[0]);
+            tq = -angleP * (wantPitch - e[1]);
+            tr = -rateFor(stickYaw, rateYaw);
+        } else if (armed) {
+            tp = -rateFor(stickRoll, rateRoll);
+            tq = rateFor(stickPitch, ratePitch);
+            tr = -rateFor(stickYaw, rateYaw);
+        } else {
+            tp = tq = tr = 0;                            // disarmed: motors off, it just falls
+        }
+        // How much authority the motors have right now. Near idle they can barely differentiate,
+        // which is why a quad at zero throttle answers the sticks so poorly, and churned air
+        // under the quad costs authority as well.
+        double spin = Math.sqrt(Math.max(0.02, armed ? Math.min(1, throttle) : 0.02));
+        double authority = (0.25 + 0.75 * spin) * (1 - 0.35 * wash);
+        double lag = tauRate / Math.max(0.2, authority);
+        double cap = maxAngAcc * authority;
+        rate[0] = track(rate[0], tp, dt, lag, cap);
+        rate[1] = track(rate[1], tq, dt, lag, cap);
+        rate[2] = track(rate[2], tr, dt, lag, cap);
+
+        // Dropping through its own wake shakes a quad about: this is propwash. It is kept out of
+        // the rate the loop is holding, because what you see is what the loop has not caught yet.
+        double shake = Math.toRadians(40) * wash * propwash;
+        washP += (noise.nextGaussian() * shake - washP) * Math.min(1, dt / 0.07);
+        washQ += (noise.nextGaussian() * shake - washQ) * Math.min(1, dt / 0.07);
+
+        // ---- attitude: qdot = 0.5 * q times omega
+        double p = rate[0] + washP, qq = rate[1] + washQ, r = rate[2];
+        double w0 = q[0], x0 = q[1], y0 = q[2], z0 = q[3];
+        double dw = 0.5 * (-x0 * p - y0 * qq - z0 * r);
+        double dx = 0.5 * (w0 * p + y0 * r - z0 * qq);
+        double dy = 0.5 * (w0 * qq - x0 * r + z0 * p);
+        double dz = 0.5 * (w0 * r + x0 * qq - y0 * p);
+        q[0] += dw * dt; q[1] += dx * dt; q[2] += dy * dt; q[3] += dz * dt;
+        normalise();
+
+        // ---- thrust. Props give thrust about rpm squared and the ESC maps the stick about
+        // linearly to rpm, so a squared curve is what a real quad feels like (hover near half
+        // stick at 4:1).
+        double sag = Math.max(0.05, volts / hoverVolts);
+        double thr = armed ? Math.max(0, Math.min(1, throttle)) : 0;
+        double asked;
+        if (mode3D) {
+            double t = (thr - 0.5) * 2;                 // centre stick is motors stopped
+            asked = twr * mass * G * sag * Math.signum(t) * t * t;
+            thr = Math.abs(t);                          // the pack sees the same current either way
+        } else {
+            asked = twr * mass * G * sag * thr * thr;
+        }
+
+        // Hard rotation is made by driving two motors harder and two softer, and the ones going
+        // harder run out first - so a quad loses lift while it flips. Without this a roll costs
+        // nothing and the quad feels glued to its height.
+        double spin2 = Math.abs(rate[0]) + Math.abs(rate[1]) + 0.5 * Math.abs(rate[2]);
+        double demand = Math.min(1, spin2 / Math.toRadians(Math.max(60, rateRoll)));
+        asked *= 1 - rotationCost * demand;
+
+        // Motors take a moment to change speed: the punch out of a dive is not instant.
+        thrustNow += (asked - thrustNow) * Math.min(1, dt / Math.max(1e-4, motorTau));
+        double force = thrustNow;
+
+        // Close to the ground the air it pushes down comes back: a quad floats on landing.
+        if (clearance < 0.45 && clearance >= 0) {
+            force *= 1 + groundEffect * (1 - clearance / 0.45);
+        }
+
+        // Falling into its own wake: builds while dropping fast with the motors loaded, fades
+        // in clean air. The attitude loop above uses it.
+        double sink = -vel[2];
+        double churn = (sink > 4.0 && thr > 0.2) ? Math.min(1, (sink - 4.0) / 8) : 0;
+        wash += (churn - wash) * Math.min(1, dt / 0.25);
+        double[] up = bodyAxis(2);
+        double ax = up[0] * force, ay = up[1] * force, az = up[2] * force - mass * G;
+
+        // ---- drag on the airspeed, per body axis
+        double rx = vel[0] - wind[0], ry = vel[1] - wind[1], rz = vel[2] - wind[2];
+        double[] bx = bodyAxis(0), by = bodyAxis(1);
+        double vbx = rx * bx[0] + ry * bx[1] + rz * bx[2];
+        double vby = rx * by[0] + ry * by[1] + rz * by[2];
+        double vbz = rx * up[0] + ry * up[1] + rz * up[2];
+        double fbx = -dragX * vbx * Math.abs(vbx);
+        double fby = -dragY * vby * Math.abs(vby);
+        double fbz = -dragZ * vbz * Math.abs(vbz);
+        ax += (bx[0] * fbx + by[0] * fby + up[0] * fbz);
+        ay += (bx[1] * fbx + by[1] * fby + up[1] * fbz);
+        az += (bx[2] * fbx + by[2] * fby + up[2] * fbz);
+
+        vel[0] += ax / mass * dt; vel[1] += ay / mass * dt; vel[2] += az / mass * dt;
+        pos[0] += vel[0] * dt; pos[1] += vel[1] * dt; pos[2] += vel[2] * dt;
+
+        // ---- battery: the current rises faster than the thrust, the sag follows the draw
+        amps = maxAmps * Math.pow(thr, 1.5);
+        mah += amps * 1000.0 * dt / 3600.0;
+        double soc = Math.max(0, 1 - mah / Math.max(1, capacityMah));
+        volts = cells * (3.30 + 0.90 * soc) - amps * resistance;
+    }
+
+    private double track(double now, double want, double dt, double lag, double maxAcc) {
+        double next = now + (want - now) * Math.min(1, dt / Math.max(1e-4, lag));
+        double cap = maxAcc * dt;
+        if (next - now > cap) next = now + cap;
+        if (now - next > cap) next = now - cap;
+        return next;
+    }
+
+    private static double clampStick(double s) { return s < -1 ? -1 : (s > 1 ? 1 : s); }
+
+    /**
+     * Stick to turn rate, in radians per second, on Betaflight's actual-rates curve:
+     * half stick gives the centre sensitivity, full stick gives the max rate, and the expo
+     * decides how much of the travel is spent getting there. Same shape the flight controller
+     * in a real quad applies, so a rate profile copied off one lands in the same place.
+     * ponytail: no PID loop under it - track() below is a first order lag with an acceleration
+     * ceiling, which flies like a tuned quad. Swap in a real PID if anyone wants to tune one.
+     */
+    public double rateFor(double stick, double maxRate) {
+        double s = clampStick(stick);
+        double expof = Math.abs(s) * (Math.pow(s, 5) * expo + s * (1 - expo));
+        double span = Math.max(0, maxRate - centreSens);
+        return Math.toRadians(s * centreSens + span * expof);
+    }
+
+    private void normalise() {
+        double n = Math.sqrt(q[0] * q[0] + q[1] * q[1] + q[2] * q[2] + q[3] * q[3]);
+        if (n < 1e-9) { q = new double[]{1, 0, 0, 0}; return; }
+        q[0] /= n; q[1] /= n; q[2] /= n; q[3] /= n;
+    }
+
+    /** Column i of the body to world rotation: 0 = forward, 1 = right, 2 = up. */
+    public double[] bodyAxis(int i) { return axisOf(q, i); }
+
+    private static double[] axisOf(double[] q, int i) {
+        double w = q[0], x = q[1], y = q[2], z = q[3];
+        switch (i) {
+            case 0: return new double[]{1 - 2 * (y * y + z * z), 2 * (x * y + w * z), 2 * (x * z - w * y)};
+            case 1: return new double[]{2 * (x * y - w * z), 1 - 2 * (x * x + z * z), 2 * (y * z + w * x)};
+            default: return new double[]{2 * (x * z + w * y), 2 * (y * z - w * x), 1 - 2 * (x * x + y * y)};
+        }
+    }
+
+    /** {roll, pitch, yaw} in radians, maths frame (yaw counter-clockwise from east). */
+    public double[] euler() {
+        double[] f = bodyAxis(0), rt = bodyAxis(1), up = bodyAxis(2);
+        double pitch = Math.asin(Math.max(-1, Math.min(1, f[2])));
+        double yaw = Math.atan2(f[1], f[0]);
+        double roll = Math.atan2(-rt[2], up[2]);
+        return new double[]{roll, pitch, yaw};
+    }
+
+    // ---- the camera pose, and how a loop gets through the one hole in it.
+    //
+    // Viewpoint takes yaw / pitch / roll and refuses |pitch| > 89, so pointing the nose dead
+    // straight up or down cannot be expressed. Everything else can, inverted included: upside
+    // down level flight is simply roll 180, and roll is not limited. Going over the top, the
+    // atan2 readings flip by 180 in both yaw and roll on their own, which at pitch 89 is a
+    // different orientation by all of 2 degrees - so a loop looks continuous. The only care
+    // needed is inside that last degree, where yaw and roll stop being separable: there the
+    // last good pair is held for the frame or two the nose spends there (2.5 ms at 800 deg/s).
+    private static final double NEAR_VERTICAL = Math.sin(Math.toRadians(89));
+    private double lastYaw, lastRoll, lastPitch;
+
+    /**
+     * How far the camera looks up from the airframe, degrees - the same tilt you set on a real
+     * quad by leaning the camera back. It is what lets you fly fast and still see ahead: the
+     * quad holds its nose down, the picture stays level. 0 is a camera bolted straight forward.
+     */
+    public double camAngle = 25;
+
+    /** The camera's orientation: the airframe turned up about its own right axis by camAngle. */
+    private double[] camQuat() {
+        if (camAngle == 0) return q;
+        double h = Math.toRadians(-camAngle) * 0.5;      // about +y, which is nose down
+        double cw = Math.cos(h), cy = Math.sin(h);
+        return new double[]{
+            q[0] * cw - q[2] * cy,
+            q[1] * cw - q[3] * cy,
+            q[0] * cy + q[2] * cw,
+            q[1] * cy + q[3] * cw
+        };
+    }
+
+    /**
+     * Recompute the camera angles together; step() calls it, so the getters stay cheap.
+     *
+     * Straight up and straight down are where yaw and roll stop being separable - the same
+     * orientation can be written as any pair whose sum is the same - and Viewpoint will not take
+     * a pitch past 89 anyway. Rather than freeze the last good pair there (which locks the view
+     * and makes a dive feel like it refuses to go over), the heading is taken from where the top
+     * of the picture points, which stays perfectly well defined, and the roll is folded into it.
+     * The view then turns smoothly through vertical, and a flip comes out the other side.
+     */
+    public void updatePose() {
+        double[] cq = camQuat();
+        double[] f = axisOf(cq, 0);
+        if (Math.abs(f[2]) < NEAR_VERTICAL) {
+            double[] rt = axisOf(cq, 1), up = axisOf(cq, 2);
+            lastPitch = Math.toDegrees(Math.asin(Math.max(-1, Math.min(1, f[2]))));
+            lastYaw = Math.toDegrees(Math.atan2(-f[1], f[0]));
+            lastRoll = Math.toDegrees(Math.atan2(-rt[2], up[2]));
+            return;
+        }
+        double[] up = axisOf(cq, 2);
+        boolean down = f[2] < 0;
+        // Looking down, the top of the picture lies along the camera's own up vector, which is
+        // horizontal here; looking up, it lies the other way.
+        double hx = down ? up[0] : -up[0];
+        double hy = down ? up[1] : -up[1];
+        lastPitch = down ? -89 : 89;
+        lastYaw = Math.toDegrees(Math.atan2(-hy, hx));
+        lastRoll = 0;
+    }
+
+    public double vpYaw() { return lastYaw; }
+    public double vpPitch() { return lastPitch; }
+    public double vpRoll() { return mirrorRoll ? -lastRoll : lastRoll; }
+
+    public double speed() { return Math.sqrt(vel[0] * vel[0] + vel[1] * vel[1] + vel[2] * vel[2]); }
+    public double groundSpeed() { return Math.sqrt(vel[0] * vel[0] + vel[1] * vel[1]); }
+    public double soc() { return Math.max(0, 1 - mah / Math.max(1, capacityMah)); }
+}

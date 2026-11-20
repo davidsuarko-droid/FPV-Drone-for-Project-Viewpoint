@@ -1,0 +1,485 @@
+package fpv;
+
+import java.nio.FloatBuffer;
+import java.util.Locale;
+
+/**
+ * The transmitter. An EdgeTX radio (RadioMaster TX12 / Boxer / Pocket / TX16S) in USB Joystick
+ * mode shows up as a plain HID gamepad with one axis per channel, so GLFW - which the game
+ * already runs its window on - hands us the raw channels with no mapping in between.
+ *
+ * Nothing here knows about the game. Channels are read as they come, 16 of them, then shaped by
+ * the calibration: the radio sends its own curves and expo already, so all we need per channel
+ * is min / centre / max and a direction.
+ */
+public final class Radio {
+    public static final int CHANNELS = 16;
+    private static final int MAX_JOY = 16;
+
+    /** Raw channel values as the radio sent them, -1..1. */
+    public final float[] raw = new float[CHANNELS];
+    public final float[] min = new float[CHANNELS];
+    public final float[] mid = new float[CHANNELS];
+    public final float[] max = new float[CHANNELS];
+    /** Direction as the calibration found it, saved in the calibration file. */
+    public final boolean[] invert = new boolean[CHANNELS];
+    /** The settings' own reverse switches, applied on top of the calibration. */
+    public final boolean[] flip = new boolean[CHANNELS];
+    public int count;                  // channels the radio actually reports
+    /** Switches often arrive as buttons rather than channels, so both are read. */
+    public static final int BUTTONS = 32;
+    public final boolean[] buttons = new boolean[BUTTONS];
+    public int buttonCount;
+
+    // A radio reports more axes than it uses, so an arm channel that nothing is assigned to
+    // would sit at one value and hold the drone disarmed for ever, with no way to arm by hand.
+    // A channel only counts as a real switch once it has actually been moved, and a button once
+    // it has actually been pressed.
+    private final float[] firstSeen = new float[CHANNELS];
+    private final boolean[] everSeen = new boolean[CHANNELS];
+    public final boolean[] moved = new boolean[CHANNELS];
+    public final boolean[] everPressed = new boolean[BUTTONS];
+    public int jid = -1;               // GLFW joystick id, -1 = nothing plugged in
+    public String name = "";
+    public boolean usable;             // GLFW answered at least once
+
+    /** Which channel does what. AETR by default: the usual EdgeTX order. */
+    public int chRoll = 0, chPitch = 1, chThrottle = 2, chYaw = 3, chArm = 4, chMode = 5;
+    /** The switch that puts the drone up and brings it back; -1 / 0 when there is none. */
+    public int chToggle = -1;
+    /** 0 = take arm / mode / toggle off a channel, 1..32 = take it off that button instead. */
+    public int armButton = 0, modeButton = 0, toggleButton = 0;
+
+    // ---- binding, the way a game binds keys: pick the row, then move the stick you want
+    public static final int F_THROTTLE = 0, F_ROLL = 1, F_PITCH = 2, F_YAW = 3, F_MODE = 4, F_GOGGLES = 5;
+    private static final String[] F_NAMES = { "throttle", "roll", "pitch", "yaw", "mode", "goggles" };
+
+    /** Which function is waiting to be bound, -1 when nothing is. */
+    public int binding = -1;
+    private final float[] bindRest = new float[CHANNELS];
+    private boolean[] bindButtons = new boolean[BUTTONS];
+    public String bindMessage = "";
+
+    public void startBinding(int function) {
+        if (function < 0 || function >= F_NAMES.length) return;
+        binding = function;
+        System.arraycopy(raw, 0, bindRest, 0, CHANNELS);
+        bindButtons = buttons.clone();
+        bindMessage = "move the stick or switch for " + F_NAMES[function];
+    }
+
+    public void cancelBinding() { binding = -1; bindMessage = ""; }
+
+    /** Watch for the first thing that moves far enough, take it, and note which way it went. */
+    private void catchBinding() {
+        if (binding < 0) return;
+        for (int i = 0; i < buttonCount; i++) {
+            if (buttons[i] && !bindButtons[i]) { assign(binding, -1, i + 1, 1); return; }
+        }
+        int best = -1;
+        double bestDelta = 0;
+        for (int i = 0; i < count; i++) {
+            double d = raw[i] - bindRest[i];
+            if (Math.abs(d) > Math.abs(bestDelta)) { bestDelta = d; best = i; }
+        }
+        if (best >= 0 && Math.abs(bestDelta) > 0.4) assign(binding, best, 0, bestDelta);
+    }
+
+    private void assign(int function, int channel, int button, double direction) {
+        if (channel >= 0) invert[channel] = direction < 0;      // the way it was moved reads high
+        switch (function) {
+            case F_THROTTLE: if (channel >= 0) chThrottle = channel; break;
+            case F_ROLL: if (channel >= 0) chRoll = channel; break;
+            case F_PITCH: if (channel >= 0) chPitch = channel; break;
+            case F_YAW: if (channel >= 0) chYaw = channel; break;
+            case F_MODE: chMode = channel; modeButton = button; break;
+            case F_GOGGLES: chToggle = channel; toggleButton = button; break;
+            default: break;
+        }
+        bindMessage = F_NAMES[function] + " = " + (button > 0 ? "button " + button
+                : "channel " + (channel + 1) + (invert[channel] ? " reversed" : ""));
+        Main.info("bound " + bindMessage);
+        binding = -1;
+    }
+
+    /** What each function is bound to, for the setup screen: "channel,invert" per line. */
+    public String bindings() {
+        StringBuilder b = new StringBuilder();
+        int[] ch = { chThrottle, chRoll, chPitch, chYaw, chMode, chToggle };
+        int[] bt = { 0, 0, 0, 0, modeButton, toggleButton };
+        for (int i = 0; i < ch.length; i++) {
+            if (i > 0) b.append(';');
+            b.append(ch[i]).append(',').append(bt[i]).append(',')
+             .append(ch[i] >= 0 && ch[i] < CHANNELS && invert[ch[i]] ? 1 : 0);
+        }
+        return b.toString();
+    }
+
+    /** Turn one function's direction around by hand. */
+    public void flip(int function) {
+        int[] ch = { chThrottle, chRoll, chPitch, chYaw, chMode, chToggle };
+        if (function < 0 || function >= ch.length) return;
+        int c = ch[function];
+        if (c >= 0 && c < CHANNELS) invert[c] = !invert[c];
+    }
+
+    // ---- calibration
+    public static final int CAL_OFF = 0, CAL_CENTRE = 1, CAL_ENDS = 2;
+    public int calStage = CAL_OFF;
+    private long calUntil;
+
+    public Radio() { defaults(); }
+
+    public void defaults() {
+        for (int i = 0; i < CHANNELS; i++) { min[i] = -1; mid[i] = 0; max[i] = 1; invert[i] = false; }
+    }
+
+    // GLFW is the game's own window library, so the joystick is already there to be read. It is
+    // reached by name because the game's classes are built for a newer Java than this jar is.
+    private static java.lang.reflect.Method mPresent, mAxes, mName, mButtons;
+    private static boolean glfwTried;
+
+    private static boolean glfw() {
+        if (!glfwTried) {
+            glfwTried = true;
+            try {
+                Class<?> c = Class.forName("org.lwjgl.glfw.GLFW");
+                mPresent = c.getMethod("glfwJoystickPresent", int.class);
+                mAxes = c.getMethod("glfwGetJoystickAxes", int.class);
+                mName = c.getMethod("glfwGetJoystickName", int.class);
+                mButtons = c.getMethod("glfwGetJoystickButtons", int.class);
+            } catch (Throwable t) {
+                Main.warn("no GLFW to read a transmitter from (" + t + "); keyboard only");
+                mPresent = null;
+            }
+        }
+        return mPresent != null;
+    }
+
+    private static boolean present(int j) throws Exception {
+        return Boolean.TRUE.equals(mPresent.invoke(null, j));
+    }
+
+    private static FloatBuffer axesOf(int j) throws Exception {
+        return (FloatBuffer) mAxes.invoke(null, j);
+    }
+
+    /** Which joystick to use: -1 picks one, otherwise that GLFW id. */
+    public int forceJid = -1;
+    /**
+     * The device the calibration was made on. Windows can show one radio twice - as an XInput
+     * gamepad with six axes and as a plain HID device with eight - and the axis order differs
+     * between them, so a calibration made on one is nonsense on the other. The name is saved
+     * with the calibration and the same device is picked again.
+     */
+    public String wantDevice = "";
+    private long nextSearch;
+    private boolean listed;
+
+    /** Called once per frame. Finds the radio, reads its channels, keeps the calibration going. */
+    public void poll() {
+        if (!glfw()) { usable = false; jid = -1; return; }
+        try {
+            if (jid < 0 || !present(jid)) {
+                // Searching asks the system about sixteen devices, so it waits a second between
+                // tries instead of doing that on every frame.
+                long now = System.currentTimeMillis();
+                if (now < nextSearch) { usable = true; return; }
+                nextSearch = now + 1000;
+                find();
+            }
+            if (jid < 0) { usable = true; return; }
+            FloatBuffer axes = axesOf(jid);
+            if (axes == null) { jid = -1; return; }
+            count = Math.min(axes.remaining(), CHANNELS);
+            for (int i = 0; i < count; i++) {
+                raw[i] = axes.get(axes.position() + i);
+                if (!everSeen[i]) { everSeen[i] = true; firstSeen[i] = raw[i]; }
+                else if (Math.abs(raw[i] - firstSeen[i]) > 0.35f) moved[i] = true;
+            }
+            readButtons();
+            for (int i = 0; i < buttonCount; i++) if (buttons[i]) everPressed[i] = true;
+            usable = true;
+        } catch (Throwable t) {
+            // GLFW is not reachable from this thread or this build: keyboard flying still works.
+            if (usable) Main.warn("radio: GLFW joystick read failed (" + t + "); keyboard only");
+            usable = false;
+            jid = -1;
+        }
+        calibrate();
+        catchBinding();
+    }
+
+    private void readButtons() throws Exception {
+        Object b = mButtons.invoke(null, jid);
+        if (!(b instanceof java.nio.ByteBuffer)) { buttonCount = 0; return; }
+        java.nio.ByteBuffer bb = (java.nio.ByteBuffer) b;
+        buttonCount = Math.min(bb.remaining(), BUTTONS);
+        for (int i = 0; i < buttonCount; i++) buttons[i] = bb.get(bb.position() + i) != 0;
+    }
+
+    /** A button by its 1 based number, the way the settings and the OSD count them. */
+    public boolean button(int oneBased) {
+        int i = oneBased - 1;
+        return i >= 0 && i < buttonCount && buttons[i];
+    }
+
+    /**
+     * Pick a transmitter. With a gamepad plugged in as well, the first device found is often the
+     * wrong one, so the choice goes to the device with the most axes, and anything that names
+     * itself a gamepad loses unless nothing else is there. The settings can also name one outright.
+     */
+    private void find() throws Exception {
+        jid = -1;
+        name = "";
+        if (forceJid >= 0) {
+            if (present(forceJid)) {
+                FloatBuffer axes = axesOf(forceJid);
+                if (axes != null && axes.remaining() >= 2) { take(forceJid, axes.remaining()); return; }
+            }
+            Main.warn("radio: joystick " + forceJid + " asked for in the settings is not there");
+            return;
+        }
+        int best = -1, bestScore = Integer.MIN_VALUE, bestAxes = 0;
+        boolean list = !listed;                  // once per session, so the log shows the choice
+        listed = true;
+        for (int j = 0; j < MAX_JOY; j++) {
+            if (!present(j)) continue;
+            FloatBuffer axes = axesOf(j);
+            if (axes == null || axes.remaining() < 4) continue;      // not a radio: 4 sticks minimum
+            String n = nameOf(j);
+            if (list) Main.info("joystick " + j + ": '" + n + "', " + axes.remaining() + " axes");
+            int score = axes.remaining() - (looksLikeGamepad(n) ? 100 : 0);
+            // The device the calibration was made on wins over everything else.
+            if (!wantDevice.isEmpty() && wantDevice.equals(n)) score += 1000;
+            if (score > bestScore) { bestScore = score; best = j; bestAxes = axes.remaining(); }
+        }
+        if (best >= 0) take(best, bestAxes);
+    }
+
+    private void take(int j, int axes) {
+        jid = j;
+        name = nameOf(j);
+        Main.info("radio: " + name + " on joystick " + j + ", " + axes + " channels");
+    }
+
+    private String nameOf(int j) {
+        try {
+            Object n = mName.invoke(null, j);
+            return n == null ? ("joystick " + j) : n.toString();
+        } catch (Throwable t) { return "joystick " + j; }
+    }
+
+    private static boolean looksLikeGamepad(String n) {
+        String s = n.toLowerCase(Locale.ROOT);
+        return s.contains("xbox") || s.contains("gamepad") || s.contains("dualshock")
+            || s.contains("dualsense") || s.contains("playstation") || s.contains("steam")
+            || s.contains("wireless controller") || s.contains("360");
+    }
+
+    // ---- calibration, the way a sim does it: centre everything, then sweep the ends.
+
+    /** Take the centres right now: sticks centred, switches in the middle, throttle down. */
+    public void centreNow() {
+        for (int i = 0; i < count; i++) mid[i] = raw[i];
+        if (chThrottle >= 0 && chThrottle < CHANNELS) {
+            mid[chThrottle] = (min[chThrottle] + max[chThrottle]) * 0.5f;
+        }
+        Main.info("calibration: centres taken");
+    }
+
+    /** Start watching for the ends; sweep every stick and switch while it runs. */
+    public void startEnds() {
+        for (int i = 0; i < count; i++) { min[i] = raw[i]; max[i] = raw[i]; }
+        calStage = CAL_ENDS;
+        calUntil = System.currentTimeMillis() + 10000;
+        Main.info("calibration: sweeping for the ends");
+    }
+
+    public void startCalibration() {
+        if (jid < 0) { Main.info("calibration: no radio found"); return; }
+        calStage = CAL_CENTRE;
+        calUntil = System.currentTimeMillis() + 2500;
+        Main.info("calibration: centre the sticks, throttle down");
+    }
+
+    public void cancelCalibration() { calStage = CAL_OFF; }
+
+    private void calibrate() {
+        if (calStage == CAL_OFF || jid < 0) return;
+        long now = System.currentTimeMillis();
+        if (calStage == CAL_CENTRE) {
+            for (int i = 0; i < count; i++) mid[i] = raw[i];
+            if (now >= calUntil) {
+                for (int i = 0; i < count; i++) { min[i] = mid[i]; max[i] = mid[i]; }
+                calStage = CAL_ENDS;
+                calUntil = now + 8000;
+                Main.info("calibration: now sweep every stick and switch to both ends");
+            }
+            return;
+        }
+        for (int i = 0; i < count; i++) {
+            if (raw[i] < min[i]) min[i] = raw[i];
+            if (raw[i] > max[i]) max[i] = raw[i];
+        }
+        if (now >= calUntil) {
+            for (int i = 0; i < count; i++) {
+                if (max[i] - min[i] < 0.2f) { min[i] = -1; mid[i] = 0; max[i] = 1; }   // untouched
+            }
+            // The throttle rests at one end, so its centre is meaningless: put it in the middle.
+            mid[chThrottle] = (min[chThrottle] + max[chThrottle]) * 0.5f;
+            calStage = CAL_OFF;
+            Main.info("calibration: done");
+            Main.calibrationDone();
+        }
+    }
+
+    public int calSecondsLeft() {
+        return calStage == CAL_OFF ? 0 : (int) Math.max(0, (calUntil - System.currentTimeMillis() + 999) / 1000);
+    }
+
+    // ---- channel to stick
+
+    /** Channel as -1..1 around its calibrated centre. */
+    public double axis(int ch) {
+        if (ch < 0 || ch >= CHANNELS) return 0;
+        float v = raw[ch], c = mid[ch];
+        double out;
+        if (v >= c) {
+            double span = max[ch] - c;
+            out = span > 1e-4 ? (v - c) / span : 0;
+        } else {
+            double span = c - min[ch];
+            out = span > 1e-4 ? (v - c) / span : 0;
+        }
+        if (out > 1) out = 1; else if (out < -1) out = -1;
+        // A dead band around centre, as every radio has. Without it a stick that rests a percent
+        // off centre is a standing command, and in acro a standing roll command simply rolls the
+        // quad over on its own - which looks exactly like the drone leaning away by itself.
+        double d = Math.abs(out);
+        if (d <= deadband) return 0;
+        out = Math.signum(out) * (d - deadband) / (1 - deadband);
+        return reversed(ch) ? -out : out;
+    }
+
+    /** Stick travel around centre that counts as centre, 0..0.2. */
+    public double deadband = 0.03;
+
+    /** The calibration's direction, turned round again if the settings ask for it. */
+    public boolean reversed(int ch) { return invert[ch] ^ flip[ch]; }
+
+    /** Throttle channel as 0..1 over its whole travel. */
+    public double throttle() {
+        int ch = chThrottle;
+        if (ch < 0 || ch >= CHANNELS) return 0;
+        double span = max[ch] - min[ch];
+        double out = span > 1e-4 ? (raw[ch] - min[ch]) / span : 0;
+        if (out > 1) out = 1; else if (out < 0) out = 0;
+        return reversed(ch) ? 1 - out : out;
+    }
+
+    /** A two or three position switch: 0 low, 1 middle, 2 high. */
+    public int switchPos(int ch) {
+        double v = axis(ch);
+        if (v > 0.4) return 2;
+        if (v < -0.4) return 0;
+        return 1;
+    }
+
+    public boolean connected() { return jid >= 0; }
+
+    /**
+     * Is there anywhere to read arming from? A radio in USB joystick mode often sends only the
+     * four sticks as axes and its switches as buttons, so a channel that does not exist must not
+     * be allowed to hold the drone disarmed forever.
+     */
+    public boolean hasArmSource() { return hasSource(armButton, chArm); }
+
+    public boolean hasModeSource() { return hasSource(modeButton, chMode); }
+
+    /** The switch that takes you into the drone and back out again. */
+    public boolean hasToggleSource() { return hasSource(toggleButton, chToggle); }
+
+    public boolean toggleOn() {
+        return toggleButton > 0 ? button(toggleButton) : switchPos(chToggle) == 2;
+    }
+
+    /** A switch counts only once it has been used, so the keyboard stays in charge until then. */
+    private boolean hasSource(int button, int channel) {
+        if (button > 0) return button <= buttonCount && everPressed[button - 1];
+        return channel >= 0 && channel < count && moved[channel];
+    }
+
+    /** True when the arm source says armed. */
+    public boolean armOn() {
+        return armButton > 0 ? button(armButton) : switchPos(chArm) == 2;
+    }
+
+    /** True when the mode source asks for acro (a high switch), as a real quad's mode switch does. */
+    public boolean acroOn() {
+        return modeButton > 0 ? button(modeButton) : switchPos(chMode) == 2;
+    }
+
+    /** Raw channels for the on-screen calibration bars: "ch0,ch1,..." as sent, then the mapped ones. */
+    public String report() {
+        StringBuilder b = new StringBuilder();
+        b.append(connected() ? name.replace(',', ' ') : "no radio").append(',');
+        b.append(count).append(',').append(calStage).append(',').append(calSecondsLeft());
+        for (int i = 0; i < count; i++) b.append(',').append(fmt(raw[i]));
+        b.append(',');
+        for (int i = 0; i < buttonCount; i++) b.append(buttons[i] ? '1' : '0');
+        return b.toString();
+    }
+
+    static String fmt(double v) { return String.format(Locale.ROOT, "%.3f", v); }
+
+    public String save() {
+        StringBuilder b = new StringBuilder("# FPV drone radio calibration\n");
+        b.append("device=").append(connected() ? name : wantDevice).append('\n');
+        b.append("map=").append(chRoll).append(',').append(chPitch).append(',').append(chThrottle)
+         .append(',').append(chYaw).append(',').append(chArm).append(',').append(chMode).append('\n');
+        b.append("buttons=").append(armButton).append(',').append(modeButton)
+         .append(',').append(toggleButton).append('\n');
+        b.append("toggle=").append(chToggle).append('\n');
+        for (int i = 0; i < CHANNELS; i++) {
+            b.append("ch").append(i).append('=').append(fmt(min[i])).append(',').append(fmt(mid[i]))
+             .append(',').append(fmt(max[i])).append(',').append(invert[i]).append('\n');
+        }
+        return b.toString();
+    }
+
+    public void load(String text) {
+        if (text == null) return;
+        for (String line : text.split("\\R")) {
+            line = line.trim();
+            int eq = line.indexOf('=');
+            if (line.startsWith("#") || eq <= 0) continue;
+            String key = line.substring(0, eq), val = line.substring(eq + 1);
+            String[] p = val.split(",");
+            try {
+                if (key.equals("map") && p.length >= 6) {
+                    chRoll = Integer.parseInt(p[0].trim()); chPitch = Integer.parseInt(p[1].trim());
+                    chThrottle = Integer.parseInt(p[2].trim()); chYaw = Integer.parseInt(p[3].trim());
+                    chArm = Integer.parseInt(p[4].trim()); chMode = Integer.parseInt(p[5].trim());
+                } else if (key.equals("buttons") && p.length >= 2) {
+                    armButton = Integer.parseInt(p[0].trim());
+                    modeButton = Integer.parseInt(p[1].trim());
+                    if (p.length >= 3) toggleButton = Integer.parseInt(p[2].trim());
+                } else if (key.equals("device")) {
+                    wantDevice = val.trim();
+                } else if (key.equals("toggle")) {
+                    chToggle = Integer.parseInt(val.trim());
+                } else if (key.startsWith("ch") && p.length >= 4) {
+                    int i = Integer.parseInt(key.substring(2).trim());
+                    if (i < 0 || i >= CHANNELS) continue;
+                    min[i] = Float.parseFloat(p[0].trim());
+                    mid[i] = Float.parseFloat(p[1].trim());
+                    max[i] = Float.parseFloat(p[2].trim());
+                    invert[i] = Boolean.parseBoolean(p[3].trim());
+                }
+            } catch (RuntimeException e) {
+                Main.warn("radio calibration: cannot read line " + line);
+            }
+        }
+    }
+}

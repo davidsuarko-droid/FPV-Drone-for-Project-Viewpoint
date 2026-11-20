@@ -1,0 +1,136 @@
+import java.io.ByteArrayOutputStream;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
+import java.util.Random;
+
+/**
+ * Makes the mod's sounds, so nothing has to be shipped from anywhere else.
+ *
+ * A quadcopter is four small propellers, and what you hear is the blades passing: a tone at the
+ * blade-pass frequency with its harmonics, over the broadband rush of the air they throw down.
+ * That is what this writes - one second of it, an exact number of cycles long so it loops with
+ * no click, and the game shifts its pitch with the throttle at runtime.
+ *
+ *   javac -d out tools/MakeSounds.java && java -cp out MakeSounds mod/42/media/sound
+ */
+public final class MakeSounds {
+    private static final int RATE = 44100;
+
+    public static void main(String[] args) throws IOException {
+        Path dir = Paths.get(args.length > 0 ? args[0] : "mod/42/media/sound");
+        Files.createDirectories(dir);
+        Files.write(dir.resolve("fpv_motor.wav"), wav(motor()));
+        Files.write(dir.resolve("fpv_crash.wav"), wav(crash()));
+        System.out.println("written to " + dir.toAbsolutePath());
+    }
+
+    /** One second of four motors, loopable. */
+    private static double[] motor() {
+        // Four motors never run at quite the same speed, and that beating is most of the
+        // character: a single clean tone sounds like a kazoo, four slightly apart sound like a
+        // quad. 150 Hz blade pass is a 5 inch two-blade prop at about 4500 rpm.
+        double[] base = { 150.0, 151.7, 148.4, 153.1 };
+        // Blade pass, then its harmonics; the higher ones carry the bite.
+        double[] harmonic = { 1.0, 0.55, 0.32, 0.22, 0.14, 0.09 };
+        int n = RATE;
+        double[] out = new double[n];
+        Random rnd = new Random(11);
+        double hiss = 0, rumble = 0;
+        for (int i = 0; i < n; i++) {
+            double t = (double) i / RATE;
+            double v = 0;
+            for (double f0 : base) {
+                for (int h = 0; h < harmonic.length; h++) {
+                    // Whole numbers of cycles over the second, so the loop joins seamlessly.
+                    double f = Math.round(f0 * (h + 1));
+                    v += harmonic[h] * Math.sin(2 * Math.PI * f * t);
+                }
+            }
+            v /= base.length * 2.2;
+
+            // Air noise: a bright hiss and a low rumble, both shaped so they do not click at the
+            // seam (they are faded across the join below).
+            double white = rnd.nextDouble() * 2 - 1;
+            hiss += (white - hiss) * 0.45;
+            rumble += (white - rumble) * 0.04;
+            v += hiss * 0.22 + rumble * 0.5;
+            out[i] = v;
+        }
+        crossfadeSeam(out, 900);
+        normalise(out, 0.82);
+        return out;
+    }
+
+    /** A short crack and tumble for hitting something. */
+    private static double[] crash() {
+        int n = RATE * 7 / 10;
+        double[] out = new double[n];
+        Random rnd = new Random(5);
+        double low = 0;
+        for (int i = 0; i < n; i++) {
+            double t = (double) i / RATE;
+            double white = rnd.nextDouble() * 2 - 1;
+            low += (white - low) * 0.06;
+            double crack = white * Math.exp(-t * 28);          // the plastic snapping
+            double thud = low * 2.2 * Math.exp(-t * 9);        // the body hitting the ground
+            double skitter = white * 0.25 * Math.exp(-t * 3) * (Math.sin(2 * Math.PI * 37 * t) > 0 ? 1 : 0.2);
+            out[i] = crack + thud + skitter;
+        }
+        normalise(out, 0.9);
+        return out;
+    }
+
+    /** Fade the end of the buffer into its own start, so a loop has no click at the join. */
+    private static void crossfadeSeam(double[] buf, int fade) {
+        for (int i = 0; i < fade; i++) {
+            double k = (double) i / fade;
+            int tail = buf.length - fade + i;
+            buf[tail] = buf[tail] * (1 - k) + buf[i] * k;
+        }
+    }
+
+    private static void normalise(double[] buf, double peak) {
+        double max = 1e-9;
+        for (double v : buf) max = Math.max(max, Math.abs(v));
+        double k = peak / max;
+        for (int i = 0; i < buf.length; i++) buf[i] *= k;
+    }
+
+    /** 16 bit mono PCM wav. */
+    private static byte[] wav(double[] samples) throws IOException {
+        ByteArrayOutputStream data = new ByteArrayOutputStream();
+        for (double s : samples) {
+            int v = (int) Math.round(Math.max(-1, Math.min(1, s)) * 32767);
+            data.write(v & 0xFF);
+            data.write((v >> 8) & 0xFF);
+        }
+        byte[] pcm = data.toByteArray();
+        ByteArrayOutputStream out = new ByteArrayOutputStream();
+        out.write("RIFF".getBytes("US-ASCII"));
+        writeInt(out, 36 + pcm.length);
+        out.write("WAVEfmt ".getBytes("US-ASCII"));
+        writeInt(out, 16);
+        writeShort(out, 1);                 // PCM
+        writeShort(out, 1);                 // mono
+        writeInt(out, RATE);
+        writeInt(out, RATE * 2);            // bytes per second
+        writeShort(out, 2);                 // block align
+        writeShort(out, 16);                // bits
+        out.write("data".getBytes("US-ASCII"));
+        writeInt(out, pcm.length);
+        out.write(pcm);
+        return out.toByteArray();
+    }
+
+    private static void writeInt(ByteArrayOutputStream o, int v) {
+        o.write(v & 0xFF); o.write((v >> 8) & 0xFF); o.write((v >> 16) & 0xFF); o.write((v >> 24) & 0xFF);
+    }
+
+    private static void writeShort(ByteArrayOutputStream o, int v) {
+        o.write(v & 0xFF); o.write((v >> 8) & 0xFF);
+    }
+
+    private MakeSounds() {}
+}

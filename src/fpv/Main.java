@@ -1,0 +1,193 @@
+package fpv;
+
+/**
+ * ZombieBuddy entry point and the Lua side of the mod, exposed as the table FPVDroneJ.
+ *
+ * Everything the game's Lua needs goes through here: the OSD reads telemetry, the keybinds send
+ * commands. Each method catches its own errors, so a broken drone never takes the UI down with it.
+ * Values arrive from Kahlua as Double / Boolean / String.
+ */
+@me.zed_0xff.zombie_buddy.Exposer.LuaClass(name = "FPVDroneJ")
+public final class Main {
+    public static final String VERSION = "0.1.0";
+    private static boolean attached;
+
+    public static void main(String[] args) {
+        info("FPV Drone " + VERSION + " loaded; waiting for Viewpoint to enable the addon");
+    }
+
+    // ---- called by the Viewpoint addon entry
+
+    public static void attached(boolean on) { attached = on; }
+
+    private static volatile boolean calibrationToSave;
+
+    static void calibrationDone() { calibrationToSave = true; }
+
+    // ---- Lua surface
+
+    public static String version() { return VERSION; }
+
+    public static Boolean ready() { return attached; }
+
+    public static Boolean flying() {
+        try { return attached && Drone.flying(); } catch (Throwable t) { return false; }
+    }
+
+    public static Boolean keyboardMode() {
+        try { return attached && Drone.keyboard; } catch (Throwable t) { return false; }
+    }
+
+    /** One comma separated line; FPV_OSD.lua names the fields. */
+    public static String telemetry() {
+        try { return attached ? Drone.telemetry() : ""; } catch (Throwable t) { return ""; }
+    }
+
+    /** "name,channelCount,calStage,secondsLeft,ch0,ch1,..." for the calibration screen. */
+    public static String channels() {
+        try { return attached ? Drone.radio.report() : ""; } catch (Throwable t) { return ""; }
+    }
+
+    public static void launch(Object x, Object y, Object level, Object yaw) {
+        try { Drone.launch(num(x), num(y), num(level), num(yaw)); }
+        catch (Throwable t) { error("launch", t); }
+    }
+
+    public static void land() {
+        try { Drone.land(); } catch (Throwable t) { error("land", t); }
+    }
+
+    public static void arm(Object on) {
+        try { Drone.arm(truth(on)); } catch (Throwable t) { error("arm", t); }
+    }
+
+    public static void mode(Object angle) {
+        try { Drone.mode(truth(angle)); } catch (Throwable t) { error("mode", t); }
+    }
+
+    // ---- the setup screen in the game
+
+    /** Start waiting for a stick or switch to be moved for this function (0..5). */
+    public static void bind(Object function) {
+        try { Drone.radio.startBinding((int) num(function)); } catch (Throwable t) { error("bind", t); }
+    }
+
+    public static void bindCancel() {
+        try { Drone.radio.cancelBinding(); } catch (Throwable t) { error("bindCancel", t); }
+    }
+
+    /** "channel,button,invert;..." for throttle, roll, pitch, yaw, mode, goggles. */
+    public static String bindings() {
+        try { return attached ? Drone.radio.bindings() : ""; } catch (Throwable t) { return ""; }
+    }
+
+    /** -1 when nothing is being bound, otherwise the function waiting for a stick. */
+    public static Double binding() {
+        try { return (double) Drone.radio.binding; } catch (Throwable t) { return -1.0; }
+    }
+
+    public static String bindMessage() {
+        try { return Drone.radio.bindMessage; } catch (Throwable t) { return ""; }
+    }
+
+    public static void flip(Object function) {
+        try { Drone.radio.flip((int) num(function)); } catch (Throwable t) { error("flip", t); }
+    }
+
+    public static void calibrateCentre() {
+        try { Drone.radio.centreNow(); } catch (Throwable t) { error("calibrateCentre", t); }
+    }
+
+    public static void calibrateEnds() {
+        try { Drone.radio.startEnds(); } catch (Throwable t) { error("calibrateEnds", t); }
+    }
+
+    /** The calibration as text at any time, for the setup screen's save button. */
+    public static String calibrationText() {
+        try { return attached ? Drone.radio.save() : ""; } catch (Throwable t) { return ""; }
+    }
+
+    public static void calibrate() {
+        try { Drone.radio.startCalibration(); } catch (Throwable t) { error("calibrate", t); }
+    }
+
+    public static void calibrateCancel() {
+        try { Drone.radio.cancelCalibration(); } catch (Throwable t) { error("calibrate", t); }
+    }
+
+    // ---- what the game thread feeds in (Lua runs there, this jar never touches the game itself)
+
+    /** Where the pilot is standing and which way they face: link range, and where to set it down. */
+    public static void pilot(Object x, Object y, Object level, Object yaw) {
+        try { Drone.pilot(num(x), num(y), num(level), num(yaw)); }
+        catch (Throwable t) { error("pilot", t); }
+    }
+
+    /** Arrow keys while flying: camera tilt up and down, field of view left and right. */
+    public static void tweakCamera(Object tilt, Object fov) {
+        try { Drone.tweakCamera(num(tilt), num(fov)); } catch (Throwable t) { error("tweakCamera", t); }
+    }
+
+    public static String camera() {
+        try {
+            return attached ? Radio.fmt(Drone.cameraTilt()) + "," + Radio.fmt(Drone.cameraFov()) : "";
+        } catch (Throwable t) { return ""; }
+    }
+
+    /** Weather wind: speed in km/h and the direction it blows towards, in degrees. */
+    public static void wind(Object kph, Object towardsDeg) {
+        try { Drone.wind(num(kph), num(towardsDeg)); } catch (Throwable t) { error("wind", t); }
+    }
+
+    /** The 3x3 of squares around the drone as nine '1'/'0' characters, from (dx -1, dy -1). */
+    public static void obstacleMap(Object ix, Object iy, Object bits) {
+        try {
+            Drone.obstacleMap((int) num(ix), (int) num(iy), bits == null ? null : bits.toString());
+        } catch (Throwable t) { error("obstacleMap", t); }
+    }
+
+    /** The calibration as text when there is a fresh one to write, otherwise empty. Lua saves it. */
+    public static String takeCalibration() {
+        try {
+            if (!calibrationToSave) return "";
+            calibrationToSave = false;
+            return Drone.radio.save();
+        } catch (Throwable t) { error("takeCalibration", t); return ""; }
+    }
+
+    public static void loadCalibration(Object text) {
+        try {
+            Drone.radio.load(text == null ? null : text.toString());
+            info("radio: calibration loaded");
+        } catch (Throwable t) { error("loadCalibration", t); }
+    }
+
+    /** Keyboard flying, for when no radio is plugged in. Sticks as -1..1, throttle 0..1. */
+    public static void keys(Object throttle, Object roll, Object pitch, Object yaw) {
+        try {
+            Drone.kbThrottle = num(throttle);
+            Drone.kbRoll = num(roll);
+            Drone.kbPitch = num(pitch);
+            Drone.kbYaw = num(yaw);
+        } catch (Throwable t) { error("keys", t); }
+    }
+
+    private static double num(Object o) { return o instanceof Number ? ((Number) o).doubleValue() : 0; }
+
+    private static boolean truth(Object o) {
+        if (o instanceof Boolean) return (Boolean) o;
+        if (o instanceof Number) return ((Number) o).doubleValue() != 0;
+        return false;
+    }
+
+    // ---- log, all of it tagged so console.txt can be grepped
+
+    public static void info(String m) { System.out.println("[FPVDrone] " + m); }
+    public static void warn(String m) { System.out.println("[FPVDrone] WARN " + m); }
+    public static void error(String m, Throwable t) {
+        System.out.println("[FPVDrone] ERROR " + m + ": " + t);
+        t.printStackTrace();
+    }
+
+    private Main() {}
+}
