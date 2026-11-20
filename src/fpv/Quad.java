@@ -140,11 +140,11 @@ public final class Quad {
             double[] e = euler();
             double wantRoll = Math.toRadians(maxLean) * clampStick(stickRoll);    // right stick, right side down
             double wantPitch = -Math.toRadians(maxLean) * clampStick(stickPitch); // stick away, nose down
-            tp = -angleP * (wantRoll - e[0]);
+            tp = angleP * (wantRoll - e[0]);
             tq = -angleP * (wantPitch - e[1]);
             tr = -rateFor(stickYaw, rateYaw);
         } else if (armed) {
-            tp = -rateFor(stickRoll, rateRoll);
+            tp = rateFor(stickRoll, rateRoll);
             tq = rateFor(stickPitch, ratePitch);
             tr = -rateFor(stickYaw, rateYaw);
         } else {
@@ -279,8 +279,23 @@ public final class Quad {
         q[0] /= n; q[1] /= n; q[2] /= n; q[3] /= n;
     }
 
-    /** Column i of the body to world rotation: 0 = forward, 1 = right, 2 = up. */
+    /**
+     * Column i of the body to world rotation: 0 = forward, 1 = LEFT, 2 = up.
+     *
+     * Left, not right. The world frame here is east, north, up, which is right handed, and in a
+     * right handed frame whose x is forward and z is up, the remaining axis points to the left -
+     * face east with up overhead and your left hand points north, which is +y. Reading column 1
+     * as "right" is what made the drone bank one way in the picture and fly the other way: the
+     * camera said right side down and the thrust leaned left. Use bodyRight() when you mean
+     * right.
+     */
     public double[] bodyAxis(int i) { return axisOf(q, i); }
+
+    /** The body's right: the opposite of column 1. */
+    public double[] bodyRight() {
+        double[] left = axisOf(q, 1);
+        return new double[]{ -left[0], -left[1], -left[2] };
+    }
 
     private static double[] axisOf(double[] q, int i) {
         double w = q[0], x = q[1], y = q[2], z = q[3];
@@ -293,10 +308,10 @@ public final class Quad {
 
     /** {roll, pitch, yaw} in radians, maths frame (yaw counter-clockwise from east). */
     public double[] euler() {
-        double[] f = bodyAxis(0), rt = bodyAxis(1), up = bodyAxis(2);
+        double[] f = bodyAxis(0), rt = bodyRight(), up = bodyAxis(2);
         double pitch = Math.asin(Math.max(-1, Math.min(1, f[2])));
         double yaw = Math.atan2(f[1], f[0]);
-        double roll = Math.atan2(-rt[2], up[2]);
+        double roll = Math.atan2(-rt[2], up[2]);        // right side below the horizon is positive
         return new double[]{roll, pitch, yaw};
     }
 
@@ -346,10 +361,11 @@ public final class Quad {
         double[] cq = camQuat();
         double[] f = axisOf(cq, 0);
         if (Math.abs(f[2]) < NEAR_VERTICAL) {
-            double[] rt = axisOf(cq, 1), up = axisOf(cq, 2);
+            double[] left = axisOf(cq, 1), up = axisOf(cq, 2);
             lastPitch = Math.toDegrees(Math.asin(Math.max(-1, Math.min(1, f[2]))));
             lastYaw = near(lastYaw, Math.toDegrees(Math.atan2(-f[1], f[0])));
-            lastRoll = near(lastRoll, Math.toDegrees(Math.atan2(-rt[2], up[2])));
+            // Column 1 is the camera's left, so the right's height is its negative.
+            lastRoll = near(lastRoll, Math.toDegrees(Math.atan2(left[2], up[2])));
             return;
         }
         double[] up = axisOf(cq, 2);

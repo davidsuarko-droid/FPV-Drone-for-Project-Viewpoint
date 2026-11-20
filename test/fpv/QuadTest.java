@@ -22,6 +22,7 @@ public final class QuadTest {
         windIsBounded();
         rotationKeepsGoing();
         fliesWhereItLooks();
+        banksTowardsItsLean();
         loopsAndFliesInverted();
         disarmedFalls();
         packRunsDown();
@@ -419,6 +420,37 @@ public final class QuadTest {
             check("facing " + r(heading) + ": moved " + r(travelled) + " m towards " + r(wentTo)
                             + " while the camera said " + r(facing) + ", off by " + r(off),
                     travelled > 3 && off < 12);
+        }
+    }
+
+    /**
+     * Bank right, go right. The forward tests all passed while this was wrong, because flying
+     * forward does not care which way the lateral axis points - and this is the one the pilot
+     * actually felt: "it banks right and flies left, accelerating".
+     */
+    private static void banksTowardsItsLean() {
+        for (double heading : new double[]{ 0, 90, 180, 270 }) {
+            Quad q = new Quad();
+            q.camAngle = 0;
+            q.reset(0, 0, 50, heading);
+            q.armed = true;
+            q.angleMode = true;
+            q.throttle = 0.62;
+            q.stickRoll = 1;                       // hold it over to the right
+            run(q, 2.5);
+
+            double gx = q.pos[0], gy = -q.pos[1];                 // game axes, x east y south
+            double wentTo = Math.toDegrees(Math.atan2(gy, gx));
+            // Right of the camera's heading is heading + 90 in the game's axes.
+            double expected = heading + 90;
+            double off = Math.abs(((wentTo - expected) % 360 + 540) % 360 - 180);
+            double moved = Math.sqrt(gx * gx + gy * gy);
+
+            check("facing " + r(heading) + ", banked right: moved " + r(moved) + " m towards "
+                            + r(wentTo) + ", right of the nose is " + r(expected)
+                            + ", off by " + r(off),
+                    moved > 2 && off < 15);
+            check("and the picture says right side down, roll " + r(q.vpRoll()), q.vpRoll() > 10);
         }
     }
 
