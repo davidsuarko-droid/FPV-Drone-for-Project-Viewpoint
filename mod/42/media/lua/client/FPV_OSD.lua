@@ -380,6 +380,11 @@ local function pushSolidMap()
         end
     end
     FPVDroneJ.obstacleMap(ix, iy, table.concat(bits))
+
+    -- Under a roof there is no weather wind, so the flight model is told where it is.
+    local here = cell:getGridSquare(ix, iy, lvl)
+    local outside = here == nil or tryNum(function() return here:isOutside() and 1 or 0 end, 1) == 1
+    FPVDroneJ.indoors(not outside)
 end
 
 local function saveCalibrationIfFresh()

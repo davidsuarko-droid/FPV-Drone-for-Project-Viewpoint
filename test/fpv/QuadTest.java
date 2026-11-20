@@ -20,6 +20,7 @@ public final class QuadTest {
         realQuadBehaviour();
         switchDetents();
         windIsBounded();
+        rotationKeepsGoing();
         loopsAndFliesInverted();
         disarmedFalls();
         packRunsDown();
@@ -359,6 +360,36 @@ public final class QuadTest {
         }
         check("gusts move it about without running away: worst " + r(worst * 3.6) + " km/h",
                 worst * 3.6 > 5 && worst * 3.6 < 45);
+    }
+
+    /**
+     * A roll and a flip have to keep turning the same way all the way round. The angles handed
+     * to the camera are allowed to run past 180 for exactly this reason: Viewpoint eases between
+     * poses, and a jump from +179 to -179 would send it the long way about.
+     */
+    private static void rotationKeepsGoing() {
+        for (int axis = 0; axis < 2; axis++) {
+            Quad q = fresh();
+            q.throttle = 0.5;
+            if (axis == 0) q.stickRoll = 1; else q.stickPitch = -1;
+            String what = axis == 0 ? "roll" : "flip";
+            double before = axis == 0 ? q.vpRoll() : q.vpPitch();
+            double worstStep = 0, turned = 0;
+            double prev = axis == 0 ? q.vpRoll() : q.vpPitch();
+            for (int i = 0; i < 180; i++) {             // three seconds, several turns
+                q.step(1 / 60.0);
+                double now = axis == 0 ? q.vpRoll() : q.vpPitch();
+                worstStep = Math.max(worstStep, Math.abs(now - prev));
+                prev = now;
+            }
+            turned = Math.abs(prev - before);
+            check(what + ": the angle never jumps, worst step " + r(worstStep) + " deg",
+                    worstStep < 25);
+            if (axis == 0) {
+                check("roll: it keeps turning the same way, " + r(turned) + " deg in three seconds",
+                        turned > 1500);
+            }
+        }
     }
 
     private static void disarmedFalls() {

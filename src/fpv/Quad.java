@@ -348,8 +348,8 @@ public final class Quad {
         if (Math.abs(f[2]) < NEAR_VERTICAL) {
             double[] rt = axisOf(cq, 1), up = axisOf(cq, 2);
             lastPitch = Math.toDegrees(Math.asin(Math.max(-1, Math.min(1, f[2]))));
-            lastYaw = Math.toDegrees(Math.atan2(-f[1], f[0]));
-            lastRoll = Math.toDegrees(Math.atan2(-rt[2], up[2]));
+            lastYaw = near(lastYaw, Math.toDegrees(Math.atan2(-f[1], f[0])));
+            lastRoll = near(lastRoll, Math.toDegrees(Math.atan2(-rt[2], up[2])));
             return;
         }
         double[] up = axisOf(cq, 2);
@@ -359,8 +359,23 @@ public final class Quad {
         double hx = down ? up[0] : -up[0];
         double hy = down ? up[1] : -up[1];
         lastPitch = down ? -89 : 89;
-        lastYaw = Math.toDegrees(Math.atan2(-hy, hx));
-        lastRoll = 0;
+        lastYaw = near(lastYaw, Math.toDegrees(Math.atan2(-hy, hx)));
+        lastRoll = near(lastRoll, 0);
+    }
+
+    /**
+     * The same angle, written as the number closest to the one before it.
+     *
+     * An angle read back from a rotation comes out between -180 and 180, so a quad rolling
+     * through inverted hands the camera +179 and then -179: the same place, a 358 degree jump on
+     * paper. Viewpoint eases the camera between the poses it is given, so it dutifully swings
+     * the long way round - which is why a roll or a flip looked like the drone was fighting
+     * itself at the far side. Letting the number run on past 180 keeps the motion what it is.
+     */
+    private static double near(double previous, double angle) {
+        double d = angle - previous;
+        d -= 360 * Math.floor(d / 360 + 0.5);
+        return previous + d;
     }
 
     public double vpYaw() { return lastYaw; }

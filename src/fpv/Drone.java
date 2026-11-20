@@ -59,6 +59,9 @@ public final class Drone {
     // Pushed in from Lua on the game thread.
     private static volatile double pilotX, pilotY, pilotLevel, pilotYaw;
     private static volatile boolean pilotKnown;
+    private static volatile boolean sheltered;
+    private static double shelter = 1;
+    private static double windSpeed, windTowards;
     private static boolean toggleWasOn;
     private static boolean armBlocked;
     private static long lowSince;
@@ -214,11 +217,8 @@ public final class Drone {
         // Capped at 7 m/s: that is about 15 mph, the steady wind a five inch quad is flown in
         // routinely. Anything the game's weather claims above that would shove the drone about
         // harder than the real thing ever does, and the flight model adds gusts on top anyway.
-        double speed = Math.min(7.0, kph * windScale / 3.6);
-        double r = Math.toRadians(towardsDeg);
-        quad.windMean[0] = Math.sin(r) * speed;       // east
-        quad.windMean[1] = Math.cos(r) * speed;       // north
-        quad.windMean[2] = 0;
+        windSpeed = Math.min(7.0, kph * windScale / 3.6);
+        windTowards = towardsDeg;
     }
 
     /**
@@ -227,6 +227,24 @@ public final class Drone {
      * (dx -1, dy -1). Keeping the whole patch is what lets the drone have a width instead of
      * being a point - it clips a wall when its props reach it, not when its centre crosses in.
      */
+    /** Lua says whether the square the drone is over is under a roof. */
+    public static void indoors(boolean inside) { sheltered = inside; }
+
+    /**
+     * Put the weather's wind where the drone is. Indoors there is almost none of it - a quad in
+     * a room is not fighting the gale outside - and the change is eased over about a second so
+     * that flying in through a window does not snap the air off.
+     */
+    private static void applyWind(double dt) {
+        double want = sheltered ? 0.08 : 1.0;
+        shelter += (want - shelter) * Math.min(1, dt / 0.8);
+        double speed = windSpeed * shelter;
+        double r = Math.toRadians(windTowards);
+        quad.windMean[0] = Math.sin(r) * speed;       // east
+        quad.windMean[1] = Math.cos(r) * speed;       // north
+        quad.windMean[2] = 0;
+    }
+
     public static void obstacleMap(int ix, int iy, String bits) {
         int b = 0;
         if (bits != null) {
@@ -403,6 +421,7 @@ public final class Drone {
             lastNs = now;
 
             sticks();
+            applyWind(dt);
             armOnThrottleDown();
             quad.step(dt);
             flightSeconds += dt;

@@ -144,6 +144,11 @@ public final class Main {
     }
 
     /** The 3x3 of squares around the drone as nine '1'/'0' characters, from (dx -1, dy -1). */
+    /** True when the drone is under a roof: the weather's wind does not reach in there. */
+    public static void indoors(Object inside) {
+        try { Drone.indoors(truth(inside)); } catch (Throwable t) { error("indoors", t); }
+    }
+
     public static void obstacleMap(Object ix, Object iy, Object bits) {
         try {
             Drone.obstacleMap((int) num(ix), (int) num(iy), bits == null ? null : bits.toString());
