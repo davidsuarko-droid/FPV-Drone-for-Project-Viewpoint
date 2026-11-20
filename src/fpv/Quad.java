@@ -18,9 +18,9 @@ public final class Quad {
     // the max rate, the centre sensitivity sets how sharp the stick is around the middle, and the
     // expo bends the travel in between - which is what makes a quad feel calm around centre and
     // fast at the ends instead of twitchy everywhere. Defaults are what people actually fly.
-    public double rateRoll = 700, ratePitch = 700, rateYaw = 600;   // deg/s at full stick
-    public double centreSens = 200;     // deg/s, the slope around centre stick
-    public double expo = 0.54;
+    public double rateRoll = 700, ratePitch = 700, rateYaw = 700;   // deg/s at full stick
+    public double centreSens = 210;     // deg/s, the slope around centre stick
+    public double expo = 0.57;
     public double tauRate = 0.025;      // s, how fast the loop reaches the asked rate
     public double maxAngAcc = 140.0;    // rad/s^2, motor authority ceiling
     public double motorTau = 0.045;     // s, how long the motors take to change speed
@@ -68,7 +68,23 @@ public final class Quad {
      * is what lets you hang inverted instead of falling out of a flip.
      */
     public boolean mode3D = false;
-    public double[] wind = {0, 0, 0};   // m/s, ENU
+    /**
+     * Wind, in metres per second, ENU. `windMean` is what the weather says; what the drone
+     * actually feels is that plus gusts plus buffeting, which is the honest way round.
+     *
+     * For a 650 gram five inch quad the steady wind is rarely the problem - it just means the
+     * drone leans into it and drifts if you let it. What throws it about is the gusting: pilots
+     * fly in 15-20 mph of steady wind routinely and get caught out by gusts half again as
+     * strong, and by the mechanical turbulence that rolls off buildings and trees. So the steady
+     * part is capped low, and the character comes from two noise terms: slow gusts of a few
+     * seconds and fast buffeting of a fraction of a second.
+     */
+    public double[] windMean = {0, 0, 0};
+    public double[] wind = {0, 0, 0};   // what it feels this instant: mean + gust + buffet
+    public double gustiness = 0.45;     // gust size as a share of the steady wind
+    public double turbulence = 0.7;     // m/s of broadband buffeting in moving air
+    private final double[] gust = new double[3];
+    private final double[] buffet = new double[3];
 
     /**
      * Sticks, -1..1 (throttle 0..1). What the pilot sees in the goggles: roll+ tips the horizon
@@ -198,6 +214,16 @@ public final class Quad {
         wash += (churn - wash) * Math.min(1, dt / 0.25);
         double[] up = bodyAxis(2);
         double ax = up[0] * force, ay = up[1] * force, az = up[2] * force - mass * G;
+
+        // ---- what the air is doing right now
+        double meanSpeed = Math.sqrt(windMean[0] * windMean[0] + windMean[1] * windMean[1]);
+        double gustShake = turbulence * Math.min(1, meanSpeed / 4.0);
+        for (int i = 0; i < 3; i++) {
+            double gustSize = gustiness * meanSpeed * (i == 2 ? 0.3 : 1);
+            gust[i] += (noise.nextGaussian() * gustSize - gust[i]) * Math.min(1, dt / 3.0);
+            buffet[i] += (noise.nextGaussian() * gustShake - buffet[i]) * Math.min(1, dt / 0.4);
+            wind[i] = windMean[i] + gust[i] + buffet[i];
+        }
 
         // ---- drag on the airspeed, per body axis
         double rx = vel[0] - wind[0], ry = vel[1] - wind[1], rz = vel[2] - wind[2];

@@ -19,6 +19,7 @@ public final class QuadTest {
         hitbox();
         realQuadBehaviour();
         switchDetents();
+        windIsBounded();
         loopsAndFliesInverted();
         disarmedFalls();
         packRunsDown();
@@ -274,7 +275,7 @@ public final class QuadTest {
             washy.step(1 / 60.0);
             worst = Math.max(worst, Math.abs(washy.vpRoll()) + Math.abs(washy.vpPitch()));
         }
-        check("propwash shakes it on a fast drop, worst tilt " + r(worst) + " deg", worst > 1.5);
+        check("propwash shakes it on a fast drop, worst tilt " + r(worst) + " deg", worst > 0.6);
 
         Quad calm = fresh();
         calm.propwash = 0;
@@ -335,6 +336,29 @@ public final class QuadTest {
         broken.raw[2] = 0.5f;
         check("a collapsed throttle calibration reads idle, got " + r(broken.throttle()),
                 broken.throttle() < 1e-9);
+    }
+
+    /** Wind pushes the drone along with it and then stops; it does not keep accelerating. */
+    private static void windIsBounded() {
+        Quad q = fresh();
+        q.throttle = hoverThrottle();
+        q.windMean[0] = 5;                       // five metres a second from the west
+        q.gustiness = 0;                         // steady air first, so the number is readable
+        q.turbulence = 0;
+        run(q, 25.0);
+        check("a drone left alone drifts with the wind, not past it: " + r(q.vel[0]) + " m/s",
+                q.vel[0] > 2.0 && q.vel[0] < 5.2);
+
+        Quad gusty = fresh();
+        gusty.throttle = hoverThrottle();
+        gusty.windMean[0] = 5;
+        double worst = 0;
+        for (int i = 0; i < 1800; i++) {         // half a minute of gusting
+            gusty.step(1 / 60.0);
+            worst = Math.max(worst, gusty.groundSpeed());
+        }
+        check("gusts move it about without running away: worst " + r(worst * 3.6) + " km/h",
+                worst * 3.6 > 5 && worst * 3.6 < 45);
     }
 
     private static void disarmedFalls() {

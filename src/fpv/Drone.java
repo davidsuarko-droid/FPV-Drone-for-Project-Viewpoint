@@ -211,11 +211,14 @@ public final class Drone {
      * push the drone sideways hard enough to look like a fault - so they are scaled and capped.
      */
     public static void wind(double kph, double towardsDeg) {
-        double speed = Math.min(15.0, kph * windScale / 3.6);
+        // Capped at 7 m/s: that is about 15 mph, the steady wind a five inch quad is flown in
+        // routinely. Anything the game's weather claims above that would shove the drone about
+        // harder than the real thing ever does, and the flight model adds gusts on top anyway.
+        double speed = Math.min(7.0, kph * windScale / 3.6);
         double r = Math.toRadians(towardsDeg);
-        quad.wind[0] = Math.sin(r) * speed;       // east
-        quad.wind[1] = Math.cos(r) * speed;       // north
-        quad.wind[2] = 0;
+        quad.windMean[0] = Math.sin(r) * speed;       // east
+        quad.windMean[1] = Math.cos(r) * speed;       // north
+        quad.windMean[2] = 0;
     }
 
     /**
