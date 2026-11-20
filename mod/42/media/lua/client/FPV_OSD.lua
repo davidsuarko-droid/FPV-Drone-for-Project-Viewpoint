@@ -323,14 +323,17 @@ local function soundTick(flying)
     -- throttle only decides how high and how loud. A free emitter can be taken back by the
     -- game, which used to leave a handle we thought was still playing and a silent drone, so
     -- the handle is checked each tick and started again when it has gone.
-    if motorSound and emitter.isPlaying then
+    if motorSound then
         local ok, playing = pcall(function() return emitter:isPlaying(motorSound) end)
-        if ok and not playing then motorSound = nil end
+        if ok and playing == false then motorSound = nil end
     end
     if T.armed == 1 then
         if not motorSound then
             local ok, h = pcall(function() return emitter:playSound("FPVDroneMotor") end)
-            motorSound = ok and h or nil
+            motorSound = (ok and h) or nil
+            -- A free emitter the world has taken back will never play again, so it is dropped
+            -- and the next tick asks for a fresh one rather than talking to a dead one forever.
+            if not motorSound then emitter = nil return end
         end
         if motorSound then
             local load = (T.thr or 0) / 100
@@ -442,7 +445,7 @@ local function onTick()
     if not FPVDroneJ or not FPVDroneJ.ready() then return end
 
     saveCalibrationIfFresh()
-    soundTick(FPVDroneJ.flying())
+    pcall(soundTick, FPVDroneJ.flying())   -- a sound that will not play must not stop the OSD
 
     -- Always: the drone can be sent up by a switch on the radio, and that needs to know where
     -- the pilot is standing before it happens.
