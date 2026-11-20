@@ -33,16 +33,21 @@ public final class MakeSounds {
         // quad. A 5 inch two blade prop at a lazy 9500 rpm passes a blade 317 times a second,
         // and the game stretches that up to about 620 Hz at full throttle - which is a 5 inch
         // on 4S, not the low drone of a big cinelifter.
-        double[] base = { 317.0, 323.5, 311.0, 329.0 };
-        // Blade pass, then its harmonics; the higher ones carry the bite.
-        double[] harmonic = { 1.0, 0.55, 0.32, 0.22, 0.14, 0.09 };
+        // Four motors, but only just apart. A wide spread beats several times a second, and
+        // that throb is heard as the sound stuttering rather than as character; a percent or so
+        // between them gives the gentle one or two hertz of a real quad.
+        double[] base = { 317.0, 318.6, 315.8, 319.9 };
+        // Blade pass and its harmonics. The fifth and sixth land where the ear is sharpest,
+        // and the game stretches the whole clip up by a further two thirds at full throttle,
+        // so they are kept faint - loud ones are what made it hard to listen to.
+        double[] harmonic = { 1.0, 0.45, 0.22, 0.12, 0.06, 0.03 };
         // Three seconds, not one: a one second loop of a steady tone over steady hiss is short
         // enough that the ear learns it and hears the join come round again.
         double seconds = 3;
         int n = (int) (RATE * seconds);
         double[] out = new double[n];
         Random rnd = new Random(11);
-        double hiss = 0, rumble = 0;
+        double hiss = 0, rumble = 0, soft = 0;
         for (int i = 0; i < n; i++) {
             double t = (double) i / RATE;
             double v = 0;
@@ -55,15 +60,18 @@ public final class MakeSounds {
                     v += harmonic[h] * Math.sin(2 * Math.PI * f * t);
                 }
             }
-            v /= base.length * 2.2;
+            v /= base.length * 1.9;
 
-            // Air noise: a bright hiss and a low rumble, both shaped so they do not click at the
-            // seam (they are faded across the join below).
+            // The air they throw down. Enough to sit under the note, not enough to be heard as
+            // static: the old mix had the rumble nearly as loud as the motors themselves.
             double white = rnd.nextDouble() * 2 - 1;
-            hiss += (white - hiss) * 0.45;
+            hiss += (white - hiss) * 0.30;
             rumble += (white - rumble) * 0.04;
-            v += hiss * 0.22 + rumble * 0.5;
-            out[i] = v;
+            v += hiss * 0.09 + rumble * 0.18;
+
+            // A gentle top off the whole thing, so nothing is harsh once the game pitches it up.
+            soft += (v - soft) * 0.55;
+            out[i] = soft;
         }
         crossfadeSeam(out, 1800);
         normalise(out, 0.82);

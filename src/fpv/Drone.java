@@ -45,7 +45,7 @@ public final class Drone {
     private static double rangeM = 400;
     private static boolean physicalCamera = true;
     /** Hear the motors from the pilot rather than from the drone: no panning, but never uneven. */
-    static boolean soundAtPilot = true;
+    static boolean soundAtPilot = false;
     private static boolean modeSwitchPicksCamera = false;
     private static boolean noCrash = true;
     private static double windScale = 0.3;
@@ -539,8 +539,19 @@ public final class Drone {
         signal = Math.max(0, Math.min(1, 1.15 - distance / rangeM));
 
         OptionalDouble ground = state.terrainHeight(gx, gy);
-        double floorM = (ground.isPresent() ? ground.getAsDouble() : homeZ) * LEVEL_M;
         double altM = homeZ * LEVEL_M + quad.pos[2];
+        if (ground.isEmpty()) {
+            // Out past what the game has streamed in there is no ground to know about, so there
+            // is nothing to hit. Taking the launch height as the floor instead - which is what
+            // this did - dropped an invisible slab under the drone the moment it flew out of
+            // the loaded squares, and it crashed into thin air.
+            quad.clearance = Double.POSITIVE_INFINITY;
+            if (!crashed) status = quad.armed ? (quad.angleMode ? "angle" : "acro") : "falling";
+            double[] far = new double[3];
+            if (quad.armed && solidPush(gx, gy, far)) hitSolid(far);
+            return;
+        }
+        double floorM = ground.getAsDouble() * LEVEL_M;
         quad.clearance = altM - floorM;        // the flight model floats it near the ground
         if (altM <= floorM + 0.04) {
             boolean hard = quad.vel[2] < -3.0 || quad.groundSpeed() > 6.0;

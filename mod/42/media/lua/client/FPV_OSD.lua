@@ -299,6 +299,9 @@ end
 
 local emitter, motorSound, wasCrashed, atPlayer, fails = nil, nil, false, false, 0
 local gone, lastPos, revs = 0, nil, 0
+--- How far from the pilot the sound may be placed. Beyond the loaded squares it is not heard
+--- at all, so it stops well inside them.
+local NEAR_ENOUGH = 20
 
 --- Says a thing to console.txt once and never again, so a sound that will not play leaves an
 --- explanation behind without filling the log with it.
@@ -357,21 +360,28 @@ local function soundTick(flying)
             end
         end
     end
-    -- Every frame, so the panning sweeps rather than steps: moving it only every quarter of a
-    -- square made the sound hop from ear to ear instead of travelling between them.
-    if not atPlayer then pcall(function() emitter:setPos(x, y, z) end) end
+    -- Where the sound is put, as opposed to where the drone is.
+    --
+    -- A free emitter stops being heard once it sits outside the squares the game has streamed
+    -- in - which is exactly where the drone goes - and that was the long silence: it only woke
+    -- when a crash sound was played on it. So the emitter is kept on the line from the pilot to
+    -- the drone, but no further out than NEAR_ENOUGH squares. The direction is the drone's, so
+    -- it still comes from the right side; only the distance is a polite fiction, and the
+    -- volume below does the real distance anyway.
+    local sx, sy, sz = x, y, z
+    local p = getPlayer()
+    if p then
+        local dx, dy = x - p:getX(), y - p:getY()
+        local d = math.sqrt(dx * dx + dy * dy)
+        if d > NEAR_ENOUGH then
+            sx, sy, sz = p:getX() + dx / d * NEAR_ENOUGH, p:getY() + dy / d * NEAR_ENOUGH, p:getZ()
+        end
+    end
+    if not atPlayer then pcall(function() emitter:setPos(sx, sy, sz) end) end
 
     -- Armed means the props are turning, so the note is there from the moment you arm; the
     -- throttle only decides how high and how loud. A handle can stop on its own and an emitter
     -- can be taken back by the game, so both are checked and taken again when they have gone.
-    -- A handle that reads as silent for a moment is normal; one that reads silent for a whole
-    -- second is really gone. Restarting on the first false reading meant restarting every few
-    -- frames, and every restart anchors the sound afresh - which is the stutter you could hear.
-    if motorSound then
-        local ok, playing = pcall(function() return emitter:isPlaying(motorSound) end)
-        if ok and playing == false then gone = gone + 1 else gone = 0 end
-        if gone > 60 then motorSound, gone = nil, 0 end
-    end
     if T.armed == 1 then
         if not motorSound then
             -- A loop in Project Zomboid is asked for by the call, not just by the script.
@@ -396,8 +406,9 @@ local function soundTick(flying)
         revs = revs + (want - revs) * 0.12
         -- On the pilot's emitter the game does no distance for us, so it is done here: the
         -- drone fades as it goes away, but never to nothing - it is the thing you are flying.
-        local near = 1
-        if atPlayer then near = math.max(0.15, 1 - (T.dist or 0) / 60) end
+        -- The emitter may be standing in for the drone, so the fall-off is ours to do: it
+        -- fades as the drone goes away, but never to nothing - it is the thing you are flying.
+        local near = math.max(0.15, 1 - (T.dist or 0) / 60)
         pcall(function()
             emitter:setPitch(motorSound, 0.70 + 1.25 * revs)
             emitter:setVolume(motorSound, (0.30 + 0.70 * revs) * near)
