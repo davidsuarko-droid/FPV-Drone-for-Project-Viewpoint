@@ -17,6 +17,7 @@ public final class QuadTest {
         angleModeLevelsOff();
         cameraTilt();
         hitbox();
+        slidesAlongWalls();
         realQuadBehaviour();
         switchDetents();
         windIsBounded();
@@ -243,6 +244,27 @@ public final class QuadTest {
     }
 
     /** The things a quad does that a plain thrust-and-drag model does not. */
+    /**
+     * Brushing a wall has to slide, not stick. A drone held against one used to have all of its
+     * velocity wiped every frame, so full throttle would not move it - which is what turned a
+     * lap round a post into being glued to it.
+     */
+    private static void slidesAlongWalls() {
+        // Only the square to the east is solid, so out is westwards: push[0] = -1.
+        Drone.obstacleMap(10, 20, "000001000");
+        double[] push = new double[3];
+        check("a wall to the east pushes back west",
+                Drone.solidPush(10.95, 20.5, push) && push[0] < -0.99 && Math.abs(push[1]) < 0.01);
+        check("and says how deep it is in, " + r(push[2]) + " m", push[2] > 0 && push[2] < 0.3);
+
+        // The square to the south, so out is northwards - the game counts y southwards.
+        Drone.obstacleMap(10, 20, "000000010");
+        check("a wall to the south pushes back north",
+                Drone.solidPush(10.5, 20.95, push) && push[1] < -0.99 && Math.abs(push[0]) < 0.01);
+
+        check("open air pushes nowhere", !Drone.solidPush(10.5, 20.08, push));
+    }
+
     private static void realQuadBehaviour() {
         // A hard roll is made by pushing two motors harder, and they run out: height is lost.
         double hover = hoverThrottle();

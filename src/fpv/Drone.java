@@ -256,9 +256,18 @@ public final class Drone {
 
     /** Does the airframe, as a disc of hitRadius, reach into a solid square? (QuadTest checks it.) */
     static boolean touchesSolid(double gx, double gy) {
+        return solidPush(gx, gy, new double[3]);
+    }
+
+    /**
+     * The same test, but it also says which way out and how far: push[0..1] is a unit vector in
+     * the game's axes pointing away from what was hit, push[2] is how deep the airframe is in.
+     * The deepest of the squares it touches wins, which is the one worth getting out of.
+     */
+    static boolean solidPush(double gx, double gy, double[] push) {
         int bits = solidBits;
         if (bits == 0) return false;
-        double r2 = hitRadius * hitRadius;
+        double best = -1, bx = 0, by = 0;
         for (int dy = -1; dy <= 1; dy++) {
             for (int dx = -1; dx <= 1; dx++) {
                 if ((bits & (1 << ((dy + 1) * 3 + dx + 1))) == 0) continue;
@@ -266,10 +275,23 @@ public final class Drone {
                 double cx = Math.max(tx, Math.min(tx + 1, gx)); // nearest point of that square
                 double cy = Math.max(ty, Math.min(ty + 1, gy));
                 double ex = gx - cx, ey = gy - cy;
-                if (ex * ex + ey * ey < r2) return true;
+                double d = Math.sqrt(ex * ex + ey * ey);
+                if (d >= hitRadius) continue;
+                double depth = hitRadius - d;
+                if (depth <= best) continue;
+                best = depth;
+                if (d > 1e-6) { bx = ex / d; by = ey / d; }
+                else {
+                    // Centre inside the square: out is away from the middle of it.
+                    double mx = gx - (tx + 0.5), my = gy - (ty + 0.5);
+                    double m = Math.sqrt(mx * mx + my * my);
+                    if (m > 1e-6) { bx = mx / m; by = my / m; } else { bx = 0; by = -1; }
+                }
             }
         }
-        return false;
+        if (best < 0) return false;
+        push[0] = bx; push[1] = by; push[2] = best;
+        return true;
     }
 
     // ---- commands
@@ -529,13 +551,38 @@ public final class Drone {
         }
 
         // A wall, a window, a tree: hit when the airframe reaches it, not when its centre does.
-        if (quad.armed && touchesSolid(gx, gy)) crash("hit something solid");
+        double[] push = new double[3];
+        if (quad.armed && solidPush(gx, gy, push)) hitSolid(push);
+    }
+
+    /**
+     * Push the drone back out of whatever it has reached into, and take away only the speed that
+     * was going into it.
+     *
+     * Killing all of the speed instead - which is what this used to do - meant that a drone
+     * resting against a wall had its velocity wiped every frame: full throttle and it would not
+     * budge, which is no way to turn round a post. Now it slides along what it is touching, the
+     * way a quad brushing a wall does, and bleeds a little speed into the scrape.
+     */
+    private static void hitSolid(double[] push) {
+        double nx = push[0], ny = push[1], depth = push[2];
+        // The map counts y southwards, the flight model northwards.
+        double fx = nx, fy = -ny;
+        quad.pos[0] += fx * depth;
+        quad.pos[1] += fy * depth;
+        double into = quad.vel[0] * fx + quad.vel[1] * fy;
+        if (into < 0) {                                  // only when it is still going in
+            quad.vel[0] -= fx * into * 1.2;              // stop it, with a fifth of it back
+            quad.vel[1] -= fy * into * 1.2;
+            quad.vel[0] *= 0.85; quad.vel[1] *= 0.85;    // and a scrape along the surface
+            crash("hit something solid");
+        }
     }
 
     private static void crash(String why) {
-        // Hitting something always stops the drone - "never breaks" means it survives the hit,
-        // not that it flies through walls. Getting that wrong let it pass through houses.
-        quad.vel[0] *= -0.2; quad.vel[1] *= -0.2; quad.vel[2] = 0;
+        // Stopping the drone is the caller's business - hitSolid pushes it out and takes away
+        // the speed going into the wall, the ground does its own thing - because wiping all of
+        // the velocity here left a drone against a wall unable to move at full throttle.
         if (noCrash) { status = "bumped: " + why; return; }
         if (crashed) return;
         crashed = true;
@@ -547,7 +594,12 @@ public final class Drone {
     private static void pose() {
         if (claim == null) {
             claim = ctx.camera().claim(physicalCamera);
-            viewLock = ctx.camera().view().request(ViewMode.FIRST_PERSON);
+            // Going out again before the view has finished going back - six frames - used to ask
+            // for a second view claim while the first was still open, which Viewpoint refuses.
+            // The one we already hold is simply pointed back into the goggles instead.
+            restoreFrames = 0;
+            if (viewLock == null) viewLock = ctx.camera().view().request(ViewMode.FIRST_PERSON);
+            else viewLock.request(ViewMode.FIRST_PERSON);
         }
         if (!claim.held()) { status = "camera taken by something else"; return; }
         claim.pose(homeX + quad.pos[0], homeY - quad.pos[1], homeZ + quad.pos[2] / LEVEL_M,

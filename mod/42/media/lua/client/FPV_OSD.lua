@@ -298,12 +298,23 @@ end
 
 -- ---------------------------------------------------------------- звук
 
-local emitter, motorSound, wasCrashed
+local emitter, motorSound, wasCrashed, atPlayer, fails = nil, nil, false, false, 0
 
---- Motors, heard from where the drone actually is. The clip is one second of blade pass and the
---- game stretches its pitch with the throttle, the way a quad's note climbs with the revs. The
---- emitter sits at the drone, so the game does the distance and the direction by itself - fly
---- past your own character and you hear it go by.
+--- Says a thing to console.txt once and never again, so a sound that will not play leaves an
+--- explanation behind without filling the log with it.
+local said = {}
+local function say(key, msg)
+    if said[key] then return end
+    said[key] = true
+    print("[FPVDrone] sound: " .. tostring(msg))
+end
+
+--- Motors, heard from where the drone actually is. The clip is three seconds of blade pass and
+--- the game stretches its pitch with the throttle, the way a quad's note climbs with the revs.
+--- The emitter sits at the drone, so the game does the distance and the direction by itself -
+--- fly past your own character and you hear it go by. If the world will not give out a free
+--- emitter, or hands back one that plays nothing, the player's own emitter takes over: the
+--- sound then comes from the pilot rather than the drone, which is worth more than silence.
 local function soundTick(flying)
     if not flying then
         if emitter and motorSound then pcall(function() emitter:stopSound(motorSound) end) end
@@ -312,36 +323,57 @@ local function soundTick(flying)
         return
     end
     local x, y, z = T.wx or 0, T.wy or 0, T.wlevel or 0
+    say("gate", "flying, armed=" .. tostring(T.armed) .. " thr=" .. tostring(T.thr)
+            .. " at " .. tostring(x) .. "," .. tostring(y) .. "," .. tostring(z))
+
     if not emitter then
-        local ok, e = pcall(function() return getWorld():getFreeEmitter(x, y, z) end)
-        if not ok then return end
-        emitter = e
+        if fails < 3 then
+            local ok, e = pcall(function() return getWorld():getFreeEmitter(x, y, z) end)
+            if ok and e then emitter, atPlayer = e, false
+            else say("free", "getFreeEmitter said " .. tostring(e)) end
+        end
+        if not emitter then
+            local ok, e = pcall(function() return getPlayer():getEmitter() end)
+            if ok and e then
+                emitter, atPlayer = e, true
+                say("player", "falling back to the player's emitter")
+            else
+                say("none", "no emitter at all: " .. tostring(e))
+                return
+            end
+        end
     end
-    pcall(function() emitter:setPos(x, y, z) end)
+    if not atPlayer then pcall(function() emitter:setPos(x, y, z) end) end
 
     -- Armed means the props are turning, so the note is there from the moment you arm; the
-    -- throttle only decides how high and how loud. A free emitter can be taken back by the
-    -- game, which used to leave a handle we thought was still playing and a silent drone, so
-    -- the handle is checked each tick and started again when it has gone.
+    -- throttle only decides how high and how loud. A handle can stop on its own and an emitter
+    -- can be taken back by the game, so both are checked and taken again when they have gone.
     if motorSound then
         local ok, playing = pcall(function() return emitter:isPlaying(motorSound) end)
         if ok and playing == false then motorSound = nil end
     end
     if T.armed == 1 then
         if not motorSound then
-            local ok, h = pcall(function() return emitter:playSound("FPVDroneMotor") end)
+            -- A loop in Project Zomboid is asked for by the call, not just by the script.
+            local ok, h = pcall(function() return emitter:playSoundLooped("FPVDroneMotor") end)
+            if not (ok and h) then
+                ok, h = pcall(function() return emitter:playSound("FPVDroneMotor") end)
+            end
             motorSound = (ok and h) or nil
-            -- A free emitter the world has taken back will never play again, so it is dropped
-            -- and the next tick asks for a fresh one rather than talking to a dead one forever.
-            if not motorSound then emitter = nil return end
+            if not motorSound then
+                say("play", "playSound gave ok=" .. tostring(ok) .. " handle=" .. tostring(h))
+                fails = fails + 1
+                emitter = nil                  -- a dead emitter never plays again, take a new one
+                return
+            end
+            say("ok", "playing, handle=" .. tostring(motorSound)
+                    .. (atPlayer and " (from the player)" or " (from the drone)"))
         end
-        if motorSound then
-            local load = (T.thr or 0) / 100
-            pcall(function()
-                emitter:setPitch(motorSound, 0.70 + 1.25 * load)
-                emitter:setVolume(motorSound, 0.30 + 0.70 * load)
-            end)
-        end
+        local load = (T.thr or 0) / 100
+        pcall(function()
+            emitter:setPitch(motorSound, 0.70 + 1.25 * load)
+            emitter:setVolume(motorSound, 0.30 + 0.70 * load)
+        end)
     elseif motorSound then
         pcall(function() emitter:stopSound(motorSound) end)
         motorSound = nil

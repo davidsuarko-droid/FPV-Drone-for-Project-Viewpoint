@@ -23,7 +23,7 @@ public final class Quad {
     public double expo = 0.57;
     public double tauRate = 0.025;      // s, how fast the loop reaches the asked rate
     public double maxAngAcc = 140.0;    // rad/s^2, motor authority ceiling
-    public double motorTau = 0.045;     // s, how long the motors take to change speed
+    public double motorTau = 0.030;     // s, how long the motors take to change speed
     /** How much of the motors' thrust hard rotation eats, 0..1. Flips cost lift on a real quad. */
     public double rotationCost = 0.30;
     /** Extra lift within a rotor's width of the ground, 0..1. */
@@ -41,7 +41,7 @@ public final class Quad {
     // Drag per body axis, N per (m/s)^2, from frontal area times Cd: the belly is the big face,
     // which is why a quad tilted over for speed stops accelerating around 130 km/h and why a dead
     // one falls at about 17 m/s instead of forever.
-    public double dragX = 0.016, dragY = 0.030, dragZ = 0.022;
+    public double dragX = 0.016, dragY = 0.020, dragZ = 0.022;
     public double maxLean = 55.0;       // deg, angle mode
     public double angleP = 7.0;         // 1/s, angle error to rate
     public double hoverVolts = 14.8;    // nominal pack voltage the thrust figure is rated at
@@ -192,11 +192,15 @@ public final class Quad {
         }
 
         // Hard rotation is made by driving two motors harder and two softer, and the ones going
-        // harder run out first - so a quad loses lift while it flips. Without this a roll costs
-        // nothing and the quad feels glued to its height.
-        double spin2 = Math.abs(rate[0]) + Math.abs(rate[1]) + 0.5 * Math.abs(rate[2]);
-        double demand = Math.min(1, spin2 / Math.toRadians(Math.max(60, rateRoll)));
-        asked *= 1 - rotationCost * demand;
+        // harder run out first - so a quad loses lift while it flips. Only the part that will
+        // not fit under full throttle is actually lost, though: at a third of the stick, where
+        // a nine to one quad hovers, there is headroom for any rotation and a roll costs
+        // nothing. Charging for it at every throttle is what made a turn round an obstacle feel
+        // like the thrust was draining away.
+        double turning = (Math.abs(rate[0]) + Math.abs(rate[1]) + 0.5 * Math.abs(rate[2]))
+                / Math.toRadians(Math.max(60, rateRoll));
+        double over = Math.min(1, Math.max(0, turning - (1 - thr)));
+        asked *= 1 - rotationCost * over;
 
         // Motors take a moment to change speed: the punch out of a dive is not instant.
         thrustNow += (asked - thrustNow) * Math.min(1, dt / Math.max(1e-4, motorTau));
