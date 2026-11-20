@@ -21,6 +21,7 @@ public final class QuadTest {
         switchDetents();
         windIsBounded();
         rotationKeepsGoing();
+        fliesWhereItLooks();
         loopsAndFliesInverted();
         disarmedFalls();
         packRunsDown();
@@ -389,6 +390,35 @@ public final class QuadTest {
                 check("roll: it keeps turning the same way, " + r(turned) + " deg in three seconds",
                         turned > 1500);
             }
+        }
+    }
+
+    /**
+     * The drone must fly where the picture is pointing, from every heading - not just from the
+     * one the tests happened to start at. Drone converts the flight model's place into the
+     * game's with x east and y south: gx = pos[0], gy = -pos[1]. The camera reports a heading
+     * in those same game axes, so flying forward has to move the drone along it.
+     */
+    private static void fliesWhereItLooks() {
+        for (double heading : new double[]{ 0, 90, 180, 270, 45 }) {
+            Quad q = new Quad();
+            q.camAngle = 0;
+            q.reset(0, 0, 10, heading);
+            q.armed = true;
+            q.angleMode = true;
+            q.throttle = 0.62;
+            q.stickPitch = 1;                       // nose down: fly forward
+            run(q, 3.0);
+
+            double gx = q.pos[0], gy = -q.pos[1];   // the same conversion Drone does
+            double travelled = Math.sqrt(gx * gx + gy * gy);
+            double wentTo = Math.toDegrees(Math.atan2(gy, gx));
+            double facing = q.vpYaw();
+            double off = Math.abs(((wentTo - facing) % 360 + 540) % 360 - 180);
+
+            check("facing " + r(heading) + ": moved " + r(travelled) + " m towards " + r(wentTo)
+                            + " while the camera said " + r(facing) + ", off by " + r(off),
+                    travelled > 3 && off < 12);
         }
     }
 

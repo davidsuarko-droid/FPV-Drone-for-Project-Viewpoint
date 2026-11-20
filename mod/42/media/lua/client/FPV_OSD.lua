@@ -25,7 +25,7 @@ local T = {}          -- parsed telemetry, by name
 local FIELDS = {
     "flying", "armed", "crashed", "angle", "alt", "vspd", "kph", "roll", "pitch", "yaw",
     "thr", "volts", "mah", "soc", "amps", "sig", "time", "dist", "wind", "wx", "wy", "wlevel",
-    "sRoll", "sPitch", "sYaw", "radio",
+    "drift", "sRoll", "sPitch", "sYaw", "radio",
 }
 
 --- Split on commas. The pattern always eats the comma, so every step moves forward: a pattern
@@ -210,9 +210,12 @@ function FPVOsd:render()
     end
 
     -- left: how high and how fast
-    self:text(string.format("ALT %6.1f m", T.alt), 40, h - 150)
-    self:text(string.format("VSI %+6.1f m/s", T.vspd), 40, h - 130)
-    self:text(string.format("SPD %6.0f km/h", T.kph), 40, h - 110)
+    self:text(string.format("ALT %6.1f m", T.alt), 40, h - 170)
+    self:text(string.format("VSI %+6.1f m/s", T.vspd), 40, h - 150)
+    self:text(string.format("SPD %6.0f km/h", T.kph), 40, h - 130)
+    if math.abs(T.drift or 0) > 1 then
+        self:text(string.format("DRIFT %+4.0f deg", T.drift), 40, h - 110, math.abs(T.drift) > 60)
+    end
     self:text(string.format("HOME %5.0f m", T.dist), 40, h - 90)
     if T.wind >= 1 then self:text(string.format("WIND %5.0f km/h", T.wind), 40, h - 70) end
 

@@ -578,6 +578,13 @@ public final class Drone {
         add(b, homeX + quad.pos[0]);               // where it is in the world: prop noise, squares
         add(b, homeY - quad.pos[1]);
         add(b, homeZ + quad.pos[2] / LEVEL_M);
+        // Where it is actually going against where it is looking. Straight answer to "it flies
+        // sideways / backwards": 0 means it moves where the camera points, 180 means dead
+        // backwards. Meaningless when standing still, so it is only read above walking pace.
+        double vx = quad.vel[0], vy = -quad.vel[1];          // game axes: x east, y south
+        double going = Math.toDegrees(Math.atan2(vy, vx));
+        double drift = ((going - quad.vpYaw()) % 360 + 540) % 360 - 180;
+        add(b, quad.groundSpeed() > 1.5 ? drift : 0);
         add(b, quad.stickRoll);                    // the sticks, for the two boxes on the OSD
         add(b, quad.stickPitch);
         add(b, quad.stickYaw);
