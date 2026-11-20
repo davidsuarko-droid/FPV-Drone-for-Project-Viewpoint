@@ -319,14 +319,21 @@ local function soundTick(flying)
     end
     pcall(function() emitter:setPos(x, y, z) end)
 
-    local spin = (T.armed == 1) and (T.thr or 0) or 0
-    if spin > 2 then
+    -- Armed means the props are turning, so the note is there from the moment you arm; the
+    -- throttle only decides how high and how loud. A free emitter can be taken back by the
+    -- game, which used to leave a handle we thought was still playing and a silent drone, so
+    -- the handle is checked each tick and started again when it has gone.
+    if motorSound and emitter.isPlaying then
+        local ok, playing = pcall(function() return emitter:isPlaying(motorSound) end)
+        if ok and not playing then motorSound = nil end
+    end
+    if T.armed == 1 then
         if not motorSound then
             local ok, h = pcall(function() return emitter:playSound("FPVDroneMotor") end)
             motorSound = ok and h or nil
         end
         if motorSound then
-            local load = spin / 100
+            local load = (T.thr or 0) / 100
             pcall(function()
                 emitter:setPitch(motorSound, 0.70 + 1.25 * load)
                 emitter:setVolume(motorSound, 0.30 + 0.70 * load)

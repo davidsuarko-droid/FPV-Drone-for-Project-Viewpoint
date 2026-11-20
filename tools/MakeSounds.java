@@ -10,7 +10,7 @@ import java.util.Random;
  *
  * A quadcopter is four small propellers, and what you hear is the blades passing: a tone at the
  * blade-pass frequency with its harmonics, over the broadband rush of the air they throw down.
- * That is what this writes - one second of it, an exact number of cycles long so it loops with
+ * That is what this writes - a few seconds of it, an exact number of cycles long so it loops with
  * no click, and the game shifts its pitch with the throttle at runtime.
  *
  *   javac -d out tools/MakeSounds.java && java -cp out MakeSounds mod/42/media/sound
@@ -26,15 +26,20 @@ public final class MakeSounds {
         System.out.println("written to " + dir.toAbsolutePath());
     }
 
-    /** One second of four motors, loopable. */
+    /** Three seconds of four motors, loopable. */
     private static double[] motor() {
         // Four motors never run at quite the same speed, and that beating is most of the
         // character: a single clean tone sounds like a kazoo, four slightly apart sound like a
-        // quad. 150 Hz blade pass is a 5 inch two-blade prop at about 4500 rpm.
-        double[] base = { 150.0, 151.7, 148.4, 153.1 };
+        // quad. A 5 inch two blade prop at a lazy 9500 rpm passes a blade 317 times a second,
+        // and the game stretches that up to about 620 Hz at full throttle - which is a 5 inch
+        // on 4S, not the low drone of a big cinelifter.
+        double[] base = { 317.0, 323.5, 311.0, 329.0 };
         // Blade pass, then its harmonics; the higher ones carry the bite.
         double[] harmonic = { 1.0, 0.55, 0.32, 0.22, 0.14, 0.09 };
-        int n = RATE;
+        // Three seconds, not one: a one second loop of a steady tone over steady hiss is short
+        // enough that the ear learns it and hears the join come round again.
+        double seconds = 3;
+        int n = (int) (RATE * seconds);
         double[] out = new double[n];
         Random rnd = new Random(11);
         double hiss = 0, rumble = 0;
@@ -43,8 +48,10 @@ public final class MakeSounds {
             double v = 0;
             for (double f0 : base) {
                 for (int h = 0; h < harmonic.length; h++) {
-                    // Whole numbers of cycles over the second, so the loop joins seamlessly.
-                    double f = Math.round(f0 * (h + 1));
+                    // A whole number of cycles over the whole buffer, so the loop joins with no
+                    // click - and over three seconds that still leaves a third of a hertz of
+                    // room, so the four motors stay genuinely apart and keep beating.
+                    double f = Math.round(f0 * (h + 1) * seconds) / seconds;
                     v += harmonic[h] * Math.sin(2 * Math.PI * f * t);
                 }
             }
@@ -58,7 +65,7 @@ public final class MakeSounds {
             v += hiss * 0.22 + rumble * 0.5;
             out[i] = v;
         }
-        crossfadeSeam(out, 900);
+        crossfadeSeam(out, 1800);
         normalise(out, 0.82);
         return out;
     }

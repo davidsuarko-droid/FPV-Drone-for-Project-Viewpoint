@@ -24,13 +24,18 @@ public final class QuadTest {
         fliesWhereItLooks();
         banksTowardsItsLean();
         pictureFollowsTheDrone();
+        slowlyLookingStraightDown();
         loopsAndFliesInverted();
         disarmedFalls();
         packRunsDown();
         System.out.println("QuadTest: " + checks + " checks passed");
     }
 
-    /** A 4:1 quad has to hover near half throttle, the way a real one does. */
+    /**
+     * Hover throttle follows from the thrust to weight ratio alone: thrust goes as the square of
+     * the stick, so a 9:1 quad hangs at a third of it. That is where a real 5 inch freestyle quad
+     * sits, and the headroom above it is what stops you when you are travelling.
+     */
     private static void hoverNearHalfStick() {
         double lo = 0, hi = 1;
         for (int i = 0; i < 40; i++) {                 // bisect on "does it still climb?"
@@ -41,7 +46,9 @@ public final class QuadTest {
             if (q.vel[2] > 0) hi = t; else lo = t;
         }
         double hover = (lo + hi) / 2;
-        check("hover throttle is 0.40..0.56, got " + r(hover), hover > 0.40 && hover < 0.56);
+        double want = 1 / Math.sqrt(fresh().twr);
+        check("hover throttle is 1/sqrt(twr) = " + r(want) + ", got " + r(hover),
+                Math.abs(hover - want) < 0.04);
 
         Quad q = fresh();
         q.throttle = hover;
@@ -366,9 +373,10 @@ public final class QuadTest {
     }
 
     /**
-     * A roll and a flip have to keep turning the same way all the way round. The angles handed
-     * to the camera are allowed to run past 180 for exactly this reason: Viewpoint eases between
-     * poses, and a jump from +179 to -179 would send it the long way about.
+     * A roll and a flip have to keep turning the same way all the way round, with the picture
+     * moving the same small amount every frame. The numbers themselves are written in -180..180,
+     * so a step is measured the short way round: +179 to -179 is two degrees of turning, not
+     * three hundred and fifty eight.
      */
     private static void rotationKeepsGoing() {
         for (int axis = 0; axis < 2; axis++) {
@@ -376,16 +384,17 @@ public final class QuadTest {
             q.throttle = 0.5;
             if (axis == 0) q.stickRoll = 1; else q.stickPitch = -1;
             String what = axis == 0 ? "roll" : "flip";
-            double before = axis == 0 ? q.vpRoll() : q.vpPitch();
             double worstStep = 0, turned = 0;
             double prev = axis == 0 ? q.vpRoll() : q.vpPitch();
             for (int i = 0; i < 180; i++) {             // three seconds, several turns
                 q.step(1 / 60.0);
                 double now = axis == 0 ? q.vpRoll() : q.vpPitch();
-                worstStep = Math.max(worstStep, Math.abs(now - prev));
+                double step = shortWay(now - prev);
+                worstStep = Math.max(worstStep, Math.abs(step));
+                turned += step;
                 prev = now;
             }
-            turned = Math.abs(prev - before);
+            turned = Math.abs(turned);
             check(what + ": the angle never jumps, worst step " + r(worstStep) + " deg",
                     worstStep < 25);
             if (axis == 0) {
@@ -463,12 +472,16 @@ public final class QuadTest {
      * its own is exactly what the pilot saw.
      */
     private static void pictureFollowsTheDrone() {
-        for (int axis = 0; axis < 2; axis++) {
+        // Rolling, flipping backwards, and flipping forwards - the last one takes the camera
+        // down through straight-down, which is the crossing the pilot reported as a snap.
+        for (int axis = 0; axis < 3; axis++) {
             Quad q = fresh();
             q.camAngle = 25;                       // the tilt is what makes this hard
             q.throttle = 0.5;
-            if (axis == 0) q.stickRoll = 1; else q.stickPitch = -1;
-            String what = axis == 0 ? "roll" : "flip";
+            if (axis == 0) q.stickRoll = 1;
+            else if (axis == 1) q.stickPitch = -1;
+            else q.stickPitch = 1;
+            String what = axis == 0 ? "roll" : axis == 1 ? "backflip" : "forward flip";
 
             double worstLook = 0, worstUp = 0;
             for (int i = 0; i < 240; i++) {        // four seconds, several turns
@@ -485,6 +498,51 @@ public final class QuadTest {
             check(what + " with a tilted camera: and it is the right way up, worst "
                     + r(worstUp) + " deg", worstUp < 3);
         }
+    }
+
+    /**
+     * The crossing the pilot actually found: nosing over slowly until the camera looks straight
+     * down, and then past it.
+     *
+     * Turning at full rate skips the pole in a single frame, which is why every fast test missed
+     * this. Held at a crawl the camera sits right on it frame after frame - and that is where a
+     * view direction pinned at the pitch limit, or a roll solved with the wrong sign, shows up
+     * as the picture spinning while the drone keeps turning smoothly.
+     */
+    private static void slowlyLookingStraightDown() {
+        Quad q = fresh();
+        q.camAngle = 25;                           // so the camera reaches vertical before the body
+        q.throttle = 0.5;
+        q.stickPitch = 0.09;                       // about twenty degrees a second
+
+        q.step(1 / 60.0);                          // one step first, so the camera is on its tilt
+        double[] prevF = shownForward(q.vpYaw(), q.vpPitch());
+        double[] prevU = shownUp(q.vpYaw(), q.vpPitch(), q.vpRoll());
+        double worstTurn = 0, worstRoll = 0, worstLook = 0, steepest = 0;
+        for (int i = 0; i < 600; i++) {            // ten seconds, right over the top and past it
+            q.step(1 / 60.0);
+            double[] shownF = shownForward(q.vpYaw(), q.vpPitch());
+            double[] shownU = shownUp(q.vpYaw(), q.vpPitch(), q.vpRoll());
+            // The numbers themselves do swing hard right on the pole - the heading turns a
+            // hundred degrees in a frame and the roll takes it straight back - because a pitch
+            // of 89 is as steep as Viewpoint goes. What matters is that the picture they add up
+            // to creeps round with the drone, so both of its axes are measured, not the numbers.
+            worstTurn = Math.max(worstTurn, angleBetween(prevF, shownF));
+            worstRoll = Math.max(worstRoll, angleBetween(prevU, shownU));
+            worstLook = Math.max(worstLook, angleBetween(gameAxes(q.camForward()), shownF));
+            worstLook = Math.max(worstLook, angleBetween(gameAxes(q.camUp()), shownU));
+            steepest = Math.min(steepest, q.camForward()[2]);
+            prevF = shownF;
+            prevU = shownU;
+        }
+        check("the slow nose over really does pass straight down, steepest "
+                + r(Math.toDegrees(Math.asin(steepest))) + " deg", steepest < -0.9995);
+        check("crossing it, the view creeps round: worst frame step " + r(worstTurn) + " deg",
+                worstTurn < 3);
+        check("and the picture does not spin on its own: worst frame step " + r(worstRoll) + " deg",
+                worstRoll < 8);
+        check("and the picture still matches the drone, worst " + r(worstLook) + " deg",
+                worstLook < 3);
     }
 
     /** The flight model works in east-north-up; the game and Viewpoint count y southwards. */
@@ -540,6 +598,11 @@ public final class QuadTest {
 
     private static void run(Quad q, double seconds) {
         for (double t = 0; t < seconds; t += 1 / 60.0) q.step(1 / 60.0);
+    }
+
+    /** The same angle written in -180..180, so a wrap is not read as a leap. */
+    private static double shortWay(double deg) {
+        return deg - 360 * Math.floor(deg / 360 + 0.5);
     }
 
     private static void check(String what, boolean ok) {

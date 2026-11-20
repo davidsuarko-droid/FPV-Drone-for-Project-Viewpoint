@@ -13,7 +13,7 @@ public final class Quad {
 
     // ---- airframe (5 inch freestyle quad, all settable from the settings page)
     public double mass = 0.65;          // kg
-    public double twr = 4.0;            // max static thrust / weight at a full pack
+    public double twr = 9.0;            // max static thrust / weight at a full pack
     // Rates the way a flight controller states them: Betaflight "actual rates". Full stick gives
     // the max rate, the centre sensitivity sets how sharp the stick is around the middle, and the
     // expo bends the travel in between - which is what makes a quad feel calm around centre and
@@ -41,7 +41,7 @@ public final class Quad {
     // Drag per body axis, N per (m/s)^2, from frontal area times Cd: the belly is the big face,
     // which is why a quad tilted over for speed stops accelerating around 130 km/h and why a dead
     // one falls at about 17 m/s instead of forever.
-    public double dragX = 0.010, dragY = 0.012, dragZ = 0.022;
+    public double dragX = 0.016, dragY = 0.030, dragZ = 0.022;
     public double maxLean = 55.0;       // deg, angle mode
     public double angleP = 7.0;         // 1/s, angle error to rate
     public double hoverVolts = 14.8;    // nominal pack voltage the thrust figure is rated at
@@ -126,7 +126,7 @@ public final class Quad {
         int n = (int) Math.ceil(dt / 0.002);
         double h = dt / n;
         for (int i = 0; i < n; i++) sub(h);
-        updatePose();
+        updatePose(dt);
     }
 
     private void sub(double dt) {
@@ -330,8 +330,12 @@ public final class Quad {
     // different orientation by all of 2 degrees - so a loop looks continuous. The only care
     // needed is inside that last degree, where yaw and roll stop being separable: there the
     // last good pair is held for the frame or two the nose spends there (2.5 ms at 800 deg/s).
-    private static final double NEAR_VERTICAL = Math.sin(Math.toRadians(89));
     private double lastYaw, lastRoll, lastPitch;
+    private double trueYaw;             // the heading as it really is, before the rate limit
+    /** How far the shown view may lag the real one, in degrees, while it catches up. */
+    public double viewBudget = 2.0;
+    /** How fast the shown heading catches up once it has been held back, deg/s. */
+    public double yawCatchup = 240;
 
     /**
      * How far the camera looks up from the airframe, degrees - the same tilt you set on a real
@@ -356,44 +360,62 @@ public final class Quad {
     /**
      * Recompute the camera angles together; step() calls it, so the getters stay cheap.
      *
-     * Straight up and straight down are where yaw and roll stop being separable - the same
-     * orientation can be written as any pair whose sum is the same - and Viewpoint will not take
-     * a pitch past 89 anyway. Rather than freeze the last good pair there (which locks the view
-     * and makes a dive feel like it refuses to go over), the heading is taken from where the top
-     * of the picture points, which stays perfectly well defined, and the roll is folded into it.
-     * The view then turns smoothly through vertical, and a flip comes out the other side.
+     * One path, no special case for looking straight down. The heading comes from where the
+     * camera actually points, which stays well defined right up to the pole, and the pitch is
+     * clamped to the 89 degrees Viewpoint accepts - so the view is never more than a degree off
+     * the truth, and never stops following the drone.
+     *
+     * The roll is then whatever is left: the angle between the camera's real up and the level up
+     * of that heading and pitch. Solving it against the clamped pitch rather than reading it off
+     * the body is what keeps the picture right when the pitch has been clamped, and it means a
+     * dive through vertical comes out the far side without the image flipping or spinning.
      */
-    public void updatePose() {
-        double[] cq = camQuat();
-        double[] f = axisOf(cq, 0);
-        if (Math.abs(f[2]) < NEAR_VERTICAL) {
-            double[] left = axisOf(cq, 1), up = axisOf(cq, 2);
-            lastPitch = Math.toDegrees(Math.asin(Math.max(-1, Math.min(1, f[2]))));
-            lastYaw = near(lastYaw, Math.toDegrees(Math.atan2(-f[1], f[0])));
-            // Column 1 is the camera's left, so the right's height is its negative.
-            lastRoll = near(lastRoll, Math.toDegrees(Math.atan2(left[2], up[2])));
-            return;
-        }
-        // Straight up or straight down. Yaw and roll are the same knob here - turning one by an
-        // angle and the other back gives the same picture - and Viewpoint will not take a pitch
-        // past 89 anyway. So the heading is held where it was and the whole turn is handed to
-        // the roll, which has no limit. The picture then keeps turning with the drone instead of
-        // being straightened out, which is what made a roll look like it was swinging about.
-        double[] up = axisOf(cq, 2);
-        boolean down = f[2] < 0;
-        lastPitch = down ? -89 : 89;
+    public void updatePose() { updatePose(0); }
 
-        double yawRad = Math.toRadians(lastYaw);            // kept from the last good frame
-        double pitchRad = Math.toRadians(lastPitch);
-        // The camera's own level right and level up for that heading, in the game's axes.
-        double rx = -Math.sin(yawRad), ry = Math.cos(yawRad);
-        double ux = -Math.cos(yawRad) * Math.sin(pitchRad);
-        double uy = -Math.sin(yawRad) * Math.sin(pitchRad);
-        double uz = Math.cos(pitchRad);
-        // The real camera up, converted from the flight model's axes to the game's.
-        double tx = up[0], ty = -up[1], tz = up[2];
-        lastRoll = near(lastRoll, Math.toDegrees(Math.atan2(tx * rx + ty * ry, tx * ux + ty * uy + tz * uz)));
+    public void updatePose(double dt) {
+        double[] cq = camQuat();
+        double[] f = axisOf(cq, 0), u = axisOf(cq, 2);
+
+        // The heading as it really is. Dead on the pole the horizontal part vanishes and every
+        // heading describes the same view, so the last one stands; a hair off it, it is usable.
+        double flat = Math.hypot(f[0], f[1]);
+        if (flat > 1e-9) trueYaw = near(trueYaw, Math.toDegrees(Math.atan2(-f[1], f[0])));
+        lastPitch = Math.max(-89, Math.min(89, Math.toDegrees(Math.asin(clamp1(f[2])))));
+
+        // Looking almost straight down, the heading swings wildly for a view that barely moves -
+        // a hundred degrees in a frame is normal there - and the roll below takes it straight
+        // back out, so the orientation is right either way. The game draws sprites, though, and
+        // it turns the whole picture to do it, which is the lurch the pilot sees going over
+        // vertical. So the shown heading is allowed to lag the real one, by as much as is worth
+        // less than viewBudget degrees of view at this pitch, and it walks back at yawCatchup -
+        // which spreads the turn over a few tenths of a second instead of one frame.
+        double behind = trueYaw - lastYaw;
+        double lag = Math.abs(behind);
+        if (dt <= 0) {
+            lastYaw = trueYaw;
+        } else if (lag > 1e-9) {
+            double tilt = Math.max(0.0175, Math.cos(Math.toRadians(lastPitch)));
+            double allowed = Math.min(150, viewBudget / tilt);
+            double move = Math.max(lag - allowed, Math.min(lag, yawCatchup * dt));
+            lastYaw += Math.signum(behind) * Math.min(lag, move);
+        }
+
+        // The level right and level up of that heading and pitch, in the flight model's axes
+        // (yaw turns towards the game's +y, which is -y here).
+        double y = Math.toRadians(lastYaw), p = Math.toRadians(lastPitch);
+        double sy = Math.sin(y), cy = Math.cos(y), sp = Math.sin(p), cp = Math.cos(p);
+        double rx = -sy, ry = -cy;                                  // right, flat
+        double ax = -cy * sp, ay = sy * sp, az = cp;                // up, level with that pitch
+
+        // Whatever turn is left over is the roll, which has no limit - so holding the heading
+        // back above does not lose any of the drone's rotation, it just moves it to the axis the
+        // game can actually show.
+        double side = u[0] * rx + u[1] * ry;
+        double over = u[0] * ax + u[1] * ay + u[2] * az;
+        lastRoll = near(lastRoll, Math.toDegrees(Math.atan2(side, over)));
     }
+
+    private static double clamp1(double v) { return v < -1 ? -1 : v > 1 ? 1 : v; }
 
     /**
      * The same angle, written as the number closest to the one before it.
@@ -410,9 +432,21 @@ public final class Quad {
         return previous + d;
     }
 
-    public double vpYaw() { return lastYaw; }
+    /**
+     * The angles as Viewpoint gets them, each folded back into -180..180.
+     *
+     * The numbers are kept running on inside updatePose so that the turn is continuous there,
+     * but Viewpoint takes them straight into cos and sin without easing between frames (its
+     * capture() copies the claim as it stands), so a value of 900 degrees buys nothing and only
+     * risks whatever else reads it. Folding is exact: the same angle, written small.
+     */
+    public double vpYaw() { return fold(lastYaw); }
     public double vpPitch() { return lastPitch; }
-    public double vpRoll() { return mirrorRoll ? -lastRoll : lastRoll; }
+    public double vpRoll() { return fold(mirrorRoll ? -lastRoll : lastRoll); }
+
+    private static double fold(double degrees) {
+        return degrees - 360 * Math.floor(degrees / 360 + 0.5);
+    }
 
     public double speed() { return Math.sqrt(vel[0] * vel[0] + vel[1] * vel[1] + vel[2] * vel[2]); }
     public double groundSpeed() { return Math.sqrt(vel[0] * vel[0] + vel[1] * vel[1]); }
