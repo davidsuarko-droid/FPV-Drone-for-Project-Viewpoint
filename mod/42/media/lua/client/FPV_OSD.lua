@@ -226,7 +226,7 @@ function FPVOsd:render()
 
     -- Two sizes, no more. Three looked like a form; the readings are all equally worth reading,
     -- and only the one number you fly by is bigger than the rest.
-    local r = math.max(15, math.floor(h / 36))
+    local r = math.max(18, math.floor(h / 28))
     local big = math.floor(r * 1.7)
     local step = math.floor(r * 1.45)
     local glyphs = FPVGlyph and FPVGlyph.ready()

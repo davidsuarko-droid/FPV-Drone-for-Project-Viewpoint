@@ -33,7 +33,7 @@ public final class MakeOsdPreview {
         double boxH = H * 0.78, boxW = Math.min(W * 0.92, boxH * 4 / 3);
         int x0 = (int) (cx - boxW / 2), x1 = (int) (cx + boxW / 2);
         int y0 = (int) (cy - boxH / 2), y1 = (int) (cy + boxH / 2);
-        int r = Math.max(15, H / 36), big = (int) (r * 1.7), step = (int) (r * 1.45);
+        int r = Math.max(18, H / 28), big = (int) (r * 1.7), step = (int) (r * 1.45);
 
         g.setColor(new Color(255, 255, 255, 200));
         for (int i = -5; i <= 5; i++) {
