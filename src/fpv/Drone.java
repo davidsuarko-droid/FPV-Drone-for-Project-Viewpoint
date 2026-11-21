@@ -5,6 +5,7 @@ import java.util.OptionalDouble;
 import viewpoint.api.AddonContext;
 import viewpoint.api.Registration;
 import viewpoint.api.camera.CameraClaim;
+import viewpoint.api.camera.CursorClaim;
 import viewpoint.api.camera.ViewControl;
 import viewpoint.api.view.ViewMode;
 import viewpoint.api.view.ViewState;
@@ -34,6 +35,7 @@ public final class Drone {
     private static Registration frames;
     private static CameraClaim claim;
     private static ViewControl viewLock;
+    private static CursorClaim cursorLock;
 
     private static volatile boolean flying;
     private static volatile boolean crashed;
@@ -41,8 +43,22 @@ public final class Drone {
     private static double flightSeconds;
     private static double signal = 1;
     private static double distance;
+    /**
+     * Where the pilot is in the picture: degrees clockwise from straight up, 0 = dead ahead.
+     *
+     * A heading arrow is what a real OSD draws, and a heading arrow was wrong here. It answers
+     * "which way would I turn", and it was being read as "which way do I look" - so banked into
+     * a turn it pointed to one side of the player, and fifty metres up, with the player almost
+     * underneath, it still pointed straight ahead. Both are one mistake: a bearing worked out
+     * flat, in two dimensions, drawn over a picture that is aimed somewhere in three.
+     *
+     * So the line to the pilot is projected onto the screen itself, with the camera's own right
+     * and up. Dead ahead is up, behind is down, underneath is down - which is both the truth and
+     * what the arrow was already being read as.
+     */
+    private static double homeDeg;
     private static double fov = 100;        // analog FPV cameras are wide
-    private static double rangeM = 400;
+    private static double rangeM = 150;
     private static boolean physicalCamera = true;
     /** How much of the analogue look to draw, from the settings page. */
     private static double film = 1.0;
@@ -84,6 +100,36 @@ public final class Drone {
     /** The 3x3 of squares around the drone: bit (dy+1)*3+(dx+1) is set when that one is solid. */
     private static volatile int solidBits;
     private static volatile int solidX, solidY;
+
+    /**
+     * Walls, as the game really keeps them: on the lines between squares, not filling them.
+     *
+     * This is the whole reason a drone could fly through a house. The game's "is this square
+     * solid" is true for a square filled by something - a tree, a rock, a counter - and a wall
+     * fills nothing: it stands on the edge between two squares, and both of them answer no. So
+     * every wall in town was thin air to us, and the one obstacle that did get noticed - a
+     * window - was noticed as its whole square, which is why a pane you were too slow for
+     * stopped you a metre short of the glass.
+     *
+     * So: two bits per square, for the line along its north side and the line along its west
+     * side, which between them name every edge in the grid exactly once. A 4x4 block of squares
+     * starting one before the drone, which is 32 bits, which is an int.
+     */
+    private static volatile int edgeBits;
+    private static volatile int paneBits;             // which of those edges are glass
+    private static volatile int edgeX, edgeY;
+    private static volatile double prevGx, prevGy;
+    private static volatile double ceilingM = 9999;   // the ceiling's own height, metres
+    private static volatile double floorAtM = -9999;  // the storey's own floor, where there is one
+    private static boolean smashed;                   // went through a pane this frame
+    private static int smashHold;                     // frames left of "that pane is a hole now"
+
+    /**
+     * How fast a drone has to arrive at a pane to take it with it, in km/h, measured into the
+     * glass rather than over the ground: coming at a window along the wall is not the same as
+     * coming at it square, and it is the square hit that breaks it.
+     */
+    public static final double SMASH_KPH = 28;
     /** Half the span of the airframe, in metres (a tile is about one metre). A 5 inch quad is 25 cm. */
     private static double hitRadius = 0.15;
 
@@ -319,6 +365,41 @@ public final class Drone {
         solidX = ix; solidY = iy; solidBits = b;
     }
 
+    /**
+     * The walls around the drone, two bits a square: north edge then west edge, for the 4x4
+     * block of squares starting at (ix - 1, iy - 1). See edgeBits.
+     */
+    public static void edgeMap(int ix, int iy, String bits, String panes) {
+        edgeX = ix; edgeY = iy;
+        edgeBits = asBits(bits);
+        paneBits = asBits(panes);
+    }
+
+    private static int asBits(String bits) {
+        int b = 0;
+        if (bits != null) {
+            int n = Math.min(32, bits.length());
+            for (int i = 0; i < n; i++) if (bits.charAt(i) == '1') b |= 1 << i;
+        }
+        return b;
+    }
+
+    /**
+     * The ceiling's own height in metres over the world's zero, or 9999 where there is none.
+     * Lua reads it off the storey above, so a room has one and a stairwell does not.
+     */
+    public static void ceiling(double metres) { ceilingM = metres; }
+
+    /**
+     * The height of the floor the drone is over, or -9999 where the square has none.
+     *
+     * The game asked for the terrain gives the terrain, and on the second storey of a house the
+     * terrain is two floors down - so the drone fell through the floorboards and carried on to
+     * the lawn. A storey has its own floor and the game knows whether this square has one, which
+     * is also the right answer over a stairwell, where it has not.
+     */
+    public static void floorAt(double metres) { floorAtM = metres; }
+
     /** Does the airframe, as a disc of hitRadius, reach into a solid square? (QuadTest checks it.) */
     static boolean touchesSolid(double gx, double gy) {
         return solidPush(gx, gy, new double[3]);
@@ -330,10 +411,111 @@ public final class Drone {
      * The deepest of the squares it touches wins, which is the one worth getting out of.
      */
     static boolean solidPush(double gx, double gy, double[] push) {
+        return solidPush(gx, gy, gx, gy, push);
+    }
+
+    /** True when what stopped the drone was glass rather than something solid. */
+    static boolean hitGlass(double[] push) { return push.length > 3 && push[3] > 0.5; }
+
+    /**
+     * The same, for a drone that has moved from (prevX, prevY) to (gx, gy) since the last look.
+     *
+     * Two things are asked of every wall, and the second matters more than it looks. Is the
+     * airframe touching it now - and did the path from there to here go straight through it? At
+     * a hundred km/h a drone crosses a square in a frame, so a test that only looks at where the
+     * drone ended up lets it hop a wall without ever being inside one. At speed that is not the
+     * rare case, it is the normal one.
+     */
+    static boolean solidPush(double prevX, double prevY, double gx, double gy, double[] push) {
+        if (pushAt(prevX, prevY, gx, gy, push)) return true;
+
+        // Nothing where it ended up - but it may have gone straight over something on the way.
+        //
+        // The walls are swept exactly, because a wall is a line and crossing a line is a thing
+        // you can solve. A table is a square, and the honest sweep of a disc across a square is
+        // more arithmetic than it is worth, so the path is simply walked in steps shorter than
+        // the airframe. Same test, several places. This is what a table was missing: under it
+        // and over it both worked, and at table height at sixty the drone was never once asked
+        // about the square it had crossed.
+        double dx = gx - prevX, dy = gy - prevY;
+        double far = Math.sqrt(dx * dx + dy * dy);
+        if (far < hitRadius || far > 3) return false;
+        int steps = (int) Math.ceil(far / (hitRadius * 0.8));
+        // Forwards, so the first contact found is where it went in - not where it came out the
+        // far side, which is where walking backwards lands and is the wrong side of the table.
+        for (int i = 1; i < steps; i++) {
+            double t = (double) i / steps;
+            double sx = prevX + dx * t, sy = prevY + dy * t;
+            if (pushAt(prevX, prevY, sx, sy, push)) {
+                // Back to where it should have stopped, not just out of the square it is in:
+                // the drone is already past, and the depth is what carries it back.
+                push[2] += far * (1 - t);
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /** The test at one point on the path. See solidPush, which is what callers want. */
+    private static boolean pushAt(double prevX, double prevY, double gx, double gy, double[] push) {
         int bits = solidBits;
-        if (bits == 0) return false;
+        int walls = edgeBits;
+        if (bits == 0 && walls == 0) return false;
         double best = -1, bx = 0, by = 0;
-        for (int dy = -1; dy <= 1; dy++) {
+        boolean glass = false;
+
+        // A step of more than a few squares is not flight, it is a launch or a teleport, and
+        // sweeping it would find walls the drone never passed.
+        boolean sweep = Math.abs(gx - prevX) < 3 && Math.abs(gy - prevY) < 3;
+        for (int i = 0; i < 16 && walls != 0; i++) {
+            double sx = edgeX + (i % 4) - 1, sy = edgeY + (i / 4) - 1;
+            for (int side = 0; side < 2; side++) {
+                if ((walls & (1 << (i * 2 + side))) == 0) continue;
+                // side 0 is the north edge, along y = sy; side 1 is the west edge, along x = sx.
+                boolean flat = side == 0;
+                double along = flat ? gx : gy;              // along the wall, and across it
+                double across = flat ? gy : gx;
+                double pAlong = flat ? prevX : prevY;
+                double pAcross = flat ? prevY : prevX;
+                double lo = flat ? sx : sy, line = flat ? sy : sx;
+                double depth = -1, nx = 0, ny = 0;
+
+                // Touching it, here and now.
+                double near = Math.max(lo, Math.min(lo + 1, along));
+                double ea = along - near, eb = across - line;
+                double d = Math.sqrt(ea * ea + eb * eb);
+                if (d < hitRadius) {
+                    depth = hitRadius - d;
+                    if (d > 1e-6) {
+                        if (flat) { nx = ea / d; ny = eb / d; } else { nx = eb / d; ny = ea / d; }
+                    } else {
+                        // Dead on the line: out is back the way it came.
+                        double outward = pAcross >= line ? 1 : -1;
+                        if (flat) ny = outward; else nx = outward;
+                    }
+                }
+
+                // Or gone clean through it between one look and the next.
+                if (sweep && (pAcross - line) * (across - line) < 0) {
+                    double t = (pAcross - line) / (pAcross - across);
+                    double at = pAlong + (along - pAlong) * t;
+                    if (at >= lo - hitRadius && at <= lo + 1 + hitRadius) {
+                        double back = Math.abs(across - line) + hitRadius;
+                        if (back > depth) {
+                            depth = back;
+                            double outward = pAcross > line ? 1 : -1;
+                            nx = 0; ny = 0;
+                            if (flat) ny = outward; else nx = outward;
+                        }
+                    }
+                }
+                if (depth > best) {
+                    best = depth; bx = nx; by = ny;
+                    glass = (paneBits & (1 << (i * 2 + side))) != 0;
+                }
+            }
+        }
+        for (int dy = -1; dy <= 1 && bits != 0; dy++) {
             for (int dx = -1; dx <= 1; dx++) {
                 if ((bits & (1 << ((dy + 1) * 3 + dx + 1))) == 0) continue;
                 double tx = solidX + dx, ty = solidY + dy;      // the square spans one tile
@@ -345,6 +527,7 @@ public final class Drone {
                 double depth = hitRadius - d;
                 if (depth <= best) continue;
                 best = depth;
+                glass = false;                                  // a table is not a window
                 if (d > 1e-6) { bx = ex / d; by = ey / d; }
                 else {
                     // Centre inside the square: out is away from the middle of it.
@@ -356,6 +539,7 @@ public final class Drone {
         }
         if (best < 0) return false;
         push[0] = bx; push[1] = by; push[2] = best;
+        if (push.length > 3) push[3] = glass ? 1 : 0;
         return true;
     }
 
@@ -368,6 +552,12 @@ public final class Drone {
         quad.armed = false;
         quad.angleMode = false;
         solidBits = 0;
+        edgeBits = 0;
+        paneBits = 0;
+        ceilingM = 9999;
+        floorAtM = -9999;
+        smashHold = 0;
+        prevGx = x; prevGy = y;
         crashed = false;
         flightSeconds = 0;
         topKph = 0; scrubs = 0; groundings = 0;
@@ -479,6 +669,11 @@ public final class Drone {
      */
     private static void releaseCamera() {
         if (claim != null) { claim.close(); claim = null; }
+        try { ctx.camera().look().stopFollowing(); } catch (Throwable ignored) { }
+        if (cursorLock != null) {
+            try { cursorLock.close(); } catch (Throwable ignored) { }
+            cursorLock = null;
+        }
         if (viewLock != null && restoreFrames == 0) {
             ViewMode back = modeBefore == null ? ViewMode.ISOMETRIC : modeBefore;
             try { viewLock.request(back); } catch (Throwable t) { Main.warn("view restore: " + t); }
@@ -594,6 +789,39 @@ public final class Drone {
         if (signal <= 0) status = "no signal";
     }
 
+    /** How far ahead to feel for the end of the world, in squares. */
+    private static final double[] FEELERS = { 16, 36, 64 };
+
+    /**
+     * How much world is left in front of the drone, 1 down to 0 at the edge of it.
+     *
+     * This is the black screen. The game keeps the world around the player and nowhere else -
+     * Viewpoint says so in the log at startup, "chunk grid 19 x 19, the near world reaches 72
+     * squares" - and our radio was good for four hundred. So the drone flew out of the world
+     * five times further than the world went, and the picture simply stopped: black, with a
+     * straight diagonal edge to it, because the loaded area is a rectangle of squares and a
+     * rectangle of squares seen from the game's angle is a diamond.
+     *
+     * A hard stop at a number would be wrong in both directions - the grid is a setting, and a
+     * machine that streams further deserves to fly further. So instead the drone feels for the
+     * edge: the ground is asked about at a few distances further out along the line it is
+     * flying away on, and the first place the game has nothing to say is the edge. Then the
+     * link fades on the way to it, which is the FPV answer anyway - you lose the picture before
+     * you lose the drone, and you turn round because the picture told you to.
+     */
+    private static double worldLeft(ViewState state, double gx, double gy) {
+        double dx = gx - pilotX, dy = gy - pilotY;
+        double len = Math.sqrt(dx * dx + dy * dy);
+        if (len < 1e-3) return 1;
+        dx /= len; dy /= len;
+        for (double ahead : FEELERS) {
+            if (state.terrainHeight(gx + dx * ahead, gy + dy * ahead).isEmpty()) {
+                return Math.max(0, Math.min(1, ahead / FEELERS[FEELERS.length - 1]));
+            }
+        }
+        return 1;
+    }
+
     /** Ground, obstacles, and how far the radio still reaches. */
     private static void world(ViewState state) {
         double gx = homeX + quad.pos[0];
@@ -604,17 +832,26 @@ public final class Drone {
         // player loaded anyway, so this is a fence as much as it is flavour.
         double dx = gx - pilotX, dy = gy - pilotY, dz = (level - pilotLevel) * LEVEL_M;
         distance = Math.sqrt(dx * dx + dy * dy + dz * dz);
+
+        // The pilot, in the flight model's axes - east, north, up - put on the screen. Dead
+        // centre has no direction to read, and there the last angle stands.
+        double onScreen = quad.screenBearing(-dx, dy, -dz);
+        if (!Double.isNaN(onScreen)) homeDeg = onScreen;
         topKph = Math.max(topKph, quad.groundSpeed() * 3.6);
         // Distance, and then what is in the way. Each wall between the two antennas costs
         // about a quarter of what is left - a figure that sounds mild and is not, because
         // three of them in a row leave well under half. This is why a drone that was fine a
         // moment ago goes to pieces the instant it slips behind a building.
         double reach = Math.max(0, Math.min(1, 1.15 - distance / rangeM));
-        signal = reach * Math.pow(0.74, wallsSeen);
+        signal = reach * worldLeft(state, gx, gy) * Math.pow(0.74, wallsSeen);
 
         OptionalDouble ground = state.terrainHeight(gx, gy);
         double altM = homeZ * LEVEL_M + quad.pos[2];
-        if (ground.isEmpty()) {
+        // Whichever is higher: the ground under the building, or the floor of the storey the
+        // drone is actually in.
+        double underneath = floorAtM;
+        if (ground.isPresent()) underneath = Math.max(underneath, ground.getAsDouble() * LEVEL_M);
+        if (underneath < -9000) {
             // Out past what the game has streamed in there is no ground to know about, so there
             // is nothing to hit. Taking the launch height as the floor instead - which is what
             // this did - dropped an invisible slab under the drone the moment it flew out of
@@ -622,10 +859,11 @@ public final class Drone {
             quad.clearance = Double.POSITIVE_INFINITY;
             if (!crashed) status = quad.armed ? (quad.angleMode ? "angle" : "acro") : "falling";
             double[] far = new double[3];
-            if (quad.armed && solidPush(gx, gy, far)) hitSolid(far);
+            if (quad.armed && solidPush(prevGx, prevGy, gx, gy, far)) hitSolid(far);
+            prevGx = homeX + quad.pos[0]; prevGy = homeY - quad.pos[1];
             return;
         }
-        double floorM = ground.getAsDouble() * LEVEL_M;
+        double floorM = underneath;
         quad.clearance = altM - floorM;        // the flight model floats it near the ground
         if (altM <= floorM + 0.04) {
             boolean hard = quad.vel[2] < -3.0 || quad.groundSpeed() > 6.0;
@@ -649,16 +887,56 @@ public final class Drone {
             status = quad.armed ? (quad.angleMode ? "angle" : "acro") : "falling";
         }
 
+        // The ceiling. Without this a drone flown up inside a house left through the roof, and
+        // the floor above was the only thing that could ever have stopped it. Treated like the
+        // ground upside down: put back under it, the climb taken off, and called a crash only
+        // if it arrived hard - a quad brushing a ceiling indoors is an everyday thing.
+        double roof = ceilingM - 0.12;
+        if (altM > roof) {
+            if (quad.vel[2] > 2.5 && quad.armed) crash("hit the ceiling");
+            quad.pos[2] -= altM - roof;
+            altM = roof;
+            quad.clearance = altM - floorM;
+            if (quad.vel[2] > 0) quad.vel[2] = 0;
+            quad.vel[0] *= 0.97; quad.vel[1] *= 0.97;
+        }
+
         // A wall, a window, a tree: hit when the airframe reaches it, not when its centre does.
-        double[] push = new double[3];
+        double[] push = new double[4];
         hitX = Integer.MIN_VALUE; hitY = Integer.MIN_VALUE; hitKph = 0;
-        if (quad.armed && solidPush(gx, gy, push)) {
+        smashed = false;
+        if (smashHold > 0) smashHold--;
+        if (quad.armed && solidPush(prevGx, prevGy, gx, gy, push)) {
             // Which square, in whole squares: the push points away from it.
             hitX = (int) Math.floor(gx - push[0] * (hitRadius + 0.25));
             hitY = (int) Math.floor(gy - push[1] * (hitRadius + 0.25));
             hitKph = quad.groundSpeed() * 3.6;
-            hitSolid(push);
+
+            // Glass, hit hard enough: through it, not stopped by it.
+            //
+            // The speed that counts is the speed into the pane, not over the ground - skimming
+            // the front of a house at eighty is not hitting the window at eighty. And going
+            // through costs: the glass and its frame take about a third of the speed with them,
+            // so breaking in is a decision rather than a free doorway. You arrive in the room
+            // slower than you left the street, and the far wall of that room is now very close.
+            //
+            // The hold is because the model steps faster than Lua does. Lua breaks the pane on
+            // the frame after it is told to, and until it has, the model would keep finding
+            // whole glass in the same place and charging for it again.
+            double into = -(quad.vel[0] * push[0] - quad.vel[1] * push[1]);
+            if (hitGlass(push) && (into * 3.6 >= SMASH_KPH || smashHold > 0)) {
+                if (smashHold == 0) {
+                    quad.vel[0] *= 0.68; quad.vel[1] *= 0.68; quad.vel[2] *= 0.68;
+                    hitKph = into * 3.6;
+                }
+                smashHold = 10;
+                smashed = true;
+                status = "through the glass";
+            } else {
+                hitSolid(push);
+            }
         }
+        prevGx = homeX + quad.pos[0]; prevGy = homeY - quad.pos[1];
     }
 
     /**
@@ -722,16 +1000,27 @@ public final class Drone {
             restoreFrames = 0;
             if (viewLock == null) viewLock = ctx.camera().view().request(ViewMode.FIRST_PERSON);
             else viewLock.request(ViewMode.FIRST_PERSON);
+
+            // Take the mouse out of it for as long as the goggles are on.
+            //
+            // A pilot in goggles is standing still with their eyes shut, and the mouse is not
+            // their head - it is the radio that flies the drone. This used to be done by setting
+            // the look back to where the pilot was facing, once every frame, and that is a tug
+            // of war rather than a fix: the mouse turned the head, the next frame put it back,
+            // and the picture pulled towards one direction the whole time, which is exactly what
+            // it looked like. Viewpoint has the two things that actually say it - hold the look
+            // where it is, and take the cursor - so say it once and let go of it on landing.
+            try { ctx.camera().look().follow(homeYaw, 0); } catch (Throwable t) {
+                Main.warn("look follow: " + t);
+            }
+            if (cursorLock == null) {
+                try { cursorLock = ctx.camera().cursor(); } catch (Throwable t) {
+                    Main.warn("cursor claim: " + t);
+                }
+            }
         }
         if (!claim.held()) { status = "camera taken by something else"; return; }
 
-        // Hold the pilot's head still while the goggles are on.
-        //
-        // The drone's pose is absolute, so the mouse cannot steer it - but the look underneath
-        // is still live, and a hard flick of the mouse was showing through. A pilot wearing
-        // goggles is standing still with their eyes shut; pinning the look to where they were
-        // facing when the drone went up is both what that means and the end of the leak.
-        try { ctx.camera().look().set(homeYaw, 0); } catch (Throwable ignored) { }
         claim.pose(homeX + quad.pos[0], homeY - quad.pos[1], homeZ + quad.pos[2] / LEVEL_M,
                    quad.vpYaw(), quad.vpPitch(), quad.vpRoll()).fov(fov);
     }
@@ -788,6 +1077,8 @@ public final class Drone {
         add(b, quad.stickRoll);                    // the sticks, for the two boxes on the OSD
         add(b, quad.stickPitch);
         add(b, quad.stickYaw);
+        add(b, homeDeg);
+        add(b, smashed ? 1 : 0);          // Lua breaks the pane the model has just gone through
         b.append(',').append(radio.connected() ? 1 : 0);
         b.append(',').append(status.replace(',', ' '));
         return b.toString();

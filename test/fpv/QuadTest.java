@@ -16,8 +16,10 @@ public final class QuadTest {
         stickDirections();
         angleModeLevelsOff();
         cameraTilt();
+        arrowFindsThePilot();
         hitbox();
         slidesAlongWalls();
+        wallsAreOnTheEdges();
         realQuadBehaviour();
         rotorDragSlowsDrift();
         yawIsTheWeakAxis();
@@ -32,6 +34,7 @@ public final class QuadTest {
         loopsAndFliesInverted();
         disarmedFalls();
         packRunsDown();
+        thePackBehavesLikeAPack();
         anEmptyPackCannotFly();
         winterCutsThePackDown();
         rainSoaksItThrough();
@@ -224,6 +227,41 @@ public final class QuadTest {
      * its props reach it and not before - and the nine squares have to be read the right way
      * round, which is the easy thing to get backwards.
      */
+    /**
+     * The arrow home. It is drawn over the picture, so it has to be worked out in the picture:
+     * flat from the heading it pointed beside the player when banked and straight ahead when the
+     * player was underneath. Facing north: a pilot to the east is to the right, one behind is
+     * down, one below is down. Rolled ninety degrees right, the world turns the other way in the
+     * picture, so the one to the east is now above.
+     */
+    private static void arrowFindsThePilot() {
+        Quad q = new Quad();
+        q.reset(0, 0, 10, -90);                 // vpYaw -90 grows towards +y, so this is north
+        check("facing north, the pilot due north is dead ahead",
+                Double.isNaN(q.screenBearing(0, 100, 0)));
+        check("due east is to the right, got " + r(q.screenBearing(100, 0, 0)),
+                Math.abs(q.screenBearing(100, 0, 0) - 90) < 0.5);
+        check("due west is to the left, got " + r(q.screenBearing(-100, 0, 0)),
+                Math.abs(q.screenBearing(-100, 0, 0) + 90) < 0.5);
+        check("behind is down, got " + r(q.screenBearing(0, -100, 0)),
+                Math.abs(Math.abs(q.screenBearing(0, -100, 0)) - 180) < 0.5);
+        check("straight below is down, got " + r(q.screenBearing(0, 0, -100)),
+                Math.abs(Math.abs(q.screenBearing(0, 0, -100)) - 180) < 0.5);
+        check("a flat bearing cannot say that: it is the same 'ahead' either way",
+                Double.isNaN(q.screenBearing(0, 100, 0)));
+
+        // Rolled right: the picture turns with the camera, so what was to the right climbs
+        // towards the top of the frame, degree for degree. That is the whole point - the arrow
+        // lives in the picture, and the picture is rolling.
+        q.armed = true;
+        q.stickRoll = 1;
+        run(q, 0.12);
+        double rolled = q.screenBearing(100, 0, 0);
+        double off = ((rolled - (90 - q.vpRoll())) % 360 + 540) % 360 - 180;
+        check("rolled " + r(q.vpRoll()) + " right, the pilot due east climbs by as much: "
+                + r(rolled), Math.abs(off) < 2 && q.vpRoll() > 20);
+    }
+
     private static void hitbox() {
         //          dx -1  0 +1
         // dy -1       .  .  .
@@ -244,6 +282,14 @@ public final class QuadTest {
         Drone.obstacleMap(10, 20, "000000010");
         check("a wall one square south is a hit at 10 cm", Drone.touchesSolid(10.5, 20.92));
         check("nothing to the north", !Drone.touchesSolid(10.5, 20.08));
+
+        // And crossing a solid square between two looks, which is a table at speed: the square
+        // east of the drone, flown over from west of it to east of it in one frame.
+        Drone.obstacleMap(10, 20, "000001000");
+        double[] over = new double[4];
+        check("a square crossed in one frame is still a hit",
+                Drone.solidPush(10.5, 20.5, 12.5, 20.5, over));
+        check("and the push carries it back out, " + r(over[2]) + " m", over[2] > 1.0);
 
         Drone.obstacleMap(10, 20, "000000000");
         check("open air is never a hit", !Drone.touchesSolid(10.5, 20.5));
@@ -269,6 +315,66 @@ public final class QuadTest {
                 Drone.solidPush(10.5, 20.95, push) && push[1] < -0.99 && Math.abs(push[0]) < 0.01);
 
         check("open air pushes nowhere", !Drone.solidPush(10.5, 20.08, push));
+    }
+
+    /** One edge of the 4x4 block, as the 32 characters Lua sends. side 0 is north, 1 is west. */
+    private static String oneEdge(int dx, int dy, int side) {
+        char[] bits = new char[32];
+        java.util.Arrays.fill(bits, '0');
+        bits[((dy + 1) * 4 + (dx + 1)) * 2 + side] = '1';
+        return new String(bits);
+    }
+
+    /**
+     * Walls stand on the lines between squares, which is the thing that let a drone fly through
+     * a house: every wall in town is a square that answers "not solid" twice over. Two things
+     * are checked here - that an edge stops the drone exactly at the edge and not a square short
+     * of it, which is what a pane you were too slow for used to do, and that crossing one inside
+     * a single frame is caught. At a hundred km/h a drone covers a square between two looks, so
+     * a test that only asks where it ended up would let it hop the wall clean.
+     */
+    private static void wallsAreOnTheEdges() {
+        Drone.obstacleMap(10, 20, "000000000");
+        double[] push = new double[3];
+
+        // The north side of the square the drone is over: the line y = 20, x from 10 to 11.
+        Drone.edgeMap(10, 20, oneEdge(0, 0, 0), "");
+        check("the middle of the square is clear - a wall is not a solid square",
+                !Drone.touchesSolid(10.5, 20.5));
+        check("8 cm south of the wall is a hit",
+                Drone.solidPush(10.5, 20.08, push) && push[1] > 0.99);
+        check("20 cm south of it is not", !Drone.touchesSolid(10.5, 20.20));
+        check("and it does not reach along into the next square",
+                !Drone.touchesSolid(12.5, 20.08));
+
+        // Flying north at speed: one look either side of the wall, never touching it.
+        check("crossing it in one frame is still a hit",
+                Drone.solidPush(10.5, 20.5, 10.5, 19.5, push));
+        check("and it is pushed back to the side it came from, " + r(push[2]) + " m",
+                push[1] > 0.99 && push[2] > 0.6 && push[2] < 0.7);
+
+        // A pane on the far side of the next square east: the line x = 11.
+        Drone.edgeMap(10, 20, oneEdge(1, 0, 1), "");
+        check("a pane one square east stops the drone at the pane, not at the square",
+                !Drone.touchesSolid(10.84, 20.5) && Drone.touchesSolid(10.88, 20.5));
+        check("pushing back west", Drone.solidPush(10.88, 20.5, push) && push[0] < -0.99);
+
+        // A launch, or a teleport, must not find walls the drone never passed.
+        check("a jump of several squares is not swept",
+                !Drone.solidPush(10.5, 20.5, 40.5, 20.5, push));
+
+        // Glass is told apart from brick, because it is the one wall the drone may go through.
+        double[] pane = new double[4];
+        Drone.edgeMap(10, 20, oneEdge(0, 0, 0), oneEdge(0, 0, 0));
+        check("a pane stops the drone like a wall does",
+                Drone.solidPush(10.5, 20.5, 10.5, 20.08, pane));
+        check("and says it was glass", Drone.hitGlass(pane));
+        Drone.edgeMap(10, 20, oneEdge(0, 0, 0), "");
+        check("a brick wall in the same place says it was not",
+                Drone.solidPush(10.5, 20.5, 10.5, 20.08, pane) && !Drone.hitGlass(pane));
+
+        Drone.edgeMap(10, 20, "", "");
+        check("no walls, no hits", !Drone.touchesSolid(10.5, 20.08));
     }
 
     private static void realQuadBehaviour() {
@@ -807,6 +913,65 @@ public final class QuadTest {
         run(dry, 120.0);
         check("and drying out takes far longer than getting wet, still " + r(dry.wet * 100) + "%",
                 dry.wet > 0.7);
+    }
+
+    /**
+     * The four things a lithium pack does that a number going down does not.
+     *
+     * The curve has a plateau in the middle, the sag takes a second to let go of, hammering it
+     * gets less out of it, and it warms itself up as it works.
+     */
+    private static void thePackBehavesLikeAPack() {
+        // The shape. A real cell holds the middle of its range and then falls off a cliff; the
+        // old two-term curve read a fifth left as 3.50, which is a cell nearly done.
+        check("full is 4.20 a cell, got " + r(Quad.restingCell(1)),
+                Math.abs(Quad.restingCell(1) - 4.20) < 0.001);
+        check("half is about 3.82, got " + r(Quad.restingCell(0.5)),
+                Math.abs(Quad.restingCell(0.5) - 3.82) < 0.02);
+        check("a fifth left is about 3.70, got " + r(Quad.restingCell(0.2)),
+                Math.abs(Quad.restingCell(0.2) - 3.70) < 0.02);
+        check("and the last tenth falls away, " + r(Quad.restingCell(0.1)) + " to "
+                + r(Quad.restingCell(0)), Quad.restingCell(0.1) - Quad.restingCell(0) > 0.25);
+        check("the middle is flatter than the ends",
+                Quad.restingCell(0.6) - Quad.restingCell(0.4)
+                        < Quad.restingCell(1.0) - Quad.restingCell(0.8));
+
+        // The spring back. Punch it, let go, and the reading must not jump straight up.
+        Quad q = fresh();
+        q.armed = true;
+        q.throttle = 1;
+        run(q, 2.0);
+        double punched = q.volts;
+        q.throttle = 0.33;
+        run(q, 0.05);
+        double justAfter = q.volts;
+        run(q, 3.0);
+        double settled = q.volts;
+        check("a punch pulls the pack down, " + r(punched) + "V", punched < q.restVolts - 0.8);
+        check("letting go does not put it straight back: " + r(justAfter) + "V against "
+                + r(settled) + "V later", settled - justAfter > 0.15);
+        check("and a few seconds later it is back near resting, " + r(settled) + " of "
+                + r(q.restVolts), q.restVolts - settled < 0.6);
+
+        // Hammering it. The same seconds at full throttle take more out of the pack than the
+        // current alone accounts for.
+        Quad hard = fresh();
+        hard.armed = true;
+        hard.throttle = 1;
+        double before = hard.mah;
+        run(hard, 10.0);
+        double counted = hard.amps * 1000.0 * 10.0 / 3600.0;
+        check("ten seconds wide open costs more than the amps say: " + r(hard.mah - before)
+                + " against " + r(counted) + " mAh", hard.mah - before > counted * 1.02);
+
+        // And it warms itself: a pack worked hard comes down warmer than the air.
+        Quad warmed = fresh();
+        warmed.ambientC = 0;
+        warmed.armed = true;
+        warmed.throttle = 1;
+        run(warmed, 60.0);
+        check("a minute wide open warms the pack, " + r(warmed.packC) + "C in 0C air",
+                warmed.packC > 4 && warmed.packC < 45);
     }
 
     private static void packRunsDown() {

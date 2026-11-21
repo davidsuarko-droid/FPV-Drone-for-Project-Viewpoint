@@ -138,20 +138,23 @@ function FPVSound.seen(owner, s)
     local pitch = 0.70 + 1.25 * one.revs
     local volume = LOUDEST * (0.35 + 0.65 * one.revs) * near
 
-    -- Only when it has actually changed.
+    -- Pitch only when it has actually changed; volume every single frame.
     --
-    -- The game writes a line to its log for every pitch it is given, so calling this sixty
-    -- times a second filled console.txt with thousands of identical lines and the writing of
-    -- them froze the game. The sound does not care: a pitch that differs in the third decimal
-    -- is not audible, and skipping those calls costs nothing at all.
+    -- The two are not alike, and treating them alike is what made flying away sound like
+    -- stepping down a staircase. The game writes a line to its log for every pitch it is given,
+    -- so calling that sixty times a second filled console.txt with thousands of identical lines
+    -- and the writing of them froze the game - hence the gate, and a hundredth of a pitch is not
+    -- audible anyway. Volume is not logged at all (checked: seventeen thousand pitch lines in a
+    -- session, not one for volume), so the same gate bought nothing there and cost a lot: it let
+    -- the volume move only in hundredths, which over the whole range is about eighteen steps, and
+    -- every step is a jump in the waveform - a click. Flying out, you heard the loudness drop in
+    -- stages with a tick at each one. So volume goes every frame, as smooth as the distance is.
     if math.abs(pitch - (one.pitch or -1)) > 0.01 then
         one.pitch = pitch
         pcall(function() one.emitter:setPitch(one.sound, pitch) end)
     end
-    if math.abs(volume - (one.volume or -1)) > 0.01 then
-        one.volume = volume
-        pcall(function() one.emitter:setVolume(one.sound, volume) end)
-    end
+    one.volume = volume
+    pcall(function() one.emitter:setVolume(one.sound, volume) end)
 end
 
 --- Stop one drone's sound at once - landed, picked up, or gone quiet.

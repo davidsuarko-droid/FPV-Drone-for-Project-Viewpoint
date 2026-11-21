@@ -76,18 +76,61 @@ if ($bad) {
 
 # ---- 3. the self-check: the flight model and the hitbox on their own, no game
 Write-Host "running the self-check..."
-$testSources = (Get-ChildItem "$root\src\fpv\*.java").FullName + "$root\test\fpv\QuadTest.java"
+$testSources = (Get-ChildItem "$root\src\fpv\*.java").FullName + (Get-ChildItem "$root\test\fpv\*.java").FullName
 & $javac --release 21 -nowarn -cp "$zbJar;$vpJar" -d "$out\test" $testSources
 if ($LASTEXITCODE) { throw "test compile failed" }
 & $java -cp "$out\test;$zbJar;$vpJar" fpv.QuadTest
+if ($LASTEXITCODE) { throw "the self-check failed" }
+# The Lua half of the seam is read out of the shipped files, so this one runs from the root.
+Push-Location $root
+& $java -cp "$out\test;$zbJar;$vpJar" fpv.SeamTest
+Pop-Location
 if ($LASTEXITCODE) { throw "the self-check failed" }
 
 # ---- 4. optional install
 if ($Install) {
     $dest = Join-Path $env:USERPROFILE "Zomboid\mods\ViewpointFPVDrone"
     New-Item -ItemType Directory -Path $dest -Force | Out-Null
-    Copy-Item "$root\mod\*" $dest -Recurse -Force
-    Write-Host "installed to $dest - restart the game, enable 'FPV Drone for Project Viewpoint', approve it in ZombieBuddy"
+    $modRoot = Join-Path $root 'mod'
+    $files = Get-ChildItem $modRoot -Recurse -File
+
+    # All of it, or none of it.
+    #
+    # Two things have gone wrong here, and the second is the worse one. Copy-Item writes in
+    # place, and the game reads these files while it runs: Viewpoint once caught an addon jar
+    # exactly half written and refused it as a broken ZIP. That is why each file goes to a
+    # temporary name and is then renamed, which on Windows is atomic - a reader sees the old
+    # file or the new one, never the middle of a copy.
+    #
+    # But a running game holds its jars open, and only its jars. So a copy made while it ran
+    # installed every Lua file and left the jar at the old version - and new Lua calling into
+    # an old jar is three thousand errors a minute, which is far worse than not installing at
+    # all. So nothing is written until every destination has been shown to be replaceable.
+    $locked = @()
+    foreach ($f in $files) {
+        $to = Join-Path $dest $f.FullName.Substring($modRoot.Length).TrimStart('\')
+        if (-not (Test-Path $to)) { continue }
+        try {
+            [System.IO.File]::Open($to, 'Open', 'Write', 'None').Close()
+        } catch {
+            $locked += $f.FullName.Substring($modRoot.Length).TrimStart('\')
+        }
+    }
+    if ($locked.Count -gt 0) {
+        Write-Host "NOT installed, nothing written: close the game and build again."
+        Write-Host "It is holding these open:"
+        $locked | ForEach-Object { Write-Host "    $_" }
+    } else {
+        foreach ($f in $files) {
+            $rel = $f.FullName.Substring($modRoot.Length).TrimStart('\')
+            $to = Join-Path $dest $rel
+            New-Item -ItemType Directory -Path (Split-Path $to) -Force | Out-Null
+            $tmp = "$to.new"
+            Copy-Item $f.FullName $tmp -Force
+            Move-Item $tmp $to -Force
+        }
+        Write-Host "installed to $dest - restart the game, enable 'FPV Drone for Project Viewpoint', approve it in ZombieBuddy"
+    }
 }
 
 # ---- 5. and straight back into the game, since the addon list is only read at startup

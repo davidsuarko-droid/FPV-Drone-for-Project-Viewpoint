@@ -172,6 +172,22 @@ public final class Main {
         } catch (Throwable t) { error("obstacleMap", t); }
     }
 
+    public static void edgeMap(Object ix, Object iy, Object bits, Object panes) {
+        try {
+            Drone.edgeMap((int) num(ix), (int) num(iy),
+                          bits == null ? null : bits.toString(),
+                          panes == null ? null : panes.toString());
+        } catch (Throwable t) { error("edgeMap", t); }
+    }
+
+    public static void ceiling(Object metres) {
+        try { Drone.ceiling(num(metres)); } catch (Throwable t) { error("ceiling", t); }
+    }
+
+    public static void floorAt(Object metres) {
+        try { Drone.floorAt(num(metres)); } catch (Throwable t) { error("floorAt", t); }
+    }
+
     /** The calibration as text when there is a fresh one to write, otherwise empty. Lua saves it. */
     public static String takeCalibration() {
         try {

@@ -61,6 +61,17 @@ public final class MakeOsdPreview {
         text(g, "18A", tx, ty + step, r, false);
         text(g, "1180MAH", tx, ty + step * 2, r, false);
 
+        // the four motors as dials, in the order they sit on the airframe
+        double mSize = r * 1.35, radius = mSize * 0.80, mGap = mSize * 0.55;
+        double mW = radius * 4 + mGap;
+        int[] shares = { 61, 88, 54, 72 };
+        for (int i = 0; i < 4; i++) {
+            int col = (i == 0 || i == 2) ? 0 : 1, row = i < 2 ? 0 : 1;
+            dial(g, x1 - mW + radius + col * (radius * 2 + mGap),
+                 y1 - step * 3 - mW + radius + row * (radius * 2 + mGap),
+                 radius, shares[i] / 100.0, String.valueOf(shares[i]), r);
+        }
+
         right(g, "47", x1, y1 - step * 2 - big + r, big, false);
         right(g, "KM/H", x1, y1 - step, r, false);
         right(g, "2:14", x1, y1, r, false);
@@ -85,6 +96,23 @@ public final class MakeOsdPreview {
 
         ImageIO.write(img, "PNG", new File(args.length > 0 ? args[0] : "preview.png"));
         System.out.println("written to " + (args.length > 0 ? args[0] : "preview.png"));
+    }
+
+    /** One motor dial: a ring of little squares that fills clockwise, the figure in the middle. */
+    private static void dial(Graphics2D g, double cx, double cy, double radius, double fill,
+            String label, int r) throws IOException {
+        int steps = 32;
+        double dot = Math.max(2, radius * 0.26);
+        int lit = (int) Math.round(Math.max(0, Math.min(1, fill)) * steps);
+        for (int i = 0; i < steps; i++) {
+            double a = (i / (double) steps) * 2 * Math.PI - Math.PI / 2;
+            g.setColor(new Color(255, 255, 255, i < lit ? 242 : 41));
+            g.fillRect((int) (cx + Math.cos(a) * radius - dot / 2),
+                       (int) (cy + Math.sin(a) * radius - dot / 2), (int) dot, (int) dot);
+        }
+        int size = (int) (radius * 0.82);
+        int w = (int) (label.length() * size * CELL_W / (double) CELL_H * 0.80);
+        text(g, label, (int) (cx - w / 2.0), (int) (cy - size / 2.0), size, false);
     }
 
     /** A stand-in for what the camera sees: bright sky over dull ground, the hard case. */

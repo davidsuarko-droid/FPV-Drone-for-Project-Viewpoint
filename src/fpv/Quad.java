@@ -120,6 +120,9 @@ public final class Quad {
     public double wet = 0;
     /** What the pack can actually give at today's temperature, mAh. */
     public double usableMah = 2600;
+    /** What the pack itself is at, not the air: it heats itself and that changes how it flies. */
+    public double packC = Double.NaN;   // not known until the air temperature is
+    private double slowSag = 0;         // the part of the sag that takes a second to let go
     public double amps = 0;
     public boolean armed = false;
     public boolean angleMode = false;
@@ -170,10 +173,35 @@ public final class Quad {
         washQ = 0;
         volts = fullVolts();
         amps = 0;
+        packC = Double.NaN;
+        slowSag = 0;
         for (int i = 0; i < 4; i++) { motor[i] = 0; motorC[i] = ambientC; }
     }
 
     public double fullVolts() { return cells * 4.2; }
+
+    /**
+     * What one cell sits at, with nothing drawn from it, against how much is left in it.
+     *
+     * This was a curve of two terms picked to look about right, and about right is not what a
+     * pilot reads. A lithium pack does three different things on the way down: it drops sharply
+     * over the first fifth, then holds an almost flat plateau for most of the flight, then falls
+     * off a cliff at the end - and no two-term curve has all three. The old one read 3.50 a cell
+     * at a fifth left, where a real pack reads 3.70, so the whole second half of every flight
+     * looked more desperate than it was.
+     *
+     * These are the numbers off a bench chart, every tenth, and the shape comes for free.
+     */
+    private static final double[] RESTING = {
+        3.30, 3.60, 3.70, 3.75, 3.79, 3.82, 3.87, 3.93, 4.00, 4.08, 4.20
+    };
+
+    static double restingCell(double soc) {
+        double at = Math.max(0, Math.min(1, soc)) * (RESTING.length - 1);
+        int i = (int) at;
+        if (i >= RESTING.length - 1) return RESTING[RESTING.length - 1];
+        return RESTING[i] + (RESTING[i + 1] - RESTING[i]) * (at - i);
+    }
 
     private void setYaw(double vpYawDeg) {
         // vpYaw grows towards the game's +y, which is -Y here, so the maths heading is its negative.
@@ -420,7 +448,18 @@ public final class Quad {
         // thirsty; at 1.85 hovering costs eleven amps and punches cost relatively more, which
         // is both truer and how it feels.
         amps = maxAmps * Math.pow(thr, 1.85);
-        mah += amps * 1000.0 * dt / 3600.0;
+
+        // Hammering a pack gets less out of it than cruising does.
+        //
+        // Charge is not a tank of fuel: drawn hard, some of it never comes out at all, and the
+        // faster it is drawn the more is lost. A pack rated for a gentle hour gives up a good
+        // fifth of itself when it is emptied in four minutes. So a punchy flight is shorter than
+        // the same milliamp-hours flown smoothly, which is a thing every pilot knows and no
+        // counter of coulombs will ever show. Below about five times its own capacity an hour
+        // the loss is not worth counting.
+        double cRate = amps / Math.max(0.1, capacityMah / 1000.0);
+        double greedy = 1 + 0.005 * Math.max(0, cRate - 5);
+        mah += amps * greedy * 1000.0 * dt / 3600.0;
         // A cold pack is a smaller pack. Below about twenty degrees a lithium cell gives up
         // part of its charge and its internal resistance climbs steeply - at freezing a pack
         // hands over something like three quarters of what it holds and sags twice as hard,
@@ -430,11 +469,30 @@ public final class Quad {
         usableMah = Math.max(50, capacityMah * (1 - 0.35 * chill));
         double soc = Math.max(0, 1 - mah / usableMah);
 
+        // The pack heats itself, and a warm pack is a better pack.
+        //
+        // Every amp through the internal resistance becomes heat inside the pack - forty amps
+        // through fifteen milliohms is twenty-odd watts in a lump the size of a sandwich - and
+        // packs come down from a hard flight warm to the hand. It matters because resistance
+        // falls as they warm: the first punch of a winter flight is the feeblest one, and the
+        // quad comes alive after half a minute. Pilots warm their packs in a coat pocket for
+        // exactly this, and now so can the drone.
+        //
+        // Capacity is left on the air temperature on purpose. A warming pack really does get
+        // some of its charge back, but a fuel gauge that climbs while you fly is read as broken
+        // even when it is honest.
+        // A pack left out starts at the temperature of the air around it. Which air, though, is
+        // not known until the weather says - and it says after the quad is built, so this waits
+        // rather than assuming a room.
+        if (!Double.isFinite(packC)) packC = ambientC;
+        packC += (amps * amps * resistance / 310.0 - (packC - ambientC) * 0.004) * dt;
+        double packChill = Math.max(0, Math.min(1, (20 - packC) / 30.0));
+
         // A lithium pack holds its voltage for most of the flight and then lets go: 4.2 a cell
         // charged, still 3.8 at half, 3.5 at a fifth, and the last of it falls away quickly.
         // A straight line from 4.2 to 3.3 has none of that shape, and the shape is the whole
         // reason pilots land on a timer and not on a percentage.
-        double open = cells * (3.00 + 1.20 * Math.pow(soc, 0.55));
+        double open = cells * restingCell(soc);
 
         // And a spent pack fights back: its internal resistance climbs as the chemistry gives
         // out, so the same current pulls the voltage down two or three times as far as it did
@@ -446,12 +504,22 @@ public final class Quad {
         // and still let an empty pack climb at full throttle.
         double gone = 1 - soc;
         double tiredPack = 1 + 10 * gone * gone * gone * gone;
-        double rNow = resistance * tiredPack * (1 + 2 * chill);
+        double rNow = resistance * tiredPack * (1 + 2 * packChill);
         restVolts = open;
         // No floor worth the name: a spent pack pulled hard really does collapse towards
         // nothing, and the speed controllers cut out when it does. Holding it up at two volts a
         // cell left the drone climbing at full throttle on an empty pack.
-        volts = Math.max(0.5, open - amps * rNow);
+        //
+        // The sag comes in two parts, and the second one is why the number on the screen moves
+        // the way it does. Resistance is instant: the voltage drops the moment the throttle
+        // does and returns the moment it is let go. But a pack also runs out of ions at the
+        // surface of its plates faster than they can be replaced, and that part takes a second
+        // or two to build and a second or two to let go. It is what a pilot sees as the pack
+        // "coming back" after a punch - and with only the instant part, the reading snapped
+        // back the same frame, which never looks like a battery.
+        double rSlow = resistance * 0.6 * tiredPack;
+        slowSag += (amps * rSlow - slowSag) * Math.min(1, dt / 1.4);
+        volts = Math.max(0.5, open - amps * rNow - slowSag);
     }
 
     private double track(double now, double want, double dt, double lag, double maxAcc) {
@@ -503,6 +571,36 @@ public final class Quad {
 
     /** Which way is up for the camera, same axes. */
     public double[] camUp() { return axisOf(camQuat(), 2); }
+
+    /** The camera's right, same axes. */
+    public double[] camRight() {
+        double[] left = axisOf(camQuat(), 1);
+        return new double[]{ -left[0], -left[1], -left[2] };
+    }
+
+    /**
+     * Where a direction lands on the screen: degrees clockwise from straight up, 0 = dead ahead.
+     *
+     * Not a bearing. A bearing is flat, and the picture is not: banked into a turn, or fifty
+     * metres above something almost underneath, a flat bearing and the screen disagree by a lot.
+     * This projects the direction onto the screen with the camera's own right and up, so ahead
+     * is up, behind is down, and below is down.
+     *
+     * NaN within about three degrees of dead ahead, where there is no direction left to read -
+     * and the caller should leave the arrow where it was. Dead behind is just as degenerate and
+     * is not the same answer: there the arrow points down, which is where it has been heading.
+     */
+    public double screenBearing(double east, double north, double up) {
+        double[] u = camUp(), rt = camRight();
+        double len = Math.sqrt(east * east + north * north + up * up);
+        double side = east * rt[0] + north * rt[1] + up * rt[2];
+        double over = east * u[0] + north * u[1] + up * u[2];
+        if (Math.hypot(side, over) <= 0.05 * Math.max(1, len)) {
+            double[] f = camForward();
+            return east * f[0] + north * f[1] + up * f[2] >= 0 ? Double.NaN : 180;
+        }
+        return Math.toDegrees(Math.atan2(side, over));
+    }
 
     public double[] bodyRight() {
         double[] left = axisOf(q, 1);

@@ -28,6 +28,7 @@ import viewpoint.api.render.GpuProgram;
 final class Film {
     private GpuProgram program;
     private boolean broken;
+    private int failures;
 
     /** Registers the pass. Called once, when the addon starts. */
     void attach(AddonContext ctx) {
@@ -42,17 +43,51 @@ final class Film {
         try {
             if (program == null) program = ctx.gpu().program(VERTEX, FRAGMENT);
             program.set("uRes", ctx.width(), ctx.height())
-                   .set("uTime", (float) ctx.view().seconds())
+                   .set("uTime", wrapped(ctx.view().seconds()))
                    .set("uQuality", (float) fpv.Drone.linkQuality())
                    .set("uOn", (float) strength)
                    .set("uFrame43", fpv.Drone.framed43() ? 1f : 0f)
                    .set("uSky", (float) fpv.Drone.skyward());
             ctx.gpu().fullscreen(program);
         } catch (Throwable t) {
-            // A filter that will not build must never keep the drone on the ground.
-            broken = true;
-            fpv.Main.warn("film not drawn (" + t + ")");
+            // Throw the program away and try again later, a few times.
+            //
+            // Viewpoint rebuilds its own pipeline from time to time - a shader pack relinking
+            // mid-session is a normal thing for it to do - and a program made before that is
+            // no good afterwards. Giving up for ever on the first failure would leave the
+            // filter dead until the game was restarted, with nothing to say why; giving up
+            // never would hammer a genuine error sixty times a second. So: drop it, wait, and
+            // let three real failures be the end of it.
+            program = null;
+            if (++failures >= 3) {
+                broken = true;
+                fpv.Main.warn("film given up after three failures (" + t + ")");
+            } else {
+                fpv.Main.warn("film pass failed, will rebuild (" + t + ")");
+            }
         }
+    }
+
+    /**
+     * The clock, folded back on itself every ten minutes.
+     *
+     * This is why the picture went black. The time goes into the shader as a 32 bit float and
+     * every grain of noise in the pass comes from fract(sin(x) * 43758), which needs x to be a
+     * number that still has digits left in it. After an hour of play the seconds are in the tens
+     * of thousands, multiplied by fifty for the field counter they are in the millions, and sine
+     * of a million in single precision is not a number any more: every pixel on the screen gets
+     * handed the same "random" value. The whole frame then takes the same branch at once - and
+     * since those branches paint grain and dimming, the whole frame goes dark together, creeping
+     * in from the corners where the vignette asks for most of it. Leave the game paused long
+     * enough and it is black from edge to edge.
+     *
+     * Ten minutes of seconds keeps every argument small, and noise does not care that its clock
+     * wrapped: it is noise. The wrap also keeps the animation smooth, which a float holding
+     * eighty thousand seconds cannot - at that size it cannot count a sixtieth of a second.
+     */
+    private static float wrapped(double seconds) {
+        double t = seconds % 600.0;
+        return (float) (t < 0 ? t + 600.0 : t);
     }
 
     /**
@@ -80,6 +115,11 @@ final class Film {
             "uniform float uSky;",       // how far the camera is pointed up, 0 to 1
             "",
             "float hash(vec2 p) {",
+            "    // Folded first, for the same reason the clock is: this is asked for pixel",
+            "    // numbers added to field counters, and sine only behaves while its argument",
+            "    // is small. Past a few million it returns the same thing for everything, and",
+            "    // noise that is the same everywhere is not noise, it is a sheet of paint.",
+            "    p = mod(p, 2048.0);",
             "    return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453123);",
             "}",
             "",
@@ -93,6 +133,13 @@ final class Film {
             "// alpha, which costs nothing if the pass is not blended and is exactly right if",
             "// it is.",
             "void main() {",
+            "    // Nothing geometric is drawn without a believable frame size. The two branches",
+            "    // below that paint solid black - the side bars and the edge of the lens - are",
+            "    // both worked out from the shape of the frame, so a size that arrives wrong",
+            "    // paints the screen black rather than drawing a vignette on it. Better to lose",
+            "    // the vignette for a frame than the picture.",
+            "    if (uRes.x < 16.0 || uRes.y < 16.0) { discard; }",
+            "    float aspect = clamp(uRes.y / uRes.x, 0.45, 1.0);",
             "    vec2 px = vUv * uRes;",
             "    float bad = clamp(1.0 - uQuality, 0.0, 1.0) * uOn;",
             "    float n = hash(floor(px) + floor(uTime * 50.0));",
@@ -102,7 +149,7 @@ final class Film {
             "    // analogue before noticing a single speck of grain. It is the cheapest",
             "    // authenticity there is.",
             "    if (uFrame43 > 0.5) {",
-            "        float half43 = (uRes.y * 4.0 / 3.0) / uRes.x * 0.5;",
+            "        float half43 = clamp(aspect * 4.0 / 3.0 * 0.5, 0.25, 0.5);",
             "        if (abs(vUv.x - 0.5) > half43) { colour = vec4(0.0, 0.0, 0.0, 1.0); return; }",
             "    }",
             "",
@@ -134,7 +181,7 @@ final class Film {
             "    }",
             "",
             "    // The lens: a soft fall towards the edge, thin enough to read as shading.",
-            "    vec2 d = (vUv - 0.5) * vec2(1.0, uRes.y / uRes.x) * 2.0;",
+            "    vec2 d = (vUv - 0.5) * vec2(1.0, aspect) * 2.0;",
             "    float rad = length(d);",
             "    float fall = 1.0 - 1.0 / (1.0 + rad * rad * 1.1);",
             "    if (rad > 1.5) { colour = vec4(0.0, 0.0, 0.0, 1.0); return; }",
