@@ -301,8 +301,10 @@ function FPVOsd:render()
     local function level(v)
         return math.max(0, math.min(1, (v / cells - 3.3) / (4.2 - 3.3)))
     end
-    local bh = r * 3.8
-    local bw = r * 1.9
+    -- About two lines of text tall: big enough for the level to be seen moving, small enough
+    -- that it is a reading and not a poster.
+    local bh = r * 2.0
+    local bw = r * 0.95
     local by = y1 - step * 2 - bh + r
     self:battery(x0, by, bw, bh, level(T.volts), level(T.restV or T.volts), tired)
 

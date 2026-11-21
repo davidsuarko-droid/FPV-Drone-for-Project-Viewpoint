@@ -53,7 +53,7 @@ public final class MakeOsdPreview {
         right(g, "WIND 11", x1, ry, r, false); ry += step;
         right(g, "+2C", x1, ry, r, true);
 
-        double bh = r * 3.8, bw = r * 1.9;
+        double bh = r * 2.0, bw = r * 0.95;
         int by = (int) (y1 - step * 2 - bh + r);
         battery(g, x0, by, (int) bw, (int) bh, 0.52, 0.64);
         int tx = (int) (x0 + bw + r * 0.5), ty = (int) (by + bh * 0.1);
