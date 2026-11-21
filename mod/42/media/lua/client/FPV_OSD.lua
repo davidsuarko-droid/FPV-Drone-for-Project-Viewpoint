@@ -216,14 +216,16 @@ function FPVOsd:homeArrow(cx, cy, size, relativeDeg, bad)
     local dx, dy = math.cos(a), math.sin(a)
     local px, py = -dy, dx                        -- across the shaft
 
-    local dot = math.max(2, size * 0.12)
-    for t = -size * 0.5, size * 0.42, dot * 0.8 do
+    -- Fine dots and plenty of them: built from eight fat squares the arrow pointed roughly
+    -- the right way and read as roughly, which is no use for the one thing it is for.
+    local dot = math.max(2, size * 0.07)
+    for t = -size * 0.5, size * 0.42, dot * 0.5 do
         self:drawRect(cx + dx * t - dot / 2, cy + dy * t - dot / 2, dot, dot, 0.9, r, g, b)
     end
     -- the head: two short strokes back from the tip
     local tipX, tipY = cx + dx * size * 0.5, cy + dy * size * 0.5
     for side = -1, 1, 2 do
-        for k = 0, size * 0.34, dot * 0.8 do
+        for k = 0, size * 0.34, dot * 0.5 do
             local bx = tipX - dx * k + px * side * k * 0.75
             local by = tipY - dy * k + py * side * k * 0.75
             self:drawRect(bx - dot / 2, by - dot / 2, dot, dot, 0.9, r, g, b)
@@ -365,8 +367,8 @@ function FPVOsd:render()
         end
     end
     if homeRel then
-        self:homeArrow(x0 + r * 0.6, y0 + step + r * 0.5, r * 1.3, homeRel, (T.dist or 0) > 250)
-        put(string.format("%.0fM", T.dist), x0 + r * 1.5, y0 + step, r)
+        self:homeArrow(x0 + r * 0.9, y0 + step + r * 0.5, r * 1.9, homeRel, (T.dist or 0) > 250)
+        put(string.format("%.0fM", T.dist), x0 + r * 2.1, y0 + step, r)
     else
         put(string.format("HOME %.0fM", T.dist), x0, y0 + step, r)
     end
