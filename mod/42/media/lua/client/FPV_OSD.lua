@@ -128,7 +128,7 @@ end
 
 --- The two stick boxes a simulator shows: left is throttle and yaw, right is pitch and roll.
 function FPVOsd:sticks(cx, y)
-    local size, gap = 74, 26
+    local size, gap = 110, 34
     local r, g, b = tint(false)
     local left = cx - size - gap / 2
     local right = cx + gap / 2
@@ -224,15 +224,25 @@ function FPVOsd:render()
         self:text(T.sig <= 0 and "*** NO SIGNAL ***" or "!! SIGNAL WEAK !!", cx - 70, cy - 90, true, UIFont.Medium)
     end
 
-    -- left: how high and how fast
-    self:text(string.format("ALT %6.1f m", T.alt), 40, h - 170)
-    self:text(string.format("VSI %+6.1f m/s", T.vspd), 40, h - 150)
-    self:text(string.format("SPD %6.0f km/h", T.kph), 40, h - 130)
-    if math.abs(T.drift or 0) > 1 then
-        self:text(string.format("DRIFT %+4.0f deg", T.drift), 40, h - 110, math.abs(T.drift) > 60)
+    -- left: how high, how fast, and what the air is doing
+    --
+    -- Hung from the middle of the screen rather than from the bottom of it. The game keeps its
+    -- own things along the bottom edge - what you are wearing, what you are holding - and a
+    -- column anchored down there simply went behind them.
+    local ly = cy - 40
+    local function line(text, bad)
+        self:text(text, 40, ly, bad)
+        ly = ly + 22
     end
-    self:text(string.format("HOME %5.0f m", T.dist), 40, h - 90)
-    if T.wind >= 1 then self:text(string.format("WIND %5.0f km/h", T.wind), 40, h - 70) end
+    line(string.format("ALT %6.1f m", T.alt))
+    line(string.format("VSI %+6.1f m/s", T.vspd))
+    line(string.format("HOME %5.0f m", T.dist))
+    -- Always, even at nought: knowing the air is still is worth as much as knowing it is not,
+    -- and a reading that comes and goes is one you stop trusting.
+    line(string.format("WIND %5.0f km/h", T.wind or 0), (T.wind or 0) > 25)
+    if math.abs(T.drift or 0) > 1 then
+        line(string.format("DRIFT %+4.0f deg", T.drift), math.abs(T.drift) > 60)
+    end
 
     -- right: the pack, read the way a pilot reads it
     --
@@ -289,6 +299,16 @@ function FPVOsd:render()
     end
 
 
+    -- Speed, under the pack and in the same big characters: on a real set it sits up here, not
+    -- in a corner, because it is read at a glance and not studied.
+    if FPVGlyph and FPVGlyph.ready() then
+        FPVGlyph.drawRight(self, "KM/H", w - 40, gy + bh + 40, 14, 1, 1, 1, 0.6)
+        FPVGlyph.drawRight(self, string.format("%d", math.floor(T.kph + 0.5)), w - 40,
+                gy + bh + 56, 30, 1, 1, 1, 0.95)
+    else
+        self:textRight(string.format("%5.0f km/h", T.kph), w - 40, gy + bh + 40)
+    end
+
     -- And said out loud in the middle, because nobody reads the corner of the screen while
     -- threading a gap. It blinks slowly at first and twice as fast once the pack is spent, so
     -- the two states are told apart by their rhythm rather than by reading the words.
@@ -311,17 +331,21 @@ function FPVOsd:render()
     end
 
     -- bottom middle: the sticks, the throttle, the clock and whatever just happened
-    self:sticks(cx, h - 160)
-    self:text(string.format("THR %3d%%", T.thr), cx - 100, h - 72)
-    self:bar(cx - 30, h - 68, 130, 10, T.thr / 100, false)
-    self:text(string.format("%01d:%02d", math.floor(T.time / 60), math.floor(T.time) % 60), cx + 120, h - 72)
+    -- Raised clear of the game's own bottom edge, and bigger: these are watched out of the
+    -- corner of the eye while the middle of the screen is doing something else.
+    local stickTop = h - 300
+    self:sticks(cx, stickTop)
+    self:text(string.format("THR %3d%%", T.thr), cx - 120, stickTop + 124)
+    self:bar(cx - 40, stickTop + 128, 150, 10, T.thr / 100, false)
+    self:text(string.format("%01d:%02d", math.floor(T.time / 60), math.floor(T.time) % 60),
+            cx + 130, stickTop + 124)
     -- The sticks as numbers. Hands off, all three must read 0.00: anything else is a standing
     -- command, and a standing roll is what makes a drone slide away sideways by itself.
     self:text(string.format("R %+0.2f   P %+0.2f   Y %+0.2f   T %3d%%",
-            T.sRoll or 0, T.sPitch or 0, T.sYaw or 0, T.thr or 0), cx - 100, h - 34,
+            T.sRoll or 0, T.sPitch or 0, T.sYaw or 0, T.thr or 0), cx - 120, stickTop + 168,
             math.max(math.abs(T.sRoll or 0), math.abs(T.sPitch or 0), math.abs(T.sYaw or 0)) > 0.05)
     if T.status and T.status ~= "" then
-        self:text(T.status, cx - 100, h - 52, T.crashed == 1)
+        self:text(T.status, cx - 120, stickTop + 146, T.crashed == 1)
     end
     if T.armed == 0 and T.crashed == 0 then
         local hint = T.thr > 5 and "THROTTLE DOWN TO ARM" or "ARMING - HOLD THROTTLE DOWN"
