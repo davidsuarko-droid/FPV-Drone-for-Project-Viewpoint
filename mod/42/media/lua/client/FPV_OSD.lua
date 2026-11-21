@@ -379,9 +379,21 @@ function FPVOsd:render()
     self:signalBars(x1 - r * 1.1, y0 + step, r, (T.sig or 0) / 100, noSignal)
 
     -- bottom left: the pack, drawn as a battery that actually reads
+    -- What the gauge is filled with.
+    --
+    -- Charge used against charge available, not voltage. A lithium cell holds four volts for
+    -- most of a flight and then falls off a cliff, so a gauge driven by voltage sits full,
+    -- sits full, and then empties in the last minute - and worse, it dives towards empty every
+    -- time the throttle goes past half, which is what made this one look wrong. Counting
+    -- milliamp hours is what the pack is actually doing, and it empties evenly, the way a fuel
+    -- gauge should. Voltage still decides the warnings: that is what voltage is good for.
     local function level(v)
         return math.max(0, math.min(1, (v / cells - 3.3) / (4.2 - 3.3)))
     end
+    local charge = math.max(0, math.min(1, (T.soc or 0) / 100))
+    -- The dip under load, shown as a line but never allowed to read as the level itself: it
+    -- says "you are pulling hard", not "you are nearly out".
+    local dip = math.max(charge - 0.35, math.min(charge, level(T.volts)))
     -- About two lines of text tall: big enough for the level to be seen moving, small enough
     -- that it is a reading and not a poster.
     local bh = r * 2.0
@@ -394,7 +406,7 @@ function FPVOsd:render()
     -- seeing; movement is what the eye catches without being asked to look.
     local sagging = T.volts / cells < 3.4
     if not spent or (getTimestampMs() % 700) < 450 then
-        self:battery(x0, by, bw, bh, level(T.restV or T.volts), level(T.volts), tired, sagging)
+        self:battery(x0, by, bw, bh, charge, dip, tired, sagging)
     end
 
     -- The voltage beside it, and blinking once the pack is spent: a number that changes is
