@@ -695,7 +695,9 @@ public final class Drone {
         add(b, quad.wet * 100);
         add(b, quad.restVolts);                    // judged by, while volts is shown
         add(b, quad.cells);                        // so the OSD can show volts per cell
-        add(b, quad.capacityMah);
+        // What the pack can still give today, not what is printed on it: in the cold the
+        // printed figure would promise minutes that are not there.
+        add(b, Math.max(0, quad.usableMah - quad.mah));
         add(b, signal * 100);
         add(b, flightSeconds);
         add(b, distance);

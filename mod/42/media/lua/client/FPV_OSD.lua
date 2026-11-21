@@ -25,7 +25,7 @@ local noiseTimer = 0
 local T = {}          -- parsed telemetry, by name
 local FIELDS = {
     "flying", "armed", "crashed", "angle", "alt", "vspd", "kph", "roll", "pitch", "yaw",
-    "thr", "volts", "mah", "soc", "amps", "tempC", "wet", "restV", "cells", "capacity",
+    "thr", "volts", "mah", "soc", "amps", "tempC", "wet", "restV", "cells", "leftMah",
     "sig", "time", "dist", "wind", "wx", "wy", "wlevel",
     "drift", "sRoll", "sPitch", "sYaw", "radio",
 }
@@ -62,6 +62,20 @@ end
 -- that swing cries wolf on every climb. Real goggles ease the number for exactly this reason, so
 -- this follows the live reading slowly and the warnings read the eased one. The live figure is
 -- still shown, because watching it dive under throttle is how you learn a pack is tired.
+--- How long the pack will last at the rate it is being used.
+---
+--- Remaining charge over current draw - the same sum the goggles do, and the reason it is worth
+--- having is that it answers the question a pilot actually asks, which is not "how full is it"
+--- but "how long have I got". The draw is averaged over about ten seconds, because the honest
+--- instantaneous figure swings from two minutes to twenty and back every time the throttle
+--- moves, and a number like that is worse than none.
+local pull = nil
+local function minutesLeft(leftMah, amps)
+    pull = pull and (pull + ((amps or 0) - pull) * 0.006) or (amps or 0)
+    if pull < 0.8 or (leftMah or 0) <= 0 then return nil end
+    return leftMah / (pull * 1000) * 60
+end
+
 local eased = nil
 local function easedCell(volts, cells)
     local now = volts / math.max(1, cells)
@@ -165,6 +179,37 @@ function FPVOsd:horizon(cx, cy, roll, pitch, pxPerDeg)
     self:drawRect(cx - 7, cy - 1, 14, 2, 0.7, r, g, b)
     self:drawRect(cx - 1, cy - 7, 2, 14, 0.7, r, g, b)
     self:drawRect(cx - 1, cy - 1, 2, 2, 0.95, r, g, b)
+end
+
+--- The arrow home.
+---
+--- A distance on its own answers half the question. Out past the second street a pilot knows
+--- the pack is going and has no idea which way to turn, and that is the moment a drone is lost
+--- - not when it runs out, but when it runs out pointing the wrong way. Every set that flies
+--- any distance carries this for that reason.
+---
+--- Drawn from small squares along a rotated line, because the game's UI cannot rotate a
+--- texture. The angle is the bearing home minus the way the nose is pointing, so straight up
+--- means "it is ahead of you" however the drone is turned.
+function FPVOsd:homeArrow(cx, cy, size, relativeDeg, bad)
+    local r, g, b = tint(bad)
+    local a = math.rad(relativeDeg - 90)          -- screen up is zero
+    local dx, dy = math.cos(a), math.sin(a)
+    local px, py = -dy, dx                        -- across the shaft
+
+    local dot = math.max(2, size * 0.12)
+    for t = -size * 0.5, size * 0.42, dot * 0.8 do
+        self:drawRect(cx + dx * t - dot / 2, cy + dy * t - dot / 2, dot, dot, 0.9, r, g, b)
+    end
+    -- the head: two short strokes back from the tip
+    local tipX, tipY = cx + dx * size * 0.5, cy + dy * size * 0.5
+    for side = -1, 1, 2 do
+        for k = 0, size * 0.34, dot * 0.8 do
+            local bx = tipX - dx * k + px * side * k * 0.75
+            local by = tipY - dy * k + py * side * k * 0.75
+            self:drawRect(bx - dot / 2, by - dot / 2, dot, dot, 0.9, r, g, b)
+        end
+    end
 end
 
 --- The two stick boxes a simulator shows: left is throttle and yaw, right is pitch and roll.
@@ -290,7 +335,22 @@ function FPVOsd:render()
 
     -- top left: where it is
     put(string.format("%.0fM", T.alt), x0, y0, r)
-    put(string.format("HOME %.0fM", T.dist), x0, y0 + step, r)
+    -- The way home, and how far: the arrow points relative to the nose, so straight up means
+    -- "turn nothing, it is ahead of you".
+    local me = getPlayer()
+    local homeRel = nil
+    if me then
+        local dx, dy = me:getX() - (T.wx or 0), me:getY() - (T.wy or 0)
+        if math.abs(dx) + math.abs(dy) > 0.5 then
+            homeRel = math.deg(math.atan2(dy, dx)) - (T.yaw or 0)
+        end
+    end
+    if homeRel then
+        self:homeArrow(x0 + r * 0.6, y0 + step + r * 0.5, r * 1.3, homeRel, (T.dist or 0) > 250)
+        put(string.format("%.0fM", T.dist), x0 + r * 1.5, y0 + step, r)
+    else
+        put(string.format("HOME %.0fM", T.dist), x0, y0 + step, r)
+    end
 
     -- top right: what it is doing and whether it is still listening
     putRight(T.crashed == 1 and "CRASHED" or (T.armed == 1 and
@@ -330,6 +390,11 @@ function FPVOsd:render()
     end
     put(string.format("%.0fA", T.amps), x0 + bw + r * 0.5, by + bh * 0.1 + step, r)
     put(string.format("%.0fMAH", T.mah), x0 + bw + r * 0.5, by + bh * 0.1 + step * 2, r)
+    local mins = minutesLeft(T.leftMah, T.amps)
+    if mins then
+        put(string.format("%d:%02d LEFT", math.floor(mins), math.floor(mins * 60) % 60),
+                x0 + bw + r * 0.5, by + bh * 0.1 + step * 3, r, mins < 1.0)
+    end
 
     -- bottom right: speed large, and the things read beside it
     putRight(string.format("%d", math.floor(T.kph + 0.5)), x1, y1 - step * 2 - big + r, big)
