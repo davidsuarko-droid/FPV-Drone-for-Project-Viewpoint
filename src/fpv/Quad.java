@@ -76,8 +76,19 @@ public final class Quad {
     // ---- battery (4S 1300 mAh)
     public int cells = 4;
     public double capacityMah = 2600;   // a big pack on a good build; craft will vary this
-    public double maxAmps = 85;         // at full throttle, fresh pack
-    public double resistance = 0.030;   // ohm, internal
+    public double maxAmps = 65;         // at full throttle, fresh pack
+    /**
+     * Internal resistance of the pack, ohms.
+     *
+     * This one number decides whether a half-flown pack still flies. At 0.030 it did not: at
+     * mid charge full throttle pulled the pack to 2.86 volts a cell and left sixty per cent of
+     * the thrust, so the drone went soft halfway through every flight and sank out of turns.
+     * A good four cell pack with fat leads sits nearer 0.014 - at mid charge that is 3.48 a
+     * cell under full load and eighty-eight per cent of the thrust, which is a pack you can
+     * fly on. The sag is still there, and still bites at the end; it just no longer arrives
+     * in the first minute.
+     */
+    public double resistance = 0.014;   // ohm, internal
 
     // ---- state
     public double[] pos = {0, 0, 0};    // m, ENU
@@ -385,7 +396,13 @@ public final class Quad {
         // out, so the same current pulls the voltage down two or three times as far as it did
         // when the pack was fresh. This is what makes the end of a flight unmistakable - it
         // hovers, and then dies the moment you ask for anything.
-        double rNow = resistance * (1 + 2 * (1 - soc) * (1 - soc)) * (1 + 2 * chill);
+        // The climb in resistance is flat for most of the flight and then very steep: a pack
+        // at half charge should fly as well as a full one, and a pack at nought should not fly
+        // at all. A gentle square did neither - it made the middle of every flight feel tired
+        // and still let an empty pack climb at full throttle.
+        double gone = 1 - soc;
+        double tiredPack = 1 + 10 * gone * gone * gone * gone;
+        double rNow = resistance * tiredPack * (1 + 2 * chill);
         restVolts = open;
         // No floor worth the name: a spent pack pulled hard really does collapse towards
         // nothing, and the speed controllers cut out when it does. Holding it up at two volts a

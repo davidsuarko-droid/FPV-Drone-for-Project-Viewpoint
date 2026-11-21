@@ -105,12 +105,12 @@ end
 
 --- A battery that works, rather than a picture of one.
 ---
---- The level inside is the pack **under load**, so it dips when the throttle goes in and comes
---- back as the motors ease - which is what a pack does, and what makes a heavy hand visible
---- rather than merely expensive. The line across is where the pack rests: that is what is
---- actually left, and it is the one that only ever goes down.
---- @param loaded number 0..1 under load, @param rested number 0..1 with the motors off
-function FPVOsd:battery(x, y, w, h, loaded, rested, bad)
+--- The level inside is what is left in the pack with the motors off - the honest figure, and
+--- the one that only ever goes down. The line across is where the throttle drags it right now,
+--- so a punch pulls the line down and lets it spring back: a heavy hand becomes visible without
+--- the gauge ever lying about how much is left.
+--- @param level number 0..1 what is left, @param pulled number 0..1 where the load takes it
+function FPVOsd:battery(x, y, w, h, level, pulled, bad)
     local r, g, b = tint(bad)
     local nub = math.max(3, math.floor(h * 0.05))
     local wall = math.max(2, math.floor(w * 0.09))
@@ -126,10 +126,10 @@ function FPVOsd:battery(x, y, w, h, loaded, rested, bad)
     self:drawRect(x + w - wall, top, wall, body, 0.9, r, g, b)
 
     local inner = body - wall * 2
-    local fill = math.max(0, math.min(1, loaded))
+    local fill = math.max(0, math.min(1, level))
     self:drawRect(x + wall, top + wall + inner * (1 - fill), w - wall * 2, inner * fill,
             0.75, r, g, b)
-    local mark = math.max(0, math.min(1, rested))
+    local mark = math.max(0, math.min(1, pulled))
     self:drawRect(x - wall, top + wall + inner * (1 - mark) - 1, w + wall * 2, 2, 0.95, 1, 1, 1)
 end
 
@@ -306,7 +306,10 @@ function FPVOsd:render()
     local bh = r * 2.0
     local bw = r * 0.95
     local by = y1 - step * 2 - bh + r
-    self:battery(x0, by, bw, bh, level(T.volts), level(T.restV or T.volts), tired)
+    -- Filled to what is left, marked where the throttle takes it. The other way round read as
+    -- an empty battery every time the throttle went in, which is alarming and untrue: the pack
+    -- is not empty, it is being asked for everything at once.
+    self:battery(x0, by, bw, bh, level(T.restV or T.volts), level(T.volts), tired)
 
     -- The voltage beside it, and blinking once the pack is spent: a number that changes is
     -- read; a number that flashes is noticed without being read.
@@ -367,8 +370,12 @@ function FPVOsd:render()
     -- corner of the eye without taking any of the middle.
     local stickTop = y1 - 150
     self:sticks(cx, stickTop)
-    put(string.format("THR %d%%", T.thr), cx - 120, stickTop + 124, r)
-    self:bar(cx - 40, stickTop + 130, 150, 8, T.thr / 100, false)
+    local thrY = stickTop + 124
+    local label = string.format("THR %d%%", T.thr)
+    local labelW = glyphs and FPVGlyph.width(label, r) or 70
+    put(label, cx - 170, thrY, r)
+    self:bar(cx - 170 + labelW + 12, thrY + r * 0.3, 340 - labelW, math.max(6, r * 0.35),
+            T.thr / 100, false)
     if T.crashed == 1 or (T.status and T.status:find("bumped")) then
         put(T.status, cx - 120, stickTop + 124 + step, r, true)
     end
