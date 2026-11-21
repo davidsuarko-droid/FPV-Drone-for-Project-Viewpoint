@@ -1076,10 +1076,20 @@ local function pushSolidMap()
 
     -- And the floor, which has the same problem the other way up: the height the renderer gives
     -- is the terrain's, and on an upper storey the terrain is two floors below the floorboards.
+    --
+    -- Stairs are an exception overhead and NOT underfoot, and getting that wrong dropped the
+    -- drone through the world. A staircase is a hole in the ceiling with a ramp standing under
+    -- it: the square it stands on has a floor like any other - that is the floor you walk onto
+    -- at the bottom step - and what is missing is the floor of the storey above, which is the
+    -- hole. Excusing the floor as well as the ceiling meant that flying in at step height put
+    -- the drone over a square with no floor at all, and it fell past the stairs, past the
+    -- room, and down to the ground outside the building.
+    --
+    -- Nothing is needed here for flying down a stairwell either: the opening at the top is a
+    -- square with no floor, and the game already says so.
     local under = cell:getGridSquare(ix, iy, lvl)
     local floored = under ~= nil
             and tryNum(function() return under:hasFloor() and 1 or 0 end, 0) == 1
-            and tryNum(function() return under:HasStairs() and 1 or 0 end, 0) == 0
     FPVDroneJ.floorAt(floored and lvl * STOREY or -9999)
 
     -- Glass gives way to something arriving fast enough.
