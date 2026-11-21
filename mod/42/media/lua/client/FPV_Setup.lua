@@ -1,3 +1,7 @@
+-- This Source Code Form is subject to the terms of the Mozilla Public
+-- License, v. 2.0. If a copy of the MPL was not distributed with this
+-- file, You can obtain one at https://mozilla.org/MPL/2.0/.
+
 --[[ FPV Drone: transmitter setup inside the game (F10).
 
      Binding works the way key bindings do: press the row, move the stick or flick the switch you
