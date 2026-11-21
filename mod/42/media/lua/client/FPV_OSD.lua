@@ -25,7 +25,8 @@ local noiseTimer = 0
 local T = {}          -- parsed telemetry, by name
 local FIELDS = {
     "flying", "armed", "crashed", "angle", "alt", "vspd", "kph", "roll", "pitch", "yaw",
-    "thr", "volts", "mah", "soc", "amps", "sig", "time", "dist", "wind", "wx", "wy", "wlevel",
+    "thr", "volts", "mah", "soc", "amps", "cells", "capacity",
+    "sig", "time", "dist", "wind", "wx", "wy", "wlevel",
     "drift", "sRoll", "sPitch", "sYaw", "radio",
 }
 
@@ -52,6 +53,20 @@ local function readTelemetry()
     end
     T.status = parts[#FIELDS + 1] or ""
     return T.flying == 1
+end
+
+-- The voltage a pilot flies by, smoothed.
+--
+-- What a pack reads under a punch is not what it has left: with the motors pulling eighty amps
+-- the same pack shows a volt a cell less than it does a moment later, and a warning that follows
+-- that swing cries wolf on every climb. Real goggles ease the number for exactly this reason, so
+-- this follows the live reading slowly and the warnings read the eased one. The live figure is
+-- still shown, because watching it dive under throttle is how you learn a pack is tired.
+local eased = nil
+local function easedCell(volts, cells)
+    local now = volts / math.max(1, cells)
+    eased = eased and (eased + (now - eased) * 0.02) or now
+    return eased
 end
 
 -- ---------------------------------------------------------------- the OSD
@@ -220,11 +235,31 @@ function FPVOsd:render()
     self:text(string.format("HOME %5.0f m", T.dist), 40, h - 90)
     if T.wind >= 1 then self:text(string.format("WIND %5.0f km/h", T.wind), 40, h - 70) end
 
-    -- right: the pack
-    self:textRight(string.format("%5.2f V", T.volts), w - 40, h - 150, lowBattery)
-    self:textRight(string.format("%5.0f mAh", T.mah), w - 40, h - 130, lowBattery)
-    self:textRight(string.format("%5.0f A", T.amps), w - 40, h - 110)
+    -- right: the pack, read the way a pilot reads it
+    --
+    -- Volts per cell first and largest. Percentage is a guess made from how much has been taken
+    -- out; volts per cell is the pack telling you itself, and it is what every FPV pilot lands
+    -- on. 3.5 a cell is "bring it home", 3.3 is "put it down wherever you are".
+    local cells = math.max(1, T.cells or 4)
+    local cell = easedCell(T.volts, cells)
+    local tired = cell <= 3.5
+    local spent = cell <= 3.3
+    self:textRight(string.format("%4.2f V/cell", cell), w - 40, h - 170, tired, UIFont.Medium)
+    self:textRight(string.format("%5.2f V", T.volts), w - 40, h - 146, spent)
+    self:textRight(string.format("%5.0f / %.0f mAh", T.mah, T.capacity or 0), w - 40, h - 126,
+            lowBattery)
+    self:textRight(string.format("%5.0f A", T.amps), w - 40, h - 106)
     self:bar(w - 140, h - 86, 100, 10, T.soc / 100, lowBattery)
+
+    -- And said out loud, because nobody reads the corner of the screen while threading a gap.
+    -- Flashing only for the one that means now: a warning that always blinks stops being one.
+    if spent then
+        if (getTimestampMs() % 700) < 420 then
+            self:text("*** LAND NOW ***", cx - 60, cy + 70, true, UIFont.Medium)
+        end
+    elseif tired then
+        self:text("LAND SOON", cx - 36, cy + 70, true)
+    end
 
     -- bottom middle: the sticks, the throttle, the clock and whatever just happened
     self:sticks(cx, h - 160)
@@ -298,6 +333,7 @@ end
 -- ---------------------------------------------------------------- звук
 
 local wasCrashed = false
+
 
 --- Hand this client's own drone to the sound layer, and to the other players if there are any.
 --- Everything about how it is actually heard lives in FPV_Sound.lua, which knows nothing about
