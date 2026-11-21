@@ -38,7 +38,7 @@ local function stop(one)
     if one.emitter and one.sound then
         pcall(function() one.emitter:stopSound(one.sound) end)
     end
-    one.sound, one.emitter, one.pos = nil, nil, nil
+    one.sound, one.emitter, one.pos, one.pitch, one.volume = nil, nil, nil, nil, nil
 end
 
 --- Where to put the emitter for a drone at x,y,z, and how far it really is.
@@ -135,10 +135,23 @@ function FPVSound.seen(owner, s)
     -- straight line into a floor does have; the floor under it keeps your own drone just audible
     -- however far out it goes, because it is the thing you are flying.
     local near = QUIET + (1 - QUIET) / (1 + (far / HALF_AT) * (far / HALF_AT))
-    pcall(function()
-        one.emitter:setPitch(one.sound, 0.70 + 1.25 * one.revs)
-        one.emitter:setVolume(one.sound, LOUDEST * (0.35 + 0.65 * one.revs) * near)
-    end)
+    local pitch = 0.70 + 1.25 * one.revs
+    local volume = LOUDEST * (0.35 + 0.65 * one.revs) * near
+
+    -- Only when it has actually changed.
+    --
+    -- The game writes a line to its log for every pitch it is given, so calling this sixty
+    -- times a second filled console.txt with thousands of identical lines and the writing of
+    -- them froze the game. The sound does not care: a pitch that differs in the third decimal
+    -- is not audible, and skipping those calls costs nothing at all.
+    if math.abs(pitch - (one.pitch or -1)) > 0.01 then
+        one.pitch = pitch
+        pcall(function() one.emitter:setPitch(one.sound, pitch) end)
+    end
+    if math.abs(volume - (one.volume or -1)) > 0.01 then
+        one.volume = volume
+        pcall(function() one.emitter:setVolume(one.sound, volume) end)
+    end
 end
 
 --- Stop one drone's sound at once - landed, picked up, or gone quiet.

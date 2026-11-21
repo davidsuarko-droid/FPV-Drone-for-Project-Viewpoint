@@ -629,8 +629,17 @@ public final class Drone {
             quad.pos[2] += (floorM + 0.04) - altM;
             if (quad.vel[2] < 0) quad.vel[2] = 0;
             groundings++;
-            quad.vel[0] *= 0.1; quad.vel[1] *= 0.1;
-            quad.rate[0] = quad.rate[1] = quad.rate[2] = 0;
+            // Skimming is not landing.
+            //
+            // This used to take nine tenths of the horizontal speed every frame the drone was
+            // within four centimetres of the floor, and a flight spent low over a street
+            // touched seventy six times - so it could never get past about fifty. A quad
+            // brushing the ground scrubs a little and keeps going; only one that has actually
+            // stopped flying slides to a halt, and that is what the throttle tells us.
+            boolean resting = !quad.armed || quad.throttle < 0.08;
+            double keep = resting ? 0.1 : 0.985;
+            quad.vel[0] *= keep; quad.vel[1] *= keep;
+            if (resting) quad.rate[0] = quad.rate[1] = quad.rate[2] = 0;
             if (!crashed) status = quad.armed ? "idling on the ground" : "landed";
         } else if (!crashed) {
             status = quad.armed ? (quad.angleMode ? "angle" : "acro") : "falling";
