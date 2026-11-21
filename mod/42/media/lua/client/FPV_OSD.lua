@@ -25,7 +25,7 @@ local noiseTimer = 0
 local T = {}          -- parsed telemetry, by name
 local FIELDS = {
     "flying", "armed", "crashed", "angle", "alt", "vspd", "kph", "roll", "pitch", "yaw",
-    "thr", "volts", "mah", "soc", "amps", "cells", "capacity",
+    "thr", "volts", "mah", "soc", "amps", "restV", "cells", "capacity",
     "sig", "time", "dist", "wind", "wx", "wy", "wlevel",
     "drift", "sRoll", "sPitch", "sYaw", "radio",
 }
@@ -194,10 +194,9 @@ end
 function FPVOsd:render()
     if not FPVDroneJ then return end
     local flying = readTelemetry()
-    if FPVDroneJ.channels() ~= "" and (not flying or T.radio == 0) then
-        -- on the ground, or with no transmitter: show the channels so they can be set up
-        self:calibration()
-    end
+    -- The channel panel used to open by itself in the corner whenever the mod was on. Setting
+    -- the radio up lives in its own window now (F10), so it has no business on the flying
+    -- screen - and the corner it took is the corner the game keeps its own things in.
     if not flying then return end
 
     local w, h = self.width, self.height
@@ -241,33 +240,54 @@ function FPVOsd:render()
     -- out; volts per cell is the pack telling you itself, and it is what every FPV pilot lands
     -- on. 3.5 a cell is "bring it home", 3.3 is "put it down wherever you are".
     local cells = math.max(1, T.cells or 4)
-    local cell = easedCell(T.volts, cells)
+    local cell = easedCell(T.restV or T.volts, cells)
     local tired = cell <= 3.5
     local spent = cell <= 3.3
 
-    if FPVGlyph and FPVGlyph.ready() then
-        -- Drawn in the OSD's own characters, icons and numbers alike: see FPV_Glyphs.lua.
-        local pr, pg, pb = tint(tired)
-        local big, small = 26, 18
-        local right = w - 40
-        local volts = string.format("%.2fV", cell)
-        FPVGlyph.drawRight(self, volts, right, h - 182, big, pr, pg, pb, 0.95)
-        FPVGlyph.icon(self, "battery", right - FPVGlyph.width(volts, big) - big * 0.9, h - 182,
-                big, pr, pg, pb, 0.95)
-        FPVGlyph.drawRight(self, string.format("%.1fV", T.volts), right, h - 152, small,
-                pr, pg, pb, 0.8)
-        FPVGlyph.drawRight(self, string.format("%dMAH", math.floor(T.mah)), right, h - 130,
-                small, pr, pg, pb, 0.8)
-        FPVGlyph.drawRight(self, string.format("%dA", math.floor(T.amps)), right, h - 108,
-                small, 1, 1, 1, 0.8)
-    else
-        self:textRight(string.format("%4.2f V/cell", cell), w - 40, h - 170, tired, UIFont.Medium)
-        self:textRight(string.format("%5.2f V", T.volts), w - 40, h - 146, spent)
-        self:textRight(string.format("%5.0f / %.0f mAh", T.mah, T.capacity or 0), w - 40,
-                h - 126, lowBattery)
-        self:textRight(string.format("%5.0f A", T.amps), w - 40, h - 106)
+    -- The gauge, big and top right, the way a racing dash carries it.
+    --
+    -- Two readings in one: the blocks follow the pack **under load**, so a punch visibly eats
+    -- two or three of them and they come back as the motors ease - which is what a pack really
+    -- does and what makes a heavy throttle feel expensive. The thin mark is where the pack
+    -- rests, that is, what is actually left. Nothing cuts out when the blocks dip; it is the
+    -- mark creeping down that ends the flight.
+    local BLOCKS = 10
+    local bw, bh = 20, 34                      -- one block
+    local gap = 3
+    local gx = w - 40 - BLOCKS * (bw + gap)
+    local gy = 70
+
+    local function level(v)                     -- volts per cell to a share of the pack
+        return math.max(0, math.min(1, (v / cells - 3.3) / (4.2 - 3.3)))
     end
-    self:bar(w - 140, h - 86, 100, 10, T.soc / 100, lowBattery)
+    local nowFill = level(T.volts)
+    local restFill = level(T.restV or T.volts)
+
+    self:drawRect(gx - 6, gy - 6, BLOCKS * (bw + gap) + gap + 12, bh + 12, 0.35, 0, 0, 0)
+    for i = 0, BLOCKS - 1 do
+        local share = (i + 1) / BLOCKS
+        local x = gx + i * (bw + gap)
+        local lit = nowFill >= share - 0.5 / BLOCKS
+        local r, g, b = tint(share <= 0.3)
+        self:drawRect(x, gy, bw, bh, lit and 0.85 or 0.12, r, g, b)
+    end
+    -- where the pack really stands, once the motors let go of it
+    self:drawRect(gx + restFill * (BLOCKS * (bw + gap) - gap) - 1, gy - 5,
+            3, bh + 10, 0.9, 1, 1, 1)
+
+    if FPVGlyph and FPVGlyph.ready() then
+        local pr, pg, pb = tint(tired)
+        local volts = string.format("%.2fV", cell)
+        FPVGlyph.drawRight(self, volts, w - 40, gy + bh + 8, 24, pr, pg, pb, 0.95)
+        FPVGlyph.icon(self, "battery", gx, gy + bh + 8, 24, pr, pg, pb, 0.95)
+        FPVGlyph.draw(self, string.format("%dMAH", math.floor(T.mah)), gx + 30, gy + bh + 10,
+                18, 1, 1, 1, 0.75)
+    else
+        self:textRight(string.format("%4.2f V/cell", cell), w - 40, gy + bh + 8, tired,
+                UIFont.Medium)
+        self:textRight(string.format("%5.0f mAh", T.mah), w - 40, gy + bh + 32, lowBattery)
+    end
+
 
     -- And said out loud in the middle, because nobody reads the corner of the screen while
     -- threading a gap. It blinks slowly at first and twice as fast once the pack is spent, so
@@ -513,9 +533,13 @@ local function onTick()
 
     -- Props are loud. Five motors' worth of noise every half second, as far as the throttle says.
     noiseTimer = noiseTimer + 1
-    if noiseTimer >= 30 and T.armed == 1 and T.thr and T.thr > 8 then
+    if noiseTimer >= 20 and T.armed == 1 and T.thr and T.thr > 8 then
         noiseTimer = 0
-        local radius = math.floor(4 + 24 * T.thr / 100)
+        -- A five inch quad at full throttle is ninety odd decibels a metre away and carries
+        -- well past a hundred. Four to twenty eight squares was far too polite: a drone
+        -- thrashing overhead has to pull a street towards it, and going quiet has to be worth
+        -- something. Idling is still nearly silent, which is the whole trade.
+        local radius = math.floor(6 + 40 * T.thr / 100)
         pcall(addSound, getPlayer(), math.floor(T.wx or 0), math.floor(T.wy or 0),
               math.floor(T.wlevel or 0), radius, radius)
     end

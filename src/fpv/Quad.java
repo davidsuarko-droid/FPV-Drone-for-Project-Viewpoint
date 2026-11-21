@@ -67,7 +67,7 @@ public final class Quad {
 
     // ---- battery (4S 1300 mAh)
     public int cells = 4;
-    public double capacityMah = 1300;
+    public double capacityMah = 2000;   // a good pack on a good build; craft will vary this
     public double maxAmps = 85;         // at full throttle, fresh pack
     public double resistance = 0.030;   // ohm, internal
 
@@ -78,6 +78,14 @@ public final class Quad {
     public double[] rate = {0, 0, 0};   // rad/s, body (p roll, q pitch, r yaw)
     public double mah = 0;              // consumed
     public double volts = 16.8;
+    /**
+     * What the pack would read with the motors off.
+     *
+     * The loaded voltage is the honest one to show and the wrong one to judge by: under a punch
+     * a healthy pack dives a volt a cell and comes straight back, so a warning that reads it
+     * cries wolf in the middle of every flip. This is what is left, and warnings watch this.
+     */
+    public double restVolts = 16.8;
     public double amps = 0;
     public boolean armed = false;
     public boolean angleMode = false;
@@ -310,7 +318,12 @@ public final class Quad {
         pos[0] += vel[0] * dt; pos[1] += vel[1] * dt; pos[2] += vel[2] * dt;
 
         // ---- battery: the current rises faster than the thrust, the sag follows the draw
-        amps = maxAmps * Math.pow(thr, 1.5);
+        // Current against stick. The exponent is set by where a quad actually hovers: a five
+        // inch on four cells pulls ten or eleven amps hanging still, and hanging still is a
+        // third of the stick on a nine to one quad. At 1.5 that came out half again too
+        // thirsty; at 1.85 hovering costs eleven amps and punches cost relatively more, which
+        // is both truer and how it feels.
+        amps = maxAmps * Math.pow(thr, 1.85);
         mah += amps * 1000.0 * dt / 3600.0;
         double soc = Math.max(0, 1 - mah / Math.max(1, capacityMah));
 
@@ -325,6 +338,7 @@ public final class Quad {
         // when the pack was fresh. This is what makes the end of a flight unmistakable - it
         // hovers, and then dies the moment you ask for anything.
         double rNow = resistance * (1 + 2 * (1 - soc) * (1 - soc));
+        restVolts = open;
         // No floor worth the name: a spent pack pulled hard really does collapse towards
         // nothing, and the speed controllers cut out when it does. Holding it up at two volts a
         // cell left the drone climbing at full throttle on an empty pack.

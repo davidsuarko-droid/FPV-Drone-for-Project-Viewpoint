@@ -27,6 +27,7 @@ import javax.imageio.ImageIO;
 public final class MakeFont {
     private static final int CW = 12, CH = 18;     // the cell a character lives in
     private static final int ZOOM = 3;             // pixel doubled, so edges stay hard
+    private static final int OUTLINE = 1;          // black edge, in cell pixels
 
     private static final String LETTERS =
             "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ.:/%-+<>()*";
@@ -36,7 +37,7 @@ public final class MakeFont {
         Files.createDirectories(dir);
 
         for (char c : LETTERS.toCharArray()) write(dir, name(c), letter(c));
-        for (String[] icon : ICONS) write(dir, icon[0], art(icon));
+        for (String[] icon : ICONS) write(dir, icon[0], zoom(outline(art(icon))));
         System.out.println(LETTERS.length() + " letters and " + ICONS.length
                 + " icons written to " + dir.toAbsolutePath());
     }
@@ -49,23 +50,92 @@ public final class MakeFont {
      * the shapes come out as hard pixels rather than as grey edges, then enlarged by whole pixels.
      */
     private static BufferedImage letter(char c) {
-        BufferedImage small = new BufferedImage(CW, CH, BufferedImage.TYPE_INT_ARGB);
-        Graphics2D g = small.createGraphics();
-        g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_OFF);
-        g.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING,
-                RenderingHints.VALUE_TEXT_ANTIALIAS_OFF);
-        // A square sans face, not the typewriter one: Font.MONOSPACED lands on Courier here and
-        // brings serifs with it, which is the one thing these screens never have. Each glyph is
-        // centred in its own cell below, so the face need not be monospaced itself.
-        g.setFont(new Font(Font.SANS_SERIF, Font.BOLD, 16));
-        g.setColor(Color.WHITE);
-        java.awt.FontMetrics fm = g.getFontMetrics();
-        String s = String.valueOf(c);
-        int x = (CW - fm.stringWidth(s)) / 2;
-        int y = (CH - fm.getHeight()) / 2 + fm.getAscent();
-        g.drawString(s, x, y);
-        g.dispose();
-        return zoom(threshold(small));
+        // Room for the outline on every side, so a W or a % is fitted to what is left rather
+        // than drawn at a size picked blind and clipped by the edge of its own cell.
+        int roomW = CW - 2 * OUTLINE, roomH = CH - 2 * OUTLINE;
+
+        // Down from the largest size that still fits, measured as ink rather than as metrics:
+        // font metrics describe the line, not the letter, and the difference is the clipping.
+        BufferedImage small = null;
+        for (int size = 17; size >= 8; size--) {
+            BufferedImage tryIt = new BufferedImage(CW * 3, CH * 3, BufferedImage.TYPE_INT_ARGB);
+            Graphics2D g = tryIt.createGraphics();
+            g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_OFF);
+            g.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING,
+                    RenderingHints.VALUE_TEXT_ANTIALIAS_OFF);
+            // A square sans face, not the typewriter one: Font.MONOSPACED lands on Courier here
+            // and brings serifs with it, which is the one thing these screens never have.
+            g.setFont(new Font(Font.SANS_SERIF, Font.BOLD, size));
+            g.setColor(Color.WHITE);
+            g.drawString(String.valueOf(c), CW, CH * 2);
+            g.dispose();
+            threshold(tryIt);
+
+            int[] box = ink(tryIt);
+            if (box == null) { small = new BufferedImage(CW, CH, BufferedImage.TYPE_INT_ARGB); break; }
+            int iw = box[2] - box[0] + 1, ih = box[3] - box[1] + 1;
+            if (iw > roomW || ih > roomH) continue;
+
+            // Centred in the cell by its ink, which is what lines a column of numbers up.
+            small = new BufferedImage(CW, CH, BufferedImage.TYPE_INT_ARGB);
+            int ox = (CW - iw) / 2 - box[0], oy = (CH - ih) / 2 - box[1];
+            for (int y = box[1]; y <= box[3]; y++) {
+                for (int x = box[0]; x <= box[2]; x++) {
+                    if ((tryIt.getRGB(x, y) >>> 24) > 0) small.setRGB(x + ox, y + oy, 0xFFFFFFFF);
+                }
+            }
+            break;
+        }
+        if (small == null) small = new BufferedImage(CW, CH, BufferedImage.TYPE_INT_ARGB);
+        return zoom(outline(small));
+    }
+
+    /** The box the lit pixels actually occupy: left, top, right, bottom. Null when nothing is lit. */
+    private static int[] ink(BufferedImage in) {
+        int x0 = Integer.MAX_VALUE, y0 = Integer.MAX_VALUE, x1 = -1, y1 = -1;
+        for (int y = 0; y < in.getHeight(); y++) {
+            for (int x = 0; x < in.getWidth(); x++) {
+                if ((in.getRGB(x, y) >>> 24) > 0) {
+                    if (x < x0) x0 = x;
+                    if (y < y0) y0 = y;
+                    if (x > x1) x1 = x;
+                    if (y > y1) y1 = y;
+                }
+            }
+        }
+        return x1 < 0 ? null : new int[]{x0, y0, x1, y1};
+    }
+
+    /**
+     * A black edge around every lit pixel.
+     *
+     * Not decoration: an OSD is drawn over whatever the camera is looking at, and white on a
+     * white sky is nothing at all. Every flight controller's font carries this, and it is why
+     * their numbers stay readable against snow, sunlit concrete and bare sky alike.
+     */
+    private static BufferedImage outline(BufferedImage in) {
+        BufferedImage out = new BufferedImage(in.getWidth(), in.getHeight(),
+                BufferedImage.TYPE_INT_ARGB);
+        for (int y = 0; y < in.getHeight(); y++) {
+            for (int x = 0; x < in.getWidth(); x++) {
+                if ((in.getRGB(x, y) >>> 24) > 0) continue;
+                boolean touching = false;
+                for (int dy = -OUTLINE; dy <= OUTLINE && !touching; dy++) {
+                    for (int dx = -OUTLINE; dx <= OUTLINE && !touching; dx++) {
+                        int nx = x + dx, ny = y + dy;
+                        if (nx < 0 || ny < 0 || nx >= in.getWidth() || ny >= in.getHeight()) continue;
+                        if ((in.getRGB(nx, ny) >>> 24) > 0) touching = true;
+                    }
+                }
+                if (touching) out.setRGB(x, y, 0xFF000000);
+            }
+        }
+        for (int y = 0; y < in.getHeight(); y++) {
+            for (int x = 0; x < in.getWidth(); x++) {
+                if ((in.getRGB(x, y) >>> 24) > 0) out.setRGB(x, y, 0xFFFFFFFF);
+            }
+        }
+        return out;
     }
 
     /** Anything part way between on and off becomes on: a bitmap font has no grey. */
@@ -101,15 +171,15 @@ public final class MakeFont {
           "............",
           "............",
           "............",
-          "#########...",
-          "#.......#...",
-          "#.##.##.####",
-          "#.##.##.#..#",
-          "#.##.##.#..#",
-          "#.##.##.####",
-          "#.......#...",
-          "#########...",
-          "............",
+          ".#########..",
+          ".#.......#..",
+          ".#.#.#.#.#..",
+          ".#.#.#.#.##.",
+          ".#.#.#.#.##.",
+          ".#.#.#.#.##.",
+          ".#.#.#.#.#..",
+          ".#.......#..",
+          ".#########..",
           "............",
           "............",
           "............",
@@ -117,37 +187,37 @@ public final class MakeFont {
           "............" },
         { "satellite",
           "............",
-          "......####..",
-          ".....##..##.",
-          "....##....#.",
-          "...##.....#.",
+          "....#####...",
+          "...##...##..",
           "..##.....##.",
-          ".##.....##..",
-          "##.....##...",
-          "#.....##....",
-          "#....##.....",
-          "##..##......",
-          ".####.......",
+          "..##....##..",
+          "...##..##...",
+          "....####....",
+          ".....##.....",
+          ".....##.....",
+          "....####....",
+          "...##..##...",
+          "..##....##..",
           "............",
-          "...#####....",
-          "..#.....#...",
-          ".#.......#..",
+          "............",
+          "............",
+          "............",
           "............",
           "............" },
         { "home",
           "............",
           "............",
-          ".....#......",
-          "....###.....",
-          "...#####....",
-          "..#######...",
-          ".#########..",
-          "...#####....",
-          "...#...#....",
-          "...#...#....",
-          "...#.#.#....",
-          "...#.#.#....",
-          "...#####....",
+          "............",
+          ".....##.....",
+          "....####....",
+          "...######...",
+          "..########..",
+          ".##########.",
+          "...######...",
+          "...#....#...",
+          "...#.##.#...",
+          "...#.##.#...",
+          "...######...",
           "............",
           "............",
           "............",
@@ -156,16 +226,16 @@ public final class MakeFont {
         { "speed",
           "............",
           "............",
-          "...#####....",
-          "..##...##...",
-          ".##.....##..",
-          "##...#...##.",
-          "##..##...##.",
-          "##.###...##.",
-          "##.......##.",
-          ".##.....##..",
-          "..##...##...",
-          "...#####....",
+          "....####....",
+          "..##....##..",
+          ".#....##..#.",
+          ".#...##....#",
+          ".#..##.....#",
+          ".#.........#",
+          ".#.........#",
+          "..##....##..",
+          "....####....",
+          "...#....#...",
           "............",
           "............",
           "............",
@@ -250,6 +320,7 @@ public final class MakeFont {
           "............" },
     };
 
+    /** An icon's lit pixels, before the outline goes round them. */
     private static BufferedImage art(String[] icon) {
         BufferedImage small = new BufferedImage(CW, CH, BufferedImage.TYPE_INT_ARGB);
         for (int y = 0; y < CH; y++) {
@@ -259,7 +330,7 @@ public final class MakeFont {
                 small.setRGB(x, y, on ? 0xFFFFFFFF : 0x00000000);
             }
         }
-        return zoom(small);
+        return small;
     }
 
     private static void write(Path dir, String name, BufferedImage img) throws IOException {

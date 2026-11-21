@@ -637,6 +637,7 @@ public final class Drone {
         add(b, quad.mah);
         add(b, quad.soc() * 100);
         add(b, quad.amps);
+        add(b, quad.restVolts);                    // judged by, while volts is shown
         add(b, quad.cells);                        // so the OSD can show volts per cell
         add(b, quad.capacityMah);
         add(b, signal * 100);

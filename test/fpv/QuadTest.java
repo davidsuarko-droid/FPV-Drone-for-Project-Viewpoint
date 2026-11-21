@@ -716,7 +716,7 @@ public final class QuadTest {
         double v0 = q.volts;
         run(q, 60.0);
         check("voltage sags under load, " + r(v0) + " -> " + r(q.volts), q.volts < v0 - 1.0);
-        check("a minute at half throttle eats a fifth to a half of the pack, used "
+        check("a minute at half throttle eats a tenth to a third of the pack, used "
                 + r(q.mah) + " mAh", q.mah > 250 && q.mah < 650);
         double perMinute = q.mah;
         check("so the pack lasts 2..6 minutes, got " + r(q.capacityMah / perMinute) + " min",
