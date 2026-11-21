@@ -47,6 +47,8 @@ public final class Radio {
     public int chRoll = 0, chPitch = 1, chThrottle = 2, chYaw = 3, chArm = 4, chMode = 5;
     /** The switch that puts the drone up and brings it back; -1 / 0 when there is none. */
     public int chToggle = -1;
+    /** A pot or slider for the camera's tilt, if the pilot has one spare. -1 when not bound. */
+    public int chTilt = -1;
     /** 0 = take arm / mode / toggle off a channel, 1..32 = take it off that button instead. */
     public int armButton = 0, modeButton = 0, toggleButton = 0;
     /**
@@ -57,8 +59,10 @@ public final class Radio {
     public int fileArmButton = 0, fileModeButton = 0, fileToggleButton = 0;
 
     // ---- binding, the way a game binds keys: pick the row, then move the stick you want
-    public static final int F_THROTTLE = 0, F_ROLL = 1, F_PITCH = 2, F_YAW = 3, F_MODE = 4, F_GOGGLES = 5;
-    private static final String[] F_NAMES = { "throttle", "roll", "pitch", "yaw", "mode", "goggles" };
+    public static final int F_THROTTLE = 0, F_ROLL = 1, F_PITCH = 2, F_YAW = 3, F_MODE = 4,
+            F_GOGGLES = 5, F_TILT = 6;
+    private static final String[] F_NAMES =
+            { "throttle", "roll", "pitch", "yaw", "mode", "goggles", "camera tilt" };
 
     /** Which function is waiting to be bound, -1 when nothing is. */
     public int binding = -1;
@@ -100,6 +104,9 @@ public final class Radio {
             case F_YAW: if (channel >= 0) chYaw = channel; break;
             case F_MODE: chMode = channel; modeButton = button; break;
             case F_GOGGLES: chToggle = channel; toggleButton = button; break;
+            // A knob for the camera, the way a real set has one on a slider or a pot: pilots
+            // tilt the camera in flight, down to look at what is under them and up to go fast.
+            case F_TILT: chTilt = channel; break;
             default: break;
         }
         bindMessage = F_NAMES[function] + " = " + (button > 0 ? "button " + button
@@ -111,8 +118,8 @@ public final class Radio {
     /** What each function is bound to, for the setup screen: "channel,invert" per line. */
     public String bindings() {
         StringBuilder b = new StringBuilder();
-        int[] ch = { chThrottle, chRoll, chPitch, chYaw, chMode, chToggle };
-        int[] bt = { 0, 0, 0, 0, modeButton, toggleButton };
+        int[] ch = { chThrottle, chRoll, chPitch, chYaw, chMode, chToggle, chTilt };
+        int[] bt = { 0, 0, 0, 0, modeButton, toggleButton, 0 };
         for (int i = 0; i < ch.length; i++) {
             if (i > 0) b.append(';');
             b.append(ch[i]).append(',').append(bt[i]).append(',')
@@ -123,7 +130,7 @@ public final class Radio {
 
     /** Turn one function's direction around by hand. */
     public void flip(int function) {
-        int[] ch = { chThrottle, chRoll, chPitch, chYaw, chMode, chToggle };
+        int[] ch = { chThrottle, chRoll, chPitch, chYaw, chMode, chToggle, chTilt };
         if (function < 0 || function >= ch.length) return;
         int c = ch[function];
         if (c >= 0 && c < CHANNELS) invert[c] = !invert[c];
@@ -488,6 +495,8 @@ public final class Radio {
                     wantDevice = val.trim();
                 } else if (key.equals("toggle")) {
                     chToggle = Integer.parseInt(val.trim());
+                } else if (key.equals("tilt")) {
+                    chTilt = Integer.parseInt(val.trim());
                 } else if (key.startsWith("ch") && p.length >= 4) {
                     int i = Integer.parseInt(key.substring(2).trim());
                     if (i < 0 || i >= CHANNELS) continue;

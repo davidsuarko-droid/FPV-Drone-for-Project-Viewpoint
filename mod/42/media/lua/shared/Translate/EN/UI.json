@@ -9,6 +9,7 @@
     "UI_FPV_Yaw": "Yaw",
     "UI_FPV_Mode": "Mode: down angle, middle acro, up 3D",
     "UI_FPV_Goggles": "Goggles: send the drone up and bring it back",
+    "UI_FPV_Tilt": "Camera tilt (knob)",
     "UI_FPV_Bind": "bind",
     "UI_FPV_Flip": "reverse",
     "UI_FPV_Waiting": "move the stick or switch you want",

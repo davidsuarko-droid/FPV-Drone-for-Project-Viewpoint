@@ -16,6 +16,7 @@ local FUNCS = {
     { id = 3, key = "UI_FPV_Yaw" },
     { id = 4, key = "UI_FPV_Mode" },
     { id = 5, key = "UI_FPV_Goggles" },
+    { id = 6, key = "UI_FPV_Tilt" },
 }
 
 FPVSetup = ISPanel:derive("FPVSetup")

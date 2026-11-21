@@ -496,6 +496,7 @@ public final class Drone {
         try {
             radio.poll();
             toggleSwitch();
+            tiltFromKnob();
             if (!flying) {
                 releaseCamera();
                 finishRestore(state);
@@ -675,6 +676,21 @@ public final class Drone {
         quad.armed = false;
         status = "crashed: " + why;
         Main.info(status);
+    }
+
+    /**
+     * The camera's tilt from a knob, when the pilot has one to spare.
+     *
+     * A real set runs the camera's servo off a pot or a slider, and pilots use it constantly:
+     * down to look at what is underneath, up to lie the quad over and go. The arrows still
+     * work; this is simply the way it is done when there is a spare channel, and the pilot
+     * said two of his were sitting idle.
+     */
+    private static void tiltFromKnob() {
+        if (radio.chTilt < 0) return;
+        double u = (radio.axis(radio.chTilt) + 1) * 0.5;        // -1..1 of travel to 0..1
+        if (!Double.isFinite(u)) return;
+        quad.camAngle = Math.max(0, Math.min(60, u * 60));       // level to steeply up
     }
 
     private static void pose() {
