@@ -1,0 +1,71 @@
+--[[
+    The OSD's own characters.
+
+    A flight controller draws its screen with one bitmap font of 12 by 18 pixel cells, and its
+    icons - battery, satellite, arrow home - are more characters of the same font. That is why
+    those screens look of a piece, and why putting the game's ordinary UI font next to a drawn
+    icon never does. So the numbers are drawn the same way the icons are: one small texture each,
+    laid out on a grid, by tools/MakeFont.java.
+
+    Project Zomboid cannot draw part of a texture, so every character is its own file. That is
+    fine - they are tiny, the game caches them, and a screenful is a few dozen draws.
+--]]
+
+FPVGlyph = FPVGlyph or {}
+
+local CELL_W, CELL_H = 12, 18          -- the shape of a cell, which fixes the aspect
+local cache = {}
+
+--- The texture for one file, remembered - including the fact that it is missing, so a typo
+--- costs one failed lookup rather than one per frame.
+local function tex(name)
+    local got = cache[name]
+    if got == nil then
+        local ok, t = pcall(function() return getTexture("media/ui/fpv/" .. name .. ".png") end)
+        got = (ok and t) or false
+        cache[name] = got
+    end
+    return got or nil
+end
+
+--- How wide a string will be at this cell height, so it can be right aligned or centred.
+--- @param size number height of a cell in pixels
+function FPVGlyph.width(text, size)
+    return #text * (size * CELL_W / CELL_H)
+end
+
+--- Draw a string. Unknown characters leave a gap of their own width, which keeps columns of
+--- numbers lined up even when something has no glyph.
+function FPVGlyph.draw(ui, text, x, y, size, r, g, b, a)
+    local w = size * CELL_W / CELL_H
+    for i = 1, #text do
+        local c = text:sub(i, i)
+        if c ~= " " then
+            local t = tex("g" .. string.byte(c))
+            if t then ui:drawTextureScaled(t, x, y, w, size, a or 1, r or 1, g or 1, b or 1) end
+        end
+        x = x + w
+    end
+    return x
+end
+
+--- Right aligned, for the columns down the edge of the screen.
+function FPVGlyph.drawRight(ui, text, x, y, size, r, g, b, a)
+    return FPVGlyph.draw(ui, text, x - FPVGlyph.width(text, size), y, size, r, g, b, a)
+end
+
+--- One icon by name: battery, satellite, home, speed, altitude, quad, signal, degrees.
+function FPVGlyph.icon(ui, name, x, y, size, r, g, b, a)
+    local t = tex(name)
+    if t then
+        ui:drawTextureScaled(t, x, y, size * CELL_W / CELL_H, size, a or 1,
+                r or 1, g or 1, b or 1)
+    end
+    return x + size * CELL_W / CELL_H
+end
+
+--- True when the glyphs are actually on disk, so the OSD can fall back to plain text rather
+--- than drawing nothing at all if the files are ever missing.
+function FPVGlyph.ready()
+    return tex("g48") ~= nil
+end

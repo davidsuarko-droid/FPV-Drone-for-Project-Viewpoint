@@ -244,11 +244,29 @@ function FPVOsd:render()
     local cell = easedCell(T.volts, cells)
     local tired = cell <= 3.5
     local spent = cell <= 3.3
-    self:textRight(string.format("%4.2f V/cell", cell), w - 40, h - 170, tired, UIFont.Medium)
-    self:textRight(string.format("%5.2f V", T.volts), w - 40, h - 146, spent)
-    self:textRight(string.format("%5.0f / %.0f mAh", T.mah, T.capacity or 0), w - 40, h - 126,
-            lowBattery)
-    self:textRight(string.format("%5.0f A", T.amps), w - 40, h - 106)
+
+    if FPVGlyph and FPVGlyph.ready() then
+        -- Drawn in the OSD's own characters, icons and numbers alike: see FPV_Glyphs.lua.
+        local pr, pg, pb = tint(tired)
+        local big, small = 26, 18
+        local right = w - 40
+        local volts = string.format("%.2fV", cell)
+        FPVGlyph.drawRight(self, volts, right, h - 182, big, pr, pg, pb, 0.95)
+        FPVGlyph.icon(self, "battery", right - FPVGlyph.width(volts, big) - big * 0.9, h - 182,
+                big, pr, pg, pb, 0.95)
+        FPVGlyph.drawRight(self, string.format("%.1fV", T.volts), right, h - 152, small,
+                pr, pg, pb, 0.8)
+        FPVGlyph.drawRight(self, string.format("%dMAH", math.floor(T.mah)), right, h - 130,
+                small, pr, pg, pb, 0.8)
+        FPVGlyph.drawRight(self, string.format("%dA", math.floor(T.amps)), right, h - 108,
+                small, 1, 1, 1, 0.8)
+    else
+        self:textRight(string.format("%4.2f V/cell", cell), w - 40, h - 170, tired, UIFont.Medium)
+        self:textRight(string.format("%5.2f V", T.volts), w - 40, h - 146, spent)
+        self:textRight(string.format("%5.0f / %.0f mAh", T.mah, T.capacity or 0), w - 40,
+                h - 126, lowBattery)
+        self:textRight(string.format("%5.0f A", T.amps), w - 40, h - 106)
+    end
     self:bar(w - 140, h - 86, 100, 10, T.soc / 100, lowBattery)
 
     -- And said out loud in the middle, because nobody reads the corner of the screen while
@@ -257,8 +275,18 @@ function FPVOsd:render()
     if tired then
         local period = spent and 420 or 900
         if (getTimestampMs() % period) < period * 0.62 then
-            self:text("BATTERY LOW", cx - 46, cy + 70, true, UIFont.Medium)
-            if spent then self:text("LAND NOW", cx - 32, cy + 94, true) end
+            if FPVGlyph and FPVGlyph.ready() then
+                local text = "BATTERY LOW"
+                FPVGlyph.draw(self, text, cx - FPVGlyph.width(text, 24) / 2, cy + 70, 24,
+                        1, 0.35, 0.25, 0.95)
+                if spent then
+                    FPVGlyph.draw(self, "LAND NOW", cx - FPVGlyph.width("LAND NOW", 20) / 2,
+                            cy + 98, 20, 1, 0.35, 0.25, 0.95)
+                end
+            else
+                self:text("BATTERY LOW", cx - 46, cy + 70, true, UIFont.Medium)
+                if spent then self:text("LAND NOW", cx - 32, cy + 94, true) end
+            end
         end
     end
 
