@@ -47,6 +47,12 @@ public final class Drone {
     /** How much of the analogue look to draw, from the settings page. */
     private static double film = 1.0;
     private static double wallsSeen = 0;
+    // A flight's own record of what happened to it, printed when it ends. Written because a
+    // pilot reporting "it only does twenty" and a model that reaches a hundred and sixty cannot
+    // both be right, and the difference between them is something the game is doing - a scrub
+    // against geometry, a floor read in the wrong place - that no offline test can see.
+    private static double topKph;
+    private static int scrubs, groundings;
     private static boolean modeSwitchPicksCamera = false;
     private static boolean noCrash = true;
     private static double windScale = 0.3;
@@ -340,6 +346,7 @@ public final class Drone {
         solidBits = 0;
         crashed = false;
         flightSeconds = 0;
+        topKph = 0; scrubs = 0; groundings = 0;
         signal = 1;
         flying = true;
         restoreFrames = 0;
@@ -348,6 +355,11 @@ public final class Drone {
     }
 
     public static synchronized void land() {
+        if (flying) {
+            Main.info(String.format(
+                    "flight over: top %.0f km/h, %d scrapes against geometry, %d touches of the"
+                    + " ground, %.0f%% pack left", topKph, scrubs, groundings, quad.soc() * 100));
+        }
         flying = false;
         quad.armed = false;
         releaseCamera();
@@ -567,6 +579,7 @@ public final class Drone {
         // player loaded anyway, so this is a fence as much as it is flavour.
         double dx = gx - pilotX, dy = gy - pilotY, dz = (level - pilotLevel) * LEVEL_M;
         distance = Math.sqrt(dx * dx + dy * dy + dz * dz);
+        topKph = Math.max(topKph, quad.groundSpeed() * 3.6);
         // Distance, and then what is in the way. Each wall between the two antennas costs
         // about a quarter of what is left - a figure that sounds mild and is not, because
         // three of them in a row leave well under half. This is why a drone that was fine a
@@ -594,6 +607,7 @@ public final class Drone {
             if (hard && quad.armed) crash("hit the ground");
             quad.pos[2] += (floorM + 0.04) - altM;
             if (quad.vel[2] < 0) quad.vel[2] = 0;
+            groundings++;
             quad.vel[0] *= 0.1; quad.vel[1] *= 0.1;
             quad.rate[0] = quad.rate[1] = quad.rate[2] = 0;
             if (!crashed) status = quad.armed ? "idling on the ground" : "landed";
@@ -623,6 +637,7 @@ public final class Drone {
         quad.pos[1] += fy * depth;
         double into = quad.vel[0] * fx + quad.vel[1] * fy;
         if (into < 0) {                                  // only when it is still going in
+            scrubs++;
             quad.vel[0] -= fx * into * 1.2;              // stop it, with a fifth of it back
             quad.vel[1] -= fy * into * 1.2;
             quad.vel[0] *= 0.85; quad.vel[1] *= 0.85;    // and a scrape along the surface
