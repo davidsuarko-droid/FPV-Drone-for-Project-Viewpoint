@@ -23,13 +23,18 @@ public final class Quad {
     public double expo = 0.57;
     public double tauRate = 0.025;      // s, how fast the loop reaches the asked rate
     public double maxAngAcc = 140.0;    // rad/s^2, motor authority ceiling
+    /** How much of roll's authority yaw gets: propeller drag against propeller thrust. */
+    public double yawPower = 0.45;
     public double motorTau = 0.030;     // s, how long the motors take to change speed
     /** How much of the motors' thrust hard rotation eats, 0..1. Flips cost lift on a real quad. */
     public double rotationCost = 0.30;
-    /** Extra lift within a rotor's width of the ground, 0..1. */
+    /** Extra lift within GROUND_REACH of the floor, 0..1. */
     public double groundEffect = 0.18;
     /** Shakiness when dropping through the quad's own wake. */
     public double propwash = 0.45;
+
+    /** How far the ground's cushion reaches, metres: about a rotor's width. */
+    public static final double GROUND_REACH = 0.15;
 
     /** Height above whatever is below, in metres; Drone keeps it fed. Infinite means open air. */
     public double clearance = Double.POSITIVE_INFINITY;
@@ -173,7 +178,27 @@ public final class Quad {
         double cap = maxAngAcc * authority;
         rate[0] = track(rate[0], tp, dt, lag, cap);
         rate[1] = track(rate[1], tq, dt, lag, cap);
-        rate[2] = track(rate[2], tr, dt, lag, cap);
+
+        // Yaw is not made the way roll and pitch are, and it shows.
+        //
+        // Rolling means pushing two motors harder and two softer: a difference in thrust, on a
+        // long arm, and it is immediate. Yawing means letting the two motors that spin one way
+        // run ahead of the two that spin the other, and what turns the quad is the difference in
+        // the drag their propellers meet - a far smaller force, through the quad's own heaviest
+        // axis, and it cannot appear until the motors have actually changed speed. So yaw builds
+        // slower and tops out lower than the stick asks, and it needs revs to exist at all: at
+        // idle there is no headroom to run anything ahead and the quad barely turns.
+        //
+        // That is the same thing a per-axis inertia tensor would say - these quads are about
+        // twice as hard to turn about yaw as about pitch - said in the terms this model uses.
+        double yawing = yawPower * (0.4 + 0.6 * spin) * (1 - 0.35 * wash);
+        // The revs limit not only how fast yaw comes up but how far it gets: running two motors
+        // ahead of two needs somewhere for the other two to go, and at idle there is nowhere.
+        // Full rate from hover revs upwards, where both pairs have somewhere to go; sharply
+        // less below, where the pair that must slow down is already at its floor.
+        double yawReach = Math.min(1, 0.25 + 1.3 * spin);
+        rate[2] = track(rate[2], tr * yawReach, dt,
+                        tauRate / Math.max(0.1, yawing), maxAngAcc * yawing);
 
         // Dropping through its own wake shakes a quad about: this is propwash. It is kept out of
         // the rate the loop is holding, because what you see is what the loop has not caught yet.
@@ -194,7 +219,11 @@ public final class Quad {
         // ---- thrust. Props give thrust about rpm squared and the ESC maps the stick about
         // linearly to rpm, so a squared curve is what a real quad feels like (hover near half
         // stick at 4:1).
-        double sag = Math.max(0.05, volts / hoverVolts);
+        // Thrust goes as the square of the revs and the revs go with the voltage, so what a sag
+        // costs is its square. Taking it straight cost far too little: an empty pack still left
+        // nine tenths of the thrust, and the drone simply flew on at nought per cent.
+        double sagV = Math.max(0.05, volts / hoverVolts);
+        double sag = sagV * sagV;
         double thr = armed ? Math.max(0, Math.min(1, throttle)) : 0;
         double asked;
         if (mode3D) {
@@ -221,8 +250,11 @@ public final class Quad {
         double force = thrustNow;
 
         // Close to the ground the air it pushes down comes back: a quad floats on landing.
-        if (clearance < 0.45 && clearance >= 0) {
-            force *= 1 + groundEffect * (1 - clearance / 0.45);
+        // Ground effect reaches about one rotor across, not half a metre: a five inch prop is
+        // 13 cm, and the cushion is gone by the time the quad is knee high. The old reach made
+        // it float where a real one would already be falling.
+        if (clearance < GROUND_REACH && clearance >= 0) {
+            force *= 1 + groundEffect * (1 - clearance / GROUND_REACH);
         }
 
         // Falling into its own wake: builds while dropping fast with the motors loaded, fades
@@ -281,7 +313,22 @@ public final class Quad {
         amps = maxAmps * Math.pow(thr, 1.5);
         mah += amps * 1000.0 * dt / 3600.0;
         double soc = Math.max(0, 1 - mah / Math.max(1, capacityMah));
-        volts = cells * (3.30 + 0.90 * soc) - amps * resistance;
+
+        // A lithium pack holds its voltage for most of the flight and then lets go: 4.2 a cell
+        // charged, still 3.8 at half, 3.5 at a fifth, and the last of it falls away quickly.
+        // A straight line from 4.2 to 3.3 has none of that shape, and the shape is the whole
+        // reason pilots land on a timer and not on a percentage.
+        double open = cells * (3.00 + 1.20 * Math.pow(soc, 0.55));
+
+        // And a spent pack fights back: its internal resistance climbs as the chemistry gives
+        // out, so the same current pulls the voltage down two or three times as far as it did
+        // when the pack was fresh. This is what makes the end of a flight unmistakable - it
+        // hovers, and then dies the moment you ask for anything.
+        double rNow = resistance * (1 + 2 * (1 - soc) * (1 - soc));
+        // No floor worth the name: a spent pack pulled hard really does collapse towards
+        // nothing, and the speed controllers cut out when it does. Holding it up at two volts a
+        // cell left the drone climbing at full throttle on an empty pack.
+        volts = Math.max(0.5, open - amps * rNow);
     }
 
     private double track(double now, double want, double dt, double lag, double maxAcc) {

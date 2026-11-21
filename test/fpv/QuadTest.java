@@ -20,6 +20,7 @@ public final class QuadTest {
         slidesAlongWalls();
         realQuadBehaviour();
         rotorDragSlowsDrift();
+        yawIsTheWeakAxis();
         switchDetents();
         windIsBounded();
         rotationKeepsGoing();
@@ -30,6 +31,7 @@ public final class QuadTest {
         loopsAndFliesInverted();
         disarmedFalls();
         packRunsDown();
+        anEmptyPackCannotFly();
         System.out.println("QuadTest: " + checks + " checks passed");
     }
 
@@ -385,6 +387,44 @@ public final class QuadTest {
                 fast.groundSpeed() * 3.6 > 100 && fast.groundSpeed() * 3.6 < 200);
     }
 
+    /**
+     * Yaw has to be the slow axis. Rolling is a difference in thrust on a long arm; yawing is a
+     * difference in how much drag the propellers meet, through the heaviest axis of the quad,
+     * and it cannot happen until the motors have changed speed. A quad that yaws as hard as it
+     * rolls does not feel like a quad.
+     */
+    private static void yawIsTheWeakAxis() {
+        double rollTime = timeToReach(true, 0.5), yawTime = timeToReach(false, 0.5);
+        check("yaw takes longer to come up than roll: " + r(yawTime) + " against " + r(rollTime)
+                + " s", yawTime > rollTime * 1.5);
+
+        // And it needs revs: at idle there is no headroom to run two motors ahead of two.
+        Quad idle = fresh();
+        idle.throttle = 0.05;
+        idle.stickYaw = 1;
+        run(idle, 0.3);
+        Quad flying = fresh();
+        flying.throttle = 0.5;
+        flying.stickYaw = 1;
+        run(flying, 0.3);
+        check("yaw at idle is far weaker than at flying revs: " + r(Math.toDegrees(idle.rate[2]))
+                        + " against " + r(Math.toDegrees(flying.rate[2])) + " deg/s",
+                Math.abs(idle.rate[2]) < Math.abs(flying.rate[2]) * 0.6);
+    }
+
+    /** Seconds for an axis to reach nine tenths of what the stick asked. */
+    private static double timeToReach(boolean roll, double stick) {
+        Quad q = fresh();
+        q.throttle = 0.5;
+        if (roll) q.stickRoll = stick; else q.stickYaw = stick;
+        double want = Math.abs(q.rateFor(stick, roll ? q.rateRoll : q.rateYaw));
+        for (int i = 0; i < 600; i++) {
+            q.step(1 / 60.0);
+            if (Math.abs(q.rate[roll ? 0 : 2]) >= want * 0.9) return (i + 1) / 60.0;
+        }
+        return 10;
+    }
+
     private static void switchDetents() {
         for (double rest : new double[]{ -1, 0, 1 }) {
             Radio r = new Radio();
@@ -650,6 +690,26 @@ public final class QuadTest {
     }
 
     /** 4S 1300 at a mixed throttle is a three to four minute pack, and the voltage sags with it. */
+    /**
+     * An empty pack has to end the flight. It used to leave nine tenths of the thrust at nought
+     * per cent, because the sag was taken straight instead of squared and a spent pack's
+     * internal resistance never rose - so the drone flew on indefinitely past empty.
+     */
+    private static void anEmptyPackCannotFly() {
+        Quad q = fresh();
+        q.mah = q.capacityMah;                      // flown flat
+        q.throttle = 1;
+        run(q, 1.0);
+        check("at nought per cent, full throttle will not hold it up: " + r(q.vel[2]) + " m/s",
+                q.vel[2] < -1);
+
+        Quad fresher = fresh();
+        fresher.throttle = 1;
+        run(fresher, 1.0);
+        check("and on a charged pack the same stick climbs hard: " + r(fresher.vel[2]) + " m/s",
+                fresher.vel[2] > 10);
+    }
+
     private static void packRunsDown() {
         Quad q = fresh();
         q.throttle = 0.5;
