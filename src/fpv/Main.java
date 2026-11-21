@@ -9,7 +9,14 @@ package fpv;
  */
 @me.zed_0xff.zombie_buddy.Exposer.LuaClass(name = "FPVDroneJ")
 public final class Main {
-    public static final String VERSION = "0.1.0";
+    /**
+     * The mod's version, and the only place it is written down.
+     *
+     * mod.info and addon.properties have to agree with this, and build.ps1 refuses to build
+     * when they do not - three copies of a number drift apart the moment nobody is looking,
+     * and a version that lies is worse than no version at all.
+     */
+    public static final String VERSION = "0.4.0";
     private static boolean attached;
 
     public static void main(String[] args) {

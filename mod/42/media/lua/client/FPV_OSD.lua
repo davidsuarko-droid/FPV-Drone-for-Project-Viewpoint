@@ -181,6 +181,25 @@ function FPVOsd:horizon(cx, cy, roll, pitch, pxPerDeg)
     self:drawRect(cx - 1, cy - 1, 2, 2, 0.95, r, g, b)
 end
 
+--- The link, as bars that actually count.
+---
+--- The glyph was one picture of four bars and it never moved, so the only thing that changed
+--- was a number - and a number is read, while a shape is seen. Five bars, lit from the left,
+--- the lit ones standing taller: at a glance you know whether to turn back without reading
+--- anything at all.
+function FPVOsd:signalBars(x, y, size, quality, bad)
+    local r, g, b = tint(bad)
+    local bars = 5
+    local w = math.max(2, size * 0.13)
+    local gap = math.max(1, size * 0.07)
+    local lit = math.floor(quality * bars + 0.001)
+    for i = 0, bars - 1 do
+        local tall = size * (0.28 + 0.18 * i)
+        local on = i < lit
+        self:drawRect(x + i * (w + gap), y + size - tall, w, tall, on and 0.9 or 0.18, r, g, b)
+    end
+end
+
 --- The arrow home.
 ---
 --- A distance on its own answers half the question. Out past the second street a pilot knows
@@ -356,11 +375,8 @@ function FPVOsd:render()
     putRight(T.crashed == 1 and "CRASHED" or (T.armed == 1 and
             (T.angle == 2 and "3D" or (T.angle == 1 and "ANGLE" or "ACRO")) or "DISARMED"),
             x1, y0, r, T.crashed == 1 or T.armed == 0)
-    putRight(string.format("%d%%", math.floor(T.sig)), x1 - r * 1.1, y0 + step, r, noSignal)
-    if glyphs then
-        local sr, sg, sb = tint(noSignal)
-        FPVGlyph.icon(self, "signal", x1 - r * 0.9, y0 + step, r, sr, sg, sb, 0.95)
-    end
+    putRight(string.format("%d%%", math.floor(T.sig)), x1 - r * 1.3, y0 + step, r, noSignal)
+    self:signalBars(x1 - r * 1.1, y0 + step, r, (T.sig or 0) / 100, noSignal)
 
     -- bottom left: the pack, drawn as a battery that actually reads
     local function level(v)

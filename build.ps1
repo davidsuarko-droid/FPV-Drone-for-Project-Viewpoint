@@ -34,6 +34,17 @@ foreach ($p in @($zbJar, $vpJar)) {
     if (-not $p -or -not (Test-Path $p)) { throw "Cannot find $p - are Project Zomboid, ZombieBuddy and Viewpoint installed?" }
 }
 
+# ---- the version, in one place
+# Main.java holds it; mod.info and addon.properties have to agree. Three copies of a number
+# drift apart the moment nobody is looking, and a version that lies is worse than none.
+$ver = [regex]::Match((Get-Content "$root/src/fpv/Main.java" -Raw), 'VERSION = "([^"]+)"').Groups[1].Value
+$modVer = [regex]::Match((Get-Content "$root/mod/42/mod.info" -Raw), '(?m)^modversion=(.+)$').Groups[1].Value.Trim()
+$addonVer = [regex]::Match((Get-Content "$root/mod/42/media/viewpoint/addons/fpv-drone/addon.properties" -Raw), '(?m)^version=(.+)$').Groups[1].Value.Trim()
+if ($ver -ne $modVer -or $ver -ne $addonVer) {
+    throw "versions disagree: Main.java $ver, mod.info $modVer, addon.properties $addonVer"
+}
+Write-Host "version $ver"
+
 $out = Join-Path $root "out"
 Remove-Item $out -Recurse -Force -ErrorAction SilentlyContinue
 New-Item -ItemType Directory -Path "$out\zb", "$out\addon", "$out\test" -Force | Out-Null

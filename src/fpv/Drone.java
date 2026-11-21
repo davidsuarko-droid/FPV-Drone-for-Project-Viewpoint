@@ -47,6 +47,7 @@ public final class Drone {
     /** How much of the analogue look to draw, from the settings page. */
     private static double film = 1.0;
     private static double wallsSeen = 0;
+    private static double homeYaw = 0;
     // A flight's own record of what happened to it, printed when it ends. Written because a
     // pilot reporting "it only does twenty" and a model that reaches a hundred and sixty cannot
     // both be right, and the difference between them is something the game is doing - a scrub
@@ -338,7 +339,7 @@ public final class Drone {
     // ---- commands
 
     public static synchronized void launch(double x, double y, double level, double yawDeg) {
-        homeX = x; homeY = y; homeZ = level;
+        homeX = x; homeY = y; homeZ = level; homeYaw = yawDeg;
         pilotX = x; pilotY = y; pilotLevel = level;
         quad.reset(0, 0, 0.3, yawDeg);        // 30 cm off the ground, where you set it down
         quad.armed = false;
@@ -668,6 +669,14 @@ public final class Drone {
             else viewLock.request(ViewMode.FIRST_PERSON);
         }
         if (!claim.held()) { status = "camera taken by something else"; return; }
+
+        // Hold the pilot's head still while the goggles are on.
+        //
+        // The drone's pose is absolute, so the mouse cannot steer it - but the look underneath
+        // is still live, and a hard flick of the mouse was showing through. A pilot wearing
+        // goggles is standing still with their eyes shut; pinning the look to where they were
+        // facing when the drone went up is both what that means and the end of the leak.
+        try { ctx.camera().look().set(homeYaw, 0); } catch (Throwable ignored) { }
         claim.pose(homeX + quad.pos[0], homeY - quad.pos[1], homeZ + quad.pos[2] / LEVEL_M,
                    quad.vpYaw(), quad.vpPitch(), quad.vpRoll()).fov(fov);
     }
