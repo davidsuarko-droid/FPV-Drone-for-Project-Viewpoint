@@ -60,7 +60,10 @@ public final class MakeFont {
         for (char c : LETTERS.toCharArray()) {
             int[] box = inkOf(c, size);
             if (box == null) continue;
-            if (box[2] - box[0] + 1 > CW - 2 * OUTLINE) return false;
+            // The full width of the cell: each glyph is its own texture, so an outline that
+            // reaches into the next cell simply overlaps its neighbour's, which is what a
+            // bitmap font does anyway. Keeping a margin here cost two sizes of letter.
+            if (box[2] - box[0] + 1 > CW) return false;
             if (box[3] - box[1] + 1 > CH - 2 * OUTLINE) return false;
         }
         return true;

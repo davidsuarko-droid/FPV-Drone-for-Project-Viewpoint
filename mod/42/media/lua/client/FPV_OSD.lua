@@ -85,7 +85,13 @@ function FPVOsd:isMouseOver() return false end
 function FPVOsd:onMouseDown() return false end
 
 -- Betaflight green, and red when something is wrong.
-local function tint(bad) if bad then return 1, 0.3, 0.25 else return 0.45, 1, 0.5 end end
+--- White, with red kept for things that are wrong.
+---
+--- Green is the colour of a cheap display, not of a good one. Every flight controller draws
+--- white because white is the only colour that holds against everything a camera points at -
+--- sky, snow, sunlit concrete, grass - and because a screen with one colour on it lets red
+--- mean something. Green on grass is a word you have to look for twice.
+local function tint(bad) if bad then return 1, 0.33, 0.27 else return 1, 1, 1 end end
 
 function FPVOsd:text(s, x, y, bad, font)
     local r, g, b = tint(bad)
@@ -215,7 +221,13 @@ function FPVOsd:render()
     -- can be flown by and one that merely reports.
     local inner = math.min(w, h) * 0.30
     local leftX, rightX = cx - inner, cx + inner
-    local big, mid, small = 30, 22, 17
+    -- Sized from the screen, not in fixed pixels: the same numbers that read well on a small
+    -- window vanish on a large one, and a pilot is looking at this from across a room as often
+    -- as from a desk. Roughly a fortieth of the height for a reading, half as much again for
+    -- the ones that are glanced at rather than read.
+    local small = math.max(14, math.floor(h / 40))
+    local mid = math.floor(small * 1.35)
+    local big = math.floor(small * 2.0)
     local glyphs = FPVGlyph and FPVGlyph.ready()
 
     local function put(text, x, y, size, bad)

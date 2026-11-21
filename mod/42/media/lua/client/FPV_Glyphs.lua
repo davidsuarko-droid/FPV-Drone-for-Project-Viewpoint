@@ -14,6 +14,9 @@
 FPVGlyph = FPVGlyph or {}
 
 local CELL_W, CELL_H = 12, 18          -- the shape of a cell, which fixes the aspect
+--- How far the pen moves per character, as a share of the cell. A touch under one, because
+--- the letters are centred in their cells and a full step leaves them looking spelled out.
+local ADVANCE = 0.80
 local cache = {}
 
 --- The texture for one glyph, remembered - including the fact that it is missing, so a wrong
@@ -40,7 +43,7 @@ end
 --- How wide a string will be at this cell height, so it can be right aligned or centred.
 --- @param size number height of a cell in pixels
 function FPVGlyph.width(text, size)
-    return #text * (size * CELL_W / CELL_H)
+    return #text * (size * CELL_W / CELL_H) * ADVANCE
 end
 
 --- Draw a string. Unknown characters leave a gap of their own width, which keeps columns of
@@ -53,7 +56,7 @@ function FPVGlyph.draw(ui, text, x, y, size, r, g, b, a)
             local t = tex("fpv_g" .. string.byte(c))
             if t then ui:drawTextureScaled(t, x, y, w, size, a or 1, r or 1, g or 1, b or 1) end
         end
-        x = x + w
+        x = x + w * ADVANCE
     end
     return x
 end
