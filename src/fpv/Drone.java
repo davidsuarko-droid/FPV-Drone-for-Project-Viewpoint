@@ -782,6 +782,8 @@ public final class Drone {
         add(b, hitX == Integer.MIN_VALUE ? 0 : hitX);
         add(b, hitY == Integer.MIN_VALUE ? 0 : hitY);
         add(b, hitKph);
+        for (int i = 0; i < 4; i++) add(b, quad.motorShare(i) * 100);
+        add(b, quad.hottestMotor());
         add(b, quad.groundSpeed() > 1.5 ? drift : 0);
         add(b, quad.stickRoll);                    // the sticks, for the two boxes on the OSD
         add(b, quad.stickPitch);

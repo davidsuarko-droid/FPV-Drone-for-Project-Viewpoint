@@ -27,7 +27,7 @@ local FIELDS = {
     "flying", "armed", "crashed", "angle", "alt", "vspd", "kph", "roll", "pitch", "yaw",
     "thr", "volts", "mah", "soc", "amps", "tempC", "wet", "restV", "cells", "leftMah",
     "sig", "time", "dist", "wind", "wx", "wy", "wlevel",
-    "clear", "hit", "hitX", "hitY", "hitKph",
+    "clear", "hit", "hitX", "hitY", "hitKph", "m1", "m2", "m3", "m4", "motorC",
     "drift", "sRoll", "sPitch", "sYaw", "radio",
 }
 
@@ -198,6 +198,29 @@ function FPVOsd:signalBars(x, y, size, quality, bad)
         local tall = size * (0.28 + 0.18 * i)
         local on = i < lit
         self:drawRect(x + i * (w + gap), y + size - tall, w, tall, on and 0.9 or 0.18, r, g, b)
+    end
+end
+
+--- The four motors, laid out the way they sit on the airframe.
+---
+--- Front pair on top, rear pair below, each bar filling with what that motor is being asked
+--- for. Arranged like the quad rather than listed, because then you do not read it - you see
+--- which corner is working, which is what tells you the drone is fighting something, hanging
+--- off one motor, or about to run out of travel on a punch.
+function FPVOsd:motors(x, y, size, shares, hot)
+    local bw = math.max(4, size * 0.28)
+    local bh = size
+    local gap = math.max(3, size * 0.22)
+    local warm = (hot or 20) > 90
+    for i = 1, 4 do
+        local col = (i == 1 or i == 3) and 0 or 1          -- 1,3 left column; 2,4 right
+        local row = (i <= 2) and 0 or 1                     -- 1,2 front row
+        local bx = x + col * (bw + gap)
+        local by = y + row * (bh + gap)
+        local fill = math.max(0, math.min(1, (shares[i] or 0) / 100))
+        local r, g, b = tint(warm)
+        self:drawRect(bx, by, bw, bh, 0.22, r, g, b)
+        self:drawRect(bx, by + bh * (1 - fill), bw, bh * fill, 0.85, r, g, b)
     end
 end
 
@@ -432,6 +455,16 @@ function FPVOsd:render()
     putRight("KM/H", x1, y1 - step, r)
     putRight(string.format("%01d:%02d", math.floor(T.time / 60), math.floor(T.time) % 60),
             x1, y1, r)
+
+    -- the four motors, and how hot the hardest-worked one is getting
+    local mSize = r * 1.1
+    local mW = mSize * 0.28 * 2 + math.max(3, mSize * 0.22)
+    self:motors(x1 - mW, y1 - step * 4 - mSize * 2, mSize,
+            { T.m1, T.m2, T.m3, T.m4 }, T.motorC)
+    if (T.motorC or 20) > 70 then
+        putRight(string.format("%.0fC", T.motorC), x1 - mW - r * 0.4,
+                y1 - step * 4 - mSize * 1.2, r, (T.motorC or 20) > 90)
+    end
 
     -- and the few that only appear when they have something to say
     local ry = y0 + step * 2

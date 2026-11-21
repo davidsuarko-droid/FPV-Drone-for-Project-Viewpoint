@@ -21,6 +21,7 @@ public final class QuadTest {
         realQuadBehaviour();
         rotorDragSlowsDrift();
         yawIsTheWeakAxis();
+        theFourMotorsShareTheWork();
         switchDetents();
         windIsBounded();
         rotationKeepsGoing();
@@ -425,6 +426,43 @@ public final class QuadTest {
             if (Math.abs(q.rate[roll ? 0 : 2]) >= want * 0.9) return (i + 1) / 60.0;
         }
         return 10;
+    }
+
+    /**
+     * Four motors, not one number. Level and steady they do equal work; rolling, one pair goes
+     * up and the other down, which is how a quad rolls at all. This is also where the loss in
+     * a hard manoeuvre now comes from - a motor that has run out of travel - instead of the
+     * guess it used to be.
+     */
+    private static void theFourMotorsShareTheWork() {
+        Quad level = fresh();
+        level.throttle = 0.5;
+        run(level, 0.5);
+        double spread = 0;
+        for (int i = 0; i < 4; i++) {
+            spread = Math.max(spread, Math.abs(level.motorShare(i) - level.motorShare(0)));
+        }
+        check("hovering level, all four do the same work, spread " + r(spread * 100) + "%",
+                spread < 0.02);
+
+        Quad rolling = fresh();
+        rolling.throttle = 0.5;
+        rolling.stickRoll = 1;
+        run(rolling, 0.5);
+        double left = rolling.motorShare(1) + rolling.motorShare(2);
+        double right = rolling.motorShare(0) + rolling.motorShare(3);
+        check("rolling right, the left pair works harder: " + r(left * 100) + "% against "
+                + r(right * 100) + "%", left > right + 0.15);
+
+        // And the one thing the mix is really for: wide open there is nowhere left to go.
+        Quad full = fresh();
+        full.throttle = 1;
+        full.stickRoll = 1;
+        run(full, 0.5);
+        check("wide open the upper pair is clipped at full, " + r(full.motorShare(1) * 100) + "%",
+                full.motorShare(1) > 0.999);
+        check("and at half throttle it still has room, " + r(rolling.motorShare(1) * 100) + "%",
+                rolling.motorShare(1) < 0.95);
     }
 
     private static void switchDetents() {

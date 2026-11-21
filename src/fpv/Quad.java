@@ -40,6 +40,10 @@ public final class Quad {
     public double clearance = Double.POSITIVE_INFINITY;
 
     private double thrustNow;           // the thrust the motors are actually making
+    /** What each of the four motors is being asked for, 0 to 1. Front right first, going round. */
+    public final double[] motor = new double[4];
+    /** Winding temperature of each motor, Celsius. */
+    public final double[] motorC = { 20, 20, 20, 20 };
     private double misfire;             // seconds left of a motor missing its beat, from water
     private double wash;                // how badly the air under the quad is churned up
     private double washP, washQ;        // the wobble the loop has not caught yet
@@ -166,6 +170,7 @@ public final class Quad {
         washQ = 0;
         volts = fullVolts();
         amps = 0;
+        for (int i = 0; i < 4; i++) { motor[i] = 0; motorC[i] = ambientC; }
     }
 
     public double fullVolts() { return cells * 4.2; }
@@ -278,16 +283,55 @@ public final class Quad {
             asked = twr * mass * G * sag * thr * thr;
         }
 
-        // Hard rotation is made by driving two motors harder and two softer, and the ones going
-        // harder run out first - so a quad loses lift while it flips. Only the part that will
-        // not fit under full throttle is actually lost, though: at a third of the stick, where
-        // a nine to one quad hovers, there is headroom for any rotation and a roll costs
-        // nothing. Charging for it at every throttle is what made a turn round an obstacle feel
-        // like the thrust was draining away.
-        double turning = (Math.abs(rate[0]) + Math.abs(rate[1]) + 0.5 * Math.abs(rate[2]))
-                / Math.toRadians(Math.max(60, rateRoll));
-        double over = Math.min(1, Math.max(0, turning - (1 - thr)));
-        asked *= 1 - rotationCost * over;
+        // The four motors, at last, instead of one number.
+        //
+        // A flight controller mixes the throttle with what it is asking of each axis: two
+        // motors up and two down for a roll, the diagonal pairs for yaw. Working that mix out
+        // costs almost nothing and gives three things this model was faking separately - what
+        // each motor is doing (which is what an OSD shows), what is lost when a motor runs out
+        // of travel at the top (which was a guessed "rotation cost"), and how hard each one is
+        // working (which is heat, below). It is also simply true, which is the real argument.
+        double axisScale = Math.toRadians(Math.max(60, rateRoll));
+        // How much of a motor's travel each axis asks for at full rate. At a half it saturated
+        // the pair outright even at half throttle, which no real quad does; a third leaves
+        // headroom everywhere except wide open, where running out is the point.
+        double dRoll  = 0.30 * rate[0] / axisScale;
+        double dPitch = 0.30 * rate[1] / axisScale;
+        double dYaw   = 0.20 * rate[2] / axisScale;
+        double wanted = 0, got = 0;
+        for (int i = 0; i < 4; i++) {
+            // X layout, front right first and going round: the signs are the standard mix.
+            double sRoll = (i == 0 || i == 3) ? -1 : 1;  // right pair down for a right roll
+            double sPitch = (i < 2) ? 1 : -1;            // front pair down for a nose-down pitch
+            double sYaw = (i == 0 || i == 2) ? 1 : -1;   // diagonals spin opposite ways
+            double want = thr + sRoll * dRoll + sPitch * dPitch + sYaw * dYaw;
+            wanted += Math.abs(want);
+            motor[i] = Math.max(0, Math.min(1, want));   // a motor cannot go below stop or past full
+            got += motor[i];
+        }
+
+        // What the mix could not deliver, because a motor hit the top or the bottom. This is
+        // the honest version of the old guess: at a third of the stick nothing is clipped and
+        // a roll costs nothing, wide open the upper pair has nowhere to go and it costs plenty.
+        if (wanted > 1e-6) asked *= Math.max(0.35, got / wanted);
+
+        // Heat. A winding turns current into warmth by its square and loses it to the air it
+        // is flown through, so the worst thing a quad can do is hang still at high throttle -
+        // full load, no airflow - and the easiest is to go fast. Hovering costs a motor about
+        // twenty seven degrees, full throttle standing still settles near eighty five, and it
+        // takes half a minute either way: slow enough that freestyle never notices, which is
+        // right, and quick enough that holding a hover over something does.
+        double airflow = 1 + groundSpeed() / 6.0;
+        double hottest = 0;
+        for (int i = 0; i < 4; i++) {
+            double heat = 160 * motor[i] * motor[i] * 0.012;
+            double lost = (motorC[i] - ambientC) * 0.03 * airflow;
+            motorC[i] += (heat - lost) * dt;
+            if (motorC[i] > hottest) hottest = motorC[i];
+        }
+        // Past about ninety a motor starts giving back less than it is given, and the drone
+        // sags before anything breaks - which is the warning a pilot can act on.
+        if (hottest > 90) asked *= Math.max(0.4, 1 - (hottest - 90) / 90.0);
 
         // Rain. A quad is not sealed: a few minutes of drizzle is survivable and pilots do fly
         // in it, but water finds the motors and the board eventually, and when it does the
@@ -642,5 +686,15 @@ public final class Quad {
      * in the cold that is a good deal less, and a gauge that ignored the weather would promise
      * charge the pack cannot hand over.
      */
+    /** The hottest winding right now, Celsius: what a temperature warning should watch. */
+    public double hottestMotor() {
+        double hot = motorC[0];
+        for (double c : motorC) if (c > hot) hot = c;
+        return hot;
+    }
+
+    /** Revs of one motor as a share of full, which is what an OSD shows. */
+    public double motorShare(int i) { return i >= 0 && i < 4 ? motor[i] : 0; }
+
     public double soc() { return Math.max(0, 1 - mah / Math.max(1, usableMah)); }
 }
