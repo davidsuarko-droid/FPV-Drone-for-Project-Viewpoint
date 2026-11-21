@@ -519,6 +519,28 @@ local function pushSolidMap()
     end
     FPVDroneJ.obstacleMap(ix, iy, table.concat(bits))
 
+    -- What stands between the pilot and the drone.
+    --
+    -- Distance alone is the wrong model for a 5.8 GHz link. A drone two streets away with a
+    -- clear line is fine; the same drone a hundred metres away behind a brick wall is not.
+    -- Walking the line and counting what it passes through is how this is really decided, and
+    -- it is what makes slipping behind a building feel like slipping behind a building.
+    local me = getPlayer()
+    if me then
+        local px, py, pz = me:getX(), me:getY(), me:getZ()
+        local dx, dy, dz = (T.wx or px) - px, (T.wy or py) - py, (T.wlevel or pz) - pz
+        local far = math.sqrt(dx * dx + dy * dy)
+        local steps = math.min(24, math.floor(far / 2))
+        local walls = 0
+        for i = 1, steps do
+            local t = i / (steps + 1)
+            local sq = cell:getGridSquare(math.floor(px + dx * t), math.floor(py + dy * t),
+                    math.floor(pz + dz * t + 0.5))
+            if squareIsSolid(sq) then walls = walls + 1 end
+        end
+        FPVDroneJ.linkPath(walls)
+    end
+
     -- Under a roof there is no weather wind, so the flight model is told where it is.
     local here = cell:getGridSquare(ix, iy, lvl)
     local outside = here == nil or tryNum(function() return here:isOutside() and 1 or 0 end, 1) == 1

@@ -138,6 +138,11 @@ public final class Main {
         } catch (Throwable t) { return ""; }
     }
 
+    /** How many solid squares stand between the pilot and the drone, for the video link. */
+    public static void linkPath(Object walls) {
+        try { Drone.linkPath((int) num(walls)); } catch (Throwable t) { error("linkPath", t); }
+    }
+
     /** Air temperature in Celsius and rain 0..1: a cold pack is a small pack, and water kills. */
     public static void weather(Object tempC, Object rain) {
         try { Drone.weather(num(tempC), num(rain)); } catch (Throwable t) { error("weather", t); }

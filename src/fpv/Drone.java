@@ -44,6 +44,9 @@ public final class Drone {
     private static double fov = 100;        // analog FPV cameras are wide
     private static double rangeM = 400;
     private static boolean physicalCamera = true;
+    /** How much of the analogue look to draw, from the settings page. */
+    private static double film = 1.0;
+    private static double wallsSeen = 0;
     private static boolean modeSwitchPicksCamera = false;
     private static boolean noCrash = true;
     private static double windScale = 0.3;
@@ -77,7 +80,7 @@ public final class Drone {
 
     /** Every key in settings.properties; each one gets a change notice. */
     private static final String[] SETTING_KEYS = {
-        "mass", "twr", "drag", "fov", "camAngle", "physicalCamera",
+        "mass", "twr", "drag", "fov", "camAngle", "physicalCamera", "film",
         "rateRoll", "ratePitch", "rateYaw", "centreSens", "expo", "maxLean", "mirrorRoll",
         "cells", "capacity", "maxAmps", "range", "hitRadius",
         "joystick", "chRoll", "chPitch", "chThrottle", "chYaw", "chArm", "chMode",
@@ -136,6 +139,7 @@ public final class Drone {
             rangeM = clamp(s.number("range"), 20, 5000, rangeM);
             hitRadius = clamp(s.number("hitRadius"), 0.02, 1.0, hitRadius);
             physicalCamera = s.toggle("physicalCamera");
+            film = clamp(s.number("film"), 0, 1, film);
             modeSwitchPicksCamera = s.toggle("modeSwitchCamera");
             noCrash = s.toggle("noCrash");
             allow3D = s.toggle("allow3D");
@@ -215,6 +219,25 @@ public final class Drone {
      * The pack cares about the first and the airframe about the second, far more than the pilot
      * cares about either.
      */
+    /**
+     * How strongly to draw the analogue filter, 0 when the goggles are off.
+     *
+     * Read every frame by the picture pass, so it has to be cheap and it has to be instant:
+     * putting the goggles on is a boolean here, never a shader being built.
+     */
+    /**
+     * How many solid squares the line from pilot to drone passes through, pushed in by Lua.
+     * Eased, because a line that clips a corner for one frame should not make the picture jump.
+     */
+    public static void linkPath(int walls) {
+        wallsSeen += (Math.max(0, walls) - wallsSeen) * 0.25;
+    }
+
+    public static double filmStrength() { return flying ? film : 0; }
+
+    /** How good the video link is right now, 1 clean and 0 nothing but noise. */
+    public static double linkQuality() { return Math.max(0, Math.min(1, signal)); }
+
     public static void weather(double tempC, double rain) {
         quad.ambientC = Double.isFinite(tempC) ? tempC : 20;
         quad.rain = Math.max(0, Math.min(1, Double.isFinite(rain) ? rain : 0));
@@ -544,7 +567,12 @@ public final class Drone {
         // player loaded anyway, so this is a fence as much as it is flavour.
         double dx = gx - pilotX, dy = gy - pilotY, dz = (level - pilotLevel) * LEVEL_M;
         distance = Math.sqrt(dx * dx + dy * dy + dz * dz);
-        signal = Math.max(0, Math.min(1, 1.15 - distance / rangeM));
+        // Distance, and then what is in the way. Each wall between the two antennas costs
+        // about a quarter of what is left - a figure that sounds mild and is not, because
+        // three of them in a row leave well under half. This is why a drone that was fine a
+        // moment ago goes to pieces the instant it slips behind a building.
+        double reach = Math.max(0, Math.min(1, 1.15 - distance / rangeM));
+        signal = reach * Math.pow(0.74, wallsSeen);
 
         OptionalDouble ground = state.terrainHeight(gx, gy);
         double altM = homeZ * LEVEL_M + quad.pos[2];

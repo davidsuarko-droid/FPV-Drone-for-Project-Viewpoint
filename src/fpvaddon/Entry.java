@@ -9,11 +9,18 @@ import viewpoint.api.AddonContext;
  * it while Lua can still reach it through ZombieBuddy.
  */
 public final class Entry implements Addon {
+    private final Film film = new Film();
 
     @Override
     public void enable(AddonContext ctx) {
         fpv.Drone.attach(ctx);
         fpv.Main.attached(true);
+        try {
+            film.attach(ctx);
+        } catch (Throwable t) {
+            // No picture filter is a disappointment; no drone is a bug.
+            fpv.Main.warn("film pass not registered (" + t + ")");
+        }
         try {
             page(ctx);
         } catch (Throwable t) {
@@ -33,7 +40,7 @@ public final class Entry implements Addon {
            .button("Arm / disarm", () -> fpv.Drone.toggleArm())
            .section("Airframe")
            .setting("mass").setting("twr").setting("drag").setting("fov").setting("camAngle")
-           .setting("physicalCamera")
+           .setting("physicalCamera").setting("film")
            .section("Rates")
            .setting("rateRoll").setting("ratePitch").setting("rateYaw")
            .setting("centreSens").setting("expo").setting("deadband").setting("maxLean").setting("mirrorRoll")
