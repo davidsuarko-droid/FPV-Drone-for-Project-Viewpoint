@@ -251,14 +251,15 @@ function FPVOsd:render()
     self:textRight(string.format("%5.0f A", T.amps), w - 40, h - 106)
     self:bar(w - 140, h - 86, 100, 10, T.soc / 100, lowBattery)
 
-    -- And said out loud, because nobody reads the corner of the screen while threading a gap.
-    -- Flashing only for the one that means now: a warning that always blinks stops being one.
-    if spent then
-        if (getTimestampMs() % 700) < 420 then
-            self:text("*** LAND NOW ***", cx - 60, cy + 70, true, UIFont.Medium)
+    -- And said out loud in the middle, because nobody reads the corner of the screen while
+    -- threading a gap. It blinks slowly at first and twice as fast once the pack is spent, so
+    -- the two states are told apart by their rhythm rather than by reading the words.
+    if tired then
+        local period = spent and 420 or 900
+        if (getTimestampMs() % period) < period * 0.62 then
+            self:text("BATTERY LOW", cx - 46, cy + 70, true, UIFont.Medium)
+            if spent then self:text("LAND NOW", cx - 32, cy + 94, true) end
         end
-    elseif tired then
-        self:text("LAND SOON", cx - 36, cy + 70, true)
     end
 
     -- bottom middle: the sticks, the throttle, the clock and whatever just happened
