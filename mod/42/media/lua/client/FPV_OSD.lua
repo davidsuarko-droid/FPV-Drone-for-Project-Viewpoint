@@ -110,7 +110,8 @@ end
 --- so a punch pulls the line down and lets it spring back: a heavy hand becomes visible without
 --- the gauge ever lying about how much is left.
 --- @param level number 0..1 what is left, @param pulled number 0..1 where the load takes it
-function FPVOsd:battery(x, y, w, h, level, pulled, bad)
+--- @param sagging boolean the throttle is pulling the pack down hard right now
+function FPVOsd:battery(x, y, w, h, level, pulled, bad, sagging)
     local r, g, b = tint(bad)
     local nub = math.max(3, math.floor(h * 0.05))
     local wall = math.max(2, math.floor(w * 0.09))
@@ -129,8 +130,12 @@ function FPVOsd:battery(x, y, w, h, level, pulled, bad)
     local fill = math.max(0, math.min(1, level))
     self:drawRect(x + wall, top + wall + inner * (1 - fill), w - wall * 2, inner * fill,
             0.75, r, g, b)
+    -- The line the throttle drags the pack down to, red while it is dragging it hard: that is
+    -- the feedback a heavy hand needs, and it says nothing untrue about how much is left.
     local mark = math.max(0, math.min(1, pulled))
-    self:drawRect(x - wall, top + wall + inner * (1 - mark) - 1, w + wall * 2, 2, 0.95, 1, 1, 1)
+    local mr, mg, mb = 1, 1, 1
+    if sagging then mr, mg, mb = tint(true) end
+    self:drawRect(x - wall, top + wall + inner * (1 - mark) - 1, w + wall * 2, 3, 0.95, mr, mg, mb)
 end
 
 function FPVOsd:bar(x, y, w, h, fill, bad)
@@ -309,13 +314,19 @@ function FPVOsd:render()
     -- Filled to what is left, marked where the throttle takes it. The other way round read as
     -- an empty battery every time the throttle went in, which is alarming and untrue: the pack
     -- is not empty, it is being asked for everything at once.
-    self:battery(x0, by, bw, bh, level(T.restV or T.volts), level(T.volts), tired)
+    -- Blinking once the pack is spent. A gauge that only changes colour is a gauge you stop
+    -- seeing; movement is what the eye catches without being asked to look.
+    local sagging = T.volts / cells < 3.4
+    if not spent or (getTimestampMs() % 700) < 450 then
+        self:battery(x0, by, bw, bh, level(T.restV or T.volts), level(T.volts), tired, sagging)
+    end
 
     -- The voltage beside it, and blinking once the pack is spent: a number that changes is
     -- read; a number that flashes is noticed without being read.
-    local showVolts = not spent or (getTimestampMs() % 700) < 450
-    if showVolts then
-        put(string.format("%.2fV", cell), x0 + bw + r * 0.5, by + bh * 0.1, r, tired)
+    -- The number is the rested voltage, so it does not jump about under the throttle; it turns
+    -- red while the pack is being dragged down, which is the honest way to show a hard pull.
+    if not spent or (getTimestampMs() % 700) < 450 then
+        put(string.format("%.2fV", cell), x0 + bw + r * 0.5, by + bh * 0.1, r, tired or sagging)
     end
     put(string.format("%.0fA", T.amps), x0 + bw + r * 0.5, by + bh * 0.1 + step, r)
     put(string.format("%.0fMAH", T.mah), x0 + bw + r * 0.5, by + bh * 0.1 + step * 2, r)
