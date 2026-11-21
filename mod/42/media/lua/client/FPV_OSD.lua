@@ -103,6 +103,36 @@ function FPVOsd:textRight(s, x, y, bad, font)
     self:drawTextRight(s, x, y, r, g, b, 0.95, font or UIFont.Small)
 end
 
+--- A battery that works, rather than a picture of one.
+---
+--- The level inside is the pack **under load**, so it dips when the throttle goes in and comes
+--- back as the motors ease - which is what a pack does, and what makes a heavy hand visible
+--- rather than merely expensive. The line across is where the pack rests: that is what is
+--- actually left, and it is the one that only ever goes down.
+--- @param loaded number 0..1 under load, @param rested number 0..1 with the motors off
+function FPVOsd:battery(x, y, w, h, loaded, rested, bad)
+    local r, g, b = tint(bad)
+    local nub = math.max(3, math.floor(h * 0.05))
+    local wall = math.max(2, math.floor(w * 0.09))
+
+    self:drawRect(x + w * 0.32, y, w * 0.36, nub, 0.9, r, g, b)          -- the terminal on top
+    local top = y + nub
+    local body = h - nub
+    self:drawRect(x, top, w, body, 0.3, 0, 0, 0)                          -- the dark inside
+    -- the case, drawn as four bars so it stays crisp at any size
+    self:drawRect(x, top, w, wall, 0.9, r, g, b)
+    self:drawRect(x, top + body - wall, w, wall, 0.9, r, g, b)
+    self:drawRect(x, top, wall, body, 0.9, r, g, b)
+    self:drawRect(x + w - wall, top, wall, body, 0.9, r, g, b)
+
+    local inner = body - wall * 2
+    local fill = math.max(0, math.min(1, loaded))
+    self:drawRect(x + wall, top + wall + inner * (1 - fill), w - wall * 2, inner * fill,
+            0.75, r, g, b)
+    local mark = math.max(0, math.min(1, rested))
+    self:drawRect(x - wall, top + wall + inner * (1 - mark) - 1, w + wall * 2, 2, 0.95, 1, 1, 1)
+end
+
 function FPVOsd:bar(x, y, w, h, fill, bad)
     local r, g, b = tint(bad)
     self:drawRect(x, y, w, h, 0.25, 0, 0, 0)
@@ -226,7 +256,7 @@ function FPVOsd:render()
 
     -- Two sizes, no more. Three looked like a form; the readings are all equally worth reading,
     -- and only the one number you fly by is bigger than the rest.
-    local r = math.max(18, math.floor(h / 28))
+    local r = math.max(19, math.floor(h / 26))
     local big = math.floor(r * 1.7)
     local step = math.floor(r * 1.45)
     local glyphs = FPVGlyph and FPVGlyph.ready()
@@ -267,18 +297,23 @@ function FPVOsd:render()
         FPVGlyph.icon(self, "signal", x1 - r * 0.9, y0 + step, r, sr, sg, sb, 0.95)
     end
 
-    -- bottom left: the pack, as numbers with a small icon - the way a set shows it. The big
-    -- block gauge said the same thing and took a quarter of the screen to do it.
-    local by = y1 - step * 2
-    if glyphs then
-        local pr, pg, pb = tint(tired)
-        FPVGlyph.icon(self, "battery", x0, by, r, pr, pg, pb, 0.95)
-        put(string.format("%.2fV", cell), x0 + r * 0.9, by, r, tired)
-    else
-        put(string.format("%.2fV", cell), x0, by, r, tired)
+    -- bottom left: the pack, drawn as a battery that actually reads
+    local function level(v)
+        return math.max(0, math.min(1, (v / cells - 3.3) / (4.2 - 3.3)))
     end
-    put(string.format("%.0fA", T.amps), x0, by + step, r)
-    put(string.format("%.0fMAH", T.mah), x0, by + step * 2, r)
+    local bh = r * 3.8
+    local bw = r * 1.9
+    local by = y1 - step * 2 - bh + r
+    self:battery(x0, by, bw, bh, level(T.volts), level(T.restV or T.volts), tired)
+
+    -- The voltage beside it, and blinking once the pack is spent: a number that changes is
+    -- read; a number that flashes is noticed without being read.
+    local showVolts = not spent or (getTimestampMs() % 700) < 450
+    if showVolts then
+        put(string.format("%.2fV", cell), x0 + bw + r * 0.5, by + bh * 0.1, r, tired)
+    end
+    put(string.format("%.0fA", T.amps), x0 + bw + r * 0.5, by + bh * 0.1 + step, r)
+    put(string.format("%.0fMAH", T.mah), x0 + bw + r * 0.5, by + bh * 0.1 + step * 2, r)
 
     -- bottom right: speed large, and the things read beside it
     putRight(string.format("%d", math.floor(T.kph + 0.5)), x1, y1 - step * 2 - big + r, big)

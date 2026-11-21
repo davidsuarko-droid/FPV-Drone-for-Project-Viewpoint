@@ -33,7 +33,7 @@ public final class MakeOsdPreview {
         double boxH = H * 0.78, boxW = Math.min(W * 0.92, boxH * 4 / 3);
         int x0 = (int) (cx - boxW / 2), x1 = (int) (cx + boxW / 2);
         int y0 = (int) (cy - boxH / 2), y1 = (int) (cy + boxH / 2);
-        int r = Math.max(18, H / 28), big = (int) (r * 1.7), step = (int) (r * 1.45);
+        int r = Math.max(19, H / 26), big = (int) (r * 1.7), step = (int) (r * 1.45);
 
         g.setColor(new Color(255, 255, 255, 200));
         for (int i = -5; i <= 5; i++) {
@@ -53,11 +53,13 @@ public final class MakeOsdPreview {
         right(g, "WIND 11", x1, ry, r, false); ry += step;
         right(g, "+2C", x1, ry, r, true);
 
-        int by = y1 - step * 2;
-        icon(g, "battery", x0, by, r);
-        text(g, "3.81V", x0 + (int) (r * 0.9), by, r, false);
-        text(g, "18A", x0, by + step, r, false);
-        text(g, "1180MAH", x0, by + step * 2, r, false);
+        double bh = r * 3.8, bw = r * 1.9;
+        int by = (int) (y1 - step * 2 - bh + r);
+        battery(g, x0, by, (int) bw, (int) bh, 0.52, 0.64);
+        int tx = (int) (x0 + bw + r * 0.5), ty = (int) (by + bh * 0.1);
+        text(g, "3.81V", tx, ty, r, false);
+        text(g, "18A", tx, ty + step, r, false);
+        text(g, "1180MAH", tx, ty + step * 2, r, false);
 
         right(g, "47", x1, y1 - step * 2 - big + r, big, false);
         right(g, "KM/H", x1, y1 - step, r, false);
@@ -93,6 +95,28 @@ public final class MakeOsdPreview {
         g.setPaint(new GradientPaint(0, H * 0.56f, new Color(104, 108, 96), 0, H,
                 new Color(62, 64, 58)));
         g.fillRect(0, (int) (H * 0.56), W, H);
+    }
+
+    /** The same battery the OSD draws: a level that moves and a mark where the pack rests. */
+    private static void battery(Graphics2D g, int x, int y, int w, int h,
+            double loaded, double rested) {
+        int nub = Math.max(3, (int) (h * 0.05)), wall = Math.max(2, (int) (w * 0.09));
+        g.setColor(new Color(255, 255, 255, 230));
+        g.fillRect((int) (x + w * 0.32), y, (int) (w * 0.36), nub);
+        int top = y + nub, body = h - nub;
+        g.setColor(new Color(0, 0, 0, 80));
+        g.fillRect(x, top, w, body);
+        g.setColor(new Color(255, 255, 255, 230));
+        g.fillRect(x, top, w, wall);
+        g.fillRect(x, top + body - wall, w, wall);
+        g.fillRect(x, top, wall, body);
+        g.fillRect(x + w - wall, top, wall, body);
+        int inner = body - wall * 2;
+        g.setColor(new Color(255, 255, 255, 190));
+        g.fillRect(x + wall, (int) (top + wall + inner * (1 - loaded)), w - wall * 2,
+                (int) (inner * loaded));
+        g.setColor(new Color(255, 255, 255, 240));
+        g.fillRect(x - wall, (int) (top + wall + inner * (1 - rested)) - 1, w + wall * 2, 2);
     }
 
     private static void icon(Graphics2D g, String name, int x, int y, int size)
