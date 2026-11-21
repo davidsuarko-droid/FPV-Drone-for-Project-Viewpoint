@@ -757,6 +757,16 @@ public final class Quad {
      * capture() copies the claim as it stands), so a value of 900 degrees buys nothing and only
      * risks whatever else reads it. Folding is exact: the same angle, written small.
      */
+    /**
+     * The roll the picture actually has, which is not the roll handed to Viewpoint.
+     *
+     * vpRoll() is bent on purpose, because Viewpoint bends it back - see there. Anything that
+     * has to line up with what the pilot sees, the artificial horizon above all, needs the
+     * real angle: at a steep pitch the two are tens of degrees apart, and a horizon line that
+     * disagrees with the horizon is worse than no horizon line.
+     */
+    public double shownRoll() { return fold(lastRoll); }
+
     public double vpYaw() { return fold(lastYaw); }
     public double vpPitch() { return lastPitch; }
 

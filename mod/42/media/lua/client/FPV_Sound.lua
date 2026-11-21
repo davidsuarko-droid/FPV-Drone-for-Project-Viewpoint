@@ -27,6 +27,17 @@ local FORGET_AFTER = 2000       -- ms without word of a drone before its sound i
 
 local heard = {}                -- [owner] = { emitter, sound, revs, seen, pos }
 
+--- Seconds since this drone was last heard about, so the easings below mean the same at any
+--- frame rate. A fraction of the gap per frame is a different time constant on every machine:
+--- the note used to chase the throttle in a sixteenth of a second at 144 fps and a third of a
+--- second at 30, and the slow one is audibly late.
+local function since(one)
+    local now = getTimestampMs()
+    local dt = one.at and (now - one.at) / 1000 or 1 / 60
+    one.at = now
+    return math.max(0.001, math.min(0.5, dt))
+end
+
 local said = {}
 local function say(key, msg)
     if said[key] then return end
@@ -55,7 +66,7 @@ end
 --- invented point crossed walls that had nothing to do with the real line of sight. Parked next
 --- to the pilot in the open, none of that happens, and the whole fall-off is ours, one smooth
 --- curve with no edges in it.
-local function placeFor(one, x, y, z)
+local function placeFor(one, x, y, z, dt)
     local p = getPlayer()
     if not p then return x, y, z, 0 end
     local dx, dy = x - p:getX(), y - p:getY()
@@ -76,9 +87,10 @@ local function placeFor(one, x, y, z)
         at = { tx, ty, tz }
         one.pos = at
     else
-        at[1] = at[1] + (tx - at[1]) * 0.25
-        at[2] = at[2] + (ty - at[2]) * 0.25
-        at[3] = at[3] + (tz - at[3]) * 0.25
+        local k = math.min(1, (dt or 1 / 60) / 0.12)
+        at[1] = at[1] + (tx - at[1]) * k
+        at[2] = at[2] + (ty - at[2]) * k
+        at[3] = at[3] + (tz - at[3]) * k
     end
     return at[1], at[2], at[3], far
 end
@@ -102,7 +114,8 @@ function FPVSound.seen(owner, s)
         return
     end
 
-    local sx, sy, sz, far = placeFor(one, s.x, s.y, s.z)
+    local dt = since(one)
+    local sx, sy, sz, far = placeFor(one, s.x, s.y, s.z, dt)
 
     if not one.emitter then
         local ok, e = pcall(function() return getWorld():getFreeEmitter(sx, sy, sz) end)
@@ -130,7 +143,7 @@ function FPVSound.seen(owner, s)
 
     -- The note follows the motors, not the stick: driving pitch straight off the throttle made
     -- every twitch of the gimbal, and the radio's own jitter, into an audible warble.
-    one.revs = one.revs + ((s.throttle or 0) / 100 - one.revs) * 0.12
+    one.revs = one.revs + ((s.throttle or 0) / 100 - one.revs) * math.min(1, dt / 0.09)
     -- The whole fall-off, ours alone. An inverse square has no knee anywhere in it, which a
     -- straight line into a floor does have; the floor under it keeps your own drone just audible
     -- however far out it goes, because it is the thing you are flying.
@@ -180,7 +193,7 @@ end
 
 --- One-shot at a drone, for the crack of one hitting something.
 function FPVSound.bang(x, y, z)
-    local sx, sy, sz = placeFor({}, x, y, z)
+    local sx, sy, sz = placeFor({}, x, y, z, 1)
     local ok, e = pcall(function() return getWorld():getFreeEmitter(sx, sy, sz) end)
     if ok and e then pcall(function() e:playSound("FPVDroneCrash") end) end
 end

@@ -5,7 +5,6 @@ import java.util.OptionalDouble;
 import viewpoint.api.AddonContext;
 import viewpoint.api.Registration;
 import viewpoint.api.camera.CameraClaim;
-import viewpoint.api.camera.CursorClaim;
 import viewpoint.api.camera.ViewControl;
 import viewpoint.api.view.ViewMode;
 import viewpoint.api.view.ViewState;
@@ -35,7 +34,6 @@ public final class Drone {
     private static Registration frames;
     private static CameraClaim claim;
     private static ViewControl viewLock;
-    private static CursorClaim cursorLock;
 
     private static volatile boolean flying;
     private static volatile boolean crashed;
@@ -97,9 +95,26 @@ public final class Drone {
     private static boolean toggleWasOn;
     private static boolean armBlocked;
     private static long lowSince;
-    /** The 3x3 of squares around the drone: bit (dy+1)*3+(dx+1) is set when that one is solid. */
-    private static volatile int solidBits;
-    private static volatile int solidX, solidY;
+    /**
+     * Everything the game thread has told us about what is in the way, in one piece.
+     *
+     * It used to be seven separate volatile fields - the squares' origin and bits, the edges'
+     * origin and bits and panes - written one after another by Lua on the game thread and read
+     * by the flight model on Viewpoint's. Each field arrived safely; the set did not. A reader
+     * landing between two of those writes gets this frame's bits against last frame's origin,
+     * which is the same wall moved one square sideways: either a wall standing in open air or
+     * a real one missed, for one frame, at random. One object published by one write cannot
+     * come apart like that - a reader sees the whole of the old one or the whole of the new.
+     *
+     * squares: the 3x3 around the drone, bit (dy+1)*3+(dx+1) set when that one is filled.
+     * edges:   the 4x4 from one square before, two bits each - north line then west line.
+     * panes:   the same bits again, set where that edge is glass.
+     */
+    private record Obstacles(int squareX, int squareY, int squares,
+                             int edgeX, int edgeY, int edges, int panes) { }
+
+    private static final Obstacles NOTHING = new Obstacles(0, 0, 0, 0, 0, 0, 0);
+    private static volatile Obstacles around = NOTHING;
 
     /**
      * Walls, as the game really keeps them: on the lines between squares, not filling them.
@@ -115,9 +130,6 @@ public final class Drone {
      * side, which between them name every edge in the grid exactly once. A 4x4 block of squares
      * starting one before the drone, which is 32 bits, which is an int.
      */
-    private static volatile int edgeBits;
-    private static volatile int paneBits;             // which of those edges are glass
-    private static volatile int edgeX, edgeY;
     private static volatile double prevGx, prevGy;
     private static volatile double ceilingM = 9999;   // the ceiling's own height, metres
     private static volatile double floorAtM = -9999;  // the storey's own floor, where there is one
@@ -364,12 +376,8 @@ public final class Drone {
     }
 
     public static void obstacleMap(int ix, int iy, String bits) {
-        int b = 0;
-        if (bits != null) {
-            int n = Math.min(9, bits.length());
-            for (int i = 0; i < n; i++) if (bits.charAt(i) == '1') b |= 1 << i;
-        }
-        solidX = ix; solidY = iy; solidBits = b;
+        Obstacles o = around;
+        around = new Obstacles(ix, iy, asBits(bits), o.edgeX, o.edgeY, o.edges, o.panes);
     }
 
     /**
@@ -377,9 +385,9 @@ public final class Drone {
      * block of squares starting at (ix - 1, iy - 1). See edgeBits.
      */
     public static void edgeMap(int ix, int iy, String bits, String panes) {
-        edgeX = ix; edgeY = iy;
-        edgeBits = asBits(bits);
-        paneBits = asBits(panes);
+        Obstacles o = around;
+        around = new Obstacles(o.squareX, o.squareY, o.squares, ix, iy,
+                               asBits(bits), asBits(panes));
     }
 
     private static int asBits(String bits) {
@@ -465,8 +473,9 @@ public final class Drone {
 
     /** The test at one point on the path. See solidPush, which is what callers want. */
     private static boolean pushAt(double prevX, double prevY, double gx, double gy, double[] push) {
-        int bits = solidBits;
-        int walls = edgeBits;
+        Obstacles map = around;                 // one read: everything below agrees with itself
+        int bits = map.squares();
+        int walls = map.edges();
         if (bits == 0 && walls == 0) return false;
         double best = -1, bx = 0, by = 0;
         boolean glass = false;
@@ -475,7 +484,7 @@ public final class Drone {
         // sweeping it would find walls the drone never passed.
         boolean sweep = Math.abs(gx - prevX) < 3 && Math.abs(gy - prevY) < 3;
         for (int i = 0; i < 16 && walls != 0; i++) {
-            double sx = edgeX + (i % 4) - 1, sy = edgeY + (i / 4) - 1;
+            double sx = map.edgeX() + (i % 4) - 1, sy = map.edgeY() + (i / 4) - 1;
             for (int side = 0; side < 2; side++) {
                 if ((walls & (1 << (i * 2 + side))) == 0) continue;
                 // side 0 is the north edge, along y = sy; side 1 is the west edge, along x = sx.
@@ -518,14 +527,14 @@ public final class Drone {
                 }
                 if (depth > best) {
                     best = depth; bx = nx; by = ny;
-                    glass = (paneBits & (1 << (i * 2 + side))) != 0;
+                    glass = (map.panes() & (1 << (i * 2 + side))) != 0;
                 }
             }
         }
         for (int dy = -1; dy <= 1 && bits != 0; dy++) {
             for (int dx = -1; dx <= 1; dx++) {
                 if ((bits & (1 << ((dy + 1) * 3 + dx + 1))) == 0) continue;
-                double tx = solidX + dx, ty = solidY + dy;      // the square spans one tile
+                double tx = map.squareX() + dx, ty = map.squareY() + dy;   // one tile across
                 double cx = Math.max(tx, Math.min(tx + 1, gx)); // nearest point of that square
                 double cy = Math.max(ty, Math.min(ty + 1, gy));
                 double ex = gx - cx, ey = gy - cy;
@@ -564,9 +573,7 @@ public final class Drone {
         // the next one 3D as well, with the keyboard unable to take it off again.
         quad.mode3D = false;
         armBlocked = false;
-        solidBits = 0;
-        edgeBits = 0;
-        paneBits = 0;
+        around = NOTHING;
         ceilingM = 9999;
         floorAtM = -9999;
         smashHold = 0;
@@ -688,10 +695,6 @@ public final class Drone {
     private static void releaseCamera() {
         if (claim != null) { claim.close(); claim = null; }
         try { ctx.camera().look().stopFollowing(); } catch (Throwable ignored) { }
-        if (cursorLock != null) {
-            try { cursorLock.close(); } catch (Throwable ignored) { }
-            cursorLock = null;
-        }
         if (viewLock != null && restoreFrames == 0) {
             ViewMode back = modeBefore == null ? ViewMode.ISOMETRIC : modeBefore;
             try { viewLock.request(back); } catch (Throwable t) { Main.warn("view restore: " + t); }
@@ -978,7 +981,16 @@ public final class Drone {
             quad.vel[0] -= fx * into * 1.2;              // stop it, with a fifth of it back
             quad.vel[1] -= fy * into * 1.2;
             quad.vel[0] *= 0.85; quad.vel[1] *= 0.85;    // and a scrape along the surface
-            crash("hit something solid");
+
+            // Hard enough to break something, or just a brush?
+            //
+            // The ground has had a threshold since the beginning and so has the ceiling, and
+            // walls had none: a tenth of a metre a second into a doorframe ended the flight.
+            // Nudging a wall while turning round a post is the most ordinary thing a quad does
+            // indoors, and it is the reason to fly a small one inside at all. Four metres a
+            // second into a wall is a real crash; below that it is a scrape and a story.
+            if (-into > 4.0) crash("hit something solid");
+            else if (!crashed) status = "scraped a wall";
         }
     }
 
@@ -1031,11 +1043,10 @@ public final class Drone {
             try { ctx.camera().look().follow(homeYaw, 0); } catch (Throwable t) {
                 Main.warn("look follow: " + t);
             }
-            if (cursorLock == null) {
-                try { cursorLock = ctx.camera().cursor(); } catch (Throwable t) {
-                    Main.warn("cursor claim: " + t);
-                }
-            }
+            // No cursor claim. Claiming the cursor is how an addon says "I want the mouse
+            // pointer" - for its own interface - so it put an arrow in the middle of the
+            // goggles. Holding the look is the whole of what was wanted: the mouse then moves
+            // nothing, which is the point, and the pointer stays hidden as the game left it.
         }
         if (!claim.held()) { status = "camera taken by something else"; return; }
 
@@ -1054,7 +1065,7 @@ public final class Drone {
         add(b, "alt", quad.pos[2]);                       // height above the launch point, m
         add(b, "vspd", quad.vel[2]);                       // climb, m/s
         add(b, "kph", quad.groundSpeed() * 3.6);          // km/h
-        add(b, "roll", quad.vpRoll());
+        add(b, "roll", quad.shownRoll());     // what the picture is doing, not what Viewpoint is told
         add(b, "pitch", quad.vpPitch());
         add(b, "yaw", quad.vpYaw());
         add(b, "thr", quad.throttle * 100);

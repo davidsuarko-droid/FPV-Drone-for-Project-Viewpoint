@@ -70,17 +70,32 @@ end
 --- but "how long have I got". The draw is averaged over about ten seconds, because the honest
 --- instantaneous figure swings from two minutes to twenty and back every time the throttle
 --- moves, and a number like that is worse than none.
+--- Seconds since this was last asked, for smoothing that means the same at any frame rate.
+---
+--- Every easing here used to be a fraction of the gap per frame, which makes the time constant
+--- whatever the frame rate happens to be: the same number settles in a third of a second at
+--- 144 fps and a second and a half at 30. Against a clock it is one speed on every machine.
+local lastTick = nil
+local function sinceLast()
+    local now = getTimestampMs()
+    local dt = lastTick and (now - lastTick) / 1000 or 1 / 60
+    lastTick = now
+    return math.max(0.001, math.min(0.5, dt))
+end
+
 local pull = nil
-local function minutesLeft(leftMah, amps)
-    pull = pull and (pull + ((amps or 0) - pull) * 0.006) or (amps or 0)
+local function minutesLeft(leftMah, amps, dt)
+    local k = math.min(1, dt / 10.0)                 -- ten seconds of averaging
+    pull = pull and (pull + ((amps or 0) - pull) * k) or (amps or 0)
     if pull < 0.8 or (leftMah or 0) <= 0 then return nil end
     return leftMah / (pull * 1000) * 60
 end
 
 local eased = nil
-local function easedCell(volts, cells)
+local function easedCell(volts, cells, dt)
     local now = volts / math.max(1, cells)
-    eased = eased and (eased + (now - eased) * 0.02) or now
+    local k = math.min(1, dt / 3.0)                  -- three seconds, so a punch does not move it
+    eased = eased and (eased + (now - eased) * k) or now
     return eased
 end
 
@@ -253,16 +268,28 @@ end
 --- Drawn from little squares around a circle, because the game's interface has rectangles and
 --- nothing else. Thirty-two of them is enough that the eye stops seeing squares, and the ring
 --- fills clockwise from the top, which is the direction everyone already reads a dial in.
-local DIAL_STEPS = 32
+--- One motor, as a dial: a ring that fills with how hard it is working, the figure inside.
+---
+--- Drawn with drawPolygon, which takes four free corners, so each step of the ring is a real
+--- wedge between an inner and an outer radius rather than a little square laid on a circle.
+--- Squares cannot make a curve - they step, and at this size the steps are what you see first.
+--- Forty wedges is past the point where the eye finds the corners.
+local DIAL_STEPS = 40
 function FPVOsd:dial(cx, cy, radius, fill, bad, put, label)
     local r, g, b = tint(bad)
-    local dot = math.max(2, radius * 0.26)
-    local lit = math.floor(math.max(0, math.min(1, fill)) * DIAL_STEPS + 0.5)
+    local inner = radius * 0.80
+    local lit = math.max(0, math.min(1, fill)) * DIAL_STEPS
     for i = 0, DIAL_STEPS - 1 do
-        local a = (i / DIAL_STEPS) * 2 * math.pi - math.pi / 2     -- from the top, clockwise
-        local px = cx + math.cos(a) * radius - dot / 2
-        local py = cy + math.sin(a) * radius - dot / 2
-        self:drawRect(px, py, dot, dot, i < lit and 0.95 or 0.16, r, g, b)
+        local a0 = (i / DIAL_STEPS) * 2 * math.pi - math.pi / 2       -- from the top, clockwise
+        local a1 = ((i + 1) / DIAL_STEPS) * 2 * math.pi - math.pi / 2
+        local c0, s0 = math.cos(a0), math.sin(a0)
+        local c1, s1 = math.cos(a1), math.sin(a1)
+        self:drawPolygon(nil,
+                cx + c0 * inner, cy + s0 * inner,
+                cx + c0 * radius, cy + s0 * radius,
+                cx + c1 * radius, cy + s1 * radius,
+                cx + c1 * inner, cy + s1 * inner,
+                r, g, b, i < lit and 0.95 or 0.15)
     end
     if put and label then
         local size = radius * 0.82
@@ -272,25 +299,30 @@ function FPVOsd:dial(cx, cy, radius, fill, bad, put, label)
     end
 end
 
---- The four motors, laid out the way they sit on the airframe.
+--- The four motors, laid out the way they sit on the airframe, in watts.
 ---
---- Front left, front right, back left, back right - so a ring that is always the odd one out
---- points at a corner of the quad rather than at a number in a list.
-function FPVOsd:motors(x, y, size, shares, hot, put)
+--- Watts rather than a percentage of nothing in particular. A percentage answers "how much of
+--- the stick", which the throttle bar already says; watts answer "how hard is this motor being
+--- worked", which is the question four separate numbers are there to settle, and they are the
+--- units a pilot already thinks in when choosing motors. Hovering is about forty a motor and a
+--- hard punch is a couple of hundred.
+---
+--- The pack's own draw is split between the motors by how hard each is pulling, which is as
+--- honest as this gets without modelling four speed controllers.
+function FPVOsd:motors(x, y, size, shares, hot, put, watts)
     local radius = size * 0.80
     local gap = size * 0.55
     local warm = (hot or 20) > 90
+    local total = 0
+    for i = 1, 4 do total = total + math.max(0, shares[i] or 0) end
     for i = 1, 4 do
-        -- Motor 1 is the rear right and the rest go round from there: rear left, front left,
-        -- front right. That is not a convention anyone chose, it is what the mixer's signs
-        -- mean, and it was written down wrong - the columns held one left motor and one right,
-        -- so a right-hand roll lit a diagonal instead of a side.
         local col = (i == 2 or i == 3) and 0 or 1          -- 2,3 are the left side
         local row = (i <= 2) and 1 or 0                     -- 1,2 are the back
         local share = math.max(0, math.min(100, shares[i] or 0))
+        local w = total > 1 and (watts or 0) * share / total or 0
         self:dial(x + radius + col * (radius * 2 + gap),
                   y + radius + row * (radius * 2 + gap),
-                  radius, share / 100, warm, put, string.format("%d", math.floor(share + 0.5)))
+                  radius, share / 100, warm, put, string.format("%d", math.floor(w + 0.5)))
     end
 end
 
@@ -425,6 +457,7 @@ function FPVOsd:render()
     local big = math.floor(r * 1.7)
     local step = math.floor(r * 1.45)
     local glyphs = FPVGlyph and FPVGlyph.ready()
+    local frameSeconds = sinceLast()
     namePanelsAbove(y0)
     if (T.flying or 0) == 1 and not wasFlying then forgetLastFlight() end
     wasFlying = (T.flying or 0) == 1
@@ -447,7 +480,7 @@ function FPVOsd:render()
     end
 
     local cells = math.max(1, T.cells or 4)
-    local cell = easedCell(T.restV or T.volts, cells)
+    local cell = easedCell(T.restV or T.volts, cells, frameSeconds)
     local tired = cell <= 3.5
     local spent = cell <= 3.3
 
@@ -511,7 +544,7 @@ function FPVOsd:render()
     end
     put(string.format("%.0fA", T.amps), x0 + bw + r * 0.5, by + bh * 0.1 + step, r)
     put(string.format("%.0fMAH", T.mah), x0 + bw + r * 0.5, by + bh * 0.1 + step * 2, r)
-    local mins = minutesLeft(T.leftMah, T.amps)
+    local mins = minutesLeft(T.leftMah, T.amps, frameSeconds)
     if mins then
         put(string.format("%d:%02d LEFT", math.floor(mins), math.floor(mins * 60) % 60),
                 x0 + bw + r * 0.5, by + bh * 0.1 + step * 3, r, mins < 1.0)
@@ -527,7 +560,8 @@ function FPVOsd:render()
     local mSize = r * 1.35
     local mW = mSize * 0.80 * 4 + mSize * 0.55
     self:motors(x1 - mW, y1 - step * 3 - mW, mSize,
-            { T.m1, T.m2, T.m3, T.m4 }, T.motorC, put)
+            { T.m1, T.m2, T.m3, T.m4 }, T.motorC, put, (T.volts or 0) * (T.amps or 0))
+    putRight("WATTS", x1, y1 - step * 4 - mW, r)
     if (T.motorC or 20) > 70 then
         putRight(string.format("%.0fC", T.motorC), x1 - mW - r * 0.4,
                 y1 - step * 3 - mW * 0.5, r, (T.motorC or 20) > 90)
@@ -606,14 +640,21 @@ function FPVOsd:render()
     -- The way back out, always on screen: F8 is the only key that puts the drone away.
     local modeName = T.angle == 2 and "3D" or (T.angle == 1 and "ANGLE" or "ACRO")
     self:text("F8 land and leave   F7 mode (" .. modeName .. ")", 40, h - 20)
+    local line = h - 38
+    if FPVDroneJ.keyboardMode() then
+        self:text("no transmitter: W/S throttle, arrows roll+pitch, A/D yaw", 40, line)
+        line = line - 18
+    end
+    -- Down the left, under the other key hints.
+    --
+    -- This was in the bottom right corner, which is where the game prints its own build
+    -- number - so the two sat on top of each other and the camera reading was unreadable
+    -- without knowing it was there. The left column is already where the pilot reads F8.
     local cam = FPVDroneJ.camera()
     if cam and cam ~= "" then
         local p = splitCommas(cam, 2)
-        self:textRight(string.format("CAM %s deg   FOV %s   (arrows)", p[1] or "?", p[2] or "?"),
-                w - 40, h - 20)
-    end
-    if FPVDroneJ.keyboardMode() then
-        self:text("no transmitter: W/S throttle, arrows roll+pitch, A/D yaw", 40, h - 38)
+        self:text(string.format("CAM %s deg   FOV %s   (arrows)", p[1] or "?", p[2] or "?"),
+                40, line)
     end
 end
 
@@ -872,6 +913,47 @@ local function edgeBlocked(a, b, high)
     return true
 end
 
+--- What stands between the pilot and the drone, counted square by square.
+---
+--- Distance alone is the wrong model for a 5.8 GHz link. A drone two streets away with a clear
+--- line is fine; the same drone a hundred metres away behind a brick wall is not. Walking the
+--- line and counting what it crosses is how this is really decided, and it is what makes
+--- slipping behind a building feel like slipping behind a building.
+---
+--- It used to sample the line every two metres, which gets both halves of that wrong: most of
+--- the boundaries on the line were never looked at, and the ones that were got asked about
+--- between squares that are not neighbours, which is not a question the game can answer. A
+--- wall is a line between two squares that touch, so the walk has to visit squares that touch.
+--- That costs more, which is why it now runs on the slow tick instead of every frame - three
+--- times a second against sixty, for a figure the flight model eases over a second anyway.
+local LINK_STEPS = 64
+local function pushLinkPath()
+    local cell = getCell()
+    local me = getPlayer()
+    if not cell or not me or not T.wx then return end
+    local px, py, pz = me:getX(), me:getY(), me:getZ()
+    local dx, dy, dz = (T.wx or px) - px, (T.wy or py) - py, (T.wlevel or pz) - pz
+    local far = math.sqrt(dx * dx + dy * dy)
+    if far < 1 then FPVDroneJ.linkPath(0) return end
+
+    -- One square at a time while the line is short enough to afford it; beyond that, as fine
+    -- as the budget allows. Even then neighbouring squares are compared, never distant ones.
+    local steps = math.min(LINK_STEPS, math.max(1, math.ceil(far)))
+    local walls = 0
+    local was = cell:getGridSquare(math.floor(px), math.floor(py), math.floor(pz))
+    for i = 1, steps do
+        local t = i / steps
+        local sq = cell:getGridSquare(math.floor(px + dx * t), math.floor(py + dy * t),
+                math.floor(pz + dz * t + 0.5))
+        if sq and sq ~= was then
+            if edgeBlocked(was, sq, 2.0) then walls = walls + 1
+            elseif squareIsSolid(sq, 2.0) then walls = walls + 1 end
+            was = sq
+        end
+    end
+    FPVDroneJ.linkPath(walls)
+end
+
 --- Walls, windows and trees around the drone. The game thread is the one allowed to ask the
 --- world, so it reads the 3x3 of squares under and beside the drone and hands the patch over;
 --- the flight model turns that into a hit when the airframe's own width reaches one.
@@ -975,33 +1057,6 @@ local function pushSolidMap()
         end
     end
 
-    -- What stands between the pilot and the drone.
-    --
-    -- Distance alone is the wrong model for a 5.8 GHz link. A drone two streets away with a
-    -- clear line is fine; the same drone a hundred metres away behind a brick wall is not.
-    -- Walking the line and counting what it passes through is how this is really decided, and
-    -- it is what makes slipping behind a building feel like slipping behind a building.
-    local me = getPlayer()
-    if me then
-        local px, py, pz = me:getX(), me:getY(), me:getZ()
-        local dx, dy, dz = (T.wx or px) - px, (T.wy or py) - py, (T.wlevel or pz) - pz
-        local far = math.sqrt(dx * dx + dy * dy)
-        local steps = math.min(24, math.floor(far / 2))
-        local walls = 0
-        local was = cell:getGridSquare(math.floor(px), math.floor(py), math.floor(pz))
-        for i = 1, steps do
-            local t = i / (steps + 1)
-            local sq = cell:getGridSquare(math.floor(px + dx * t), math.floor(py + dy * t),
-                    math.floor(pz + dz * t + 0.5))
-            -- What the radio has to get through is the walls crossed on the way, which are the
-            -- lines between the squares the line passes, plus anything solid standing in one.
-            if sq ~= was and edgeBlocked(was, sq, 2.0) then walls = walls + 1
-            elseif squareIsSolid(sq, 2.0) then walls = walls + 1 end
-            if sq then was = sq end
-        end
-        FPVDroneJ.linkPath(walls)
-    end
-
     -- Under a roof there is no weather wind, so the flight model is told where it is.
     local here = cell:getGridSquare(ix, iy, lvl)
     local outside = here == nil or tryNum(function() return here:isOutside() and 1 or 0 end, 1) == 1
@@ -1058,7 +1113,11 @@ local function onTick()
     if not FPVDroneJ.flying() then return end
 
     slowTick = slowTick + 1
-    if slowTick >= 20 then slowTick = 0; pcall(pushWind) end
+    if slowTick >= 20 then
+        slowTick = 0
+        pcall(pushWind)
+        pcall(pushLinkPath)
+    end
     pcall(pushSolidMap)
 
     if FPVDroneJ.keyboardMode() then

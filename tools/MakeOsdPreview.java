@@ -64,14 +64,16 @@ public final class MakeOsdPreview {
         // the four motors as dials, in the order they sit on the airframe
         double mSize = r * 1.35, radius = mSize * 0.80, mGap = mSize * 0.55;
         double mW = radius * 4 + mGap;
-        int[] shares = { 61, 88, 54, 72 };
+        int[] shares = { 61, 88, 54, 72 };            // and the watts each of those works out as
+        int[] watts = { 148, 214, 131, 175 };
         for (int i = 0; i < 4; i++) {
             int col = (i == 0 || i == 2) ? 0 : 1, row = i < 2 ? 0 : 1;
             dial(g, x1 - mW + radius + col * (radius * 2 + mGap),
                  y1 - step * 3 - mW + radius + row * (radius * 2 + mGap),
-                 radius, shares[i] / 100.0, String.valueOf(shares[i]), r);
+                 radius, shares[i] / 100.0, String.valueOf(watts[i]), r);
         }
 
+        right(g, "WATTS", x1, (int) (y1 - step * 4 - mW), r, false);
         right(g, "47", x1, y1 - step * 2 - big + r, big, false);
         right(g, "KM/H", x1, y1 - step, r, false);
         right(g, "2:14", x1, y1, r, false);
@@ -101,14 +103,20 @@ public final class MakeOsdPreview {
     /** One motor dial: a ring of little squares that fills clockwise, the figure in the middle. */
     private static void dial(Graphics2D g, double cx, double cy, double radius, double fill,
             String label, int r) throws IOException {
-        int steps = 32;
-        double dot = Math.max(2, radius * 0.26);
-        int lit = (int) Math.round(Math.max(0, Math.min(1, fill)) * steps);
+        // The same wedges the Lua draws, so the mirror shows the real thing and not a nicer
+        // circle than the game can make.
+        int steps = 40;
+        double inner = radius * 0.80;
+        double lit = Math.max(0, Math.min(1, fill)) * steps;
         for (int i = 0; i < steps; i++) {
-            double a = (i / (double) steps) * 2 * Math.PI - Math.PI / 2;
-            g.setColor(new Color(255, 255, 255, i < lit ? 242 : 41));
-            g.fillRect((int) (cx + Math.cos(a) * radius - dot / 2),
-                       (int) (cy + Math.sin(a) * radius - dot / 2), (int) dot, (int) dot);
+            double a0 = (i / (double) steps) * 2 * Math.PI - Math.PI / 2;
+            double a1 = ((i + 1) / (double) steps) * 2 * Math.PI - Math.PI / 2;
+            int[] xs = { (int) (cx + Math.cos(a0) * inner), (int) (cx + Math.cos(a0) * radius),
+                         (int) (cx + Math.cos(a1) * radius), (int) (cx + Math.cos(a1) * inner) };
+            int[] ys = { (int) (cy + Math.sin(a0) * inner), (int) (cy + Math.sin(a0) * radius),
+                         (int) (cy + Math.sin(a1) * radius), (int) (cy + Math.sin(a1) * inner) };
+            g.setColor(new Color(255, 255, 255, i < lit ? 242 : 38));
+            g.fillPolygon(xs, ys, 4);
         }
         int size = (int) (radius * 0.82);
         int w = (int) (label.length() * size * CELL_W / (double) CELL_H * 0.80);
