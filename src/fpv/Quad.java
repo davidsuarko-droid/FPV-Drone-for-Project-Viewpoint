@@ -21,8 +21,8 @@ public final class Quad {
     public double rateRoll = 700, ratePitch = 700, rateYaw = 700;   // deg/s at full stick
     public double centreSens = 210;     // deg/s, the slope around centre stick
     public double expo = 0.57;
-    public double tauRate = 0.025;      // s, how fast the loop reaches the asked rate
-    public double maxAngAcc = 140.0;    // rad/s^2, motor authority ceiling
+    public double tauRate = 0.018;      // s, how fast the loop reaches the asked rate
+    public double maxAngAcc = 180.0;    // rad/s^2, motor authority ceiling
     /** How much of roll's authority yaw gets: propeller drag against propeller thrust. */
     public double yawPower = 0.45;
     public double motorTau = 0.030;     // s, how long the motors take to change speed
@@ -54,8 +54,15 @@ public final class Quad {
     /**
      * Rotor drag, newtons per (m/s) of sideways airspeed at hover thrust. Scales with the thrust
      * the motors are actually making, and acts only in the plane of the discs.
+     *
+     * This is what a simulator means by a quad's "corner grip": how hard it bites into a turn
+     * instead of drifting wide out of it. Measured against the alternatives, raising it is the
+     * one change that sharpens cornering without costing anything at the top end - a drift of
+     * eight metres a second dies in two seconds instead of nearly four, the coast after letting
+     * go drops by a third, and the quad still reaches a hundred and sixty an hour, because in
+     * fast flight the air meets the discs from the front rather than across them.
      */
-    public double rotorDrag = 0.15;
+    public double rotorDrag = 0.30;
     /**
      * A knob on all of the drag at once, because how much a quad coasts is the one thing a pilot
      * feels immediately and no table of coefficients can settle: below one it carries its speed
