@@ -67,7 +67,7 @@ public final class Quad {
 
     // ---- battery (4S 1300 mAh)
     public int cells = 4;
-    public double capacityMah = 2000;   // a good pack on a good build; craft will vary this
+    public double capacityMah = 2600;   // a big pack on a good build; craft will vary this
     public double maxAmps = 85;         // at full throttle, fresh pack
     public double resistance = 0.030;   // ohm, internal
 

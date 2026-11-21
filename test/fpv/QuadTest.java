@@ -718,9 +718,11 @@ public final class QuadTest {
         check("voltage sags under load, " + r(v0) + " -> " + r(q.volts), q.volts < v0 - 1.0);
         check("a minute at half throttle eats a tenth to a third of the pack, used "
                 + r(q.mah) + " mAh", q.mah > 250 && q.mah < 650);
-        double perMinute = q.mah;
-        check("so the pack lasts 2..6 minutes, got " + r(q.capacityMah / perMinute) + " min",
-                q.capacityMah / perMinute > 2 && q.capacityMah / perMinute < 6);
+        // Half throttle is harder work than flying usually is, so this is the short end of
+        // what the pack gives: hovering goes nearly three times as far.
+        double minutes = q.capacityMah / q.mah;
+        check("so the pack lasts 4..9 minutes at half throttle, got " + r(minutes) + " min",
+                minutes > 4 && minutes < 9);
     }
 
     // ---- helpers
