@@ -56,13 +56,14 @@ public final class MakeOsdPreview {
         double bh = r * 2.0, bw = r * 0.95;
         int by = (int) (y1 - step * 2 - bh + r);
         battery(g, x0, by, (int) bw, (int) bh, 0.52, 0.64);
+        text(g, "52%", x0, by - step, r, false);
         int tx = (int) (x0 + bw + r * 0.5), ty = (int) (by + bh * 0.1);
         text(g, "3.81V", tx, ty, r, false);
         text(g, "18A", tx, ty + step, r, false);
         text(g, "1180MAH", tx, ty + step * 2, r, false);
 
         // the four motors as dials, in the order they sit on the airframe
-        double mSize = r * 1.35, radius = mSize * 0.80, mGap = mSize * 0.55;
+        double mSize = r * 1.70, radius = mSize * 0.80, mGap = mSize * 0.55;
         double mW = radius * 4 + mGap;
         int[] shares = { 61, 88, 54, 72 };            // and the watts each of those works out as
         int[] watts = { 148, 214, 131, 175 };
@@ -70,10 +71,9 @@ public final class MakeOsdPreview {
             int col = (i == 0 || i == 2) ? 0 : 1, row = i < 2 ? 0 : 1;
             dial(g, x1 - mW + radius + col * (radius * 2 + mGap),
                  y1 - step * 3 - mW + radius + row * (radius * 2 + mGap),
-                 radius, shares[i] / 100.0, String.valueOf(watts[i]), r);
+                 radius, shares[i] / 100.0, watts[i] + "W", r);
         }
 
-        right(g, "WATTS", x1, (int) (y1 - step * 4 - mW), r, false);
         right(g, "47", x1, y1 - step * 2 - big + r, big, false);
         right(g, "KM/H", x1, y1 - step, r, false);
         right(g, "2:14", x1, y1, r, false);
@@ -118,8 +118,14 @@ public final class MakeOsdPreview {
             g.setColor(new Color(255, 255, 255, i < lit ? 242 : 38));
             g.fillPolygon(xs, ys, 4);
         }
-        int size = (int) (radius * 0.82);
+        // Shrunk to fit the hole, exactly as the Lua does it.
+        double room = radius * 1.55;
+        int size = (int) (radius * 0.80);
         int w = (int) (label.length() * size * CELL_W / (double) CELL_H * 0.80);
+        for (int i = 0; i < 6 && w > room; i++) {
+            size = (int) (size * 0.88);
+            w = (int) (label.length() * size * CELL_W / (double) CELL_H * 0.80);
+        }
         text(g, label, (int) (cx - w / 2.0), (int) (cy - size / 2.0), size, false);
     }
 

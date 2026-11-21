@@ -159,6 +159,12 @@ function FPVOsd:onMouseDown() return false end
 --- mean something. Green on grass is a word you have to look for twice.
 local function tint(bad) if bad then return 1, 0.33, 0.27 else return 1, 1, 1 end end
 
+--- How wide a word is in the bitmap font, or a fair guess when the font has not loaded.
+local function textWidth(text, size)
+    return (FPVGlyph and FPVGlyph.ready() and FPVGlyph.width(text, size))
+            or #text * size * 0.5
+end
+
 function FPVOsd:text(s, x, y, bad, font)
     local r, g, b = tint(bad)
     self:drawText(s, x, y, r, g, b, 0.95, font or UIFont.Small)
@@ -292,9 +298,17 @@ function FPVOsd:dial(cx, cy, radius, fill, bad, put, label)
                 r, g, b, i < lit and 0.95 or 0.15)
     end
     if put and label then
-        local size = radius * 0.82
-        local w = (FPVGlyph and FPVGlyph.ready() and FPVGlyph.width(label, size))
-                or #label * size * 0.5
+        -- Shrunk until it fits the hole, rather than guessed. The reading inside a ring is
+        -- three digits and a W at a punch and one digit and a W at idle, and a size chosen for
+        -- one of those is wrong for the other.
+        local room = radius * 1.55
+        local size = radius * 0.80
+        local w = textWidth(label, size)
+        for _ = 1, 6 do
+            if w <= room then break end
+            size = size * 0.88
+            w = textWidth(label, size)
+        end
         put(label, cx - w / 2, cy - size / 2, size, bad)
     end
 end
@@ -320,9 +334,14 @@ function FPVOsd:motors(x, y, size, shares, hot, put, watts)
         local row = (i <= 2) and 1 or 0                     -- 1,2 are the back
         local share = math.max(0, math.min(100, shares[i] or 0))
         local w = total > 1 and (watts or 0) * share / total or 0
+        -- The unit travels with the number, inside the ring: a column of bare figures with the
+        -- word somewhere above it makes the reader carry the word to them.
+        local label
+        if w >= 1000 then label = string.format("%.1fKW", w / 1000)
+        else label = string.format("%dW", math.floor(w + 0.5)) end
         self:dial(x + radius + col * (radius * 2 + gap),
                   y + radius + row * (radius * 2 + gap),
-                  radius, share / 100, warm, put, string.format("%d", math.floor(w + 0.5)))
+                  radius, share / 100, warm, put, label)
     end
 end
 
@@ -534,6 +553,13 @@ function FPVOsd:render()
     if not spent or (getTimestampMs() % 700) < 450 then
         self:battery(x0, by, bw, bh, charge, dip, tired, sagging)
     end
+    -- And the same thing as a figure, over the gauge.
+    --
+    -- The gauge is filled by charge, which empties evenly over a flight - a fifth of it a
+    -- minute - so over a few seconds it does not visibly move, and the only thing seen moving
+    -- is the sag line, which is a different quantity entirely. A number settles that: it is
+    -- the same reading, and it ticks.
+    put(string.format("%d%%", math.floor(charge * 100 + 0.5)), x0, by - step, r, tired)
 
     -- The voltage beside it, and blinking once the pack is spent: a number that changes is
     -- read; a number that flashes is noticed without being read.
@@ -557,11 +583,12 @@ function FPVOsd:render()
             x1, y1, r)
 
     -- the four motors, and how hot the hardest-worked one is getting
-    local mSize = r * 1.35
+    -- Bigger than they were: the figure inside now carries its unit, and four characters need
+    -- a hole worth putting them in.
+    local mSize = r * 1.70
     local mW = mSize * 0.80 * 4 + mSize * 0.55
     self:motors(x1 - mW, y1 - step * 3 - mW, mSize,
             { T.m1, T.m2, T.m3, T.m4 }, T.motorC, put, (T.volts or 0) * (T.amps or 0))
-    putRight("WATTS", x1, y1 - step * 4 - mW, r)
     if (T.motorC or 20) > 70 then
         putRight(string.format("%.0fC", T.motorC), x1 - mW - r * 0.4,
                 y1 - step * 3 - mW * 0.5, r, (T.motorC or 20) > 90)
@@ -865,12 +892,37 @@ end
 ---
 --- Returns two things: whether the way is shut, and whether what shuts it is glass. The flight
 --- model wants the second one, because a pane is the one wall it is allowed to go through.
+--- Say once, in the log, what the game answers about the first window edge we meet.
+---
+--- Two bugs in a row came from guessing what the game means by its own questions, and both
+--- would have been one line in a log. This prints the first window edge of a session and what
+--- each question said about it, and then never speaks again.
+local saidWindow = false
+local function sawWindowEdge(a, b, hasWindow)
+    if saidWindow then return end
+    saidWindow = true
+    local blocked = tryNum(function() return a:isBlockedTo(b) and 1 or 0 end, 0)
+    local hoppable = tryNum(function() return a:isHoppableTo(b) and 1 or 0 end, 0)
+    print(string.format(
+            "[FPVDrone] window edge: window=%s isBlockedTo=%d isHoppableTo=%d clearance=%.2f",
+            tostring(hasWindow), blocked, hoppable, T.clear or -1))
+end
+
 local function edgeBlocked(a, b, high)
     if not a or not b then return false end
-    if tryNum(function() return a:isBlockedTo(b) and 1 or 0 end, 0) == 0 then return false end
 
-    -- A window belongs to one of the two squares, and which one is not ours to guess, so ask
-    -- from both sides.
+    -- The window is asked about FIRST, before anything else is believed.
+    --
+    -- This used to begin by asking isBlockedTo, and only look for a window if the answer was
+    -- yes. Two things went wrong at once and they had one cause: the wall under a window was
+    -- flyable, and glass stopped breaking. Both are what you get if that first question says
+    -- "not blocked" on a window edge - the whole edge is then open at every height, there is
+    -- never a pane to flag, and the model never learns there was glass to break. Whatever
+    -- isBlockedTo means to a walking survivor, a window is a thing we can see for ourselves,
+    -- so we look for it ourselves and let it decide its own edge.
+    --
+    -- A window belongs to one of the two squares and which one is not ours to guess, so both
+    -- are asked.
     local window = nil
     pcall(function() window = a:getWindowTo(b) end)
     if not window then pcall(function() window = b:getWindowTo(a) end) end
@@ -880,13 +932,11 @@ local function edgeBlocked(a, b, high)
             or tryNum(function() return b:getWindowFrameTo(a) and 1 or 0 end, 0) == 1
     end
     if window or frame then
-        -- A window is a hole in a wall, not a gap in it.
-        --
-        -- Breaking the glass was making the whole line passable, floor to ceiling, so a drone
-        -- could go through the brickwork under the sill as easily as through the opening. The
-        -- opening is about waist height to just over head height; under and over it the wall is
-        -- wall, whatever happened to the pane. That is also what stops a pane being smashed by
-        -- something that hit the bricks below it.
+        sawWindowEdge(a, b, window ~= nil)
+        -- A window is a hole in a wall, not a gap in it. The opening runs from about waist
+        -- height to a little over head height; under and over it the wall is wall, whatever
+        -- happened to the pane. That is also what stops a pane being smashed by something
+        -- that hit the bricks below it.
         if (high or 0) < SILL or (high or 0) > LINTEL then return true end
         if not window then return false end             -- an empty frame is a hole
         -- IsOpen, with the capital, is the name on IsoWindow - isOpen does not exist there, so
@@ -897,6 +947,9 @@ local function edgeBlocked(a, b, high)
         end, 1) == 1
         return whole, whole                 -- shut, and shut by glass
     end
+
+    -- No window on this edge: now the game's own answer about getting from here to there.
+    if tryNum(function() return a:isBlockedTo(b) and 1 or 0 end, 0) == 0 then return false end
 
     local door = nil
     pcall(function() door = a:getDoorTo(b) end)
