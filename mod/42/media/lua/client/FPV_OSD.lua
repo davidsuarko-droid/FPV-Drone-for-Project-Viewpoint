@@ -212,138 +212,113 @@ function FPVOsd:render()
 
     self:horizon(cx, cy, T.roll, T.pitch, h / 110)
 
-    -- Everything inside a box around the middle of the screen.
+    -- Everything inside a four by three frame in the middle of the screen.
     --
-    -- A pilot cannot look away: the drone keeps flying while the eyes travel to a corner and
-    -- back. So nothing is pinned to the edges - the readings sit a fixed distance either side
-    -- of the crosshair, well inside where the eye already is. This is why every real set is
-    -- laid out tight like this, and it is the single biggest difference between a screen that
-    -- can be flown by and one that merely reports.
-    local inner = math.min(w, h) * 0.30
-    local leftX, rightX = cx - inner, cx + inner
-    -- Sized from the screen, not in fixed pixels: the same numbers that read well on a small
-    -- window vanish on a large one, and a pilot is looking at this from across a room as often
-    -- as from a desk. Roughly a fortieth of the height for a reading, half as much again for
-    -- the ones that are glanced at rather than read.
-    local small = math.max(14, math.floor(h / 40))
-    local mid = math.floor(small * 1.35)
-    local big = math.floor(small * 2.0)
+    -- Two things at once. A pilot cannot look away, so nothing is pinned to the corners of a
+    -- wide monitor - the eye would have to travel. But crowding it all around the crosshair is
+    -- the other mistake: the middle is where the flying happens and it has to stay clear. So
+    -- the readings sit at the corners of the frame a camera would actually fill, which is what
+    -- every analogue set does, and the middle is left alone.
+    local boxH = h * 0.78
+    local boxW = math.min(w * 0.92, boxH * 4 / 3)
+    local x0, x1 = cx - boxW / 2, cx + boxW / 2
+    local y0, y1 = cy - boxH / 2, cy + boxH / 2
+
+    -- Two sizes, no more. Three looked like a form; the readings are all equally worth reading,
+    -- and only the one number you fly by is bigger than the rest.
+    local r = math.max(15, math.floor(h / 36))
+    local big = math.floor(r * 1.7)
+    local step = math.floor(r * 1.45)
     local glyphs = FPVGlyph and FPVGlyph.ready()
 
     local function put(text, x, y, size, bad)
         if glyphs then
-            local r, g, b = tint(bad)
-            FPVGlyph.draw(self, text, x, y, size, r, g, b, 0.95)
+            local tr, tg, tb = tint(bad)
+            FPVGlyph.draw(self, text, x, y, size, tr, tg, tb, 0.95)
         else
             self:text(text, x, y, bad)
         end
     end
     local function putRight(text, x, y, size, bad)
         if glyphs then
-            local r, g, b = tint(bad)
-            FPVGlyph.drawRight(self, text, x, y, size, r, g, b, 0.95)
+            local tr, tg, tb = tint(bad)
+            FPVGlyph.drawRight(self, text, x, y, size, tr, tg, tb, 0.95)
         else
             self:textRight(text, x, y, bad)
         end
     end
 
-    -- top of the box: what mode it is in, and how the link is holding up
-    local modeName = T.angle == 2 and "3D" or (T.angle == 1 and "ANGLE" or "ACRO")
-    local mode = T.crashed == 1 and "CRASHED" or (T.armed == 1 and modeName or "DISARMED")
-    put(mode, leftX, cy - 190, mid, T.crashed == 1 or T.armed == 0)
-    putRight(string.format("RSSI %d%%", math.floor(T.sig)), rightX, cy - 190, small, noSignal)
-    self:bar(rightX - 100, cy - 166, 100, 8, T.sig / 100, noSignal)
-    if noSignal then
-        local lost = T.sig <= 0 and "NO SIGNAL" or "SIGNAL WEAK"
-        put(lost, cx - (glyphs and FPVGlyph.width(lost, mid) / 2 or 50), cy - 130, mid, true)
-    end
-
-    -- left of the crosshair: how high, how far, what the air is doing
-    local ly = cy - 110
-    local function line(text, bad)
-        put(text, leftX, ly, small, bad)
-        ly = ly + small + 6
-    end
-    -- Three readings, and the rest only when it has something to say.
-    --
-    -- A screen with everything on it is a screen nothing is read from: the eye has to search,
-    -- and searching is the one thing it cannot do while flying. So height, distance home and
-    -- the wind stand permanently, and climb rate, air temperature, water and drift appear when
-    -- they matter and leave when they do not. A line that is always there stops being noticed;
-    -- a line that turns up is noticed at once.
-    line(string.format("ALT %.0fM", T.alt))
-    line(string.format("HOME %.0fM", T.dist))
-    line(string.format("WIND %.0f", T.wind or 0), (T.wind or 0) > 25)
-    if math.abs(T.vspd or 0) > 1.5 then line(string.format("VSI %+.1f", T.vspd)) end
-    if (T.tempC or 20) < 6 or (T.tempC or 20) > 32 then
-        line(string.format("AIR %+.0fC", T.tempC or 20), (T.tempC or 20) < 2)
-    end
-    if (T.wet or 0) > 20 then line(string.format("WET %.0f%%", T.wet), (T.wet or 0) > 55) end
-    if math.abs(T.drift or 0) > 15 then
-        line(string.format("DRIFT %+.0f", T.drift), math.abs(T.drift) > 60)
-    end
-
-    -- right of the crosshair: speed, and the pack standing beside it
     local cells = math.max(1, T.cells or 4)
     local cell = easedCell(T.restV or T.volts, cells)
     local tired = cell <= 3.5
     local spent = cell <= 3.3
 
-    putRight(string.format("%d", math.floor(T.kph + 0.5)), rightX, cy - 110, big)
-    putRight("KM/H", rightX, cy - 110 + big + 2, small - 3)
+    -- top left: where it is
+    put(string.format("%.0fM", T.alt), x0, y0, r)
+    put(string.format("HOME %.0fM", T.dist), x0, y0 + step, r)
 
-    -- The pack, standing up the way a battery is drawn everywhere else.
-    --
-    -- Two readings in one: the blocks follow the pack **under load**, so a punch visibly eats
-    -- one or two and they come back as the motors ease - which is what a pack really does and
-    -- what makes a heavy throttle feel expensive. The line across is where the pack rests,
-    -- that is, what is actually left. Nothing cuts out when the blocks dip; it is that line
-    -- creeping down which ends the flight.
-    local BLOCKS = 6
-    local bw, bh, gap = 46, 18, 4
-    local gx = rightX - bw
-    local gy = cy - 20
-    local tall = BLOCKS * (bh + gap) - gap
-
-    local function level(v)
-        return math.max(0, math.min(1, (v / cells - 3.3) / (4.2 - 3.3)))
+    -- top right: what it is doing and whether it is still listening
+    putRight(T.crashed == 1 and "CRASHED" or (T.armed == 1 and
+            (T.angle == 2 and "3D" or (T.angle == 1 and "ANGLE" or "ACRO")) or "DISARMED"),
+            x1, y0, r, T.crashed == 1 or T.armed == 0)
+    putRight(string.format("%d%%", math.floor(T.sig)), x1 - r * 1.1, y0 + step, r, noSignal)
+    if glyphs then
+        local sr, sg, sb = tint(noSignal)
+        FPVGlyph.icon(self, "signal", x1 - r * 0.9, y0 + step, r, sr, sg, sb, 0.95)
     end
-    local nowFill, restFill = level(T.volts), level(T.restV or T.volts)
 
-    self:drawRect(gx + bw / 2 - 7, gy - 7, 14, 5, 0.8, 1, 1, 1)          -- the nub on top
-    self:drawRect(gx - 4, gy - 4, bw + 8, tall + 8, 0.35, 0, 0, 0)
-    -- Coloured by where the pack stands, not by which block it is: a gauge with red blocks
-    -- painted in at the bottom of a full battery reads as a warning that is always on.
-    local pr, pg, pb = tint(restFill <= 0.3)
-    for i = 0, BLOCKS - 1 do
-        local share = (BLOCKS - i) / BLOCKS                              -- top block is the last
-        local y = gy + i * (bh + gap)
-        self:drawRect(gx, y, bw, bh, nowFill >= share - 0.5 / BLOCKS and 0.85 or 0.12,
-                pr, pg, pb)
+    -- bottom left: the pack, as numbers with a small icon - the way a set shows it. The big
+    -- block gauge said the same thing and took a quarter of the screen to do it.
+    local by = y1 - step * 2
+    if glyphs then
+        local pr, pg, pb = tint(tired)
+        FPVGlyph.icon(self, "battery", x0, by, r, pr, pg, pb, 0.95)
+        put(string.format("%.2fV", cell), x0 + r * 0.9, by, r, tired)
+    else
+        put(string.format("%.2fV", cell), x0, by, r, tired)
     end
-    self:drawRect(gx - 6, gy + (1 - restFill) * tall - 1, bw + 12, 3, 0.9, 1, 1, 1)
+    put(string.format("%.0fA", T.amps), x0, by + step, r)
+    put(string.format("%.0fMAH", T.mah), x0, by + step * 2, r)
 
-    putRight(string.format("%.2fV", cell), rightX, gy + tall + 10, mid, tired)
-    putRight(string.format("%dMAH", math.floor(T.mah)), rightX, gy + tall + 12 + mid, small)
+    -- bottom right: speed large, and the things read beside it
+    putRight(string.format("%d", math.floor(T.kph + 0.5)), x1, y1 - step * 2 - big + r, big)
+    putRight("KM/H", x1, y1 - step, r)
+    putRight(string.format("%01d:%02d", math.floor(T.time / 60), math.floor(T.time) % 60),
+            x1, y1, r)
 
-    -- Water in the motors says so before it ends the flight.
+    -- and the few that only appear when they have something to say
+    local ry = y0 + step * 2
+    local function note(text, bad)
+        putRight(text, x1, ry, r, bad)
+        ry = ry + step
+    end
+    if math.abs(T.vspd or 0) > 1.5 then note(string.format("%+.1f M/S", T.vspd)) end
+    if (T.wind or 0) >= 1 then note(string.format("WIND %.0f", T.wind), (T.wind or 0) > 25) end
+    if (T.tempC or 20) < 6 or (T.tempC or 20) > 32 then
+        note(string.format("%+.0fC", T.tempC or 20), (T.tempC or 20) < 2)
+    end
+    if (T.wet or 0) > 20 then note(string.format("WET %.0f%%", T.wet), (T.wet or 0) > 55) end
+    if math.abs(T.drift or 0) > 15 then
+        note(string.format("DRIFT %+.0f", T.drift), math.abs(T.drift) > 60)
+    end
+
+    -- the middle is for things that must not be missed, and nothing else
+    local function middle(text, y, size, bad)
+        put(text, cx - (glyphs and FPVGlyph.width(text, size) / 2 or #text * 4), y, size, bad)
+    end
+    if noSignal then
+        middle(T.sig <= 0 and "NO SIGNAL" or "SIGNAL WEAK", cy - boxH * 0.22, r, true)
+    end
     if (T.wet or 0) > 55 and (getTimestampMs() % 1100) < 650 then
-        local wetText = "WATER IN MOTORS"
-        put(wetText, cx - (glyphs and FPVGlyph.width(wetText, mid) / 2 or 60), cy + 60, mid, true)
+        middle("WATER IN MOTORS", cy + boxH * 0.10, r, true)
     end
-
-    -- And the pack said out loud in the middle, because nobody reads a corner while threading
-    -- a gap. Slowly while it is merely tired, twice as fast once it is spent: the two are told
-    -- apart by their rhythm rather than by reading the words.
     if tired then
         local period = spent and 420 or 900
         if (getTimestampMs() % period) < period * 0.62 then
-            local warn = "BATTERY LOW"
-            put(warn, cx - (glyphs and FPVGlyph.width(warn, mid) / 2 or 46), cy + 92, mid, true)
-            if spent then
-                put("LAND NOW", cx - (glyphs and FPVGlyph.width("LAND NOW", small) / 2 or 32),
-                        cy + 92 + mid + 4, small, true)
-            end
+            -- Above the stick boxes, not on them: the warning has to be legible, and the
+            -- boxes are exactly where the eye drops to when something is wrong.
+            middle("BATTERY LOW", cy + boxH * 0.16, r, true)
+            if spent then middle("LAND NOW", cy + boxH * 0.16 + step, r, true) end
         end
     end
 
@@ -351,24 +326,21 @@ function FPVOsd:render()
     -- bottom middle: the sticks, the throttle, the clock and whatever just happened
     -- Raised clear of the game's own bottom edge, and bigger: these are watched out of the
     -- corner of the eye while the middle of the screen is doing something else.
-    local stickTop = h - 300
+    -- The sticks sit just inside the bottom of the frame, where they can be caught out of the
+    -- corner of the eye without taking any of the middle.
+    local stickTop = y1 - 150
     self:sticks(cx, stickTop)
-    self:text(string.format("THR %3d%%", T.thr), cx - 120, stickTop + 124)
-    self:bar(cx - 40, stickTop + 128, 150, 10, T.thr / 100, false)
-    self:text(string.format("%01d:%02d", math.floor(T.time / 60), math.floor(T.time) % 60),
-            cx + 130, stickTop + 124)
-    -- The status line only when it is telling you something you did not already know: while
-    -- everything is normal it said "acro" next to the word ACRO, which is noise wearing the
-    -- clothes of information. The stick numbers went with it - they were a tool for finding a
-    -- stuck transmitter, and the two boxes say the same thing without being read.
+    put(string.format("THR %d%%", T.thr), cx - 120, stickTop + 124, r)
+    self:bar(cx - 40, stickTop + 130, 150, 8, T.thr / 100, false)
     if T.crashed == 1 or (T.status and T.status:find("bumped")) then
-        put(T.status, cx - 120, stickTop + 146, small, true)
+        put(T.status, cx - 120, stickTop + 124 + step, r, true)
     end
     if T.armed == 0 and T.crashed == 0 then
         local hint = T.thr > 5 and "THROTTLE DOWN TO ARM" or "ARMING - HOLD THROTTLE DOWN"
-        self:text(hint, cx - 150, cy + 70, true, UIFont.Medium)
+        middle(hint, cy + boxH * 0.24, r, true)
     end
     -- The way back out, always on screen: F8 is the only key that puts the drone away.
+    local modeName = T.angle == 2 and "3D" or (T.angle == 1 and "ANGLE" or "ACRO")
     self:text("F8 land and leave   F7 mode (" .. modeName .. ")", 40, h - 20)
     local cam = FPVDroneJ.camera()
     if cam and cam ~= "" then

@@ -30,11 +30,11 @@ public final class MakeOsdPreview {
         sky(g);
 
         int cx = W / 2, cy = H / 2;
-        int inner = (int) (Math.min(W, H) * 0.30);
-        int leftX = cx - inner, rightX = cx + inner;
-        int small = Math.max(14, H / 40), mid = (int) (small * 1.35), big = small * 2;
+        double boxH = H * 0.78, boxW = Math.min(W * 0.92, boxH * 4 / 3);
+        int x0 = (int) (cx - boxW / 2), x1 = (int) (cx + boxW / 2);
+        int y0 = (int) (cy - boxH / 2), y1 = (int) (cy + boxH / 2);
+        int r = Math.max(15, H / 36), big = (int) (r * 1.7), step = (int) (r * 1.45);
 
-        // the horizon and the crosshair, roughly as the OSD draws them
         g.setColor(new Color(255, 255, 255, 200));
         for (int i = -5; i <= 5; i++) {
             if (i == 0) continue;
@@ -42,39 +42,33 @@ public final class MakeOsdPreview {
         }
         g.drawOval(cx - 5, cy - 5, 10, 10);
 
-        text(g, "ACRO", leftX, cy - 190, mid, false);
-        right(g, "RSSI 100%", rightX, cy - 190, small, false);
+        text(g, "24M", x0, y0, r, false);
+        text(g, "HOME 61M", x0, y0 + step, r, false);
+        right(g, "ACRO", x1, y0, r, false);
+        right(g, "100%", x1 - (int) (r * 1.1), y0 + step, r, false);
+        icon(g, "signal", x1 - (int) (r * 0.9), y0 + step, r);
 
-        int ly = cy - 110;
-        String[] left = { "ALT 24M", "HOME 61M", "WIND 11" };
-        for (String s : left) { text(g, s, leftX, ly, small, false); ly += small + 6; }
-        text(g, "VSI +3.4", leftX, ly, small, false); ly += small + 6;
-        text(g, "AIR +2C", leftX, ly, small, true);
+        int ry = y0 + step * 2;
+        right(g, "+3.4 M/S", x1, ry, r, false); ry += step;
+        right(g, "WIND 11", x1, ry, r, false); ry += step;
+        right(g, "+2C", x1, ry, r, true);
 
-        right(g, "47", rightX, cy - 110, big, false);
-        right(g, "KM/H", rightX, cy - 110 + big + 2, small - 3, false);
+        int by = y1 - step * 2;
+        icon(g, "battery", x0, by, r);
+        text(g, "3.81V", x0 + (int) (r * 0.9), by, r, false);
+        text(g, "18A", x0, by + step, r, false);
+        text(g, "1180MAH", x0, by + step * 2, r, false);
 
-        // the pack, standing up
-        int blocks = 6, bw = 46, bh = 18, gap = 4;
-        int gx = rightX - bw, gy = cy - 20, tall = blocks * (bh + gap) - gap;
-        double nowFill = 0.62, restFill = 0.71;
-        g.setColor(new Color(255, 255, 255, 200));
-        g.fillRect(gx + bw / 2 - 7, gy - 7, 14, 5);
-        g.setColor(new Color(0, 0, 0, 90));
-        g.fillRect(gx - 4, gy - 4, bw + 8, tall + 8);
-        for (int i = 0; i < blocks; i++) {
-            double share = (blocks - i) / (double) blocks;
-            boolean lit = nowFill >= share - 0.5 / blocks;
-            g.setColor(new Color(255, 255, 255, lit ? 215 : 30));
-            g.fillRect(gx, gy + i * (bh + gap), bw, bh);
-        }
-        g.setColor(new Color(255, 255, 255, 230));
-        g.fillRect(gx - 6, (int) (gy + (1 - restFill) * tall) - 1, bw + 12, 3);
-        right(g, "3.81V", rightX, gy + tall + 10, mid, false);
-        right(g, "1180MAH", rightX, gy + tall + 12 + mid, small, false);
+        right(g, "47", x1, y1 - step * 2 - big + r, big, false);
+        right(g, "KM/H", x1, y1 - step, r, false);
+        right(g, "2:14", x1, y1, r, false);
+
+        String warn = "BATTERY LOW";
+        text(g, warn, cx - (int) (warn.length() * r * CELL_W / (double) CELL_H * 0.80 / 2),
+                (int) (cy + boxH * 0.16), r, true);
 
         // the two stick boxes
-        int size = 110, boxGap = 34, top = H - 300;
+        int size = 110, boxGap = 34, top = y1 - 150;
         for (int i = 0; i < 2; i++) {
             int bx = i == 0 ? cx - size - boxGap / 2 : cx + boxGap / 2;
             g.setColor(new Color(0, 0, 0, 70));
@@ -85,7 +79,7 @@ public final class MakeOsdPreview {
             int px = bx + size / 2 + (i == 0 ? 0 : 38), py = top + size / 2 + (i == 0 ? 30 : -22);
             g.fillOval(px - 4, py - 4, 8, 8);
         }
-        text(g, "THR 46%", cx - 120, top + 124, small, false);
+        text(g, "THR 46%", cx - 120, top + 124, r, false);
 
         ImageIO.write(img, "PNG", new File(args.length > 0 ? args[0] : "preview.png"));
         System.out.println("written to " + (args.length > 0 ? args[0] : "preview.png"));
@@ -99,6 +93,15 @@ public final class MakeOsdPreview {
         g.setPaint(new GradientPaint(0, H * 0.56f, new Color(104, 108, 96), 0, H,
                 new Color(62, 64, 58)));
         g.fillRect(0, (int) (H * 0.56), W, H);
+    }
+
+    private static void icon(Graphics2D g, String name, int x, int y, int size)
+            throws IOException {
+        File f = new File(GLYPHS + "fpv_" + name + ".png");
+        if (f.exists()) {
+            g.drawImage(ImageIO.read(f), x, y,
+                    (int) Math.round(size * CELL_W / (double) CELL_H), size, null);
+        }
     }
 
     private static void text(Graphics2D g, String s, int x, int y, int size, boolean bad)
