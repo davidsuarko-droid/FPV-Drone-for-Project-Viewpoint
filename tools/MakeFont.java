@@ -33,17 +33,17 @@ public final class MakeFont {
             "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ.:/%-+<>()*";
 
     public static void main(String[] args) throws IOException {
-        Path dir = Paths.get(args.length > 0 ? args[0] : "mod/42/media/ui/fpv");
+        Path dir = Paths.get(args.length > 0 ? args[0] : "mod/42/media/textures/fpv");
         Files.createDirectories(dir);
 
         for (char c : LETTERS.toCharArray()) write(dir, name(c), letter(c));
-        for (String[] icon : ICONS) write(dir, icon[0], zoom(outline(art(icon))));
+        for (String[] icon : ICONS) write(dir, "fpv_" + icon[0], zoom(outline(art(icon))));
         System.out.println(LETTERS.length() + " letters and " + ICONS.length
                 + " icons written to " + dir.toAbsolutePath());
     }
 
     /** The file a character lives in: its code, so no character needs escaping in a filename. */
-    static String name(char c) { return "g" + (int) c; }
+    static String name(char c) { return "fpv_g" + (int) c; }
 
     /**
      * One letter or digit: drawn once at the size of the cell with every smoothing turned off, so

@@ -16,13 +16,22 @@ FPVGlyph = FPVGlyph or {}
 local CELL_W, CELL_H = 12, 18          -- the shape of a cell, which fixes the aspect
 local cache = {}
 
---- The texture for one file, remembered - including the fact that it is missing, so a typo
---- costs one failed lookup rather than one per frame.
+--- The texture for one glyph, remembered - including the fact that it is missing, so a wrong
+--- name costs one failed lookup rather than one per frame.
+---
+--- Asked for three ways. The game indexes everything under media/textures by its bare name,
+--- which is how a mod's own files are found reliably; the full paths are there because the
+--- first attempt at this put the files where that index does not reach, and the OSD quietly
+--- fell back to plain text with nothing to say about why.
 local function tex(name)
     local got = cache[name]
     if got == nil then
-        local ok, t = pcall(function() return getTexture("media/ui/fpv/" .. name .. ".png") end)
-        got = (ok and t) or false
+        for _, where in ipairs({ name, "media/textures/fpv/" .. name .. ".png",
+                                 "media/ui/fpv/" .. name .. ".png" }) do
+            local ok, t = pcall(function() return getTexture(where) end)
+            if ok and t then got = t break end
+        end
+        if got == nil then got = false end
         cache[name] = got
     end
     return got or nil
@@ -41,7 +50,7 @@ function FPVGlyph.draw(ui, text, x, y, size, r, g, b, a)
     for i = 1, #text do
         local c = text:sub(i, i)
         if c ~= " " then
-            local t = tex("g" .. string.byte(c))
+            local t = tex("fpv_g" .. string.byte(c))
             if t then ui:drawTextureScaled(t, x, y, w, size, a or 1, r or 1, g or 1, b or 1) end
         end
         x = x + w
@@ -56,7 +65,7 @@ end
 
 --- One icon by name: battery, satellite, home, speed, altitude, quad, signal, degrees.
 function FPVGlyph.icon(ui, name, x, y, size, r, g, b, a)
-    local t = tex(name)
+    local t = tex("fpv_" .. name)
     if t then
         ui:drawTextureScaled(t, x, y, size * CELL_W / CELL_H, size, a or 1,
                 r or 1, g or 1, b or 1)
@@ -67,5 +76,5 @@ end
 --- True when the glyphs are actually on disk, so the OSD can fall back to plain text rather
 --- than drawing nothing at all if the files are ever missing.
 function FPVGlyph.ready()
-    return tex("g48") ~= nil
+    return tex("fpv_g48") ~= nil
 end

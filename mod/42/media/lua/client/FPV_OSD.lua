@@ -206,146 +206,125 @@ function FPVOsd:render()
 
     self:horizon(cx, cy, T.roll, T.pitch, h / 110)
 
-    -- top: mode, and how the link is holding up
+    -- Everything inside a box around the middle of the screen.
+    --
+    -- A pilot cannot look away: the drone keeps flying while the eyes travel to a corner and
+    -- back. So nothing is pinned to the edges - the readings sit a fixed distance either side
+    -- of the crosshair, well inside where the eye already is. This is why every real set is
+    -- laid out tight like this, and it is the single biggest difference between a screen that
+    -- can be flown by and one that merely reports.
+    local inner = math.min(w, h) * 0.30
+    local leftX, rightX = cx - inner, cx + inner
+    local big, mid, small = 30, 22, 17
+    local glyphs = FPVGlyph and FPVGlyph.ready()
+
+    local function put(text, x, y, size, bad)
+        if glyphs then
+            local r, g, b = tint(bad)
+            FPVGlyph.draw(self, text, x, y, size, r, g, b, 0.95)
+        else
+            self:text(text, x, y, bad)
+        end
+    end
+    local function putRight(text, x, y, size, bad)
+        if glyphs then
+            local r, g, b = tint(bad)
+            FPVGlyph.drawRight(self, text, x, y, size, r, g, b, 0.95)
+        else
+            self:textRight(text, x, y, bad)
+        end
+    end
+
+    -- top of the box: what mode it is in, and how the link is holding up
     local modeName = T.angle == 2 and "3D" or (T.angle == 1 and "ANGLE" or "ACRO")
     local mode = T.crashed == 1 and "CRASHED" or (T.armed == 1 and modeName or "DISARMED")
-    self:text(mode, 40, 40, T.crashed == 1 or T.armed == 0, UIFont.Medium)
-    -- Under the mode: the camera as it is set right now, and what the mode switch is reading,
-    -- so a switch that does nothing can be told from a switch that is not seen at all.
-    local cam = FPVDroneJ.camera()
-    if cam and cam ~= "" then
-        local c = splitCommas(cam, 3)
-        self:text(string.format("CAM %s   FOV %s   SW %s", c[1] or "?", c[2] or "?", c[3] or "-"),
-                40, 64)
-    end
-    self:textRight(string.format("RSSI %3d%%", T.sig), w - 150, 40, noSignal)
-    self:bar(w - 140, 44, 100, 10, T.sig / 100, noSignal)
+    put(mode, leftX, cy - 190, mid, T.crashed == 1 or T.armed == 0)
+    putRight(string.format("RSSI %d%%", math.floor(T.sig)), rightX, cy - 190, small, noSignal)
+    self:bar(rightX - 100, cy - 166, 100, 8, T.sig / 100, noSignal)
     if noSignal then
-        self:text(T.sig <= 0 and "*** NO SIGNAL ***" or "!! SIGNAL WEAK !!", cx - 70, cy - 90, true, UIFont.Medium)
+        local lost = T.sig <= 0 and "NO SIGNAL" or "SIGNAL WEAK"
+        put(lost, cx - (glyphs and FPVGlyph.width(lost, mid) / 2 or 50), cy - 130, mid, true)
     end
 
-    -- left: how high, how fast, and what the air is doing
-    --
-    -- Hung from the middle of the screen rather than from the bottom of it. The game keeps its
-    -- own things along the bottom edge - what you are wearing, what you are holding - and a
-    -- column anchored down there simply went behind them.
-    local ly = cy - 40
+    -- left of the crosshair: how high, how far, what the air is doing
+    local ly = cy - 110
     local function line(text, bad)
-        self:text(text, 40, ly, bad)
-        ly = ly + 22
+        put(text, leftX, ly, small, bad)
+        ly = ly + small + 6
     end
-    line(string.format("ALT %6.1f m", T.alt))
-    line(string.format("VSI %+6.1f m/s", T.vspd))
-    line(string.format("HOME %5.0f m", T.dist))
-    -- Always, even at nought: knowing the air is still is worth as much as knowing it is not,
-    -- and a reading that comes and goes is one you stop trusting.
-    line(string.format("WIND %5.0f km/h", T.wind or 0), (T.wind or 0) > 25)
-    -- The air temperature matters to the pack more than to anyone: below twenty it starts
-    -- taking charge away, and by freezing it has taken a third of it.
-    line(string.format("AIR %+5.0f C", T.tempC or 20), (T.tempC or 20) < 2)
-    if (T.wet or 0) > 20 then
-        line(string.format("WET %4.0f %%", T.wet), (T.wet or 0) > 55)
-    end
+    line(string.format("ALT %.0fM", T.alt))
+    line(string.format("VSI %+.1f", T.vspd))
+    line(string.format("HOME %.0fM", T.dist))
+    -- Always, even at nought: a reading that comes and goes is one you stop trusting, and
+    -- knowing the air is still is worth as much as knowing it is not.
+    line(string.format("WIND %.0f", T.wind or 0), (T.wind or 0) > 25)
+    line(string.format("AIR %+.0fC", T.tempC or 20), (T.tempC or 20) < 2)
+    if (T.wet or 0) > 20 then line(string.format("WET %.0f%%", T.wet), (T.wet or 0) > 55) end
     if math.abs(T.drift or 0) > 1 then
-        line(string.format("DRIFT %+4.0f deg", T.drift), math.abs(T.drift) > 60)
+        line(string.format("DRIFT %+.0f", T.drift), math.abs(T.drift) > 60)
     end
 
-    -- right: the pack, read the way a pilot reads it
-    --
-    -- Volts per cell first and largest. Percentage is a guess made from how much has been taken
-    -- out; volts per cell is the pack telling you itself, and it is what every FPV pilot lands
-    -- on. 3.5 a cell is "bring it home", 3.3 is "put it down wherever you are".
+    -- right of the crosshair: speed, and the pack standing beside it
     local cells = math.max(1, T.cells or 4)
     local cell = easedCell(T.restV or T.volts, cells)
     local tired = cell <= 3.5
     local spent = cell <= 3.3
 
-    -- The gauge, big and top right, the way a racing dash carries it.
+    putRight(string.format("%d", math.floor(T.kph + 0.5)), rightX, cy - 110, big)
+    putRight("KM/H", rightX, cy - 110 + big + 2, small - 3)
+
+    -- The pack, standing up the way a battery is drawn everywhere else.
     --
     -- Two readings in one: the blocks follow the pack **under load**, so a punch visibly eats
-    -- two or three of them and they come back as the motors ease - which is what a pack really
-    -- does and what makes a heavy throttle feel expensive. The thin mark is where the pack
-    -- rests, that is, what is actually left. Nothing cuts out when the blocks dip; it is the
-    -- mark creeping down that ends the flight.
-    local BLOCKS = 10
-    local bw, bh = 20, 34                      -- one block
-    local gap = 3
-    local gx = w - 40 - BLOCKS * (bw + gap)
-    local gy = 70
+    -- one or two and they come back as the motors ease - which is what a pack really does and
+    -- what makes a heavy throttle feel expensive. The line across is where the pack rests,
+    -- that is, what is actually left. Nothing cuts out when the blocks dip; it is that line
+    -- creeping down which ends the flight.
+    local BLOCKS = 6
+    local bw, bh, gap = 46, 18, 4
+    local gx = rightX - bw
+    local gy = cy - 20
+    local tall = BLOCKS * (bh + gap) - gap
 
-    local function level(v)                     -- volts per cell to a share of the pack
+    local function level(v)
         return math.max(0, math.min(1, (v / cells - 3.3) / (4.2 - 3.3)))
     end
-    local nowFill = level(T.volts)
-    local restFill = level(T.restV or T.volts)
+    local nowFill, restFill = level(T.volts), level(T.restV or T.volts)
 
-    self:drawRect(gx - 6, gy - 6, BLOCKS * (bw + gap) + gap + 12, bh + 12, 0.35, 0, 0, 0)
+    self:drawRect(gx + bw / 2 - 7, gy - 7, 14, 5, 0.8, 1, 1, 1)          -- the nub on top
+    self:drawRect(gx - 4, gy - 4, bw + 8, tall + 8, 0.35, 0, 0, 0)
     for i = 0, BLOCKS - 1 do
-        local share = (i + 1) / BLOCKS
-        local x = gx + i * (bw + gap)
-        local lit = nowFill >= share - 0.5 / BLOCKS
-        local r, g, b = tint(share <= 0.3)
-        self:drawRect(x, gy, bw, bh, lit and 0.85 or 0.12, r, g, b)
+        local share = (BLOCKS - i) / BLOCKS                              -- top block is the last
+        local y = gy + i * (bh + gap)
+        local r, g, b = tint(share <= 0.34)
+        self:drawRect(gx, y, bw, bh, nowFill >= share - 0.5 / BLOCKS and 0.85 or 0.12, r, g, b)
     end
-    -- where the pack really stands, once the motors let go of it
-    self:drawRect(gx + restFill * (BLOCKS * (bw + gap) - gap) - 1, gy - 5,
-            3, bh + 10, 0.9, 1, 1, 1)
+    self:drawRect(gx - 6, gy + (1 - restFill) * tall - 1, bw + 12, 3, 0.9, 1, 1, 1)
 
-    if FPVGlyph and FPVGlyph.ready() then
-        local pr, pg, pb = tint(tired)
-        local volts = string.format("%.2fV", cell)
-        FPVGlyph.drawRight(self, volts, w - 40, gy + bh + 8, 24, pr, pg, pb, 0.95)
-        FPVGlyph.icon(self, "battery", gx, gy + bh + 8, 24, pr, pg, pb, 0.95)
-        FPVGlyph.draw(self, string.format("%dMAH", math.floor(T.mah)), gx + 30, gy + bh + 10,
-                18, 1, 1, 1, 0.75)
-    else
-        self:textRight(string.format("%4.2f V/cell", cell), w - 40, gy + bh + 8, tired,
-                UIFont.Medium)
-        self:textRight(string.format("%5.0f mAh", T.mah), w - 40, gy + bh + 32, lowBattery)
-    end
+    putRight(string.format("%.2fV", cell), rightX, gy + tall + 10, mid, tired)
+    putRight(string.format("%dMAH", math.floor(T.mah)), rightX, gy + tall + 12 + mid, small)
 
-
-    -- Speed, under the pack and in the same big characters: on a real set it sits up here, not
-    -- in a corner, because it is read at a glance and not studied.
-    if FPVGlyph and FPVGlyph.ready() then
-        FPVGlyph.drawRight(self, "KM/H", w - 40, gy + bh + 40, 14, 1, 1, 1, 0.6)
-        FPVGlyph.drawRight(self, string.format("%d", math.floor(T.kph + 0.5)), w - 40,
-                gy + bh + 56, 30, 1, 1, 1, 0.95)
-    else
-        self:textRight(string.format("%5.0f km/h", T.kph), w - 40, gy + bh + 40)
-    end
-
-    -- And said out loud in the middle, because nobody reads the corner of the screen while
-    -- threading a gap. It blinks slowly at first and twice as fast once the pack is spent, so
-    -- the two states are told apart by their rhythm rather than by reading the words.
     -- Water in the motors says so before it ends the flight.
     if (T.wet or 0) > 55 and (getTimestampMs() % 1100) < 650 then
         local wetText = "WATER IN MOTORS"
-        if FPVGlyph and FPVGlyph.ready() then
-            FPVGlyph.draw(self, wetText, cx - FPVGlyph.width(wetText, 20) / 2, cy + 44, 20,
-                    1, 0.6, 0.2, 0.95)
-        else
-            self:text(wetText, cx - 60, cy + 44, true)
-        end
+        put(wetText, cx - (glyphs and FPVGlyph.width(wetText, mid) / 2 or 60), cy + 60, mid, true)
     end
 
+    -- And the pack said out loud in the middle, because nobody reads a corner while threading
+    -- a gap. Slowly while it is merely tired, twice as fast once it is spent: the two are told
+    -- apart by their rhythm rather than by reading the words.
     if tired then
         local period = spent and 420 or 900
         if (getTimestampMs() % period) < period * 0.62 then
-            if FPVGlyph and FPVGlyph.ready() then
-                local text = "BATTERY LOW"
-                FPVGlyph.draw(self, text, cx - FPVGlyph.width(text, 24) / 2, cy + 70, 24,
-                        1, 0.35, 0.25, 0.95)
-                if spent then
-                    FPVGlyph.draw(self, "LAND NOW", cx - FPVGlyph.width("LAND NOW", 20) / 2,
-                            cy + 98, 20, 1, 0.35, 0.25, 0.95)
-                end
-            else
-                self:text("BATTERY LOW", cx - 46, cy + 70, true, UIFont.Medium)
-                if spent then self:text("LAND NOW", cx - 32, cy + 94, true) end
+            local warn = "BATTERY LOW"
+            put(warn, cx - (glyphs and FPVGlyph.width(warn, mid) / 2 or 46), cy + 92, mid, true)
+            if spent then
+                put("LAND NOW", cx - (glyphs and FPVGlyph.width("LAND NOW", small) / 2 or 32),
+                        cy + 92 + mid + 4, small, true)
             end
         end
     end
+
 
     -- bottom middle: the sticks, the throttle, the clock and whatever just happened
     -- Raised clear of the game's own bottom edge, and bigger: these are watched out of the
