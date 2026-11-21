@@ -11,7 +11,7 @@ module Base
         {
             file = media/sound/fpv_motor.wav,
             distanceMax = 55,
-            volume = 0.75,
+            volume = 0.5,
         }
     }
 

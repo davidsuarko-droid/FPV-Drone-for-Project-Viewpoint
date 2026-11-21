@@ -19,6 +19,7 @@ public final class QuadTest {
         hitbox();
         slidesAlongWalls();
         realQuadBehaviour();
+        rotorDragSlowsDrift();
         switchDetents();
         windIsBounded();
         rotationKeepsGoing();
@@ -339,6 +340,51 @@ public final class QuadTest {
      * centre step of the calibration records where everything rests, and a switch rests at an
      * end - so measuring it against that "centre" loses a detent and the pilot loses angle mode.
      */
+    /**
+     * A quad coasts, but it does not skate. Most of what stops one is its own rotors: a disc
+     * moving sideways meets the air unevenly and pushes back, the harder the more thrust it is
+     * making. Without that term the drone kept its speed for a minute and felt like ice; with it
+     * a hover drift dies in a few seconds, which is what a real one does.
+     */
+    private static void rotorDragSlowsDrift() {
+        Quad q = fresh();
+        q.throttle = 1 / Math.sqrt(q.twr);              // hovering
+        q.vel = new double[]{8, 0, 0};                  // shoved sideways at 8 m/s
+        double stopped = -1;
+        for (int i = 0; i < 60 * 10; i++) {
+            q.step(1 / 60.0);
+            q.pos[2] = 10;                              // held at height: this is about speed
+            if (stopped < 0 && q.groundSpeed() < 2) stopped = i / 60.0;
+        }
+        check("a hover drift of 8 m/s dies in 2..6 s, took " + r(stopped) + " s",
+                stopped > 2 && stopped < 6);
+
+        // The same shove with the rotors' share taken out, measured at the same moment.
+        Quad icy = fresh();
+        icy.rotorDrag = 0;
+        icy.throttle = 1 / Math.sqrt(icy.twr);
+        icy.vel = new double[]{8, 0, 0};
+        Quad real = fresh();
+        real.throttle = 1 / Math.sqrt(real.twr);
+        real.vel = new double[]{8, 0, 0};
+        for (int i = 0; i < 60 * 4; i++) {
+            icy.step(1 / 60.0); icy.pos[2] = 10;
+            real.step(1 / 60.0); real.pos[2] = 10;
+        }
+        check("after four seconds the rotors have taken most of it: " + r(real.groundSpeed())
+                        + " against " + r(icy.groundSpeed()) + " m/s",
+                icy.groundSpeed() > real.groundSpeed() * 2);
+
+        // It must not eat the fast end, though: at speed the air meets the discs from the front,
+        // not across them, so this term has to fade by itself.
+        Quad fast = fresh();
+        fast.throttle = 1;
+        fast.angleMode = true; fast.maxLean = 80; fast.stickPitch = 1;
+        for (int i = 0; i < 60 * 30; i++) { fast.step(1 / 60.0); fast.pos[2] = 50; }
+        check("full tilt still reaches 100..200 km/h, got " + r(fast.groundSpeed() * 3.6),
+                fast.groundSpeed() * 3.6 > 100 && fast.groundSpeed() * 3.6 < 200);
+    }
+
     private static void switchDetents() {
         for (double rest : new double[]{ -1, 0, 1 }) {
             Radio r = new Radio();

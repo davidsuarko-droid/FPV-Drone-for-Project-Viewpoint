@@ -9,17 +9,20 @@
     Where the sound is put is not where the drone is. A free emitter stops being heard once it
     sits outside the squares the game has streamed in - which is exactly where a drone goes -
     and it only wakes up when something else is played on it. So each emitter is kept on the
-    line from THIS client's player to that drone, no further out than NEAR_ENOUGH squares: the
-    direction is the drone's, so it still comes from the right side, and the volume below does
-    the real distance. Every client works out its own line, so in multiplayer each player hears
-    each drone from their own position without any of this changing.
+    line from THIS client's player to that drone, a couple of squares out: the direction is the
+    drone's, so it still comes from the right side, and the distance is kept out of the engine's
+    hands entirely - placeFor says why. Every client works out its own line, so in multiplayer
+    each player hears each drone from their own position without any of this changing.
 --]]
 
 FPVSound = FPVSound or {}
 
-local NEAR_ENOUGH = 20          -- squares: well inside what the game keeps loaded
-local FADE_OVER = 60            -- squares: silent-ish beyond this, never quite silent
-local QUIET = 0.15              -- the floor, so your own drone is always just audible
+--- The emitter is parked this far from the pilot, always: close enough that the game's own
+--- distance curve and its walls never come into it, far enough to carry a direction.
+local HEARD_AT = 2.5
+local HALF_AT = 14              -- squares at which our own curve is half as loud
+local QUIET = 0.08              -- the floor, so your own drone is always just audible
+local LOUDEST = 0.55            -- how loud it gets at full throttle right next to you
 local FORGET_AFTER = 2000       -- ms without word of a drone before its sound is dropped
 
 local heard = {}                -- [owner] = { emitter, sound, revs, seen, pos }
@@ -40,12 +43,18 @@ end
 
 --- Where to put the emitter for a drone at x,y,z, and how far it really is.
 ---
---- The distance is squeezed rather than cut. A hard cap meant the emitter jumped between the
---- drone's true place and the capped one every time it crossed the line, and with Viewpoint's
---- doppler on, FMOD reads such a jump as a source moving at hundreds of metres a second - which
---- is the warble - while its HRTF panning throws the jump from one ear to the other. This curve
---- is exactly the drone's position up close and bends smoothly towards NEAR_ENOUGH far away, so
---- there is no line to cross and nothing ever teleports.
+--- Only the direction is real. The emitter is parked a couple of squares from the pilot on the
+--- line towards the drone, and never moves nearer or further - because everything the engine
+--- does with distance is then constant, and out of our way.
+---
+--- That matters more than it sounds. Put at a made-up distance, the sound was attenuated twice:
+--- once by the game over its own 55 square curve, and once by the volume below - so close in it
+--- was painfully loud, and where the made-up distance stopped growing it fell off a step. Worse,
+--- the game works out which walls stand between the listener and the emitter, and the emitter
+--- was not where the drone was: flying behind a building muted and unmuted the sound as the
+--- invented point crossed walls that had nothing to do with the real line of sight. Parked next
+--- to the pilot in the open, none of that happens, and the whole fall-off is ours, one smooth
+--- curve with no edges in it.
 local function placeFor(one, x, y, z)
     local p = getPlayer()
     if not p then return x, y, z, 0 end
@@ -53,12 +62,15 @@ local function placeFor(one, x, y, z)
     local dz = (z - p:getZ()) * 2.45                      -- floors are not squares
     local far = math.sqrt(dx * dx + dy * dy + dz * dz)
 
-    local shown = NEAR_ENOUGH * (1 - math.exp(-far / NEAR_ENOUGH))
-    local k = far > 0.001 and shown / far or 0
-    local tx, ty, tz = p:getX() + dx * k, p:getY() + dy * k, p:getZ() + dz * k / 2.45
+    local flat = math.sqrt(dx * dx + dy * dy)
+    local tx, ty, tz = p:getX(), p:getY(), p:getZ()
+    if flat > 0.001 then
+        tx = tx + dx / flat * HEARD_AT
+        ty = ty + dy / flat * HEARD_AT
+    end
 
-    -- And eased on top, so even a drone changing direction hard moves the emitter smoothly:
-    -- what the doppler hears is then a real speed rather than a frame's worth of jitter.
+    -- Eased, so a drone changing direction hard sweeps the sound round rather than flicking it:
+    -- the game's doppler and its HRTF then hear a real movement instead of a jump.
     local at = one.pos
     if not at then
         at = { tx, ty, tz }
@@ -119,10 +131,13 @@ function FPVSound.seen(owner, s)
     -- The note follows the motors, not the stick: driving pitch straight off the throttle made
     -- every twitch of the gimbal, and the radio's own jitter, into an audible warble.
     one.revs = one.revs + ((s.throttle or 0) / 100 - one.revs) * 0.12
-    local near = math.max(QUIET, 1 - far / FADE_OVER)
+    -- The whole fall-off, ours alone. An inverse square has no knee anywhere in it, which a
+    -- straight line into a floor does have; the floor under it keeps your own drone just audible
+    -- however far out it goes, because it is the thing you are flying.
+    local near = QUIET + (1 - QUIET) / (1 + (far / HALF_AT) * (far / HALF_AT))
     pcall(function()
         one.emitter:setPitch(one.sound, 0.70 + 1.25 * one.revs)
-        one.emitter:setVolume(one.sound, (0.30 + 0.70 * one.revs) * near)
+        one.emitter:setVolume(one.sound, LOUDEST * (0.35 + 0.65 * one.revs) * near)
     end)
 end
 

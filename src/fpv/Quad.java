@@ -38,10 +38,18 @@ public final class Quad {
     private double wash;                // how badly the air under the quad is churned up
     private double washP, washQ;        // the wobble the loop has not caught yet
     private final java.util.Random noise = new java.util.Random(7);
-    // Drag per body axis, N per (m/s)^2, from frontal area times Cd: the belly is the big face,
+    // Drag per body axis, N per (m/s)^2, from frontal area times Cd. Nose on and side on are
+    // about the same on a quad - the arms and the camera make up for the narrower front - and
+    // the sideways scrubbing a pilot feels is rotorDrag below, not this.
+    // The old comment follows: the belly is the big face,
     // which is why a quad tilted over for speed stops accelerating around 130 km/h and why a dead
     // one falls at about 17 m/s instead of forever.
-    public double dragX = 0.016, dragY = 0.020, dragZ = 0.022;
+    public double dragX = 0.016, dragY = 0.016, dragZ = 0.022;
+    /**
+     * Rotor drag, newtons per (m/s) of sideways airspeed at hover thrust. Scales with the thrust
+     * the motors are actually making, and acts only in the plane of the discs.
+     */
+    public double rotorDrag = 0.15;
     /**
      * A knob on all of the drag at once, because how much a quad coasts is the one thing a pilot
      * feels immediately and no table of coefficients can settle: below one it carries its speed
@@ -244,6 +252,24 @@ public final class Quad {
         double fbx = -dragX * dragScale * vbx * Math.abs(vbx);
         double fby = -dragY * dragScale * vby * Math.abs(vby);
         double fbz = -dragZ * dragScale * vbz * Math.abs(vbz);
+
+        // Rotor drag, which is most of why a real quad slows down.
+        //
+        // A spinning disc moving sideways through the air meets it unevenly: the blade coming
+        // forward bites more than the one going back, and the difference is a force in the plane
+        // of the disc, against the motion. Unlike the body's drag it rises with speed only
+        // linearly, and it rises with how hard the motors are working, so it is strongest where
+        // the frame's own drag is weakest - drifting at walking pace with the props loaded.
+        //
+        // This is also why the two complaints about the feel were both right at once. With only
+        // the body's quadratic drag the quad skated at low speed and felt over-damped at high
+        // speed, and no single coefficient could fix both ends: they need different curves.
+        // Taken in the body's own plane, this term fades by itself in fast flight, where the air
+        // meets the disc from the front rather than across it.
+        double load = thrustNow / Math.max(1e-6, mass * G);
+        double inPlane = rotorDrag * dragScale * load;
+        fbx += -inPlane * vbx;
+        fby += -inPlane * vby;
         ax += (bx[0] * fbx + by[0] * fby + up[0] * fbz);
         ay += (bx[1] * fbx + by[1] * fby + up[1] * fbz);
         az += (bx[2] * fbx + by[2] * fby + up[2] * fbz);
