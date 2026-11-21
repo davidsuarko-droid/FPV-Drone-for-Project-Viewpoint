@@ -40,7 +40,7 @@ public final class Entry implements Addon {
            .button("Arm / disarm", () -> fpv.Drone.toggleArm())
            .section("Airframe")
            .setting("mass").setting("twr").setting("drag").setting("fov").setting("camAngle")
-           .setting("physicalCamera").setting("film")
+           .setting("physicalCamera").setting("film").setting("frame43")
            .section("Rates")
            .setting("rateRoll").setting("ratePitch").setting("rateYaw")
            .setting("centreSens").setting("expo").setting("deadband").setting("maxLean").setting("mirrorRoll")

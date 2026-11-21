@@ -44,7 +44,9 @@ final class Film {
             program.set("uRes", ctx.width(), ctx.height())
                    .set("uTime", (float) ctx.view().seconds())
                    .set("uQuality", (float) fpv.Drone.linkQuality())
-                   .set("uOn", (float) strength);
+                   .set("uOn", (float) strength)
+                   .set("uFrame43", fpv.Drone.framed43() ? 1f : 0f)
+                   .set("uSky", (float) fpv.Drone.skyward());
             ctx.gpu().fullscreen(program);
         } catch (Throwable t) {
             // A filter that will not build must never keep the drone on the ground.
@@ -74,6 +76,8 @@ final class Film {
             "uniform float uTime;",
             "uniform float uQuality;",
             "uniform float uOn;",
+            "uniform float uFrame43;",   // black bars down the sides, as a 4:3 camera gives
+            "uniform float uSky;",       // how far the camera is pointed up, 0 to 1
             "",
             "float hash(vec2 p) {",
             "    return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453123);",
@@ -92,6 +96,42 @@ final class Film {
             "    vec2 px = vUv * uRes;",
             "    float bad = clamp(1.0 - uQuality, 0.0, 1.0) * uOn;",
             "    float n = hash(floor(px) + floor(uTime * 50.0));",
+            "",
+            "    // The shape of the frame. Analogue cameras are 4:3, so in wide goggles there",
+            "    // are black bars down the sides - and a viewer recognises that shape as",
+            "    // analogue before noticing a single speck of grain. It is the cheapest",
+            "    // authenticity there is.",
+            "    if (uFrame43 > 0.5) {",
+            "        float half43 = (uRes.y * 4.0 / 3.0) / uRes.x * 0.5;",
+            "        if (abs(vUv.x - 0.5) > half43) { colour = vec4(0.0, 0.0, 0.0, 1.0); return; }",
+            "    }",
+            "",
+            "    // Interlace. The picture arrives as two fields, odd lines then even, fifty",
+            "    // times a second - so there is always a faint line structure, and it swaps",
+            "    // which lines are fresh. Like the frame shape, it is read as video long",
+            "    // before any noise is.",
+            "    float field = mod(floor(uTime * 50.0), 2.0);",
+            "    if (mod(floor(px.y), 2.0) == field) {",
+            "        if (hash(px + 71.0) < 0.22 * uOn) { colour = vec4(0.0, 0.0, 0.0, 0.30); return; }",
+            "    }",
+            "",
+            "    // The camera hunting its exposure. A cheap sensor meters the middle of the",
+            "    // frame, so pointing at the sky darkens everything and it crawls back over",
+            "    // half a second. We cannot read the picture, but we know where the camera is",
+            "    // looking, and looking up is the case that does it.",
+            "    if (uSky > 0.01 && n < uSky * 0.30 * uOn) {",
+            "        colour = vec4(0.0, 0.0, 0.0, 0.45);",
+            "        return;",
+            "    }",
+            "",
+            "    // And the antenna finding a null: a tenth of a second where there is nothing",
+            "    // but snow, whatever the distance. Analogue links do this and it is half of",
+            "    // why pilots fly with their antennas just so.",
+            "    float blackout = hash(vec2(floor(uTime * 8.0), 19.0));",
+            "    if (blackout > 1.0 - (0.004 + 0.05 * bad)) {",
+            "        colour = vec4(vec3(hash(px + uTime * 11.0)), 0.85);",
+            "        return;",
+            "    }",
             "",
             "    // The lens: a soft fall towards the edge, thin enough to read as shading.",
             "    vec2 d = (vUv - 0.5) * vec2(1.0, uRes.y / uRes.x) * 2.0;",

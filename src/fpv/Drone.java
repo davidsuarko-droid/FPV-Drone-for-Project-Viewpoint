@@ -48,6 +48,8 @@ public final class Drone {
     private static double film = 1.0;
     private static double wallsSeen = 0;
     private static double homeYaw = 0;
+    private static double sky = 0;
+    private static boolean frame43 = false;
     // A flight's own record of what happened to it, printed when it ends. Written because a
     // pilot reporting "it only does twenty" and a model that reaches a hundred and sixty cannot
     // both be right, and the difference between them is something the game is doing - a scrub
@@ -87,7 +89,7 @@ public final class Drone {
 
     /** Every key in settings.properties; each one gets a change notice. */
     private static final String[] SETTING_KEYS = {
-        "mass", "twr", "drag", "fov", "camAngle", "physicalCamera", "film",
+        "mass", "twr", "drag", "fov", "camAngle", "physicalCamera", "film", "frame43",
         "rateRoll", "ratePitch", "rateYaw", "centreSens", "expo", "maxLean", "mirrorRoll",
         "cells", "capacity", "maxAmps", "range", "hitRadius",
         "joystick", "chRoll", "chPitch", "chThrottle", "chYaw", "chArm", "chMode",
@@ -147,6 +149,7 @@ public final class Drone {
             hitRadius = clamp(s.number("hitRadius"), 0.02, 1.0, hitRadius);
             physicalCamera = s.toggle("physicalCamera");
             film = clamp(s.number("film"), 0, 1, film);
+            frame43 = s.toggle("frame43");
             modeSwitchPicksCamera = s.toggle("modeSwitchCamera");
             noCrash = s.toggle("noCrash");
             allow3D = s.toggle("allow3D");
@@ -241,6 +244,22 @@ public final class Drone {
     }
 
     public static double filmStrength() { return flying ? film : 0; }
+
+    /** Black bars down the sides, the way a 4:3 camera looks in wide goggles. */
+    public static boolean framed43() { return frame43; }
+
+    /**
+     * How far the camera is pointed at the sky, 0 to 1, eased.
+     *
+     * A cheap sensor meters the middle of its frame, so looking up at bright sky makes it pull
+     * the whole picture down and then crawl back. We cannot read the picture from the filter,
+     * but we know where the camera is looking, and that is the case that causes it.
+     */
+    public static double skyward() {
+        double want = Math.max(0, Math.min(1, (quad.vpPitch() - 10) / 55.0));
+        sky += (want - sky) * 0.04;
+        return flying ? sky : 0;
+    }
 
     /** How good the video link is right now, 1 clean and 0 nothing but noise. */
     public static double linkQuality() { return Math.max(0, Math.min(1, signal)); }
