@@ -48,6 +48,10 @@ public final class Drone {
     private static double film = 1.0;
     private static double wallsSeen = 0;
     private static double homeYaw = 0;
+    // The square the airframe is pressing into, and how fast it arrived: Lua reads these and
+    // decides whether a window there should give way. Java cannot ask the world itself.
+    private static int hitX = Integer.MIN_VALUE, hitY = Integer.MIN_VALUE;
+    private static double hitKph = 0;
     private static double sky = 0;
     private static boolean frame43 = false;
     // A flight's own record of what happened to it, printed when it ends. Written because a
@@ -647,7 +651,14 @@ public final class Drone {
 
         // A wall, a window, a tree: hit when the airframe reaches it, not when its centre does.
         double[] push = new double[3];
-        if (quad.armed && solidPush(gx, gy, push)) hitSolid(push);
+        hitX = Integer.MIN_VALUE; hitY = Integer.MIN_VALUE; hitKph = 0;
+        if (quad.armed && solidPush(gx, gy, push)) {
+            // Which square, in whole squares: the push points away from it.
+            hitX = (int) Math.floor(gx - push[0] * (hitRadius + 0.25));
+            hitY = (int) Math.floor(gy - push[1] * (hitRadius + 0.25));
+            hitKph = quad.groundSpeed() * 3.6;
+            hitSolid(push);
+        }
     }
 
     /**
@@ -767,6 +778,10 @@ public final class Drone {
         // How far it is above whatever is under it: Lua decides with this whether a table is
         // in the way or beneath, since the game's own answer is the whole square either way.
         add(b, Double.isFinite(quad.clearance) ? Math.min(99, quad.clearance) : 99);
+        add(b, hitX == Integer.MIN_VALUE ? 0 : 1);     // did it just hit something
+        add(b, hitX == Integer.MIN_VALUE ? 0 : hitX);
+        add(b, hitY == Integer.MIN_VALUE ? 0 : hitY);
+        add(b, hitKph);
         add(b, quad.groundSpeed() > 1.5 ? drift : 0);
         add(b, quad.stickRoll);                    // the sticks, for the two boxes on the OSD
         add(b, quad.stickPitch);

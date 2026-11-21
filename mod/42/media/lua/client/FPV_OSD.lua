@@ -27,7 +27,8 @@ local FIELDS = {
     "flying", "armed", "crashed", "angle", "alt", "vspd", "kph", "roll", "pitch", "yaw",
     "thr", "volts", "mah", "soc", "amps", "tempC", "wet", "restV", "cells", "leftMah",
     "sig", "time", "dist", "wind", "wx", "wy", "wlevel",
-    "clear", "drift", "sRoll", "sPitch", "sYaw", "radio",
+    "clear", "hit", "hitX", "hitY", "hitKph",
+    "drift", "sRoll", "sPitch", "sYaw", "radio",
 }
 
 --- Split on commas. The pattern always eats the comma, so every step moves forward: a pattern
@@ -625,6 +626,8 @@ end
 --- ninety six of a storey - which is how it knows where to draw the mug. That is exactly the
 --- number a drone needs, and it is the difference between a table being knee high and being
 --- a column up to the ceiling.
+--- How fast a drone has to be going to take a pane with it rather than bounce off it.
+local SMASH_KPH = 28
 local STOREY = 2.4494895935058594          -- metres in one floor, as the flight model counts
 local function furnitureTop(sq)
     local top = 0
@@ -675,7 +678,14 @@ local function squareIsSolid(sq, high)
     if tryNum(function() return sq:isSolidTrans() and 1 or 0 end, 0) == 1 then
         local top = furnitureTop(sq)
         if top <= 0 then top = 0.95 end     -- nothing said: assume a counter and be careful
-        return high < top + 0.12            -- the airframe is not a point
+        if top <= 0.85 then
+            -- Low enough to stand on legs - a table, a chair, a bench. Only its top is in
+            -- the way; underneath is air, and flying under a table is half the fun of a
+            -- small quad indoors.
+            return high > top - 0.30 and high < top + 0.12
+        end
+        -- Taller than that and it is a counter or a cabinet: solid to the floor.
+        return high < top + 0.12
     end
     return false
 end
@@ -698,6 +708,29 @@ local function pushSolidMap()
         end
     end
     FPVDroneJ.obstacleMap(ix, iy, table.concat(bits))
+
+    -- Glass gives way to something arriving fast enough.
+    --
+    -- A quad through a closed window is not a gentle thing: below a jog it bounces off and
+    -- that is the end of the flight, and above it the pane goes and the drone carries on.
+    -- The flight model knows what it hit and how fast; only the game thread may break it.
+    if (T.hit or 0) == 1 and (T.hitKph or 0) >= SMASH_KPH then
+        local sq = cell:getGridSquare(math.floor(T.hitX), math.floor(T.hitY), lvl)
+        local window = nil
+        if sq then pcall(function() window = sq:getWindow() end) end
+        if window then
+            local whole = false
+            pcall(function()
+                whole = not (window:isDestroyed() or window:isSmashed() or window:isOpen())
+            end)
+            if whole then
+                pcall(function() window:smashWindow() end)
+                pcall(function()
+                    addSound(getPlayer(), math.floor(T.hitX), math.floor(T.hitY), lvl, 18, 18)
+                end)
+            end
+        end
+    end
 
     -- What stands between the pilot and the drone.
     --
