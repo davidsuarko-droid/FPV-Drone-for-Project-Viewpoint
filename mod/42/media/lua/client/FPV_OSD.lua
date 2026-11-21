@@ -831,48 +831,6 @@ local function furnitureTop(sq)
     return top
 end
 
---- Does this square stop a drone flying at `high` metres above its floor?
----
---- The game's own answer is per square, because players do not fly: a square holding a table
---- is simply "solid", from the floor to the ceiling. The pilot found that at once - an
---- invisible wall standing over every table. A wall is a wall at any height; a table is in
---- the way only of something flying at table height.
----
---- Walls and windows are not here: they stand on the lines between squares, and edgeBlocked
---- below is what asks about those. This is only about what stands inside a square.
-local function squareIsSolid(sq, high)
-    if not sq then return false end
-    high = high or 0
-
-    -- Trees and full walls take the whole height of the floor.
-    if tryNum(function() return sq:HasTree() and 1 or 0 end, 0) == 1 then return true end
-
-    if tryNum(function() return sq:isSolid() and 1 or 0 end, 0) == 1 then return true end
-
-    -- What is left is see-through but solid: furniture, railings, counters. Ask how tall.
-    --
-    -- Except on a square with a window in it. A frame is see-through and solid and it is an
-    -- edge, so edgeBlocked has already decided about it; counting it here as well would put a
-    -- waist high slab across the whole square and the drone would never get through the hole,
-    -- which is the one thing this was all for.
-    if tryNum(function() return sq:getWindow() and 1 or 0 end, 0) == 1 then return false end
-    if tryNum(function() return sq:isSolidTrans() and 1 or 0 end, 0) == 1 then
-        local top = furnitureTop(sq)
-        if top <= 0 then top = 0.95 end     -- nothing said: assume a counter and be careful
-        if top <= 0.85 then
-            -- Low enough to stand on legs - a table, a chair, a bench. Only its top is in
-            -- the way; underneath is air, and flying under a table is half the fun of a
-            -- small quad indoors.
-            -- The margins are the airframe, and they were too generous: thirty centimetres
-            -- under the top turned the gap beneath a dining table into a slot too thin to aim
-            -- at. A quad is a hand's width thick, so that is what it needs.
-            return high > top - 0.15 and high < top + 0.15
-        end
-        -- Taller than that and it is a counter or a cabinet: solid to the floor.
-        return high < top + 0.12
-    end
-    return false
-end
 
 --- Is the way from one square to the next shut to a drone flying `high` over the floor?
 ---
@@ -892,93 +850,74 @@ end
 ---
 --- Returns two things: whether the way is shut, and whether what shuts it is glass. The flight
 --- model wants the second one, because a pane is the one wall it is allowed to go through.
---- Say once, in the log, what the game answers about the first window edge we meet.
+--- What is on a square, as six yes-or-no answers and a height.
 ---
---- Two bugs in a row came from guessing what the game means by its own questions, and both
---- would have been one line in a log. This prints the first window edge of a session and what
---- each question said about it, and then never speaks again.
-local saidWindow = false
-local function sawWindowEdge(a, b, hasWindow)
-    if saidWindow then return end
-    saidWindow = true
-    local blocked = tryNum(function() return a:isBlockedTo(b) and 1 or 0 end, 0)
-    local hoppable = tryNum(function() return a:isHoppableTo(b) and 1 or 0 end, 0)
-    print(string.format(
-            "[FPVDrone] window edge: window=%s isBlockedTo=%d isHoppableTo=%d clearance=%.2f",
-            tostring(hasWindow), blocked, hoppable, T.clear or -1))
+--- This file no longer decides anything about the world. It stands on the game thread, which
+--- is the only thread allowed to ask, and reports what it saw; fpv.WorldRules says what that
+--- means for a drone. The split is not tidiness - it is that rules living here could not be
+--- tested, because a test cannot start Project Zomboid, and over one evening five of them
+--- quietly stopped working. Facts are cheap to gather and impossible to get subtly wrong.
+---
+--- The bits are WorldRules.TREE, SOLID, TRANS and SQUARE_WINDOW, in that order.
+local function squareFacts(sq)
+    if not sq then return 0, 0 end
+    local f = 0
+    if tryNum(function() return sq:HasTree() and 1 or 0 end, 0) == 1 then f = f + 1 end
+    if tryNum(function() return sq:isSolid() and 1 or 0 end, 0) == 1 then f = f + 2 end
+    if tryNum(function() return sq:isSolidTrans() and 1 or 0 end, 0) == 1 then f = f + 4 end
+    if tryNum(function() return sq:getWindow() and 1 or 0 end, 0) == 1 then f = f + 8 end
+    -- Only worth measuring when something see-through and solid is standing there.
+    local top = 0
+    if f >= 4 then top = furnitureTop(sq) end
+    return f, top
 end
 
-local function edgeBlocked(a, b, high)
-    if not a or not b then return false end
-
-    -- The window is asked about FIRST, before anything else is believed.
-    --
-    -- This used to begin by asking isBlockedTo, and only look for a window if the answer was
-    -- yes. Two things went wrong at once and they had one cause: the wall under a window was
-    -- flyable, and glass stopped breaking. Both are what you get if that first question says
-    -- "not blocked" on a window edge - the whole edge is then open at every height, there is
-    -- never a pane to flag, and the model never learns there was glass to break. Whatever
-    -- isBlockedTo means to a walking survivor, a window is a thing we can see for ourselves,
-    -- so we look for it ourselves and let it decide its own edge.
-    --
-    -- A window belongs to one of the two squares and which one is not ours to guess, so both
-    -- are asked.
+--- What is on the line between two squares, as six yes-or-no answers.
+---
+--- The bits are WorldRules.WINDOW, GONE, FRAME, BLOCKED, DOOR_OPEN and HOPPABLE.
+---
+--- A window belongs to one of the two squares and which one is not ours to guess, so both are
+--- asked. IsOpen, with the capital, is the name on IsoWindow - isOpen does not exist there,
+--- and calling it threw inside the very pcall meant to be reading it, so every open window
+--- counted as whole glass for weeks.
+local function edgeFacts(a, b)
+    if not a or not b then return 0 end
+    local f = 0
     local window = nil
     pcall(function() window = a:getWindowTo(b) end)
     if not window then pcall(function() window = b:getWindowTo(a) end) end
-    local frame = false
-    if not window then
-        frame = tryNum(function() return a:getWindowFrameTo(b) and 1 or 0 end, 0) == 1
-            or tryNum(function() return b:getWindowFrameTo(a) and 1 or 0 end, 0) == 1
+    if window then
+        f = f + 1
+        if tryNum(function()
+                    return (window:isDestroyed() or window:isSmashed() or window:IsOpen())
+                            and 1 or 0
+                end, 0) == 1 then f = f + 2 end
+    elseif tryNum(function() return a:getWindowFrameTo(b) and 1 or 0 end, 0) == 1
+            or tryNum(function() return b:getWindowFrameTo(a) and 1 or 0 end, 0) == 1 then
+        f = f + 4
     end
-    if window or frame then
-        sawWindowEdge(a, b, window ~= nil)
-        -- A window is a hole in a wall, not a gap in it. The opening runs from about waist
-        -- height to a little over head height; under and over it the wall is wall, whatever
-        -- happened to the pane. That is also what stops a pane being smashed by something
-        -- that hit the bricks below it.
-        if (high or 0) < SILL or (high or 0) > LINTEL then return true end
-        if not window then return false end             -- an empty frame is a hole
-        -- IsOpen, with the capital, is the name on IsoWindow - isOpen does not exist there, so
-        -- calling it threw inside the very pcall that was meant to be reading it, and every
-        -- open window counted as whole glass. That is the sort of bug a pcall hides for weeks.
-        local whole = tryNum(function()
-            return (window:isDestroyed() or window:isSmashed() or window:IsOpen()) and 0 or 1
-        end, 1) == 1
-        return whole, whole                 -- shut, and shut by glass
-    end
-
-    -- No window on this edge: now the game's own answer about getting from here to there.
-    if tryNum(function() return a:isBlockedTo(b) and 1 or 0 end, 0) == 0 then return false end
-
+    if tryNum(function() return a:isBlockedTo(b) and 1 or 0 end, 0) == 1 then f = f + 8 end
     local door = nil
     pcall(function() door = a:getDoorTo(b) end)
     if not door then pcall(function() door = b:getDoorTo(a) end) end
-    if door and tryNum(function() return door:IsOpen() and 1 or 0 end, 0) == 1 then
-        return false
-    end
-
-    -- Waist high and climbable: a garden fence, a low wall, the railing round a car park. The
-    -- game works these out for itself because it has to know what a zombie can get over.
-    if tryNum(function() return a:isHoppableTo(b) and 1 or 0 end, 0) == 1 then
-        return (high or 0) < 1.1
-    end
-    return true
+    if door and tryNum(function() return door:IsOpen() and 1 or 0 end, 0) == 1 then f = f + 16 end
+    if tryNum(function() return a:isHoppableTo(b) and 1 or 0 end, 0) == 1 then f = f + 32 end
+    return f
 end
 
---- What stands between the pilot and the drone, counted square by square.
+--- What stands between the pilot and the drone, gathered square by square.
 ---
 --- Distance alone is the wrong model for a 5.8 GHz link. A drone two streets away with a clear
 --- line is fine; the same drone a hundred metres away behind a brick wall is not. Walking the
---- line and counting what it crosses is how this is really decided, and it is what makes
+--- line and reporting what it crosses is how this is really decided, and it is what makes
 --- slipping behind a building feel like slipping behind a building.
 ---
---- It used to sample the line every two metres, which gets both halves of that wrong: most of
---- the boundaries on the line were never looked at, and the ones that were got asked about
---- between squares that are not neighbours, which is not a question the game can answer. A
---- wall is a line between two squares that touch, so the walk has to visit squares that touch.
---- That costs more, which is why it now runs on the slow tick instead of every frame - three
---- times a second against sixty, for a figure the flight model eases over a second anyway.
+--- It used to sample every two metres, which gets both halves wrong: most boundaries on the
+--- line were never looked at, and the ones that were got asked about between squares that are
+--- not neighbours, which is not a question the game can answer. A wall is a line between two
+--- squares that touch, so the walk visits squares that touch. That costs more, which is why it
+--- runs on the slow tick - three times a second against sixty, for a figure the flight model
+--- eases over a second anyway.
 local LINK_STEPS = 64
 local function pushLinkPath()
     local cell = getCell()
@@ -987,50 +926,34 @@ local function pushLinkPath()
     local px, py, pz = me:getX(), me:getY(), me:getZ()
     local dx, dy, dz = (T.wx or px) - px, (T.wy or py) - py, (T.wlevel or pz) - pz
     local far = math.sqrt(dx * dx + dy * dy)
-    if far < 1 then FPVDroneJ.linkPath(0) return end
+    if far < 1 then FPVDroneJ.linkFacts("") return end
 
-    -- One square at a time while the line is short enough to afford it; beyond that, as fine
-    -- as the budget allows. Even then neighbouring squares are compared, never distant ones.
     local steps = math.min(LINK_STEPS, math.max(1, math.ceil(far)))
-    local walls = 0
+    local out, n = {}, 0
     local was = cell:getGridSquare(math.floor(px), math.floor(py), math.floor(pz))
     for i = 1, steps do
         local t = i / steps
         local sq = cell:getGridSquare(math.floor(px + dx * t), math.floor(py + dy * t),
                 math.floor(pz + dz * t + 0.5))
         if sq and sq ~= was then
-            if edgeBlocked(was, sq, 2.0) then walls = walls + 1
-            elseif squareIsSolid(sq, 2.0) then walls = walls + 1 end
+            n = n + 1
+            out[n] = string.format("%02x%x", edgeFacts(was, sq), squareFacts(sq))
             was = sq
         end
     end
-    FPVDroneJ.linkPath(walls)
+    FPVDroneJ.linkFacts(table.concat(out))
 end
 
---- Walls, windows and trees around the drone. The game thread is the one allowed to ask the
+--- Walls, windows and trees around the drone. The game thread is the one allowed to ask the--- Walls, windows and trees around the drone. The game thread is the one allowed to ask the
 --- world, so it reads the 3x3 of squares under and beside the drone and hands the patch over;
 --- the flight model turns that into a hit when the airframe's own width reaches one.
 local function pushSolidMap()
     local cell = getCell()
     if not cell or not T.wx then return end
     local ix, iy, lvl = math.floor(T.wx), math.floor(T.wy), math.floor(T.wlevel)
-    local bits, n = {}, 1
-    for dy = -1, 1 do
-        for dx = -1, 1 do
-            -- How high the drone is over the floor it is passing: what decides whether a
-            -- table is in its way or under it.
-            bits[n] = squareIsSolid(cell:getGridSquare(ix + dx, iy + dy, lvl), T.clear or 0)
-                    and "1" or "0"
-            n = n + 1
-        end
-    end
-    FPVDroneJ.obstacleMap(ix, iy, table.concat(bits))
 
-    -- And the walls, which live on the lines between squares. Two bits a square - the line
-    -- along its north side and the line along its west side - name every edge in the grid
-    -- exactly once, with no edge asked about twice. A 4x4 block starting one square before the
-    -- drone reaches a square past it in both directions, which is the margin the flight model
-    -- needs to catch a wall it would otherwise cross inside a single frame.
+    -- Squares are asked for once and remembered: the 3x3 of squares and the 4x4 of edges
+    -- overlap heavily, and each lookup used to be made twice.
     local near = {}
     local function at(dx, dy)
         local key = dx * 100 + dy
@@ -1041,67 +964,41 @@ local function pushSolidMap()
         end
         return sq or nil
     end
-    local edges, panes, e = {}, {}, 1
-    local function edge(from, to)
-        local shut, glass = edgeBlocked(from, to, T.clear or 0)
-        edges[e] = shut and "1" or "0"
-        panes[e] = glass and "1" or "0"
-        e = e + 1
+
+    -- Nine squares, in reading order from (dx -1, dy -1): what stands in each, and how tall.
+    local squares, tops, n = {}, {}, 1
+    for dy = -1, 1 do
+        for dx = -1, 1 do
+            local f, top = squareFacts(at(dx, dy))
+            squares[n] = string.format("%x", f)
+            tops[n] = string.format("%d", math.floor(top * 100 + 0.5))
+            n = n + 1
+        end
     end
+
+    -- And the lines between squares. Two bits a square - the line along its north side and the
+    -- line along its west side - name every edge in the grid exactly once, with none asked
+    -- about twice. A 4x4 block starting one square before the drone reaches a square past it
+    -- in both directions, which is the margin the flight model needs to catch a wall it would
+    -- otherwise cross inside a single frame.
+    local edges, e = {}, 1
     for dy = -1, 2 do
         for dx = -1, 2 do
             local sq = at(dx, dy)
-            edge(sq, at(dx, dy - 1))
-            edge(sq, at(dx - 1, dy))
+            edges[e] = string.format("%02x", edgeFacts(sq, at(dx, dy - 1)))
+            edges[e + 1] = string.format("%02x", edgeFacts(sq, at(dx - 1, dy)))
+            e = e + 2
         end
     end
-    FPVDroneJ.edgeMap(ix, iy, table.concat(edges), table.concat(panes))
+    FPVDroneJ.worldFacts(ix, iy, table.concat(squares), table.concat(tops, ","),
+            table.concat(edges))
 
-    -- The ceiling, which until now did not exist: fly up inside a house and the drone went out
-    -- through the roof. A ceiling is simply the floor of the storey above, so that is what gets
-    -- asked - and a stairwell, which has no floor over it, stays open, as it should.
-    -- Given as a height above the world's zero, not above the floor: the flight model measures
-    -- clearance from the ground under the drone, and on the third storey of a house that is two
-    -- floors down. A storey number is the one thing both sides agree on.
-    --
-    -- Stairs are the exception at both ends. A staircase is a hole through two storeys with a
-    -- ramp in it, and the square over it reports a floor - so a shaft you can see straight up
-    -- was shut, and the one thing a small quad indoors is for is going up a stairwell. Where
-    -- the game says there are stairs, there is neither ceiling nor floor as far as we care.
-    local over = cell:getGridSquare(ix, iy, lvl + 1)
-    local roofed = over ~= nil
-            and tryNum(function() return over:hasFloor() and 1 or 0 end, 0) == 1
-            and tryNum(function() return over:HasStairs() and 1 or 0 end, 0) == 0
-    FPVDroneJ.ceiling(roofed and (lvl + 1) * STOREY or 9999)
-
-    -- And the floor, which has the same problem the other way up: the height the renderer gives
-    -- is the terrain's, and on an upper storey the terrain is two floors below the floorboards.
-    --
-    -- Stairs are an exception overhead and NOT underfoot, and getting that wrong dropped the
-    -- drone through the world. A staircase is a hole in the ceiling with a ramp standing under
-    -- it: the square it stands on has a floor like any other - that is the floor you walk onto
-    -- at the bottom step - and what is missing is the floor of the storey above, which is the
-    -- hole. Excusing the floor as well as the ceiling meant that flying in at step height put
-    -- the drone over a square with no floor at all, and it fell past the stairs, past the
-    -- room, and down to the ground outside the building.
-    --
-    -- Nothing is needed here for flying down a stairwell either: the opening at the top is a
-    -- square with no floor, and the game already says so.
-    local under = cell:getGridSquare(ix, iy, lvl)
-    local floored = under ~= nil
-            and tryNum(function() return under:hasFloor() and 1 or 0 end, 0) == 1
-    FPVDroneJ.floorAt(floored and lvl * STOREY or -9999)
-
-    -- Glass gives way to something arriving fast enough.
-    --
-    -- A quad through a closed window is not a gentle thing: below a jog it bounces off and
-    -- that is the end of the flight, and above it the pane goes and the drone carries on.
-    -- The flight model knows what it hit and how fast; only the game thread may break it.
+    -- Glass gives way to something arriving fast enough. The flight model has already decided
+    -- - it is the one that knows the speed into the pane rather than over the ground - and
+    -- only the game thread may break it.
     if (T.smashed or 0) == 1 then
         local into = cell:getGridSquare(math.floor(T.hitX), math.floor(T.hitY), lvl)
         local here = cell:getGridSquare(ix, iy, lvl)
-        -- The pane on the line the drone hit, not "a window somewhere in that square". Which
-        -- line it was is the pair of squares, and the game will name the window between them.
         local window = nil
         if into and here then pcall(function() window = here:getWindowTo(into) end) end
         if not window and into and here then
@@ -1119,6 +1016,25 @@ local function pushSolidMap()
             end
         end
     end
+
+    -- The ceiling, which is the floor of the storey above, and the floor of this one. Given as
+    -- heights over the world's zero, not over the floor: the flight model measures clearance
+    -- from the ground under the drone, and on the third storey that is two floors down. A
+    -- storey number is the one thing both sides agree on.
+    --
+    -- Stairs are an exception overhead and NOT underfoot. A staircase is a hole in the ceiling
+    -- with a ramp standing under it: the square it stands on has a floor like any other, and
+    -- what is missing is the floor above. Excusing both dropped the drone through the world.
+    local over = cell:getGridSquare(ix, iy, lvl + 1)
+    local roofed = over ~= nil
+            and tryNum(function() return over:hasFloor() and 1 or 0 end, 0) == 1
+            and tryNum(function() return over:HasStairs() and 1 or 0 end, 0) == 0
+    FPVDroneJ.ceiling(roofed and (lvl + 1) * STOREY or 9999)
+
+    local under = at(0, 0)
+    local floored = under ~= nil
+            and tryNum(function() return under:hasFloor() and 1 or 0 end, 0) == 1
+    FPVDroneJ.floorAt(floored and lvl * STOREY or -9999)
 
     -- Under a roof there is no weather wind, so the flight model is told where it is.
     local here = cell:getGridSquare(ix, iy, lvl)

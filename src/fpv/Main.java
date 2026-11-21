@@ -172,6 +172,21 @@ public final class Main {
         } catch (Throwable t) { error("obstacleMap", t); }
     }
 
+    public static void worldFacts(Object ix, Object iy, Object squares, Object tops,
+                                  Object edges) {
+        try {
+            Drone.worldFacts((int) num(ix), (int) num(iy),
+                             squares == null ? null : squares.toString(),
+                             tops == null ? null : tops.toString(),
+                             edges == null ? null : edges.toString());
+        } catch (Throwable t) { error("worldFacts", t); }
+    }
+
+    public static void linkFacts(Object steps) {
+        try { Drone.linkFacts(steps == null ? null : steps.toString()); }
+        catch (Throwable t) { error("linkFacts", t); }
+    }
+
     public static void edgeMap(Object ix, Object iy, Object bits, Object panes) {
         try {
             Drone.edgeMap((int) num(ix), (int) num(iy),

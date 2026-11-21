@@ -117,6 +117,24 @@ public final class Drone {
     private static volatile Obstacles around = NOTHING;
 
     /**
+     * What Lua saw, before anything was decided about it.
+     *
+     * Lua reports and Java rules. The rules are in WorldRules, which knows nothing about the
+     * game and can therefore be tested; Lua's job is to stand on the game thread and say what
+     * is there. Keeping the facts rather than the verdict also means the verdict is remade
+     * every frame against the height the drone is actually at, instead of against whatever
+     * height it was at when the square was last looked at.
+     *
+     * squares: nine squares round the drone - what stands in each, and how tall it is.
+     * edges:   thirty-two lines between squares - window, glass, frame, blocked, door, fence.
+     */
+    private record Facts(int ix, int iy, int[] squares, double[] tops, int[] edges) { }
+
+    private static final Facts NOTHING_SEEN =
+            new Facts(0, 0, new int[9], new double[9], new int[32]);
+    private static volatile Facts seen = NOTHING_SEEN;
+
+    /**
      * Walls, as the game really keeps them: on the lines between squares, not filling them.
      *
      * This is the whole reason a drone could fly through a house. The game's "is this square
@@ -384,6 +402,78 @@ public final class Drone {
      * The walls around the drone, two bits a square: north edge then west edge, for the 4x4
      * block of squares starting at (ix - 1, iy - 1). See edgeBits.
      */
+    /**
+     * Everything the game thread saw this frame, in one call so it cannot come apart.
+     *
+     * squares is nine hex digits, one a square, in reading order from (dx -1, dy -1); tops is
+     * nine heights in centimetres; edges is sixty-four hex digits, two an edge, for the 4x4
+     * block from one square before, north line then west line of each.
+     */
+    public static void worldFacts(int ix, int iy, String squares, String tops, String edges) {
+        int[] sq = new int[9];
+        double[] top = new double[9];
+        int[] ed = new int[32];
+        for (int i = 0; i < 9 && squares != null && i < squares.length(); i++) {
+            sq[i] = hex(squares.charAt(i));
+        }
+        if (tops != null) {
+            String[] parts = tops.split(",", -1);
+            for (int i = 0; i < 9 && i < parts.length; i++) {
+                try { top[i] = Double.parseDouble(parts[i]) / 100.0; } catch (Exception ignored) { }
+            }
+        }
+        for (int i = 0; i < 32 && edges != null && i * 2 + 1 < edges.length(); i++) {
+            ed[i] = hex(edges.charAt(i * 2)) * 16 + hex(edges.charAt(i * 2 + 1));
+        }
+        seen = new Facts(ix, iy, sq, top, ed);
+    }
+
+    private static int hex(char c) {
+        if (c >= '0' && c <= '9') return c - '0';
+        if (c >= 'a' && c <= 'f') return c - 'a' + 10;
+        if (c >= 'A' && c <= 'F') return c - 'A' + 10;
+        return 0;
+    }
+
+    /**
+     * Turn this frame's facts into this frame's obstacles, at the height the drone is at now.
+     *
+     * Called once a frame, before anything asks what it can fly through.
+     */
+    private static void ruleOnWhatWasSeen() {
+        Facts f = seen;
+        double high = Double.isFinite(quad.clearance) ? quad.clearance : 99;
+        int squares = 0;
+        for (int i = 0; i < 9; i++) {
+            if (WorldRules.squareBlocks(f.squares()[i], f.tops()[i], high)) squares |= 1 << i;
+        }
+        int edges = 0, panes = 0;
+        for (int i = 0; i < 32; i++) {
+            int what = WorldRules.edge(f.edges()[i], high);
+            if (what != WorldRules.OPEN) edges |= 1 << i;
+            if (what == WorldRules.GLASS) panes |= 1 << i;
+        }
+        around = new Obstacles(f.ix(), f.iy(), squares, f.ix(), f.iy(), edges, panes);
+    }
+
+    /**
+     * How many walls the line from the pilot to the drone crosses, from the facts Lua gathered
+     * walking it: three hex digits a step, two for the edge into that square and one for what
+     * stands in it. Chest height, because that is where the antennas are.
+     */
+    public static void linkFacts(String steps) {
+        if (steps == null) { linkPath(0); return; }
+        int walls = 0;
+        for (int i = 0; i + 2 < steps.length(); i += 3) {
+            int edge = hex(steps.charAt(i)) * 16 + hex(steps.charAt(i + 1));
+            int square = hex(steps.charAt(i + 2));
+            if (WorldRules.edge(edge, 2.0) != WorldRules.OPEN) walls++;
+            else if (WorldRules.squareBlocks(square, 0, 2.0)) walls++;
+        }
+        linkPath(walls);
+    }
+
+    /** Only the collision tests use these two: Lua sends facts, not verdicts. */
     public static void edgeMap(int ix, int iy, String bits, String panes) {
         Obstacles o = around;
         around = new Obstacles(o.squareX, o.squareY, o.squares, ix, iy,
@@ -574,6 +664,7 @@ public final class Drone {
         quad.mode3D = false;
         armBlocked = false;
         around = NOTHING;
+        seen = NOTHING_SEEN;
         ceilingM = 9999;
         floorAtM = -9999;
         smashHold = 0;
@@ -921,6 +1012,9 @@ public final class Drone {
             if (quad.vel[2] > 0) quad.vel[2] = 0;
             quad.vel[0] *= 0.97; quad.vel[1] *= 0.97;
         }
+
+        // What the facts mean at the height the drone is at this instant.
+        ruleOnWhatWasSeen();
 
         // A wall, a window, a tree: hit when the airframe reaches it, not when its centre does.
         double[] push = new double[4];
