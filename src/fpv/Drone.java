@@ -764,6 +764,9 @@ public final class Drone {
         double vx = quad.vel[0], vy = -quad.vel[1];          // game axes: x east, y south
         double going = Math.toDegrees(Math.atan2(vy, vx));
         double drift = ((going - quad.vpYaw()) % 360 + 540) % 360 - 180;
+        // How far it is above whatever is under it: Lua decides with this whether a table is
+        // in the way or beneath, since the game's own answer is the whole square either way.
+        add(b, Double.isFinite(quad.clearance) ? Math.min(99, quad.clearance) : 99);
         add(b, quad.groundSpeed() > 1.5 ? drift : 0);
         add(b, quad.stickRoll);                    // the sticks, for the two boxes on the OSD
         add(b, quad.stickPitch);

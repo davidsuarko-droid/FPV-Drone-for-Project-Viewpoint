@@ -27,7 +27,7 @@ local FIELDS = {
     "flying", "armed", "crashed", "angle", "alt", "vspd", "kph", "roll", "pitch", "yaw",
     "thr", "volts", "mah", "soc", "amps", "tempC", "wet", "restV", "cells", "leftMah",
     "sig", "time", "dist", "wind", "wx", "wy", "wlevel",
-    "drift", "sRoll", "sPitch", "sYaw", "radio",
+    "clear", "drift", "sRoll", "sPitch", "sYaw", "radio",
 }
 
 --- Split on commas. The pattern always eats the comma, so every step moves forward: a pattern
@@ -609,11 +609,75 @@ local function pushWind()
     FPVDroneJ.weather(temp, wet)
 end
 
-local function squareIsSolid(sq)
+--- Does this square stop a drone flying at `high` metres above its floor?
+---
+--- Asking the square "are you solid" was too blunt, and the pilot found it at once: a table
+--- is knee high and a square holding one answers yes, so there was an invisible wall standing
+--- over every table, right up to the ceiling. A wall is a wall at any height; furniture is
+--- only in the way of something flying at furniture height.
+---
+--- And a window that is broken or open is not in the way at all. That is not a special case
+--- bolted on - it falls straight out of asking the square what is actually there - and it is
+--- the thing that makes a house worth flying into.
+--- How tall the things standing on this square are, in metres. Zero when it is bare floor.
+---
+--- The game stores a surface height for anything you can put a mug on, in sprite pixels over
+--- ninety six of a storey - which is how it knows where to draw the mug. That is exactly the
+--- number a drone needs, and it is the difference between a table being knee high and being
+--- a column up to the ceiling.
+local STOREY = 2.4494895935058594          -- metres in one floor, as the flight model counts
+local function furnitureTop(sq)
+    local top = 0
+    pcall(function()
+        local objects = sq:getObjects()
+        for i = 0, objects:size() - 1 do
+            local o = objects:get(i)
+            local off = o:getSurfaceOffsetNoTable()
+            if off and off > 0 then
+                local metres = off / 96.0 * STOREY
+                if metres > top then top = metres end
+            end
+        end
+    end)
+    return top
+end
+
+--- Does this square stop a drone flying at `high` metres above its floor?
+---
+--- The game's own answer is per square, because players do not fly: a square holding a table
+--- is simply "solid", from the floor to the ceiling. The pilot found that at once - an
+--- invisible wall standing over every table. A wall is a wall at any height; a table is in
+--- the way only of something flying at table height.
+---
+--- And a window that is broken or open is not in the way at all. That is not a special case
+--- bolted on, it falls out of asking the square what is actually there - and it is the thing
+--- that makes a house worth flying into.
+local function squareIsSolid(sq, high)
     if not sq then return false end
-    return tryNum(function() return sq:isSolid() and 1 or 0 end, 0) == 1
-        or tryNum(function() return sq:isSolidTrans() and 1 or 0 end, 0) == 1
-        or tryNum(function() return sq:HasTree() and 1 or 0 end, 0) == 1
+    high = high or 0
+
+    -- Trees and full walls take the whole height of the floor.
+    if tryNum(function() return sq:HasTree() and 1 or 0 end, 0) == 1 then return true end
+
+    local window = nil
+    pcall(function() window = sq:getWindow() end)
+    if window then
+        local gone = false
+        pcall(function()
+            gone = window:isDestroyed() or window:isSmashed() or window:isOpen()
+        end)
+        return not gone                     -- glass stops a drone; a hole where it was does not
+    end
+
+    if tryNum(function() return sq:isSolid() and 1 or 0 end, 0) == 1 then return true end
+
+    -- What is left is see-through but solid: furniture, railings, counters. Ask how tall.
+    if tryNum(function() return sq:isSolidTrans() and 1 or 0 end, 0) == 1 then
+        local top = furnitureTop(sq)
+        if top <= 0 then top = 0.95 end     -- nothing said: assume a counter and be careful
+        return high < top + 0.12            -- the airframe is not a point
+    end
+    return false
 end
 
 --- Walls, windows and trees around the drone. The game thread is the one allowed to ask the
@@ -626,7 +690,10 @@ local function pushSolidMap()
     local bits, n = {}, 1
     for dy = -1, 1 do
         for dx = -1, 1 do
-            bits[n] = squareIsSolid(cell:getGridSquare(ix + dx, iy + dy, lvl)) and "1" or "0"
+            -- How high the drone is over the floor it is passing: what decides whether a
+            -- table is in its way or under it.
+            bits[n] = squareIsSolid(cell:getGridSquare(ix + dx, iy + dy, lvl), T.clear or 0)
+                    and "1" or "0"
             n = n + 1
         end
     end
@@ -649,7 +716,7 @@ local function pushSolidMap()
             local t = i / (steps + 1)
             local sq = cell:getGridSquare(math.floor(px + dx * t), math.floor(py + dy * t),
                     math.floor(pz + dz * t + 0.5))
-            if squareIsSolid(sq) then walls = walls + 1 end
+            if squareIsSolid(sq, 2.0) then walls = walls + 1 end
         end
         FPVDroneJ.linkPath(walls)
     end
