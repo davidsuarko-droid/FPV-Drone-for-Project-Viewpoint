@@ -328,9 +328,14 @@ public final class Quad {
         double dYaw   = 0.20 * rate[2] / axisScale;
         double wanted = 0, got = 0;
         for (int i = 0; i < 4; i++) {
-            // X layout, front right first and going round: the signs are the standard mix.
-            double sRoll = (i == 0 || i == 3) ? -1 : 1;  // right pair down for a right roll
-            double sPitch = (i < 2) ? 1 : -1;            // front pair down for a nose-down pitch
+            // X layout. Which motor is which corner is not a matter of opinion - it falls
+            // out of these signs, and it was written down wrong here for a while, which put
+            // the four dials on the pilot's screen in the wrong corners. Measured, by asking
+            // the model for a nose-down and then a right roll and seeing which pair works:
+            // 0 is the REAR RIGHT, and 1, 2, 3 go round from there - rear left, front left,
+            // front right. QuadTest.theMotorsSitWhereTheySay pins it so it cannot drift again.
+            double sRoll = (i == 0 || i == 3) ? -1 : 1;  // right pair eases off for a right roll
+            double sPitch = (i < 2) ? 1 : -1;            // rear pair pushes for a nose-down pitch
             double sYaw = (i == 0 || i == 2) ? 1 : -1;   // diagonals spin opposite ways
             double want = thr + sRoll * dRoll + sPitch * dPitch + sYaw * dYaw;
             wanted += Math.abs(want);

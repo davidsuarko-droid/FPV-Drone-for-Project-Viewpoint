@@ -109,6 +109,17 @@ local function namePanelsAbove(topY)
     end)
 end
 
+--- Forget what the last flight ended on.
+---
+--- Both easings above are module locals and lived across landings. Land on a flat pack, launch
+--- a fresh one, and for the first second the screen read the old one: red battery, BATTERY LOW
+--- and LAND NOW flashing over a full charge, and a time remaining that was nonsense until the
+--- average caught up.
+local wasFlying = false
+local function forgetLastFlight()
+    pull, eased = nil, nil
+end
+
 -- ---------------------------------------------------------------- the OSD
 
 FPVOsd = ISPanel:derive("FPVOsd")
@@ -270,8 +281,12 @@ function FPVOsd:motors(x, y, size, shares, hot, put)
     local gap = size * 0.55
     local warm = (hot or 20) > 90
     for i = 1, 4 do
-        local col = (i == 1 or i == 3) and 0 or 1          -- 1,3 left column; 2,4 right
-        local row = (i <= 2) and 0 or 1                     -- 1,2 front row
+        -- Motor 1 is the rear right and the rest go round from there: rear left, front left,
+        -- front right. That is not a convention anyone chose, it is what the mixer's signs
+        -- mean, and it was written down wrong - the columns held one left motor and one right,
+        -- so a right-hand roll lit a diagonal instead of a side.
+        local col = (i == 2 or i == 3) and 0 or 1          -- 2,3 are the left side
+        local row = (i <= 2) and 1 or 0                     -- 1,2 are the back
         local share = math.max(0, math.min(100, shares[i] or 0))
         self:dial(x + radius + col * (radius * 2 + gap),
                   y + radius + row * (radius * 2 + gap),
@@ -411,6 +426,8 @@ function FPVOsd:render()
     local step = math.floor(r * 1.45)
     local glyphs = FPVGlyph and FPVGlyph.ready()
     namePanelsAbove(y0)
+    if (T.flying or 0) == 1 and not wasFlying then forgetLastFlight() end
+    wasFlying = (T.flying or 0) == 1
 
     local function put(text, x, y, size, bad)
         if glyphs then

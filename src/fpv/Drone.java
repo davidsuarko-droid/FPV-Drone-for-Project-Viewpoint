@@ -252,7 +252,14 @@ public final class Drone {
     }
 
     private static double clamp(double v, double lo, double hi, double fallback) {
-        if (!Double.isFinite(v) || v == 0) return fallback;        // 0 = the setting is not there
+        if (!Double.isFinite(v)) return fallback;
+        // A key that is not there reads as zero, and for most of these zero is not a number
+        // anyone could mean: a quad with no mass, a radio with no range. But for a few it is
+        // exactly what the pilot wants - film 0 turns the filter off, wind 0 turns the wind off
+        // - and those are precisely the ones whose own range starts at zero. So let the range
+        // say which is which, instead of refusing zero everywhere and quietly ignoring the
+        // pilot when they ask for none of something.
+        if (v == 0 && lo > 0) return fallback;
         return Math.max(lo, Math.min(hi, v));
     }
 
@@ -551,6 +558,12 @@ public final class Drone {
         quad.reset(0, 0, 0.3, yawDeg);        // 30 cm off the ground, where you set it down
         quad.armed = false;
         quad.angleMode = false;
+        // Both of these used to live through a landing. A single deliberate disarm left
+        // armBlocked set for the rest of the session, so every later flight refused to arm on
+        // throttle-down while the screen said to hold it down; and a flight begun in 3D handed
+        // the next one 3D as well, with the keyboard unable to take it off again.
+        quad.mode3D = false;
+        armBlocked = false;
         solidBits = 0;
         edgeBits = 0;
         paneBits = 0;
@@ -591,7 +604,12 @@ public final class Drone {
      */
     public static void arm(boolean on) {
         if (!flying || crashed) return;
-        if (on && quad.throttle > 0.05) {
+        // Where "down" is depends on the mode. In 3D the motors stop at the middle of the
+        // stick, so the middle is the safe place - and this used to ask for the bottom, which
+        // in 3D is full reverse. The switch simply never armed; the only way in was to shove
+        // the stick to the floor.
+        double idle = quad.mode3D ? Math.abs(quad.throttle - 0.5) : quad.throttle;
+        if (on && idle > 0.05) {
             status = "throttle down first, then arm";
             return;
         }
@@ -1029,35 +1047,35 @@ public final class Drone {
 
     public static String telemetry() {
         StringBuilder b = new StringBuilder();
-        add(b, flying ? 1 : 0);
-        add(b, quad.armed ? 1 : 0);
-        add(b, crashed ? 1 : 0);
-        add(b, quad.mode3D ? 2 : (quad.angleMode ? 1 : 0));
-        add(b, quad.pos[2]);                       // height above the launch point, m
-        add(b, quad.vel[2]);                       // climb, m/s
-        add(b, quad.groundSpeed() * 3.6);          // km/h
-        add(b, quad.vpRoll());
-        add(b, quad.vpPitch());
-        add(b, quad.vpYaw());
-        add(b, quad.throttle * 100);
-        add(b, quad.volts);
-        add(b, quad.mah);
-        add(b, quad.soc() * 100);
-        add(b, quad.amps);
-        add(b, quad.ambientC);
-        add(b, quad.wet * 100);
-        add(b, quad.restVolts);                    // judged by, while volts is shown
-        add(b, quad.cells);                        // so the OSD can show volts per cell
+        add(b, "flying", flying ? 1 : 0);
+        add(b, "armed", quad.armed ? 1 : 0);
+        add(b, "crashed", crashed ? 1 : 0);
+        add(b, "angle", quad.mode3D ? 2 : (quad.angleMode ? 1 : 0));
+        add(b, "alt", quad.pos[2]);                       // height above the launch point, m
+        add(b, "vspd", quad.vel[2]);                       // climb, m/s
+        add(b, "kph", quad.groundSpeed() * 3.6);          // km/h
+        add(b, "roll", quad.vpRoll());
+        add(b, "pitch", quad.vpPitch());
+        add(b, "yaw", quad.vpYaw());
+        add(b, "thr", quad.throttle * 100);
+        add(b, "volts", quad.volts);
+        add(b, "mah", quad.mah);
+        add(b, "soc", quad.soc() * 100);
+        add(b, "amps", quad.amps);
+        add(b, "tempC", quad.ambientC);
+        add(b, "wet", quad.wet * 100);
+        add(b, "restV", quad.restVolts);                    // judged by, while volts is shown
+        add(b, "cells", quad.cells);                        // so the OSD can show volts per cell
         // What the pack can still give today, not what is printed on it: in the cold the
         // printed figure would promise minutes that are not there.
-        add(b, Math.max(0, quad.usableMah - quad.mah));
-        add(b, signal * 100);
-        add(b, flightSeconds);
-        add(b, distance);
-        add(b, Math.sqrt(quad.wind[0] * quad.wind[0] + quad.wind[1] * quad.wind[1]) * 3.6);
-        add(b, homeX + quad.pos[0]);               // where it is in the world: prop noise, squares
-        add(b, homeY - quad.pos[1]);
-        add(b, homeZ + quad.pos[2] / LEVEL_M);
+        add(b, "leftMah", Math.max(0, quad.usableMah - quad.mah));
+        add(b, "sig", signal * 100);
+        add(b, "time", flightSeconds);
+        add(b, "dist", distance);
+        add(b, "wind", Math.sqrt(quad.wind[0] * quad.wind[0] + quad.wind[1] * quad.wind[1]) * 3.6);
+        add(b, "wx", homeX + quad.pos[0]);               // where it is in the world: prop noise, squares
+        add(b, "wy", homeY - quad.pos[1]);
+        add(b, "wlevel", homeZ + quad.pos[2] / LEVEL_M);
         // Where it is actually going against where it is looking. Straight answer to "it flies
         // sideways / backwards": 0 means it moves where the camera points, 180 means dead
         // backwards. Meaningless when standing still, so it is only read above walking pace.
@@ -1066,25 +1084,49 @@ public final class Drone {
         double drift = ((going - quad.vpYaw()) % 360 + 540) % 360 - 180;
         // How far it is above whatever is under it: Lua decides with this whether a table is
         // in the way or beneath, since the game's own answer is the whole square either way.
-        add(b, Double.isFinite(quad.clearance) ? Math.min(99, quad.clearance) : 99);
-        add(b, hitX == Integer.MIN_VALUE ? 0 : 1);     // did it just hit something
-        add(b, hitX == Integer.MIN_VALUE ? 0 : hitX);
-        add(b, hitY == Integer.MIN_VALUE ? 0 : hitY);
-        add(b, hitKph);
-        for (int i = 0; i < 4; i++) add(b, quad.motorShare(i) * 100);
-        add(b, quad.hottestMotor());
-        add(b, quad.groundSpeed() > 1.5 ? drift : 0);
-        add(b, quad.stickRoll);                    // the sticks, for the two boxes on the OSD
-        add(b, quad.stickPitch);
-        add(b, quad.stickYaw);
-        add(b, homeDeg);
-        add(b, smashed ? 1 : 0);          // Lua breaks the pane the model has just gone through
-        b.append(',').append(radio.connected() ? 1 : 0);
-        b.append(',').append(status.replace(',', ' '));
+        add(b, "clear", Double.isFinite(quad.clearance) ? Math.min(99, quad.clearance) : 99);
+        add(b, "hit", hitX == Integer.MIN_VALUE ? 0 : 1);     // did it just hit something
+        add(b, "hitX", hitX == Integer.MIN_VALUE ? 0 : hitX);
+        add(b, "hitY", hitY == Integer.MIN_VALUE ? 0 : hitY);
+        add(b, "hitKph", hitKph);
+        add(b, "m1", quad.motorShare(0) * 100);
+        add(b, "m2", quad.motorShare(1) * 100);
+        add(b, "m3", quad.motorShare(2) * 100);
+        add(b, "m4", quad.motorShare(3) * 100);
+        add(b, "motorC", quad.hottestMotor());
+        add(b, "drift", quad.groundSpeed() > 1.5 ? drift : 0);
+        add(b, "sRoll", quad.stickRoll);                    // the sticks, for the two boxes on the OSD
+        add(b, "sPitch", quad.stickPitch);
+        add(b, "sYaw", quad.stickYaw);
+        add(b, "homeDeg", homeDeg);
+        add(b, "smashed", smashed ? 1 : 0);          // Lua breaks the pane the model has just gone through
+        add(b, "radio", radio.connected() ? 1 : 0);
+        b.append(',').append(status.replace(',', ' '));   // the status has no name: it is the rest
+        namesTaken = true;
         return b.toString();
     }
 
-    private static void add(StringBuilder b, double v) {
+    /**
+     * One value, with the name Lua knows it by.
+     *
+     * The name is not written into the line - the line stays a bare list of numbers, which is
+     * what Lua is fastest at reading. It is collected instead, once, so that SeamTest can hold
+     * the two sides against each other name by name. The line is positional: a value inserted
+     * in Java without the matching name in Lua does not fail, it shifts every field after it,
+     * and the pilot gets a battery gauge showing the wind speed. Counting them is not enough -
+     * swap two and the count is the same - so they are compared in order.
+     */
+    private static final java.util.List<String> FIELD_NAMES = new java.util.ArrayList<>();
+    private static volatile boolean namesTaken;
+
+    /** The names, in the order they go out. QuadTest's seam check reads this. */
+    public static java.util.List<String> fieldNames() {
+        if (!namesTaken) telemetry();
+        return java.util.List.copyOf(FIELD_NAMES);
+    }
+
+    private static void add(StringBuilder b, String name, double v) {
+        if (!namesTaken) FIELD_NAMES.add(name);
         if (b.length() > 0) b.append(',');
         b.append(Radio.fmt(v));
     }

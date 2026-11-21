@@ -64,6 +64,24 @@ public final class SeamTest {
         int values = Drone.telemetry().split(",", -1).length;
         check(names + " names in Lua for " + values + " values from Java (one spare for status)",
                 values == names + 1);
+
+        // Name by name, in order, because counting them is not enough: swap two values in Java
+        // and the count is unchanged while every reading after them is wrong. The names come
+        // from the same call that writes the line, so they cannot describe a different order
+        // from the one that actually goes out.
+        java.util.List<String> fromJava = Drone.fieldNames();
+        java.util.List<String> fromLua = new ArrayList<>();
+        one = Pattern.compile("\"(\\w+)\"").matcher(m.group(1));
+        while (one.find()) fromLua.add(one.group(1));
+        check(fromJava.size() + " named values from Java against " + fromLua.size()
+                + " from Lua", fromJava.size() == fromLua.size());
+        for (int i = 0; i < fromJava.size(); i++) {
+            if (!fromJava.get(i).equals(fromLua.get(i))) {
+                throw new AssertionError("telemetry field " + i + " is \"" + fromJava.get(i)
+                        + "\" in Java and \"" + fromLua.get(i) + "\" in Lua");
+            }
+        }
+        check("and every one of them is the same field in both", true);
     }
 
     private static String read(Path dir) throws IOException {

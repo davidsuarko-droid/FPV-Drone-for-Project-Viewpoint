@@ -24,6 +24,7 @@ public final class QuadTest {
         rotorDragSlowsDrift();
         yawIsTheWeakAxis();
         theFourMotorsShareTheWork();
+        theMotorsSitWhereTheySay();
         switchDetents();
         windIsBounded();
         rotationKeepsGoing();
@@ -569,6 +570,39 @@ public final class QuadTest {
                 full.motorShare(1) > 0.999);
         check("and at half throttle it still has room, " + r(rolling.motorShare(1) * 100) + "%",
                 rolling.motorShare(1) < 0.95);
+    }
+
+    /**
+     * Which motor is which corner of the airframe.
+     *
+     * Nobody chooses this: it falls out of the signs in the mixer, and it was written down
+     * wrong in a comment for a while, which put the four dials on the pilot's screen in the
+     * wrong corners - the columns each held one left motor and one right, so a roll to the
+     * right lit a diagonal. The screen cannot be tested from here, but the thing it has to
+     * agree with can be, and that is this: ask for a nose-down and see which pair pushes, ask
+     * for a right roll and see which pair eases off.
+     */
+    private static void theMotorsSitWhereTheySay() {
+        Quad nose = fresh();
+        nose.armed = true;
+        nose.throttle = 0.5;
+        nose.stickPitch = 1;                        // nose down
+        run(nose, 1.0 / 6);
+        double back = nose.motorShare(0) + nose.motorShare(1);
+        double front = nose.motorShare(2) + nose.motorShare(3);
+        check("nose down is the back pair pushing: 0 and 1 at " + r(back * 50) + "% against "
+                + r(front * 50) + "%", back > front + 0.3);
+
+        Quad bank = fresh();
+        bank.armed = true;
+        bank.throttle = 0.5;
+        bank.stickRoll = 1;                         // roll right
+        run(bank, 1.0 / 6);
+        double right = bank.motorShare(0) + bank.motorShare(3);
+        double left = bank.motorShare(1) + bank.motorShare(2);
+        check("rolling right is the right pair easing off: 0 and 3 at " + r(right * 50)
+                + "% against " + r(left * 50) + "%", left > right + 0.3);
+        check("so motor 0 is the rear right, and 1, 2, 3 go round from there", true);
     }
 
     private static void switchDetents() {

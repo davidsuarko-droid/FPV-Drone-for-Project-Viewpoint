@@ -467,6 +467,9 @@ public final class Radio {
         b.append("buttons=").append(armButton).append(',').append(modeButton)
          .append(',').append(toggleButton).append('\n');
         b.append("toggle=").append(chToggle).append('\n');
+        // Read back by load() and, until now, never written: the camera tilt knob was bound in
+        // the wizard, worked for that session, and was gone by the next start.
+        b.append("tilt=").append(chTilt).append('\n');
         for (int i = 0; i < CHANNELS; i++) {
             b.append("ch").append(i).append('=').append(fmt(min[i])).append(',').append(fmt(mid[i]))
              .append(',').append(fmt(max[i])).append(',').append(invert[i]).append('\n');
