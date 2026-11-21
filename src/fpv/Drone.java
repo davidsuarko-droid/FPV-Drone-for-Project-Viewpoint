@@ -210,6 +210,17 @@ public final class Drone {
     public static double cameraFov() { return fov; }
 
     /**
+     * Air temperature in Celsius and how hard it is raining, 0 to 1, from the game's weather.
+     *
+     * The pack cares about the first and the airframe about the second, far more than the pilot
+     * cares about either.
+     */
+    public static void weather(double tempC, double rain) {
+        quad.ambientC = Double.isFinite(tempC) ? tempC : 20;
+        quad.rain = Math.max(0, Math.min(1, Double.isFinite(rain) ? rain : 0));
+    }
+
+    /**
      * Wind as the game's weather reports it: speed in km/h and the direction it blows towards.
      * The game's figures are for a storm front, not for a 650 gram quad - taken straight they
      * push the drone sideways hard enough to look like a fault - so they are scaled and capped.
@@ -637,6 +648,8 @@ public final class Drone {
         add(b, quad.mah);
         add(b, quad.soc() * 100);
         add(b, quad.amps);
+        add(b, quad.ambientC);
+        add(b, quad.wet * 100);
         add(b, quad.restVolts);                    // judged by, while volts is shown
         add(b, quad.cells);                        // so the OSD can show volts per cell
         add(b, quad.capacityMah);

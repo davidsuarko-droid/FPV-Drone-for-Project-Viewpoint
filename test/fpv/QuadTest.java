@@ -32,6 +32,8 @@ public final class QuadTest {
         disarmedFalls();
         packRunsDown();
         anEmptyPackCannotFly();
+        winterCutsThePackDown();
+        rainSoaksItThrough();
         System.out.println("QuadTest: " + checks + " checks passed");
     }
 
@@ -708,6 +710,62 @@ public final class QuadTest {
         run(fresher, 1.0);
         check("and on a charged pack the same stick climbs hard: " + r(fresher.vel[2]) + " m/s",
                 fresher.vel[2] > 10);
+    }
+
+    /**
+     * Winter is a bargain, and both halves of it are real. Cold air is denser, so the props
+     * bite harder and the quad punches better; a cold pack hands over a good deal less of its
+     * charge and sags twice as hard doing it. This is why pilots keep packs inside their coats
+     * and still come home early in January.
+     */
+    private static void winterCutsThePackDown() {
+        // Gently, where the pack is barely being asked for anything: here the denser air wins
+        // and the quad is a shade livelier than it is in summer.
+        Quad warm = fresh(), cold = fresh();
+        cold.ambientC = -10;
+        warm.throttle = 0.35; cold.throttle = 0.35;
+        run(warm, 0.5); run(cold, 0.5);
+        check("in the cold it is a shade livelier when asked gently: " + r(cold.vel[2])
+                + " against " + r(warm.vel[2]) + " m/s", cold.vel[2] > warm.vel[2]);
+
+        // And wide open, where the pack is the limit: the cold one cannot deliver, which is the
+        // thing winter pilots actually complain about.
+        Quad warmFull = fresh(), coldFull = fresh();
+        coldFull.ambientC = -10;
+        warmFull.throttle = 1; coldFull.throttle = 1;
+        run(warmFull, 0.5); run(coldFull, 0.5);
+        check("but it cannot punch: " + r(coldFull.vel[2]) + " against " + r(warmFull.vel[2])
+                + " m/s", coldFull.vel[2] < warmFull.vel[2] * 0.7);
+
+        Quad hot = fresh(), icy = fresh();
+        icy.ambientC = -10;
+        hot.throttle = 0.5; icy.throttle = 0.5;
+        run(hot, 60.0); run(icy, 60.0);
+        check("but the cold pack is further through itself: " + r(icy.soc() * 100) + "% against "
+                + r(hot.soc() * 100) + "%", icy.soc() < hot.soc() - 0.08);
+        check("and it sags harder doing it: " + r(icy.volts) + "V against " + r(hot.volts) + "V",
+                icy.volts < hot.volts - 0.5);
+    }
+
+    /**
+     * Rain does not stop a quad at once - pilots fly in drizzle - but water finds the motors in
+     * the end, and the first sign is the motors missing a beat rather than a clean failure.
+     */
+    private static void rainSoaksItThrough() {
+        Quad q = fresh();
+        q.rain = 1;
+        q.throttle = 0.5;
+        run(q, 60.0);
+        check("a minute of hard rain soaks it part way, wet " + r(q.wet * 100) + "%",
+                q.wet > 0.4 && q.wet < 0.9);
+
+        Quad dry = fresh();
+        dry.rain = 0;
+        dry.wet = 1;
+        dry.throttle = 0.5;
+        run(dry, 120.0);
+        check("and drying out takes far longer than getting wet, still " + r(dry.wet * 100) + "%",
+                dry.wet > 0.7);
     }
 
     private static void packRunsDown() {

@@ -25,7 +25,7 @@ local noiseTimer = 0
 local T = {}          -- parsed telemetry, by name
 local FIELDS = {
     "flying", "armed", "crashed", "angle", "alt", "vspd", "kph", "roll", "pitch", "yaw",
-    "thr", "volts", "mah", "soc", "amps", "restV", "cells", "capacity",
+    "thr", "volts", "mah", "soc", "amps", "tempC", "wet", "restV", "cells", "capacity",
     "sig", "time", "dist", "wind", "wx", "wy", "wlevel",
     "drift", "sRoll", "sPitch", "sYaw", "radio",
 }
@@ -240,6 +240,12 @@ function FPVOsd:render()
     -- Always, even at nought: knowing the air is still is worth as much as knowing it is not,
     -- and a reading that comes and goes is one you stop trusting.
     line(string.format("WIND %5.0f km/h", T.wind or 0), (T.wind or 0) > 25)
+    -- The air temperature matters to the pack more than to anyone: below twenty it starts
+    -- taking charge away, and by freezing it has taken a third of it.
+    line(string.format("AIR %+5.0f C", T.tempC or 20), (T.tempC or 20) < 2)
+    if (T.wet or 0) > 20 then
+        line(string.format("WET %4.0f %%", T.wet), (T.wet or 0) > 55)
+    end
     if math.abs(T.drift or 0) > 1 then
         line(string.format("DRIFT %+4.0f deg", T.drift), math.abs(T.drift) > 60)
     end
@@ -312,6 +318,17 @@ function FPVOsd:render()
     -- And said out loud in the middle, because nobody reads the corner of the screen while
     -- threading a gap. It blinks slowly at first and twice as fast once the pack is spent, so
     -- the two states are told apart by their rhythm rather than by reading the words.
+    -- Water in the motors says so before it ends the flight.
+    if (T.wet or 0) > 55 and (getTimestampMs() % 1100) < 650 then
+        local wetText = "WATER IN MOTORS"
+        if FPVGlyph and FPVGlyph.ready() then
+            FPVGlyph.draw(self, wetText, cx - FPVGlyph.width(wetText, 20) / 2, cy + 44, 20,
+                    1, 0.6, 0.2, 0.95)
+        else
+            self:text(wetText, cx - 60, cy + 44, true)
+        end
+    end
+
     if tired then
         local period = spent and 420 or 900
         if (getTimestampMs() % period) < period * 0.62 then
@@ -460,6 +477,14 @@ local function pushWind()
         deg = tryNum(function() return cm:getWindAngleIntensity() * 360 end, 0)
     end
     FPVDroneJ.wind(kph, deg)
+
+    -- And the rest of the weather, which the pack and the airframe care about more than the
+    -- pilot does: a cold pack is a small pack, and water in the motors ends the afternoon.
+    local p = getPlayer()
+    local temp = tryNum(function() return cm:getAirTemperatureForCharacter(p) end, nil)
+    if not temp then temp = tryNum(function() return cm:getTemperature() end, 20) end
+    local wet = tryNum(function() return cm:getPrecipitationIntensity() end, 0)
+    FPVDroneJ.weather(temp, wet)
 end
 
 local function squareIsSolid(sq)

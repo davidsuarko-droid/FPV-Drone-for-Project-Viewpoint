@@ -40,6 +40,7 @@ public final class Quad {
     public double clearance = Double.POSITIVE_INFINITY;
 
     private double thrustNow;           // the thrust the motors are actually making
+    private double misfire;             // seconds left of a motor missing its beat, from water
     private double wash;                // how badly the air under the quad is churned up
     private double washP, washQ;        // the wobble the loop has not caught yet
     private final java.util.Random noise = new java.util.Random(7);
@@ -86,6 +87,17 @@ public final class Quad {
      * cries wolf in the middle of every flip. This is what is left, and warnings watch this.
      */
     public double restVolts = 16.8;
+
+    /**
+     * The air temperature, in Celsius, and how hard it is raining, 0 to 1. Drone handed them
+     * from the game's weather.
+     */
+    public double ambientC = 20;
+    public double rain = 0;
+    /** How wet the airframe has got, 0 dry to 1 soaked through. */
+    public double wet = 0;
+    /** What the pack can actually give at today's temperature, mAh. */
+    public double usableMah = 2600;
     public double amps = 0;
     public boolean armed = false;
     public boolean angleMode = false;
@@ -232,6 +244,12 @@ public final class Quad {
         // nine tenths of the thrust, and the drone simply flew on at nought per cent.
         double sagV = Math.max(0.05, volts / hoverVolts);
         double sag = sagV * sagV;
+
+        // Cold air is denser, and a propeller bites denser air harder: about four per cent more
+        // thrust for every ten degrees below twenty. Pilots do notice their quads punching
+        // better in winter - and then notice the other half of the bargain, below.
+        double density = (273.15 + 20) / Math.max(200, 273.15 + ambientC);
+        sag *= density;
         double thr = armed ? Math.max(0, Math.min(1, throttle)) : 0;
         double asked;
         if (mode3D) {
@@ -252,6 +270,22 @@ public final class Quad {
                 / Math.toRadians(Math.max(60, rateRoll));
         double over = Math.min(1, Math.max(0, turning - (1 - thr)));
         asked *= 1 - rotationCost * over;
+
+        // Rain. A quad is not sealed: a few minutes of drizzle is survivable and pilots do fly
+        // in it, but water finds the motors and the board eventually, and when it does the
+        // first sign is not a clean failure - it is the motors missing a beat. Drying off takes
+        // far longer than getting wet, which is why one shower can end an afternoon.
+        if (rain > 0.02) {
+            wet = Math.min(1, wet + rain * dt / 90.0);
+        } else {
+            wet = Math.max(0, wet - dt / 600.0);
+        }
+        if (wet > 0.55) {
+            double risk = (wet - 0.55) / 0.45;
+            misfire = Math.max(0, misfire - dt);
+            if (misfire <= 0 && noise.nextDouble() < risk * dt * 1.5) misfire = 0.12 + noise.nextDouble() * 0.2;
+            if (misfire > 0) asked *= 0.35;
+        }
 
         // Motors take a moment to change speed: the punch out of a dive is not instant.
         thrustNow += (asked - thrustNow) * Math.min(1, dt / Math.max(1e-4, motorTau));
@@ -325,7 +359,14 @@ public final class Quad {
         // is both truer and how it feels.
         amps = maxAmps * Math.pow(thr, 1.85);
         mah += amps * 1000.0 * dt / 3600.0;
-        double soc = Math.max(0, 1 - mah / Math.max(1, capacityMah));
+        // A cold pack is a smaller pack. Below about twenty degrees a lithium cell gives up
+        // part of its charge and its internal resistance climbs steeply - at freezing a pack
+        // hands over something like three quarters of what it holds and sags twice as hard,
+        // which is why winter pilots keep their packs inside their coats until the moment they
+        // fly. This is the other half of the winter bargain: more punch, far less of it.
+        double chill = Math.max(0, Math.min(1, (20 - ambientC) / 30.0));
+        usableMah = Math.max(50, capacityMah * (1 - 0.35 * chill));
+        double soc = Math.max(0, 1 - mah / usableMah);
 
         // A lithium pack holds its voltage for most of the flight and then lets go: 4.2 a cell
         // charged, still 3.8 at half, 3.5 at a fifth, and the last of it falls away quickly.
@@ -337,7 +378,7 @@ public final class Quad {
         // out, so the same current pulls the voltage down two or three times as far as it did
         // when the pack was fresh. This is what makes the end of a flight unmistakable - it
         // hovers, and then dies the moment you ask for anything.
-        double rNow = resistance * (1 + 2 * (1 - soc) * (1 - soc));
+        double rNow = resistance * (1 + 2 * (1 - soc) * (1 - soc)) * (1 + 2 * chill);
         restVolts = open;
         // No floor worth the name: a spent pack pulled hard really does collapse towards
         // nothing, and the speed controllers cut out when it does. Holding it up at two volts a
@@ -572,5 +613,10 @@ public final class Quad {
 
     public double speed() { return Math.sqrt(vel[0] * vel[0] + vel[1] * vel[1] + vel[2] * vel[2]); }
     public double groundSpeed() { return Math.sqrt(vel[0] * vel[0] + vel[1] * vel[1]); }
-    public double soc() { return Math.max(0, 1 - mah / Math.max(1, capacityMah)); }
+    /**
+     * What is left, against what the pack can give *today* rather than what is printed on it:
+     * in the cold that is a good deal less, and a gauge that ignored the weather would promise
+     * charge the pack cannot hand over.
+     */
+    public double soc() { return Math.max(0, 1 - mah / Math.max(1, usableMah)); }
 }

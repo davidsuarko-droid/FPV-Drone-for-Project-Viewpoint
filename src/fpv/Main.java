@@ -138,6 +138,11 @@ public final class Main {
         } catch (Throwable t) { return ""; }
     }
 
+    /** Air temperature in Celsius and rain 0..1: a cold pack is a small pack, and water kills. */
+    public static void weather(Object tempC, Object rain) {
+        try { Drone.weather(num(tempC), num(rain)); } catch (Throwable t) { error("weather", t); }
+    }
+
     /** Weather wind: speed in km/h and the direction it blows towards, in degrees. */
     public static void wind(Object kph, Object towardsDeg) {
         try { Drone.wind(num(kph), num(towardsDeg)); } catch (Throwable t) { error("wind", t); }
