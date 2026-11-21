@@ -36,8 +36,14 @@ public final class MakeFont {
         Path dir = Paths.get(args.length > 0 ? args[0] : "mod/42/media/textures/fpv");
         Files.createDirectories(dir);
 
-        for (char c : LETTERS.toCharArray()) write(dir, name(c), letter(c));
-        for (String[] icon : ICONS) write(dir, "fpv_" + icon[0], zoom(outline(art(icon))));
+        // One size for the whole alphabet, found from the letter that needs the most room.
+        // Fitting each glyph on its own looked tidy in a sheet and wrong in a line: a W came
+        // out visibly smaller than the digits beside it, because it was the one that had to
+        // shrink. A bitmap font has one size by definition, and the eye notices at once when
+        // it does not.
+        int size = 17;
+        while (size > 7 && !allFit(size)) size--;
+        for (char c : LETTERS.toCharArray()) write(dir, name(c), letter(c, size));
         System.out.println(LETTERS.length() + " letters and " + ICONS.length
                 + " icons written to " + dir.toAbsolutePath());
     }
@@ -49,44 +55,59 @@ public final class MakeFont {
      * One letter or digit: drawn once at the size of the cell with every smoothing turned off, so
      * the shapes come out as hard pixels rather than as grey edges, then enlarged by whole pixels.
      */
-    private static BufferedImage letter(char c) {
-        // Room for the outline on every side, so a W or a % is fitted to what is left rather
-        // than drawn at a size picked blind and clipped by the edge of its own cell.
-        int roomW = CW - 2 * OUTLINE, roomH = CH - 2 * OUTLINE;
+    /** Does every character fit the cell at this size, outline included? */
+    private static boolean allFit(int size) {
+        for (char c : LETTERS.toCharArray()) {
+            int[] box = inkOf(c, size);
+            if (box == null) continue;
+            if (box[2] - box[0] + 1 > CW - 2 * OUTLINE) return false;
+            if (box[3] - box[1] + 1 > CH - 2 * OUTLINE) return false;
+        }
+        return true;
+    }
 
-        // Down from the largest size that still fits, measured as ink rather than as metrics:
-        // font metrics describe the line, not the letter, and the difference is the clipping.
-        BufferedImage small = null;
-        for (int size = 17; size >= 8; size--) {
-            BufferedImage tryIt = new BufferedImage(CW * 3, CH * 3, BufferedImage.TYPE_INT_ARGB);
-            Graphics2D g = tryIt.createGraphics();
-            g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_OFF);
-            g.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING,
-                    RenderingHints.VALUE_TEXT_ANTIALIAS_OFF);
-            // A square sans face, not the typewriter one: Font.MONOSPACED lands on Courier here
-            // and brings serifs with it, which is the one thing these screens never have.
-            g.setFont(new Font(Font.SANS_SERIF, Font.BOLD, size));
-            g.setColor(Color.WHITE);
-            g.drawString(String.valueOf(c), CW, CH * 2);
-            g.dispose();
-            threshold(tryIt);
+    /** Where this character's ink lands on a roomy canvas at this size. */
+    private static int[] inkOf(char c, int size) {
+        BufferedImage big = new BufferedImage(CW * 3, CH * 3, BufferedImage.TYPE_INT_ARGB);
+        Graphics2D g = big.createGraphics();
+        g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_OFF);
+        g.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING,
+                RenderingHints.VALUE_TEXT_ANTIALIAS_OFF);
+        // A square sans face, not the typewriter one: Font.MONOSPACED lands on Courier here and
+        // brings serifs with it, which is the one thing these screens never have.
+        g.setFont(new Font(Font.SANS_SERIF, Font.BOLD, size));
+        g.setColor(Color.WHITE);
+        g.drawString(String.valueOf(c), CW, CH * 2);
+        g.dispose();
+        return ink(threshold(big));
+    }
 
-            int[] box = ink(tryIt);
-            if (box == null) { small = new BufferedImage(CW, CH, BufferedImage.TYPE_INT_ARGB); break; }
+    /** One letter at the font's one size, centred in its cell by its ink. */
+    private static BufferedImage letter(char c, int size) {
+        BufferedImage small = new BufferedImage(CW, CH, BufferedImage.TYPE_INT_ARGB);
+        BufferedImage big = new BufferedImage(CW * 3, CH * 3, BufferedImage.TYPE_INT_ARGB);
+        Graphics2D g = big.createGraphics();
+        g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_OFF);
+        g.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING,
+                RenderingHints.VALUE_TEXT_ANTIALIAS_OFF);
+        g.setFont(new Font(Font.SANS_SERIF, Font.BOLD, size));
+        g.setColor(Color.WHITE);
+        g.drawString(String.valueOf(c), CW, CH * 2);
+        g.dispose();
+        threshold(big);
+
+        int[] box = ink(big);
+        if (box != null) {
             int iw = box[2] - box[0] + 1, ih = box[3] - box[1] + 1;
-            if (iw > roomW || ih > roomH) continue;
-
-            // Centred in the cell by its ink, which is what lines a column of numbers up.
-            small = new BufferedImage(CW, CH, BufferedImage.TYPE_INT_ARGB);
             int ox = (CW - iw) / 2 - box[0], oy = (CH - ih) / 2 - box[1];
             for (int y = box[1]; y <= box[3]; y++) {
                 for (int x = box[0]; x <= box[2]; x++) {
-                    if ((tryIt.getRGB(x, y) >>> 24) > 0) small.setRGB(x + ox, y + oy, 0xFFFFFFFF);
+                    int nx = x + ox, ny = y + oy;
+                    if (nx < 0 || ny < 0 || nx >= CW || ny >= CH) continue;
+                    if ((big.getRGB(x, y) >>> 24) > 0) small.setRGB(nx, ny, 0xFFFFFFFF);
                 }
             }
-            break;
         }
-        if (small == null) small = new BufferedImage(CW, CH, BufferedImage.TYPE_INT_ARGB);
         return zoom(outline(small));
     }
 

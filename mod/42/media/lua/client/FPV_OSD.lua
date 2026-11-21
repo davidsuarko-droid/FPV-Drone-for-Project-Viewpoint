@@ -252,15 +252,22 @@ function FPVOsd:render()
         put(text, leftX, ly, small, bad)
         ly = ly + small + 6
     end
+    -- Three readings, and the rest only when it has something to say.
+    --
+    -- A screen with everything on it is a screen nothing is read from: the eye has to search,
+    -- and searching is the one thing it cannot do while flying. So height, distance home and
+    -- the wind stand permanently, and climb rate, air temperature, water and drift appear when
+    -- they matter and leave when they do not. A line that is always there stops being noticed;
+    -- a line that turns up is noticed at once.
     line(string.format("ALT %.0fM", T.alt))
-    line(string.format("VSI %+.1f", T.vspd))
     line(string.format("HOME %.0fM", T.dist))
-    -- Always, even at nought: a reading that comes and goes is one you stop trusting, and
-    -- knowing the air is still is worth as much as knowing it is not.
     line(string.format("WIND %.0f", T.wind or 0), (T.wind or 0) > 25)
-    line(string.format("AIR %+.0fC", T.tempC or 20), (T.tempC or 20) < 2)
+    if math.abs(T.vspd or 0) > 1.5 then line(string.format("VSI %+.1f", T.vspd)) end
+    if (T.tempC or 20) < 6 or (T.tempC or 20) > 32 then
+        line(string.format("AIR %+.0fC", T.tempC or 20), (T.tempC or 20) < 2)
+    end
     if (T.wet or 0) > 20 then line(string.format("WET %.0f%%", T.wet), (T.wet or 0) > 55) end
-    if math.abs(T.drift or 0) > 1 then
+    if math.abs(T.drift or 0) > 15 then
         line(string.format("DRIFT %+.0f", T.drift), math.abs(T.drift) > 60)
     end
 
@@ -293,11 +300,14 @@ function FPVOsd:render()
 
     self:drawRect(gx + bw / 2 - 7, gy - 7, 14, 5, 0.8, 1, 1, 1)          -- the nub on top
     self:drawRect(gx - 4, gy - 4, bw + 8, tall + 8, 0.35, 0, 0, 0)
+    -- Coloured by where the pack stands, not by which block it is: a gauge with red blocks
+    -- painted in at the bottom of a full battery reads as a warning that is always on.
+    local pr, pg, pb = tint(restFill <= 0.3)
     for i = 0, BLOCKS - 1 do
         local share = (BLOCKS - i) / BLOCKS                              -- top block is the last
         local y = gy + i * (bh + gap)
-        local r, g, b = tint(share <= 0.34)
-        self:drawRect(gx, y, bw, bh, nowFill >= share - 0.5 / BLOCKS and 0.85 or 0.12, r, g, b)
+        self:drawRect(gx, y, bw, bh, nowFill >= share - 0.5 / BLOCKS and 0.85 or 0.12,
+                pr, pg, pb)
     end
     self:drawRect(gx - 6, gy + (1 - restFill) * tall - 1, bw + 12, 3, 0.9, 1, 1, 1)
 
@@ -335,13 +345,12 @@ function FPVOsd:render()
     self:bar(cx - 40, stickTop + 128, 150, 10, T.thr / 100, false)
     self:text(string.format("%01d:%02d", math.floor(T.time / 60), math.floor(T.time) % 60),
             cx + 130, stickTop + 124)
-    -- The sticks as numbers. Hands off, all three must read 0.00: anything else is a standing
-    -- command, and a standing roll is what makes a drone slide away sideways by itself.
-    self:text(string.format("R %+0.2f   P %+0.2f   Y %+0.2f   T %3d%%",
-            T.sRoll or 0, T.sPitch or 0, T.sYaw or 0, T.thr or 0), cx - 120, stickTop + 168,
-            math.max(math.abs(T.sRoll or 0), math.abs(T.sPitch or 0), math.abs(T.sYaw or 0)) > 0.05)
-    if T.status and T.status ~= "" then
-        self:text(T.status, cx - 120, stickTop + 146, T.crashed == 1)
+    -- The status line only when it is telling you something you did not already know: while
+    -- everything is normal it said "acro" next to the word ACRO, which is noise wearing the
+    -- clothes of information. The stick numbers went with it - they were a tool for finding a
+    -- stuck transmitter, and the two boxes say the same thing without being read.
+    if T.crashed == 1 or (T.status and T.status:find("bumped")) then
+        put(T.status, cx - 120, stickTop + 146, small, true)
     end
     if T.armed == 0 and T.crashed == 0 then
         local hint = T.thr > 5 and "THROTTLE DOWN TO ARM" or "ARMING - HOLD THROTTLE DOWN"
