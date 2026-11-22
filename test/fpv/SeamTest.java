@@ -52,6 +52,7 @@ public final class SeamTest {
         everyCallHasAWrapper(lua);
         telemetryMatchesTheFieldList(lua);
         theSettingsFileIsOneViewpointWillRead();
+        everyLuaNameIsDefinedSomewhere(lua);
         System.out.println("SeamTest: " + checks + " checks passed");
     }
 
@@ -147,6 +148,77 @@ public final class SeamTest {
         for (String name : wanted) if (!declared.contains(name)) missing.add(name);
         check(wanted.size() + " settings read by Java, all of them declared"
                 + (missing.isEmpty() ? "" : " - MISSING " + missing), missing.isEmpty());
+    }
+
+    /** The game's own globals and Lua's, as the mod uses them. Add to it when a new one is used. */
+    private static final java.util.Set<String> GLOBALS = java.util.Set.of(
+            "addSound", "getCell", "getClimateManager", "getCore", "getFileReader",
+            "getFileWriter", "getPlayer", "getTexture", "getText", "getTimestampMs",
+            "getWorld", "isClient", "isKeyDown", "ipairs", "pairs", "pcall", "print",
+            "sendClientCommand", "sendServerCommand", "tonumber", "tostring", "type",
+            // what a crude reader mistakes for a call
+            "function", "and", "not", "or", "return", "then", "else", "elseif", "while",
+            "for", "if", "do", "end", "local", "true", "false", "nil", "in", "repeat",
+            "until", "break");
+
+    /**
+     * Every name a Lua file calls is either defined in that file or a global we know.
+     *
+     * Lua has no compiler to run before the game does, so a function that stops existing is
+     * found by flying into it. That has now happened three times, every time from the same
+     * cause: a patch replaced a span of the file and took something else out with it. The last
+     * one deleted the two lines that reset the battery readings between flights, and the whole
+     * on-screen display stopped drawing - the render threw on its first call to a nil, every
+     * frame, with nothing on the screen to say why.
+     *
+     * This is not a Lua parser and does not pretend to be. It finds what is called and what is
+     * defined, and insists the two agree. That is enough for the thing that keeps happening.
+     */
+    private static void everyLuaNameIsDefinedSomewhere(Path dir) throws IOException {
+        int files = 0;
+        List<String> orphans = new ArrayList<>();
+        try (var walk = Files.walk(dir)) {
+            for (Path p : walk.filter(f -> f.toString().endsWith(".lua")).toList()) {
+                files++;
+                String code = withoutCommentsAndText(Files.readString(p));
+                Set<String> defined = new LinkedHashSet<>();
+                add(defined, code, "local" + SP + "+function" + SP + "+(" + W + "+)");
+                add(defined, code, "function" + SP + "+(" + W + "+)" + SP + "*[(]");
+                add(defined, code, "function" + SP + "+" + W + "+[.:](" + W + "+)" + SP + "*[(]");
+                Matcher locals = Pattern.compile("local" + SP + "+([A-Za-z0-9_ \t,]+)")
+                                        .matcher(code);
+                while (locals.find()) {
+                    for (String one : locals.group(1).split(",")) defined.add(one.trim());
+                }
+                Matcher calls = Pattern.compile("(?<![A-Za-z0-9_.:])([a-z]" + W + "{2,})"
+                                                + SP + "*[(]").matcher(code);
+                while (calls.find()) {
+                    String name = calls.group(1);
+                    if (!defined.contains(name) && !GLOBALS.contains(name)) {
+                        orphans.add(p.getFileName() + ": " + name);
+                    }
+                }
+            }
+        }
+        check(files + " Lua files, every name they call is defined or a known global"
+                + (orphans.isEmpty() ? "" : " - ORPHANS " + orphans), orphans.isEmpty());
+    }
+
+    private static void add(Set<String> into, String code, String regex) {
+        Matcher m = Pattern.compile(regex).matcher(code);
+        while (m.find()) into.add(m.group(1));
+    }
+
+    /** Comments and quoted text out of the way, so neither can look like code. */
+    private static final String W = "[A-Za-z0-9_]";
+    private static final String SP = "[ \t\r\n]";
+
+    private static String withoutCommentsAndText(String s) {
+        s = s.replaceAll("(?s)--\\[\\[.*?\\]\\]", " ");
+        s = s.replaceAll("--[^\n]*", " ");
+        s = s.replaceAll("\"[^\"\n]*\"", "\"\"");
+        s = s.replaceAll("'[^'\n]*'", "''");
+        return s;
     }
 
     private static String read(Path dir) throws IOException {

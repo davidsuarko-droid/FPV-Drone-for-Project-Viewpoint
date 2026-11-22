@@ -164,6 +164,17 @@ local function tellMeAboutThisWindow(cell, ix, iy, lvl, high)
     end
 end
 
+--- Forget what the last flight ended on.
+---
+--- Both easings above are module locals and lived across landings. Land on a flat pack, launch
+--- a fresh one, and for the first second the screen read the old one: red battery, BATTERY LOW
+--- and LAND NOW flashing over a full charge, and a time remaining that was nonsense until the
+--- average caught up.
+local wasFlying = false
+local function forgetLastFlight()
+    pull, eased = nil, nil
+end
+
 -- ---------------------------------------------------------------- the OSD
 
 FPVOsd = ISPanel:derive("FPVOsd")
