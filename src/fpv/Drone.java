@@ -1292,7 +1292,18 @@ public final class Drone {
         }
         if (!claim.held()) { status = "camera taken by something else"; return; }
 
-        claim.pose(homeX + quad.pos[0], homeY - quad.pos[1], homeZ + quad.pos[2] / LEVEL_M,
+        // The camera is not in the middle of the airframe.
+        //
+        // On a real quad it sits on the nose, a few centimetres above the plate, and that is
+        // not a detail: resting on the ground the airframe's centre is four centimetres up,
+        // which puts the lens level with the floor it is standing on, and you see under the
+        // texture. Raised along the body's own up, it looks right standing still and stays
+        // right inverted, where "up" is somewhere else entirely.
+        double[] up = quad.camUp();
+        double rise = 0.055;
+        claim.pose(homeX + quad.pos[0] + up[0] * rise,
+                   homeY - (quad.pos[1] + up[1] * rise),
+                   homeZ + (quad.pos[2] + up[2] * rise) / LEVEL_M,
                    quad.vpYaw(), quad.vpPitch(), quad.vpRoll()).fov(fov);
     }
 
