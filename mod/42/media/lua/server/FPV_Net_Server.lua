@@ -1,6 +1,12 @@
--- This Source Code Form is subject to the terms of the Mozilla Public
--- License, v. 2.0. If a copy of the MPL was not distributed with this
--- file, You can obtain one at https://mozilla.org/MPL/2.0/.
+-- FPV Drone for Project Viewpoint
+-- Copyright (C) 2026 ViewpointFPVDrone authors
+--
+-- This program is free software: you can redistribute it and/or modify it under
+-- the terms of the GNU General Public License as published by the Free Software
+-- Foundation, either version 3 of the License, or (at your option) any later
+-- version. See <https://www.gnu.org/licenses/> for the full text.
+--
+-- SPDX-License-Identifier: GPL-3.0-or-later
 
 --[[
     Passing drone positions between players.
