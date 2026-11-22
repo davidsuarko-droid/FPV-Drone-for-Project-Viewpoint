@@ -74,6 +74,30 @@ public final class Drone {
     private static double homeDeg;
     private static double fov = 100;        // analog FPV cameras are wide
     private static double rangeM = 150;
+
+    /**
+     * What one wall between the antennas leaves of the signal.
+     *
+     * A quarter gone a wall was too harsh, and it got harsher when the walls started being
+     * counted properly: the line is now walked square by square instead of sampled every two
+     * metres, so a house that used to come out as one wall comes out as three. Flying inside a
+     * building is the thing a small quad is for - scouting a floor, finding what is in a room -
+     * and it stopped being possible at all.
+     *
+     * It is a setting because it is the obvious thing for a better aerial to improve, and the
+     * drones are going to be built from parts.
+     */
+    private static double wallLoss = 0.86;
+
+    /**
+     * And however many walls there are, this much of the picture survives them.
+     *
+     * Walls alone never take the link to nothing. A floor of a third means a building can make
+     * the picture noisy, torn and unpleasant - which is what it should be - without making it
+     * absent, and it keeps distance as the thing that actually ends a flight. Six walls deep
+     * inside a warehouse you are flying on a bad picture, not on none.
+     */
+    private static final double WALLS_FLOOR = 0.34;
     private static boolean physicalCamera = true;
     /** How much of the analogue look to draw, from the settings page. */
     private static double film = 1.0;
@@ -188,7 +212,7 @@ public final class Drone {
     private static final String[] SETTING_KEYS = {
         "mass", "twr", "drag", "fov", "camAngle", "physicalCamera", "film", "frame43", "record",
         "rateRoll", "ratePitch", "rateYaw", "centreSens", "expo", "maxLean", "mirrorRoll",
-        "cells", "capacity", "maxAmps", "range", "hitRadius",
+        "cells", "capacity", "maxAmps", "range", "wallLoss", "hitRadius",
         "joystick", "chRoll", "chPitch", "chThrottle", "chYaw", "chArm", "chMode",
         "modeSwitchCamera", "noCrash", "allow3D", "windScale", "deadband", "armButton", "modeButton", "chToggle", "toggleButton", "invRoll", "invPitch", "invThrottle", "invYaw",
     };
@@ -243,6 +267,7 @@ public final class Drone {
             double tilt = s.number("camAngle");
             if (Double.isFinite(tilt) && tilt >= 0 && tilt <= 60) quad.camAngle = tilt;
             rangeM = clamp(s.number("range"), 20, 5000, rangeM);
+            wallLoss = clamp(s.number("wallLoss"), 0.4, 0.99, wallLoss);
             hitRadius = clamp(s.number("hitRadius"), 0.02, 1.0, hitRadius);
             physicalCamera = s.toggle("physicalCamera");
             film = clamp(s.number("film"), 0, 1, film);
@@ -1042,7 +1067,8 @@ public final class Drone {
         // three of them in a row leave well under half. This is why a drone that was fine a
         // moment ago goes to pieces the instant it slips behind a building.
         double reach = Math.max(0, Math.min(1, 1.15 - distance / rangeM));
-        signal = reach * worldLeft(state, gx, gy) * Math.pow(0.74, wallsSeen);
+        double throughWalls = Math.max(WALLS_FLOOR, Math.pow(wallLoss, wallsSeen));
+        signal = reach * worldLeft(state, gx, gy) * throughWalls;
 
         OptionalDouble ground = state.terrainHeight(gx, gy);
         double altM = homeZ * LEVEL_M + quad.pos[2];
