@@ -896,9 +896,19 @@ public final class QuadTest {
         Quad q = fresh();
         q.mah = q.capacityMah;                      // flown flat
         q.throttle = 1;
-        run(q, 1.0);
+        // Measured over seconds rather than over one, because a flat pack does not switch off
+        // - the controllers cut at three volts a cell, the pack springs back the moment it is
+        // not being asked for anything, and they let a little through again. That buys one
+        // last weak push, about a second of it, and this used to be checked inside exactly
+        // that second: it wanted the drone already in free fall at one second, which only a
+        // model with no sputter in it can manage. What has to be true is that the flight ends,
+        // so that is what is asked - it never climbs, and shortly after it is falling.
+        run(q, 2.0);
         check("at nought per cent, full throttle will not hold it up: " + r(q.vel[2]) + " m/s",
-                q.vel[2] < -1);
+                q.vel[2] < -2);
+        run(q, 3.0);
+        check("and a moment later it is falling out of the sky: " + r(q.vel[2]) + " m/s",
+                q.vel[2] < -7);
 
         Quad fresher = fresh();
         fresher.throttle = 1;
@@ -1021,6 +1031,33 @@ public final class QuadTest {
         run(tired, 0.5);
         check("a tired pack cannot give its rated current: " + r(tired.amps) + " A of "
                 + r(tired.maxAmps), tired.amps < tired.maxAmps * 0.9 && tired.amps > 10);
+
+        // Two thirds of the way through a good pack, pulling hard but not flat out - the
+        // moment the black box caught going wrong. The recording had two and a half volts a
+        // cell at forty amps there, the speed controllers cut, and the drone sank with eighty
+        // per cent throttle on the stick. A fresh pack holds three and a third.
+        Quad third = fresh();
+        third.armed = true;
+        third.mah = third.capacityMah * 0.65;
+        third.throttle = 0.8;
+        run(third, 2.0);
+        check("two thirds through a good pack it still holds its voltage: "
+                + r(third.volts / third.cells) + " V a cell at " + r(third.amps) + " A",
+                third.volts / third.cells > 3.2);
+        check("and it still climbs on it: " + r(third.vel[2]) + " m/s", third.vel[2] > 1);
+
+        // And the same moment on a cheap or worn pack, which is the whole of what makes one
+        // worse: the sag in the middle of the flight is a property of the pack, not of the
+        // game. Crafting a bad pack later is this number and nothing else.
+        Quad worn = fresh();
+        worn.armed = true;
+        worn.resistance = 0.040;
+        worn.mah = worn.capacityMah * 0.65;
+        worn.throttle = 0.8;
+        run(worn, 2.0);
+        check("a worn pack does sag there: " + r(worn.volts / worn.cells) + " against "
+                + r(third.volts / third.cells) + " V a cell",
+                worn.volts / worn.cells < third.volts / third.cells - 0.15);
 
         Quad hard = fresh();
         hard.armed = true;

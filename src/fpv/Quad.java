@@ -109,6 +109,13 @@ public final class Quad {
      * fly on. The sag is still there, and still bites at the end; it just no longer arrives
      * in the first minute.
      */
+    /**
+     * Ohms, the whole pack. This is what "a good pack" means: fourteen milliohms is a fresh
+     * race pack of about three and a half a cell, thirty is a tired or cheap one, sixty is a
+     * pack that should be in a bin. Everything a bad pack does - sagging early, dying under a
+     * punch, warming in your hand - comes out of this one number, so crafting a worse pack
+     * later is setting it higher and nothing else.
+     */
     public double resistance = 0.014;   // ohm, internal
 
     // ---- state
@@ -140,6 +147,19 @@ public final class Quad {
     /** What the pack itself is at, not the air: it heats itself and that changes how it flies. */
     public double packC = Double.NaN;   // not known until the air temperature is
     private double slowSag = 0;         // the part of the sag that takes a second to let go
+
+    /**
+     * How much of the stick the speed controllers are letting through, one down to nothing.
+     *
+     * It falls in a twentieth of a second and comes back over a second and a half, and that
+     * asymmetry is the whole point. Deciding it fresh every frame does not end a flight: the
+     * controllers cut, the pack stops being asked for anything, the voltage springs back, and
+     * the next frame gives full thrust again - an empty pack climbing at seventeen metres a
+     * second on a fifty per cent duty cycle. A real controller holds the power back until the
+     * pack has genuinely recovered, so the pack is loaded again before it has, and what the
+     * pilot gets is the sputter everyone knows: one last weak climb, and then the ground.
+     */
+    private double escPower = 1;
     public double amps = 0;
     public boolean armed = false;
     public boolean angleMode = false;
@@ -192,6 +212,7 @@ public final class Quad {
         amps = 0;
         packC = Double.NaN;
         slowSag = 0;
+        escPower = 1;
         // Water and a dead motor are damage to THIS airframe, and drying happens only while
         // the model is stepping. Left standing, a drone put away wet came back out wet: the
         // screen flashed WATER IN MOTORS over a fresh pack and two thirds of the thrust was
@@ -328,8 +349,20 @@ public final class Quad {
         // collapsed, the thrust fell with its square, and a quarter of nine to one is still
         // enough to hover. This is what makes the end of a flight unmistakable rather than
         // merely sluggish - it hovers, and then it stops.
+        //
+        // And a controller that has shut down is not drawing current while it does it, which
+        // is the half that was missing. With the thrust cut but the pack still being asked for
+        // eighty amps, the voltage went on collapsing - five volts across four cells in one
+        // recording, a number no pack has ever shown and lived - and nothing could end it.
+        // Taking the current away with the thrust lets the voltage come back, which starts the
+        // controllers again, which pulls it down again: the stutter a real quad does on a flat
+        // pack, out of the same two rules rather than out of a special case.
         double perCell = volts / Math.max(1, cells);
-        if (perCell < 3.1) sag *= Math.max(0, (perCell - 2.8) / 0.3);
+        double letThrough = perCell < 3.1 ? Math.max(0, (perCell - 2.8) / 0.3) : 1;
+        escPower += (letThrough - escPower)
+                * Math.min(1, dt / (letThrough < escPower ? 0.05 : 1.5));
+        double escCut = Math.max(0, Math.min(1, escPower));
+        sag *= escCut;
 
         // Cold air is denser, and a propeller bites denser air harder: about four per cent more
         // thrust for every ten degrees below twenty. Pilots do notice their quads punching
@@ -490,7 +523,7 @@ public final class Quad {
         // What the stick asks for. What the pack can actually give is settled further down,
         // once its state is known: a tired pack cannot be made to deliver its rated current
         // by asking harder, and pretending otherwise took the voltage somewhere no pack goes.
-        double wantedAmps = maxAmps * Math.pow(thr, 1.85);
+        double wantedAmps = maxAmps * Math.pow(thr, 1.85) * escCut;
         amps = wantedAmps;
 
         // Hammering a pack gets less out of it than cruising does.
@@ -546,8 +579,23 @@ public final class Quad {
         // at half charge should fly as well as a full one, and a pack at nought should not fly
         // at all. A gentle square did neither - it made the middle of every flight feel tired
         // and still let an empty pack climb at full throttle.
+        //
+        // The fourth power did not deliver what that paragraph promises either, and the black
+        // box is what said so: at a third of the pack and only forty amps the recording showed
+        // two and a half volts a cell, the speed controllers cut, and the drone sank at eighty
+        // per cent throttle. A real 4S at a third charge holds three and a third under that
+        // current. The fourth power is already two and a half times the resistance there -
+        // most of a flight spent on a pack behaving like a worn one. The eighth is flat where
+        // a pack is flat and falls off a cliff where a pack falls off a cliff: a tenth left
+        // and it is seven times stiffer, which hovers and dies the moment you ask.
+        //
+        // How good the pack is belongs to the pack, not to this curve: that is `resistance`,
+        // above, which crafting will set from what the pack was built out of. A cheap or worn
+        // cell is a higher number there, and it sags in the middle of the flight because it
+        // really is worse - not because every pack in the game is.
         double gone = 1 - soc;
-        double tiredPack = 1 + 10 * gone * gone * gone * gone;
+        double g4 = gone * gone * gone * gone;
+        double tiredPack = 1 + 14 * g4 * g4;
         double rNow = resistance * tiredPack * (1 + 2 * packChill);
         restVolts = open;
         // No floor worth the name: a spent pack pulled hard really does collapse towards

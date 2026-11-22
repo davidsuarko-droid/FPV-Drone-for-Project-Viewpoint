@@ -226,7 +226,7 @@ public final class Drone {
     private static final String[] SETTING_KEYS = {
         "mass", "twr", "drag", "fov", "camAngle", "physicalCamera", "film", "frame43", "record",
         "rateRoll", "ratePitch", "rateYaw", "centreSens", "expo", "maxLean", "mirrorRoll",
-        "cells", "capacity", "maxAmps", "range", "wallLoss", "hitRadius",
+        "cells", "capacity", "packR", "maxAmps", "range", "wallLoss", "hitRadius",
         "joystick", "chRoll", "chPitch", "chThrottle", "chYaw", "chArm", "chMode",
         "modeSwitchCamera", "noCrash", "allow3D", "windScale", "deadband", "armButton", "modeButton", "chToggle", "toggleButton", "invRoll", "invPitch", "invThrottle", "invYaw",
     };
@@ -275,6 +275,8 @@ public final class Drone {
             quad.capacityMah = clamp(s.number("capacity"), 100, 10000, quad.capacityMah);
             quad.cells = (int) clamp(s.number("cells"), 1, 8, quad.cells);
             quad.maxAmps = clamp(s.number("maxAmps"), 5, 300, quad.maxAmps);
+            // Milliohms on the page, ohms in the model: nobody writes 0.014 on a battery.
+            quad.resistance = clamp(s.number("packR"), 4, 60, quad.resistance * 1000) / 1000.0;
             quad.hoverVolts = quad.cells * 3.7;
             quad.mirrorRoll = s.toggle("mirrorRoll");
             fov = clamp(s.number("fov"), 15, 150, fov);
