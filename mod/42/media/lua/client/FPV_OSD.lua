@@ -30,6 +30,11 @@ local osd
 local kbThrottle = 0
 local noiseTimer = 0
 
+--- What is left of the last pane, one down to zero. Set where the glass breaks, read where the
+--- picture is drawn - and kept here, next to the other thing the render loop owns, because a
+--- variable declared far from its use is how three of them got deleted by patches.
+local smashFlash = 0
+
 -- ---------------------------------------------------------------- telemetry
 
 local T = {}          -- parsed telemetry, by name
@@ -495,6 +500,26 @@ function FPVOsd:render()
     if (T.flying or 0) == 1 and not wasFlying then forgetLastFlight() end
     wasFlying = (T.flying or 0) == 1
 
+    -- Glass, just now.
+    --
+    -- Taking a window at fifty is the most violent thing this drone can do and it was the
+    -- quietest to watch: the pane vanished, the speed dropped a third, and nothing told the
+    -- pilot that any of it had happened. The flight model shakes the camera; this is the feed
+    -- tearing along with it, the way an analogue picture does when the airframe rings. It
+    -- lasts a third of a second and it is drawn under the readings, because the glass is in
+    -- front of the lens and the instruments are not.
+    if (T.smashed or 0) == 1 then smashFlash = 1 end
+    if smashFlash > 0 then
+        smashFlash = math.max(0, smashFlash - frameSeconds * 3)
+        local a = smashFlash * smashFlash
+        self:drawRect(x0, y0, boxW, boxH, a * 0.20, 1, 1, 1)
+        local bar = math.max(2, boxH * 0.014)
+        for i = 1, 5 do
+            local ty = y0 + ((i * 91 + math.floor(smashFlash * 190)) % math.max(1, boxH - bar))
+            self:drawRect(x0, ty, boxW, bar, a * 0.55, 1, 1, 1)
+        end
+    end
+
     local function put(text, x, y, size, bad)
         if glyphs then
             local tr, tg, tb = tint(bad)
@@ -902,7 +927,11 @@ local function hasWindowBetween(a, b)
             or tryNum(function() return b:getWindowTo(a) and 1 or 0 end, 0) == 1
 end
 
-local function squareFacts(sq, hasWindow)
+--- What stands in a square, and how tall it is.
+---
+--- ax, ay are where inside the square to measure, from 0 to 1 - the point nearest the drone.
+--- It only matters on a staircase, where the height is different at the two ends of the square.
+local function squareFacts(sq, hasWindow, ax, ay)
     if not sq then return 0, 0 end
     local f = 0
     if tryNum(function() return sq:HasTree() and 1 or 0 end, 0) == 1 then f = f + 1 end
@@ -915,9 +944,30 @@ local function squareFacts(sq, hasWindow)
     -- window is an edge, so the edge is what has to be asked, and the caller - which already
     -- has the neighbours in hand - passes the answer in.
     if hasWindow then f = f + 8 end
-    -- Only worth measuring when something see-through and solid is standing there.
+
+    -- A staircase, and how high its step is right here.
+    --
+    -- getApparentZ is where the game would set an object down at that spot inside the square,
+    -- in storeys: on a staircase that is the step, so it rises across the square and across
+    -- the flight. Reported as its own thing rather than as furniture, because a square may
+    -- have both a staircase and a window beside it, and furniture is ignored on a window
+    -- square on purpose - a window frame reads as see-through-and-solid across the whole
+    -- square and would otherwise brick up the opening.
     local top = 0
-    if f >= 4 then top = furnitureTop(sq) end
+    local stairs = tryNum(function()
+        return (sq:HasStairs() or sq:hasSlopedSurface()) and 1 or 0
+    end, 0) == 1
+    if stairs then
+        local z = tryNum(function() return sq:getApparentZ(ax or 0.5, ay or 0.5) end, nil)
+        local base = tryNum(function() return sq:getZ() end, 0)
+        if z then
+            top = math.max(0.3, math.min(STOREY, (z - base) * STOREY))
+            f = f + 16
+        end
+    end
+
+    -- Only worth measuring when something see-through and solid is standing there.
+    if top == 0 and f >= 4 then top = furnitureTop(sq) end
     return f, top
 end
 
@@ -1021,15 +1071,28 @@ local function pushLevels()
     if not cell or not T.wx then return end
     local ix, iy, lvl = math.floor(T.wx), math.floor(T.wy), math.floor(T.wlevel)
 
+    --
+    -- And a roof is not a floor. Over a one-storey house the storey above holds roof tiles,
+    -- hasFloor says no, and so there was no ceiling at all: at a hair over one storey the
+    -- drone slipped into the roof and flew the length of the building inside it, leaving
+    -- through the next window it came to. What the game does say, and says for exactly this
+    -- reason, is that a square with something over it is not outside. That is the ceiling.
     local over = cell:getGridSquare(ix, iy, lvl + 1)
-    local roofed = over ~= nil
-            and tryNum(function() return over:hasFloor() and 1 or 0 end, 0) == 1
-            and tryNum(function() return over:HasStairs() and 1 or 0 end, 0) == 0
+    local under = cell:getGridSquare(ix, iy, lvl)
+    local function covered(sq)
+        return sq ~= nil and tryNum(function() return sq:isOutside() and 0 or 1 end, 0) == 1
+    end
+    local hole = over ~= nil and tryNum(function() return over:HasStairs() and 1 or 0 end, 0) == 1
+    local roofed = not hole and (
+            (over ~= nil and tryNum(function() return over:hasFloor() and 1 or 0 end, 0) == 1)
+            or covered(under))
     FPVDroneJ.ceiling(roofed and (lvl + 1) * STOREY or 9999)
 
-    local under = cell:getGridSquare(ix, iy, lvl)
     local floored = under ~= nil
             and tryNum(function() return under:hasFloor() and 1 or 0 end, 0) == 1
+    -- Standing on a roof: the same question one storey lower. If what is below us is covered,
+    -- the thing covering it is under our feet.
+    if not floored then floored = covered(cell:getGridSquare(ix, iy, lvl - 1)) end
     FPVDroneJ.floorAt(floored and lvl * STOREY or -9999)
 end
 
@@ -1061,8 +1124,12 @@ local function pushSolidMap()
                     or hasWindowBetween(here, at(dx, dy + 1))
                     or hasWindowBetween(here, at(dx - 1, dy))
                     or hasWindowBetween(here, at(dx + 1, dy)))
-            local f, top = squareFacts(here, windowed)
-            squares[n] = string.format("%x", f)
+            -- Measured at the corner of that square nearest the drone, which is the only
+            -- place a staircase's height can honestly be asked about.
+            local ax = math.max(0, math.min(0.999, T.wx - (ix + dx)))
+            local ay = math.max(0, math.min(0.999, T.wy - (iy + dy)))
+            local f, top = squareFacts(here, windowed, ax, ay)
+            squares[n] = string.format("%02x", f)
             tops[n] = string.format("%d", math.floor(top * 100 + 0.5))
             n = n + 1
         end
@@ -1102,6 +1169,14 @@ local function pushSolidMap()
             end, 1) == 1
             if whole then
                 pcall(function() window:smashWindow() end)
+                -- The crack, heard from the pilot's chair.
+                --
+                -- The game plays its own glass at the window, and the ears are the
+                -- character's: fifty metres away the pane goes and you hear nothing. The
+                -- motors had this exact problem and it was solved by parking a source near
+                -- the pilot on the line to the drone - so the smash uses the same one.
+                FPVSound.bang(T.wx or 0, T.wy or 0, T.wlevel or 0)
+                -- And the noise itself, which is for the zombies rather than for the ears.
                 pcall(function()
                     addSound(getPlayer(), math.floor(T.hitX), math.floor(T.hitY), lvl, 18, 18)
                 end)

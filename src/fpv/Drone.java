@@ -192,6 +192,17 @@ public final class Drone {
     private static volatile double prevGx, prevGy;
     private static volatile double ceilingM = 9999;   // the ceiling's own height, metres
     private static volatile double floorAtM = -9999;  // the storey's own floor, where there is one
+    /**
+     * What is left of the last jolt, one down to nothing: the picture shaken, nothing else.
+     *
+     * Breaking a window was the most violent thing the drone could do and the quietest to
+     * watch - the pane vanished, the speed dropped, and the pilot could not tell that anything
+     * had happened. This is a camera shake and only that: it is added to the pose handed to
+     * Viewpoint, so the video jolts while the instruments drawn over it stay where they are,
+     * which is exactly how it looks on a real feed. The flight model never sees it.
+     */
+    private static volatile double shake;
+
     private static boolean smashed;                   // went through a pane this frame
     private static int smashHold;                     // frames left of "that pane is a hole now"
 
@@ -456,7 +467,8 @@ public final class Drone {
     /**
      * Everything the game thread saw this frame, in one call so it cannot come apart.
      *
-     * squares is nine hex digits, one a square, in reading order from (dx -1, dy -1); tops is
+     * squares is nine pairs of hex digits, one pair a square, in reading order from (dx -1, dy
+     * -1); tops is
      * nine heights in centimetres; edges is sixty-four hex digits, two an edge, for the 4x4
      * block from one square before, north line then west line of each.
      */
@@ -464,8 +476,8 @@ public final class Drone {
         int[] sq = new int[9];
         double[] top = new double[9];
         int[] ed = new int[32];
-        for (int i = 0; i < 9 && squares != null && i < squares.length(); i++) {
-            sq[i] = hex(squares.charAt(i));
+        for (int i = 0; i < 9 && squares != null && i * 2 + 1 < squares.length(); i++) {
+            sq[i] = hex(squares.charAt(i * 2)) * 16 + hex(squares.charAt(i * 2 + 1));
         }
         if (tops != null) {
             String[] parts = tops.split(",", -1);
@@ -747,6 +759,7 @@ public final class Drone {
         ceilingM = 9999;
         floorAtM = -9999;
         smashHold = 0;
+        shake = 0;
         prevGx = x; prevGy = y;
         crashed = false;
         flightSeconds = 0;
@@ -923,6 +936,7 @@ public final class Drone {
             applyWind(dt);
             armOnThrottleDown();
             quad.step(dt);
+            shake *= Math.exp(-Math.min(0.25, dt) * 7);
             // The same quarter second the physics refuses to integrate past: a hitch while the
         // world streams in used to put thirty seconds on the flight clock while the drone
         // moved for a quarter of one, and the clock stayed wrong for the rest of the flight.
@@ -1181,6 +1195,9 @@ public final class Drone {
                 if (smashHold == 0) {
                     quad.vel[0] *= 0.68; quad.vel[1] *= 0.68; quad.vel[2] *= 0.68;
                     hitKph = into * 3.6;
+                    // Once a pane, not once a frame: the hold below keeps this branch alive
+                    // for ten frames so that Lua has time to break the glass.
+                    shake = 1;
                 }
                 smashHold = 10;
                 smashed = true;
@@ -1301,10 +1318,18 @@ public final class Drone {
         // right inverted, where "up" is somewhere else entirely.
         double[] up = quad.camUp();
         double rise = 0.055;
+
+        // And the shake, if something has just been broken. Two notes well apart in frequency
+        // and nothing random: a jolt wants to look like a frame ringing, not like noise, and a
+        // random number here would also make the same flight look different every replay.
+        double sh = shake * shake;
+        double t = flightSeconds;
         claim.pose(homeX + quad.pos[0] + up[0] * rise,
                    homeY - (quad.pos[1] + up[1] * rise),
                    homeZ + (quad.pos[2] + up[2] * rise) / LEVEL_M,
-                   quad.vpYaw(), quad.vpPitch(), quad.vpRoll()).fov(fov);
+                   quad.vpYaw() + Math.sin(t * 71) * 3.4 * sh,
+                   quad.vpPitch() + Math.sin(t * 97 + 1.3) * 2.6 * sh,
+                   quad.vpRoll() + Math.sin(t * 53 + 2.1) * 6.0 * sh).fov(fov);
     }
 
     // ---- telemetry for the OSD (FPV_OSD.lua names the fields in this order)

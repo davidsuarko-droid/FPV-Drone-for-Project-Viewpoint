@@ -57,6 +57,7 @@ public final class WorldRules {
     public static final int SOLID = 2;
     public static final int TRANS = 4;          // see-through but solid: furniture, railings
     public static final int SQUARE_WINDOW = 8;  // a window stands on this square
+    public static final int RAMP = 16;          // a staircase or a slope, and tops[] is its height
 
     // What Lua saw on the line between two squares.
     public static final int WINDOW = 1;
@@ -80,6 +81,18 @@ public final class WorldRules {
     public static boolean squareBlocks(int saw, double topM, double high) {
         if ((saw & TREE) != 0) return true;
         if ((saw & SOLID) != 0) return true;
+
+        // A staircase, which is a measured thing and so is trusted before anything else here.
+        //
+        // The game's own isBlockedTo answers for a staircase the way it answers for a fence:
+        // from one side, and not the other. So the drone flew in through the steps and bounced
+        // off the hollow underside, which is backwards and was the one obstacle left that could
+        // swallow a whole airframe. The height comes from the game - getApparentZ, which is
+        // where a thing set down on that spot would come to rest, so on the stairs it is the
+        // step under the drone - and under the step it is solid, over it air. Which means a
+        // drone can still be flown up a stairwell, climbing with the steps, and that is the
+        // only way between floors from the inside.
+        if ((saw & RAMP) != 0) return high < (topM > 0 ? topM : ASSUMED) + 0.12;
 
         // A frame is see-through and solid and it is an edge, so edge() has already ruled on
         // it. Counting it here as well would lay a waist-high slab across the whole square and

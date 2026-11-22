@@ -128,6 +128,21 @@ public final class WorldRulesTest {
 
         check("a square holding a window is left to the edge rules",
                 !WorldRules.squareBlocks(TRANS | SQUARE_WINDOW, 0.95, 0.3));
+
+        // A staircase. The game measures the step for us, so the only rule here is that under
+        // it is solid and over it is air - and that it holds even on a square with a window
+        // beside it, which is where a staircase usually is and where furniture is ignored.
+        int ramp = WorldRules.RAMP;
+        check("under the step of a staircase is solid",
+                WorldRules.squareBlocks(ramp, 1.60, 1.0)
+                        && WorldRules.squareBlocks(ramp, 1.60, 1.59));
+        check("over the step there is air",
+                !WorldRules.squareBlocks(ramp, 1.60, 1.9));
+        check("the step rises along the flight",
+                !WorldRules.squareBlocks(ramp, 0.80, 1.0)
+                        && WorldRules.squareBlocks(ramp, 2.40, 1.0));
+        check("a staircase beside a window is still a staircase",
+                WorldRules.squareBlocks(ramp | SQUARE_WINDOW | TRANS, 1.60, 1.0));
     }
 
     /**
@@ -145,7 +160,9 @@ public final class WorldRulesTest {
      */
     private static void theWireFromLua() {
         // Nine squares of nothing, nine heights of nothing.
-        String empty = "000000000";
+        // Two hex digits a square: five bits of facts no longer fit in one, and a square
+        // silently read half a digit wide is the kind of fault that flies through walls.
+        String empty = "000000000000000000";
         String tops = "0,0,0,0,0,0,0,0,0";
         char[] edges = new char[64];
         java.util.Arrays.fill(edges, '0');
@@ -181,7 +198,7 @@ public final class WorldRulesTest {
 
         // And a square filled with a table, at three heights.
         java.util.Arrays.fill(edges, '0');
-        String table = "0000" + Integer.toHexString(WorldRules.TRANS) + "0000";
+        String table = "00000000" + String.format("%02x", WorldRules.TRANS) + "00000000";
         Drone.worldFacts(10, 20, table, "0,0,0,0,75,0,0,0,0", new String(edges));
         Drone.ruleOnWhatWasSeen(0.75);
         check("a table reported for the drone's own square is in the way at table height",
@@ -194,6 +211,16 @@ public final class WorldRulesTest {
         Drone.worldFacts(10, 20, empty, tops, new String(new char[64]).replace(' ', '0'));
         Drone.ruleOnWhatWasSeen(1.0);
         check("nothing reported, nothing in the way", !Drone.touchesSolid(10.5, 20.5));
+
+        // And the staircase through the wire, where the height comes across in centimetres.
+        java.util.Arrays.fill(edges, '0');
+        String stairs = "00000000" + String.format("%02x", WorldRules.RAMP) + "00000000";
+        Drone.worldFacts(10, 20, stairs, "0,0,0,0,160,0,0,0,0", new String(edges));
+        Drone.ruleOnWhatWasSeen(1.0);
+        check("a staircase reported for the drone's square stops it under the step",
+                Drone.touchesSolid(10.5, 20.5));
+        Drone.ruleOnWhatWasSeen(1.9);
+        check("and lets it over the step", !Drone.touchesSolid(10.5, 20.5));
     }
 
     private static void check(String what, boolean ok) {
