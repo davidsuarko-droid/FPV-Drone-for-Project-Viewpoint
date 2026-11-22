@@ -154,7 +154,18 @@ public final class Recorder {
             flightStarted = System.currentTimeMillis();
             file = where();
             Files.createDirectories(file.getParent());
-            Files.writeString(file, HEADER + System.lineSeparator(), StandardCharsets.UTF_8);
+            // Last night is not scrap.
+            //
+            // The file was written over the moment the game started again, and the one evening
+            // it mattered - "посмотри ещё лог" with the game already relaunched - the flights
+            // being asked about had been gone for about a minute. A black box that keeps only
+            // the session you are sitting in is half a black box, and keeping one generation
+            // back costs a rename. Same place the 24 MB rollover puts it.
+            if (Files.exists(file) && Files.size(file) > HEADER.length()) {
+                roll();
+            } else {
+                Files.writeString(file, HEADER + System.lineSeparator(), StandardCharsets.UTF_8);
+            }
             writer = new Thread(Recorder::drain, "FPV flight recorder");
             writer.setDaemon(true);
             writer.start();
