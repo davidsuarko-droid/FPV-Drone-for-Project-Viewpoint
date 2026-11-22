@@ -605,18 +605,22 @@ function FPVOsd:render()
     local mW = mSize * 0.80 * 4 + mSize * 0.55
     self:motors(x1 - mW, y1 - step * 3 - mW, mSize,
             { T.m1, T.m2, T.m3, T.m4 }, T.motorC, put, (T.volts or 0) * (T.amps or 0))
-    -- The pack's temperature, beside the air's.
-    --
-    -- These are two different numbers and the pilot needs the second one: a pack at four
-    -- degrees gives a fraction of its punch and most of this is about how hard you can pull.
-    -- It only appears when the two differ enough to be worth two numbers.
-    if math.abs((T.packC or 0) - (T.tempC or 0)) > 3 then
-        putRight(string.format("PACK %.0fC", T.packC), x1, y0 + step * 3, r,
-                (T.packC or 20) < 5)
-    end
     if (T.motorC or 20) > 70 then
         putRight(string.format("%.0fC", T.motorC), x1 - mW - r * 0.4,
                 y1 - step * 3 - mW * 0.5, r, (T.motorC or 20) > 90)
+    end
+
+    -- The camera, under the way home, in the goggles rather than in the corner of the screen.
+    --
+    -- This lived at the very bottom left in the game's own small font, outside the frame the
+    -- pilot is actually looking at, and before that in the bottom right where the game prints
+    -- its build number on top of it. Both are places you have to go and find. The angle and
+    -- the field of view are adjusted in flight, with the arrows, so the reading belongs where
+    -- the eye already is - and in the same font as everything else, so it reads at speed.
+    local cam = FPVDroneJ.camera()
+    if cam and cam ~= "" then
+        local c = splitCommas(cam, 2)
+        put(string.format("CAM %s  FOV %s", c[1] or "?", c[2] or "?"), x0, y0 + step * 2, r)
     end
 
     -- and the few that only appear when they have something to say
@@ -625,10 +629,22 @@ function FPVOsd:render()
         putRight(text, x1, ry, r, bad)
         ry = ry + step
     end
-    if math.abs(T.vspd or 0) > 1.5 then note(string.format("%+.1f M/S", T.vspd)) end
-    if (T.wind or 0) >= 1 then note(string.format("WIND %.0f", T.wind), (T.wind or 0) > 25) end
+    -- Every number says what it is. A bare "+4C" in a column of other numbers is a riddle,
+    -- and the whole column was riddles: the one that matters in winter looked like the one
+    -- that matters in a gale.
+    if math.abs(T.vspd or 0) > 1.5 then
+        note(string.format("CLIMB %+.1f M/S", T.vspd))
+    end
+    if (T.wind or 0) >= 1 then
+        note(string.format("WIND %.0f KM/H", T.wind), (T.wind or 0) > 25)
+    end
     if (T.tempC or 20) < 6 or (T.tempC or 20) > 32 then
-        note(string.format("%+.0fC", T.tempC or 20), (T.tempC or 20) < 2)
+        note(string.format("AIR %+.0fC", T.tempC or 20), (T.tempC or 20) < 2)
+    end
+    -- The pack's own temperature, which is not the air's and matters more: a pack at four
+    -- degrees gives a fraction of its punch. Shown only when it has drifted from the air.
+    if math.abs((T.packC or 0) - (T.tempC or 0)) > 3 then
+        note(string.format("PACK %+.0fC", T.packC), (T.packC or 20) < 5)
     end
     if (T.wet or 0) > 20 then note(string.format("WET %.0f%%", T.wet), (T.wet or 0) > 55) end
     if math.abs(T.drift or 0) > 15 then
@@ -695,18 +711,6 @@ function FPVOsd:render()
     local line = h - 38
     if FPVDroneJ.keyboardMode() then
         self:text("no transmitter: W/S throttle, arrows roll+pitch, A/D yaw", 40, line)
-        line = line - 18
-    end
-    -- Down the left, under the other key hints.
-    --
-    -- This was in the bottom right corner, which is where the game prints its own build
-    -- number - so the two sat on top of each other and the camera reading was unreadable
-    -- without knowing it was there. The left column is already where the pilot reads F8.
-    local cam = FPVDroneJ.camera()
-    if cam and cam ~= "" then
-        local p = splitCommas(cam, 2)
-        self:text(string.format("CAM %s deg   FOV %s   (arrows)", p[1] or "?", p[2] or "?"),
-                40, line)
         line = line - 18
     end
     -- Which build this is, on the screen rather than in a log.

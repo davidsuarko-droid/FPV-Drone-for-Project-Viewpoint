@@ -65,10 +65,13 @@ public final class MakeOsdPreview {
         right(g, "100%", x1 - (int) (r * 1.1), y0 + step, r, false);
         icon(g, "signal", x1 - (int) (r * 0.9), y0 + step, r);
 
+        text(g, "CAM 25  FOV 100", x0, y0 + step * 2, r, false);
+
         int ry = y0 + step * 2;
-        right(g, "+3.4 M/S", x1, ry, r, false); ry += step;
-        right(g, "WIND 11", x1, ry, r, false); ry += step;
-        right(g, "+2C", x1, ry, r, true);
+        right(g, "CLIMB +3.4 M/S", x1, ry, r, false); ry += step;
+        right(g, "WIND 11 KM/H", x1, ry, r, false); ry += step;
+        right(g, "AIR +2C", x1, ry, r, true); ry += step;
+        right(g, "PACK +9C", x1, ry, r, false);
 
         double bh = r * 2.0, bw = r * 0.95;
         int by = (int) (y1 - step * 2 - bh + r);
