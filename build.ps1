@@ -96,6 +96,23 @@ Write-Host "running the self-check..."
 $testSources = (Get-ChildItem "$root\src\fpv\*.java").FullName + (Get-ChildItem "$root\test\fpv\*.java").FullName
 & $javac --release 21 -nowarn -cp "$zbJar;$vpJar" -d "$out\test" $testSources
 if ($LASTEXITCODE) { throw "test compile failed" }
+# The mod's own Lua, run on the game's own engine, before the game runs it. From the project
+# root, because it loads the files from mod/.
+Push-Location $root
+# Under the game's own Java, because the game's classes are built for a newer one than the
+# JDK that compiles this project, and neither our javac nor our java can touch them.
+$gameJava = Join-Path $game "jre64\bin\java.exe"
+if (Test-Path $gameJava) {
+    # Kahlua reads stdlib.lua from the working directory, and that file belongs to the game.
+    Copy-Item (Join-Path $game "stdlib.lua") (Join-Path $out "stdlib.lua") -Force
+    Push-Location $out
+    & $gameJava -cp "test;$game\projectzomboid.jar" fpv.LuaSmokeTest $root
+    Pop-Location
+} else {
+    Write-Host "no game Java found, skipping the Lua smoke test"
+}
+Pop-Location
+if ($LASTEXITCODE) { throw "the self-check failed" }
 & $java -cp "$out\test;$zbJar;$vpJar" fpv.SoakTest
 if ($LASTEXITCODE) { throw "the self-check failed" }
 & $java -cp "$out\test;$zbJar;$vpJar" fpv.WorldRulesTest
