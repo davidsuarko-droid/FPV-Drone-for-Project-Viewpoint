@@ -114,6 +114,10 @@ public final class Recorder {
         f(b, q.volts); f(b, q.amps); f(b, q.mah); f(b, q.soc() * 100);
         f(b, Double.isFinite(q.clearance) ? Math.min(99, q.clearance) : 99);
         f(b, signal * 100);
+        f(b, q.ambientC);
+        f(b, Double.isFinite(q.packC) ? q.packC : q.ambientC);
+        f(b, Math.sqrt(q.wind[0] * q.wind[0] + q.wind[1] * q.wind[1]) * 3.6);
+        f(b, q.wet * 100);
         b.append(wallsSeen).append(',').append(q.armed ? 1 : 0).append(',');
         b.append(clean(status));
         put(b.toString());
@@ -123,7 +127,8 @@ public final class Recorder {
     private static final String HEADER =
             "kind,ms,seconds,worldX,worldY,level,heightM,velE,velN,velUp,kph,"
             + "yaw,pitch,roll,rateRoll,ratePitch,rateYaw,throttle,"
-            + "m1,m2,m3,m4,hottestC,volts,amps,mah,soc,clearance,signal,walls,armed,status";
+            + "m1,m2,m3,m4,hottestC,volts,amps,mah,soc,clearance,signal,"
+            + "airC,packC,windKph,wet,walls,armed,status";
 
     private static void start() {
         try {

@@ -35,7 +35,8 @@ local noiseTimer = 0
 local T = {}          -- parsed telemetry, by name
 local FIELDS = {
     "flying", "armed", "crashed", "angle", "alt", "vspd", "kph", "roll", "pitch", "yaw",
-    "thr", "volts", "mah", "soc", "amps", "tempC", "wet", "restV", "cells", "leftMah",
+    "thr", "volts", "mah", "soc", "amps", "tempC", "packC", "windDir", "wet", "restV",
+    "cells", "leftMah",
     "sig", "time", "dist", "wind", "wx", "wy", "wlevel",
     "clear", "hit", "hitX", "hitY", "hitKph", "m1", "m2", "m3", "m4", "motorC",
     "drift", "sRoll", "sPitch", "sYaw", "homeDeg", "smashed", "radio",
@@ -604,6 +605,15 @@ function FPVOsd:render()
     local mW = mSize * 0.80 * 4 + mSize * 0.55
     self:motors(x1 - mW, y1 - step * 3 - mW, mSize,
             { T.m1, T.m2, T.m3, T.m4 }, T.motorC, put, (T.volts or 0) * (T.amps or 0))
+    -- The pack's temperature, beside the air's.
+    --
+    -- These are two different numbers and the pilot needs the second one: a pack at four
+    -- degrees gives a fraction of its punch and most of this is about how hard you can pull.
+    -- It only appears when the two differ enough to be worth two numbers.
+    if math.abs((T.packC or 0) - (T.tempC or 0)) > 3 then
+        putRight(string.format("PACK %.0fC", T.packC), x1, y0 + step * 3, r,
+                (T.packC or 20) < 5)
+    end
     if (T.motorC or 20) > 70 then
         putRight(string.format("%.0fC", T.motorC), x1 - mW - r * 0.4,
                 y1 - step * 3 - mW * 0.5, r, (T.motorC or 20) > 90)

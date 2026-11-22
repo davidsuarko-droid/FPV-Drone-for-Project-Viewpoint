@@ -1251,6 +1251,10 @@ public final class Drone {
         add(b, "soc", quad.soc() * 100);
         add(b, "amps", quad.amps);
         add(b, "tempC", quad.ambientC);
+        // The pack's own temperature, which is not the air's and matters more: a cold pack is
+        // the reason the first punch of a winter flight does nothing, and it warms as it works.
+        add(b, "packC", Double.isFinite(quad.packC) ? quad.packC : quad.ambientC);
+        add(b, "windDir", windTowards);
         add(b, "wet", quad.wet * 100);
         add(b, "restV", quad.restVolts);                    // judged by, while volts is shown
         add(b, "cells", quad.cells);                        // so the OSD can show volts per cell
