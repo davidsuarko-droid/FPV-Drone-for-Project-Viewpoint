@@ -138,6 +138,20 @@ public final class Drone {
     private static double windSpeed, windTowards;
     private static boolean toggleWasOn;
     private static boolean armBlocked;
+
+    /**
+     * Where the arm switch was last seen, or null when it has not been looked at this flight.
+     *
+     * The switch acts when it is flicked. It used to assert its position sixty times a second,
+     * and with arming on the throttle in the mod as well the two fought each other: the quad
+     * armed on the throttle, one frame later the switch - sitting in the off position, where it
+     * had been the whole time - insisted on disarmed, and did it through the deliberate path,
+     * which also blocks arming again until the stick moves. The black box caught it exactly:
+     * "arm" at 0.97 seconds, "disarm switch or key, deliberate" at 1.00, over and over, eight
+     * times in twenty seconds. The toggle switch next door has been edge triggered from the
+     * start, which is why it never did this.
+     */
+    private static Boolean armSwitchWas;
     private static long lowSince;
     /**
      * Everything the game thread has told us about what is in the way, in one piece.
@@ -756,6 +770,7 @@ public final class Drone {
         // the next one 3D as well, with the keyboard unable to take it off again.
         quad.mode3D = false;
         armBlocked = false;
+        armSwitchWas = null;
         Recorder.event(0, "launch", String.format(java.util.Locale.ROOT,
                 "at %.1f %.1f level %.0f, %.0f C, %s", x, y, level, quad.ambientC,
                 radio.connected() ? "radio" : "keyboard"));
@@ -1007,7 +1022,11 @@ public final class Drone {
             // cannot arm a quad with the throttle up either.
             if (radio.hasArmSource() && !crashed) {
                 boolean want = radio.armOn();
-                if (want != quad.armed) arm(want);
+                // Only on the flick. A switch position is news when it changes and at no other
+                // time - see armSwitchWas. The first look of a flight only remembers it, so
+                // wherever the switch happens to be resting is not read as a command.
+                if (armSwitchWas != null && want != armSwitchWas) arm(want);
+                armSwitchWas = want;
             }
             if (radio.hasModeSource()) modeSwitch(radio.switchPos(radio.chMode));
         } else {

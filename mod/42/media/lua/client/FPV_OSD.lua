@@ -512,11 +512,14 @@ function FPVOsd:render()
     if smashFlash > 0 then
         smashFlash = math.max(0, smashFlash - frameSeconds * 3)
         local a = smashFlash * smashFlash
-        self:drawRect(x0, y0, boxW, boxH, a * 0.20, 1, 1, 1)
-        local bar = math.max(2, boxH * 0.014)
-        for i = 1, 5 do
-            local ty = y0 + ((i * 91 + math.floor(smashFlash * 190)) % math.max(1, boxH - bar))
-            self:drawRect(x0, ty, boxW, bar, a * 0.55, 1, 1, 1)
+        -- The whole screen, not the four-by-three box the readings live in. The box is where
+        -- the numbers go so that the eye never has to travel; the picture is everything the
+        -- goggles show, and glass breaking happens to the picture.
+        self:drawRect(0, 0, w, h, a * 0.20, 1, 1, 1)
+        local bar = math.max(2, h * 0.014)
+        for i = 1, 7 do
+            local ty = (i * 131 + math.floor(smashFlash * 190)) % math.max(1, h - bar)
+            self:drawRect(0, ty, w, bar, a * 0.55, 1, 1, 1)
         end
     end
 
