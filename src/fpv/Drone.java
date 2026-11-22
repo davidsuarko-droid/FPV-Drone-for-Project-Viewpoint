@@ -55,6 +55,9 @@ public final class Drone {
     private static volatile boolean flying;
     private static volatile boolean crashed;
     private static long lastNs;
+
+    /** This frame's step, for the few places that need a rate rather than a jump. */
+    private static double frameDt = 1 / 60.0;
     private static double flightSeconds;
     private static double signal = 1;
     private static double distance;
@@ -531,30 +534,22 @@ public final class Drone {
     /**
      * What is under the drone, metres over the world's zero, from the three things that can be.
      *
-     * The storey's own floor, where the square has one. The terrain, which on an upper floor is
-     * the lawn two storeys down and therefore only ever the lower of the two. And the step of a
-     * staircase, which is floor as well - but only where there is a staircase, and that guard is
-     * the whole of this method's history. Written as one max against "the storey floor plus the
-     * step", with no step it read as "the storey floor", and that is a floor under the drone at
-     * every storey boundary in the sky: 410 rows of "idling on the ground" at 2.5, 7.4, 9.8,
-     * 12.3 and 14.7 metres - each an exact multiple of a storey - while the pilot sat on
-     * nothing over a building with the throttle up. Zero is not a height.
+     * The storey's own floor, where the square has one - a staircase's sloped surface included,
+     * because Lua sends that as part of the floor and in the same units. And the terrain, which
+     * on an upper floor is the lawn two storeys down and therefore only ever the lower of the
+     * two.
+     *
+     * Two lines, and twice as much history. The staircase step used to be added here, out of a
+     * height over its storey and the storey the drone was in, and both halves went wrong. With
+     * no staircase the step was zero and the expression read "the storey floor", which is a
+     * floor under the drone at every storey boundary in the sky: 410 rows of "idling on the
+     * ground" at 2.5, 7.4, 9.8, 12.3 and 14.7 metres while the pilot orbited a building with
+     * the throttle up. And with a staircase, the frame the drone climbed past a storey line
+     * re-based the same step one floor higher and threw it up 2.45 metres. A height over the
+     * world has neither failure in it.
      */
-    static double floorUnder(double floorAt, double terrainM, double storeyFloor, double step) {
-        double best = Math.max(floorAt, terrainM);
-        return step > 0 ? Math.max(best, storeyFloor + step) : best;
-    }
-
-    /** The step of the staircase the drone is over, metres over its storey floor, or zero. */
-    static double stepUnderDrone() {
-        Facts f = seen;
-        return WorldRules.rampTop(f.squares()[4], f.tops()[4]);
-    }
-
-    /** The floor of the storey the drone is in, metres over the world's zero. */
-    private static double storeyFloorM() {
-        double altM = homeZ * LEVEL_M + quad.pos[2];
-        return Math.floor(altM / LEVEL_M) * LEVEL_M;
+    static double floorUnder(double floorAt, double terrainM) {
+        return Math.max(floorAt, terrainM);
     }
 
     /** The same, at a height the caller names. WorldRulesTest flies the real path with this. */
@@ -980,6 +975,7 @@ public final class Drone {
             long now = System.nanoTime();
             double dt = lastNs == 0 ? 0 : (now - lastNs) / 1e9;
             lastNs = now;
+            frameDt = Math.max(1 / 240.0, Math.min(0.25, dt));
 
             sticks();
             applyWind(dt);
@@ -1160,8 +1156,7 @@ public final class Drone {
         // Whichever is higher: the ground under the building, or the floor of the storey the
         // drone is actually in.
         double underneath = floorUnder(floorAtM,
-                ground.isPresent() ? ground.getAsDouble() * LEVEL_M : -9999,
-                storeyFloorM(), stepUnderDrone());
+                ground.isPresent() ? ground.getAsDouble() * LEVEL_M : -9999);
         // And the step of a staircase, if the drone is over one: a ramp is floor, and this is
         // where its floor is. Only the drone's own square counts - the step beside it is not
         // under it, and a drone lifted by the staircase in the next room would be a ghost.
@@ -1191,7 +1186,27 @@ public final class Drone {
         if (altM <= floorM + 0.04) {
             boolean hard = quad.vel[2] < -3.0 || quad.groundSpeed() > 6.0;
             if (hard && quad.armed) crash("hit the ground");
-            quad.pos[2] += (floorM + 0.04) - altM;
+
+            // A floor can be stood on. It cannot pick the drone up and carry it.
+            //
+            // Lifting the drone to wherever the floor now is was fine while a floor was a
+            // storey: it only ever arrived from below, as the drone came down onto it. A
+            // staircase arrives from the side - fly at the third step of a flight and the
+            // surface under you is suddenly a metre and a half up - and lifting it there in
+            // one frame is the teleport the pilot saw. Beyond a stride's worth the drone is
+            // put back where it came from, the way a wall would, and then allowed to rise out
+            // at a speed that can be watched. Up stays free, so nothing can be trapped.
+            double lift = (floorM + 0.04) - altM;
+            if (lift > 0.35) {
+                if (quad.armed && quad.groundSpeed() > 2.0) crash("flew into the steps");
+                quad.pos[0] = prevGx - homeX;
+                quad.pos[1] = homeY - prevGy;
+                quad.vel[0] *= 0.1;
+                quad.vel[1] *= 0.1;
+                quad.pos[2] += Math.min(lift, 4.0 * frameDt);
+            } else {
+                quad.pos[2] += lift;
+            }
             if (quad.vel[2] < 0) quad.vel[2] = 0;
             // Once a touch, not once a frame. A flight spent low over a street reported
             // eight hundred and seventy one "touches" for about thirty seconds of skimming,

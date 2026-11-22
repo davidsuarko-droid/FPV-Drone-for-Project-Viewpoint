@@ -137,21 +137,16 @@ public final class WorldRulesTest {
                 !WorldRules.squareBlocks(ramp, 1.60, 0.2)
                         && !WorldRules.squareBlocks(ramp, 1.60, 1.50)
                         && !WorldRules.squareBlocks(ramp | TRANS, 1.60, 0.2));
-        check("it is floor at the height of its step", WorldRules.rampTop(ramp, 1.60) == 1.60);
-        check("a square with no staircase has no step", WorldRules.rampTop(TRANS, 1.60) == 0);
 
-        // And what the drone actually stands on, which is where that cost a flight.
-        double storey = 12.25;                    // the fifth storey of a building
-        check("with no staircase the drone is not stood on its storey floor",
-                Drone.floorUnder(-9999, -9999, storey, 0) == -9999);
+        // And what the drone actually stands on. The staircase's own surface arrives inside
+        // floorAt, as a height over the world: nothing here works in storeys, which is what
+        // two separate teleports were made of.
+        check("nothing underneath means nothing to stand on",
+                Drone.floorUnder(-9999, -9999) == -9999);
         check("the terrain is used where the storey has no floor of its own",
-                Drone.floorUnder(-9999, 3.5, storey, 0) == 3.5);
+                Drone.floorUnder(-9999, 3.5) == 3.5);
         check("a storey's own floor beats the lawn two floors down",
-                Drone.floorUnder(9.8, 3.5, storey, 0) == 9.8);
-        check("a staircase step is floor, measured from its storey",
-                Drone.floorUnder(9.8, 3.5, 9.8, 1.6) == 11.4);
-        check("and a step lower than the floor under it changes nothing",
-                Drone.floorUnder(9.8, 3.5, 9.8, 0) == 9.8);
+                Drone.floorUnder(9.8, 3.5) == 9.8);
     }
 
     /**
@@ -227,8 +222,8 @@ public final class WorldRulesTest {
         Drone.worldFacts(10, 20, stairs, "0,0,0,0,160,0,0,0,0", new String(edges));
         Drone.ruleOnWhatWasSeen(1.0);
         check("a staircase is not something to collide with", !Drone.touchesSolid(10.5, 20.5));
-        check("and its step arrives as a height: " + Drone.stepUnderDrone() + " m",
-                Math.abs(Drone.stepUnderDrone() - 1.60) < 0.001);
+        Drone.ruleOnWhatWasSeen(0.1);
+        check("at no height at all", !Drone.touchesSolid(10.5, 20.5));
     }
 
     private static void check(String what, boolean ok) {

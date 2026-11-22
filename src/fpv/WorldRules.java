@@ -68,29 +68,18 @@ public final class WorldRules {
     public static final int HOPPABLE = 32;      // a person could climb it
 
     /**
-     * The height of the step in this square, metres over the storey floor, or zero where there
-     * is no ramp. The caller treats it as floor.
+     * A staircase is a sloped floor, and that is the whole of it.
      *
-     * A staircase is a sloped floor, and that is the whole of it. Made an obstacle instead -
-     * solid from the floor up to the step, which is what it looks like from the side - it did
-     * block the drone, and then trapped it: a drone that got inside the square had no direction
-     * left to be pushed out in, so it sat there being shoved back and forth between opposite
-     * walls for as long as the pilot held the stick. "Застряю в состоянии суперпозиции" is
-     * exactly what that is, and it is what any square-shaped obstacle does to anything already
-     * inside it.
+     * It is not an obstacle, which is why squareBlocks says nothing about it beyond letting it
+     * through. Made an obstacle - solid from the floor up to the step, which is what it looks
+     * like from the side - it did stop the drone and then trapped it: a drone that got inside
+     * the square had no direction left to be pushed out in, so it hung there being shoved
+     * between opposite walls for as long as the pilot held the stick.
      *
-     * As floor there is no such state. Up is always free, so a drone can be put on top of the
-     * step from anywhere; flown into the side of a staircase it rides up the steps, which is
-     * what a quad flown into a ramp does; and a stairwell can be flown up and down, following
-     * the slope, which is the only way between storeys from the inside.
-     *
-     * The height is the game's own: getApparentZ, where a thing set down at that spot would
-     * come to rest.
+     * The surface itself comes from Lua as part of the floor under the drone, as a height over
+     * the world, because that is where the storey number is known. See pushLevels, and
+     * Drone.floorUnder for what the two halves of getting that wrong cost.
      */
-    public static double rampTop(int saw, double topM) {
-        return (saw & RAMP) != 0 ? Math.max(0, topM) : 0;
-    }
-
     /** What an edge does to a drone. */
     public static final int OPEN = 0;
     public static final int WALL = 1;

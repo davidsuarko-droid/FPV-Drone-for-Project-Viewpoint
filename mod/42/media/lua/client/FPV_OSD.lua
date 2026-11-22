@@ -1139,7 +1139,40 @@ local function pushLevels()
             and tryNum(function() return under:hasFloor() and 1 or 0 end, 0) == 1
     -- Standing on a roof is the same line, one storey lower: open where we are, covered below.
     if not floored then floored = outside(under) and not outside(below) end
-    FPVDroneJ.floorAt(floored and lvl * STOREY or -9999)
+    local floorM = floored and lvl * STOREY or -9999
+
+    -- A staircase is a sloped floor, so its surface belongs here, with the rest of the floor.
+    --
+    -- And as a height over the world, not over the storey. It used to be sent as "so much
+    -- above my storey" and turned back into a height on the Java side, from the storey the
+    -- drone was in at that moment - so the frame the drone climbed past a storey line while
+    -- over the steps, the same step came back re-based one floor up and the floor under it
+    -- leapt 2.45 metres. That is the teleport: in the recording, 9.35 m to 12.20 m in an
+    -- eighth of a second with the step going 1.96 to 2.36. getApparentZ already answers in
+    -- absolute level units, so multiplying is the whole conversion, and no storey arithmetic
+    -- is left anywhere to get wrong.
+    if under ~= nil then
+        local ramp = tryNum(function() return under:HasStairs() and 1 or 0 end, 0) == 1
+                or tryNum(function() return under:hasSlopedSurface() and 1 or 0 end, 0) == 1
+        if ramp then
+            local ax = math.max(0, math.min(0.999, T.wx - ix))
+            local ay = math.max(0, math.min(0.999, T.wy - iy))
+            local z = tryNum(function() return under:getApparentZ(ax, ay) end, nil)
+            if not z then
+                local lo = tryNum(function() return under:getStairsHeightMin() end, nil)
+                        or tryNum(function() return under:getSlopedSurfaceHeightMin() end, nil)
+                local hi = tryNum(function() return under:getStairsHeightMax() end, nil)
+                        or tryNum(function() return under:getSlopedSurfaceHeightMax() end, nil)
+                if lo and hi then z = lvl + (lo + hi) * 0.5 end
+            end
+            if z then
+                -- Never taller than the storey it stands in: a staircase is one floor high,
+                -- and a number saying otherwise is a misread, not a very tall staircase.
+                floorM = math.max(floorM, math.min((lvl + 1) * STOREY, z * STOREY))
+            end
+        end
+    end
+    FPVDroneJ.floorAt(floorM)
 end
 
 local function pushSolidMap()
