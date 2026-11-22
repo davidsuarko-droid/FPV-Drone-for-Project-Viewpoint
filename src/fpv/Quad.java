@@ -192,6 +192,13 @@ public final class Quad {
         amps = 0;
         packC = Double.NaN;
         slowSag = 0;
+        // Water and a dead motor are damage to THIS airframe, and drying happens only while
+        // the model is stepping. Left standing, a drone put away wet came back out wet: the
+        // screen flashed WATER IN MOTORS over a fresh pack and two thirds of the thrust was
+        // gone, for every flight after the one it rained on, until the game was restarted.
+        wet = 0;
+        misfire = 0;
+        clearance = Double.POSITIVE_INFINITY;
         for (int i = 0; i < 4; i++) { motor[i] = 0; motorC[i] = ambientC; }
     }
 

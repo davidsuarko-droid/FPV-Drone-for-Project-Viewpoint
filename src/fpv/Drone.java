@@ -344,7 +344,10 @@ public final class Drone {
      * Eased, because a line that clips a corner for one frame should not make the picture jump.
      */
     public static void linkPath(int walls) {
-        wallsSeen += (Math.max(0, walls) - wallsSeen) * 0.25;
+        // Eased against the clock like everything else. These last two were still a fraction
+        // of the gap per call, which makes the time constant whatever the frame rate is: the
+        // penalty for a wall arrived five times faster on a quick machine than a slow one.
+        wallsSeen += (Math.max(0, walls) - wallsSeen) * easing(0.9);
     }
 
     public static double filmStrength() { return flying ? film : 0; }
@@ -361,7 +364,7 @@ public final class Drone {
      */
     public static double skyward() {
         double want = Math.max(0, Math.min(1, (quad.vpPitch() - 10) / 55.0));
-        sky += (want - sky) * 0.04;
+        sky += (want - sky) * easing(0.6);
         return flying ? sky : 0;
     }
 
@@ -382,7 +385,12 @@ public final class Drone {
         // Capped at 7 m/s: that is about 15 mph, the steady wind a five inch quad is flown in
         // routinely. Anything the game's weather claims above that would shove the drone about
         // harder than the real thing ever does, and the flight model adds gusts on top anyway.
-        windSpeed = Math.min(7.0, kph * windScale / 3.6);
+        // Guarded like its neighbour above. Everything else that crosses into the model is
+        // checked for being a real number, and this was the one gap - and the expensive kind,
+        // because a NaN here travels through the wind into the forces, the velocity and the
+        // position, and comes out as a camera pose of NaN that only a new flight clears.
+        double want = kph * windScale / 3.6;
+        windSpeed = Double.isFinite(want) ? Math.min(7.0, want) : 0;
         windTowards = towardsDeg;
     }
 
@@ -458,8 +466,12 @@ public final class Drone {
      * Called once a frame, before anything asks what it can fly through.
      */
     private static void ruleOnWhatWasSeen() {
+        ruleOnWhatWasSeen(Double.isFinite(quad.clearance) ? quad.clearance : 99);
+    }
+
+    /** The same, at a height the caller names. WorldRulesTest flies the real path with this. */
+    static void ruleOnWhatWasSeen(double high) {
         Facts f = seen;
-        double high = Double.isFinite(quad.clearance) ? quad.clearance : 99;
         int squares = 0;
         for (int i = 0; i < 9; i++) {
             if (WorldRules.squareBlocks(f.squares()[i], f.tops()[i], high)) squares |= 1 << i;
@@ -842,7 +854,10 @@ public final class Drone {
             applyWind(dt);
             armOnThrottleDown();
             quad.step(dt);
-            flightSeconds += dt;
+            // The same quarter second the physics refuses to integrate past: a hitch while the
+        // world streams in used to put thirty seconds on the flight clock while the drone
+        // moved for a quarter of one, and the clock stayed wrong for the rest of the flight.
+        flightSeconds += Math.min(0.25, dt);
             world(state);
             if (quad.soc() <= 0) { quad.armed = false; status = "pack empty"; }
             pose();
@@ -951,6 +966,20 @@ public final class Drone {
         return 1;
     }
 
+    /**
+     * How much of the way to close a gap this call, for a smoothing that takes `seconds`.
+     *
+     * Against the wall clock, so the same number means the same speed on every machine.
+     */
+    private static long easedAt;
+
+    private static double easing(double seconds) {
+        long now = System.nanoTime();
+        double dt = easedAt == 0 ? 1.0 / 60 : (now - easedAt) / 1e9;
+        easedAt = now;
+        return Math.max(0.0, Math.min(1.0, dt / Math.max(0.01, seconds)));
+    }
+
     /** Ground, obstacles, and how far the radio still reaches. */
     private static void world(ViewState state) {
         double gx = homeX + quad.pos[0];
@@ -987,7 +1016,14 @@ public final class Drone {
             // the loaded squares, and it crashed into thin air.
             quad.clearance = Double.POSITIVE_INFINITY;
             if (!crashed) status = quad.armed ? (quad.angleMode ? "angle" : "acro") : "falling";
-            double[] far = new double[3];
+            // Out here there is no floor, but there are still walls, and the drone is still
+            // told what it hit. This used to skip the reset below and ask with a three-slot
+            // array, so the last hit was reported for ever and glass could not be broken -
+            // and the branch is not rare: it is taken every time the drone flies past what
+            // the game has streamed in, which the radio link deliberately allows.
+            ruleOnWhatWasSeen();
+            hitX = Integer.MIN_VALUE; hitY = Integer.MIN_VALUE; hitKph = 0; smashed = false;
+            double[] far = new double[4];
             if (quad.armed && solidPush(prevGx, prevGy, gx, gy, far)) hitSolid(far);
             prevGx = homeX + quad.pos[0]; prevGy = homeY - quad.pos[1];
             return;

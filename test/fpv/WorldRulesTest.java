@@ -48,6 +48,7 @@ public final class WorldRulesTest {
         fencesAreFlownOver();
         plainWallsAndDoors();
         whatStandsInsideASquare();
+        theWireFromLua();
         System.out.println("WorldRulesTest: " + checks + " checks passed");
     }
 
@@ -127,6 +128,72 @@ public final class WorldRulesTest {
 
         check("a square holding a window is left to the edge rules",
                 !WorldRules.squareBlocks(TRANS | SQUARE_WINDOW, 0.95, 0.3));
+    }
+
+    /**
+     * The path the game actually takes, end to end: facts packed the way Lua packs them, in
+     * through Drone.worldFacts, decided at a named height, and asked about as geometry.
+     *
+     * Everything else about collisions is tested by handing Drone the finished bits, which
+     * skips the whole of this: the hex, the numbering of the nine squares and the thirty-two
+     * edges, and the rule that each square carries the line along its north side first and its
+     * west side second. Swap those two in Lua and every other check still passes while the
+     * drone flies through half the walls in Louisville. This is the check that notices.
+     *
+     * The layout is the one documented on Drone.worldFacts, and it is normative: Lua matches
+     * this, not the other way round.
+     */
+    private static void theWireFromLua() {
+        // Nine squares of nothing, nine heights of nothing.
+        String empty = "000000000";
+        String tops = "0,0,0,0,0,0,0,0,0";
+        char[] edges = new char[64];
+        java.util.Arrays.fill(edges, '0');
+
+        // The drone's own square is the middle of the 4x4 block that starts one before it:
+        // dx 0, dy 0 is index (0+1)*4 + (0+1) = 5, so its north line is edge 10 and its west
+        // line is edge 11. A plain brick wall is BLOCKED and nothing else.
+        edges[10 * 2] = '0';
+        edges[10 * 2 + 1] = Integer.toHexString(WorldRules.BLOCKED).charAt(0);
+
+        Drone.worldFacts(10, 20, empty, tops, new String(edges));
+        Drone.ruleOnWhatWasSeen(1.4);
+        check("a wall on the north line of the drone's square stops it there",
+                Drone.touchesSolid(10.5, 20.08));
+        check("and not in the middle of that square",
+                !Drone.touchesSolid(10.5, 20.5));
+        check("nor on the square's other sides",
+                !Drone.touchesSolid(10.08, 20.5) && !Drone.touchesSolid(10.92, 20.5));
+
+        // The same wall, now glass, at a height inside the opening and below the sill.
+        int pane = WorldRules.WINDOW | WorldRules.BLOCKED;
+        edges[10 * 2] = Integer.toHexString(pane / 16).charAt(0);
+        edges[10 * 2 + 1] = Integer.toHexString(pane % 16).charAt(0);
+        Drone.worldFacts(10, 20, empty, tops, new String(edges));
+
+        double[] push = new double[4];
+        Drone.ruleOnWhatWasSeen(1.4);
+        check("through the opening the model is told it is glass",
+                Drone.solidPush(10.5, 20.5, 10.5, 20.08, push) && Drone.hitGlass(push));
+        Drone.ruleOnWhatWasSeen(0.4);
+        check("under the sill the same edge is brick",
+                Drone.solidPush(10.5, 20.5, 10.5, 20.08, push) && !Drone.hitGlass(push));
+
+        // And a square filled with a table, at three heights.
+        java.util.Arrays.fill(edges, '0');
+        String table = "0000" + Integer.toHexString(WorldRules.TRANS) + "0000";
+        Drone.worldFacts(10, 20, table, "0,0,0,0,75,0,0,0,0", new String(edges));
+        Drone.ruleOnWhatWasSeen(0.75);
+        check("a table reported for the drone's own square is in the way at table height",
+                Drone.touchesSolid(10.5, 20.5));
+        Drone.ruleOnWhatWasSeen(0.3);
+        check("and not under it", !Drone.touchesSolid(10.5, 20.5));
+        Drone.ruleOnWhatWasSeen(1.2);
+        check("and not over it", !Drone.touchesSolid(10.5, 20.5));
+
+        Drone.worldFacts(10, 20, empty, tops, new String(new char[64]).replace(' ', '0'));
+        Drone.ruleOnWhatWasSeen(1.0);
+        check("nothing reported, nothing in the way", !Drone.touchesSolid(10.5, 20.5));
     }
 
     private static void check(String what, boolean ok) {

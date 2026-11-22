@@ -371,6 +371,20 @@ public final class Radio {
     // ---- channel to stick
 
     /** Channel as -1..1 around its calibrated centre. */
+    /**
+     * A channel number from the file, or -1 if the file is talking nonsense.
+     *
+     * fpv-radio.cfg is plain text, it is written while the game may be reading it, and people
+     * edit it by hand. A number out of range used to go straight into chThrottle and come back
+     * as an array index. The throw then landed outside the frame's own try/catch, so every
+     * attempt to calibrate put the drone away; and in readSettings it threw halfway down, so
+     * every setting below that line silently stopped being applied. The per-channel lines were
+     * already checked this way - this is the same check on the ones that name a channel.
+     */
+    private static int sane(int channel) {
+        return channel >= 0 && channel < CHANNELS ? channel : -1;
+    }
+
     public double axis(int ch) {
         if (ch < 0 || ch >= CHANNELS) return 0;
         float v = raw[ch], c = mid[ch];
@@ -504,9 +518,12 @@ public final class Radio {
             String[] p = val.split(",");
             try {
                 if (key.equals("map") && p.length >= 6) {
-                    chRoll = Integer.parseInt(p[0].trim()); chPitch = Integer.parseInt(p[1].trim());
-                    chThrottle = Integer.parseInt(p[2].trim()); chYaw = Integer.parseInt(p[3].trim());
-                    chArm = Integer.parseInt(p[4].trim()); chMode = Integer.parseInt(p[5].trim());
+                    chRoll = sane(Integer.parseInt(p[0].trim()));
+                    chPitch = sane(Integer.parseInt(p[1].trim()));
+                    chThrottle = sane(Integer.parseInt(p[2].trim()));
+                    chYaw = sane(Integer.parseInt(p[3].trim()));
+                    chArm = sane(Integer.parseInt(p[4].trim()));
+                    chMode = sane(Integer.parseInt(p[5].trim()));
                 } else if (key.equals("buttons") && p.length >= 2) {
                     armButton = fileArmButton = Integer.parseInt(p[0].trim());
                     modeButton = fileModeButton = Integer.parseInt(p[1].trim());
@@ -514,9 +531,9 @@ public final class Radio {
                 } else if (key.equals("device")) {
                     wantDevice = val.trim();
                 } else if (key.equals("toggle")) {
-                    chToggle = Integer.parseInt(val.trim());
+                    chToggle = sane(Integer.parseInt(val.trim()));
                 } else if (key.equals("tilt")) {
-                    chTilt = Integer.parseInt(val.trim());
+                    chTilt = sane(Integer.parseInt(val.trim()));
                 } else if (key.startsWith("ch") && p.length >= 4) {
                     int i = Integer.parseInt(key.substring(2).trim());
                     if (i < 0 || i >= CHANNELS) continue;
