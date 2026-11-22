@@ -1082,20 +1082,36 @@ local function pushLevels()
     -- reason, is that a square with something over it is not outside. That is the ceiling.
     local over = cell:getGridSquare(ix, iy, lvl + 1)
     local under = cell:getGridSquare(ix, iy, lvl)
-    local function covered(sq)
-        return sq ~= nil and tryNum(function() return sq:isOutside() and 0 or 1 end, 0) == 1
+    local below = cell:getGridSquare(ix, iy, lvl - 1)
+
+    --- Is the sky over this square? No square at all counts as open sky.
+    local function outside(sq)
+        return sq == nil or tryNum(function() return sq:isOutside() and 1 or 0 end, 1) == 1
     end
+
+    -- A roof is the line between covered and open, and nothing else is.
+    --
+    -- First try was "the square below is not outside, so something is over it, so that
+    -- something is our floor". It closed the roof of the one-storey house and broke every
+    -- building with a hole in it: on a balcony over a two-storey room the drone sat on thin
+    -- air at exactly two storeys - 259 rows of "idling on the ground" at 4.94 metres in the
+    -- recording - because the square below was indoors, and indoors it always is. What is
+    -- over it there is the roof two floors up, not a floor at our level.
+    --
+    -- The line is what matters. A square that is covered with open sky over it has a roof
+    -- between the two, and that is a surface. Inside the hole of a building both squares are
+    -- covered, so there is no line and nothing to stand on - which is the truth, and it is
+    -- also how the drone gets down into an atrium.
     local hole = over ~= nil and tryNum(function() return over:HasStairs() and 1 or 0 end, 0) == 1
     local roofed = not hole and (
             (over ~= nil and tryNum(function() return over:hasFloor() and 1 or 0 end, 0) == 1)
-            or covered(under))
+            or (not outside(under) and outside(over)))
     FPVDroneJ.ceiling(roofed and (lvl + 1) * STOREY or 9999)
 
     local floored = under ~= nil
             and tryNum(function() return under:hasFloor() and 1 or 0 end, 0) == 1
-    -- Standing on a roof: the same question one storey lower. If what is below us is covered,
-    -- the thing covering it is under our feet.
-    if not floored then floored = covered(cell:getGridSquare(ix, iy, lvl - 1)) end
+    -- Standing on a roof is the same line, one storey lower: open where we are, covered below.
+    if not floored then floored = outside(under) and not outside(below) end
     FPVDroneJ.floorAt(floored and lvl * STOREY or -9999)
 end
 

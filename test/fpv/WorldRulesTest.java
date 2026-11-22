@@ -129,20 +129,16 @@ public final class WorldRulesTest {
         check("a square holding a window is left to the edge rules",
                 !WorldRules.squareBlocks(TRANS | SQUARE_WINDOW, 0.95, 0.3));
 
-        // A staircase. The game measures the step for us, so the only rule here is that under
-        // it is solid and over it is air - and that it holds even on a square with a window
-        // beside it, which is where a staircase usually is and where furniture is ignored.
+        // A staircase is floor and never wall - see WorldRules.rampTop. As an obstacle it did
+        // stop the drone and then trapped it: inside the square there was no direction left to
+        // be pushed out in, so it hung there being shoved between opposite walls.
         int ramp = WorldRules.RAMP;
-        check("under the step of a staircase is solid",
-                WorldRules.squareBlocks(ramp, 1.60, 1.0)
-                        && WorldRules.squareBlocks(ramp, 1.60, 1.59));
-        check("over the step there is air",
-                !WorldRules.squareBlocks(ramp, 1.60, 1.9));
-        check("the step rises along the flight",
-                !WorldRules.squareBlocks(ramp, 0.80, 1.0)
-                        && WorldRules.squareBlocks(ramp, 2.40, 1.0));
-        check("a staircase beside a window is still a staircase",
-                WorldRules.squareBlocks(ramp | SQUARE_WINDOW | TRANS, 1.60, 1.0));
+        check("a staircase is never a wall",
+                !WorldRules.squareBlocks(ramp, 1.60, 0.2)
+                        && !WorldRules.squareBlocks(ramp, 1.60, 1.50)
+                        && !WorldRules.squareBlocks(ramp | TRANS, 1.60, 0.2));
+        check("it is floor at the height of its step", WorldRules.rampTop(ramp, 1.60) == 1.60);
+        check("a square with no staircase has no step", WorldRules.rampTop(TRANS, 1.60) == 0);
     }
 
     /**
@@ -217,10 +213,9 @@ public final class WorldRulesTest {
         String stairs = "00000000" + String.format("%02x", WorldRules.RAMP) + "00000000";
         Drone.worldFacts(10, 20, stairs, "0,0,0,0,160,0,0,0,0", new String(edges));
         Drone.ruleOnWhatWasSeen(1.0);
-        check("a staircase reported for the drone's square stops it under the step",
-                Drone.touchesSolid(10.5, 20.5));
-        Drone.ruleOnWhatWasSeen(1.9);
-        check("and lets it over the step", !Drone.touchesSolid(10.5, 20.5));
+        check("a staircase is not something to collide with", !Drone.touchesSolid(10.5, 20.5));
+        check("and its step arrives as a height: " + Drone.stepUnderDrone() + " m",
+                Math.abs(Drone.stepUnderDrone() - 1.60) < 0.001);
     }
 
     private static void check(String what, boolean ok) {

@@ -67,6 +67,30 @@ public final class WorldRules {
     public static final int DOOR_OPEN = 16;
     public static final int HOPPABLE = 32;      // a person could climb it
 
+    /**
+     * The height of the step in this square, metres over the storey floor, or zero where there
+     * is no ramp. The caller treats it as floor.
+     *
+     * A staircase is a sloped floor, and that is the whole of it. Made an obstacle instead -
+     * solid from the floor up to the step, which is what it looks like from the side - it did
+     * block the drone, and then trapped it: a drone that got inside the square had no direction
+     * left to be pushed out in, so it sat there being shoved back and forth between opposite
+     * walls for as long as the pilot held the stick. "Застряю в состоянии суперпозиции" is
+     * exactly what that is, and it is what any square-shaped obstacle does to anything already
+     * inside it.
+     *
+     * As floor there is no such state. Up is always free, so a drone can be put on top of the
+     * step from anywhere; flown into the side of a staircase it rides up the steps, which is
+     * what a quad flown into a ramp does; and a stairwell can be flown up and down, following
+     * the slope, which is the only way between storeys from the inside.
+     *
+     * The height is the game's own: getApparentZ, where a thing set down at that spot would
+     * come to rest.
+     */
+    public static double rampTop(int saw, double topM) {
+        return (saw & RAMP) != 0 ? Math.max(0, topM) : 0;
+    }
+
     /** What an edge does to a drone. */
     public static final int OPEN = 0;
     public static final int WALL = 1;
@@ -82,17 +106,12 @@ public final class WorldRules {
         if ((saw & TREE) != 0) return true;
         if ((saw & SOLID) != 0) return true;
 
-        // A staircase, which is a measured thing and so is trusted before anything else here.
-        //
-        // The game's own isBlockedTo answers for a staircase the way it answers for a fence:
-        // from one side, and not the other. So the drone flew in through the steps and bounced
-        // off the hollow underside, which is backwards and was the one obstacle left that could
-        // swallow a whole airframe. The height comes from the game - getApparentZ, which is
-        // where a thing set down on that spot would come to rest, so on the stairs it is the
-        // step under the drone - and under the step it is solid, over it air. Which means a
-        // drone can still be flown up a stairwell, climbing with the steps, and that is the
-        // only way between floors from the inside.
-        if ((saw & RAMP) != 0) return high < (topM > 0 ? topM : ASSUMED) + 0.12;
+        // A staircase is floor and not wall - see rampTop - and the game also calls that
+        // square see-through-and-solid, because the staircase is standing in it. Left to the
+        // furniture rule below, that reads as a cabinet and lays a slab across the square from
+        // the floor up, which is the trap again by another road. The staircase is the only
+        // thing in its square, and it is floor.
+        if ((saw & RAMP) != 0) return false;
 
         // A frame is see-through and solid and it is an edge, so edge() has already ruled on
         // it. Counting it here as well would lay a waist-high slab across the whole square and

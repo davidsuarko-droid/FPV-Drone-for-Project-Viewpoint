@@ -528,6 +528,18 @@ public final class Drone {
         ruleOnWhatWasSeen(Double.isFinite(quad.clearance) ? quad.clearance : 99, overStorey);
     }
 
+    /** The step of the staircase the drone is over, metres over its storey floor, or zero. */
+    static double stepUnderDrone() {
+        Facts f = seen;
+        return WorldRules.rampTop(f.squares()[4], f.tops()[4]);
+    }
+
+    /** The floor of the storey the drone is in, metres over the world's zero. */
+    private static double storeyFloorM() {
+        double altM = homeZ * LEVEL_M + quad.pos[2];
+        return Math.floor(altM / LEVEL_M) * LEVEL_M;
+    }
+
     /** The same, at a height the caller names. WorldRulesTest flies the real path with this. */
     static void ruleOnWhatWasSeen(double high) {
         ruleOnWhatWasSeen(high, high);
@@ -1132,6 +1144,10 @@ public final class Drone {
         // drone is actually in.
         double underneath = floorAtM;
         if (ground.isPresent()) underneath = Math.max(underneath, ground.getAsDouble() * LEVEL_M);
+        // And the step of a staircase, if the drone is over one: a ramp is floor, and this is
+        // where its floor is. Only the drone's own square counts - the step beside it is not
+        // under it, and a drone lifted by the staircase in the next room would be a ghost.
+        underneath = Math.max(underneath, storeyFloorM() + stepUnderDrone());
         if (underneath < -9000) {
             // Out past what the game has streamed in there is no ground to know about, so there
             // is nothing to hit. Taking the launch height as the floor instead - which is what
