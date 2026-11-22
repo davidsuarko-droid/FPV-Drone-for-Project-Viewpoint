@@ -34,16 +34,33 @@ foreach ($p in @($zbJar, $vpJar)) {
     if (-not $p -or -not (Test-Path $p)) { throw "Cannot find $p - are Project Zomboid, ZombieBuddy and Viewpoint installed?" }
 }
 
-# ---- the version, in one place
-# Main.java holds it; mod.info and addon.properties have to agree. Three copies of a number
-# drift apart the moment nobody is looking, and a version that lies is worse than none.
-$ver = [regex]::Match((Get-Content "$root/src/fpv/Main.java" -Raw), 'VERSION = "([^"]+)"').Groups[1].Value
-$modVer = [regex]::Match((Get-Content "$root/mod/42/mod.info" -Raw), '(?m)^modversion=(.+)$').Groups[1].Value.Trim()
-$addonVer = [regex]::Match((Get-Content "$root/mod/42/media/viewpoint/addons/fpv-drone/addon.properties" -Raw), '(?m)^version=(.+)$').Groups[1].Value.Trim()
-if ($ver -ne $modVer -or $ver -ne $addonVer) {
-    throw "versions disagree: Main.java $ver, mod.info $modVer, addon.properties $addonVer"
+# ---- the version, stamped rather than checked
+#
+# It used to be written out by hand in three files and the build only checked that the three
+# agreed. They agreed for weeks - at 0.4.0, through everything - because agreeing is easy and
+# remembering to bump is not. So now there is one line in VERSION, the build counts the commits
+# itself, and it writes the result into all three. The pilot can tell one build from the next,
+# which matters more than it sounds: half an evening has gone to "that is still the old build".
+$series = (Get-Content "$root/VERSION" -Raw).Trim()
+$build = 0
+$hash = "nogit"
+try {
+    $build = [int](git -C $root rev-list --count HEAD 2>$null)
+    $hash = (git -C $root rev-parse --short HEAD 2>$null)
+    if (git -C $root status --porcelain 2>$null) { $hash = "$hash+" }
+} catch { }
+$ver = "$series.$build"
+Write-Host "version $ver ($hash)"
+
+function Set-Version($file, $pattern, $replacement) {
+    $text = Get-Content $file -Raw
+    $next = [regex]::Replace($text, $pattern, $replacement)
+    if ($next -ne $text) { Set-Content -Path $file -Value $next -NoNewline }
 }
-Write-Host "version $ver"
+Set-Version "$root/src/fpv/Main.java" 'VERSION = "[^"]*"' "VERSION = `"$ver`""
+Set-Version "$root/src/fpv/Main.java" 'BUILD = "[^"]*"' "BUILD = `"$hash`""
+Set-Version "$root/mod/42/mod.info" '(?m)^modversion=.*$' "modversion=$ver"
+Set-Version "$root/mod/42/media/viewpoint/addons/fpv-drone/addon.properties" '(?m)^version=.*$' "version=$ver"
 
 $out = Join-Path $root "out"
 Remove-Item $out -Recurse -Force -ErrorAction SilentlyContinue

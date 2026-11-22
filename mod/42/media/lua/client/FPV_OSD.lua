@@ -692,7 +692,14 @@ function FPVOsd:render()
         local p = splitCommas(cam, 2)
         self:text(string.format("CAM %s deg   FOV %s   (arrows)", p[1] or "?", p[2] or "?"),
                 40, line)
+        line = line - 18
     end
+    -- Which build this is, on the screen rather than in a log.
+    --
+    -- Half an evening has gone to "that is still the old build": a fix gets made, installed and
+    -- flown, and the flight is of the previous jar because the game was never restarted. The
+    -- number changes with every commit, so one glance settles it.
+    self:text("v" .. tostring(FPVDroneJ.version()), 40, line)
 end
 
 -- ---------------------------------------------------------------- input and noise

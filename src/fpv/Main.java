@@ -33,11 +33,16 @@ public final class Main {
      * when they do not - three copies of a number drift apart the moment nobody is looking,
      * and a version that lies is worse than no version at all.
      */
-    public static final String VERSION = "0.4.0";
+    /** Series and build count, written here by build.ps1. Do not edit by hand. */
+    public static final String VERSION = "0.5.85";
+
+    /** The commit it was built from, with a + if the working copy had changes. */
+    public static final String BUILD = "0e92777+";
     private static boolean attached;
 
     public static void main(String[] args) {
-        info("FPV Drone " + VERSION + " loaded; waiting for Viewpoint to enable the addon");
+        info("FPV Drone " + VERSION + " (" + BUILD + ") loaded; waiting for Viewpoint"
+                + " to enable the addon");
     }
 
     // ---- called by the Viewpoint addon entry
@@ -50,7 +55,7 @@ public final class Main {
 
     // ---- Lua surface
 
-    public static String version() { return VERSION; }
+    public static String version() { return VERSION + " " + BUILD; }
 
     public static Boolean ready() { return attached; }
 

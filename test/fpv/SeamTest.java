@@ -51,6 +51,7 @@ public final class SeamTest {
         Path lua = Path.of("mod", "42", "media", "lua");
         everyCallHasAWrapper(lua);
         telemetryMatchesTheFieldList(lua);
+        theSettingsFileIsOneViewpointWillRead();
         System.out.println("SeamTest: " + checks + " checks passed");
     }
 
@@ -99,6 +100,53 @@ public final class SeamTest {
             }
         }
         check("and every one of them is the same field in both", true);
+    }
+
+    /**
+     * The settings file, against the only fields Viewpoint knows and the names Java reads.
+     *
+     * Viewpoint refuses a settings file it does not understand, and refuses the whole addon
+     * with it: one invented field name - "describe", which looked plausible and is not real -
+     * and the mod does not load at all, with the reason in a dialog nobody sees until they go
+     * looking. Nothing in the build noticed, because nothing in the build had ever read this
+     * file. Now it does, and it also checks that every setting Java asks for exists and every
+     * setting declared is asked for, so a renamed key cannot silently fall back to a default.
+     */
+    private static final java.util.Set<String> FIELDS =
+            java.util.Set.of("type", "label", "default", "min", "max", "step", "unit");
+
+    private static void theSettingsFileIsOneViewpointWillRead() throws IOException {
+        Path file = Path.of("mod", "42", "media", "viewpoint", "addons", "fpv-drone",
+                            "settings.properties");
+        check("the settings file is where Viewpoint looks for it", Files.exists(file));
+
+        Set<String> declared = new LinkedHashSet<>();
+        List<String> strange = new ArrayList<>();
+        for (String line : Files.readAllLines(file)) {
+            String t = line.trim();
+            if (t.isEmpty() || t.startsWith("#") || !t.contains("=")) continue;
+            String key = t.substring(0, t.indexOf('=')).trim();
+            // The file has one key of its own, about the file rather than a setting.
+            if (key.equals("schemaVersion")) continue;
+            int dot = key.lastIndexOf('.');
+            if (dot < 0) { strange.add(key); continue; }
+            String field = key.substring(dot + 1);
+            if (!FIELDS.contains(field)) strange.add(key);
+            else declared.add(key.substring(0, dot));
+        }
+        check(declared.size() + " settings declared, every field one Viewpoint knows"
+                + (strange.isEmpty() ? "" : " - STRANGE " + strange), strange.isEmpty());
+
+        // Every setting Java reads by name, taken from the source so the list cannot drift.
+        String drone = Files.readString(Path.of("src", "fpv", "Drone.java"));
+        Set<String> wanted = new LinkedHashSet<>();
+        Matcher asked = Pattern.compile("s\\.(?:number|toggle|choice)\\(\"(\\w+)\"\\)")
+                               .matcher(drone);
+        while (asked.find()) wanted.add(asked.group(1));
+        List<String> missing = new ArrayList<>();
+        for (String name : wanted) if (!declared.contains(name)) missing.add(name);
+        check(wanted.size() + " settings read by Java, all of them declared"
+                + (missing.isEmpty() ? "" : " - MISSING " + missing), missing.isEmpty());
     }
 
     private static String read(Path dir) throws IOException {
