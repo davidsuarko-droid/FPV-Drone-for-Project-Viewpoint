@@ -95,7 +95,8 @@ local function sinceLast()
 end
 
 local pull = nil
-local function minutesLeft(leftMah, amps, dt, usedMah, seconds)
+local lastLeft = nil
+local function minutesLeft(leftMah, amps, dt, usedMah, seconds, flyingNow)
     -- How long is left, at the rate this flight has actually been flown.
     --
     -- It used to be the draw of the last ten seconds, and that is a figure you can play games
@@ -108,6 +109,11 @@ local function minutesLeft(leftMah, amps, dt, usedMah, seconds)
     -- answers - it is the only thing there is - and it is capped, because "ninety minutes" on
     -- a pack that holds four is not a reading, it is a joke at the pilot's expense.
     if (leftMah or 0) <= 0 then return nil end
+    -- Standing still is not flying, and time spent standing still must not make the estimate
+    -- grow. Sat on the ground with the motors stopped the pack really would last for days,
+    -- which is true and useless: the reading answers "how long can I keep flying", so it is
+    -- only worked out while the drone is flying, and otherwise the last answer stands.
+    if not flyingNow then return lastLeft end
     local minutes
     if (seconds or 0) > 20 and (usedMah or 0) > 20 then
         minutes = leftMah / (usedMah / (seconds / 60))
@@ -117,7 +123,8 @@ local function minutesLeft(leftMah, amps, dt, usedMah, seconds)
         if pull < 0.8 then return nil end
         minutes = leftMah / (pull * 1000) * 60
     end
-    return math.min(minutes, 30)
+    lastLeft = math.min(minutes, 30)
+    return lastLeft
 end
 
 local eased = nil
@@ -128,72 +135,19 @@ local function easedCell(volts, cells, dt)
     return eased
 end
 
---- Say once, in the log, what the game answers about a window the drone is next to.
----
---- Twice now a window has behaved the opposite of what was expected, and both times it was
---- because of an assumption about what the game means by its own questions. Assumptions are
---- cheap to replace with an answer: when the drone first comes within reach of a square that
---- has a window in it, every edge of that square is put to the game and the answers printed.
---- Once a session, four lines, and then silence.
-local saidWindow = false
-local lookedForWindow = 0
-local function tellMeAboutThisWindow(cell, ix, iy, lvl, high)
-    if saidWindow then return end
-    -- Silence is an answer too, and an easy one to miss. If the drone has flown past two
-    -- thousand squares' worth of ticks and the game has never once said "there is a window
-    -- here", then the question is wrong, not the houses - and that is worth a line of its own
-    -- rather than a log with nothing in it.
-    lookedForWindow = lookedForWindow + 1
-    if lookedForWindow == 2000 then
-        saidWindow = true
-        print("[FPVDrone] looked at 2000 squares and the game reported no window on any of"
-                .. " them - sq:getWindow() is not how this build finds windows")
-        return
-    end
-    for dy = -1, 1 do
-        for dx = -1, 1 do
-            local sq = cell:getGridSquare(ix + dx, iy + dy, lvl)
-            local north = sq and cell:getGridSquare(ix + dx, iy + dy - 1, lvl)
-            local hasOne = sq and north
-                    and tryNum(function() return sq:getWindowTo(north) and 1 or 0 end, 0) == 1
-            if hasOne then
-                saidWindow = true
-                print(string.format(
-                        "[FPVDrone] window square at %d,%d,%d, drone %.2f m over the floor",
-                        ix + dx, iy + dy, lvl, high))
-                for _, side in ipairs({ { 0, -1, "north" }, { 0, 1, "south" },
-                                        { -1, 0, "west" }, { 1, 0, "east" } }) do
-                    local other = cell:getGridSquare(ix + dx + side[1], iy + dy + side[2], lvl)
-                    if other then
-                        print(string.format(
-                                "[FPVDrone]   %-5s windowTo=%s backTo=%s frame=%s blocked=%d"
-                                .. " hoppable=%d",
-                                side[3],
-                                tostring(tryNum(function()
-                                    return sq:getWindowTo(other) and 1 or 0 end, -1)),
-                                tostring(tryNum(function()
-                                    return other:getWindowTo(sq) and 1 or 0 end, -1)),
-                                tostring(tryNum(function()
-                                    return sq:getWindowFrameTo(other) and 1 or 0 end, -1)),
-                                tryNum(function() return sq:isBlockedTo(other) and 1 or 0 end, -1),
-                                tryNum(function() return sq:isHoppableTo(other) and 1 or 0 end, -1)))
-                    end
-                end
-                return
-            end
-        end
-    end
-end
-
 --- Forget what the last flight ended on.
 ---
---- Both easings above are module locals and lived across landings. Land on a flat pack, launch
---- a fresh one, and for the first second the screen read the old one: red battery, BATTERY LOW
---- and LAND NOW flashing over a full charge, and a time remaining that was nonsense until the
---- average caught up.
+--- All three readings above are module locals and lived across landings. Land on a flat pack,
+--- launch a fresh one, and for the first second the screen read the old one: red battery,
+--- BATTERY LOW and LAND NOW flashing over a full charge, and a time remaining that was
+--- nonsense until the average caught up.
+---
+--- It lives here, next to the three things it clears, and not further down the file. Three
+--- separate patches have now replaced a span of this file and taken it out with them, because
+--- further down it sat in the middle of whatever else was being rewritten.
 local wasFlying = false
 local function forgetLastFlight()
-    pull, eased = nil, nil
+    pull, eased, lastLeft = nil, nil, nil
 end
 
 -- ---------------------------------------------------------------- the OSD
@@ -630,7 +584,8 @@ function FPVOsd:render()
     end
     put(string.format("%.0fA", T.amps), x0 + bw + r * 0.5, by + bh * 0.1 + step, r)
     put(string.format("%.0fMAH", T.mah), x0 + bw + r * 0.5, by + bh * 0.1 + step * 2, r)
-    local mins = minutesLeft(T.leftMah, T.amps, frameSeconds, T.mah, T.time)
+    local mins = minutesLeft(T.leftMah, T.amps, frameSeconds, T.mah, T.time,
+            T.armed == 1 and (T.thr or 0) > 8)
     if mins then
         put(string.format("%d:%02d LEFT", math.floor(mins), math.floor(mins * 60) % 60),
                 x0 + bw + r * 0.5, by + bh * 0.1 + step * 3, r, mins < 1.0)
@@ -1040,9 +995,44 @@ local function pushLinkPath()
     FPVDroneJ.linkFacts(table.concat(out))
 end
 
---- Walls, windows and trees around the drone. The game thread is the one allowed to ask the--- Walls, windows and trees around the drone. The game thread is the one allowed to ask the
+--- Walls, windows and trees around the drone. The game thread is the one allowed to ask the
 --- world, so it reads the 3x3 of squares under and beside the drone and hands the patch over;
 --- the flight model turns that into a hit when the airframe's own width reaches one.
+--- The floor under the drone and the ceiling over it, pushed on their own.
+---
+--- This used to be the tail of pushSolidMap, and that is how the drone spent an evening flying
+--- through floors and ceilings. Something earlier in that function threw, the single pcall
+--- around the whole of it swallowed the throw, and everything after the throw simply never
+--- ran. Nothing said so from the cockpit: the walls still worked, because they are pushed
+--- earlier, so it read as a fresh bug in the floors.
+---
+--- Each thing the game thread reports now stands on its own, with its own pcall at the call
+--- site. One of them failing costs that one thing, instead of quietly taking the others.
+local function pushLevels()
+    -- The ceiling, which is the floor of the storey above, and the floor of this one. Given as
+    -- heights over the world's zero, not over the floor: the flight model measures clearance
+    -- from the ground under the drone, and on the third storey that is two floors down. A
+    -- storey number is the one thing both sides agree on.
+    --
+    -- Stairs are an exception overhead and NOT underfoot. A staircase is a hole in the ceiling
+    -- with a ramp standing under it: the square it stands on has a floor like any other, and
+    -- what is missing is the floor above. Excusing both dropped the drone through the world.
+    local cell = getCell()
+    if not cell or not T.wx then return end
+    local ix, iy, lvl = math.floor(T.wx), math.floor(T.wy), math.floor(T.wlevel)
+
+    local over = cell:getGridSquare(ix, iy, lvl + 1)
+    local roofed = over ~= nil
+            and tryNum(function() return over:hasFloor() and 1 or 0 end, 0) == 1
+            and tryNum(function() return over:HasStairs() and 1 or 0 end, 0) == 0
+    FPVDroneJ.ceiling(roofed and (lvl + 1) * STOREY or 9999)
+
+    local under = cell:getGridSquare(ix, iy, lvl)
+    local floored = under ~= nil
+            and tryNum(function() return under:hasFloor() and 1 or 0 end, 0) == 1
+    FPVDroneJ.floorAt(floored and lvl * STOREY or -9999)
+end
+
 local function pushSolidMap()
     local cell = getCell()
     if not cell or not T.wx then return end
@@ -1094,7 +1084,6 @@ local function pushSolidMap()
     end
     FPVDroneJ.worldFacts(ix, iy, table.concat(squares), table.concat(tops, ","),
             table.concat(edges))
-    tellMeAboutThisWindow(cell, ix, iy, lvl, T.clear or -1)
 
     -- Glass gives way to something arriving fast enough. The flight model has already decided
     -- - it is the one that knows the speed into the pane rather than over the ground - and
@@ -1120,24 +1109,6 @@ local function pushSolidMap()
         end
     end
 
-    -- The ceiling, which is the floor of the storey above, and the floor of this one. Given as
-    -- heights over the world's zero, not over the floor: the flight model measures clearance
-    -- from the ground under the drone, and on the third storey that is two floors down. A
-    -- storey number is the one thing both sides agree on.
-    --
-    -- Stairs are an exception overhead and NOT underfoot. A staircase is a hole in the ceiling
-    -- with a ramp standing under it: the square it stands on has a floor like any other, and
-    -- what is missing is the floor above. Excusing both dropped the drone through the world.
-    local over = cell:getGridSquare(ix, iy, lvl + 1)
-    local roofed = over ~= nil
-            and tryNum(function() return over:hasFloor() and 1 or 0 end, 0) == 1
-            and tryNum(function() return over:HasStairs() and 1 or 0 end, 0) == 0
-    FPVDroneJ.ceiling(roofed and (lvl + 1) * STOREY or 9999)
-
-    local under = at(0, 0)
-    local floored = under ~= nil
-            and tryNum(function() return under:hasFloor() and 1 or 0 end, 0) == 1
-    FPVDroneJ.floorAt(floored and lvl * STOREY or -9999)
 
     -- Under a roof there is no weather wind, so the flight model is told where it is.
     local here = cell:getGridSquare(ix, iy, lvl)
@@ -1201,6 +1172,7 @@ local function onTick()
         pcall(pushLinkPath)
     end
     pcall(pushSolidMap)
+    pcall(pushLevels)
 
     if FPVDroneJ.keyboardMode() then
         local up = keyAxis(Keyboard.KEY_S, Keyboard.KEY_W)
