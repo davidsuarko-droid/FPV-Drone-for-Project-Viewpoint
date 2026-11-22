@@ -109,40 +109,46 @@ local function easedCell(volts, cells, dt)
     return eased
 end
 
---- Say once, in the log, what else is on the screen above the goggles.
+--- Say once, in the log, what the game answers about a window the drone is next to.
 ---
---- There is a pale strip across the top of the picture that is not ours - everything this file
---- draws lives inside the 4:3 box, and the box starts a tenth of the way down. It sits over the
---- filter because the game draws its own interface after the scene, so whatever it is, it is a
---- panel belonging to the game or to another mod. Rather than guess, ask: the game keeps a list
---- of every open panel, and anything whose top edge is above ours gets named here. Once per
---- session, because a line a frame is how a log becomes useless.
-local namedPanels = false
-local function namePanelsAbove(topY)
-    if namedPanels then return end
-    namedPanels = true
-    pcall(function()
-        local list = UIManager.getUI()
-        for i = 0, list:size() - 1 do
-            local ui = list:get(i)
-            if ui:isVisible() and ui:getY() < topY and ui:getHeight() > 0 then
-                print(string.format("[FPVDrone] over the goggles: %s at %d,%d %dx%d",
-                        tostring(ui:getClass() and ui:getClass():getSimpleName() or ui),
-                        ui:getX(), ui:getY(), ui:getWidth(), ui:getHeight()))
+--- Twice now a window has behaved the opposite of what was expected, and both times it was
+--- because of an assumption about what the game means by its own questions. Assumptions are
+--- cheap to replace with an answer: when the drone first comes within reach of a square that
+--- has a window in it, every edge of that square is put to the game and the answers printed.
+--- Once a session, four lines, and then silence.
+local saidWindow = false
+local function tellMeAboutThisWindow(cell, ix, iy, lvl, high)
+    if saidWindow then return end
+    for dy = -1, 1 do
+        for dx = -1, 1 do
+            local sq = cell:getGridSquare(ix + dx, iy + dy, lvl)
+            if sq and tryNum(function() return sq:getWindow() and 1 or 0 end, 0) == 1 then
+                saidWindow = true
+                print(string.format(
+                        "[FPVDrone] window square at %d,%d,%d, drone %.2f m over the floor",
+                        ix + dx, iy + dy, lvl, high))
+                for _, side in ipairs({ { 0, -1, "north" }, { 0, 1, "south" },
+                                        { -1, 0, "west" }, { 1, 0, "east" } }) do
+                    local other = cell:getGridSquare(ix + dx + side[1], iy + dy + side[2], lvl)
+                    if other then
+                        print(string.format(
+                                "[FPVDrone]   %-5s windowTo=%s backTo=%s frame=%s blocked=%d"
+                                .. " hoppable=%d",
+                                side[3],
+                                tostring(tryNum(function()
+                                    return sq:getWindowTo(other) and 1 or 0 end, -1)),
+                                tostring(tryNum(function()
+                                    return other:getWindowTo(sq) and 1 or 0 end, -1)),
+                                tostring(tryNum(function()
+                                    return sq:getWindowFrameTo(other) and 1 or 0 end, -1)),
+                                tryNum(function() return sq:isBlockedTo(other) and 1 or 0 end, -1),
+                                tryNum(function() return sq:isHoppableTo(other) and 1 or 0 end, -1)))
+                    end
+                end
+                return
             end
         end
-    end)
-end
-
---- Forget what the last flight ended on.
----
---- Both easings above are module locals and lived across landings. Land on a flat pack, launch
---- a fresh one, and for the first second the screen read the old one: red battery, BATTERY LOW
---- and LAND NOW flashing over a full charge, and a time remaining that was nonsense until the
---- average caught up.
-local wasFlying = false
-local function forgetLastFlight()
-    pull, eased = nil, nil
+    end
 end
 
 -- ---------------------------------------------------------------- the OSD
@@ -487,7 +493,6 @@ function FPVOsd:render()
     local step = math.floor(r * 1.45)
     local glyphs = FPVGlyph and FPVGlyph.ready()
     local frameSeconds = sinceLast()
-    namePanelsAbove(y0)
     if (T.flying or 0) == 1 and not wasFlying then forgetLastFlight() end
     wasFlying = (T.flying or 0) == 1
 
@@ -1009,6 +1014,7 @@ local function pushSolidMap()
     end
     FPVDroneJ.worldFacts(ix, iy, table.concat(squares), table.concat(tops, ","),
             table.concat(edges))
+    tellMeAboutThisWindow(cell, ix, iy, lvl, T.clear or -1)
 
     -- Glass gives way to something arriving fast enough. The flight model has already decided
     -- - it is the one that knows the speed into the pane rather than over the ground - and

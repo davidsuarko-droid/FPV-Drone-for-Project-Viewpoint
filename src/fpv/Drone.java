@@ -348,7 +348,7 @@ public final class Drone {
         // Eased against the clock like everything else. These last two were still a fraction
         // of the gap per call, which makes the time constant whatever the frame rate is: the
         // penalty for a wall arrived five times faster on a quick machine than a slow one.
-        wallsSeen += (Math.max(0, walls) - wallsSeen) * easing(0.9);
+        wallsSeen += (Math.max(0, walls) - wallsSeen) * easing(EASE_WALLS, 0.9);
     }
 
     public static double filmStrength() { return flying ? film : 0; }
@@ -365,7 +365,7 @@ public final class Drone {
      */
     public static double skyward() {
         double want = Math.max(0, Math.min(1, (quad.vpPitch() - 10) / 55.0));
-        sky += (want - sky) * easing(0.6);
+        sky += (want - sky) * easing(EASE_SKY, 0.6);
         return flying ? sky : 0;
     }
 
@@ -979,12 +979,24 @@ public final class Drone {
      *
      * Against the wall clock, so the same number means the same speed on every machine.
      */
-    private static long easedAt;
+    /**
+     * Each smoothing keeps its own clock, and that is the whole point of the array.
+     *
+     * One shared timestamp was the bug: two of these are called at different moments in the
+     * same frame, and whichever ran second measured the time since the first ran - a few
+     * microseconds - so it moved a few millionths of the way to where it was going and sat
+     * there. On screen the link read a steady ninety per cent whatever the drone did, which
+     * looks exactly like a number that is loading rather than a number that is measuring.
+     */
+    private static final long[] easedAt = new long[4];
 
-    private static double easing(double seconds) {
+    static final int EASE_WALLS = 0;
+    static final int EASE_SKY = 1;
+
+    private static double easing(int who, double seconds) {
         long now = System.nanoTime();
-        double dt = easedAt == 0 ? 1.0 / 60 : (now - easedAt) / 1e9;
-        easedAt = now;
+        double dt = easedAt[who] == 0 ? 1.0 / 60 : (now - easedAt[who]) / 1e9;
+        easedAt[who] = now;
         return Math.max(0.0, Math.min(1.0, dt / Math.max(0.01, seconds)));
     }
 
