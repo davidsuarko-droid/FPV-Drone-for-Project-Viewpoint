@@ -731,7 +731,7 @@ public final class Drone {
         homeX = x; homeY = y; homeZ = level; homeYaw = yawDeg;
         pilotX = x; pilotY = y; pilotLevel = level;
         quad.reset(0, 0, 0.3, yawDeg);        // 30 cm off the ground, where you set it down
-        quad.armed = false;
+        setArmed(false, "the drone was put away");
         quad.angleMode = false;
         // Both of these used to live through a landing. A single deliberate disarm left
         // armBlocked set for the rest of the session, so every later flight refused to arm on
@@ -769,7 +769,7 @@ public final class Drone {
                     quad.hottestMotor()));
         }
         flying = false;
-        quad.armed = false;
+        setArmed(false, "the drone was put away");
         releaseCamera();
         GamePad.mute(false);
         status = "idle";
@@ -783,6 +783,21 @@ public final class Drone {
      * throttle on a quad that suddenly spins up is how people lose fingers, and a drone that
      * leaps away the moment it arms is no better.
      */
+    /**
+     * The one way arming changes, and it says who changed it.
+     *
+     * Arming stopped working and none of the paths that clear it explained the recording: it
+     * armed, and one frame later it was off again, with the pack full, the signal at a hundred
+     * and the drone sitting on the ground. Six places could have done it. Rather than reason
+     * about six places, they all go through here now, and the black box gets a line naming the
+     * one that did - which turns an evening of guessing into one flight.
+     */
+    static void setArmed(boolean on, String why) {
+        if (quad.armed == on) return;
+        quad.armed = on;
+        Recorder.event(flightSeconds, on ? "arm" : "disarm", why);
+    }
+
     public static void arm(boolean on) {
         if (!flying || crashed) return;
         // Where "down" is depends on the mode. In 3D the motors stop at the middle of the
@@ -794,7 +809,7 @@ public final class Drone {
             status = "throttle down first, then arm";
             return;
         }
-        quad.armed = on;
+        setArmed(on, on ? "switch or key" : "switch or key, deliberate");
         status = on ? "armed" : "disarmed";
         if (!on) armBlocked = true;          // a deliberate disarm stays until the throttle moves
     }
@@ -815,7 +830,7 @@ public final class Drone {
         long now = System.currentTimeMillis();
         if (lowSince == 0) { lowSince = now; return; }
         if (now - lowSince >= 400) {
-            quad.armed = true;
+            setArmed(true, "throttle held at the bottom");
             status = "armed";
             lowSince = 0;
             Main.info("armed: throttle at the bottom");
@@ -913,7 +928,7 @@ public final class Drone {
         // moved for a quarter of one, and the clock stayed wrong for the rest of the flight.
         flightSeconds += Math.min(0.25, dt);
             world(state);
-            if (quad.soc() <= 0) { quad.armed = false; status = "pack empty"; }
+            if (quad.soc() <= 0) { setArmed(false, "pack empty"); status = "pack empty"; }
             pose();
         } catch (Throwable t) {
             Main.error("frame", t);
@@ -983,7 +998,10 @@ public final class Drone {
             quad.stickYaw = kbYaw;
             quad.throttle = kbThrottle;
         }
-        if (crashed || signal <= 0) { quad.armed = false; quad.throttle = 0; }
+        if (crashed || signal <= 0) {
+            setArmed(false, crashed ? "crashed" : "no signal");
+            quad.throttle = 0;
+        }
         if (signal <= 0) status = "no signal";
     }
 
@@ -1225,7 +1243,7 @@ public final class Drone {
         if (noCrash) { status = "bumped: " + why; return; }
         if (crashed) return;
         crashed = true;
-        quad.armed = false;
+        setArmed(false, "the drone was put away");
         status = "crashed: " + why;
         Main.info(status);
     }
