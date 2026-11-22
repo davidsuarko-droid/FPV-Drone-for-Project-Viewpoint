@@ -961,12 +961,14 @@ local function squareFacts(sq, hasWindow, ax, ay)
         return (sq:HasStairs() or sq:hasSlopedSurface()) and 1 or 0
     end, 0) == 1
     if stairs then
+        -- The bit goes on whether or not the height comes back, so that the black box can
+        -- tell "the game never said there was a staircase" from "it did, and would not say
+        -- how high the step is". Those are different faults with different fixes, and one
+        -- flight with the bit tells them apart.
+        f = f + 16
         local z = tryNum(function() return sq:getApparentZ(ax or 0.5, ay or 0.5) end, nil)
         local base = tryNum(function() return sq:getZ() end, 0)
-        if z then
-            top = math.max(0.3, math.min(STOREY, (z - base) * STOREY))
-            f = f + 16
-        end
+        if z then top = math.max(0.3, math.min(STOREY, (z - base) * STOREY)) end
     end
 
     -- Only worth measuring when something see-through and solid is standing there.

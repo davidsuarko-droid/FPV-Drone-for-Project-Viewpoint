@@ -528,6 +528,23 @@ public final class Drone {
         ruleOnWhatWasSeen(Double.isFinite(quad.clearance) ? quad.clearance : 99, overStorey);
     }
 
+    /**
+     * What is under the drone, metres over the world's zero, from the three things that can be.
+     *
+     * The storey's own floor, where the square has one. The terrain, which on an upper floor is
+     * the lawn two storeys down and therefore only ever the lower of the two. And the step of a
+     * staircase, which is floor as well - but only where there is a staircase, and that guard is
+     * the whole of this method's history. Written as one max against "the storey floor plus the
+     * step", with no step it read as "the storey floor", and that is a floor under the drone at
+     * every storey boundary in the sky: 410 rows of "idling on the ground" at 2.5, 7.4, 9.8,
+     * 12.3 and 14.7 metres - each an exact multiple of a storey - while the pilot sat on
+     * nothing over a building with the throttle up. Zero is not a height.
+     */
+    static double floorUnder(double floorAt, double terrainM, double storeyFloor, double step) {
+        double best = Math.max(floorAt, terrainM);
+        return step > 0 ? Math.max(best, storeyFloor + step) : best;
+    }
+
     /** The step of the staircase the drone is over, metres over its storey floor, or zero. */
     static double stepUnderDrone() {
         Facts f = seen;
@@ -1142,12 +1159,13 @@ public final class Drone {
         double altM = homeZ * LEVEL_M + quad.pos[2];
         // Whichever is higher: the ground under the building, or the floor of the storey the
         // drone is actually in.
-        double underneath = floorAtM;
-        if (ground.isPresent()) underneath = Math.max(underneath, ground.getAsDouble() * LEVEL_M);
+        double underneath = floorUnder(floorAtM,
+                ground.isPresent() ? ground.getAsDouble() * LEVEL_M : -9999,
+                storeyFloorM(), stepUnderDrone());
         // And the step of a staircase, if the drone is over one: a ramp is floor, and this is
         // where its floor is. Only the drone's own square counts - the step beside it is not
         // under it, and a drone lifted by the staircase in the next room would be a ghost.
-        underneath = Math.max(underneath, storeyFloorM() + stepUnderDrone());
+
         if (underneath < -9000) {
             // Out past what the game has streamed in there is no ground to know about, so there
             // is nothing to hit. Taking the launch height as the floor instead - which is what

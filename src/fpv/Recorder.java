@@ -131,7 +131,11 @@ public final class Recorder {
         f(b, Double.isFinite(q.packC) ? q.packC : q.ambientC);
         f(b, Math.sqrt(q.wind[0] * q.wind[0] + q.wind[1] * q.wind[1]) * 3.6);
         f(b, q.wet * 100);
-        b.append(wallsSeen).append(',').append(clean(world)).append(',');
+        // Not through clean(): these four arrive as one string with its own commas, and clean
+        // turns a comma into a space so that a status line cannot split a row. Cleaned, the
+        // four columns became one field, every row was three columns short of its header, and
+        // every reader of the file quietly found no rows at all.
+        b.append(wallsSeen).append(',').append(world).append(',');
         b.append(q.armed ? 1 : 0).append(',');
         b.append(clean(status));
         put(b.toString());
