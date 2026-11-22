@@ -467,19 +467,40 @@ public final class Drone {
      * Called once a frame, before anything asks what it can fly through.
      */
     private static void ruleOnWhatWasSeen() {
-        ruleOnWhatWasSeen(Double.isFinite(quad.clearance) ? quad.clearance : 99);
+        double altM = homeZ * LEVEL_M + quad.pos[2];
+        double overStorey = altM - Math.floor(altM / LEVEL_M) * LEVEL_M;
+        ruleOnWhatWasSeen(Double.isFinite(quad.clearance) ? quad.clearance : 99, overStorey);
     }
 
     /** The same, at a height the caller names. WorldRulesTest flies the real path with this. */
     static void ruleOnWhatWasSeen(double high) {
+        ruleOnWhatWasSeen(high, high);
+    }
+
+    /**
+     * Two heights, because a sill and a table are measured from different things.
+     *
+     * A table stands on the floor under the drone, so what matters there is the clearance -
+     * how far the drone is above whatever it is over. A window sill is part of a storey, and
+     * is a fixed distance above that storey's floor whether or not there is any floor under
+     * the drone at the time.
+     *
+     * Outside a second-floor window those two numbers are completely different, and using the
+     * clearance for both is why upper floors could never be flown into. The drone hovering at
+     * a second-floor window is a metre above the second floor - right in the opening - and
+     * three and a half metres above the street, which is over the lintel of every window in
+     * the world. Every edge up there came back as solid wall.
+     */
+    static void ruleOnWhatWasSeen(double overFloor, double overStorey) {
         Facts f = seen;
+        double high = overFloor;
         int squares = 0;
         for (int i = 0; i < 9; i++) {
             if (WorldRules.squareBlocks(f.squares()[i], f.tops()[i], high)) squares |= 1 << i;
         }
         int edges = 0, panes = 0;
         for (int i = 0; i < 32; i++) {
-            int what = WorldRules.edge(f.edges()[i], high);
+            int what = WorldRules.edge(f.edges()[i], overStorey);
             if (what != WorldRules.OPEN) edges |= 1 << i;
             if (what == WorldRules.GLASS) panes |= 1 << i;
         }

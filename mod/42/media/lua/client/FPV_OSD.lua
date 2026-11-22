@@ -95,11 +95,29 @@ local function sinceLast()
 end
 
 local pull = nil
-local function minutesLeft(leftMah, amps, dt)
-    local k = math.min(1, dt / 10.0)                 -- ten seconds of averaging
-    pull = pull and (pull + ((amps or 0) - pull) * k) or (amps or 0)
-    if pull < 0.8 or (leftMah or 0) <= 0 then return nil end
-    return leftMah / (pull * 1000) * 60
+local function minutesLeft(leftMah, amps, dt, usedMah, seconds)
+    -- How long is left, at the rate this flight has actually been flown.
+    --
+    -- It used to be the draw of the last ten seconds, and that is a figure you can play games
+    -- with: hover still, the draw falls to nothing, and the estimate climbs for ever - which
+    -- looks exactly like free flight time and is not. The pack does not care how you spread
+    -- the amps, only how many have gone, so once the flight has lasted long enough to mean
+    -- anything the answer comes from its own whole history: charge used against time flown.
+    --
+    -- The first twenty seconds have no history to speak of, so there the short average still
+    -- answers - it is the only thing there is - and it is capped, because "ninety minutes" on
+    -- a pack that holds four is not a reading, it is a joke at the pilot's expense.
+    if (leftMah or 0) <= 0 then return nil end
+    local minutes
+    if (seconds or 0) > 20 and (usedMah or 0) > 20 then
+        minutes = leftMah / (usedMah / (seconds / 60))
+    else
+        local k = math.min(1, dt / 10.0)
+        pull = pull and (pull + ((amps or 0) - pull) * k) or (amps or 0)
+        if pull < 0.8 then return nil end
+        minutes = leftMah / (pull * 1000) * 60
+    end
+    return math.min(minutes, 30)
 end
 
 local eased = nil
@@ -135,7 +153,10 @@ local function tellMeAboutThisWindow(cell, ix, iy, lvl, high)
     for dy = -1, 1 do
         for dx = -1, 1 do
             local sq = cell:getGridSquare(ix + dx, iy + dy, lvl)
-            if sq and tryNum(function() return sq:getWindow() and 1 or 0 end, 0) == 1 then
+            local north = sq and cell:getGridSquare(ix + dx, iy + dy - 1, lvl)
+            local hasOne = sq and north
+                    and tryNum(function() return sq:getWindowTo(north) and 1 or 0 end, 0) == 1
+            if hasOne then
                 saidWindow = true
                 print(string.format(
                         "[FPVDrone] window square at %d,%d,%d, drone %.2f m over the floor",
@@ -609,7 +630,7 @@ function FPVOsd:render()
     end
     put(string.format("%.0fA", T.amps), x0 + bw + r * 0.5, by + bh * 0.1 + step, r)
     put(string.format("%.0fMAH", T.mah), x0 + bw + r * 0.5, by + bh * 0.1 + step * 2, r)
-    local mins = minutesLeft(T.leftMah, T.amps, frameSeconds)
+    local mins = minutesLeft(T.leftMah, T.amps, frameSeconds, T.mah, T.time)
     if mins then
         put(string.format("%d:%02d LEFT", math.floor(mins), math.floor(mins * 60) % 60),
                 x0 + bw + r * 0.5, by + bh * 0.1 + step * 3, r, mins < 1.0)
@@ -918,13 +939,27 @@ end
 --- quietly stopped working. Facts are cheap to gather and impossible to get subtly wrong.
 ---
 --- The bits are WorldRules.TREE, SOLID, TRANS and SQUARE_WINDOW, in that order.
-local function squareFacts(sq)
+--- Is there a window on the line between these two squares? Asked of both, because a window
+--- belongs to one of them and which one is not ours to guess.
+local function hasWindowBetween(a, b)
+    if not a or not b then return false end
+    return tryNum(function() return a:getWindowTo(b) and 1 or 0 end, 0) == 1
+            or tryNum(function() return b:getWindowTo(a) and 1 or 0 end, 0) == 1
+end
+
+local function squareFacts(sq, hasWindow)
     if not sq then return 0, 0 end
     local f = 0
     if tryNum(function() return sq:HasTree() and 1 or 0 end, 0) == 1 then f = f + 1 end
     if tryNum(function() return sq:isSolid() and 1 or 0 end, 0) == 1 then f = f + 2 end
     if tryNum(function() return sq:isSolidTrans() and 1 or 0 end, 0) == 1 then f = f + 4 end
-    if tryNum(function() return sq:getWindow() and 1 or 0 end, 0) == 1 then f = f + 8 end
+    -- Whether a window stands on this square is asked of its neighbours, not of it.
+    --
+    -- sq:getWindow() with no argument answers nothing in this build: two thousand squares went
+    -- past without it finding one, while getWindowTo on the very same squares finds them. A
+    -- window is an edge, so the edge is what has to be asked, and the caller - which already
+    -- has the neighbours in hand - passes the answer in.
+    if hasWindow then f = f + 8 end
     -- Only worth measuring when something see-through and solid is standing there.
     local top = 0
     if f >= 4 then top = furnitureTop(sq) end
@@ -996,7 +1031,9 @@ local function pushLinkPath()
                 math.floor(pz + dz * t + 0.5))
         if sq and sq ~= was then
             n = n + 1
-            out[n] = string.format("%02x%x", edgeFacts(was, sq), squareFacts(sq))
+            -- The window bit does not matter at chest height on a radio line, so it is not
+            -- worth four more questions a step to work it out.
+            out[n] = string.format("%02x%x", edgeFacts(was, sq), squareFacts(sq, false))
             was = sq
         end
     end
@@ -1028,7 +1065,13 @@ local function pushSolidMap()
     local squares, tops, n = {}, {}, 1
     for dy = -1, 1 do
         for dx = -1, 1 do
-            local f, top = squareFacts(at(dx, dy))
+            local here = at(dx, dy)
+            local windowed = here ~= nil and (
+                    hasWindowBetween(here, at(dx, dy - 1))
+                    or hasWindowBetween(here, at(dx, dy + 1))
+                    or hasWindowBetween(here, at(dx - 1, dy))
+                    or hasWindowBetween(here, at(dx + 1, dy)))
+            local f, top = squareFacts(here, windowed)
             squares[n] = string.format("%x", f)
             tops[n] = string.format("%d", math.floor(top * 100 + 0.5))
             n = n + 1
