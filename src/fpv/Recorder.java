@@ -93,8 +93,15 @@ public final class Recorder {
      *
      * @param seconds flight time, for lining rows up with the events between them
      */
+    /**
+     * @param world what the game said about the square the drone is over, as four fields:
+     *              the ceiling and the floor in metres, the square's own fact bits in hex, and
+     *              the height of whatever stands in it. Without these a report of "I still fly
+     *              through the staircase" cannot be told apart from "the game never said there
+     *              was one", and that difference is a whole evening.
+     */
     public static void row(double seconds, Quad q, double worldX, double worldY, double level,
-                           double signal, int wallsSeen, String status) {
+                           double signal, int wallsSeen, String world, String status) {
         if (!on()) return;
         // A new flight starts its clock at zero, and the last one left nextRow wherever it
         // stopped - so every row of every later flight was "too early" and thrown away. Eleven
@@ -124,7 +131,8 @@ public final class Recorder {
         f(b, Double.isFinite(q.packC) ? q.packC : q.ambientC);
         f(b, Math.sqrt(q.wind[0] * q.wind[0] + q.wind[1] * q.wind[1]) * 3.6);
         f(b, q.wet * 100);
-        b.append(wallsSeen).append(',').append(q.armed ? 1 : 0).append(',');
+        b.append(wallsSeen).append(',').append(clean(world)).append(',');
+        b.append(q.armed ? 1 : 0).append(',');
         b.append(clean(status));
         put(b.toString());
     }
@@ -134,7 +142,9 @@ public final class Recorder {
             "kind,ms,seconds,worldX,worldY,level,heightM,velE,velN,velUp,kph,"
             + "yaw,pitch,roll,rateRoll,ratePitch,rateYaw,throttle,"
             + "m1,m2,m3,m4,hottestC,volts,amps,mah,soc,clearance,signal,"
-            + "airC,packC,windKph,wet,walls,armed,status";
+            + "airC,packC,windKph,wet,walls,"
+            + "ceilM,floorM,sqHex,sqTopM,"
+            + "armed,status";
 
     private static void start() {
         try {

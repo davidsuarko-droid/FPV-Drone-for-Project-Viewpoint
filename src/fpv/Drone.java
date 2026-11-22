@@ -1241,7 +1241,10 @@ public final class Drone {
 
         // The black box. It decides for itself how often to take a row, so this costs one
         // comparison a frame when it is off and one more when it is on.
+        Facts f = seen;
         Recorder.row(flightSeconds, quad, gx, gy, level, signal, (int) Math.round(wallsSeen),
+                     String.format(java.util.Locale.ROOT, "%.2f,%.2f,%02x,%.2f",
+                                   ceilingM, floorAtM, f.squares()[4], f.tops()[4]),
                      status);
         if (smashed) {
             Recorder.event(flightSeconds, "glass", "through a pane at " + Math.round(hitKph) + " km/h");
