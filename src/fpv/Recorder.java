@@ -80,9 +80,12 @@ public final class Recorder {
      * Events are what a reader scans for first - the row before a crash is worth more than the
      * ten thousand rows before that - so they are tagged and never dropped for rate.
      */
-    public static void event(String what, String detail) {
+    public static void event(double seconds, String what, String detail) {
         if (!on()) return;
-        put("E," + stamp() + "," + clean(what) + "," + clean(detail));
+        // The flight clock as well as the wall clock: an event is only worth having if it can
+        // be put next to the rows around it, and the rows are stamped in flight seconds.
+        put(String.format(java.util.Locale.ROOT, "E,%d,%.3f,%s,%s",
+                stamp(), seconds, clean(what), clean(detail)));
     }
 
     /**

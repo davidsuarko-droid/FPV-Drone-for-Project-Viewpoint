@@ -693,7 +693,7 @@ public final class Drone {
         // the next one 3D as well, with the keyboard unable to take it off again.
         quad.mode3D = false;
         armBlocked = false;
-        Recorder.event("launch", String.format(java.util.Locale.ROOT,
+        Recorder.event(0, "launch", String.format(java.util.Locale.ROOT,
                 "at %.1f %.1f level %.0f, %.0f C, %s", x, y, level, quad.ambientC,
                 radio.connected() ? "radio" : "keyboard"));
         around = NOTHING;
@@ -717,7 +717,7 @@ public final class Drone {
             Main.info(String.format(
                     "flight over: top %.0f km/h, %d scrapes against geometry, %d touches of the"
                     + " ground, %.0f%% pack left", topKph, scrubs, groundings, quad.soc() * 100));
-            Recorder.event("land", String.format(java.util.Locale.ROOT,
+            Recorder.event(flightSeconds, "land", String.format(java.util.Locale.ROOT,
                     "%.0f s, top %.0f km/h, %d scrapes, %d touches, %.0f%% left, %.0f C hottest",
                     flightSeconds, topKph, scrubs, groundings, quad.soc() * 100,
                     quad.hottestMotor()));
@@ -1119,7 +1119,7 @@ public final class Drone {
         Recorder.row(flightSeconds, quad, gx, gy, level, signal, (int) Math.round(wallsSeen),
                      status);
         if (smashed) {
-            Recorder.event("glass", "through a pane at " + Math.round(hitKph) + " km/h");
+            Recorder.event(flightSeconds, "glass", "through a pane at " + Math.round(hitKph) + " km/h");
         }
     }
 
@@ -1158,7 +1158,7 @@ public final class Drone {
     }
 
     private static void crash(String why) {
-        Recorder.event(noCrash ? "bump" : "crash", why + " at "
+        Recorder.event(flightSeconds, noCrash ? "bump" : "crash", why + " at "
                 + Math.round(quad.groundSpeed() * 3.6) + " km/h");
         // Stopping the drone is the caller's business - hitSolid pushes it out and takes away
         // the speed going into the wall, the ground does its own thing - because wiping all of
