@@ -1,0 +1,222 @@
+/*
+ * FPV Drone for Project Viewpoint
+ * Copyright (C) 2026 ViewpointFPVDrone authors
+ *
+ * This program is free software: you can redistribute it and/or modify it under
+ * the terms of the GNU General Public License as published by the Free Software
+ * Foundation, either version 3 of the License, or (at your option) any later
+ * version. It is distributed in the hope that it will be useful, but WITHOUT ANY
+ * WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A
+ * PARTICULAR PURPOSE. See the GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License along with
+ * this program. If not, see <https://www.gnu.org/licenses/>.
+ *
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ */
+
+package fpv;
+
+import java.io.BufferedWriter;
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
+import java.nio.file.StandardOpenOption;
+import java.util.ArrayDeque;
+import java.util.Deque;
+
+/**
+ * The black box: everything the drone did, written down.
+ *
+ * Whoever is fixing this cannot always be the person flying it. A bug described as "it went
+ * strange after a while" is unfixable from the description and obvious from a trace, so the
+ * drone keeps one: where it was, which way it was pointing, how fast, what the motors and the
+ * pack were doing, and every event worth a line of its own - armed, hit something, went
+ * through glass, lost the link, crashed, landed.
+ *
+ * Two rules it must never break, because it is a debugging aid and a debugging aid that costs
+ * a flight is worse than none.
+ *
+ * It never throws into the frame. Everything here is wrapped; a disk that is full, a folder
+ * that is read-only, a file someone has open in an editor - all of it ends with the recorder
+ * switching itself off and saying so once, and the drone flying on.
+ *
+ * It never writes on the frame thread. Lines go into a queue, and a thread of its own drains
+ * it. Sixty lines a second of text is nothing to write and quite a lot to wait for a disk on.
+ */
+public final class Recorder {
+
+    /** Rows a second. Ten is enough to see a crash coming and small enough to read by eye. */
+    private static final double HZ = 10;
+
+    /** Past this the file is rolled over, so a long session cannot fill a disk. */
+    private static final long MAX_BYTES = 24L * 1024 * 1024;
+
+    private static final int QUEUE_LIMIT = 20000;
+
+    private static volatile boolean on;
+    private static volatile boolean broken;
+    private static Path file;
+    private static Thread writer;
+    private static final Deque<String> queue = new ArrayDeque<>();
+    private static long written;
+    private static double nextRow;
+    private static long flightStarted;
+
+    /** Turned on and off from the settings page; off costs one boolean a frame. */
+    public static void enabled(boolean want) {
+        if (want == on) return;
+        on = want;
+        if (want) start(); else stop();
+    }
+
+    public static boolean on() { return on && !broken; }
+
+    /**
+     * A line of its own, for something that happened rather than something that is.
+     *
+     * Events are what a reader scans for first - the row before a crash is worth more than the
+     * ten thousand rows before that - so they are tagged and never dropped for rate.
+     */
+    public static void event(String what, String detail) {
+        if (!on()) return;
+        put("E," + stamp() + "," + clean(what) + "," + clean(detail));
+    }
+
+    /**
+     * The state of the drone, at most HZ times a second.
+     *
+     * @param seconds flight time, for lining rows up with the events between them
+     */
+    public static void row(double seconds, Quad q, double worldX, double worldY, double level,
+                           double signal, int wallsSeen, String status) {
+        if (!on()) return;
+        if (seconds < nextRow) return;
+        nextRow = seconds + 1.0 / HZ;
+        StringBuilder b = new StringBuilder(220);
+        b.append("S,").append(stamp()).append(',');
+        f(b, seconds); f(b, worldX); f(b, worldY); f(b, level);
+        f(b, q.pos[2]);
+        f(b, q.vel[0]); f(b, q.vel[1]); f(b, q.vel[2]);
+        f(b, q.groundSpeed() * 3.6);
+        f(b, q.vpYaw()); f(b, q.vpPitch()); f(b, q.shownRoll());
+        f(b, Math.toDegrees(q.rate[0])); f(b, Math.toDegrees(q.rate[1]));
+        f(b, Math.toDegrees(q.rate[2]));
+        f(b, q.throttle * 100);
+        f(b, q.motorShare(0) * 100); f(b, q.motorShare(1) * 100);
+        f(b, q.motorShare(2) * 100); f(b, q.motorShare(3) * 100);
+        f(b, q.hottestMotor());
+        f(b, q.volts); f(b, q.amps); f(b, q.mah); f(b, q.soc() * 100);
+        f(b, Double.isFinite(q.clearance) ? Math.min(99, q.clearance) : 99);
+        f(b, signal * 100);
+        b.append(wallsSeen).append(',').append(q.armed ? 1 : 0).append(',');
+        b.append(clean(status));
+        put(b.toString());
+    }
+
+    /** The names of the columns above, written at the top of every file. */
+    private static final String HEADER =
+            "kind,ms,seconds,worldX,worldY,level,heightM,velE,velN,velUp,kph,"
+            + "yaw,pitch,roll,rateRoll,ratePitch,rateYaw,throttle,"
+            + "m1,m2,m3,m4,hottestC,volts,amps,mah,soc,clearance,signal,walls,armed,status";
+
+    private static void start() {
+        try {
+            broken = false;
+            written = 0;
+            nextRow = 0;
+            flightStarted = System.currentTimeMillis();
+            file = where();
+            Files.createDirectories(file.getParent());
+            Files.writeString(file, HEADER + System.lineSeparator(), StandardCharsets.UTF_8);
+            writer = new Thread(Recorder::drain, "FPV flight recorder");
+            writer.setDaemon(true);
+            writer.start();
+            Main.warn("recording flights to " + file);
+        } catch (Throwable t) {
+            broken = true;
+            Main.warn("flight recorder could not start, carrying on without it (" + t + ")");
+        }
+    }
+
+    private static void stop() {
+        Thread t = writer;
+        writer = null;
+        if (t != null) t.interrupt();
+    }
+
+    private static Path where() {
+        String home = System.getenv("ZOMBOID_FOLDER");
+        Path base = home != null && !home.isEmpty()
+                ? Paths.get(home)
+                : Paths.get(System.getProperty("user.home"), "Zomboid");
+        return base.resolve("fpv-flight.csv");
+    }
+
+    private static void put(String line) {
+        synchronized (queue) {
+            // A queue that grows without bound turns a slow disk into a memory leak. Past the
+            // limit the oldest rows go, because the newest are the ones nearest whatever the
+            // reader is looking for.
+            if (queue.size() >= QUEUE_LIMIT) queue.pollFirst();
+            queue.addLast(line);
+            queue.notifyAll();
+        }
+    }
+
+    private static void drain() {
+        while (writer == Thread.currentThread()) {
+            String[] batch;
+            synchronized (queue) {
+                while (queue.isEmpty() && writer == Thread.currentThread()) {
+                    try { queue.wait(500); } catch (InterruptedException e) { return; }
+                }
+                batch = queue.toArray(new String[0]);
+                queue.clear();
+            }
+            if (batch.length == 0) continue;
+            try (BufferedWriter out = Files.newBufferedWriter(file, StandardCharsets.UTF_8,
+                    StandardOpenOption.CREATE, StandardOpenOption.APPEND)) {
+                for (String line : batch) {
+                    out.write(line);
+                    out.newLine();
+                    written += line.length() + 1;
+                }
+            } catch (IOException e) {
+                broken = true;
+                Main.warn("flight recorder stopped writing (" + e + ")");
+                return;
+            }
+            if (written > MAX_BYTES) roll();
+        }
+    }
+
+    private static void roll() {
+        try {
+            Files.move(file, file.resolveSibling("fpv-flight-previous.csv"),
+                    java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+            Files.writeString(file, HEADER + System.lineSeparator(), StandardCharsets.UTF_8);
+            written = 0;
+        } catch (Throwable t) {
+            broken = true;
+            Main.warn("flight recorder could not roll its file over (" + t + ")");
+        }
+    }
+
+    private static long stamp() { return System.currentTimeMillis() - flightStarted; }
+
+    private static void f(StringBuilder b, double v) {
+        b.append(Double.isFinite(v) ? String.format(java.util.Locale.ROOT, "%.3f", v) : "nan");
+        b.append(',');
+    }
+
+    /** No commas and no newlines, so a row stays a row. */
+    private static String clean(String s) {
+        if (s == null) return "";
+        return s.replace(',', ' ').replace('\n', ' ').replace('\r', ' ');
+    }
+
+    private Recorder() { }
+}

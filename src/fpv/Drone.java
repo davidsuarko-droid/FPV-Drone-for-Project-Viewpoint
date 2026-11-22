@@ -186,7 +186,7 @@ public final class Drone {
 
     /** Every key in settings.properties; each one gets a change notice. */
     private static final String[] SETTING_KEYS = {
-        "mass", "twr", "drag", "fov", "camAngle", "physicalCamera", "film", "frame43",
+        "mass", "twr", "drag", "fov", "camAngle", "physicalCamera", "film", "frame43", "record",
         "rateRoll", "ratePitch", "rateYaw", "centreSens", "expo", "maxLean", "mirrorRoll",
         "cells", "capacity", "maxAmps", "range", "hitRadius",
         "joystick", "chRoll", "chPitch", "chThrottle", "chYaw", "chArm", "chMode",
@@ -246,6 +246,7 @@ public final class Drone {
             hitRadius = clamp(s.number("hitRadius"), 0.02, 1.0, hitRadius);
             physicalCamera = s.toggle("physicalCamera");
             film = clamp(s.number("film"), 0, 1, film);
+            Recorder.enabled(s.toggle("record"));
             frame43 = s.toggle("frame43");
             modeSwitchPicksCamera = s.toggle("modeSwitchCamera");
             noCrash = s.toggle("noCrash");
@@ -692,6 +693,9 @@ public final class Drone {
         // the next one 3D as well, with the keyboard unable to take it off again.
         quad.mode3D = false;
         armBlocked = false;
+        Recorder.event("launch", String.format(java.util.Locale.ROOT,
+                "at %.1f %.1f level %.0f, %.0f C, %s", x, y, level, quad.ambientC,
+                radio.connected() ? "radio" : "keyboard"));
         around = NOTHING;
         seen = NOTHING_SEEN;
         ceilingM = 9999;
@@ -713,6 +717,10 @@ public final class Drone {
             Main.info(String.format(
                     "flight over: top %.0f km/h, %d scrapes against geometry, %d touches of the"
                     + " ground, %.0f%% pack left", topKph, scrubs, groundings, quad.soc() * 100));
+            Recorder.event("land", String.format(java.util.Locale.ROOT,
+                    "%.0f s, top %.0f km/h, %d scrapes, %d touches, %.0f%% left, %.0f C hottest",
+                    flightSeconds, topKph, scrubs, groundings, quad.soc() * 100,
+                    quad.hottestMotor()));
         }
         flying = false;
         quad.armed = false;
@@ -1105,6 +1113,14 @@ public final class Drone {
             }
         }
         prevGx = homeX + quad.pos[0]; prevGy = homeY - quad.pos[1];
+
+        // The black box. It decides for itself how often to take a row, so this costs one
+        // comparison a frame when it is off and one more when it is on.
+        Recorder.row(flightSeconds, quad, gx, gy, level, signal, (int) Math.round(wallsSeen),
+                     status);
+        if (smashed) {
+            Recorder.event("glass", "through a pane at " + Math.round(hitKph) + " km/h");
+        }
     }
 
     /**
@@ -1142,6 +1158,8 @@ public final class Drone {
     }
 
     private static void crash(String why) {
+        Recorder.event(noCrash ? "bump" : "crash", why + " at "
+                + Math.round(quad.groundSpeed() * 3.6) + " km/h");
         // Stopping the drone is the caller's business - hitSolid pushes it out and takes away
         // the speed going into the wall, the ground does its own thing - because wiping all of
         // the velocity here left a drone against a wall unable to move at full throttle.

@@ -79,6 +79,8 @@ Write-Host "running the self-check..."
 $testSources = (Get-ChildItem "$root\src\fpv\*.java").FullName + (Get-ChildItem "$root\test\fpv\*.java").FullName
 & $javac --release 21 -nowarn -cp "$zbJar;$vpJar" -d "$out\test" $testSources
 if ($LASTEXITCODE) { throw "test compile failed" }
+& $java -cp "$out\test;$zbJar;$vpJar" fpv.SoakTest
+if ($LASTEXITCODE) { throw "the self-check failed" }
 & $java -cp "$out\test;$zbJar;$vpJar" fpv.WorldRulesTest
 if ($LASTEXITCODE) { throw "the self-check failed" }
 & $java -cp "$out\test;$zbJar;$vpJar" fpv.QuadTest
