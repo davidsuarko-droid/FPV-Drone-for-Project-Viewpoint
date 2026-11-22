@@ -115,6 +115,9 @@ public final class Drone {
     // against geometry, a floor read in the wrong place - that no offline test can see.
     private static double topKph;
     private static int scrubs, groundings;
+
+    /** On the ground this frame, so that a touch is counted when it begins and not per frame. */
+    private static boolean onGround;
     private static boolean modeSwitchPicksCamera = false;
     private static boolean noCrash = true;
     private static double windScale = 0.3;
@@ -763,7 +766,7 @@ public final class Drone {
         prevGx = x; prevGy = y;
         crashed = false;
         flightSeconds = 0;
-        topKph = 0; scrubs = 0; groundings = 0;
+        topKph = 0; scrubs = 0; groundings = 0; onGround = false;
         signal = 1;
         flying = true;
         restoreFrames = 0;
@@ -1114,6 +1117,7 @@ public final class Drone {
             // this did - dropped an invisible slab under the drone the moment it flew out of
             // the loaded squares, and it crashed into thin air.
             quad.clearance = Double.POSITIVE_INFINITY;
+            onGround = false;                  // nothing out here to be on
             if (!crashed) status = quad.armed ? (quad.angleMode ? "angle" : "acro") : "falling";
             // Out here there is no floor, but there are still walls, and the drone is still
             // told what it hit. This used to skip the reset below and ask with a three-slot
@@ -1134,7 +1138,12 @@ public final class Drone {
             if (hard && quad.armed) crash("hit the ground");
             quad.pos[2] += (floorM + 0.04) - altM;
             if (quad.vel[2] < 0) quad.vel[2] = 0;
-            groundings++;
+            // Once a touch, not once a frame. A flight spent low over a street reported
+            // eight hundred and seventy one "touches" for about thirty seconds of skimming,
+            // which is the frame rate wearing a different hat - and a summary that counts
+            // frames and calls them touches is a document that lies.
+            if (!onGround) groundings++;
+            onGround = true;
             // Skimming is not landing.
             //
             // This used to take nine tenths of the horizontal speed every frame the drone was
@@ -1147,8 +1156,9 @@ public final class Drone {
             quad.vel[0] *= keep; quad.vel[1] *= keep;
             if (resting) quad.rate[0] = quad.rate[1] = quad.rate[2] = 0;
             if (!crashed) status = quad.armed ? "idling on the ground" : "landed";
-        } else if (!crashed) {
-            status = quad.armed ? (quad.angleMode ? "angle" : "acro") : "falling";
+        } else {
+            onGround = false;
+            if (!crashed) status = quad.armed ? (quad.angleMode ? "angle" : "acro") : "falling";
         }
 
         // The ceiling. Without this a drone flown up inside a house left through the roof, and

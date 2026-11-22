@@ -96,6 +96,12 @@ public final class Recorder {
     public static void row(double seconds, Quad q, double worldX, double worldY, double level,
                            double signal, int wallsSeen, String status) {
         if (!on()) return;
+        // A new flight starts its clock at zero, and the last one left nextRow wherever it
+        // stopped - so every row of every later flight was "too early" and thrown away. Eleven
+        // flights went into one file and only the first was in it, which is a black box that
+        // records the one flight you already understand. The clock going backwards is the one
+        // honest sign that a new flight has begun, and it costs a comparison to notice.
+        if (seconds < nextRow - 1.0 / HZ) nextRow = 0;
         if (seconds < nextRow) return;
         nextRow = seconds + 1.0 / HZ;
         StringBuilder b = new StringBuilder(220);
