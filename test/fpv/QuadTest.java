@@ -999,6 +999,12 @@ public final class QuadTest {
         run(q, 3.0);
         double settled = q.volts;
         check("a punch pulls the pack down, " + r(punched) + "V", punched < q.restVolts - 0.8);
+        // And never below where a lithium pack can go. A flight recording caught five and a
+        // half volts across four cells, which is not a sag, it is arithmetic nobody checked:
+        // the model was taking the current the stick asked for however little the pack had
+        // left to give it.
+        check("but never below two and a half volts a cell, got " + r(punched / q.cells),
+                punched / q.cells > 2.5);
         check("letting go does not put it straight back: " + r(justAfter) + "V against "
                 + r(settled) + "V later", settled - justAfter > 0.15);
         check("and a few seconds later it is back near resting, " + r(settled) + " of "
@@ -1006,6 +1012,16 @@ public final class QuadTest {
 
         // Hammering it. The same seconds at full throttle take more out of the pack than the
         // current alone accounts for.
+        // Worked flat out on a half-empty pack, the current it actually draws is well under
+        // what the stick asks for, because the voltage in front of the motors has fallen.
+        Quad tired = fresh();
+        tired.armed = true;
+        tired.mah = tired.capacityMah * 0.75;
+        tired.throttle = 1;
+        run(tired, 0.5);
+        check("a tired pack cannot give its rated current: " + r(tired.amps) + " A of "
+                + r(tired.maxAmps), tired.amps < tired.maxAmps * 0.9 && tired.amps > 10);
+
         Quad hard = fresh();
         hard.armed = true;
         hard.throttle = 1;

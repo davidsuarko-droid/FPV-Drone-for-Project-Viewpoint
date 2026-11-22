@@ -320,6 +320,17 @@ public final class Quad {
         double sagV = Math.max(0.05, volts / hoverVolts);
         double sag = sagV * sagV;
 
+        // The speed controllers give up before the pack does.
+        //
+        // A real ESC watches the voltage in front of it and shuts down around three volts a
+        // cell, partly to save the pack and partly because below that it cannot commutate
+        // reliably. Without that the model let an empty pack keep flying: the voltage
+        // collapsed, the thrust fell with its square, and a quarter of nine to one is still
+        // enough to hover. This is what makes the end of a flight unmistakable rather than
+        // merely sluggish - it hovers, and then it stops.
+        double perCell = volts / Math.max(1, cells);
+        if (perCell < 3.1) sag *= Math.max(0, (perCell - 2.8) / 0.3);
+
         // Cold air is denser, and a propeller bites denser air harder: about four per cent more
         // thrust for every ten degrees below twenty. Pilots do notice their quads punching
         // better in winter - and then notice the other half of the bargain, below.
@@ -476,7 +487,11 @@ public final class Quad {
         // third of the stick on a nine to one quad. At 1.5 that came out half again too
         // thirsty; at 1.85 hovering costs eleven amps and punches cost relatively more, which
         // is both truer and how it feels.
-        amps = maxAmps * Math.pow(thr, 1.85);
+        // What the stick asks for. What the pack can actually give is settled further down,
+        // once its state is known: a tired pack cannot be made to deliver its rated current
+        // by asking harder, and pretending otherwise took the voltage somewhere no pack goes.
+        double wantedAmps = maxAmps * Math.pow(thr, 1.85);
+        amps = wantedAmps;
 
         // Hammering a pack gets less out of it than cruising does.
         //
@@ -547,6 +562,24 @@ public final class Quad {
         // "coming back" after a punch - and with only the instant part, the reading snapped
         // back the same frame, which never looks like a battery.
         double rSlow = resistance * 0.6 * tiredPack;
+
+        // How much of what was asked for the pack can actually deliver.
+        //
+        // A motor is not a current source. At a given throttle it draws what the voltage in
+        // front of it allows, so as the pack sags the current falls with it, and the two
+        // settle together somewhere below what the stick asked for. Taking the asked-for
+        // current regardless is what let a flight recording show five and a half volts across
+        // four cells - a number no lithium pack has ever reached and lived, and a sure sign
+        // the model was solving only half of the problem.
+        //
+        // Solved rather than guessed. Writing down what the two sentences above mean -
+        // I = Iw (Vopen - I R - S) / Vfull - and rearranging gives the answer in one line.
+        // The obvious loop does not converge here: on a tired pack it swings between almost
+        // nothing and almost everything and whichever pass ends last is the answer you keep.
+        double full = cells * 4.2;
+        amps = wantedAmps * Math.max(0, open - slowSag) / (full + wantedAmps * rNow);
+        mah -= (wantedAmps - amps) * greedy * 1000.0 * dt / 3600.0;  // only what was drawn
+
         slowSag += (amps * rSlow - slowSag) * Math.min(1, dt / 1.4);
         volts = Math.max(0.5, open - amps * rNow - slowSag);
     }

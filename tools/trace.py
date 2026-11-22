@@ -132,9 +132,13 @@ def complaints(rows, header, events):
             if len(vals) == 1:
                 found.append(f'{name} не менялся за весь полёт, хотя дрон летел — замерло')
 
-    crashes = [e for e in events if len(e) > 3 and e[3] in ('crash', 'bump')]
-    if len(crashes) > 20:
-        found.append(f'{len(crashes)} ударов — столько не налетаешь, похоже на залипший контакт')
+    # Scraping a wall at walking pace is what flying indoors is; it is not a finding. Only
+    # hits that would have broken something are worth counting.
+    hard = [e for e in events if len(e) > 4 and e[3] in ('crash', 'bump')
+            and re.search(r'at (\d+) km/h', e[4])
+            and int(re.search(r'at (\d+) km/h', e[4]).group(1)) > 25]
+    if len(hard) > 15:
+        found.append(f'{len(hard)} ударов быстрее 25 км/ч — многовато для одного вылета')
 
     return found
 
