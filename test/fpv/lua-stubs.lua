@@ -121,6 +121,10 @@ function square:HasStairs() return false end
 function square:hasSlopedSurface() return false end
 --- Where a thing set down at this point inside the square would rest, in storeys. Flat here.
 function square:getApparentZ() return 0 end
+function square:getStairsHeightMin() return 0 end
+function square:getStairsHeightMax() return 0 end
+function square:getSlopedSurfaceHeightMin() return 0 end
+function square:getSlopedSurfaceHeightMax() return 0 end
 function square:isSolid() return false end
 function square:isSolidTrans() return false end
 function square:isOutside() return true end

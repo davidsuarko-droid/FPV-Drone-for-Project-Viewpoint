@@ -956,19 +956,44 @@ local function squareFacts(sq, hasWindow, ax, ay)
     -- have both a staircase and a window beside it, and furniture is ignored on a window
     -- square on purpose - a window frame reads as see-through-and-solid across the whole
     -- square and would otherwise brick up the opening.
+    -- A staircase or a ramp, and how high its surface is here.
+    --
+    -- Asked in three ways on purpose, because two of them can fail for reasons that have
+    -- nothing to do with there being a staircase. The two questions used to be one `or`
+    -- expression inside one pcall, so either method missing lost both answers; and the height
+    -- used to come only from getApparentZ, which takes two floats, so if the bridge would not
+    -- hand it two floats there was no staircase as far as this mod was concerned.
+    --
+    -- All three are real methods of IsoGridSquare in this build - checked against the class
+    -- file, not remembered. getApparentZ(fx, fy) is the exact one: it lerps between 0.01,
+    -- 0.33, 0.66 and 1 by which of stairsB*/stairsM*/stairsT* the square holds, and returns
+    -- the level plus that fraction. getStairsHeightMin/Max give the same fractions for the
+    -- square as a whole without the level and without arguments, so they are the fallback.
     local top = 0
-    local stairs = tryNum(function()
-        return (sq:HasStairs() or sq:hasSlopedSurface()) and 1 or 0
-    end, 0) == 1
+    local stairs = tryNum(function() return sq:HasStairs() and 1 or 0 end, 0) == 1
+    if not stairs then
+        stairs = tryNum(function() return sq:hasSlopedSurface() and 1 or 0 end, 0) == 1
+    end
     if stairs then
-        -- The bit goes on whether or not the height comes back, so that the black box can
-        -- tell "the game never said there was a staircase" from "it did, and would not say
-        -- how high the step is". Those are different faults with different fixes, and one
-        -- flight with the bit tells them apart.
+        -- The bit goes on whether or not a height comes back, so that the black box can tell
+        -- "the game never said there was a staircase" from "it did, and would not say how
+        -- high the step is". Different faults, different fixes, one flight to tell them apart.
         f = f + 16
-        local z = tryNum(function() return sq:getApparentZ(ax or 0.5, ay or 0.5) end, nil)
         local base = tryNum(function() return sq:getZ() end, 0)
-        if z then top = math.max(0.3, math.min(STOREY, (z - base) * STOREY)) end
+        local z = tryNum(function() return sq:getApparentZ(ax or 0.5, ay or 0.5) end, nil)
+        if z then
+            top = (z - base) * STOREY
+        else
+            local lo = tryNum(function() return sq:getStairsHeightMin() end, nil)
+                    or tryNum(function() return sq:getSlopedSurfaceHeightMin() end, nil)
+            local hi = tryNum(function() return sq:getStairsHeightMax() end, nil)
+                    or tryNum(function() return sq:getSlopedSurfaceHeightMax() end, nil)
+            -- The middle of the square's own range: without the offset along the flight that
+            -- is the best there is, and it is wrong by at most a third of a storey at the
+            -- ends of the square rather than by a whole staircase.
+            if lo and hi then top = (lo + hi) * 0.5 * STOREY end
+        end
+        top = math.max(0, math.min(STOREY, top))
     end
 
     -- Only worth measuring when something see-through and solid is standing there.
