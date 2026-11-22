@@ -118,8 +118,20 @@ end
 --- has a window in it, every edge of that square is put to the game and the answers printed.
 --- Once a session, four lines, and then silence.
 local saidWindow = false
+local lookedForWindow = 0
 local function tellMeAboutThisWindow(cell, ix, iy, lvl, high)
     if saidWindow then return end
+    -- Silence is an answer too, and an easy one to miss. If the drone has flown past two
+    -- thousand squares' worth of ticks and the game has never once said "there is a window
+    -- here", then the question is wrong, not the houses - and that is worth a line of its own
+    -- rather than a log with nothing in it.
+    lookedForWindow = lookedForWindow + 1
+    if lookedForWindow == 2000 then
+        saidWindow = true
+        print("[FPVDrone] looked at 2000 squares and the game reported no window on any of"
+                .. " them - sq:getWindow() is not how this build finds windows")
+        return
+    end
     for dy = -1, 1 do
         for dx = -1, 1 do
             local sq = cell:getGridSquare(ix + dx, iy + dy, lvl)
