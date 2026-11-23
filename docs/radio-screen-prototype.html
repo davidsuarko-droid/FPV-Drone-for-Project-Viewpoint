@@ -446,38 +446,62 @@ function checks() {
 // escs, a video transmitter, an antenna, a camera, a receiver, a pack - and nine positions is a
 // job, not a craft. The plan cuts it to this, and the keys each part writes are exactly the ones
 // FPVDroneJ.predict(spec) reads, so the showcase lands on the craft one to one.
+// Drones are named by what they are for, and the names are the discipline's own: whoop,
+// cinewhoop, freestyle, racing, long range, cinelifter. A pilot who learns them here knows them
+// everywhere, and each one already carries its trade-off - a racing frame is light and fragile,
+// a long range one is efficient and slow to turn. The frame is what sets the class, so that is
+// where the word lives, and the screen says it out loud.
+const CLASSES = {
+  whoop:  { name: 'ВУП',        size: '65-85 мм', what: 'в комнате, не ломая мебель' },
+  cine:   { name: 'СИНЕВУП',    size: '3"',       what: 'снимать вблизи, влетать в окна' },
+  free:   { name: 'ФРИСТАЙЛ',   size: '5"',       what: 'трюки; то, на чём летает большинство' },
+  race:   { name: 'РЕЙСИНГ',    size: '5" лёгкая', what: 'скорость и ворота' },
+  long:   { name: 'ДАЛЬНОЛЁТ',  size: '7"',       what: 'далеко и экономно' },
+  lifter: { name: 'ГРУЗОВИК',   size: '7-10"',    what: 'таскать тяжёлое' },
+};
+
+// Four parts and two consumables, and each one moves exactly one of the four numbers below.
+// A real build is nine positions - frame, four motors, four props, a flight controller with its
+// escs, a video transmitter, an antenna, a camera, a receiver, a pack - and nine positions is a
+// job, not a craft. The plan cuts it to this, and the keys each part writes are exactly the ones
+// FPVDroneJ.predict(spec) reads, so the showcase lands on the craft one to one.
 const SLOTS = [
-  { id: 'frame', k: 'РАМА', moves: 'вес и сопротивление', keys: 'mass, drag', parts: [
-    { name: 'ТРУБА И ТЕКСТОЛИТ', mass: 140, drag: 1.45, have: true },
-    { name: 'КАРБОН 5", С РЫНКА', mass: 105, drag: 1.20, have: true },
-    { name: 'ФРИСТАЙЛ 5", ЦЕЛАЯ', mass: 95, drag: 1.12, have: false, from: 'хобби-магазин' },
+  { id: 'frame', k: 'РАМА', moves: 'класс, вес и сопротивление', keys: 'mass, drag', parts: [
+    { name: 'ФРИСТАЙЛ 5", САМОДЕЛ', cls: 'free', mass: 140, drag: 1.45, have: true,
+      from: 'труба и текстолит' },
+    { name: 'ФРИСТАЙЛ 5", КАРБОН', cls: 'free', mass: 105, drag: 1.20, have: true },
+    { name: 'РЕЙСИНГ 5"', cls: 'race', mass: 88, drag: 1.05, have: false, from: 'хобби-магазин' },
+    { name: 'ДАЛЬНОЛЁТ 7"', cls: 'long', mass: 150, drag: 1.30, have: false, from: 'хобби-магазин' },
+    { name: 'СИНЕВУП 3"', cls: 'cine', mass: 95, drag: 1.60, have: false, from: 'хобби-магазин' },
   ]},
   { id: 'power', k: 'СИЛОВАЯ ЧАСТЬ', moves: 'тягу и ток', keys: 'twr, maxAmps', parts: [
-    { name: 'С ДЕТСКОГО КВАДРИКА', thrust: 330, amp: 14, mass: 82, have: true },
-    { name: '2204 2300KV, 5043', thrust: 480, amp: 22, mass: 126, have: true },
-    { name: '2306 1750KV, 5136', thrust: 720, amp: 28, mass: 144, have: false, from: 'посылка на почте' },
+    { name: 'МОТОРЧИКИ С КВАДРИКА', thrust: 330, amp: 14, mass: 82, have: true,
+      from: 'детская игрушка' },
+    { name: '2204 2300KV', thrust: 480, amp: 22, mass: 126, have: true },
+    { name: '2207 1960KV', thrust: 720, amp: 28, mass: 144, have: false, from: 'посылка на почте' },
   ]},
   { id: 'fc', k: 'ПОЛЁТНЫЙ КОНТРОЛЛЕР', moves: 'отзывчивость; без него не летает',
     keys: 'отклик', parts: [
     { name: 'ПЛАТА ИЗ ХЛАМА', mass: 12, tau: 'вязкий', have: true },
     { name: 'ПЛАТА С РАДИОРЫНКА', mass: 10, tau: 'обычный', have: true },
-    { name: 'ЦЕЛЫЙ СТЕК', mass: 14, tau: 'острый', have: false, from: 'хобби-магазин' },
+    { name: 'СТЕК С РЕГУЛЯТОРАМИ', mass: 14, tau: 'острый', have: false, from: 'хобби-магазин' },
   ]},
-  { id: 'video', k: 'ВИДЕОМОДУЛЬ', moves: 'дальность связи', keys: 'range', parts: [
-    { name: '600 СТРОК, 25 мВт', mass: 42, link: 0.6, have: true },
-    { name: '1200 СТРОК, 200 мВт', mass: 53, link: 1.0, have: true },
-    { name: '1200 СТРОК, 600 мВт', mass: 66, link: 1.5, have: false, from: 'радиорынок' },
+  { id: 'video', k: 'КАМЕРА И ПЕРЕДАТЧИК', moves: 'дальность связи', keys: 'range', parts: [
+    { name: 'АНАЛОГ 600 ТВЛ, 25 мВт', mass: 42, link: 0.6, have: true },
+    { name: 'АНАЛОГ 1200 ТВЛ, 200 мВт', mass: 53, link: 1.0, have: true },
+    { name: 'АНАЛОГ 1200 ТВЛ, 600 мВт', mass: 66, link: 1.5, have: false, from: 'радиорынок' },
   ]},
   { id: 'pack', k: 'БАНКА  (расходник)', moves: 'время полёта', keys: 'cells, capacity, packR',
     parts: [
     { name: '3S 1100 ИЗ ШУРУПОВЁРТА', cells: 3, mah: 1100, packR: 42, mass: 180, have: true },
     { name: '4S 1300', cells: 4, mah: 1300, packR: 24, mass: 195, have: true },
-    { name: '6S 1400', cells: 6, mah: 1400, packR: 14, mass: 230, have: false, from: 'магазин электроники' },
+    { name: '6S 1400', cells: 6, mah: 1400, packR: 14, mass: 230, have: false,
+      from: 'магазин электроники' },
   ]},
   { id: 'props', k: 'ВИНТЫ  (расходник)', moves: 'ломаются при крашах', keys: '-', parts: [
     { name: 'САМОДЕЛ ИЗ ЛИНЕЙКИ', mass: 10, have: true },
-    { name: 'ЦЕЛЫЙ КОМПЛЕКТ', mass: 14, have: true },
-    { name: 'ЗАПАС НА ТРИ КРАША', mass: 14, have: false, from: 'пластик' },
+    { name: '5043 ТРЁХЛОПАСТНЫЕ', mass: 14, have: true },
+    { name: '5136 ФРИСТАЙЛ', mass: 16, have: false, from: 'хобби-магазин' },
   ]},
 ];
 
@@ -509,7 +533,8 @@ function rig() {
   };
   const out = Object.entries(set)
     .filter(([k, v]) => LIMITS[k] && (v < LIMITS[k][0] || v > LIMITS[k][1]));
-  return { massG, thrustG, twr, rangeM, set, out, videoM: Math.round(rangeM * 1.15), p: q };
+  return { massG, thrustG, twr, rangeM, set, out, videoM: Math.round(rangeM * 1.15),
+           cls: CLASSES[q.frame.cls], p: q };
 }
 // The last answer FPVDroneJ.predict() gave, with the build it was measured on. The screen does
 // not model speed or endurance - it asks, prints, and says plainly when the answer is stale.
@@ -683,6 +708,7 @@ function panelDrone() {
       ? 'Стики не доходят до моторов: ' + block + '.' : 'Стики управляют дроном.'}</p>
     <div class="big"><b>${PHYS.halfMinutes === null ? '?' : PHYS.halfMinutes}</b><span>МИНУТ НА ПОЛГАЗА<br>${PHYS.canHover ? 'на висении - ' + (PHYS.hoverMinutes || '?') : 'висеть не может'}</span></div>
     <div class="rows" style="margin-top:8px">
+      ${row('КЛАСС', r.cls.name + '  ' + r.cls.size, true)}
       ${row('РЕЖИМ', (S.mode === '3d' ? '3D' : S.mode === 'angle' ? 'ANGLE' : 'ACRO')
         + (S.modeCam ? '  (тумблер у камеры)' : ''))}
       ${hasTx('tele') ? `
@@ -861,11 +887,11 @@ function panelCal() {
 // Real rate presets with the numbers a pilot would actually be given, and what each is for.
 // They teach as much as they configure: picking one and feeling the difference is the lesson.
 const PRESETS = {
-  'НОВИЧОК':    { rate: 400,  centre: 150, expo: 0.40, for: 'спокойно, прощает' },
-  'BETAFLIGHT': { rate: 670,  centre: 200, expo: 0.54, for: 'заводские, с любого квада' },
-  'ФРИСТАЙЛ':   { rate: 800,  centre: 230, expo: 0.60, for: 'на чём летает большинство' },
-  'ГОНКА':      { rate: 1000, centre: 280, expo: 0.45, for: 'резко, без запаса' },
-  'КИНО':       { rate: 300,  centre: 120, expo: 0.30, for: 'плавно, для съёмки' },
+  'НОВИЧОК':   { rate: 400,  centre: 150, expo: 0.40, for: 'спокойно, прощает' },
+  'ЗАВОДСКИЕ': { rate: 670,  centre: 200, expo: 0.54, for: 'Betaflight по умолчанию' },
+  'ФРИСТАЙЛ':  { rate: 800,  centre: 230, expo: 0.60, for: 'трюки; на чём летает большинство' },
+  'РЕЙСИНГ':   { rate: 1000, centre: 280, expo: 0.45, for: 'резко, без запаса' },
+  'СИНЕМАТИК': { rate: 300,  centre: 120, expo: 0.30, for: 'плавно, для съёмки' },
 };
 const AXIS_MARK = { roll: '──', pitch: '··', yaw: '∙─' };
 
@@ -1253,6 +1279,8 @@ function panelBuild() {
 
   const inner = `<div class="two">
       <div>
+        <p class="bright" style="margin:0">${r.cls.name} · ${r.cls.size}</p>
+        <p class="hint" style="margin:2px 0 10px">${r.cls.what}</p>
         <div class="rows">${slots}</div>
         <div class="rows" style="margin-top:14px;border-top:1px solid currentColor;padding-top:8px">
           ${stat('ТЯГОВООРУЖЁННОСТЬ', r.twr.toFixed(1) + ' : 1', r.twr / 10)}
