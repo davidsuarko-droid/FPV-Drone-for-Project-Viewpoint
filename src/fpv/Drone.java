@@ -195,7 +195,77 @@ public final class Drone {
      * squares: nine squares round the drone - what stands in each, and how tall it is.
      * edges:   thirty-two lines between squares - window, glass, frame, blocked, door, fence.
      */
-    private record Facts(int ix, int iy, int[] squares, double[] tops, int[] edges) { }
+    record Facts(int ix, int iy, int[] squares, double[] tops, int[] edges) { }
+
+    // ---- what the debug overlay needs to draw what the model believes
+    //
+    // Read-only, and named for what they are rather than for the fields behind them: the overlay
+    // works in the game's own units, which is what the facts are already in.
+
+    static Facts seenFacts() { return seen; }
+
+    /** The square the drone is over, in the game's coordinates. */
+    static double droneSquareX() { return homeX + quad.pos[0]; }
+    static double droneSquareY() { return homeY - quad.pos[1]; }
+
+    /** The square the facts were gathered around - the same block the model flies by. */
+    static double homeSquareX() { return Math.floor(droneSquareX()); }
+    static double homeSquareY() { return Math.floor(droneSquareY()); }
+
+    static double homeLevel() { return homeZ; }
+
+    /** How far the drone is above its launch point, metres. */
+    static double droneUpM() { return quad.pos[2]; }
+
+    static double hitRadiusM() { return hitRadius; }
+
+    // ---- the debug bench: swapping builds, a fresh pack, and undoing a crash
+    //
+    // All three are for testing and say so. A pilot comparing two airframes used to have to
+    // edit the settings page, which rewrites the drone he flies and takes a flight to undo; and
+    // half the things worth testing - what a weak build does on a stairwell, what a flat pack
+    // does on the way home - take ten minutes of flying to reach by hand.
+
+    /**
+     * Build this airframe now, in the words of the settings page.
+     *
+     * The names, the units and the limits are Predict's, deliberately: a bench that builds
+     * something the shop window cannot describe is a bench that tests a different drone. What
+     * comes back is the list of knobs that had to be clamped, empty when none were.
+     */
+    public static String applySpec(String spec) {
+        StringBuilder clamped = new StringBuilder();
+        int wasCells = quad.cells;
+        double wasCapacity = quad.capacityMah;
+        Predict.applySpec(quad, Predict.parse(spec), clamped);
+        quad.hoverVolts = quad.cells * 3.7;
+        // A different number of cells, or a different capacity, is a different pack - you
+        // unplugged one and plugged another in. The charge cannot carry over, and leaving it
+        // made the bench lie in the worst direction: six cells with three cells' worth of volts
+        // sags to (12.6/22.2)^2, a third of the thrust, so the strongest build on the bench flew
+        // like the weakest and the numbers said six cells were worse than three. predict() gets
+        // this right by resetting the pack after the spec; the bench builds on the live drone,
+        // so it has to do the same here.
+        if (quad.cells != wasCells || quad.capacityMah != wasCapacity) freshPack();
+        Recorder.event(flightSeconds, "debug/build", spec);
+        Main.info("debug: built " + spec);
+        return clamped.toString();
+    }
+
+    /** A new pack, as if just plugged in. The airframe, the weather and the wear stay. */
+    public static void freshPack() {
+        quad.mah = 0;
+        quad.volts = quad.fullVolts();
+        quad.packC = Double.NaN;
+        Recorder.event(flightSeconds, "debug/pack", "fresh");
+    }
+
+    /** Undo a crash where it stands, so a test does not need a walk back. */
+    public static void uncrash() {
+        crashed = false;
+        status = "uncrashed by hand";
+        Recorder.event(flightSeconds, "debug/uncrash", "");
+    }
 
     private static final Facts NOTHING_SEEN =
             new Facts(0, 0, new int[9], new double[9], new int[32]);
@@ -271,6 +341,10 @@ public final class Drone {
             }
         }
         frames = ctx.view().listen(Drone::onFrame);
+        // The debug view draws nothing until the pilot asks for it, but the frame it needs - the
+        // renderer's own matrices - only comes through a draw listener, so the listener goes on
+        // now and costs nothing while the view is off.
+        Overlay.attach(ctx);
         Main.info("drone addon attached");
     }
 
@@ -278,6 +352,7 @@ public final class Drone {
         land();
         GamePad.forget();
         if (frames != null) { frames.close(); frames = null; }
+        Overlay.detach();
         ctx = null;
     }
 

@@ -45,7 +45,41 @@ public final class InputTest {
         armCanBeBoundLikeAnythingElse();
         theBlackBoxRowMatchesItsHeader();
         thePayloadOnlyLogsWhenItChanges();
+        swappingThePackChargesIt();
         System.out.println("InputTest: " + checks + " checks passed");
+    }
+
+    /**
+     * Building a different pack on the bench gives you a charged one.
+     *
+     * Thrust goes as the square of the voltage - sag is (volts / hoverVolts)^2 - so six cells
+     * holding three cells' worth of charge make a third of their thrust. Without this, the
+     * strongest build on the bench flew like the weakest, and the bench reported that six cells
+     * were worse than three. That is the one failure mode a bench must not have: it does not
+     * crash, it lies, and it lies about the thing you built it to measure.
+     */
+    private static void swappingThePackChargesIt() {
+        Quad q = new Quad();
+        q.cells = 3;
+        q.hoverVolts = 3 * 3.7;
+        q.volts = q.fullVolts();
+        q.mah = 400;
+        StringBuilder bad = new StringBuilder();
+        Predict.applySpec(q, Predict.parse("cells=6;capacity=1400;"), bad);
+        q.hoverVolts = q.cells * 3.7;
+        // Predict alone leaves the charge where it was: that is what Drone.applySpec has to fix.
+        check("six cells now", q.cells == 6);
+        check("and the raw spec left the old voltage behind", q.volts < q.fullVolts() * 0.75);
+
+        // Through the drone, the way the bench builds, the pack comes up full and empty of use.
+        Drone.applySpec("cells=6;capacity=1400;");
+        check("the bench charges a swapped pack", near(Drone.quad.volts, Drone.quad.fullVolts()));
+        check("and it has not been used yet", near(Drone.quad.mah, 0));
+        // Changing nothing about the pack must not quietly refill it mid-flight.
+        Drone.quad.mah = 500;
+        double was = Drone.quad.mah;
+        Drone.applySpec("twr=7.0;");
+        check("a build that leaves the pack alone does not refill it", near(Drone.quad.mah, was));
     }
 
     /**
