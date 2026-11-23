@@ -202,8 +202,31 @@ function FPVSound.sweep()
 end
 
 --- One-shot at a drone, for the crack of one hitting something.
-function FPVSound.bang(x, y, z)
+--- One shot, from the drone's direction but next to the pilot - and heard whatever happens.
+---
+--- The free emitters are a pool, and a pool runs out: when it did, this quietly played
+--- nothing. That is the whole of "sometimes it does not sound" - and it was unpredictable from
+--- the pilot's seat, because what empties the pool is everything else in the world making
+--- noise, not anything the drone did. The player's own emitter is always there, so when the
+--- pool has nothing left the sound comes from the pilot instead of not coming at all: slightly
+--- wrong direction beats silence, and a drone is heard through goggles, not through a room.
+local function oneShot(name, x, y, z)
     local sx, sy, sz = placeFor({}, x, y, z, 1)
+    local played = false
     local ok, e = pcall(function() return getWorld():getFreeEmitter(sx, sy, sz) end)
-    if ok and e then pcall(function() e:playSound("FPVDroneCrash") end) end
+    if ok and e then
+        played = pcall(function() e:playSound(name) end)
+    end
+    if not played then
+        pcall(function() getPlayer():getEmitter():playSound(name) end)
+    end
+end
+
+function FPVSound.bang(x, y, z)
+    oneShot("FPVDroneCrash", x, y, z)
+end
+
+--- A pane going. Its own clip: the crash one is a hiss, and a hiss is not a window.
+function FPVSound.glass(x, y, z)
+    oneShot("FPVDroneGlass", x, y, z)
 end

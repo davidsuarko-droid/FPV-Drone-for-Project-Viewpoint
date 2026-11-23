@@ -15,6 +15,19 @@ module Base
         }
     }
 
+    /* A pane going, and the pieces landing. Its own clip, because the crash clip played for
+       glass is a hiss and reads as static rather than as a window. */
+    sound FPVDroneGlass
+    {
+        category = Item,
+        clip
+        {
+            file = media/sound/fpv_glass.wav,
+            distanceMax = 45,
+            volume = 1.0,
+        }
+    }
+
     /* Hitting something: the snap of plastic, then the body on the ground. */
     sound FPVDroneCrash
     {

@@ -38,6 +38,13 @@ local osd
 local kbThrottle = 0
 local noiseTimer = 0
 
+--- Whether the last frame was already going through this pane.
+---
+--- The model holds its "through glass" flag for ten frames, so that Lua gets a chance to break
+--- the pane before the model charges for it again. Read without an edge, that is the same
+--- smash three times over: three cracks for one window.
+local wasSmashed = false
+
 --- What is left of the last pane, one down to zero. Set where the glass breaks, read where the
 --- picture is drawn - and kept here, next to the other thing the render loop owns, because a
 --- variable declared far from its use is how three of them got deleted by patches.
@@ -1355,13 +1362,46 @@ local function pushSolidMap()
     -- Glass gives way to something arriving fast enough. The flight model has already decided
     -- - it is the one that knows the speed into the pane rather than over the ground - and
     -- only the game thread may break it.
-    if (T.smashed or 0) == 1 then
-        local into = cell:getGridSquare(math.floor(T.hitX), math.floor(T.hitY), lvl)
-        local here = cell:getGridSquare(ix, iy, lvl)
-        local window = nil
-        if into and here then pcall(function() window = here:getWindowTo(into) end) end
-        if not window and into and here then
-            pcall(function() window = into:getWindowTo(here) end)
+    if (T.smashed or 0) == 1 and not wasSmashed then
+        -- The crack, first, and whatever else happens.
+        --
+        -- It used to be played inside "if the window object was found and is whole", which is
+        -- why it sometimes did not sound at all: find the wrong square and nothing happens -
+        -- no glass, no noise, no crack - and from the pilot's chair that looks like the sound
+        -- being unreliable. The flight model has already decided this was glass and taken a
+        -- third of the speed for it; the pilot is owed the sound whether or not Lua then
+        -- manages to find the pane in the world.
+        FPVSound.glass(T.wx or 0, T.wy or 0, T.wlevel or 0)
+
+        -- And now the pane itself, which does need the right square.
+        --
+        -- Looked for across both storeys and across the corner. The square was taken from the
+        -- push vector alone, and two squares that meet only at a corner have no edge between
+        -- them, so getWindowTo answers nothing: a pane taken on the diagonal was never broken,
+        -- never made a noise, and never told anyone why. The storey below is tried because a
+        -- drone a few centimetres over the floor line is on the storey above the window it is
+        -- going through.
+        local hx, hy = math.floor(T.hitX or 0), math.floor(T.hitY or 0)
+        local window, pane
+        local function look(ax, ay, bx, by, l)
+            if window then return end
+            local a = cell:getGridSquare(ax, ay, l)
+            local b = cell:getGridSquare(bx, by, l)
+            if not a or not b then return end
+            local got
+            pcall(function() got = a:getWindowTo(b) end)
+            if not got then pcall(function() got = b:getWindowTo(a) end) end
+            if got then window, pane = got, l end
+        end
+        for _, l in ipairs({ lvl, lvl - 1 }) do
+            look(ix, iy, hx, hy, l)
+            if hx ~= ix and hy ~= iy then
+                -- The corner case, literally: step round it both ways.
+                look(ix, iy, hx, iy, l)
+                look(ix, iy, ix, hy, l)
+                look(hx, iy, hx, hy, l)
+                look(ix, hy, hx, hy, l)
+            end
         end
         if window then
             local whole = tryNum(function()
@@ -1369,20 +1409,12 @@ local function pushSolidMap()
             end, 1) == 1
             if whole then
                 pcall(function() window:smashWindow() end)
-                -- The crack, heard from the pilot's chair.
-                --
-                -- The game plays its own glass at the window, and the ears are the
-                -- character's: fifty metres away the pane goes and you hear nothing. The
-                -- motors had this exact problem and it was solved by parking a source near
-                -- the pilot on the line to the drone - so the smash uses the same one.
-                FPVSound.bang(T.wx or 0, T.wy or 0, T.wlevel or 0)
-                -- And the noise itself, which is for the zombies rather than for the ears.
-                pcall(function()
-                    addSound(getPlayer(), math.floor(T.hitX), math.floor(T.hitY), lvl, 18, 18)
-                end)
+                -- The noise, which is for the zombies rather than for the ears.
+                pcall(function() addSound(getPlayer(), hx, hy, pane, 18, 18) end)
             end
         end
     end
+    wasSmashed = (T.smashed or 0) == 1
 
 
     -- Under a roof there is no weather wind, so the flight model is told where it is.

@@ -40,6 +40,7 @@ public final class MakeSounds {
         Files.createDirectories(dir);
         Files.write(dir.resolve("fpv_motor.wav"), wav(motor()));
         Files.write(dir.resolve("fpv_crash.wav"), wav(crash()));
+        Files.write(dir.resolve("fpv_glass.wav"), wav(glass()));
         System.out.println("written to " + dir.toAbsolutePath());
     }
 
@@ -121,6 +122,42 @@ public final class MakeSounds {
             out[i] = crack + thud + skitter;
         }
         normalise(out, 0.9);
+        return out;
+    }
+
+    /**
+     * A pane going, and then the pieces landing.
+     *
+     * The drone used to play the crash clip for this, because that was the only bang there
+     * was, and the pilot heard it for what it is: a hiss, like static at an explosion. Glass
+     * is the opposite of a thud - almost nothing below two kilohertz - so the body here is
+     * white noise with the low end differentiated out of it, decaying fast, and the tail is a
+     * couple of dozen short bright rings scattered over half a second, which is what shards
+     * on a floor actually are.
+     */
+    private static double[] glass() {
+        int n = RATE * 9 / 10;
+        double[] out = new double[n];
+        Random rnd = new Random(11);
+        double hp = 0, prev = 0;
+        for (int i = 0; i < n; i++) {
+            double t = (double) i / RATE;
+            double white = rnd.nextDouble() * 2 - 1;
+            // A one pole difference, which is all the high pass this needs.
+            hp = 0.85 * (hp + white - prev);
+            prev = white;
+            out[i] = hp * Math.exp(-t * 26) * 0.9;
+        }
+        for (int k = 0; k < 20; k++) {
+            int at = (int) (RATE * (0.03 + rnd.nextDouble() * 0.55));
+            double freq = 2200 + rnd.nextDouble() * 4400;
+            double amp = 0.30 * (1 - (double) at / n);
+            for (int i = at; i < Math.min(n, at + RATE / 12); i++) {
+                double dt = (double) (i - at) / RATE;
+                out[i] += Math.sin(2 * Math.PI * freq * dt) * amp * Math.exp(-dt * 55);
+            }
+        }
+        normalise(out, 0.92);
         return out;
     }
 
