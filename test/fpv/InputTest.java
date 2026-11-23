@@ -44,7 +44,46 @@ public final class InputTest {
         disarmStopsTheMotorsInEveryMode();
         armCanBeBoundLikeAnythingElse();
         theBlackBoxRowMatchesItsHeader();
+        thePayloadOnlyLogsWhenItChanges();
         System.out.println("InputTest: " + checks + " checks passed");
+    }
+
+    /**
+     * Setting the payload to what it already is writes nothing.
+     *
+     * It arrives from a key press today, so one call is one event. The moment it arrives from a
+     * switch on the transmitter it will arrive every frame - a switch is read every frame - and
+     * a black box that writes a row per frame is the one thing the brief rules out. The guard
+     * belongs here rather than at the call site, where it has to be remembered.
+     */
+    private static void thePayloadOnlyLogsWhenItChanges() {
+        java.nio.file.Path dir = null;
+        try {
+            dir = java.nio.file.Files.createTempDirectory("fpv-load");
+            System.setProperty("user.home", dir.toString());
+            Recorder.enabled(true);
+            Drone.payload(0);
+            for (int i = 0; i < 300; i++) Drone.payload(1);     // five seconds of a held switch
+            Drone.payload(2);
+            for (int i = 0; i < 300; i++) Drone.payload(2);
+            Recorder.enabled(false);
+
+            java.nio.file.Path csv;
+            try (java.util.stream.Stream<java.nio.file.Path> walk =
+                         java.nio.file.Files.walk(dir)) {
+                csv = walk.filter(f -> f.getFileName().toString().endsWith(".csv"))
+                        .findFirst().orElse(null);
+            }
+            long rows = csv == null ? -1 : java.nio.file.Files.readAllLines(csv).stream()
+                    .filter(l -> l.contains("payload")).count();
+            check("six hundred calls, two events: got " + rows, rows == 2);
+            check("and the state is the last one asked for", Drone.payload() == 2);
+            Drone.payload(0);
+        } catch (java.io.IOException e) {
+            throw new AssertionError("payload log: " + e);
+        } finally {
+            Recorder.enabled(false);
+        }
     }
 
     /**

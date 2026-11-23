@@ -191,6 +191,33 @@ public final class Recorder {
         Thread t = writer;
         writer = null;
         if (t != null) t.interrupt();
+        // Whatever was still queued belongs in the file. Interrupting the writer and walking
+        // away threw those lines out, and they are the worst ones to lose: the last rows before
+        // the recording stopped are the rows next to whatever made someone stop it. Writing them
+        // here is safe because the writer has already been told to stand down.
+        flushRest();
+    }
+
+    /** Write out what is left in the queue, on the caller's thread, once nobody else will. */
+    private static void flushRest() {
+        String[] batch;
+        synchronized (queue) {
+            if (queue.isEmpty()) return;
+            batch = queue.toArray(new String[0]);
+            queue.clear();
+        }
+        if (file == null || broken) return;
+        try (BufferedWriter out = Files.newBufferedWriter(file, StandardCharsets.UTF_8,
+                StandardOpenOption.CREATE, StandardOpenOption.APPEND)) {
+            for (String line : batch) {
+                out.write(line);
+                out.newLine();
+                written += line.length() + 1;
+            }
+        } catch (IOException e) {
+            broken = true;
+            Main.warn("flight recorder could not write its last lines (" + e + ")");
+        }
     }
 
     private static Path where() {

@@ -446,6 +446,42 @@ public final class Drone {
     /** How good the video link is right now, 1 clean and 0 nothing but noise. */
     public static double linkQuality() { return Math.max(0, Math.min(1, signal)); }
 
+    /**
+     * What is hanging under the drone: 0 nothing, 1 a charge, 2 a charge with a live fuse.
+     *
+     * There is no charge to hang yet - the item, the recipes and the channel that arms it are
+     * all still ahead. What exists is this state and the word the goggles put over the flight
+     * mode, because the pilot asked for that word first and he is right to: a live fuse under
+     * the airframe is the one thing he must never have to wonder about. Until the item lands,
+     * the state is moved by hand from the goggles, which is also how it will be tested after.
+     */
+    private static int payload;
+
+    public static void payload(int state) {
+        int want = Math.max(0, Math.min(2, state));
+        // Only on a change. Today this arrives from a key press, so one call is one event; the
+        // moment it arrives from a switch on the transmitter it will arrive every frame, and a
+        // black box that writes a row per frame is the one thing the brief forbids outright.
+        // Cheaper to make that impossible here than to remember it at the call site.
+        if (want == payload) return;
+        payload = want;
+        Recorder.event(flightSeconds, "payload", String.valueOf(payload));
+    }
+
+    public static int payload() { return payload; }
+
+    /**
+     * The build screen's numbers, from this model rather than from a formula of the screen's own.
+     *
+     * Asked for when the screen opens and after a part is swapped, never per frame: it flies the
+     * airframe for a few minutes of model time, which is a few milliseconds of real time but not
+     * a thing to do sixty times a second. See Predict for why the screen stopped doing its own
+     * arithmetic.
+     */
+    public static String predict(String spec) {
+        return Predict.numbers(quad, rangeM, spec);
+    }
+
     public static void weather(double tempC, double rain) {
         quad.ambientC = Double.isFinite(tempC) ? tempC : 20;
         // Kept as the weather said it, and handed to the model with the shelter applied - see
@@ -1472,6 +1508,7 @@ public final class Drone {
         if (noCrash) { status = "bumped: " + why; return; }
         if (crashed) return;
         crashed = true;
+        payload = 0;                                // whatever was hanging under it is down there now
         setArmed(false, "the drone was put away");
         status = "crashed: " + why;
         Main.info(status);
@@ -1607,6 +1644,7 @@ public final class Drone {
         add(b, "smashed", smashed ? 1 : 0);          // Lua breaks the pane the model has just gone through
         add(b, "radio", radio.connected() ? 1 : 0);
         add(b, "windDeg", windDeg);
+        add(b, "payload", payload);                 // 0 nothing, 1 a charge, 2 its fuse live
         b.append(',').append(status.replace(',', ' '));   // the status has no name: it is the rest
         namesTaken = true;
         return b.toString();
