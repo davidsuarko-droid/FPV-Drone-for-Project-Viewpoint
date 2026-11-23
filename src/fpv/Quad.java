@@ -371,7 +371,17 @@ public final class Quad {
         sag *= density;
         double thr = armed ? Math.max(0, Math.min(1, throttle)) : 0;
         double asked;
-        if (mode3D) {
+        if (!armed) {
+            // Disarmed means stopped, and it has to be said separately because of what zero
+            // means in each mode. In angle and acro a zero stick is already no thrust, so
+            // dropping the throttle to zero was enough. In 3D a zero stick is FULL REVERSE -
+            // the centre is where the motors stop - so the same zero used to turn a disarmed
+            // quad into one driving itself at the ground, at sixty amps, because thr came back
+            // out of the branch below as abs(-1). Both numbers belong to a flying drone, and a
+            // disarmed one is not flying.
+            asked = 0;
+            thr = 0;
+        } else if (mode3D) {
             double t = (thr - 0.5) * 2;                 // centre stick is motors stopped
             asked = twr * mass * G * sag * Math.signum(t) * t * t;
             thr = Math.abs(t);                          // the pack sees the same current either way

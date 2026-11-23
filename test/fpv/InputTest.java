@@ -41,7 +41,44 @@ public final class InputTest {
         calibrationFileSurvivesNonsense();
         theSnapshotNamesEveryStep();
         theChecksFindTheUsualMistakes();
+        disarmStopsTheMotorsInEveryMode();
         System.out.println("InputTest: " + checks + " checks passed");
+    }
+
+    /**
+     * A disarmed quad makes no thrust and draws no current, in either mode.
+     *
+     * In angle and acro a zero stick already meant no thrust, so this was true by accident. In
+     * 3D the centre of the stick is where the motors stop, so a zero stick is full reverse: a
+     * "disarmed" quad used to drive itself at the ground at fifty metres a second while pulling
+     * sixty amps. The screen says "disarm works in the air, the motors stop at once", and that
+     * sentence has to be true in every mode, not in two of three.
+     */
+    private static void disarmStopsTheMotorsInEveryMode() {
+        for (boolean threeD : new boolean[] { false, true }) {
+            Quad q = new Quad();
+            q.mode3D = threeD;
+            q.armed = true;
+            q.throttle = threeD ? 0.85 : 0.7;             // climbing in both cases
+            for (int i = 0; i < 100; i++) q.step(0.01);
+            final String where = threeD ? "3D" : "acro";
+            check("climbing before the disarm in " + where, q.vel[2] > 1);
+            check("drawing current before the disarm in " + where, q.amps > 1);
+
+            q.armed = false;
+            q.throttle = 0;
+            q.step(0.01);
+            check("no current the frame after a disarm in " + where, near(q.amps, 0, 1e-9));
+            double before = q.vel[2];
+            for (int i = 0; i < 100; i++) q.step(0.01);
+            // A quad that stopped falls: gravity, plus the air pushing back on twenty metres a
+            // second of climb, costs about fifteen. One that reversed instead loses seventy in
+            // the same second and ends up going down faster than it ever went up. The gap
+            // between the two is wide enough that a loose bound tells them apart.
+            check("falls after a disarm in " + where + ", not driven down", q.vel[2] > before - 30);
+            check("never goes down faster than it climbed in " + where, q.vel[2] > -20);
+            check("still no current a second later in " + where, near(q.amps, 0, 1e-9));
+        }
     }
 
     /** A radio with nothing wired up, so each check says what it means to set. */
