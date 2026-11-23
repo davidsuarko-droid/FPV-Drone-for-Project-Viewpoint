@@ -22,6 +22,14 @@ local KEY_LAUNCH    = Keyboard.KEY_F8     -- put the drone down / pick it up
 -- No arm key: the throttle held at the bottom arms it, from a radio or from the keyboard, and
 -- F6 is what Rax's cheat menu opens with.
 local KEY_MODE      = Keyboard.KEY_F7     -- acro / angle, for radios with no spare switch
+--- Arm and disarm from the keyboard.
+---
+--- There was no such key at all. The radio arms by holding the throttle down, and anyone
+--- flying without a radio - which is every first flight, and the whole keyboard mode - had no
+--- way to arm whatsoever: the wizard even printed "keyboard only (F9)" for a key that did not
+--- exist. The guard against arming with the throttle up lives in Drone.arm, so this is one
+--- line that asks for the opposite of what it is now.
+local KEY_ARM       = Keyboard.KEY_F9
 local KEY_CALIBRATE = Keyboard.KEY_F10    -- окно настройки аппаратуры
 
 local THROTTLE_RATE = 1.6                 -- per second, when flying on the keyboard
@@ -871,6 +879,8 @@ local function onKey(key)
             kbThrottle = 0
             FPVDroneJ.launch(p:getX(), p:getY(), p:getZ(), playerYawDegrees(p))
         end
+    elseif key == KEY_ARM then
+        FPVDroneJ.arm(T.armed ~= 1)
     elseif key == KEY_MODE then
         FPVDroneJ.mode(T.angle ~= 1)
     elseif key == KEY_CALIBRATE then

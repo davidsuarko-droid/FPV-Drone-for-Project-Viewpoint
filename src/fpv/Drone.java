@@ -342,13 +342,23 @@ public final class Drone {
             // The reverse switches sit on top of whatever the calibration found, so a stick can
             // be turned round without redoing it, and a fresh calibration does not undo them.
             java.util.Arrays.fill(radio.flip, false);
-            radio.flip[radio.chRoll] = s.toggle("invRoll");
-            radio.flip[radio.chPitch] = s.toggle("invPitch");
-            radio.flip[radio.chThrottle] = s.toggle("invThrottle");
-            radio.flip[radio.chYaw] = s.toggle("invYaw");
+            setFlip(radio.chRoll, s.toggle("invRoll"));
+            setFlip(radio.chPitch, s.toggle("invPitch"));
+            setFlip(radio.chThrottle, s.toggle("invThrottle"));
+            setFlip(radio.chYaw, s.toggle("invYaw"));
         } catch (Throwable t) {
             Main.warn("settings: using defaults (" + t + ")");
         }
+    }
+
+    /**
+     * A reverse switch, by channel number. The channel can be -1 - a hand edited calibration
+     * file, a function left unbound - and an index of -1 threw halfway down readSettings, so
+     * everything below that line quietly stopped being applied and the log said "using
+     * defaults" with no hint of which line.
+     */
+    private static void setFlip(int channel, boolean on) {
+        if (channel >= 0 && channel < Radio.CHANNELS) radio.flip[channel] = on;
     }
 
     /** 0 (or anything out of range) means "not a button, use the channel". */
@@ -941,6 +951,29 @@ public final class Drone {
     }
 
     /**
+     * Why the sticks are not reaching the motors right now, and "" when they are.
+     *
+     * The chain has five places that can swallow a command and each of them used to say so only
+     * by not doing anything. One sentence, in the order the frame checks them, is the difference
+     * between "the mod is broken" and "the pack is flat".
+     */
+    static String blockReason() {
+        if (!flying) return "the drone is put away";
+        if (crashed) return "crashed - land and put it out again";
+        if (signal <= 0) return "no video link";
+        if (quad.soc() <= 0) return "pack empty";
+        if (!quad.armed) {
+            return armBlocked ? "disarmed by hand - move the throttle up, then down again"
+                              : "disarmed - hold the throttle at the bottom to arm";
+        }
+        if (radio.binding >= 0) return "waiting for a stick to bind";
+        return "";
+    }
+
+    /** Seconds into this flight, for stamping diagnostic lines next to the black box's rows. */
+    static double flightTime() { return flightSeconds; }
+
+    /**
      * Give the camera back. The view is asked to return to whatever it was before the flight
      * first, and the hold is only let go a few frames later - drop it in the same breath and
      * Viewpoint stays in first person, which looks exactly like being stuck inside the drone.
@@ -1060,7 +1093,7 @@ public final class Drone {
                 if (armSwitchWas != null && want != armSwitchWas) arm(want);
                 armSwitchWas = want;
             }
-            if (radio.hasModeSource()) modeSwitch(radio.switchPos(radio.chMode));
+            if (radio.hasModeSource()) modeSwitch(radio.modePos());
         } else {
             keyboard = true;
             quad.stickRoll = kbRoll;

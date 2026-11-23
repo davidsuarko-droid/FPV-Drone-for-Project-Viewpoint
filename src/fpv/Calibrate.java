@@ -88,13 +88,17 @@ public final class Calibrate {
 
         // ---- 3. which channel is which, and which way round
         say("");
-        radio.chThrottle = learnAxis("Throttle: push it all the way UP", true);
-        radio.chRoll = learnAxis("Roll: hold the right stick RIGHT", false);
-        radio.chPitch = learnAxis("Pitch: push the pitch stick AWAY from you (nose down)", false);
-        radio.chYaw = learnAxis("Yaw: hold the yaw stick RIGHT", false);
+        radio.chThrottle = learnAxis("Throttle: push it all the way UP", true, radio.chThrottle);
+        radio.chRoll = learnAxis("Roll: hold the right stick RIGHT", false, radio.chRoll);
+        radio.chPitch = learnAxis("Pitch: push the pitch stick AWAY from you (nose down)", false,
+                radio.chPitch);
+        radio.chYaw = learnAxis("Yaw: hold the yaw stick RIGHT", false, radio.chYaw);
 
         // The throttle rests at one end, so its centre is meaningless: put it in the middle.
-        radio.mid[radio.chThrottle] = (radio.min[radio.chThrottle] + radio.max[radio.chThrottle]) * 0.5f;
+        int thr = radio.chThrottle;
+        if (thr >= 0 && thr < Radio.CHANNELS) {
+            radio.mid[thr] = (radio.min[thr] + radio.max[thr]) * 0.5f;
+        }
 
         // ---- 4. the switches
         say("");
@@ -113,8 +117,12 @@ public final class Calibrate {
         say("roll     = channel " + (radio.chRoll + 1) + reversedNote(radio.chRoll));
         say("pitch    = channel " + (radio.chPitch + 1) + reversedNote(radio.chPitch));
         say("yaw      = channel " + (radio.chYaw + 1) + reversedNote(radio.chYaw));
+        // No key arms the drone: F9 was written here and never bound, which sent pilots looking
+        // for a key that does nothing. Arming without a switch is the throttle held at the
+        // bottom, or the Arm button in Viewpoint's own settings window.
         say("arm      = " + (radio.armButton > 0 ? "button " + radio.armButton
-                : radio.chArm >= 0 ? "channel " + (radio.chArm + 1) : "keyboard only (F9)"));
+                : radio.chArm >= 0 ? "channel " + (radio.chArm + 1)
+                : "no switch - throttle held down arms it"));
         say("mode     = " + (radio.modeButton > 0 ? "button " + radio.modeButton
                 : radio.chMode >= 0 ? "channel " + (radio.chMode + 1) : "keyboard only (F7)"));
         say("goggles  = " + (radio.toggleButton > 0 ? "button " + radio.toggleButton
@@ -124,10 +132,20 @@ public final class Calibrate {
         say("The game picks it up the next time you start it.");
     }
 
-    private static String reversedNote(int ch) { return radio.invert[ch] ? " (reversed)" : ""; }
+    private static String reversedNote(int ch) {
+        if (ch < 0 || ch >= Radio.CHANNELS) return " - not bound";
+        return radio.invert[ch] ? " (reversed)" : "";
+    }
 
-    /** Ask for one stick, then take the channel that moved furthest and the way it went. */
-    private static int learnAxis(String prompt, boolean holdAtEnd) {
+    /**
+     * Ask for one stick, then take the channel that moved furthest and the way it went.
+     *
+     * @param current what this function is bound to now, which is what a stick that never moved
+     *                keeps. It used to return 0 while saying "leaving this one as it was", so a
+     *                skipped step silently bound that function to channel 1 - and channel 1 is
+     *                usually roll, which is how yaw ended up rolling the quad.
+     */
+    private static int learnAxis(String prompt, boolean holdAtEnd, int current) {
         say(prompt);
         countdown("  reading in", 2);
         int best = -1;
@@ -142,8 +160,9 @@ public final class Calibrate {
             sleep(15);
         }
         if (best < 0 || Math.abs(bestDelta) < 0.25) {
-            say("  nothing moved - leaving this one as it was");
-            return 0;
+            say("  nothing moved - leaving this one as it was"
+                    + (current >= 0 ? " (channel " + (current + 1) + ")" : ""));
+            return current;
         }
         radio.invert[best] = bestDelta < 0;     // it should read positive in the asked direction
         say("  channel " + (best + 1) + (radio.invert[best] ? " (reversed)" : "")

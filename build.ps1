@@ -119,6 +119,9 @@ if ($LASTEXITCODE) { throw "the self-check failed" }
 if ($LASTEXITCODE) { throw "the self-check failed" }
 & $java -cp "$out\test;$zbJar;$vpJar" fpv.QuadTest
 if ($LASTEXITCODE) { throw "the self-check failed" }
+# The input chain: channels, calibration, bindings, rates and the diagnostic contract.
+& $java -cp "$out\test;$zbJar;$vpJar" fpv.InputTest
+if ($LASTEXITCODE) { throw "the self-check failed" }
 # The Lua half of the seam is read out of the shipped files, so this one runs from the root.
 Push-Location $root
 & $java -cp "$out\test;$zbJar;$vpJar" fpv.SeamTest

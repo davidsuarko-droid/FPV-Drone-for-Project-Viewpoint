@@ -60,6 +60,22 @@ public final class Radio {
     public String name = "";
     public boolean usable;             // GLFW answered at least once
 
+    /**
+     * When the device last answered, when it last moved, and how often it is being read.
+     *
+     * Three different numbers that get mixed up the moment they are not written down: how often
+     * we ask (hz, which is the render rate because poll() runs per frame), how long ago the last
+     * answer was (sampleAge, which goes up when GLFW stops answering) and how long everything
+     * has been still (stillFor, which is the pilot's hands and not a fault). A frozen stick and
+     * a still stick look the same on a bar and are not the same problem at all.
+     */
+    public long lastSampleNs;
+    public long lastChangeNs;
+    public double hz;
+    private long prevSampleNs;
+    /** Device changes worth a line in the black box, rather than per frame noise. */
+    private String lastDevice = "";
+
     /** Which channel does what. AETR by default: the usual EdgeTX order. */
     public int chRoll = 0, chPitch = 1, chThrottle = 2, chYaw = 3, chArm = 4, chMode = 5;
     /** The switch that puts the drone up and brings it back; -1 / 0 when there is none. */
@@ -211,6 +227,7 @@ public final class Radio {
         if (!glfw()) { usable = false; jid = -1; return; }
         try {
             if (jid < 0 || !present(jid)) {
+                if (jid >= 0) lost("unplugged");
                 // Searching asks the system about sixteen devices, so it waits a second between
                 // tries instead of doing that on every frame.
                 long now = System.currentTimeMillis();
@@ -220,24 +237,57 @@ public final class Radio {
             }
             if (jid < 0) { usable = true; return; }
             FloatBuffer axes = axesOf(jid);
-            if (axes == null) { jid = -1; return; }
+            if (axes == null) { lost("no axes answered"); jid = -1; return; }
             count = Math.min(axes.remaining(), CHANNELS);
+            boolean changed = false;
             for (int i = 0; i < count; i++) {
-                raw[i] = axes.get(axes.position() + i);
+                float v = axes.get(axes.position() + i);
+                // A hair of movement is the device still being alive; the 0.35 below is a
+                // channel being used for something. Two different questions, two thresholds.
+                if (Math.abs(v - raw[i]) > 0.002f) changed = true;
+                raw[i] = v;
                 if (!everSeen[i]) { everSeen[i] = true; firstSeen[i] = raw[i]; }
                 else if (Math.abs(raw[i] - firstSeen[i]) > 0.35f) moved[i] = true;
             }
+            boolean[] was = buttons.clone();
             readButtons();
-            for (int i = 0; i < buttonCount; i++) if (buttons[i]) everPressed[i] = true;
+            for (int i = 0; i < buttonCount; i++) {
+                if (buttons[i]) everPressed[i] = true;
+                if (buttons[i] != was[i]) changed = true;
+            }
+            stamp(changed);
             usable = true;
         } catch (Throwable t) {
             // GLFW is not reachable from this thread or this build: keyboard flying still works.
             if (usable) Main.warn("radio: GLFW joystick read failed (" + t + "); keyboard only");
+            if (jid >= 0) lost("read failed: " + t);
             usable = false;
             jid = -1;
         }
         calibrate();
         catchBinding();
+    }
+
+    /** One reading arrived: note when, how fast they are arriving, and whether it was new. */
+    private void stamp(boolean changed) {
+        long now = System.nanoTime();
+        if (prevSampleNs != 0) {
+            double dt = (now - prevSampleNs) / 1e9;
+            if (dt > 1e-6 && dt < 1) hz = hz == 0 ? 1 / dt : hz * 0.9 + (1 / dt) * 0.1;
+        }
+        prevSampleNs = now;
+        lastSampleNs = now;
+        if (changed) lastChangeNs = now;
+    }
+
+    /** How long ago the device last answered, in milliseconds; -1 when it never has. */
+    public double sampleAgeMs() {
+        return lastSampleNs == 0 ? -1 : (System.nanoTime() - lastSampleNs) / 1e6;
+    }
+
+    /** How long everything has been still, in milliseconds; -1 when nothing ever moved. */
+    public double stillForMs() {
+        return lastChangeNs == 0 ? -1 : (System.nanoTime() - lastChangeNs) / 1e6;
     }
 
     private void readButtons() throws Exception {
@@ -291,6 +341,22 @@ public final class Radio {
         jid = j;
         name = nameOf(j);
         Main.info("radio: " + name + " on joystick " + j + ", " + axes + " channels");
+        // The black box gets the device too: half the reports that read as "the sticks stopped
+        // working" are a radio that was found a second time as a different device.
+        if (!name.equals(lastDevice)) {
+            lastDevice = name;
+            Recorder.event(0, "DEVICE/found", name + ", joystick " + j + ", " + axes + " axes"
+                    + (wantDevice.isEmpty() || wantDevice.equals(name)
+                            ? "" : ", calibrated on '" + wantDevice + "'"));
+        }
+    }
+
+    /** The device went away. Said once, with the reason, not once per frame. */
+    private void lost(String why) {
+        if (lastDevice.isEmpty()) return;
+        Main.warn("radio: " + lastDevice + " gone (" + why + "); keyboard until it is back");
+        Recorder.event(0, "DEVICE/lost", lastDevice + ", " + why);
+        lastDevice = "";
     }
 
     private String nameOf(int j) {
@@ -352,16 +418,29 @@ public final class Radio {
             if (raw[i] < min[i]) min[i] = raw[i];
             if (raw[i] > max[i]) max[i] = raw[i];
         }
-        if (now >= calUntil) {
-            for (int i = 0; i < count; i++) {
-                if (max[i] - min[i] < 0.2f) { min[i] = -1; mid[i] = 0; max[i] = 1; }   // untouched
-            }
-            // The throttle rests at one end, so its centre is meaningless: put it in the middle.
-            mid[chThrottle] = (min[chThrottle] + max[chThrottle]) * 0.5f;
-            calStage = CAL_OFF;
-            Main.info("calibration: done");
-            Main.calibrationDone();
+        if (now >= calUntil) finishEnds();
+    }
+
+    /**
+     * The sweep is over: throw away the channels nothing is wired to and put the throttle's
+     * centre in the middle of its travel.
+     *
+     * Package-private because this is where the arithmetic lives, and a test can run it without
+     * a device plugged in - which is the only way to check that it survives a throttle channel
+     * of -1 (a hand edited fpv-radio.cfg, which sane() turns into -1). It used to index the
+     * arrays with that -1, inside poll(), inside the frame's own try: finishing a calibration
+     * with a broken file put the drone away instead of saving anything.
+     */
+    void finishEnds() {
+        for (int i = 0; i < count; i++) {
+            if (max[i] - min[i] < 0.2f) { min[i] = -1; mid[i] = 0; max[i] = 1; }   // untouched
         }
+        if (chThrottle >= 0 && chThrottle < CHANNELS) {
+            mid[chThrottle] = (min[chThrottle] + max[chThrottle]) * 0.5f;
+        }
+        calStage = CAL_OFF;
+        Main.info("calibration: done");
+        Main.calibrationDone();
     }
 
     public int calSecondsLeft() {
@@ -472,9 +551,19 @@ public final class Radio {
         return armButton > 0 ? button(armButton) : switchPos(chArm) == 2;
     }
 
-    /** True when the mode source asks for acro (a high switch), as a real quad's mode switch does. */
-    public boolean acroOn() {
-        return modeButton > 0 ? button(modeButton) : switchPos(chMode) == 2;
+    /**
+     * Where the flight mode source stands: 0 angle, 1 acro, 2 three dimensional.
+     *
+     * This is the bug behind "the mode switch does nothing". The mode was read straight off
+     * switchPos(chMode), and a radio in USB joystick mode sends its switches as buttons - so
+     * chMode is -1, switchPos answers its safe middle, and the drone sat in acro whatever the
+     * switch did. A button has two states and gets the two modes a two state source can mean;
+     * three dimensional has to be asked for by a real three position switch, because in it the
+     * bottom of the throttle is full thrust the other way round.
+     */
+    public int modePos() {
+        if (modeButton > 0) return button(modeButton) ? 1 : 0;
+        return switchPos(chMode);
     }
 
     /** Raw channels for the on-screen calibration bars: "ch0,ch1,..." as sent, then the mapped ones. */

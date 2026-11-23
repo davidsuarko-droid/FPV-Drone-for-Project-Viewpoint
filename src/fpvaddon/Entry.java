@@ -84,7 +84,33 @@ public final class Entry implements Addon {
            .setting("armButton").setting("modeButton")
            .setting("chToggle").setting("toggleButton")
            .section("Invert stick directions")
-           .setting("invRoll").setting("invPitch").setting("invThrottle").setting("invYaw");
+           .setting("invRoll").setting("invPitch").setting("invThrottle").setting("invYaw")
+           // Diagnostics, not a new screen: the same window, three rows, so that a flight that
+           // went wrong can be looked at without a rebuild. The full lines go to the console
+           // because they are a hundred characters wide and meant to be pasted into a report.
+           .section("Diagnostics")
+           .value("Setup", fpvaddon.Entry::firstProblem)
+           .value("Reading", () -> fpv.Diag.context() + ", "
+                   + String.format(java.util.Locale.ROOT, "%.0f Hz", fpv.Drone.radio.hz))
+           .button("Write the input chain to the console",
+                   () -> fpv.Main.info("input chain: " + fpv.Diag.snapshot()))
+           .button("Check the setup now", () -> {
+               String problems = fpv.Diag.checks();
+               fpv.Main.info(problems.isEmpty() ? "setup checks: nothing wrong"
+                                                : "setup checks:\n" + problems);
+           });
+    }
+
+    /** The worst thing the checks found, short enough for a settings row. */
+    private static String firstProblem() {
+        String problems = fpv.Diag.checks();
+        if (problems.isEmpty()) return "nothing wrong";
+        String[] lines = problems.split("\n");
+        String pick = lines[0];
+        for (String line : lines) if (line.contains("|error|")) { pick = line; break; }
+        String[] p = pick.split("\\|");
+        String text = p.length >= 4 ? p[0] + " (" + p[2] + "): " + p[3] : pick;
+        return lines.length > 1 ? text + " [+" + (lines.length - 1) + " more]" : text;
     }
 
     private static String calibrationState() {

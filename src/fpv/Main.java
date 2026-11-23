@@ -34,10 +34,10 @@ public final class Main {
      * and a version that lies is worse than no version at all.
      */
     /** Series and build count, written here by build.ps1. Do not edit by hand. */
-    public static final String VERSION = "0.5.115";
+    public static final String VERSION = "0.5.120";
 
     /** The commit it was built from, with a + if the working copy had changes. */
-    public static final String BUILD = "41fb975+";
+    public static final String BUILD = "a55aadf+";
     private static boolean attached;
 
     public static void main(String[] args) {
@@ -98,7 +98,26 @@ public final class Main {
 
     /** Start waiting for a stick or switch to be moved for this function (0..5). */
     public static void bind(Object function) {
-        try { Drone.radio.startBinding((int) num(function)); } catch (Throwable t) { error("bind", t); }
+        try {
+            // Not in the air. Binding watches for the first thing that moves far enough, and
+            // while the drone is up that same movement is flying it: the pilot would be pushing
+            // the stick they are trying to bind and rolling the quad over with it.
+            if (Drone.flying()) {
+                Drone.radio.bindMessage = "land the drone first, then bind";
+                return;
+            }
+            Drone.radio.startBinding((int) num(function));
+        } catch (Throwable t) { error("bind", t); }
+    }
+
+    /** One line of `key=value` pairs, the whole input chain as it stands. See Diag. */
+    public static String diagnostics() {
+        try { return attached ? Diag.snapshot() : ""; } catch (Throwable t) { return ""; }
+    }
+
+    /** One problem per line: `code|severity|component|evidence|what to do`. Empty when clean. */
+    public static String checks() {
+        try { return attached ? Diag.checks() : ""; } catch (Throwable t) { return ""; }
     }
 
     public static void bindCancel() {
