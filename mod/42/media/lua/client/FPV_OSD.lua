@@ -700,17 +700,29 @@ function FPVOsd:render()
         -- what "перенагрузили" meant. The top left had just been emptied by moving the mode
         -- out of it; the lens fits there without crowding anything, and the degree mark does
         -- the work the word CAM used to do.
+        -- Whole degrees and a whole field of view.
+        --
+        -- The two come across as text from the Java side, and that text started arriving with
+        -- three decimal places - "25.000 FOV 100.000" - because the formatter it goes through
+        -- is a formatter for diagnostics, where the decimals are the point. A screen read at
+        -- speed has no use for a thousandth of a degree, and nothing here should depend on how
+        -- someone else's formatter is set: the numbers are read back and printed whole.
+        local function whole(text)
+            local v = tonumber(text)
+            return v and string.format("%d", math.floor(v + 0.5)) or tostring(text or "?")
+        end
+
         if glyphs then
             -- An angle sign, not a ring. A ring reads as degrees and degrees are an angle or a
             -- temperature; the sign says which, and it says it before the number, the way an
             -- angle is written. The temperature column keeps the ring, and a C after it.
-            local tilt = tostring(c[1] or "?")
+            local tilt = whole(c[1])
             local after = FPVGlyph.icon(self, "angle", x0, y0 + step * 2, r, 1, 1, 1, 0.95)
             put(tilt, after, y0 + step * 2, r)
-            put(string.format("FOV %s", c[2] or "?"),
+            put(string.format("FOV %s", whole(c[2])),
                     after + FPVGlyph.width(tilt, r) + r * 0.45, y0 + step * 2, r)
         else
-            put(string.format("CAM %s  FOV %s", c[1] or "?", c[2] or "?"),
+            put(string.format("CAM %s  FOV %s", whole(c[1]), whole(c[2])),
                     x0, y0 + step * 2, r)
         end
     end
