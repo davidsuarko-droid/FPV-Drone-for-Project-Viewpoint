@@ -686,11 +686,14 @@ function FPVOsd:render()
         -- out of it; the lens fits there without crowding anything, and the degree mark does
         -- the work the word CAM used to do.
         if glyphs then
+            -- An angle sign, not a ring. A ring reads as degrees and degrees are an angle or a
+            -- temperature; the sign says which, and it says it before the number, the way an
+            -- angle is written. The temperature column keeps the ring, and a C after it.
             local tilt = tostring(c[1] or "?")
-            put(tilt, x0, y0 + step * 2, r)
-            local after = FPVGlyph.icon(self, "degrees",
-                    x0 + FPVGlyph.width(tilt, r), y0 + step * 2, r, 1, 1, 1, 0.95)
-            put(string.format("FOV %s", c[2] or "?"), after + r * 0.45, y0 + step * 2, r)
+            local after = FPVGlyph.icon(self, "angle", x0, y0 + step * 2, r, 1, 1, 1, 0.95)
+            put(tilt, after, y0 + step * 2, r)
+            put(string.format("FOV %s", c[2] or "?"),
+                    after + FPVGlyph.width(tilt, r) + r * 0.45, y0 + step * 2, r)
         else
             put(string.format("CAM %s  FOV %s", c[1] or "?", c[2] or "?"),
                     x0, y0 + step * 2, r)
@@ -703,17 +706,24 @@ function FPVOsd:render()
         putRight(text, x1, ry, r, bad)
         ry = ry + step
     end
-    --- The same, with the degree mark after the number - which is how a temperature is
-    --- written everywhere, and the reason a bare "+3C" in a column of numbers made the pilot
-    --- stop and ask what it meant. A forecast says "+8 °C"; so does this now.
+    --- The same, ending in degrees Celsius - the ring and the C, both of them.
+    ---
+    --- A bare "+3C" made the pilot stop and ask what it meant, and the ring on its own only
+    --- half answered: a ring is degrees, and degrees are an angle as readily as a temperature.
+    --- With the C after it there is nothing left to guess, which is why every forecast writes
+    --- it that way ("+8 °C"). The angle of the camera gets its own mark instead - see the
+    --- lens, which now carries an angle sign and not a ring.
     local function degreeNote(text, bad)
-        local wide = textWidth("0", r)
-        putRight(text, x1 - wide, ry, r, bad)
+        local ring = textWidth("0", r)
+        local tail = textWidth("C", r)
         if glyphs then
+            local at = x1 - tail - ring
+            putRight(text, at, ry, r, bad)
             local tr, tg, tb = tint(bad)
-            FPVGlyph.icon(self, "degrees", x1 - wide, ry, r, tr, tg, tb, 0.95)
+            FPVGlyph.icon(self, "degrees", at, ry, r, tr, tg, tb, 0.95)
+            put("C", at + ring, ry, r, bad)
         else
-            putRight("C", x1, ry, r, bad)
+            putRight(text .. "C", x1, ry, r, bad)
         end
         ry = ry + step
     end

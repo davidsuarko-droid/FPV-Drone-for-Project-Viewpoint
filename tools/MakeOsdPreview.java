@@ -60,10 +60,10 @@ public final class MakeOsdPreview {
         text(g, "24M", x0, y0, r, false);
         arrow(g, x0 + r * 0.9, y0 + step + r * 0.5, r * 1.9, 35);
         text(g, "61M", (int) (x0 + r * 2.1), y0 + step, r, false);
-        text(g, "25", x0, y0 + step * 2, r, false);
-        double tiltW = 2 * r * CELL_W / (double) CELL_H * 0.80;
-        icon(g, "degrees", (int) (x0 + tiltW), y0 + step * 2, r);
-        text(g, "FOV 100", (int) (x0 + tiltW + r * CELL_W / (double) CELL_H + r * 0.45),
+        double cell = r * CELL_W / (double) CELL_H;
+        icon(g, "angle", x0, y0 + step * 2, r);
+        text(g, "25", (int) (x0 + cell), y0 + step * 2, r, false);
+        text(g, "FOV 100", (int) (x0 + cell + 2 * cell * 0.80 + r * 0.45),
                 y0 + step * 2, r, false);
 
         // top right: the link
@@ -79,12 +79,14 @@ public final class MakeOsdPreview {
         right(g, wind, x1, ry, r, false);
         arrow(g, x1 - windW - arrowW * 0.55, ry + r * 0.45, arrowW, 118);
         ry += step;
-        double degW = r * CELL_W / (double) CELL_H * 0.80;
-        right(g, "AIR +3", (int) (x1 - degW), ry, r, true);
-        icon(g, "degrees", (int) (x1 - degW), ry, r);
+        double ring = r * CELL_W / (double) CELL_H * 0.80;
+        right(g, "AIR +3", (int) (x1 - ring * 2), ry, r, true);
+        icon(g, "degrees", (int) (x1 - ring * 2), ry, r);
+        text(g, "C", (int) (x1 - ring), ry, r, true);
         ry += step;
-        right(g, "PACK +6", (int) (x1 - degW), ry, r, false);
-        icon(g, "degrees", (int) (x1 - degW), ry, r);
+        right(g, "PACK +6", (int) (x1 - ring * 2), ry, r, false);
+        icon(g, "degrees", (int) (x1 - ring * 2), ry, r);
+        text(g, "C", (int) (x1 - ring), ry, r, false);
 
         // bottom left: the mode, the lens, the pack - one column, biggest first
         double bh = r * 2.0, bw = r * 0.95;
