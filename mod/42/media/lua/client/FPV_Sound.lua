@@ -226,7 +226,13 @@ function FPVSound.bang(x, y, z)
     oneShot("FPVDroneCrash", x, y, z)
 end
 
---- A pane going. Its own clip: the crash one is a hiss, and a hiss is not a window.
+--- The link flinching: static, not glass.
+---
+--- The game plays the window itself, where the window is, and the character hears it if they
+--- are near enough - that part is right and we do not duplicate it. What the goggles add is
+--- the feed hissing for a tenth of a second because the drone has just been hit. A shatter of
+--- our own was tried first and it read as a second, closer window, which is a lie about where
+--- the pilot is standing.
 function FPVSound.glass(x, y, z)
-    oneShot("FPVDroneGlass", x, y, z)
+    oneShot("FPVDroneStatic", x, y, z)
 end

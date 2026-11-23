@@ -40,7 +40,7 @@ public final class MakeSounds {
         Files.createDirectories(dir);
         Files.write(dir.resolve("fpv_motor.wav"), wav(motor()));
         Files.write(dir.resolve("fpv_crash.wav"), wav(crash()));
-        Files.write(dir.resolve("fpv_glass.wav"), wav(glass()));
+        Files.write(dir.resolve("fpv_static.wav"), wav(staticBurst()));
         System.out.println("written to " + dir.toAbsolutePath());
     }
 
@@ -122,6 +122,38 @@ public final class MakeSounds {
             out[i] = crack + thud + skitter;
         }
         normalise(out, 0.9);
+        return out;
+    }
+
+    /**
+     * The picture breaking up for a moment: static, the way an analogue link answers a knock.
+     *
+     * Not a sound of glass. The pilot asked for this specifically, and the reason is good: the
+     * game already plays glass at the window, and that is what glass is supposed to sound like
+     * - from where the character is standing, and only if they are near enough. What the
+     * goggles add is not a second window breaking but the link flinching: the drone has just
+     * taken a hit, and for a tenth of a second the feed hisses. A shatter of our own was tried
+     * and it sounded like a second, closer window, which is a lie about where the pilot is.
+     *
+     * Band limited noise, because a radio link is: everything above a few kilohertz is gone in
+     * the receiver, so the burst is noise pushed through a one pole low pass, with a crackle of
+     * its own at the front and a quick decay.
+     */
+    private static double[] staticBurst() {
+        int n = RATE * 2 / 5;
+        double[] out = new double[n];
+        Random rnd = new Random(23);
+        double lp = 0;
+        for (int i = 0; i < n; i++) {
+            double t = (double) i / RATE;
+            double white = rnd.nextDouble() * 2 - 1;
+            lp += (white - lp) * 0.30;                       // the receiver's own band
+            double body = lp * 2.0 * Math.exp(-t * 11);
+            // The front of it: a few hard crackles, like a sync pulse being lost.
+            double crack = (rnd.nextDouble() < 0.06 ? white : 0) * Math.exp(-t * 30) * 0.8;
+            out[i] = body + crack;
+        }
+        normalise(out, 0.85);
         return out;
     }
 

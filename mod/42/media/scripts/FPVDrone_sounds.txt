@@ -15,16 +15,17 @@ module Base
         }
     }
 
-    /* A pane going, and the pieces landing. Its own clip, because the crash clip played for
-       glass is a hiss and reads as static rather than as a window. */
-    sound FPVDroneGlass
+    /* The link flinching - static for a tenth of a second when the drone takes a knock. Not
+       a sound of glass: the game plays glass at the window, from where the character stands and
+       only if they are near enough, and that is correct. This is what the goggles add. */
+    sound FPVDroneStatic
     {
         category = Item,
         clip
         {
-            file = media/sound/fpv_glass.wav,
+            file = media/sound/fpv_static.wav,
             distanceMax = 45,
-            volume = 1.0,
+            volume = 0.85,
         }
     }
 

@@ -902,7 +902,19 @@ local function onKey(key)
     elseif key == KEY_MODE then
         FPVDroneJ.mode(T.angle ~= 1)
     elseif key == KEY_CALIBRATE then
-        if FPVSetup then FPVSetup.toggle() else FPVDroneJ.calibrate() end
+        -- The window, or nothing at all.
+        --
+        -- The fallback used to be FPVDroneJ.calibrate(), which is the old in-game wizard: it
+        -- takes the sticks and the camera for its countdown and gives nothing back until it is
+        -- finished. That is what "F10 froze everything and the calibration started by itself"
+        -- is - not a hang, but a wizard nobody asked for, started because the window was not
+        -- there to open. A missing window is a bug to be read in the console, not a reason to
+        -- take the game away from the pilot.
+        if FPVSetup and FPVSetup.toggle then
+            FPVSetup.toggle()
+        else
+            print("[FPVDrone] F10: the setup window is not loaded (FPV_Setup.lua), doing nothing")
+        end
     end
 end
 
@@ -1143,9 +1155,14 @@ local function squareFacts(sq, hasWindow, ax, ay)
     local rampM = rampSurface(sq, ax, ay)
     if rampM and rampM > droneHeightM() + STEP_UP then f = f + 16 end
 
-    -- Only worth measuring when something see-through and solid is standing there.
+    -- Only worth measuring when something see-through and solid is standing there - and on a
+    -- staircase square, the height reported is the staircase's own surface over the world
+    -- rather than furniture over the storey. Nothing decides anything by it there (a ramp
+    -- square is settled before furniture is looked at), but the black box writes this column
+    -- out, and a staircase whose height never arrives is exactly the fault worth seeing.
     local top = 0
-    if f >= 4 then top = furnitureTop(sq) end
+    if rampM then top = rampM
+    elseif f >= 4 then top = furnitureTop(sq) end
     return f, top
 end
 
@@ -1306,9 +1323,20 @@ local function pushLevels()
     for _, l in ipairs({ lvl - 1, lvl }) do
         local sq = (l == lvl) and under or cell:getGridSquare(ix, iy, l)
         local m = rampSurface(sq, ax, ay)
-        -- Not above the drone: a step over its head is a wall, and squareFacts says so. Floor
-        -- is only ever what it is standing on, or what it is about to settle onto.
-        if m and m <= me + STEP_UP and (step == nil or m > step) then step = m end
+        -- Near the drone, above and below.
+        --
+        -- "Not above me" was not enough. In a stairwell the flights of several storeys all
+        -- answer, and the moment the drone climbed past one of their surfaces that surface
+        -- became the highest one "not above me" and the floor leapt up to meet it: in the
+        -- recording the floor went 11.74 to 14.05 metres in one frame, which is a storey, and
+        -- after that the drone could not go back down - it was standing on the thing it had
+        -- just flown past. A floor is what you are standing on, not the nearest surface in the
+        -- shaft, so a step more than a stride below is not floor either: in a shaft nothing is
+        -- claimed, and the drone flies up and down it freely, which is the whole point of a
+        -- stairwell.
+        if m and m <= me + STEP_UP and m >= me - 1.2 and (step == nil or m > step) then
+            step = m
+        end
     end
     if step then floorM = math.max(floorM, step) end
     FPVDroneJ.floorAt(floorM)
