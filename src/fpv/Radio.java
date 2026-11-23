@@ -93,9 +93,9 @@ public final class Radio {
 
     // ---- binding, the way a game binds keys: pick the row, then move the stick you want
     public static final int F_THROTTLE = 0, F_ROLL = 1, F_PITCH = 2, F_YAW = 3, F_MODE = 4,
-            F_GOGGLES = 5, F_TILT = 6;
+            F_GOGGLES = 5, F_TILT = 6, F_ARM = 7;
     private static final String[] F_NAMES =
-            { "throttle", "roll", "pitch", "yaw", "mode", "goggles", "camera tilt" };
+            { "throttle", "roll", "pitch", "yaw", "mode", "goggles", "camera tilt", "arm" };
 
     /** Which function is waiting to be bound, -1 when nothing is. */
     public int binding = -1;
@@ -113,8 +113,14 @@ public final class Radio {
 
     public void cancelBinding() { binding = -1; bindMessage = ""; }
 
-    /** Watch for the first thing that moves far enough, take it, and note which way it went. */
-    private void catchBinding() {
+    /**
+     * Watch for the first thing that moves far enough, take it, and note which way it went.
+     *
+     * Package private, not private, so the test in this package can drive it: poll() needs GLFW
+     * to answer and there is no GLFW outside the game, so a test that went through poll() would
+     * be testing nothing at all.
+     */
+    void catchBinding() {
         if (binding < 0) return;
         for (int i = 0; i < buttonCount; i++) {
             if (buttons[i] && !bindButtons[i]) { assign(binding, -1, i + 1, 1); return; }
@@ -140,6 +146,12 @@ public final class Radio {
             // A knob for the camera, the way a real set has one on a slider or a pot: pilots
             // tilt the camera in flight, down to look at what is under them and up to go fast.
             case F_TILT: chTilt = channel; break;
+            // Arm was the one function the screen could not bind: chArm shipped on channel five
+            // and armButton only came out of the file, so whatever happened to sit on CH5 was
+            // commanding the motors. It is also the function a pilot needs most - a disarm in
+            // the air is the emergency stop that saves the props - so it belongs on a switch of
+            // the pilot's own choosing, like every other one.
+            case F_ARM: chArm = channel; armButton = button; break;
             default: break;
         }
         bindMessage = F_NAMES[function] + " = " + (button > 0 ? "button " + button
@@ -151,8 +163,8 @@ public final class Radio {
     /** What each function is bound to, for the setup screen: "channel,invert" per line. */
     public String bindings() {
         StringBuilder b = new StringBuilder();
-        int[] ch = { chThrottle, chRoll, chPitch, chYaw, chMode, chToggle, chTilt };
-        int[] bt = { 0, 0, 0, 0, modeButton, toggleButton, 0 };
+        int[] ch = { chThrottle, chRoll, chPitch, chYaw, chMode, chToggle, chTilt, chArm };
+        int[] bt = { 0, 0, 0, 0, modeButton, toggleButton, 0, armButton };
         for (int i = 0; i < ch.length; i++) {
             if (i > 0) b.append(';');
             b.append(ch[i]).append(',').append(bt[i]).append(',')
@@ -163,7 +175,7 @@ public final class Radio {
 
     /** Turn one function's direction around by hand. */
     public void flip(int function) {
-        int[] ch = { chThrottle, chRoll, chPitch, chYaw, chMode, chToggle, chTilt };
+        int[] ch = { chThrottle, chRoll, chPitch, chYaw, chMode, chToggle, chTilt, chArm };
         if (function < 0 || function >= ch.length) return;
         int c = ch[function];
         if (c >= 0 && c < CHANNELS) invert[c] = !invert[c];

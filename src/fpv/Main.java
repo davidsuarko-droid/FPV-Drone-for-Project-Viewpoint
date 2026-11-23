@@ -34,10 +34,10 @@ public final class Main {
      * and a version that lies is worse than no version at all.
      */
     /** Series and build count, written here by build.ps1. Do not edit by hand. */
-    public static final String VERSION = "0.5.130";
+    public static final String VERSION = "0.5.133";
 
     /** The commit it was built from, with a + if the working copy had changes. */
-    public static final String BUILD = "e907ef6+";
+    public static final String BUILD = "903906a+";
     private static boolean attached;
 
     public static void main(String[] args) {
@@ -72,6 +72,22 @@ public final class Main {
         try { return attached ? Drone.telemetry() : ""; } catch (Throwable t) { return ""; }
     }
 
+    /**
+     * "key=value;" for the build screen: speed, flight time and hover throttle from the model.
+     *
+     * The argument is a build described in the settings page's words - "twr=6.4;capacity=1300;"
+     * and so on - which is answered for without touching the drone the pilot is flying. An
+     * empty string asks about the drone as it is. Always pass a string; there is one method on
+     * purpose, so that the screen cannot ask the cheaper question by accident.
+     */
+    public static String predict(Object spec) {
+        try {
+            return attached ? Drone.predict(spec == null ? null : String.valueOf(spec)) : "";
+        } catch (Throwable t) {
+            return "";
+        }
+    }
+
     /** "name,channelCount,calStage,secondsLeft,ch0,ch1,..." for the calibration screen. */
     public static String channels() {
         try { return attached ? Drone.radio.report() : ""; } catch (Throwable t) { return ""; }
@@ -96,7 +112,7 @@ public final class Main {
 
     // ---- the setup screen in the game
 
-    /** Start waiting for a stick or switch to be moved for this function (0..5). */
+    /** Start waiting for a stick or switch to be moved for this function (0..7, see Radio). */
     public static void bind(Object function) {
         try {
             // Not in the air. Binding watches for the first thing that moves far enough, and
@@ -124,7 +140,7 @@ public final class Main {
         try { Drone.radio.cancelBinding(); } catch (Throwable t) { error("bindCancel", t); }
     }
 
-    /** "channel,button,invert;..." for throttle, roll, pitch, yaw, mode, goggles. */
+    /** "channel,button,invert;..." for throttle, roll, pitch, yaw, mode, goggles, tilt, arm. */
     public static String bindings() {
         try { return attached ? Drone.radio.bindings() : ""; } catch (Throwable t) { return ""; }
     }

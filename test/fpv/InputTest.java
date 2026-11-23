@@ -42,7 +42,95 @@ public final class InputTest {
         theSnapshotNamesEveryStep();
         theChecksFindTheUsualMistakes();
         disarmStopsTheMotorsInEveryMode();
+        armCanBeBoundLikeAnythingElse();
+        theBlackBoxRowMatchesItsHeader();
         System.out.println("InputTest: " + checks + " checks passed");
+    }
+
+    /**
+     * Every column in a black box row has a name at the top of the file.
+     *
+     * This has gone wrong before, and silently: four world fields arrive as one string with its
+     * own commas, so a cleaner that turned commas into spaces left every row three columns short
+     * of its header, and every reader of the file then found no rows at all. Adding the three
+     * stick columns is exactly the same kind of change, so it gets exactly that check. The row
+     * is written to a file in the scratch directory and read back, because that is the artefact
+     * anyone debugging a flight actually opens.
+     */
+    private static void theBlackBoxRowMatchesItsHeader() {
+        java.nio.file.Path dir = null;
+        try {
+            dir = java.nio.file.Files.createTempDirectory("fpv-box");
+            System.setProperty("user.home", dir.toString());
+            Recorder.enabled(true);
+            Quad q = new Quad();
+            q.armed = true;
+            q.stickRoll = 0.4; q.stickPitch = -0.25; q.stickYaw = 0.1; q.throttle = 0.6;
+            q.step(0.02);
+            Recorder.row(1.0, q, 10700, 9100, 0, 1.0, 2, "3.0,0.0,1f,0.0", "ok");
+            Recorder.enabled(false);
+
+            java.nio.file.Path csv;
+            try (java.util.stream.Stream<java.nio.file.Path> walk =
+                         java.nio.file.Files.walk(dir)) {
+                csv = walk.filter(f -> f.getFileName().toString().endsWith(".csv"))
+                        .findFirst().orElse(null);
+            }
+            check("the black box wrote a file", csv != null);
+            java.util.List<String> lines = java.nio.file.Files.readAllLines(csv);
+            String header = lines.get(0);
+            String row = lines.stream().filter(l -> l.startsWith("S,")).findFirst().orElse("");
+            check("and a state row in it", !row.isEmpty());
+            int names = header.split(",", -1).length;
+            int fields = row.split(",", -1).length;
+            check("one name per column: " + names + " names, " + fields + " fields",
+                    names == fields);
+            check("the sticks are named", header.contains("stickRoll,stickPitch,stickYaw"));
+            // The pilot's own input has to survive into the file, or the recording cannot be
+            // played back through the model.
+            check("and the sticks are in the row", row.contains("40.000,-25.000,10.000"));
+        } catch (java.io.IOException e) {
+            throw new AssertionError("black box: " + e);
+        } finally {
+            Recorder.enabled(false);
+        }
+    }
+
+    /**
+     * Arm is bindable from the screen, like every other function.
+     *
+     * It was not, for a long time: chArm shipped on channel five and armButton only ever came
+     * out of the calibration file, so whatever happened to sit on CH5 of a sixteen channel radio
+     * was commanding the motors, and the pilot had no way to move it. That is the function a
+     * pilot needs most - a disarm in the air is the emergency stop - so the screen has to reach
+     * it. The row has to survive in bindings() too, or the screen cannot show what it is on.
+     */
+    private static void armCanBeBoundLikeAnythingElse() {
+        Radio r = plain();
+        r.chArm = 4;
+        r.armButton = 0;
+
+        r.startBinding(Radio.F_ARM);
+        check("arm binding starts", r.binding == Radio.F_ARM);
+        r.raw[6] = 0.9f;                                  // the pilot moves CH7
+        r.catchBinding();
+        check("arm took the channel that moved", r.chArm == 6);
+        check("arm binding finished", r.binding == -1);
+
+        r.buttonCount = 24;                               // CH9 and up arrive as buttons 1..24
+        r.startBinding(Radio.F_ARM);
+        r.buttons[11] = true;                             // and then a button instead
+        r.catchBinding();
+        check("arm took the button that was pressed", r.armButton == 12);
+        check("a button clears the arm channel", r.chArm == -1);
+
+        String[] rows = r.bindings().split(";", -1);
+        check("bindings() carries a row per function, arm last", rows.length == 8);
+        check("the arm row names its button", rows[7].split(",")[1].equals("12"));
+
+        // Out of range must still be refused, or the screen could bind nothing to nothing.
+        r.startBinding(8);
+        check("there is no function eight", r.binding == -1);
     }
 
     /**

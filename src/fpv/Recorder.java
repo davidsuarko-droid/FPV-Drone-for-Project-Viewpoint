@@ -121,6 +121,12 @@ public final class Recorder {
         f(b, Math.toDegrees(q.rate[0])); f(b, Math.toDegrees(q.rate[1]));
         f(b, Math.toDegrees(q.rate[2]));
         f(b, q.throttle * 100);
+        // What the pilot was doing, not what the drone ended up doing. These are the sticks the
+        // model was handed - after calibration, reverse and the dead band - so a recorded flight
+        // can be fed back to the model without the radio or its settings file. Raw channels
+        // would make the recording depend on fpv-radio.cfg, and then it is not a recording.
+        // Throttle is already up there, so it is not repeated here.
+        f(b, q.stickRoll * 100); f(b, q.stickPitch * 100); f(b, q.stickYaw * 100);
         f(b, q.motorShare(0) * 100); f(b, q.motorShare(1) * 100);
         f(b, q.motorShare(2) * 100); f(b, q.motorShare(3) * 100);
         f(b, q.hottestMotor());
@@ -145,6 +151,7 @@ public final class Recorder {
     private static final String HEADER =
             "kind,ms,seconds,worldX,worldY,level,heightM,velE,velN,velUp,kph,"
             + "yaw,pitch,roll,rateRoll,ratePitch,rateYaw,throttle,"
+            + "stickRoll,stickPitch,stickYaw,"
             + "m1,m2,m3,m4,hottestC,volts,amps,mah,soc,clearance,signal,"
             + "airC,packC,windKph,wet,walls,"
             + "ceilM,floorM,sqHex,sqTopM,"

@@ -514,9 +514,9 @@ function rig() {
 // The last answer FPVDroneJ.predict() gave, with the build it was measured on. The screen does
 // not model speed or endurance - it asks, prints, and says plainly when the answer is stale.
 const PHYS = {
-  twr: 9.0, massKg: 0.650, hoverThr: 0.333, hoverThrEnd: 0.340,
-  tiltedKph: 156.9, topKph: 191.9, minMinutes: 7.1, maxMinutes: 16.2,
-  rangeM: 150, videoM: 172.5, spec: '',
+  twr: 2.124, massKg: 0.466, hoverThr: 0.686, hoverThrEnd: 1.000, canHover: 0,
+  tiltedKph: 45.5, topKph: 50.3, halfMinutes: 3.59, hoverMinutes: 1.73,
+  rangeM: 90, videoM: 103.5, spec: '',
 };
 // What the engine clamps, silently, with the names it clamps them under. A screen that offers a
 // part outside these would show one number and the game would install another, which is the
@@ -530,6 +530,8 @@ const LIMITS = {
 const specOf = (r) => ['mass', 'twr', 'drag', 'cells', 'capacity', 'maxAmps', 'packR', 'range']
   .map(k => k + '=' + r.set[k]).join(';');
 const physStale = () => specOf(rig()) !== PHYS.spec;
+// The answer above was measured on the build this prototype opens with, so it starts fresh.
+PHYS.spec = '';   // filled in once rig() exists, at the bottom of the file
 
 // What goes into the transmitter, as opposed to onto the drone. The drone is consumable - it
 // gets lost in a hedge, it burns, you build another. The transmitter stays, so it is the thing
@@ -679,7 +681,7 @@ function panelDrone() {
       : S.flying ? 'НА ЗЕМЛЕ, МОТОРЫ ВЫКЛЮЧЕНЫ' : 'ДРОН УБРАН'}</p>
     <p class="hint" style="margin:2px 0 0">${block
       ? 'Стики не доходят до моторов: ' + block + '.' : 'Стики управляют дроном.'}</p>
-    <div class="big"><b>${PHYS.minMinutes}</b><span>МИНУТ НА ПОЛГАЗА<br>на висении - ${PHYS.maxMinutes || '?'}</span></div>
+    <div class="big"><b>${PHYS.halfMinutes === null ? '?' : PHYS.halfMinutes}</b><span>МИНУТ НА ПОЛГАЗА<br>${PHYS.canHover ? 'на висении - ' + (PHYS.hoverMinutes || '?') : 'висеть не может'}</span></div>
     <div class="rows" style="margin-top:8px">
       ${row('РЕЖИМ', (S.mode === '3d' ? '3D' : S.mode === 'angle' ? 'ANGLE' : 'ACRO')
         + (S.modeCam ? '  (тумблер у камеры)' : ''))}
@@ -1262,11 +1264,15 @@ function panelBuild() {
         <div class="rows">
           ${row('ПО ПРЯМОЙ', (PHYS.topKph ? PHYS.topKph + ' км/ч' : 'спросит в игре'), true)}
           ${row('В НАКЛОНЕ 55\u00b0', (PHYS.tiltedKph ? PHYS.tiltedKph + ' км/ч' : 'спросит в игре'), true)}
-          ${row('НА ПОЛГАЗА', PHYS.minMinutes + ' мин', true)}
-          ${row('НА ВИСЕНИИ', (PHYS.maxMinutes ? (PHYS.maxMinutes >= 40 ? '40+ мин' : PHYS.maxMinutes + ' мин') : 'спросит в игре'), true)}
+          ${row('НА ПОЛГАЗА', PHYS.halfMinutes === null ? 'спросит в игре' : (PHYS.halfMinutes >= 40 ? '40+ мин' : PHYS.halfMinutes + ' мин'), true)}
+          ${row('НА ВИСЕНИИ', (PHYS.hoverMinutes === null ? 'спросит в игре' : !PHYS.canHover ? 'НЕ МОЖЕТ ВИСЕТЬ' : PHYS.hoverMinutes >= 40 ? '40+ мин' : PHYS.hoverMinutes + ' мин'), true)}
           ${row('ГАЗ ВИСЕНИЯ В КОНЦЕ', (PHYS.hoverThrEnd ? Math.round(PHYS.hoverThrEnd * 100) + '%' : 'спросит в игре'), true)}
           ${row('КАРТИНКА ПРОПАДАЕТ', r.videoM + ' м', true)}
         </div>
+        ${PHYS.canHover === 0 ? `<p class="hint" style="margin-top:6px;max-width:58ch">
+          <b>Висеть эта сборка не может:</b> к концу пакета стика уже не хватает держать высоту.
+          Значит время на висении - это не «сколько провисит», а «сколько прошло до того, как
+          перестала держаться». Летать только в движении.</p>` : ''}
         <p class="hint" style="margin-top:8px;max-width:58ch">${physStale()
           ? '<b>Сборка менялась после ответа. Надо спросить физику заново.</b>'
           : 'Посчитано для этой сборки.'} Экран сам скорость и время не считает: у физики три
@@ -1561,8 +1567,8 @@ document.addEventListener('click', (e) => {
     PHYS.twr = r.twr;
     // In the game this is one call. Here nothing is derived on this side at all - the values
     // the engine alone knows stay unanswered until it answers them.
-    PHYS.topKph = null; PHYS.tiltedKph = null; PHYS.maxMinutes = null;
-    PHYS.hoverThr = null; PHYS.hoverThrEnd = null;
+    PHYS.topKph = null; PHYS.tiltedKph = null; PHYS.hoverMinutes = null;
+    PHYS.halfMinutes = null; PHYS.hoverThr = null; PHYS.hoverThrEnd = null; PHYS.canHover = null;
     say('predict(spec): ' + PHYS.spec);
   }
   if (d.fuse) { S.fuse = d.fuse; say('запал: ' + FUSES.find(f => f[0] === d.fuse)[1].toLowerCase()); }
@@ -1621,6 +1627,7 @@ setInterval(() => {
   else if (S.tab === 'diag' && tick % 4 === 0) refreshLive();
 }, 250);
 
+PHYS.spec = specOf(rig());
 draw();
 say('FPVCTL 0.3 запущен');
 </script>
