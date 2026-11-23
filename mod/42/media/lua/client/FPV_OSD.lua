@@ -531,6 +531,17 @@ function FPVOsd:render()
             self:text(text, x, y, bad)
         end
     end
+    --- The same as put, at whatever size is asked for: a second number beside a first one
+    --- should not shout as loudly as it does.
+    local function putSmall(text, x, y, size, bad)
+        if glyphs then
+            local tr, tg, tb = tint(bad)
+            FPVGlyph.draw(self, text, x, y, size, tr, tg, tb, 0.8)
+        else
+            self:text(text, x, y, bad)
+        end
+    end
+
     local function putRight(text, x, y, size, bad)
         if glyphs then
             local tr, tg, tb = tint(bad)
@@ -610,13 +621,22 @@ function FPVOsd:render()
     if not spent or (getTimestampMs() % 700) < 450 then
         put(string.format("%.2fV", cell), x0 + bw + r * 0.5, by + bh * 0.1, r, tired or sagging)
     end
-    put(string.format("%.0fA", T.amps), x0 + bw + r * 0.5, by + bh * 0.1 + step, r)
-    put(string.format("%.0fMAH", T.mah), x0 + bw + r * 0.5, by + bh * 0.1 + step * 2, r)
+    -- And the pack behind the cell, smaller.
+    --
+    -- A pilot flies by the cell - 3.7 is "soon", 3.5 is "now" - and that is why the cell is the
+    -- big number. But the pack is what the gauge is actually of, and seeing both is how you
+    -- notice that a cell has gone: four times 3.9 is 15.6, and if the pack says 11.7 one of
+    -- them is dead. Both numbers are on the simulator OSD the pilot flies with, in exactly
+    -- this order, and for exactly this reason.
+    putSmall(string.format("%.1fV", T.volts), x0 + bw + r * 0.5, by + bh * 0.1 + step * 0.78,
+            r * 0.72, tired or sagging)
+    put(string.format("%.0fA", T.amps), x0 + bw + r * 0.5, by + bh * 0.1 + step * 1.5, r)
+    put(string.format("%.0fMAH", T.mah), x0 + bw + r * 0.5, by + bh * 0.1 + step * 2.5, r)
     local mins = minutesLeft(T.leftMah, T.amps, frameSeconds, T.mah, T.time,
             T.armed == 1 and (T.thr or 0) > 8)
     if mins then
         put(string.format("%d:%02d LEFT", math.floor(mins), math.floor(mins * 60) % 60),
-                x0 + bw + r * 0.5, by + bh * 0.1 + step * 3, r, mins < 1.0)
+                x0 + bw + r * 0.5, by + bh * 0.1 + step * 3.5, r, mins < 1.0)
     end
 
     -- bottom right: speed large, and the things read beside it
@@ -624,6 +644,12 @@ function FPVOsd:render()
     putRight("KM/H", x1, y1 - step, r)
     putRight(string.format("%01d:%02d", math.floor(T.time / 60), math.floor(T.time) % 60),
             x1, y1, r)
+    -- The throttle as a figure, under the clock.
+    --
+    -- The stick boxes show where it is, which is not the same as knowing it is at 94 per cent:
+    -- a hover that needs nearly all of the stick is the first sign that the pack is finished,
+    -- or that the drone is carrying something, and the box cannot be read to a per cent.
+    putRight(string.format("%d%%", math.floor((T.thr or 0) + 0.5)), x1, y1 - step * 3, r)
 
     -- the four motors, and how hot the hardest-worked one is getting
     -- Bigger than they were: the figure inside now carries its unit, and four characters need
