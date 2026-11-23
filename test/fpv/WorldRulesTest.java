@@ -147,6 +147,19 @@ check("the side of a staircase is a wall at any height",
                 Drone.floorUnder(-9999, 3.5) == 3.5);
         check("a storey's own floor beats the lawn two floors down",
                 Drone.floorUnder(9.8, 3.5) == 9.8);
+
+        // And a floor that rises is rationed, because every floor that ever came up at this
+        // drone was a fault of ours: a staircase re-based from the wrong storey, a flight in
+        // the shaft above claiming to be underfoot. Falling away is not rationed - fly off a
+        // roof and the ground really is three storeys down.
+        check("a floor may not leap up at the drone",
+                Drone.floorUnder(12.0, -9999, 9.8, 1 / 60.0) < 9.91);
+        check("but it rises steadily, not never",
+                Drone.floorUnder(12.0, -9999, 9.8, 1 / 60.0) > 9.8);
+        check("and it may fall away as fast as it likes",
+                Drone.floorUnder(3.5, -9999, 9.8, 1 / 60.0) == 3.5);
+        check("with nothing underneath before, there is nothing to ration against",
+                Drone.floorUnder(9.8, -9999, -9999, 1 / 60.0) == 9.8);
     }
 
     /**

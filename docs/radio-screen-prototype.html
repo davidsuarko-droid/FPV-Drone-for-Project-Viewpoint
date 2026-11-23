@@ -1,6 +1,6 @@
 <title>FPV Zomboid Config</title>
 <meta name="claude:viewport-fit-sides" content="cover">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;600;700&family=Share+Tech+Mono&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@600&family=Chakra+Petch:wght@400;600;700&family=Share+Tech+Mono&display=swap">
 <style>
 /* Layout: no drawn plastic. The page IS the screen - one dark field, a thin list of pages down
    the left, and everything else laid out on rules and spacing instead of cards. Hierarchy is
@@ -299,6 +299,18 @@ canvas { display: block; width: 100%; height: auto; background: var(--well); bor
 .flights div { display: grid; grid-template-columns: 1fr auto auto auto; gap: 10px; padding: 3px 0; border-bottom: 1px solid var(--faint); }
 .flights .hdr { color: var(--dim); font-family: var(--display); font-size: 10px; letter-spacing: .12em; }
 
+/* ---- собрано из хлама: подпись маркером на куске скотча поверх машинного текста. Ровно та
+   деталь, которой экран отличается от заводского: цифры печатает прибор, а что они значат -
+   дописал от руки тот, кто это свинтил. Таких подписей должно быть мало, иначе это декорация. */
+.tape {
+  display: inline-block; font-family: "Caveat", cursive; font-size: 15px; line-height: 1.1;
+  color: #231f1a; background: #c9bda4; padding: 3px 9px 4px; transform: rotate(-1.4deg);
+  box-shadow: 0 1px 0 rgba(0, 0, 0, .5); position: relative; z-index: 6;
+}
+.tape.right { transform: rotate(1.2deg); }
+.tape s { color: #6b6257; }
+.struck { color: var(--dim); text-decoration: line-through; font-size: 11px; letter-spacing: .06em; }
+
 .caption { max-width: 900px; color: #68756c; font-size: 12px; line-height: 1.5; }
 .caption b { color: #93a398; font-weight: 400; }
 
@@ -317,6 +329,7 @@ canvas { display: block; width: 100%; height: auto; background: var(--well); bor
   <span class="scratch"></span>
   <header>
     <span class="brand">FPV <b>ZOMBOID</b></span>
+    <span class="struck">CARPARTS DIAG · MODEL 7</span>
     <span class="sub" id="verText">0.5.120</span>
     <span class="right">
       <span class="stat"><span class="n" id="linkN">100</span><span class="u">LINK %</span></span>
@@ -364,6 +377,8 @@ const S = {
     { name: 'SD', down: false, low: false, high: false },
   ],
   binding: null,
+  band: { arm: 'high', mode: 'high', toggle: 'high' },   // where each function switches on, in us
+  allow3D: false,
   cal: null,                  // null | { phase, corners }
   still: 0,
   log: [],
@@ -459,6 +474,7 @@ function checks() {
 // ---------------------------------------------------------------- chrome
 const TABS = [
   ['ПОЛЁТ'], ['drone', 'Дрон'], ['sticks', 'Стики'], ['cal', 'Калибровка'], ['rates', 'Рейты'],
+  ['ПИЛОТ'], ['pilot', 'Зарубки'], ['build', 'Сборка'],
   ['РАСШИРЕННОЕ'], ['chan', 'Каналы'], ['bind', 'Переключатели'], ['prof', 'Профили'],
   ['diag', 'Диагностика'],
 ];
@@ -471,6 +487,8 @@ const HINTS = {
   bind: 'Жми строку, потом щёлкай тумблером. Только на земле.',
   prof: 'Профиль лежит при аппаратуре, а не при сохранении мира.',
   diag: 'Коды те же, что отдаёт мод.',
+  pilot: 'Зарубки считаются из чёрного ящика, который мод уже пишет.',
+  build: 'Собрал деталь — открылась вкладка. Калибровку и рейты не прячем.',
 };
 
 function el(html) {
@@ -482,9 +500,26 @@ function el(html) {
 function drawNav() {
   const nav = document.getElementById('nav');
   nav.innerHTML = '';
+  const rows = [];
   for (const row of TABS) {
-    if (row.length === 1) { nav.appendChild(el(`<p>${row[0]}</p>`)); continue; }
-    const [id, label] = row;
+    // The modules group is built from what is actually bolted on, so a part that gets built
+    // shows up here as a new page - and one that is missing shows as a page you could have.
+    if (row[0] === 'РАСШИРЕННОЕ') {
+      rows.push(['НА БОРТУ']);
+      for (const m of MODULES.filter(x => x.tab)) {
+        rows.push(m.has ? ['mod:' + m.id, m.tab] : [null, m.tab, m.name]);
+      }
+    }
+    rows.push(row);
+  }
+  for (const [id, label, missing] of rows) {
+    if (label === undefined) { nav.appendChild(el(`<p>${id}</p>`)); continue; }
+    if (id === null) {
+      const b = el(`<button type="button" style="opacity:.4" title="нужна деталь">${label} ·</button>`);
+      b.onclick = () => { S.tab = 'build'; draw(); };
+      nav.appendChild(b);
+      continue;
+    }
     const b = el(`<button type="button" aria-current="${S.tab === id}">${label}</button>`);
     b.onclick = () => { S.tab = id; S.binding = null; draw(); };
     nav.appendChild(b);
@@ -589,6 +624,8 @@ function panelCal() {
       <p class="note">Сначала отпусти стики — снимутся центры. Потом прогони оба стика по всем
         углам и щёлкни каждым тумблером в обе стороны. Калибровка закончится сама, когда всё
         будет увидено: ничего отсчитывать и подтверждать не надо.</p>
+      <p style="margin:14px 0 0"><span class="tape right">на холоде центр плывёт —<br>
+        перещёлкни перед вылетом</span></p>
       <dl class="data" style="margin-top:16px;max-width:360px">
         <dt>Куда запишется</dt><dd>fpv-radio.cfg</dd>
         <dt>Что сотрётся</dt><dd>центры, края, направления</dd>
@@ -632,39 +669,83 @@ function panelCal() {
     </div>`;
 }
 
+// Real rate presets, with the numbers a pilot would actually be given. They teach as much as
+// they configure: picking "новичок" and feeling the difference is the lesson.
+const PRESETS = {
+  'новичок':     { rate: 400,  centre: 150, expo: 0.40 },
+  'betaflight':  { rate: 670,  centre: 200, expo: 0.54 },
+  'фристайл':    { rate: 800,  centre: 230, expo: 0.60 },
+  'гонка':       { rate: 1000, centre: 280, expo: 0.45 },
+  'кино':        { rate: 300,  centre: 120, expo: 0.30 },
+};
+const AXIS_COLOR = { roll: '#ff5c5c', pitch: '#5cff8a', yaw: '#6f9bff' };
+
+// The character of a tune, with the reason. A number out of ten teaches nothing; "дёргано у
+// центра, потому что центровая почти половина максимума" teaches the thing itself.
+function character(a) {
+  if (a.centre > a.rate) return { k: 'bad', name: 'не кривая',
+    why: 'центровая выше максимума — середина хода будет резче конца' };
+  const share = a.centre / a.rate;
+  if (a.rate > 1200) return { k: 'hot', name: 'неуправляемо',
+    why: a.rate + ' °/с держат единицы; на таком дрон уходит из кадра быстрее, чем ты успеваешь' };
+  if (share > 0.45 && a.expo < 0.35) return { k: 'hot', name: 'дёргано',
+    why: 'центровая — почти половина максимума, а expo мало: квад трогается с места рывком' };
+  if (share < 0.15) return { k: 'hot', name: 'вяло у центра',
+    why: 'центровая мала: полстика почти ничего не делает, а дальше дрон срывается' };
+  if (a.rate < 350) return { k: '', name: 'кинематографично',
+    why: 'медленно и плавно — для съёмки, для фристайла не хватит' };
+  if (share > 0.35 && a.expo > 0.45) return { k: '', name: 'фристайл',
+    why: 'мягко у центра, быстро на краях — то, на чём летает большинство' };
+  return { k: '', name: 'ровно', why: 'предсказуемо по всему ходу' };
+}
+
 function panelRates() {
+  const cells = ['roll', 'pitch', 'yaw'].map(ax => {
+    const a = S.rates[ax];
+    const cell = (key, val, step) => `<span class="cell">
+        <button class="st" data-rate2="${ax}:${key}:-${step}">‹</button>
+        <b>${key === 'expo' ? val.toFixed(2) : val}</b>
+        <button class="st" data-rate2="${ax}:${key}:${step}">›</button></span>`;
+    return `<button class="ax ${S.axis === ax ? 'sel' : ''}" data-axis="${ax}">
+        <i style="background:${AXIS_COLOR[ax]}"></i>${ax.toUpperCase()}</button>
+      ${cell('centre', a.centre, 5)}${cell('rate', a.rate, 10)}${cell('expo', a.expo, 0.01)}
+      <span class="cell ro"><b>${Math.round(rateFor(1, a.rate, a.centre, a.expo))}</b></span>`;
+  }).join('');
+  const v = character(S.rates[S.axis]);
+  const live = axisValue(S.axis);
   const a = S.rates[S.axis];
-  const at = (s) => Math.round(rateFor(s, a.rate, a.centre, a.expo));
-  const live = axisValue(S.axis === 'yaw' ? 'yaw' : S.axis === 'pitch' ? 'pitch' : 'roll');
-  const sliders = [
-    ['rate', 'RATE', 200, 1600, 10, '°/с на полном стике'],
-    ['centre', 'CENTER SENS', 20, 800, 5, '°/с, наклон у центра'],
-    ['expo', 'EXPO', 0, 0.95, 0.01, 'сколько хода уходит на разгон'],
-  ].map(([key, label, min, max, step, hint]) => `<div class="slider">
-      <label for="sl-${key}"><span>${label}</span>
-        <b>${key === 'expo' ? a[key].toFixed(2) : a[key]}</b></label>
-      <input id="sl-${key}" type="range" min="${min}" max="${max}" step="${step}"
-             value="${a[key]}" data-rate="${key}">
-      <div class="hint">${hint}</div>
-    </div>`).join('');
   return `<h2>РЕЙТЫ · ACTUAL</h2>
-    <div class="chips">
-      ${['roll', 'pitch', 'yaw'].map(ax => `<button data-axis="${ax}"
-        aria-pressed="${S.axis === ax}">${ax.toUpperCase()}</button>`).join('')}
-      <button data-sync="1" aria-pressed="false">связать оси</button>
-    </div>
     <div class="cols">
-      <div><canvas id="curve" width="420" height="300"></canvas>
-        <p class="note" style="margin-top:8px">s·centre + (rate − centre)·|s|·(s⁵·expo +
-          s·(1 − expo)) — формула полётного контроллера, один в один. Профиль с настоящего
-          квада ложится как есть.</p>
-      </div>
-      <div>${sliders}
-        <dl class="data">
-          <dt>Полстика</dt><dd>${at(0.5)} °/с</dd>
-          <dt>Полный стик</dt><dd class="hi">${at(1)} °/с</dd>
-          <dt>Сейчас просит</dt><dd>${at(live)} °/с</dd>
+      <div>
+        <div class="tbl">
+          <span class="h">ОСЬ</span><span class="h">ЦЕНТР</span><span class="h">МАКСИМУМ</span>
+          <span class="h">EXPO</span><span class="h">MAX VEL</span>
+          ${cells}
+        </div>
+        <div class="chips" style="margin:14px 0 0">
+          ${Object.keys(PRESETS).map(p => `<button data-preset="${p}"
+            aria-pressed="false">${p}</button>`).join('')}
+          <button data-sync="1" aria-pressed="false">связать оси</button>
+        </div>
+        <p class="verdict ${v.k}"><b>${v.name.toUpperCase()}</b><br>
+          <span class="note">${v.why}</span></p>
+        <dl class="data" style="margin-top:14px">
+          <dt>Полстика ${S.axis.toUpperCase()}</dt>
+          <dd>${Math.round(rateFor(0.5, a.rate, a.centre, a.expo))} °/с</dd>
+          <dt>Сейчас просит</dt>
+          <dd class="hi">${Math.round(rateFor(live, a.rate, a.centre, a.expo))} °/с</dd>
         </dl>
+      </div>
+      <div>
+        <canvas id="curve" width="420" height="320"></canvas>
+        <div class="legend">
+          ${['roll', 'pitch', 'yaw'].map(ax => `<span><i style="background:${AXIS_COLOR[ax]}"></i>
+            ${ax} ${Math.round(S.rates[ax].rate)}</span>`).join('')}
+        </div>
+        <p class="note" style="margin-top:8px">s·centre + (rate − centre)·|s|·(s⁵·expo +
+          s·(1 − expo)) — формула полётного контроллера один в один, так что профиль, списанный
+          с настоящего квада, ложится как есть. Цвета осей — те же, что у всех: крен красный,
+          тангаж зелёный, рыскание синее.</p>
       </div>
     </div>`;
 }
@@ -678,12 +759,14 @@ function drawCurve() {
   const ink = css.getPropertyValue('--ink').trim();
   const dim = css.getPropertyValue('--dim').trim();
   const faint = css.getPropertyValue('--faint').trim();
-  const a = S.rates[S.axis];
+  // All three axes on one graph, scaled to the fastest of them - the way every real tool shows
+  // it, because what a pilot compares is one axis against another.
+  const top = Math.max(...['roll', 'pitch', 'yaw'].map(k => S.rates[k].rate));
   const W = c.width, H = c.height, pad = 36;
   ctx.clearRect(0, 0, W, H);
   ctx.font = '11px "Share Tech Mono", monospace';
   const x = (s) => pad + (s + 1) / 2 * (W - pad * 2);
-  const y = (v) => H - pad - (v / a.rate + 1) / 2 * (H - pad * 2);
+  const y = (v) => H - pad - (v / top + 1) / 2 * (H - pad * 2);
 
   ctx.strokeStyle = faint;
   for (let i = 0; i <= 8; i++) {
@@ -750,28 +833,127 @@ function panelChan() {
       выше CH8 — отсюда и нехватка каналов под тумблеры.</p>`;
 }
 
+// Switch positions as a real configurator states them: a band of microseconds on a channel, not
+// a magic threshold. A three position switch is three bands on one channel, and that is how a
+// pilot gets angle, acro and 3D out of one spare switch.
+const BANDS = { low: [900, 1300], mid: [1300, 1700], high: [1700, 2100] };
+const BAND_RU = { low: 'низ', mid: 'середина', high: 'верх' };
+
 function panelBind() {
-  const rows = ACTIONS.map(([key, label, hint]) => {
-    const planned = key === 'drop';
-    const where = S.binding === key ? 'жду движения…' : sourceOf(key) || (planned ? 'нет в моде' : 'не назначено');
-    return `<div class="sw ${S.binding === key ? 'waiting' : ''}">
-      <span><span style="color:var(--ink)">${label}</span><br>
-        <span class="note">${hint}</span></span>
-      ${planned ? `<span class="where off">${where}</span>`
-        : `<button class="where ${sourceOf(key) ? '' : 'off'}" data-bind="${key}">${where}</button>`}
+  const rows = ACTIONS.filter(([k]) => k !== 'drop' && k !== 'tilt').map(([key, label, hint]) => {
+    const ch = S.map[key], b = S.band[key] || 'high';
+    const [lo, hi] = BANDS[b];
+    const pos = (u) => (u - 900) / 1200 * 100;
+    const live = ch >= 0 ? us(channelValue(ch)) : null;
+    const active = live !== null && live >= lo && live <= hi;
+    return `<div class="aux">
+      <div class="sw ${S.binding === key ? 'waiting' : ''}" style="border:0;padding:0 0 4px">
+        <span><span style="color:${active ? 'var(--hi)' : 'var(--ink)'}">${label}</span>
+          <span class="note"> — ${hint}</span></span>
+        <button class="where ${sourceOf(key) ? '' : 'off'}" data-bind="${key}">
+          ${S.binding === key ? 'жду движения…' : sourceOf(key) || 'не назначено'}</button>
+      </div>
+      <div class="bar">
+        <span class="band" style="left:${pos(lo)}%;width:${pos(hi) - pos(lo)}%"></span>
+        ${live !== null ? `<span class="live" style="left:${pos(live)}%"></span>` : ''}
+      </div>
+      <div class="ticks"><span>900</span><span>1500</span><span>2100 µs</span></div>
+      <div class="pos">${Object.keys(BANDS).map(p => `<button data-aux="${key}:${p}"
+        aria-pressed="${b === p}">${BAND_RU[p]}</button>`).join('')}</div>
     </div>`;
   }).join('');
-  const lamps = S.switches.map((s, i) =>
-    `<span class="lamp"><button class="${s.down ? 'down' : ''}" data-sw="${i}">${s.name}</button></span>`).join('');
   return `<h2>ПЕРЕКЛЮЧАТЕЛИ</h2>
-    <div>${rows}</div>
-    <h3>ТУМБЛЕРЫ АППАРАТУРЫ</h3>
-    <div class="lamps">${lamps}</div>
-    <p class="note" style="margin-top:12px">${S.binding
-      ? '<span style="color:var(--warn)">Жду: щёлкни тумблером или подвигай стик.</span>'
-      : 'Жми строку, потом щёлкай тем, что хочешь на неё повесить.'}
-      В EdgeTX в режиме USB Joystick каналы с CH9 приезжают кнопками — это они и есть.
-      Назначать можно только на земле: в воздухе то же движение крутит дрон.</p>`;
+    <div class="cols">
+      <div>${rows}</div>
+      <div>
+        <h3 style="margin-top:0">ЧТО ГДЕ НА ПУЛЬТЕ</h3>
+        ${txSvg()}
+        <p style="margin:6px 0 0"><span class="tape">SA — арм, SB — режим<br>
+          <s>SC — не работает</s></span></p>
+        <div class="lamps" style="margin-top:10px">${S.switches.map((s, i) =>
+          `<span class="lamp"><button class="${s.down ? 'down' : ''}" data-sw="${i}">${s.name}</button></span>`).join('')}</div>
+        <p class="note" style="margin-top:12px">${S.binding
+          ? '<span style="color:var(--warn)">Жду: щёлкни тумблером или подвигай стик.</span>'
+          : 'Жми подпись справа от строки, потом щёлкай тем, что хочешь на неё повесить.'}
+          Полоса — ход канала в микросекундах, как в конфигураторе: функция включена, пока канал
+          стоит в её куске. Трёхпозиционный тумблер — это три куска одного канала, так из одного
+          свободного тумблера получаются angle, acro и 3D.</p>
+      </div>
+    </div>`;
+}
+
+// The transmitter, drawn plainly, with the switch that is up lit. Pilots think in SA-SH, not in
+// channel numbers, and this is the only place the two meet.
+function txSvg() {
+  const on = (i) => S.switches[i] && S.switches[i].down ? 'on' : '';
+  return `<svg class="tx" viewBox="0 0 220 110" aria-label="аппаратура и её тумблеры">
+    <path class="body" d="M18 34h184v44a22 22 0 0 1-22 22h-30a16 16 0 0 1-16-16v-4H86v4a16 16 0 0 1-16 16H40a22 22 0 0 1-22-22z"/>
+    <circle class="mark" cx="74" cy="60" r="15"/><circle class="mark" cx="146" cy="60" r="15"/>
+    <circle cx="74" cy="60" r="3" fill="currentColor"/><circle cx="146" cy="60" r="3" fill="currentColor"/>
+    <rect class="body" x="84" y="42" width="52" height="22" rx="2"/>
+    <text x="110" y="56" text-anchor="middle">ЭКРАН</text>
+    <g class="${on(0)}"><path class="mark" d="M36 34v-9"/><text x="30" y="20">SA</text></g>
+    <g class="${on(1)}"><path class="mark" d="M60 34v-9"/><text x="54" y="20">SB</text></g>
+    <g class="${on(2)}"><path class="mark" d="M160 34v-9"/><text x="154" y="20">SC</text></g>
+    <g class="${on(3)}"><path class="mark" d="M184 34v-9"/><text x="178" y="20">SD</text></g>
+    <text x="110" y="104" text-anchor="middle">RADIOMASTER · USB JOYSTICK</text>
+  </svg>`;
+}
+
+// ---- the pilot: what the mod already measures, turned into something worth chasing.
+const ACHIEVEMENTS = [
+  ['Первый вылет', 'дрон поднялся и сел целым', true],
+  ['Сотня', '100 км/ч по земле', true],
+  ['Первый луп', 'полный переворот и выход в горизонт', true],
+  ['В окно', 'влетел в здание через окно, не разбив раму', false],
+  ['Назад на честном', 'вернулся и сел, когда осталось меньше 10%', false],
+  ['Десять подряд', 'десять вылетов без единого краша', false],
+  ['Глаза отряда', 'разведал 50 зомби с воздуха за один вылет', false],
+];
+const LEVELS = ['Собрал из хлама', 'Летает по прямой', 'Уверенный', 'Фристайлер', 'Гонщик'];
+
+function panelPilot() {
+  const got = ACHIEVEMENTS.filter(a => a[2]).length;
+  const lvl = Math.min(LEVELS.length - 1, Math.floor(got / 2));
+  const toNext = (got % 2) / 2 * 100;
+  const flights = [
+    ['вчера, 19:40', '4:12', '96 км/ч', '2 краша'],
+    ['вчера, 18:02', '2:48', '71 км/ч', 'без крашей'],
+    ['позавчера', '6:30', '103 км/ч', '1 краш'],
+  ];
+  return `<h2>ПИЛОТ</h2>
+    <div class="cols">
+      <div>
+        <p class="lede">${LEVELS[lvl]}</p>
+        <div class="lvl"><i style="width:${toNext}%"></i></div>
+        <p class="note">${got} из ${ACHIEVEMENTS.length} зарубок.
+          Следующая ступень — ${LEVELS[Math.min(LEVELS.length - 1, lvl + 1)]}.</p>
+        <h3>ЗАРУБКИ НА РАМЕ</h3>
+        <div class="ach">
+          ${ACHIEVEMENTS.map(([name, why, done]) => `<div class="${done ? 'got' : ''}">
+            <span class="m">${done ? '✓' : '·'}</span>
+            <span>${name}<br><span class="note">${why}</span></span>
+            <span class="note">${done ? 'есть' : '—'}</span></div>`).join('')}
+        </div>
+      </div>
+      <div>
+        <h3 style="margin-top:0">ПОСЛЕДНИЕ ВЫЛЕТЫ</h3>
+        <div class="flights">
+          <div class="hdr"><span>КОГДА</span><span>ВРЕМЯ</span><span>ПИК</span><span>ИТОГ</span></div>
+          ${flights.map(f => `<div>${f.map(c => `<span>${c}</span>`).join('')}</div>`).join('')}
+        </div>
+        <p class="note" style="margin-top:10px">Всё это мод уже пишет сам: чёрный ящик держит
+          скорость, время, крашлоги и остаток пачки по каждому вылету. Зарубки — это те же
+          числа, только названные так, чтобы за ними хотелось лезть.</p>
+        <h3>ЧЕМУ ЭТО УЧИТ</h3>
+        <dl class="data">
+          <dt>Рейты</dt><dd>как настраивают настоящий квад</dd>
+          <dt>Калибровка</dt><dd>почему стик врёт</dd>
+          <dt>Банка</dt><dd>почему садятся на 20%, а не на нуле</dd>
+          <dt>Каналы и µs</dt><dd>язык, на котором говорит аппаратура</dd>
+        </dl>
+      </div>
+    </div>`;
 }
 
 function panelProf() {
@@ -856,14 +1038,109 @@ function panelDiag() {
     </div>`;
 }
 
+// What is bolted to the airframe. Not a skill tree: the ROADMAP already settled that skill gives
+// understanding, not permission, so nothing here is locked behind a level. A module is missing
+// because the part is missing - you have not found or built it yet - and that is a reason the
+// world can explain. Skill changes how much the screen tells you about a module, never whether
+// you may have one.
+// Собранная деталь открывает свою вкладку - это и есть «новый уровень». Калибровка, стики и
+// рейты в этот список не входят никогда: без них не летают, и прятать их не за что.
+const MODULES = [
+  { id: 'frame', name: 'Рама и моторы', has: true, what: 'без них не летает' },
+  { id: 'fc', name: 'Полётный контроллер', has: true, what: 'рейты, режимы, арм' },
+  { id: 'cam', name: 'Камера и VTX', has: true, what: 'картинка и её дальность' },
+  { id: 'rx', name: 'Приёмник', has: true, what: 'связь с аппаратурой' },
+  { id: 'beep', name: 'Пищалка', has: true, tab: 'Поиск', from: 'снята с детектора дыма',
+    what: 'найти дрон в траве после краша',
+    opens: 'вкладку «Поиск»: писк по кнопке и последняя известная точка' },
+  { id: 'gps', name: 'GPS', has: false, tab: 'Навигация', from: 'рация, автомобильный навигатор',
+    what: 'стрелка домой и расстояние',
+    opens: 'вкладку «Навигация»: точка взлёта, удаление, стрелка в OSD' },
+  { id: 'relay', name: 'Ретранслятор', has: false, tab: 'Связь', from: 'вторая рация, антенна',
+    what: 'дальность и подрыв заряда с пульта',
+    opens: 'вкладку «Связь»: запас по дальности и подрыв на расстоянии' },
+  { id: 'rack', name: 'Подвес', has: false, tab: 'Подвеска', from: 'проволока, сервопривод',
+    what: 'увезти и сбросить заряд',
+    opens: 'вкладку «Подвеска»: запал, точка сброса, баллистика' },
+];
+const MOD_PANELS = {
+  beep: { title: 'ПОИСК', lede: 'Пищалка на борту',
+    rows: [['Громкость', '95 дБ'], ['Слышно', 'до 30 метров'], ['Питание', 'от банки, 2 часа'],
+           ['Кнопка', 'не назначена']],
+    note: 'Дрон, упавший в траву, находится по писку, а не по памяти. Зомби на писк тоже идут.' },
+  gps: { title: 'НАВИГАЦИЯ', lede: 'Точка взлёта известна',
+    rows: [['Точка взлёта', 'Вест-Пойнт, склад'], ['Удаление', '0 м'], ['Спутников', '7'],
+           ['Стрелка домой', 'в OSD']],
+    note: 'Без GPS удаление считается от пилота по прямой, а стрелки домой нет вовсе.' },
+  relay: { title: 'СВЯЗЬ', lede: 'Ретранслятор на крыше',
+    rows: [['Запас по дальности', '+180 м'], ['Стен до пилота', '2'], ['Подрыв с пульта', 'есть'],
+           ['Качество линка', '100%']],
+    note: 'Ванильный радиовзрыватель считает радиус от игрока, а не от дрона. Ретранслятор — это '
+        + 'и есть честное объяснение, почему пульт вдруг достаёт на сто метров.' },
+  rack: { title: 'ПОДВЕСКА', lede: 'Пусто',
+    rows: [['Груз', 'нет'], ['Запал', '10 с'], ['Масса груза', '1.5 кг'],
+           ['Тяговооружённость с грузом', '2.5 : 1']],
+    note: 'Полтора килограмма на 650 граммов дрона — это больше, чем поднимает настоящий '
+        + 'пятидюймовый квад. Гружёный дрон становится свиньёй в управлении, и это цена.' },
+};
+
+function panelModule(id) {
+  const m = MOD_PANELS[id], mod = MODULES.find(x => x.id === id);
+  return `<h2>${m.title}</h2>
+    <p class="lede">${m.lede}</p>
+    <dl class="data" style="max-width:420px;margin-top:12px">
+      ${m.rows.map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('')}
+    </dl>
+    <p class="note" style="margin-top:12px">${m.note}</p>
+    <div class="acts"><button class="act" data-unbuild="${id}">Снять ${mod.name.toLowerCase()}</button></div>`;
+}
+
+function panelBuild() {
+  const rows = MODULES.map(m => `<div class="sw">
+      <span><span style="color:${m.has ? 'var(--ink)' : 'var(--dim)'}">${m.name}</span><br>
+        <span class="note">${m.what}${m.opens ? ' · открывает ' + m.opens : ''}</span>
+        ${m.from && !m.has ? `<br><span class="note">из чего: ${m.from}</span>` : ''}</span>
+      ${m.tab && !m.has ? `<button class="where off" data-build="${m.id}">собрать</button>`
+        : `<span class="where ${m.has ? '' : 'off'}">${m.has ? 'есть' : 'нет детали'}</span>`}
+    </div>`).join('');
+  return `<h2>СБОРКА</h2>
+    <div class="cols">
+      <div>${rows}
+        <p class="note" style="margin-top:10px">Собранная деталь открывает свою вкладку слева —
+          это и есть новая ступень. Нажми «собрать», чтобы увидеть, как она появляется.</p>
+      </div>
+      <div>
+        <h3 style="margin-top:0">РЕЖИМЫ</h3>
+        <dl class="data">
+          <dt>ANGLE</dt><dd class="hi">держит горизонт сам</dd>
+          <dt>ACRO</dt><dd class="hi">не держит ничего</dd>
+          <dt>3D</dt><dd class="${S.allow3D ? 'hi' : ''}">${S.allow3D
+            ? 'включён' : 'выключен в настройках'}</dd>
+        </dl>
+        <p class="note" style="margin-top:10px">Режимы не выдаются за заслуги: acro доступен с
+          первой минуты, просто на нём сперва бьются. 3D выключен не как награда, а потому что в
+          нём низ газа — полная тяга в обратную сторону, и это надо знать заранее.</p>
+        <h3>ЧЕГО НЕ ХВАТАЕТ</h3>
+        <p class="note">Пищалку сняли с найденного детектора дыма. GPS, ретранслятор и подвес —
+          это детали, которых пока нет: их надо найти или собрать. Уровень пилота тут ни при
+          чём — он меняет не допуск, а то, сколько экран тебе объясняет.</p>
+      </div>
+    </div>`;
+}
+
 // ---------------------------------------------------------------- draw
 const PANELS = {
   drone: panelDrone, sticks: panelSticks, cal: panelCal, rates: panelRates,
-  chan: panelChan, bind: panelBind, prof: panelProf, diag: panelDiag,
+  chan: panelChan, bind: panelBind, build: panelBuild, pilot: panelPilot,
+  prof: panelProf, diag: panelDiag,
 };
 
+function panelOf(tab) {
+  return tab.startsWith('mod:') ? () => panelModule(tab.slice(4)) : PANELS[tab];
+}
+
 function draw() {
-  document.getElementById('main').innerHTML = PANELS[S.tab]();
+  document.getElementById('main').innerHTML = panelOf(S.tab)();
   document.getElementById('foot').innerHTML = HINTS[S.tab] || '';
   drawNav();
   if (S.tab === 'sticks' || S.tab === 'cal') wirePads();
@@ -872,9 +1149,9 @@ function draw() {
 }
 
 function refreshLive() {
-  if (!['sticks', 'cal', 'chan', 'diag', 'drone'].includes(S.tab)) return;
+  if (!['sticks', 'cal', 'chan', 'diag', 'drone', 'bind'].includes(S.tab)) return;
   const main = document.getElementById('main');
-  main.innerHTML = PANELS[S.tab]();
+  main.innerHTML = panelOf(S.tab)();
   if (S.tab === 'sticks' || S.tab === 'cal') wirePads();
   placeKnobs();
 }
@@ -953,11 +1230,41 @@ function catchStick() {
 }
 
 document.addEventListener('click', (e) => {
-  const t = e.target.closest('[data-go],[data-act],[data-axis],[data-sync],[data-bind],[data-sw],[data-profile],[data-crt],[data-inv],[data-cal],[data-rate]');
+  const t = e.target.closest('[data-go],[data-act],[data-axis],[data-sync],[data-bind],[data-sw],[data-profile],[data-crt],[data-inv],[data-cal],[data-rate],[data-rate2],[data-preset],[data-aux],[data-build],[data-unbuild]');
   if (!t) return;
   const d = t.dataset;
 
   if (d.go) S.tab = d.go;
+  // One stepper click, the way every configurator does it: no sliders on a screen you poke
+  // with a mouse in a game.
+  if (d.rate2) {
+    const [ax, key, delta] = d.rate2.split(':');
+    const limits = { rate: [100, 1600], centre: [20, 800], expo: [0, 0.95] };
+    const v = S.rates[ax][key] + Number(delta);
+    S.rates[ax][key] = Math.min(limits[key][1], Math.max(limits[key][0], Math.round(v * 100) / 100));
+  }
+  if (d.preset) {
+    const p = PRESETS[d.preset];
+    for (const ax of ['roll', 'pitch', 'yaw']) S.rates[ax] = { ...p };
+    say('рейты: пресет «' + d.preset + '» (' + p.rate + ' °/с)');
+  }
+  if (d.aux) {
+    const [key, pos] = d.aux.split(':');
+    S.band[key] = pos;
+    say('«' + key + '» включается в положении ' + BAND_RU[pos]);
+  }
+  if (d.build) {
+    const m = MODULES.find(x => x.id === d.build);
+    m.has = true;
+    S.tab = 'mod:' + m.id;
+    say(m.name + ' собран — открылась вкладка «' + m.tab + '»');
+  }
+  if (d.unbuild) {
+    const m = MODULES.find(x => x.id === d.unbuild);
+    m.has = false;
+    S.tab = 'build';
+    say(m.name + ' снят');
+  }
   if (d.act === 'arm') {
     if (!S.armed && S.thr > 0.05) say('ARM отклонён: газ ' + us(S.thr * 2 - 1) + ' µs, сперва вниз');
     else { S.armed = !S.armed; if (S.armed) S.flying = true; say(S.armed ? 'ARM' : 'DISARM'); }

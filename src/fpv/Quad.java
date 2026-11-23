@@ -543,7 +543,16 @@ public final class Quad {
         // which is why winter pilots keep their packs inside their coats until the moment they
         // fly. This is the other half of the winter bargain: more punch, far less of it.
         double chill = Math.max(0, Math.min(1, (20 - ambientC) / 30.0));
-        usableMah = Math.max(50, capacityMah * (1 - 0.35 * chill));
+        // And then there is proper cold, which the curve above says nothing about.
+        //
+        // That one is full at minus ten and flat below it, so minus eighty flew exactly like
+        // minus ten - the pilot tried it and asked what it was supposed to change. Lithium does
+        // not work that way: at minus twenty a pack gives about half of itself, and somewhere
+        // around minus forty the electrolyte stops carrying ions at all and the pack is a
+        // brick. This is that second regime, and it begins where the first one ends, so
+        // ordinary weather is untouched.
+        double deepFreeze = Math.max(0, Math.min(1, (-10 - ambientC) / 25.0));
+        usableMah = Math.max(50, capacityMah * (1 - 0.35 * chill - 0.45 * deepFreeze));
         double soc = Math.max(0, 1 - mah / usableMah);
 
         // The pack heats itself, and a warm pack is a better pack.
@@ -564,6 +573,8 @@ public final class Quad {
         if (!Double.isFinite(packC)) packC = ambientC;
         packC += (amps * amps * resistance / 310.0 - (packC - ambientC) * 0.004) * dt;
         double packChill = Math.max(0, Math.min(1, (20 - packC) / 30.0));
+        // The same second regime for the resistance: a frozen pack does not sag, it refuses.
+        double packFreeze = Math.max(0, Math.min(1, (-10 - packC) / 25.0));
 
         // A lithium pack holds its voltage for most of the flight and then lets go: 4.2 a cell
         // charged, still 3.8 at half, 3.5 at a fifth, and the last of it falls away quickly.
@@ -596,7 +607,7 @@ public final class Quad {
         double gone = 1 - soc;
         double g4 = gone * gone * gone * gone;
         double tiredPack = 1 + 14 * g4 * g4;
-        double rNow = resistance * tiredPack * (1 + 2 * packChill);
+        double rNow = resistance * tiredPack * (1 + 2 * packChill + 6 * packFreeze);
         restVolts = open;
         // No floor worth the name: a spent pack pulled hard really does collapse towards
         // nothing, and the speed controllers cut out when it does. Holding it up at two volts a

@@ -448,8 +448,13 @@ public final class Drone {
 
     public static void weather(double tempC, double rain) {
         quad.ambientC = Double.isFinite(tempC) ? tempC : 20;
-        quad.rain = Math.max(0, Math.min(1, Double.isFinite(rain) ? rain : 0));
+        // Kept as the weather said it, and handed to the model with the shelter applied - see
+        // applyWind, where the same roof that stops the wind now stops the rain.
+        rainOutside = Math.max(0, Math.min(1, Double.isFinite(rain) ? rain : 0));
     }
+
+    /** How hard it is raining out of doors, 0 to 1, before any roof is taken into account. */
+    private static double rainOutside;
 
     /**
      * Wind as the game's weather reports it: speed in km/h and the direction it blows towards.
@@ -486,6 +491,16 @@ public final class Drone {
     private static void applyWind(double dt) {
         double want = sheltered ? 0.08 : 1.0;
         shelter += (want - shelter) * Math.min(1, dt / 0.8);
+
+        // And a roof keeps the rain off, which it was not doing at all.
+        //
+        // The shelter has been easing away the wind since it was written, and the rain was
+        // never put through it: an airframe flown indoors in a shower went on soaking up at
+        // the same rate as one in the open - 662 rows of the recording are the drone wet under
+        // a roof, up to 92 per cent. The eight per cent a room keeps of the wind is a draught,
+        // which is real; a room keeps none of the rain, so the floor is taken out and what is
+        // left is zero indoors and the weather's own figure outside.
+        quad.rain = rainOutside * Math.max(0, (shelter - 0.08) / 0.92);
         double speed = windSpeed * shelter;
         double r = Math.toRadians(windTowards);
         quad.windMean[0] = Math.sin(r) * speed;       // east
@@ -566,6 +581,23 @@ public final class Drone {
      */
     static double floorUnder(double floorAt, double terrainM) {
         return Math.max(floorAt, terrainM);
+    }
+
+    /**
+     * The same, but a floor is not allowed to leap up at the drone.
+     *
+     * It may fall away as fast as it likes - flying off a roof, the ground is suddenly three
+     * storeys down and that is simply true. Rising is different: every way a floor has come up
+     * at this drone has been a fault of ours, and each cost a flight. A staircase re-based from
+     * the wrong storey put it up 2.45 metres in one frame; a flight of stairs in the shaft
+     * above claimed to be underfoot the moment the drone climbed past it. Six metres a second
+     * is faster than any real surface arrives and slow enough that nothing teleports.
+     */
+    static double floorUnder(double floorAt, double terrainM, double was, double dt) {
+        double best = Math.max(floorAt, terrainM);
+        double rise = 6.0 * Math.max(1 / 240.0, Math.min(0.25, dt));
+        if (was > -9000 && best > was + rise) return was + rise;
+        return best;
     }
 
     /** The same, at a height the caller names. WorldRulesTest flies the real path with this. */
@@ -1222,7 +1254,8 @@ public final class Drone {
         // Whichever is higher: the ground under the building, or the floor of the storey the
         // drone is actually in.
         double underneath = floorUnder(floorAtM,
-                ground.isPresent() ? ground.getAsDouble() * LEVEL_M : -9999);
+                ground.isPresent() ? ground.getAsDouble() * LEVEL_M : -9999,
+                lastFloorM, frameDt);
         // And the step of a staircase, if the drone is over one: a ramp is floor, and this is
         // where its floor is. Only the drone's own square counts - the step beside it is not
         // under it, and a drone lifted by the staircase in the next room would be a ghost.

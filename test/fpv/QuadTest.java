@@ -1059,6 +1059,32 @@ public final class QuadTest {
                 + r(third.volts / third.cells) + " V a cell",
                 worn.volts / worn.cells < third.volts / third.cells - 0.15);
 
+        // Proper cold, which is not the same as cold.
+        //
+        // The first chill curve is full at minus ten and flat below it, so the pilot flew at
+        // minus eighty and asked what it was meant to change - nothing did. A pack at minus
+        // twenty gives about half of itself and at minus forty it is a brick, so the second
+        // regime has to be there, and ordinary winter has to be left alone.
+        Quad mild = fresh();
+        mild.ambientC = -10;
+        mild.packC = -10;
+        mild.armed = true;
+        mild.throttle = 1;
+        run(mild, 0.5);
+        Quad frozen = fresh();
+        frozen.ambientC = -40;
+        frozen.packC = -40;
+        frozen.armed = true;
+        frozen.throttle = 1;
+        run(frozen, 0.5);
+        check("a frozen pack holds far less than a merely cold one: "
+                + r(frozen.usableMah) + " against " + r(mild.usableMah) + " mAh",
+                frozen.usableMah < mild.usableMah * 0.75);
+        check("and it cannot give the current either: " + r(frozen.amps) + " A against "
+                + r(mild.amps), frozen.amps < mild.amps * 0.7);
+        check("ordinary winter is untouched by that second curve",
+                Math.abs(mild.usableMah - fresh().capacityMah * 0.65) < 1);
+
         Quad hard = fresh();
         hard.armed = true;
         hard.throttle = 1;

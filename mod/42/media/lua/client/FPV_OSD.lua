@@ -970,9 +970,23 @@ local function tryNum(f, fallback)
 end
 
 --- The weather's wind, pushed to the flight model: it is what makes hovering a job of work.
+--- Said once a session: what the game's own weather can actually do.
+---
+--- The scale of the wind the drone feels is a setting, and setting it blind is guesswork - a
+--- coefficient means nothing without knowing what it multiplies. So the game is asked for its
+--- own ceiling and the answer goes in the log, where it can be read against the flight.
+local saidMaxWind = false
+
 local function pushWind()
     local cm = getClimateManager()
     if not cm then return end
+    if not saidMaxWind then
+        saidMaxWind = true
+        local most = tryNum(function() return cm:getMaxWindspeedKph() end, nil)
+        if most then
+            print(string.format("[FPVDrone] weather: the game's wind tops out at %.0f km/h", most))
+        end
+    end
     local kph = tryNum(function() return cm:getWindspeedKph() end, nil)
     if not kph then
         kph = tryNum(function() return cm:getWindIntensity() * cm:getMaxWindspeedKph() end, 0)
@@ -1342,7 +1356,12 @@ local function pushLevels()
         -- shaft, so a step more than a stride below is not floor either: in a shaft nothing is
         -- claimed, and the drone flies up and down it freely, which is the whole point of a
         -- stairwell.
-        if m and m <= me + STEP_UP and m >= me - 1.2 and (step == nil or m > step) then
+        -- A storey below is still a step to land on - going down a flight, the next square's
+        -- surface is most of a metre lower, and refusing it dropped the drone a step at a time
+        -- all the way to the bottom. What a floor must never do is leap up at the drone, and
+        -- that is held where it belongs now, in Drone.floorUnder, as a rate rather than as a
+        -- distance.
+        if m and m <= me + STEP_UP and m >= me - STOREY and (step == nil or m > step) then
             step = m
         end
     end
