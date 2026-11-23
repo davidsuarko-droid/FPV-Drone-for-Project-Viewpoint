@@ -522,13 +522,21 @@ public final class Drone {
     public static double linkQuality() { return Math.max(0, Math.min(1, signal)); }
 
     /**
-     * What is hanging under the drone: 0 nothing, 1 a charge, 2 a charge with a live fuse.
+     * What is hanging under the drone: 0 nothing, 1 a charge, 2 the release off its safety.
      *
-     * There is no charge to hang yet - the item, the recipes and the channel that arms it are
-     * all still ahead. What exists is this state and the word the goggles put over the flight
-     * mode, because the pilot asked for that word first and he is right to: a live fuse under
-     * the airframe is the one thing he must never have to wonder about. Until the item lands,
-     * the state is moved by hand from the goggles, which is also how it will be tested after.
+     * Two is NOT "the fuse is live", which is what this said first and what we both assumed.
+     * A charge on a real dropping aircraft is not armed by a switch in flight - it is armed by
+     * the drop itself, mechanically: the wire or the pin stays on the airframe and the charge
+     * leaves already live. That is how aerial bombs have worked for a century, and the reason is
+     * the obvious one - a live charge that hangs under the frame and comes back down with it is
+     * dangerous to its own side first. The switch exists all the same, but it guards the
+     * RELEASE: a safety on the catch, so that a knocked stick cannot drop the load. So two means
+     * "the next flick will let it go", and that is also the honest danger in flight.
+     *
+     * There is no charge to hang yet - the item, the recipes and the channel are all still
+     * ahead. What exists is this state and the word the goggles put over the flight mode,
+     * because the pilot asked for that word first and he is right to. Until the item lands, the
+     * state is moved by hand from the goggles, which is also how it will be tested after.
      */
     private static int payload;
 
@@ -1004,11 +1012,12 @@ public final class Drone {
                     quad.hottestMotor()));
         }
         flying = false;
-        // Putting the drone away takes the fuse off, and leaves the charge hanging where it was.
-        // The charge is fair: you folded the drone up with the bomb still on it. A live fuse is
-        // not - it would ride in the backpack and start the next flight armed, and the pilot's
-        // own rule for this is that arming a fuse has to be something you did on purpose. A fuse
-        // that survived being put away is not something you did, it is something you forgot.
+        // Putting the drone away puts the release back on its safety, and leaves the charge
+        // hanging where it was. The charge is fair: you folded the drone up with the bomb still
+        // on it. A release left off its safety is not - it would ride in the backpack one knock
+        // away from dropping, and start the next flight the same way. This is not a balance
+        // decision; it is the only way round that makes sense, which is why it needed no
+        // argument once we understood what the switch actually guards.
         if (payload == 2) payload(1);
         setArmed(false, "the drone was put away");
         releaseCamera();
@@ -1725,7 +1734,7 @@ public final class Drone {
         add(b, "smashed", smashed ? 1 : 0);          // Lua breaks the pane the model has just gone through
         add(b, "radio", radio.connected() ? 1 : 0);
         add(b, "windDeg", windDeg);
-        add(b, "payload", payload);                 // 0 nothing, 1 a charge, 2 its fuse live
+        add(b, "payload", payload);                 // 0 nothing, 1 a charge, 2 release live
         b.append(',').append(status.replace(',', ' '));   // the status has no name: it is the rest
         namesTaken = true;
         return b.toString();
