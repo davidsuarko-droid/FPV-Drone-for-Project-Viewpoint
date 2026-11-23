@@ -647,17 +647,18 @@ function FPVOsd:render()
                 x0 + bw + r * 0.5, by + bh * 0.1 + step * 3.05, r, mins < 1.0)
     end
 
-    -- bottom right: speed large, and the things read beside it
-    putRight(string.format("%d", math.floor(T.kph + 0.5)), x1, y1 - step * 2 - big + r, big)
-    putRight("KM/H", x1, y1 - step, r)
+    -- The clock, over the motors rather than in the bottom corner: the corner is where the
+    -- eye goes least, and the time in the air is the one number a pilot checks on purpose.
     putRight(string.format("%01d:%02d", math.floor(T.time / 60), math.floor(T.time) % 60),
-            x1, y1, r)
-    -- The throttle as a figure, under the clock.
+            x1, y1 - step * 4 - r * 1.70 * 3.75, r)
+    -- The throttle as a figure, and saying so.
     --
     -- The stick boxes show where it is, which is not the same as knowing it is at 94 per cent:
     -- a hover that needs nearly all of the stick is the first sign that the pack is finished,
-    -- or that the drone is carrying something, and the box cannot be read to a per cent.
-    putRight(string.format("%d%%", math.floor((T.thr or 0) + 0.5)), x1, y1 - step * 3, r)
+    -- or that the drone is carrying something, and the box cannot be read to a per cent. It
+    -- went up bare, as "62%" over the speed, and the first thing the pilot asked was what it
+    -- meant - which is the whole argument for the unit travelling with the number.
+    putRight(string.format("THR %d%%", math.floor((T.thr or 0) + 0.5)), x1, y1, r)
 
     -- the four motors, and how hot the hardest-worked one is getting
     -- Bigger than they were: the figure inside now carries its unit, and four characters need
@@ -690,24 +691,43 @@ function FPVOsd:render()
         -- CAM: a number with a degree sign after it is not a riddle.
         put(T.crashed == 1 and "CRASHED" or (T.armed == 1 and
                 (T.angle == 2 and "3D" or (T.angle == 1 and "ANGLE" or "ACRO")) or "DISARMED"),
-                x0, by - step * 3, big, T.crashed == 1 or T.armed == 0)
+                x0, by - step * 4, big, T.crashed == 1 or T.armed == 0)
+        -- The lens on two lines, each with its own word.
+        --
+        -- The two numbers used to share a line, and the gap between them was wide enough to
+        -- read as two separate things anyway - which they are - so they are two lines now. The
+        -- tilt keeps the word CAM rather than ANGLE: the big word right above it says ANGLE
+        -- when the drone is in angle mode, and the same word twice in one column, meaning two
+        -- different things, is worse than a word nobody has to think about.
         if glyphs then
-            -- The degree mark after the number, where a degree mark goes. Before it, it read
-            -- as a speck of dirt on the lens.
-            local angle = tostring(c[1] or "?")
-            put(angle, x0, by - step * 2, r)
-            local after = FPVGlyph.icon(self, "degrees",
-                    x0 + FPVGlyph.width(angle, r), by - step * 2, r, 1, 1, 1, 0.95)
-            put(string.format("FOV %s", c[2] or "?"), after + r * 0.5, by - step * 2, r)
+            local tilt = "CAM " .. tostring(c[1] or "?")
+            put(tilt, x0, by - step * 3, r)
+            FPVGlyph.icon(self, "degrees", x0 + FPVGlyph.width(tilt, r), by - step * 3, r,
+                    1, 1, 1, 0.95)
         else
-            put(string.format("CAM %s  FOV %s", c[1] or "?", c[2] or "?"), x0, by - step * 2, r)
+            put(string.format("CAM %s", c[1] or "?"), x0, by - step * 3, r)
         end
+        put(string.format("FOV %s", c[2] or "?"), x0, by - step * 2, r)
     end
 
     -- and the few that only appear when they have something to say
     local ry = y0 + step * 2
     local function note(text, bad)
         putRight(text, x1, ry, r, bad)
+        ry = ry + step
+    end
+    --- The same, with the degree mark after the number - which is how a temperature is
+    --- written everywhere, and the reason a bare "+3C" in a column of numbers made the pilot
+    --- stop and ask what it meant. A forecast says "+8 °C"; so does this now.
+    local function degreeNote(text, bad)
+        local wide = textWidth("0", r)
+        putRight(text, x1 - wide, ry, r, bad)
+        if glyphs then
+            local tr, tg, tb = tint(bad)
+            FPVGlyph.icon(self, "degrees", x1 - wide, ry, r, tr, tg, tb, 0.95)
+        else
+            putRight("C", x1, ry, r, bad)
+        end
         ry = ry + step
     end
     -- Every number says what it is. A bare "+4C" in a column of other numbers is a riddle,
@@ -729,28 +749,30 @@ function FPVOsd:render()
     local windMs = (T.wind or 0) / 3.6
     if windMs >= 0.3 then
         local hard = windMs > 7
+        -- The arrow is the icon. That is how a forecast writes wind - an arrow and a number,
+        -- no word and no picture of a gust ("↓ 13 км/ч"), while the temperature beside it
+        -- carries °C - and a drawn gust turned out to read as three smudges at this size. The
+        -- arrow goes to the left of the number, where the forecast puts it, so every line in
+        -- the column still ends flush at the right edge.
         local arrow = r * 1.7
+        local label = string.format("%.1f M/S", windMs)
         if glyphs then
-            -- An icon rather than the word: the arrow beside it already says this line is
-            -- about wind, and a column of words reads slower than a column of pictures.
-            local label = string.format("%.1f M/S", windMs)
-            putRight(label, x1 - arrow, ry, r, hard)
-            local tr, tg, tb = tint(hard)
-            FPVGlyph.icon(self, "wind",
-                    x1 - arrow - FPVGlyph.width(label, r) - r * 0.95, ry, r, tr, tg, tb, 0.95)
+            putRight(label, x1, ry, r, hard)
+            self:homeArrow(x1 - FPVGlyph.width(label, r) - arrow * 0.55,
+                    ry + r * 0.45, arrow, T.windDeg or 0, hard)
         else
-            self:textRight(string.format("WIND %.1f M/S >", windMs), x1 - arrow, ry, hard)
+            self:textRight("> " .. label, x1, ry, hard)
         end
         self:homeArrow(x1 - arrow * 0.45, ry + r * 0.45, arrow, T.windDeg or 0, hard)
         ry = ry + step
     end
     if (T.tempC or 20) < 6 or (T.tempC or 20) > 32 then
-        note(string.format("AIR %+.0fC", T.tempC or 20), (T.tempC or 20) < 2)
+        degreeNote(string.format("AIR %+.0f", T.tempC or 20), (T.tempC or 20) < 2)
     end
     -- The pack's own temperature, which is not the air's and matters more: a pack at four
     -- degrees gives a fraction of its punch. Shown only when it has drifted from the air.
     if math.abs((T.packC or 0) - (T.tempC or 0)) > 3 then
-        note(string.format("PACK %+.0fC", T.packC), (T.packC or 20) < 5)
+        degreeNote(string.format("PACK %+.0f", T.packC), (T.packC or 20) < 5)
     end
     if (T.wet or 0) > 20 then note(string.format("WET %.0f%%", T.wet), (T.wet or 0) > 55) end
     if math.abs(T.drift or 0) > 15 then
@@ -797,6 +819,21 @@ function FPVOsd:render()
     -- The sticks sit just inside the bottom of the frame, where they can be caught out of the
     -- corner of the eye without taking any of the middle.
     local stickTop = y1 - 150
+
+    -- The speed, big, in the middle over the stick boxes.
+    --
+    -- It was right-aligned in the bottom corner at the same size as everything else, and speed
+    -- is not everything else: it is the number you fly a gap by. The middle over the sticks is
+    -- the one place the eye passes through anyway, and it is out of the way of the horizon's
+    -- own travel because the sticks hold the bottom of the frame.
+    local spd = string.format("%d", math.floor(T.kph + 0.5))
+    local spdSize = big * 1.35
+    local unit = "KM/H"
+    local wide = textWidth(spd, spdSize) + r * 0.4 + textWidth(unit, r)
+    local spdX = cx - wide / 2
+    put(spd, spdX, stickTop - spdSize - r * 0.15, spdSize)
+    put(unit, spdX + textWidth(spd, spdSize) + r * 0.4, stickTop - r * 1.15, r)
+
     self:sticks(cx, stickTop)
     local thrY = stickTop + 124
     local label = string.format("THR %d%%", T.thr)

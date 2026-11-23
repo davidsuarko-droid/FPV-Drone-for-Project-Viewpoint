@@ -69,23 +69,26 @@ public final class MakeOsdPreview {
         right(g, "CLIMB +2.3 M/S", x1, ry, r, false); ry += step;
         double arrowW = r * 1.7;
         String wind = "1.4 M/S";
-        right(g, wind, (int) (x1 - arrowW), ry, r, false);
-        icon(g, "wind", (int) (x1 - arrowW - wind.length() * r * CELL_W / (double) CELL_H * 0.80
-                - r * 0.95), ry, r);
-        arrow(g, x1 - arrowW * 0.45, ry + r * 0.45, arrowW, 118);
+        double windW = wind.length() * r * CELL_W / (double) CELL_H * 0.80;
+        right(g, wind, x1, ry, r, false);
+        arrow(g, x1 - windW - arrowW * 0.55, ry + r * 0.45, arrowW, 118);
         ry += step;
-        right(g, "AIR +3C", x1, ry, r, true); ry += step;
-        right(g, "PACK +6C", x1, ry, r, false);
+        double degW = r * CELL_W / (double) CELL_H * 0.80;
+        right(g, "AIR +3", (int) (x1 - degW), ry, r, true);
+        icon(g, "degrees", (int) (x1 - degW), ry, r);
+        ry += step;
+        right(g, "PACK +6", (int) (x1 - degW), ry, r, false);
+        icon(g, "degrees", (int) (x1 - degW), ry, r);
 
         // bottom left: the mode, the lens, the pack - one column, biggest first
         double bh = r * 2.0, bw = r * 0.95;
         int by = (int) (y1 - step * 2 - bh + r);
-        text(g, "ACRO", x0, by - step * 3, big, false);
-        text(g, "25", x0, by - step * 2, r, false);
-        double angleW = 2 * r * CELL_W / (double) CELL_H * 0.80;
-        icon(g, "degrees", (int) (x0 + angleW), by - step * 2, r);
-        text(g, "FOV 100", (int) (x0 + angleW + r * CELL_W / (double) CELL_H + r * 0.5),
-                by - step * 2, r, false);
+        text(g, "ACRO", x0, by - step * 4, big, false);
+        String tilt = "CAM 25";
+        text(g, tilt, x0, by - step * 3, r, false);
+        icon(g, "degrees", (int) (x0 + tilt.length() * r * CELL_W / (double) CELL_H * 0.80),
+                by - step * 3, r);
+        text(g, "FOV 100", x0, by - step * 2, r, false);
         text(g, "52%", x0, by - step, r, false);
         battery(g, x0, by, (int) bw, (int) bh, 0.52, 0.64);
         int tx = (int) (x0 + bw + r * 0.5), ty = (int) (by + bh * 0.1);
@@ -112,14 +115,19 @@ public final class MakeOsdPreview {
                 - watts.length() * wSize * CELL_W / (double) CELL_H * 0.80 / 2),
                 (int) (my + span / 2 - wSize / 2.0), wSize, false);
 
-        // bottom right: speed, the clock, the throttle
-        right(g, "47", x1, y1 - step * 2 - big + r, big, false);
-        right(g, "KM/H", x1, y1 - step, r, false);
-        right(g, "2:14", x1, y1, r, false);
-        right(g, "62%", x1, y1 - step * 3, r, false);
+        // bottom right: the clock over the motors, the throttle in the corner
+        right(g, "2:14", x1, (int) (y1 - step * 4 - r * 1.70 * 3.75), r, false);
+        right(g, "THR 62%", x1, y1, r, false);
 
-        // the two stick boxes
+        // the two stick boxes, with the speed big over them
         int size = 110, boxGap = 34, top = y1 - 150;
+        int spdSize = (int) (big * 1.35);
+        String spd = "47", unit = "KM/H";
+        double spdW = spd.length() * spdSize * CELL_W / (double) CELL_H * 0.80;
+        double unitW = unit.length() * r * CELL_W / (double) CELL_H * 0.80;
+        int spdX = (int) (cx - (spdW + r * 0.4 + unitW) / 2);
+        text(g, spd, spdX, (int) (top - spdSize - r * 0.15), spdSize, false);
+        text(g, unit, (int) (spdX + spdW + r * 0.4), (int) (top - r * 1.15), r, false);
         for (int i = 0; i < 2; i++) {
             int bx = i == 0 ? cx - size - boxGap / 2 : cx + boxGap / 2;
             g.setColor(new Color(0, 0, 0, 70));
