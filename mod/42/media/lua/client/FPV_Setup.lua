@@ -117,6 +117,7 @@ function FPVSetup:onSave()
 end
 
 function FPVSetup:onClose()
+    print("[FPVDrone] setup: closing the window")
     FPVDroneJ.bindCancel()
     self:setVisible(false)
     self:removeFromUIManager()
@@ -134,7 +135,19 @@ function FPVSetup:bar(x, y, w, h, fill, hot)
     self:drawRectBorder(x, y, w, h, 0.5, r, g, b)
 end
 
+--- How long a frame of this window took, when it took too long.
+---
+--- The pilot reports that pressing F10 freezes the game hard and does not let go. Nothing in
+--- this file can hang - every loop here is bounded by the number of channels, and the whole
+--- window is about twenty draw calls - and the console shows no error of any kind, so the
+--- cause is somewhere this file cannot see from the inside. Rather than guess at it a third
+--- time, the window now times itself and says so. One press of F10 then answers the question:
+--- a line here means the stall is ours, silence means it is not, and either way the next fix
+--- is aimed instead of hopeful.
+local slowest = 0
+
 function FPVSetup:render()
+    local began = getTimestampMs()
     ISPanel.render(self)
     if not FPVDroneJ then return end
 
@@ -185,6 +198,13 @@ function FPVSetup:render()
         if by > self.height - 26 then by = top + 20; bx = bx + 200 end
     end
 
+    local tookSoFar = getTimestampMs() - began
+    if tookSoFar > 40 and tookSoFar > slowest then
+        slowest = tookSoFar
+        print("[FPVDrone] setup window: " .. tookSoFar .. " ms before the raw buttons, "
+                .. count .. " axes")
+    end
+
     local bits = parts[5 + count]
     if bits and bits ~= "" then
         self:drawText(getText("UI_FPV_RawButtons"), 430, top, 0.45, 1, 0.5, 1, UIFont.Small)
@@ -205,10 +225,12 @@ function FPVSetup.toggle()
         print("[FPVDrone] setup: the Java side is not ready")
         return
     end
+    print("[FPVDrone] setup: opening the window")
     local w = FPVSetup:new()
     w:initialise()
     w:instantiate()
     w:addToUIManager()
     w:setVisible(true)
     FPVSetup.instance = w
+    print("[FPVDrone] setup: window open")
 end
