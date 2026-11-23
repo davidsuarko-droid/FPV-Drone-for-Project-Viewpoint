@@ -630,13 +630,13 @@ function FPVOsd:render()
     -- this order, and for exactly this reason.
     putSmall(string.format("%.1fV", T.volts), x0 + bw + r * 0.5, by + bh * 0.1 + step * 0.78,
             r * 0.72, tired or sagging)
-    put(string.format("%.0fA", T.amps), x0 + bw + r * 0.5, by + bh * 0.1 + step * 1.5, r)
-    put(string.format("%.0fMAH", T.mah), x0 + bw + r * 0.5, by + bh * 0.1 + step * 2.5, r)
+    put(string.format("%.0fA", T.amps), x0 + bw + r * 0.5, by + bh * 0.1 + step * 1.45, r)
+    put(string.format("%.0fMAH", T.mah), x0 + bw + r * 0.5, by + bh * 0.1 + step * 2.25, r)
     local mins = minutesLeft(T.leftMah, T.amps, frameSeconds, T.mah, T.time,
             T.armed == 1 and (T.thr or 0) > 8)
     if mins then
         put(string.format("%d:%02d LEFT", math.floor(mins), math.floor(mins * 60) % 60),
-                x0 + bw + r * 0.5, by + bh * 0.1 + step * 3.5, r, mins < 1.0)
+                x0 + bw + r * 0.5, by + bh * 0.1 + step * 3.05, r, mins < 1.0)
     end
 
     -- bottom right: speed large, and the things read beside it
