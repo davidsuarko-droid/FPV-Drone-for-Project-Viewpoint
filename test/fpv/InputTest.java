@@ -46,7 +46,26 @@ public final class InputTest {
         theBlackBoxRowMatchesItsHeader();
         thePayloadOnlyLogsWhenItChanges();
         swappingThePackChargesIt();
+        puttingTheDroneAwayTakesTheFuseOff();
         System.out.println("InputTest: " + checks + " checks passed");
+    }
+
+    /**
+     * Putting the drone away takes the fuse off and leaves the charge on.
+     *
+     * The charge staying is fair - you folded the drone up with the bomb still on it. A live
+     * fuse staying is not: it would ride in the backpack and arm the next flight by itself,
+     * and the rule for this is that arming a fuse is something you do on purpose. A crash is
+     * different and already handled: there the whole charge is down there with the wreck.
+     */
+    private static void puttingTheDroneAwayTakesTheFuseOff() {
+        Drone.payload(2);
+        check("the fuse is live before", Drone.payload() == 2);
+        Drone.land();
+        check("put away: the charge is still on it", Drone.payload() == 1);
+        Drone.land();
+        check("and putting it away again changes nothing", Drone.payload() == 1);
+        Drone.payload(0);
     }
 
     /**

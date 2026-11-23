@@ -1004,6 +1004,12 @@ public final class Drone {
                     quad.hottestMotor()));
         }
         flying = false;
+        // Putting the drone away takes the fuse off, and leaves the charge hanging where it was.
+        // The charge is fair: you folded the drone up with the bomb still on it. A live fuse is
+        // not - it would ride in the backpack and start the next flight armed, and the pilot's
+        // own rule for this is that arming a fuse has to be something you did on purpose. A fuse
+        // that survived being put away is not something you did, it is something you forgot.
+        if (payload == 2) payload(1);
         setArmed(false, "the drone was put away");
         releaseCamera();
         GamePad.mute(false);
