@@ -541,17 +541,6 @@ function FPVOsd:render()
             self:text(text, x, y, bad)
         end
     end
-    --- The same as put, at whatever size is asked for: a second number beside a first one
-    --- should not shout as loudly as it does.
-    local function putSmall(text, x, y, size, bad)
-        if glyphs then
-            local tr, tg, tb = tint(bad)
-            FPVGlyph.draw(self, text, x, y, size, tr, tg, tb, 0.8)
-        else
-            self:text(text, x, y, bad)
-        end
-    end
-
     local function putRight(text, x, y, size, bad)
         if glyphs then
             local tr, tg, tb = tint(bad)
@@ -629,36 +618,30 @@ function FPVOsd:render()
     if not spent or (getTimestampMs() % 700) < 450 then
         put(string.format("%.2fV", cell), x0 + bw + r * 0.5, by + bh * 0.1, r, tired or sagging)
     end
-    -- And the pack behind the cell, smaller.
-    --
-    -- A pilot flies by the cell - 3.7 is "soon", 3.5 is "now" - and that is why the cell is the
-    -- big number. But the pack is what the gauge is actually of, and seeing both is how you
-    -- notice that a cell has gone: four times 3.9 is 15.6, and if the pack says 11.7 one of
-    -- them is dead. Both numbers are on the simulator OSD the pilot flies with, in exactly
-    -- this order, and for exactly this reason.
-    putSmall(string.format("%.1fV", T.volts), x0 + bw + r * 0.5, by + bh * 0.1 + step * 0.78,
-            r * 0.72, tired or sagging)
-    put(string.format("%.0fA", T.amps), x0 + bw + r * 0.5, by + bh * 0.1 + step * 1.45, r)
-    put(string.format("%.0fMAH", T.mah), x0 + bw + r * 0.5, by + bh * 0.1 + step * 2.25, r)
+    -- The pack's own voltage is not drawn, on purpose. It is real and it is useful - four
+    -- times 3.9 is 15.6, and a pack reading 11.7 has lost a cell - but it was the ninth line in
+    -- this corner, and a corner with nine lines in it is not read, it is skimmed. It goes back
+    -- when the pilot can place things themselves; see ROADMAP, "OSD, который собирают сами".
+    put(string.format("%.0fA", T.amps), x0 + bw + r * 0.5, by + bh * 0.1 + step, r)
+    put(string.format("%.0fMAH", T.mah), x0 + bw + r * 0.5, by + bh * 0.1 + step * 2, r)
     local mins = minutesLeft(T.leftMah, T.amps, frameSeconds, T.mah, T.time,
             T.armed == 1 and (T.thr or 0) > 8)
     if mins then
         put(string.format("%d:%02d LEFT", math.floor(mins), math.floor(mins * 60) % 60),
-                x0 + bw + r * 0.5, by + bh * 0.1 + step * 3.05, r, mins < 1.0)
+                x0 + bw + r * 0.5, by + bh * 0.1 + step * 3, r, mins < 1.0)
     end
 
-    -- The clock, over the motors rather than in the bottom corner: the corner is where the
-    -- eye goes least, and the time in the air is the one number a pilot checks on purpose.
+    -- Speed and the clock in the bottom right, where they were. The speed spent a version
+    -- big in the middle over the sticks and the clock above the motors, and together with
+    -- everything else that moved it added up to a screen the pilot called overloaded. One
+    -- change at a time, and this corner was not the one that needed changing.
+    putRight(string.format("%d", math.floor(T.kph + 0.5)), x1, y1 - step * 2 - big + r, big)
+    putRight("KM/H", x1, y1 - step, r)
     putRight(string.format("%01d:%02d", math.floor(T.time / 60), math.floor(T.time) % 60),
-            x1, y1 - step * 4 - r * 1.70 * 3.75, r)
-    -- The throttle as a figure, and saying so.
-    --
-    -- The stick boxes show where it is, which is not the same as knowing it is at 94 per cent:
-    -- a hover that needs nearly all of the stick is the first sign that the pack is finished,
-    -- or that the drone is carrying something, and the box cannot be read to a per cent. It
-    -- went up bare, as "62%" over the speed, and the first thing the pilot asked was what it
-    -- meant - which is the whole argument for the unit travelling with the number.
-    putRight(string.format("THR %d%%", math.floor((T.thr or 0) + 0.5)), x1, y1, r)
+            x1, y1, r)
+    -- No throttle figure here. The stick box shows where the throttle is, and one more number
+    -- in a corner that already has three was one too many. It is on the list of things the
+    -- pilot will be able to switch on themselves.
 
     -- the four motors, and how hot the hardest-worked one is getting
     -- Bigger than they were: the figure inside now carries its unit, and four characters need
@@ -689,25 +672,29 @@ function FPVOsd:render()
         -- sticks, so it is the big one now, and the lens sits under it because the two are what
         -- the pilot changes in flight. The angle carries the degree mark instead of the word
         -- CAM: a number with a degree sign after it is not a riddle.
+        -- The mode over the pack, big: it is the one word that changes how the drone answers
+        -- the sticks, and it reads at a glance from the corner of the eye.
         put(T.crashed == 1 and "CRASHED" or (T.armed == 1 and
                 (T.angle == 2 and "3D" or (T.angle == 1 and "ANGLE" or "ACRO")) or "DISARMED"),
-                x0, by - step * 4, big, T.crashed == 1 or T.armed == 0)
-        -- The lens on two lines, each with its own word.
+                x0, by - step * 2 - r * 0.4, big, T.crashed == 1 or T.armed == 0)
+
+        -- The lens back on one line at the top, where it was and where there is room.
         --
-        -- The two numbers used to share a line, and the gap between them was wide enough to
-        -- read as two separate things anyway - which they are - so they are two lines now. The
-        -- tilt keeps the word CAM rather than ANGLE: the big word right above it says ANGLE
-        -- when the drone is in angle mode, and the same word twice in one column, meaning two
-        -- different things, is worse than a word nobody has to think about.
+        -- It spent a version in the left column under the mode, on two lines with a word each,
+        -- and that is how the left column came to be nine lines deep - which is the whole of
+        -- what "перенагрузили" meant. The top left had just been emptied by moving the mode
+        -- out of it; the lens fits there without crowding anything, and the degree mark does
+        -- the work the word CAM used to do.
         if glyphs then
-            local tilt = "CAM " .. tostring(c[1] or "?")
-            put(tilt, x0, by - step * 3, r)
-            FPVGlyph.icon(self, "degrees", x0 + FPVGlyph.width(tilt, r), by - step * 3, r,
-                    1, 1, 1, 0.95)
+            local tilt = tostring(c[1] or "?")
+            put(tilt, x0, y0 + step * 2, r)
+            local after = FPVGlyph.icon(self, "degrees",
+                    x0 + FPVGlyph.width(tilt, r), y0 + step * 2, r, 1, 1, 1, 0.95)
+            put(string.format("FOV %s", c[2] or "?"), after + r * 0.45, y0 + step * 2, r)
         else
-            put(string.format("CAM %s", c[1] or "?"), x0, by - step * 3, r)
+            put(string.format("CAM %s  FOV %s", c[1] or "?", c[2] or "?"),
+                    x0, y0 + step * 2, r)
         end
-        put(string.format("FOV %s", c[2] or "?"), x0, by - step * 2, r)
     end
 
     -- and the few that only appear when they have something to say
@@ -819,21 +806,6 @@ function FPVOsd:render()
     -- The sticks sit just inside the bottom of the frame, where they can be caught out of the
     -- corner of the eye without taking any of the middle.
     local stickTop = y1 - 150
-
-    -- The speed, big, in the middle over the stick boxes.
-    --
-    -- It was right-aligned in the bottom corner at the same size as everything else, and speed
-    -- is not everything else: it is the number you fly a gap by. The middle over the sticks is
-    -- the one place the eye passes through anyway, and it is out of the way of the horizon's
-    -- own travel because the sticks hold the bottom of the frame.
-    local spd = string.format("%d", math.floor(T.kph + 0.5))
-    local spdSize = big * 1.35
-    local unit = "KM/H"
-    local wide = textWidth(spd, spdSize) + r * 0.4 + textWidth(unit, r)
-    local spdX = cx - wide / 2
-    put(spd, spdX, stickTop - spdSize - r * 0.15, spdSize)
-    put(unit, spdX + textWidth(spd, spdSize) + r * 0.4, stickTop - r * 1.15, r)
-
     self:sticks(cx, stickTop)
     local thrY = stickTop + 124
     local label = string.format("THR %d%%", T.thr)

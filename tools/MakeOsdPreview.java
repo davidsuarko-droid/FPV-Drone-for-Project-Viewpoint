@@ -42,6 +42,7 @@ public final class MakeOsdPreview {
     static final int CELL_W = 12, CELL_H = 18;
 
     public static void main(String[] args) throws IOException {
+        if (args.length > 1 && args[1].equals("--before")) { before(args[0]); return; }
         BufferedImage img = new BufferedImage(W, H, BufferedImage.TYPE_INT_RGB);
         Graphics2D g = img.createGraphics();
         sky(g);
@@ -55,10 +56,15 @@ public final class MakeOsdPreview {
         // the horizon: the same dashes, banked, with the little aircraft that never moves
         horizon(g, cx, cy, -9, 1.5, H / 110.0);
 
-        // top left: how high, the way home, how far
+        // top left: how high, the way home, how far, and the lens
         text(g, "24M", x0, y0, r, false);
         arrow(g, x0 + r * 0.9, y0 + step + r * 0.5, r * 1.9, 35);
         text(g, "61M", (int) (x0 + r * 2.1), y0 + step, r, false);
+        text(g, "25", x0, y0 + step * 2, r, false);
+        double tiltW = 2 * r * CELL_W / (double) CELL_H * 0.80;
+        icon(g, "degrees", (int) (x0 + tiltW), y0 + step * 2, r);
+        text(g, "FOV 100", (int) (x0 + tiltW + r * CELL_W / (double) CELL_H + r * 0.45),
+                y0 + step * 2, r, false);
 
         // top right: the link
         right(g, "87%", x1 - (int) (r * 1.3), y0, r, false);
@@ -83,20 +89,14 @@ public final class MakeOsdPreview {
         // bottom left: the mode, the lens, the pack - one column, biggest first
         double bh = r * 2.0, bw = r * 0.95;
         int by = (int) (y1 - step * 2 - bh + r);
-        text(g, "ACRO", x0, by - step * 4, big, false);
-        String tilt = "CAM 25";
-        text(g, tilt, x0, by - step * 3, r, false);
-        icon(g, "degrees", (int) (x0 + tilt.length() * r * CELL_W / (double) CELL_H * 0.80),
-                by - step * 3, r);
-        text(g, "FOV 100", x0, by - step * 2, r, false);
+        text(g, "ACRO", x0, (int) (by - step * 2 - r * 0.4), big, false);
         text(g, "52%", x0, by - step, r, false);
         battery(g, x0, by, (int) bw, (int) bh, 0.52, 0.64);
         int tx = (int) (x0 + bw + r * 0.5), ty = (int) (by + bh * 0.1);
         text(g, "3.81V", tx, ty, r, false);
-        text(g, "15.2V", tx, (int) (ty + step * 0.72), (int) (r * 0.72), false);
-        text(g, "18A", tx, (int) (ty + step * 1.45), r, false);
-        text(g, "1180MAH", tx, (int) (ty + step * 2.25), r, false);
-        text(g, "2:14 LEFT", tx, (int) (ty + step * 3.05), r, false);
+        text(g, "18A", tx, ty + step, r, false);
+        text(g, "1180MAH", tx, ty + step * 2, r, false);
+        text(g, "2:14 LEFT", tx, ty + step * 3, r, false);
 
         // the four motors, laid out the way they sit on the airframe, the draw in the middle
         double mSize = r * 1.70, radius = mSize * 0.80, mGap = mSize * 0.55;
@@ -115,19 +115,13 @@ public final class MakeOsdPreview {
                 - watts.length() * wSize * CELL_W / (double) CELL_H * 0.80 / 2),
                 (int) (my + span / 2 - wSize / 2.0), wSize, false);
 
-        // bottom right: the clock over the motors, the throttle in the corner
-        right(g, "2:14", x1, (int) (y1 - step * 4 - r * 1.70 * 3.75), r, false);
-        right(g, "THR 62%", x1, y1, r, false);
+        // bottom right: speed, its unit, the clock
+        right(g, "47", x1, y1 - step * 2 - big + r, big, false);
+        right(g, "KM/H", x1, y1 - step, r, false);
+        right(g, "2:14", x1, y1, r, false);
 
-        // the two stick boxes, with the speed big over them
+        // the two stick boxes
         int size = 110, boxGap = 34, top = y1 - 150;
-        int spdSize = (int) (big * 1.35);
-        String spd = "47", unit = "KM/H";
-        double spdW = spd.length() * spdSize * CELL_W / (double) CELL_H * 0.80;
-        double unitW = unit.length() * r * CELL_W / (double) CELL_H * 0.80;
-        int spdX = (int) (cx - (spdW + r * 0.4 + unitW) / 2);
-        text(g, spd, spdX, (int) (top - spdSize - r * 0.15), spdSize, false);
-        text(g, unit, (int) (spdX + spdW + r * 0.4), (int) (top - r * 1.15), r, false);
         for (int i = 0; i < 2; i++) {
             int bx = i == 0 ? cx - size - boxGap / 2 : cx + boxGap / 2;
             g.setColor(new Color(0, 0, 0, 70));
@@ -141,6 +135,81 @@ public final class MakeOsdPreview {
 
         ImageIO.write(img, "PNG", new File(args.length > 0 ? args[0] : "preview.png"));
         System.out.println("written to " + (args.length > 0 ? args[0] : "preview.png"));
+        g.dispose();
+    }
+
+    /**
+     * The screen as it stood before this round of changes, for putting the two side by side.
+     *
+     * Kept deliberately: "is the new one busier than the old one" is a question about two
+     * pictures, and two pictures is the only honest way to answer it. Drawn from the same
+     * arithmetic, so the comparison is of the layout and not of two different renderers.
+     */
+    private static void before(String out) throws IOException {
+        BufferedImage img = new BufferedImage(W, H, BufferedImage.TYPE_INT_RGB);
+        Graphics2D g = img.createGraphics();
+        sky(g);
+        int cx = W / 2, cy = H / 2;
+        double boxH = H * 0.78, boxW = Math.min(W * 0.92, boxH * 4 / 3);
+        int x0 = (int) (cx - boxW / 2), x1 = (int) (cx + boxW / 2);
+        int y0 = (int) (cy - boxH / 2), y1 = (int) (cy + boxH / 2);
+        int r = Math.max(19, H / 26), big = (int) (r * 1.7), step = (int) (r * 1.45);
+
+        horizon(g, cx, cy, -9, 1.5, H / 110.0);
+
+        text(g, "24M", x0, y0, r, false);
+        arrow(g, x0 + r * 0.9, y0 + step + r * 0.5, r * 1.9, 35);
+        text(g, "61M", (int) (x0 + r * 2.1), y0 + step, r, false);
+        text(g, "CAM 25  FOV 100", x0, y0 + step * 2, r, false);
+
+        right(g, "ACRO", x1, y0, r, false);
+        right(g, "87%", x1 - (int) (r * 1.3), y0 + step, r, false);
+        bars(g, (int) (x1 - r * 1.1), y0 + step, r, 0.87);
+
+        int ry = y0 + step * 2;
+        right(g, "CLIMB +2.3 M/S", x1, ry, r, false); ry += step;
+        right(g, "WIND 5 KM/H", x1, ry, r, false); ry += step;
+        right(g, "AIR +3C", x1, ry, r, true); ry += step;
+        right(g, "PACK +6C", x1, ry, r, false);
+
+        double bh = r * 2.0, bw = r * 0.95;
+        int by = (int) (y1 - step * 2 - bh + r);
+        battery(g, x0, by, (int) bw, (int) bh, 0.52, 0.64);
+        text(g, "52%", x0, by - step, r, false);
+        int tx = (int) (x0 + bw + r * 0.5), ty = (int) (by + bh * 0.1);
+        text(g, "3.81V", tx, ty, r, false);
+        text(g, "18A", tx, ty + step, r, false);
+        text(g, "1180MAH", tx, ty + step * 2, r, false);
+        text(g, "2:14 LEFT", tx, ty + step * 3, r, false);
+
+        double mSize = r * 1.70, radius = mSize * 0.80, mGap = mSize * 0.55;
+        double span = radius * 4 + mGap, mx = x1 - span, my = y1 - step * 3 - span;
+        int[] shares = { 61, 88, 54, 72 };
+        String[] watts = { "148W", "214W", "131W", "175W" };
+        for (int i = 0; i < 4; i++) {
+            int col = (i == 1 || i == 2) ? 0 : 1, row = i < 2 ? 1 : 0;
+            dial(g, mx + radius + col * (radius * 2 + mGap),
+                 my + radius + row * (radius * 2 + mGap),
+                 radius, shares[i] / 100.0, watts[i], r);
+        }
+
+        right(g, "47", x1, y1 - step * 2 - big + r, big, false);
+        right(g, "KM/H", x1, y1 - step, r, false);
+        right(g, "2:14", x1, y1, r, false);
+
+        int size = 110, boxGap = 34, top = y1 - 150;
+        for (int i = 0; i < 2; i++) {
+            int bx = i == 0 ? cx - size - boxGap / 2 : cx + boxGap / 2;
+            g.setColor(new Color(0, 0, 0, 70));
+            g.fillRect(bx, top, size, size);
+            g.setColor(new Color(255, 255, 255, 150));
+            g.drawRect(bx, top, size, size);
+            g.fillRect(bx + size / 2 - 1, top + size / 2 - 1, 2, 2);
+            int px = bx + size / 2 + (i == 0 ? 0 : 38), py = top + size / 2 + (i == 0 ? 30 : -22);
+            g.fillOval(px - 4, py - 4, 8, 8);
+        }
+        ImageIO.write(img, "PNG", new File(out));
+        System.out.println("written to " + out);
         g.dispose();
     }
 
