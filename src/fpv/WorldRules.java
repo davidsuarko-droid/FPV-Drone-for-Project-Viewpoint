@@ -68,7 +68,7 @@ public final class WorldRules {
     public static final int HOPPABLE = 32;      // a person could climb it
 
     /**
-     * A staircase is a sloped floor, and that is the whole of it.
+     * A staircase is a sloped floor read from above and a wall read from below.
      *
      * It is not an obstacle, which is why squareBlocks says nothing about it beyond letting it
      * through. Made an obstacle - solid from the floor up to the step, which is what it looks
@@ -95,12 +95,19 @@ public final class WorldRules {
         if ((saw & TREE) != 0) return true;
         if ((saw & SOLID) != 0) return true;
 
-        // A staircase is floor and not wall - see rampTop - and the game also calls that
-        // square see-through-and-solid, because the staircase is standing in it. Left to the
-        // furniture rule below, that reads as a cabinet and lays a slab across the square from
-        // the floor up, which is the trap again by another road. The staircase is the only
-        // thing in its square, and it is floor.
-        if ((saw & RAMP) != 0) return false;
+        // The side of a staircase, which is a wall.
+        //
+        // One sloped surface read two ways: from above it is floor, and Lua sends it as the
+        // floor under the drone; from below it is the thing the drone has flown into. Lua sets
+        // this bit only where the step at that point is over the drone's head, so the two
+        // readings can never both be true, and no height is needed here to tell them apart.
+        //
+        // Being a wall only from below is also what keeps it from trapping anything. The first
+        // attempt was a slab from the floor to the step, solid at every height, and a drone
+        // that got inside the square had no direction left to be pushed out in: it hung there
+        // being shoved between opposite walls for as long as the pilot held the stick. Here,
+        // climbing always works - rise to the step and the bit goes out.
+        if ((saw & RAMP) != 0) return true;
 
         // A frame is see-through and solid and it is an edge, so edge() has already ruled on
         // it. Counting it here as well would lay a waist-high slab across the whole square and

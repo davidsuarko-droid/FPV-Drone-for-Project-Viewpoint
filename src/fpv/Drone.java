@@ -1203,7 +1203,11 @@ public final class Drone {
                 quad.pos[1] = homeY - prevGy;
                 quad.vel[0] *= 0.1;
                 quad.vel[1] *= 0.1;
-                quad.pos[2] += Math.min(lift, 4.0 * frameDt);
+                // A glide, not a shove. This is a safety net and nothing else now: Lua never
+                // offers a floor more than a stride over the drone, so the only way to be
+                // deep under one is a hitch in the frame rate. At four metres a second the
+                // net was itself the complaint - "всё ещё выталкивает вверх".
+                quad.pos[2] += Math.min(lift, 1.2 * frameDt);
             } else {
                 quad.pos[2] += lift;
             }

@@ -133,10 +133,10 @@ public final class WorldRulesTest {
         // stop the drone and then trapped it: inside the square there was no direction left to
         // be pushed out in, so it hung there being shoved between opposite walls.
         int ramp = WorldRules.RAMP;
-        check("a staircase is never a wall",
-                !WorldRules.squareBlocks(ramp, 1.60, 0.2)
-                        && !WorldRules.squareBlocks(ramp, 1.60, 1.50)
-                        && !WorldRules.squareBlocks(ramp | TRANS, 1.60, 0.2));
+check("the side of a staircase is a wall at any height",
+                WorldRules.squareBlocks(ramp, 0, 0.2)
+                        && WorldRules.squareBlocks(ramp, 0, 1.50)
+                        && WorldRules.squareBlocks(ramp | TRANS, 0, 0.2));
 
         // And what the drone actually stands on. The staircase's own surface arrives inside
         // floorAt, as a height over the world: nothing here works in storeys, which is what
@@ -221,9 +221,11 @@ public final class WorldRulesTest {
         String stairs = "00000000" + String.format("%02x", WorldRules.RAMP) + "00000000";
         Drone.worldFacts(10, 20, stairs, "0,0,0,0,160,0,0,0,0", new String(edges));
         Drone.ruleOnWhatWasSeen(1.0);
-        check("a staircase is not something to collide with", !Drone.touchesSolid(10.5, 20.5));
+check("a staircase under the drone's own square is in the way",
+                Drone.touchesSolid(10.5, 20.5));
         Drone.ruleOnWhatWasSeen(0.1);
-        check("at no height at all", !Drone.touchesSolid(10.5, 20.5));
+        check("at any height, because the height is Lua's to judge",
+                Drone.touchesSolid(10.5, 20.5));
     }
 
     private static void check(String what, boolean ok) {

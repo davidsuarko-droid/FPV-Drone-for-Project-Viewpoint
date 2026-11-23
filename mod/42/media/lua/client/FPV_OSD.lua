@@ -930,6 +930,52 @@ local function hasWindowBetween(a, b)
             or tryNum(function() return b:getWindowTo(a) and 1 or 0 end, 0) == 1
 end
 
+--- Where the drone is, in metres over the world. The level it reports is fractional.
+local function droneHeightM()
+    return (T.wlevel or 0) * STOREY
+end
+
+--- The surface of a staircase or a ramp in this square, in metres over the world, or nil.
+---
+--- ax, ay say where inside the square to measure, 0 to 1: on a staircase the height is
+--- different at the two ends, and that difference is the whole point of a staircase.
+---
+--- Asked in three ways on purpose, because two of them can fail for reasons that have nothing
+--- to do with there being a staircase. The two questions used to be one `or` expression inside
+--- one pcall, so either method missing lost both answers; and the height used to come only
+--- from getApparentZ, which takes two floats, so if the bridge would not hand it two floats
+--- there was no staircase as far as this mod was concerned.
+---
+--- All of these are real methods of IsoGridSquare in this build - read out of the class file,
+--- not remembered. getApparentZ(fx, fy) is the exact one: it lerps between 0.01, 0.33, 0.66
+--- and 1 by which of stairsB*/stairsM*/stairsT* the square holds, and returns the level plus
+--- that fraction, so it is already a height over the world. getStairsHeightMin/Max give the
+--- same fractions for the square as a whole, without the level and without arguments, which is
+--- why they make an honest fallback.
+local function rampSurface(sq, ax, ay)
+    if not sq then return nil end
+    local stairs = tryNum(function() return sq:HasStairs() and 1 or 0 end, 0) == 1
+    if not stairs then
+        stairs = tryNum(function() return sq:hasSlopedSurface() and 1 or 0 end, 0) == 1
+    end
+    if not stairs then return nil end
+    local z = tryNum(function() return sq:getApparentZ(ax or 0.5, ay or 0.5) end, nil)
+    if not z then
+        local lvl = tryNum(function() return sq:getZ() end, 0)
+        local lo = tryNum(function() return sq:getStairsHeightMin() end, nil)
+                or tryNum(function() return sq:getSlopedSurfaceHeightMin() end, nil)
+        local hi = tryNum(function() return sq:getStairsHeightMax() end, nil)
+                or tryNum(function() return sq:getSlopedSurfaceHeightMax() end, nil)
+        if not lo or not hi then return nil end
+        z = lvl + (lo + hi) * 0.5
+    end
+    return z * STOREY
+end
+
+--- How far over the drone a surface may be and still count as something to stand on. Above
+--- this it is the side of the staircase, which is a wall.
+local STEP_UP = 0.35
+
 --- What stands in a square, and how tall it is.
 ---
 --- ax, ay are where inside the square to measure, from 0 to 1 - the point nearest the drone.
@@ -956,48 +1002,24 @@ local function squareFacts(sq, hasWindow, ax, ay)
     -- have both a staircase and a window beside it, and furniture is ignored on a window
     -- square on purpose - a window frame reads as see-through-and-solid across the whole
     -- square and would otherwise brick up the opening.
-    -- A staircase or a ramp, and how high its surface is here.
+    -- A staircase in the way - which is the same staircase that is floor from above.
     --
-    -- Asked in three ways on purpose, because two of them can fail for reasons that have
-    -- nothing to do with there being a staircase. The two questions used to be one `or`
-    -- expression inside one pcall, so either method missing lost both answers; and the height
-    -- used to come only from getApparentZ, which takes two floats, so if the bridge would not
-    -- hand it two floats there was no staircase as far as this mod was concerned.
+    -- One sloped surface read two ways, which is what "считать диагональ" means. Where the
+    -- step is at or below the drone, it is floor, and pushLevels sends it as the floor under
+    -- the drone. Where it is above the drone by more than a stride, the drone is looking at
+    -- the side of a staircase, and the side of a staircase is a wall.
     --
-    -- All three are real methods of IsoGridSquare in this build - checked against the class
-    -- file, not remembered. getApparentZ(fx, fy) is the exact one: it lerps between 0.01,
-    -- 0.33, 0.66 and 1 by which of stairsB*/stairsM*/stairsT* the square holds, and returns
-    -- the level plus that fraction. getStairsHeightMin/Max give the same fractions for the
-    -- square as a whole without the level and without arguments, so they are the fallback.
-    local top = 0
-    local stairs = tryNum(function() return sq:HasStairs() and 1 or 0 end, 0) == 1
-    if not stairs then
-        stairs = tryNum(function() return sq:hasSlopedSurface() and 1 or 0 end, 0) == 1
-    end
-    if stairs then
-        -- The bit goes on whether or not a height comes back, so that the black box can tell
-        -- "the game never said there was a staircase" from "it did, and would not say how
-        -- high the step is". Different faults, different fixes, one flight to tell them apart.
-        f = f + 16
-        local base = tryNum(function() return sq:getZ() end, 0)
-        local z = tryNum(function() return sq:getApparentZ(ax or 0.5, ay or 0.5) end, nil)
-        if z then
-            top = (z - base) * STOREY
-        else
-            local lo = tryNum(function() return sq:getStairsHeightMin() end, nil)
-                    or tryNum(function() return sq:getSlopedSurfaceHeightMin() end, nil)
-            local hi = tryNum(function() return sq:getStairsHeightMax() end, nil)
-                    or tryNum(function() return sq:getSlopedSurfaceHeightMax() end, nil)
-            -- The middle of the square's own range: without the offset along the flight that
-            -- is the best there is, and it is wrong by at most a third of a storey at the
-            -- ends of the square rather than by a whole staircase.
-            if lo and hi then top = (lo + hi) * 0.5 * STOREY end
-        end
-        top = math.max(0, math.min(STOREY, top))
-    end
+    -- Nothing here is a height, so nothing can be measured from the wrong storey. That was
+    -- the fault twice over: the step came as "so much above my storey" and was turned back
+    -- into a height from whichever storey the drone happened to be in, so crossing a storey
+    -- line while over the steps moved the floor two and a half metres and threw the drone
+    -- after it.
+    local rampM = rampSurface(sq, ax, ay)
+    if rampM and rampM > droneHeightM() + STEP_UP then f = f + 16 end
 
     -- Only worth measuring when something see-through and solid is standing there.
-    if top == 0 and f >= 4 then top = furnitureTop(sq) end
+    local top = 0
+    if f >= 4 then top = furnitureTop(sq) end
     return f, top
 end
 
@@ -1143,35 +1165,26 @@ local function pushLevels()
 
     -- A staircase is a sloped floor, so its surface belongs here, with the rest of the floor.
     --
-    -- And as a height over the world, not over the storey. It used to be sent as "so much
-    -- above my storey" and turned back into a height on the Java side, from the storey the
-    -- drone was in at that moment - so the frame the drone climbed past a storey line while
-    -- over the steps, the same step came back re-based one floor up and the floor under it
-    -- leapt 2.45 metres. That is the teleport: in the recording, 9.35 m to 12.20 m in an
-    -- eighth of a second with the step going 1.96 to 2.36. getApparentZ already answers in
-    -- absolute level units, so multiplying is the whole conversion, and no storey arithmetic
-    -- is left anywhere to get wrong.
-    if under ~= nil then
-        local ramp = tryNum(function() return under:HasStairs() and 1 or 0 end, 0) == 1
-                or tryNum(function() return under:hasSlopedSurface() and 1 or 0 end, 0) == 1
-        if ramp then
-            local ax = math.max(0, math.min(0.999, T.wx - ix))
-            local ay = math.max(0, math.min(0.999, T.wy - iy))
-            local z = tryNum(function() return under:getApparentZ(ax, ay) end, nil)
-            if not z then
-                local lo = tryNum(function() return under:getStairsHeightMin() end, nil)
-                        or tryNum(function() return under:getSlopedSurfaceHeightMin() end, nil)
-                local hi = tryNum(function() return under:getStairsHeightMax() end, nil)
-                        or tryNum(function() return under:getSlopedSurfaceHeightMax() end, nil)
-                if lo and hi then z = lvl + (lo + hi) * 0.5 end
-            end
-            if z then
-                -- Never taller than the storey it stands in: a staircase is one floor high,
-                -- and a number saying otherwise is a misread, not a very tall staircase.
-                floorM = math.max(floorM, math.min((lvl + 1) * STOREY, z * STOREY))
-            end
-        end
+    -- Both storeys are asked, and the answer taken is the highest step that is not above the
+    -- drone. A staircase is a storey tall and the drone's own level says nothing about which
+    -- flight it is standing on: climbing the steps it crosses a storey line in mid-flight, and
+    -- asking only its own level handed back the next flight up, whose surface is a whole
+    -- storey higher. That is the push: in the recording, the floor went 5.17 to 8.21 metres in
+    -- one frame with the step itself barely moving, and the drone was shoved up after it at
+    -- four metres a second for half a second. Asked across both, the two flights meet at the
+    -- storey line - one ends there, the next begins there - and the surface is continuous.
+    local ax = math.max(0, math.min(0.999, (T.wx or 0) - ix))
+    local ay = math.max(0, math.min(0.999, (T.wy or 0) - iy))
+    local me = droneHeightM()
+    local step = nil
+    for _, l in ipairs({ lvl - 1, lvl }) do
+        local sq = (l == lvl) and under or cell:getGridSquare(ix, iy, l)
+        local m = rampSurface(sq, ax, ay)
+        -- Not above the drone: a step over its head is a wall, and squareFacts says so. Floor
+        -- is only ever what it is standing on, or what it is about to settle onto.
+        if m and m <= me + STEP_UP and (step == nil or m > step) then step = m end
     end
+    if step then floorM = math.max(floorM, step) end
     FPVDroneJ.floorAt(floorM)
 end
 
