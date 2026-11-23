@@ -1428,26 +1428,27 @@ local function pushSolidMap()
         -- never made a noise, and never told anyone why. The storey below is tried because a
         -- drone a few centimetres over the floor line is on the storey above the window it is
         -- going through.
+        -- One pane: the one across the edge that was crossed.
+        --
+        -- The model now names a square that shares an edge with the drone's own - it steps
+        -- only along the dominant axis of the push - so there is nothing to search for and
+        -- nothing to guess. The search that used to be here broke whichever pane it found
+        -- first, which on a diagonal approach could be a window in the next room: the effect
+        -- played, the log said nothing was missing, and the window the pilot had just flown
+        -- through was still whole. Two storeys are still tried, because a drone a few
+        -- centimetres over the floor line belongs to the storey above the window it crosses.
         local hx, hy = math.floor(T.hitX or 0), math.floor(T.hitY or 0)
         local window, pane
-        local function look(ax, ay, bx, by, l)
-            if window then return end
-            local a = cell:getGridSquare(ax, ay, l)
-            local b = cell:getGridSquare(bx, by, l)
-            if not a or not b then return end
-            local got
-            pcall(function() got = a:getWindowTo(b) end)
-            if not got then pcall(function() got = b:getWindowTo(a) end) end
-            if got then window, pane = got, l end
-        end
         for _, l in ipairs({ lvl, lvl - 1 }) do
-            look(ix, iy, hx, hy, l)
-            if hx ~= ix and hy ~= iy then
-                -- The corner case, literally: step round it both ways.
-                look(ix, iy, hx, iy, l)
-                look(ix, iy, ix, hy, l)
-                look(hx, iy, hx, hy, l)
-                look(ix, hy, hx, hy, l)
+            if not window then
+                local a = cell:getGridSquare(ix, iy, l)
+                local b = cell:getGridSquare(hx, hy, l)
+                if a and b then
+                    local got
+                    pcall(function() got = a:getWindowTo(b) end)
+                    if not got then pcall(function() got = b:getWindowTo(a) end) end
+                    if got then window, pane = got, l end
+                end
             end
         end
         if window then
@@ -1456,6 +1457,11 @@ local function pushSolidMap()
             end, 1) == 1
             if whole then
                 pcall(function() window:smashWindow() end)
+                -- Which pane, out loud. The pilot reported the effect playing while the window
+                -- stayed whole, and the only way to tell "we broke the wrong one" from "it did
+                -- not break" is to write down which one was asked.
+                print(string.format("[FPVDrone] glass: smashed the pane between %d,%d and %d,%d on %d",
+                        ix, iy, hx, hy, pane))
                 -- The noise, which is for the zombies rather than for the ears.
                 pcall(function() addSound(getPlayer(), hx, hy, pane, 18, 18) end)
             end

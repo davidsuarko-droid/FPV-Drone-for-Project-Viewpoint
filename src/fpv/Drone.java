@@ -1332,9 +1332,25 @@ public final class Drone {
         smashed = false;
         if (smashHold > 0) smashHold--;
         if (quad.armed && solidPush(prevGx, prevGy, gx, gy, push)) {
-            // Which square, in whole squares: the push points away from it.
-            hitX = (int) Math.floor(gx - push[0] * (hitRadius + 0.25));
-            hitY = (int) Math.floor(gy - push[1] * (hitRadius + 0.25));
+            // Which square, in whole squares - and across the edge actually crossed, not a
+            // corner.
+            //
+            // The push points away from the obstacle, and taken on both axes at once it names
+            // a diagonal neighbour whenever the drone arrives at an angle. Two squares that
+            // meet at a corner have no edge between them, so Lua then had to search the
+            // squares around for a pane, and it broke whichever one it found first - sometimes
+            // a window in the next room, out of sight, while the one the pilot flew through
+            // stayed whole. Fly at it a few times and eventually the search lands on the right
+            // pane, which is exactly what the pilot described.
+            //
+            // A swept crossing goes through one edge, and the dominant axis of the push is
+            // which one. Only that axis is stepped, so the pair is always orthogonal, always
+            // shares an edge, and names one pane: the one that was hit.
+            double outX = Math.abs(push[0]), outY = Math.abs(push[1]);
+            int stepX = outX >= outY ? (int) Math.signum(push[0]) : 0;
+            int stepY = outY > outX ? (int) Math.signum(push[1]) : 0;
+            hitX = (int) Math.floor(gx) - stepX;
+            hitY = (int) Math.floor(gy) - stepY;
             hitKph = quad.groundSpeed() * 3.6;
 
             // Glass, hit hard enough: through it, not stopped by it.

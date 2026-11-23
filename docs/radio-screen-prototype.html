@@ -727,8 +727,25 @@ function panelProf() {
       ${p === S.profile ? '<span class="note">активен</span>'
         : `<button class="note" data-profile="${p}" style="text-decoration:underline dotted">выбрать</button>`}
     </div>`).join('');
-  const sw = (id, name, color) => `<button data-crt="${id}" aria-pressed="${S.crt === id}">
-      <i style="background:${color}"></i>${name}</button>`;
+  // Four displays, not four hues: what differs is the black, the bloom and the texture.
+  const SKINS = {
+    green:  { name: 'фосфор ЭЛТ', bg: '#040805', hi: '#d6ffe4', ink: '#6cf59a',
+              bloom: '0 0 9px rgba(108,245,154,.6)',
+              tex: 'repeating-linear-gradient(to bottom,rgba(0,0,0,.2) 0 1px,transparent 1px 3px)' },
+    amber:  { name: 'янтарный монохром', bg: '#090603', hi: '#ffd389', ink: '#ffb648',
+              bloom: '0 0 14px rgba(255,170,60,.8)', tex: 'none' },
+    purple: { name: 'ультрафиолет', bg: '#05030a', hi: '#f3ecff', ink: '#bd8dff',
+              bloom: '0 0 3px rgba(189,141,255,.8)', tex: 'none' },
+    ice:    { name: 'ЖК с подсветкой', bg: '#070d13', hi: '#eaf7ff', ink: '#74cdff',
+              bloom: 'none',
+              tex: 'repeating-linear-gradient(90deg,rgba(255,255,255,.05) 0 1px,transparent 1px 2px)' },
+  };
+  const sw = (id) => {
+    const k = SKINS[id];
+    return `<button data-crt="${id}" aria-pressed="${S.crt === id}">
+      <span class="sample" style="background:${k.bg};--s-hi:${k.hi};--s-ink:${k.ink};
+        --s-bloom:${k.bloom};--s-tex:${k.tex}"><b></b><i></i></span>${k.name}</button>`;
+  };
   return `<h2>ПРОФИЛИ</h2>
     <div class="cols">
       <div>${list}
@@ -740,12 +757,7 @@ function panelProf() {
       </div>
       <div>
         <h3 style="margin-top:0">ЦВЕТ ЭКРАНА</h3>
-        <div class="swatches">
-          ${sw('green', 'фосфор', '#6cf59a')}
-          ${sw('amber', 'янтарь', '#ffb648')}
-          ${sw('purple', 'ультрафиолет', '#bd8dff')}
-          ${sw('ice', 'лёд', '#74cdff')}
-        </div>
+        <div class="swatches">${['green', 'amber', 'purple', 'ice'].map(sw).join('')}</div>
         <dl class="data" style="margin-top:18px">
           <dt>Файл настройки</dt><dd>fpv-radio.cfg</dd>
           <dt>Чёрный ящик</dt><dd>fpv-flight.csv</dd>
