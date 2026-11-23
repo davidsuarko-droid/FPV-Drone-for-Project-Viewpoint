@@ -1451,6 +1451,14 @@ local function pushSolidMap()
                 -- The noise, which is for the zombies rather than for the ears.
                 pcall(function() addSound(getPlayer(), hx, hy, pane, 18, 18) end)
             end
+        else
+            -- Flown through glass that is still whole: the model charged for the pane and the
+            -- world kept it. Said out loud, because it is the one thing left that can still go
+            -- wrong here and it cannot be seen from the cockpit - the drone goes through either
+            -- way. If this line never appears again, the corner and the storey below between
+            -- them found every pane.
+            print(string.format("[FPVDrone] glass: no pane found between %d,%d and %d,%d on %d",
+                    ix, iy, hx, hy, lvl))
         end
     end
     wasSmashed = (T.smashed or 0) == 1

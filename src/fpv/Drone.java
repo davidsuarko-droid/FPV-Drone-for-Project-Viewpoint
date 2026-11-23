@@ -670,6 +670,24 @@ public final class Drone {
     static boolean hitGlass(double[] push) { return push.length > 3 && push[3] > 0.5; }
 
     /**
+     * How fast the drone is going into what it has just reached, metres a second.
+     *
+     * The push points away from the obstacle, in the game's own axes - x east, y south - while
+     * the model flies in east, north, up. So the component of the velocity along the push is
+     * east times push x plus (minus north) times push y, and going into the thing is the
+     * negative of that. Positive means closing, negative means leaving.
+     *
+     * Written out as its own line because of what the pilot reported twice: a pane taken
+     * backwards at speed did not break. Nothing here knows which way the drone is facing, and
+     * that is the point - the sign comes from the velocity and the wall and from nothing else,
+     * so flying at a window tail first is the same arithmetic as flying at it nose first. The
+     * test says so, and if it ever stops saying so the build stops.
+     */
+    static double intoSpeed(double[] vel, double[] push) {
+        return -(vel[0] * push[0] - vel[1] * push[1]);
+    }
+
+    /**
      * The same, for a drone that has moved from (prevX, prevY) to (gx, gy) since the last look.
      *
      * Two things are asked of every wall, and the second matters more than it looks. Is the
@@ -1330,7 +1348,7 @@ public final class Drone {
             // The hold is because the model steps faster than Lua does. Lua breaks the pane on
             // the frame after it is told to, and until it has, the model would keep finding
             // whole glass in the same place and charging for it again.
-            double into = -(quad.vel[0] * push[0] - quad.vel[1] * push[1]);
+            double into = intoSpeed(quad.vel, push);
             if (hitGlass(push) && (into * 3.6 >= SMASH_KPH || smashHold > 0)) {
                 if (smashHold == 0) {
                     quad.vel[0] *= 0.68; quad.vel[1] *= 0.68; quad.vel[2] *= 0.68;

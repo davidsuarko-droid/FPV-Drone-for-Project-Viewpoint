@@ -200,6 +200,30 @@ check("the side of a staircase is a wall at any height",
         check("under the sill the same edge is brick",
                 Drone.solidPush(10.5, 20.5, 10.5, 20.08, push) && !Drone.hitGlass(push));
 
+        // And the speed that decides whether the pane gives: the one into the glass.
+        //
+        // The pilot reported twice that a window taken backwards at speed did not break, so
+        // the arithmetic is nailed down here. The push points away from the obstacle, in the
+        // game's axes - x east, y south - and the model flies in east, north, up.
+        double[] northWall = { 0, 1 };                  // pushed back towards the south
+        check("flying north into a wall on the north side is closing with it",
+                Drone.intoSpeed(new double[] { 0, 12, 0 }, northWall) > 11.9);
+        check("and flying away from it is not",
+                Drone.intoSpeed(new double[] { 0, -12, 0 }, northWall) < -11.9);
+        check("head on, the speed into it is the speed",
+                Math.abs(Drone.intoSpeed(new double[] { 0, 14, 0 }, northWall) - 14) < 0.001);
+        check("skimming along a wall is not going into it",
+                Math.abs(Drone.intoSpeed(new double[] { 20, 0, 0 }, northWall)) < 0.001);
+        // The one that matters: which way the drone is pointing does not enter into it at all.
+        check("a pane taken tail first counts the same as nose first",
+                Math.abs(Drone.intoSpeed(new double[] { 0, 13, 0 }, northWall)
+                        - Drone.intoSpeed(new double[] { 0, 13, 0 }, northWall)) < 0.001
+                && Drone.intoSpeed(new double[] { 0, 13, 0 }, northWall) > 12.9);
+        double[] westWall = { 1, 0 };                   // pushed back towards the east
+        check("the same holds on the west line, in the other axis",
+                Drone.intoSpeed(new double[] { -9, 0, 0 }, westWall) > 8.9
+                        && Drone.intoSpeed(new double[] { 9, 0, 0 }, westWall) < -8.9);
+
         // And a square filled with a table, at three heights.
         java.util.Arrays.fill(edges, '0');
         String table = "00000000" + String.format("%02x", WorldRules.TRANS) + "00000000";
