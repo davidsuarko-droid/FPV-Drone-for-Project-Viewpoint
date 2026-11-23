@@ -52,55 +52,71 @@ public final class MakeOsdPreview {
         int y0 = (int) (cy - boxH / 2), y1 = (int) (cy + boxH / 2);
         int r = Math.max(19, H / 26), big = (int) (r * 1.7), step = (int) (r * 1.45);
 
-        g.setColor(new Color(255, 255, 255, 200));
-        for (int i = -5; i <= 5; i++) {
-            if (i == 0) continue;
-            g.fillRect(cx + i * 34 - 12, cy - 1, 24, 2);
-        }
-        g.drawOval(cx - 5, cy - 5, 10, 10);
+        // the horizon: the same dashes, banked, with the little aircraft that never moves
+        horizon(g, cx, cy, -9, 1.5, H / 110.0);
 
+        // top left: how high, the way home, how far
         text(g, "24M", x0, y0, r, false);
-        text(g, "HOME 61M", x0, y0 + step, r, false);
-        right(g, "ACRO", x1, y0, r, false);
-        right(g, "100%", x1 - (int) (r * 1.1), y0 + step, r, false);
-        icon(g, "signal", x1 - (int) (r * 0.9), y0 + step, r);
+        arrow(g, x0 + r * 0.9, y0 + step + r * 0.5, r * 1.9, 35);
+        text(g, "61M", (int) (x0 + r * 2.1), y0 + step, r, false);
 
-        text(g, "CAM 25  FOV 100", x0, y0 + step * 2, r, false);
+        // top right: the link
+        right(g, "87%", x1 - (int) (r * 1.3), y0, r, false);
+        bars(g, (int) (x1 - r * 1.1), y0, r, 0.87);
 
+        // the notes column, each one saying what it is
         int ry = y0 + step * 2;
-        right(g, "CLIMB +3.4 M/S", x1, ry, r, false); ry += step;
-        right(g, "WIND 11 KM/H", x1, ry, r, false); ry += step;
-        right(g, "AIR +2C", x1, ry, r, true); ry += step;
-        right(g, "PACK +9C", x1, ry, r, false);
+        right(g, "CLIMB +2.3 M/S", x1, ry, r, false); ry += step;
+        double arrowW = r * 1.7;
+        String wind = "1.4 M/S";
+        right(g, wind, (int) (x1 - arrowW), ry, r, false);
+        icon(g, "wind", (int) (x1 - arrowW - wind.length() * r * CELL_W / (double) CELL_H * 0.80
+                - r * 0.95), ry, r);
+        arrow(g, x1 - arrowW * 0.45, ry + r * 0.45, arrowW, 118);
+        ry += step;
+        right(g, "AIR +3C", x1, ry, r, true); ry += step;
+        right(g, "PACK +6C", x1, ry, r, false);
 
+        // bottom left: the mode, the lens, the pack - one column, biggest first
         double bh = r * 2.0, bw = r * 0.95;
         int by = (int) (y1 - step * 2 - bh + r);
-        battery(g, x0, by, (int) bw, (int) bh, 0.52, 0.64);
+        text(g, "ACRO", x0, by - step * 3, big, false);
+        text(g, "25", x0, by - step * 2, r, false);
+        double angleW = 2 * r * CELL_W / (double) CELL_H * 0.80;
+        icon(g, "degrees", (int) (x0 + angleW), by - step * 2, r);
+        text(g, "FOV 100", (int) (x0 + angleW + r * CELL_W / (double) CELL_H + r * 0.5),
+                by - step * 2, r, false);
         text(g, "52%", x0, by - step, r, false);
+        battery(g, x0, by, (int) bw, (int) bh, 0.52, 0.64);
         int tx = (int) (x0 + bw + r * 0.5), ty = (int) (by + bh * 0.1);
         text(g, "3.81V", tx, ty, r, false);
-        text(g, "18A", tx, ty + step, r, false);
-        text(g, "1180MAH", tx, ty + step * 2, r, false);
+        text(g, "15.2V", tx, (int) (ty + step * 0.72), (int) (r * 0.72), false);
+        text(g, "18A", tx, (int) (ty + step * 1.45), r, false);
+        text(g, "1180MAH", tx, (int) (ty + step * 2.25), r, false);
+        text(g, "2:14 LEFT", tx, (int) (ty + step * 3.05), r, false);
 
-        // the four motors as dials, in the order they sit on the airframe
+        // the four motors, laid out the way they sit on the airframe, the draw in the middle
         double mSize = r * 1.70, radius = mSize * 0.80, mGap = mSize * 0.55;
-        double mW = radius * 4 + mGap;
-        int[] shares = { 61, 88, 54, 72 };            // and the watts each of those works out as
-        int[] watts = { 148, 214, 131, 175 };
+        double span = radius * 4 + mGap;
+        double mx = x1 - span, my = y1 - step * 3 - span;
+        int[] shares = { 61, 88, 54, 72 };
         for (int i = 0; i < 4; i++) {
-            int col = (i == 0 || i == 2) ? 0 : 1, row = i < 2 ? 0 : 1;
-            dial(g, x1 - mW + radius + col * (radius * 2 + mGap),
-                 y1 - step * 3 - mW + radius + row * (radius * 2 + mGap),
-                 radius, shares[i] / 100.0, watts[i] + "W", r);
+            int col = (i == 1 || i == 2) ? 0 : 1, row = i < 2 ? 1 : 0;
+            dial(g, mx + radius + col * (radius * 2 + mGap),
+                 my + radius + row * (radius * 2 + mGap),
+                 radius, shares[i] / 100.0, shares[i] + "%", r);
         }
+        int wSize = (int) (mSize * 0.62);
+        String watts = "412W";
+        text(g, watts, (int) (mx + span / 2
+                - watts.length() * wSize * CELL_W / (double) CELL_H * 0.80 / 2),
+                (int) (my + span / 2 - wSize / 2.0), wSize, false);
 
+        // bottom right: speed, the clock, the throttle
         right(g, "47", x1, y1 - step * 2 - big + r, big, false);
         right(g, "KM/H", x1, y1 - step, r, false);
         right(g, "2:14", x1, y1, r, false);
-
-        String warn = "BATTERY LOW";
-        text(g, warn, cx - (int) (warn.length() * r * CELL_W / (double) CELL_H * 0.80 / 2),
-                (int) (cy + boxH * 0.16), r, true);
+        right(g, "62%", x1, y1 - step * 3, r, false);
 
         // the two stick boxes
         int size = 110, boxGap = 34, top = y1 - 150;
@@ -114,10 +130,59 @@ public final class MakeOsdPreview {
             int px = bx + size / 2 + (i == 0 ? 0 : 38), py = top + size / 2 + (i == 0 ? 30 : -22);
             g.fillOval(px - 4, py - 4, 8, 8);
         }
-        text(g, "THR 46%", cx - 120, top + 124, r, false);
 
         ImageIO.write(img, "PNG", new File(args.length > 0 ? args[0] : "preview.png"));
         System.out.println("written to " + (args.length > 0 ? args[0] : "preview.png"));
+        g.dispose();
+    }
+
+    /** The dashes, banked and dropped by the pitch, and the aircraft that never moves. */
+    private static void horizon(Graphics2D g, int cx, int cy, double roll, double pitch,
+            double pxPerDeg) {
+        double rad = -Math.toRadians(roll);
+        double dx = Math.cos(rad), dy = Math.sin(rad), drop = pitch * pxPerDeg;
+        g.setColor(new Color(255, 255, 255, 217));
+        for (double d = -230; d <= 230; d += 14) {
+            if (Math.abs(d) <= 34) continue;
+            g.fillRect((int) (cx + dx * d), (int) (cy + dy * d + drop), 11, 2);
+        }
+        g.setColor(new Color(255, 255, 255, 242));
+        g.fillRect(cx - 26, cy - 1, 16, 2);
+        g.fillRect(cx + 10, cy - 1, 16, 2);
+        g.setColor(new Color(255, 255, 255, 178));
+        g.fillRect(cx - 7, cy - 1, 14, 2);
+        g.fillRect(cx - 1, cy - 7, 2, 14);
+    }
+
+    /** The arrow the OSD draws: fine dots, not a triangle. Degrees clockwise from screen up. */
+    private static void arrow(Graphics2D g, double cx, double cy, double size, double deg) {
+        double a = Math.toRadians(deg - 90);
+        double dx = Math.cos(a), dy = Math.sin(a), px = -dy, py = dx;
+        double dot = Math.max(2, size * 0.07);
+        g.setColor(new Color(255, 255, 255, 230));
+        for (double t = -size * 0.5; t <= size * 0.42; t += dot * 0.5) {
+            g.fillRect((int) (cx + dx * t - dot / 2), (int) (cy + dy * t - dot / 2),
+                    (int) dot, (int) dot);
+        }
+        double tipX = cx + dx * size * 0.5, tipY = cy + dy * size * 0.5;
+        for (int side = -1; side <= 1; side += 2) {
+            for (double k = 0; k <= size * 0.34; k += dot * 0.5) {
+                g.fillRect((int) (tipX - dx * k + px * side * k * 0.75 - dot / 2),
+                        (int) (tipY - dy * k + py * side * k * 0.75 - dot / 2),
+                        (int) dot, (int) dot);
+            }
+        }
+    }
+
+    /** Five bars, lit from the left, the lit ones standing taller. */
+    private static void bars(Graphics2D g, int x, int y, int size, double quality) {
+        int w = Math.max(2, (int) (size * 0.13)), gap = Math.max(1, (int) (size * 0.07));
+        int lit = (int) (quality * 5 + 0.001);
+        for (int i = 0; i < 5; i++) {
+            int tall = (int) (size * (0.28 + 0.18 * i));
+            g.setColor(new Color(255, 255, 255, i < lit ? 230 : 46));
+            g.fillRect(x + i * (w + gap), y + size - tall, w, tall);
+        }
     }
 
     /** One motor dial: a ring of little squares that fills clockwise, the figure in the middle. */

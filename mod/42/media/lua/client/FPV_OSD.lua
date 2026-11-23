@@ -356,13 +356,23 @@ function FPVOsd:motors(x, y, size, shares, hot, put, watts)
         local w = total > 1 and (watts or 0) * share / total or 0
         -- The unit travels with the number, inside the ring: a column of bare figures with the
         -- word somewhere above it makes the reader carry the word to them.
-        local label
-        if w >= 1000 then label = string.format("%.1fKW", w / 1000)
-        else label = string.format("%dW", math.floor(w + 0.5)) end
+        -- The share, not the watts.
+        --
+        -- Four numbers side by side are read against each other - which motor is working
+        -- hardest - and per cent compares while watts do not: 214 against 131 needs arithmetic,
+        -- 88 against 54 does not. The watts are the sum of the four and are drawn once, in the
+        -- hole in the middle where the four rings meet.
+        local label = string.format("%d%%", math.floor(share + 0.5))
         self:dial(x + radius + col * (radius * 2 + gap),
                   y + radius + row * (radius * 2 + gap),
                   radius, share / 100, warm, put, label)
     end
+    -- And the whole aircraft's draw, in the middle of the four.
+    local span = radius * 4 + gap
+    local watt = (watts or 0) >= 1000 and string.format("%.1fKW", (watts or 0) / 1000)
+            or string.format("%dW", math.floor((watts or 0) + 0.5))
+    local size = size * 0.62
+    put(watt, x + span / 2 - textWidth(watt, size) / 2, y + span / 2 - size / 2, size, warm)
 end
 
 --- The arrow home.
@@ -569,12 +579,10 @@ function FPVOsd:render()
         put(string.format("HOME %.0fM", T.dist), x0, y0 + step, r)
     end
 
-    -- top right: what it is doing and whether it is still listening
-    putRight(T.crashed == 1 and "CRASHED" or (T.armed == 1 and
-            (T.angle == 2 and "3D" or (T.angle == 1 and "ANGLE" or "ACRO")) or "DISARMED"),
-            x1, y0, r, T.crashed == 1 or T.armed == 0)
-    putRight(string.format("%d%%", math.floor(T.sig)), x1 - r * 1.3, y0 + step, r, noSignal)
-    self:signalBars(x1 - r * 1.1, y0 + step, r, (T.sig or 0) / 100, noSignal)
+    -- top right: whether it is still listening. The mode used to be here and has moved to the
+    -- bottom left, over the pack - see there.
+    putRight(string.format("%d%%", math.floor(T.sig)), x1 - r * 1.3, y0, r, noSignal)
+    self:signalBars(x1 - r * 1.1, y0, r, (T.sig or 0) / 100, noSignal)
 
     -- bottom left: the pack, drawn as a battery that actually reads
     -- What the gauge is filled with.
@@ -673,7 +681,27 @@ function FPVOsd:render()
     local cam = FPVDroneJ.camera()
     if cam and cam ~= "" then
         local c = splitCommas(cam, 2)
-        put(string.format("CAM %s  FOV %s", c[1] or "?", c[2] or "?"), x0, y0 + step * 2, r)
+        -- The mode, the lens, and then the pack: one column over the gauge, biggest first.
+        --
+        -- The mode was in the top right corner, away from everything it relates to, and in the
+        -- same size as a temperature. It is the one word that changes how the drone answers the
+        -- sticks, so it is the big one now, and the lens sits under it because the two are what
+        -- the pilot changes in flight. The angle carries the degree mark instead of the word
+        -- CAM: a number with a degree sign after it is not a riddle.
+        put(T.crashed == 1 and "CRASHED" or (T.armed == 1 and
+                (T.angle == 2 and "3D" or (T.angle == 1 and "ANGLE" or "ACRO")) or "DISARMED"),
+                x0, by - step * 3, big, T.crashed == 1 or T.armed == 0)
+        if glyphs then
+            -- The degree mark after the number, where a degree mark goes. Before it, it read
+            -- as a speck of dirt on the lens.
+            local angle = tostring(c[1] or "?")
+            put(angle, x0, by - step * 2, r)
+            local after = FPVGlyph.icon(self, "degrees",
+                    x0 + FPVGlyph.width(angle, r), by - step * 2, r, 1, 1, 1, 0.95)
+            put(string.format("FOV %s", c[2] or "?"), after + r * 0.5, by - step * 2, r)
+        else
+            put(string.format("CAM %s  FOV %s", c[1] or "?", c[2] or "?"), x0, by - step * 2, r)
+        end
     end
 
     -- and the few that only appear when they have something to say
@@ -701,12 +729,17 @@ function FPVOsd:render()
     local windMs = (T.wind or 0) / 3.6
     if windMs >= 0.3 then
         local hard = windMs > 7
-        local label = string.format("WIND %.1f M/S", windMs)
         local arrow = r * 1.7
         if glyphs then
+            -- An icon rather than the word: the arrow beside it already says this line is
+            -- about wind, and a column of words reads slower than a column of pictures.
+            local label = string.format("%.1f M/S", windMs)
             putRight(label, x1 - arrow, ry, r, hard)
+            local tr, tg, tb = tint(hard)
+            FPVGlyph.icon(self, "wind",
+                    x1 - arrow - FPVGlyph.width(label, r) - r * 0.95, ry, r, tr, tg, tb, 0.95)
         else
-            self:textRight(label .. " >", x1 - arrow, ry, hard)
+            self:textRight(string.format("WIND %.1f M/S >", windMs), x1 - arrow, ry, hard)
         end
         self:homeArrow(x1 - arrow * 0.45, ry + r * 0.45, arrow, T.windDeg or 0, hard)
         ry = ry + step

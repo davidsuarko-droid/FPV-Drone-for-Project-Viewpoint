@@ -61,6 +61,10 @@ public final class MakeFont {
         int size = 17;
         while (size > 7 && !allFit(size)) size--;
         for (char c : LETTERS.toCharArray()) write(dir, name(c), letter(c, size));
+        // The icons, which this loop did not write for a while: the count below said nine were
+        // written while the files on disk were whatever an older version of this tool had left
+        // there. A tool that reports work it did not do is worse than one that does nothing.
+        for (String[] icon : ICONS) write(dir, "fpv_" + icon[0], zoom(outline(art(icon))));
         System.out.println(LETTERS.length() + " letters and " + ICONS.length
                 + " icons written to " + dir.toAbsolutePath());
     }
@@ -334,6 +338,25 @@ public final class MakeFont {
           ".##.##.##.##",
           ".##.##.##.##",
           "............",
+          "............",
+          "............",
+          "............",
+          "............",
+          "............",
+          "............" },
+        { "wind",
+          "............",
+          "............",
+          "............",
+          ".########...",
+          "........##..",
+          ".........#..",
+          "........##..",
+          "............",
+          ".##########.",
+          "............",
+          "............",
+          ".######.....",
           "............",
           "............",
           "............",
