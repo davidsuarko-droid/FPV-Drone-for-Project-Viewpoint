@@ -58,6 +58,9 @@ public final class Drone {
 
     /** This frame's step, for the few places that need a rate rather than a jump. */
     private static double frameDt = 1 / 60.0;
+
+    /** Where the floor was last frame, to tell a surface arriving from a drone descending. */
+    private static double lastFloorM = -9999;
     private static double flightSeconds;
     private static double signal = 1;
     private static double distance;
@@ -75,6 +78,9 @@ public final class Drone {
      * what the arrow was already being read as.
      */
     private static double homeDeg;
+
+    /** Where the wind blows, as degrees clockwise from straight up on the pilot's screen. */
+    private static double windDeg;
     private static double fov = 100;        // analog FPV cameras are wide
     private static double rangeM = 150;
 
@@ -802,6 +808,7 @@ public final class Drone {
         seen = NOTHING_SEEN;
         ceilingM = 9999;
         floorAtM = -9999;
+        lastFloorM = -9999;
         smashHold = 0;
         shake = 0;
         prevGx = x; prevGy = y;
@@ -1142,6 +1149,14 @@ public final class Drone {
         // centre has no direction to read, and there the last angle stands.
         double onScreen = quad.screenBearing(-dx, dy, -dz);
         if (!Double.isNaN(onScreen)) homeDeg = onScreen;
+
+        // And the wind, the same way: where it is pushing, drawn on the picture the pilot has
+        // rather than on a compass they cannot see. The mean is used and not the gusts, so the
+        // arrow says which way to lean instead of shivering. Indoors the mean is nearly
+        // nothing and the bearing is undefined, so the last direction stands - which is the
+        // honest reading for a drone in a room: the wind is still out there.
+        double windOnScreen = quad.screenBearing(quad.windMean[0], quad.windMean[1], 0);
+        if (!Double.isNaN(windOnScreen)) windDeg = windOnScreen;
         topKph = Math.max(topKph, quad.groundSpeed() * 3.6);
         // Distance, and then what is in the way. Each wall between the two antennas costs
         // about a quarter of what is left - a figure that sounds mild and is not, because
@@ -1196,8 +1211,16 @@ public final class Drone {
             // one frame is the teleport the pilot saw. Beyond a stride's worth the drone is
             // put back where it came from, the way a wall would, and then allowed to rise out
             // at a speed that can be watched. Up stays free, so nothing can be trapped.
+            // Which of the two it is: the drone came down through the floor, or the floor
+            // came up at the drone. Only the second one is a staircase, and only the second
+            // one may push back - this branch used to take both, and a fast dive to the
+            // ground is exactly the first: at thirty metres a second the drone is half a
+            // metre under the floor the frame it arrives, which looked like a wall arriving
+            // and yanked it back by the collar. That is the "near the ground something is
+            // off" of a pilot who flies low and fast, and it was mine.
             double lift = (floorM + 0.04) - altM;
-            if (lift > 0.35) {
+            boolean cameUpAtIt = floorM - lastFloorM > 0.35;
+            if (lift > 0.35 && cameUpAtIt) {
                 if (quad.armed && quad.groundSpeed() > 2.0) crash("flew into the steps");
                 quad.pos[0] = prevGx - homeX;
                 quad.pos[1] = homeY - prevGy;
@@ -1291,6 +1314,8 @@ public final class Drone {
             }
         }
         prevGx = homeX + quad.pos[0]; prevGy = homeY - quad.pos[1];
+
+        lastFloorM = floorM;
 
         // The black box. It decides for itself how often to take a row, so this costs one
         // comparison a frame when it is off and one more when it is on.
@@ -1481,6 +1506,7 @@ public final class Drone {
         add(b, "homeDeg", homeDeg);
         add(b, "smashed", smashed ? 1 : 0);          // Lua breaks the pane the model has just gone through
         add(b, "radio", radio.connected() ? 1 : 0);
+        add(b, "windDeg", windDeg);
         b.append(',').append(status.replace(',', ' '));   // the status has no name: it is the rest
         namesTaken = true;
         return b.toString();

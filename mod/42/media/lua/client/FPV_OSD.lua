@@ -44,7 +44,7 @@ local FIELDS = {
     "cells", "leftMah",
     "sig", "time", "dist", "wind", "wx", "wy", "wlevel",
     "clear", "hit", "hitX", "hitY", "hitKph", "m1", "m2", "m3", "m4", "motorC",
-    "drift", "sRoll", "sPitch", "sYaw", "homeDeg", "smashed", "radio",
+    "drift", "sRoll", "sPitch", "sYaw", "homeDeg", "smashed", "radio", "windDeg",
 }
 
 --- Split on commas. The pattern always eats the comma, so every step moves forward: a pattern
@@ -662,8 +662,28 @@ function FPVOsd:render()
     if math.abs(T.vspd or 0) > 1.5 then
         note(string.format("CLIMB %+.1f M/S", T.vspd))
     end
-    if (T.wind or 0) >= 1 then
-        note(string.format("WIND %.0f KM/H", T.wind), (T.wind or 0) > 25)
+    -- The wind, in metres a second and with an arrow, the way wind is read everywhere.
+    --
+    -- A number alone says how hard and not which way, and which way is the half you fly by:
+    -- the same five metres a second is a push out of a window or into it. The arrow points
+    -- where the wind is going - where it will take the drone - and it is drawn on the screen
+    -- the pilot has, through the same projection as the way home, so straight up on the
+    -- picture is straight up in the world whatever the drone is doing at the time.
+    --
+    -- Metres a second because that is what wind is given in, and because at these speeds the
+    -- numbers are small and legible: 3.4 reads, 12 km/h needs dividing in your head.
+    local windMs = (T.wind or 0) / 3.6
+    if windMs >= 0.3 then
+        local hard = windMs > 7
+        local label = string.format("WIND %.1f M/S", windMs)
+        local arrow = r * 1.7
+        if glyphs then
+            putRight(label, x1 - arrow, ry, r, hard)
+        else
+            self:textRight(label .. " >", x1 - arrow, ry, hard)
+        end
+        self:homeArrow(x1 - arrow * 0.45, ry + r * 0.45, arrow, T.windDeg or 0, hard)
+        ry = ry + step
     end
     if (T.tempC or 20) < 6 or (T.tempC or 20) > 32 then
         note(string.format("AIR %+.0fC", T.tempC or 20), (T.tempC or 20) < 2)
