@@ -787,7 +787,6 @@ function FPVOsd:render()
         else
             self:textRight("> " .. label, x1, ry, hard)
         end
-        self:homeArrow(x1 - arrow * 0.45, ry + r * 0.45, arrow, T.windDeg or 0, hard)
         ry = ry + step
     end
     if (T.tempC or 20) < 6 or (T.tempC or 20) > 32 then
