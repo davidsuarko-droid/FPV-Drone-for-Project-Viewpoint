@@ -447,17 +447,19 @@ function checks() {
 // job, not a craft. The plan cuts it to this, and the keys each part writes are exactly the ones
 // FPVDroneJ.predict(spec) reads, so the showcase lands on the craft one to one.
 // Drones are named by what they are for, and the names are the discipline's own: whoop,
-// cinewhoop, freestyle, racing, long range, cinelifter. A pilot who learns them here knows them
-// everywhere, and each one already carries its trade-off - a racing frame is light and fragile,
-// a long range one is efficient and slow to turn. The frame is what sets the class, so that is
-// where the word lives, and the screen says it out loud.
+// cinewhoop, freestyle, racing, long range, cinelifter. They stay in English, because that is
+// what they are, and a transliteration loses both halves at once - "лифтер" is no longer English
+// enough to find on a forum and not Russian enough to mean anything. The Russian next to it says
+// what the class is FOR, which is the part a newcomer actually needs. Each name already carries
+// its trade-off: a racing frame is light and fragile, a long range one is efficient and slow to
+// turn. The frame sets the class, so that is where the word lives.
 const CLASSES = {
-  whoop:  { name: 'ВУП',        size: '65-85 мм', what: 'в комнате, не ломая мебель' },
-  cine:   { name: 'СИНЕВУП',    size: '3"',       what: 'снимать вблизи, влетать в окна' },
-  free:   { name: 'ФРИСТАЙЛ',   size: '5"',       what: 'трюки; то, на чём летает большинство' },
-  race:   { name: 'РЕЙСИНГ',    size: '5" лёгкая', what: 'скорость и ворота' },
-  long:   { name: 'ЛОНГРЕЙНДЖ', size: '7"',       what: 'далеко и экономно' },
-  lifter: { name: 'ЛИФТЕР',     size: '7-10"',    what: 'таскать тяжёлое' },
+  whoop:  { name: 'WHOOP',      size: '65-85 мм', what: 'в комнате, не ломая мебель' },
+  cine:   { name: 'CINEWHOOP',  size: '3"',       what: 'снимать вблизи, влетать в окна' },
+  free:   { name: 'FREESTYLE',  size: '5"',       what: 'трюки; то, на чём летает большинство' },
+  race:   { name: 'RACING',     size: '5" лёгкая', what: 'скорость и ворота' },
+  long:   { name: 'LONG RANGE', size: '7"',       what: 'далеко и экономно' },
+  lifter: { name: 'CINELIFTER', size: '7-10"',    what: 'таскать тяжёлое' },
 };
 
 // Four parts and two consumables, and each one moves exactly one of the four numbers below.
@@ -467,15 +469,16 @@ const CLASSES = {
 // FPVDroneJ.predict(spec) reads, so the showcase lands on the craft one to one.
 const SLOTS = [
   { id: 'frame', k: 'РАМА', moves: 'класс, вес и сопротивление', keys: 'mass, drag', parts: [
-    { name: 'ФРИСТАЙЛ 5", САМОДЕЛ', cls: 'free', mass: 140, drag: 1.45, have: true,
+    { name: 'FREESTYLE 5" · самодел', cls: 'free', mass: 140, drag: 1.45, have: true,
       from: 'труба и текстолит' },
-    { name: 'ФРИСТАЙЛ 5", КАРБОН', cls: 'free', mass: 105, drag: 1.20, have: true },
-    { name: 'РЕЙСИНГ 5"', cls: 'race', mass: 88, drag: 1.05, have: false, from: 'хобби-магазин' },
-    { name: 'ЛОНГРЕЙНДЖ 7"', cls: 'long', mass: 150, drag: 1.20, have: false,
+    { name: 'FREESTYLE 5" · карбон', cls: 'free', mass: 105, drag: 1.20, have: true },
+    { name: 'RACING 5"', cls: 'race', mass: 88, drag: 1.05, have: false, from: 'хобби-магазин' },
+    { name: 'LONG RANGE 7"', cls: 'long', mass: 150, drag: 1.20, have: false,
       from: 'хобби-магазин' },
-    { name: 'ЛИФТЕР 7"', cls: 'lifter', mass: 210, drag: 1.35, have: false,
+    { name: 'CINELIFTER 7"', cls: 'lifter', mass: 210, drag: 1.35, have: false,
       from: 'хобби-магазин' },
-    { name: 'СИНЕВУП 3"', cls: 'cine', mass: 95, drag: 1.60, have: false, from: 'хобби-магазин' },
+    { name: 'CINEWHOOP 3"', cls: 'cine', mass: 95, drag: 1.60, have: false,
+      from: 'хобби-магазин' },
   ]},
   { id: 'power', k: 'СИЛОВАЯ ЧАСТЬ', moves: 'тягу и ток', keys: 'twr, maxAmps', parts: [
     { name: 'МОТОРЧИКИ С КВАДРИКА', thrust: 330, amp: 14, mass: 82, have: true,
@@ -490,9 +493,9 @@ const SLOTS = [
     { name: 'СТЕК С РЕГУЛЯТОРАМИ', mass: 14, tau: 'острый', have: false, from: 'хобби-магазин' },
   ]},
   { id: 'video', k: 'КАМЕРА И ПЕРЕДАТЧИК', moves: 'дальность связи', keys: 'range', parts: [
-    { name: 'АНАЛОГ 600 ТВЛ, 25 мВт', mass: 42, link: 0.6, have: true },
-    { name: 'АНАЛОГ 1200 ТВЛ, 200 мВт', mass: 53, link: 1.0, have: true },
-    { name: 'АНАЛОГ 1200 ТВЛ, 600 мВт', mass: 66, link: 1.5, have: false, from: 'радиорынок' },
+    { name: 'АНАЛОГ 600 TVL, 25 мВт', mass: 42, link: 0.6, have: true },
+    { name: 'АНАЛОГ 1200 TVL, 200 мВт', mass: 53, link: 1.0, have: true },
+    { name: 'АНАЛОГ 1200 TVL, 600 мВт', mass: 66, link: 1.5, have: false, from: 'радиорынок' },
   ]},
   { id: 'pack', k: 'БАНКА  (расходник)', moves: 'время полёта', keys: 'cells, capacity, packR',
     parts: [
@@ -506,7 +509,7 @@ const SLOTS = [
   { id: 'props', k: 'ВИНТЫ  (расходник)', moves: 'ломаются при крашах', keys: '-', parts: [
     { name: 'САМОДЕЛ ИЗ ЛИНЕЙКИ', mass: 10, have: true },
     { name: '5043 ТРЁХЛОПАСТНЫЕ', mass: 14, have: true },
-    { name: '5136 ФРИСТАЙЛ', mass: 16, have: false, from: 'хобби-магазин' },
+    { name: '5136 · фристайл', mass: 16, have: false, from: 'хобби-магазин' },
   ]},
 ];
 
@@ -892,11 +895,11 @@ function panelCal() {
 // Real rate presets with the numbers a pilot would actually be given, and what each is for.
 // They teach as much as they configure: picking one and feeling the difference is the lesson.
 const PRESETS = {
-  'НОВИЧОК':   { rate: 400,  centre: 150, expo: 0.40, for: 'спокойно, прощает' },
-  'ЗАВОДСКИЕ': { rate: 670,  centre: 200, expo: 0.54, for: 'Betaflight по умолчанию' },
-  'ФРИСТАЙЛ':  { rate: 800,  centre: 230, expo: 0.60, for: 'трюки; на чём летает большинство' },
-  'РЕЙСИНГ':   { rate: 1000, centre: 280, expo: 0.45, for: 'резко, без запаса' },
-  'СИНЕМАТИК': { rate: 300,  centre: 120, expo: 0.30, for: 'плавно, для съёмки' },
+  'BEGINNER':  { rate: 400,  centre: 150, expo: 0.40, for: 'спокойно, прощает' },
+  'STOCK':     { rate: 670,  centre: 200, expo: 0.54, for: 'заводские, Betaflight' },
+  'FREESTYLE': { rate: 800,  centre: 230, expo: 0.60, for: 'трюки; на чём летает большинство' },
+  'RACING':    { rate: 1000, centre: 280, expo: 0.45, for: 'резко, без запаса' },
+  'CINEMATIC': { rate: 300,  centre: 120, expo: 0.30, for: 'плавно, для съёмки' },
 };
 const AXIS_MARK = { roll: '──', pitch: '··', yaw: '∙─' };
 
