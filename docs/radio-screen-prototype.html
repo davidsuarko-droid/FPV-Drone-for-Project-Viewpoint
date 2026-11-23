@@ -456,8 +456,8 @@ const CLASSES = {
   cine:   { name: 'СИНЕВУП',    size: '3"',       what: 'снимать вблизи, влетать в окна' },
   free:   { name: 'ФРИСТАЙЛ',   size: '5"',       what: 'трюки; то, на чём летает большинство' },
   race:   { name: 'РЕЙСИНГ',    size: '5" лёгкая', what: 'скорость и ворота' },
-  long:   { name: 'ДАЛЬНОЛЁТ',  size: '7"',       what: 'далеко и экономно' },
-  lifter: { name: 'ГРУЗОВИК',   size: '7-10"',    what: 'таскать тяжёлое' },
+  long:   { name: 'ЛОНГРЕЙНДЖ', size: '7"',       what: 'далеко и экономно' },
+  lifter: { name: 'ЛИФТЕР',     size: '7-10"',    what: 'таскать тяжёлое' },
 };
 
 // Four parts and two consumables, and each one moves exactly one of the four numbers below.
@@ -471,7 +471,10 @@ const SLOTS = [
       from: 'труба и текстолит' },
     { name: 'ФРИСТАЙЛ 5", КАРБОН', cls: 'free', mass: 105, drag: 1.20, have: true },
     { name: 'РЕЙСИНГ 5"', cls: 'race', mass: 88, drag: 1.05, have: false, from: 'хобби-магазин' },
-    { name: 'ДАЛЬНОЛЁТ 7"', cls: 'long', mass: 150, drag: 1.30, have: false, from: 'хобби-магазин' },
+    { name: 'ЛОНГРЕЙНДЖ 7"', cls: 'long', mass: 150, drag: 1.20, have: false,
+      from: 'хобби-магазин' },
+    { name: 'ЛИФТЕР 7"', cls: 'lifter', mass: 210, drag: 1.35, have: false,
+      from: 'хобби-магазин' },
     { name: 'СИНЕВУП 3"', cls: 'cine', mass: 95, drag: 1.60, have: false, from: 'хобби-магазин' },
   ]},
   { id: 'power', k: 'СИЛОВАЯ ЧАСТЬ', moves: 'тягу и ток', keys: 'twr, maxAmps', parts: [
@@ -496,6 +499,8 @@ const SLOTS = [
     { name: '3S 1100 ИЗ ШУРУПОВЁРТА', cells: 3, mah: 1100, packR: 42, mass: 180, have: true },
     { name: '4S 1300', cells: 4, mah: 1300, packR: 24, mass: 195, have: true },
     { name: '6S 1400', cells: 6, mah: 1400, packR: 14, mass: 230, have: false,
+      from: 'магазин электроники' },
+    { name: '6S 6000, БОЛЬШАЯ', cells: 6, mah: 6000, packR: 9, mass: 700, have: false,
       from: 'магазин электроники' },
   ]},
   { id: 'props', k: 'ВИНТЫ  (расходник)', moves: 'ломаются при крашах', keys: '-', parts: [
