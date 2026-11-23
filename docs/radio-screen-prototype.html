@@ -246,6 +246,59 @@ canvas { display: block; width: 100%; height: auto; background: var(--well); bor
 .swatches .sample b { width: 68%; background: var(--s-hi); box-shadow: var(--s-bloom); }
 .swatches .sample i { width: 42%; background: var(--s-ink); }
 
+/* ---- the rates table, the way every real tool lays it out: axes down, parameters across,
+   each axis in its canonical colour (roll red, pitch green, yaw blue - Betaflight, Uncrashed,
+   Liftoff and the configurator all agree, so we do not invent our own). */
+.tbl { display: grid; grid-template-columns: 76px repeat(4, 1fr); gap: 1px 0; font-size: 13px; }
+.tbl .h { color: var(--dim); font-size: 10px; letter-spacing: .12em; padding: 0 6px 6px; text-align: right; }
+.tbl .h:first-child { text-align: left; }
+.tbl .ax { display: flex; align-items: center; gap: 7px; padding: 6px 0; border-top: 1px solid var(--faint); letter-spacing: .08em; }
+.tbl .ax i { width: 9px; height: 9px; flex: none; }
+.tbl .cell { display: flex; align-items: center; justify-content: flex-end; gap: 4px; padding: 6px; border-top: 1px solid var(--faint); }
+.tbl .cell b { color: var(--hi); font-weight: 600; font-family: var(--mono); min-width: 44px; text-align: right; }
+.tbl .cell.ro b { color: var(--ink); }
+.tbl .cell .st { width: 15px; color: var(--dim); text-align: center; line-height: 1; }
+.tbl .cell .st:hover { color: var(--hi); }
+.tbl .ax.sel { color: var(--hi); }
+.legend { display: flex; gap: 14px; flex-wrap: wrap; font-size: 11px; color: var(--dim); margin-top: 6px; }
+.legend i { width: 9px; height: 9px; display: inline-block; margin-right: 5px; }
+
+/* ---- character of the tune: a verdict with its reason, not a score out of ten */
+.verdict { border-left: 2px solid var(--hi); padding: 2px 0 2px 10px; margin: 14px 0 0; }
+.verdict b { color: var(--hi); font-weight: 600; letter-spacing: .06em; }
+.verdict.hot { border-color: var(--warn); } .verdict.hot b { color: var(--warn); }
+.verdict.bad { border-color: var(--bad); } .verdict.bad b { color: var(--bad); }
+
+/* ---- AUX ranges, 900-2100 us, as the modes tab of a real configurator */
+.aux { margin: 2px 0 12px; }
+.aux .bar { position: relative; height: 16px; background: var(--well); border: 1px solid var(--faint); }
+.aux .band { position: absolute; top: 0; bottom: 0; background: var(--faint); border-left: 1px solid var(--ink); border-right: 1px solid var(--ink); }
+.aux .live { position: absolute; top: -3px; bottom: -3px; width: 2px; background: var(--hi); box-shadow: var(--bloom); }
+.aux .ticks { display: flex; justify-content: space-between; color: var(--dim); font-size: 10px; margin-top: 2px; font-family: var(--mono); }
+.aux .pos { display: flex; gap: 6px; margin-top: 5px; }
+.aux .pos button { padding: 2px 9px; border: 1px solid var(--rule); color: var(--dim); font-size: 11px; letter-spacing: .08em; }
+.aux .pos button[aria-pressed="true"] { border-color: var(--hi); color: var(--hi); }
+
+/* ---- transmitter drawing with its switch labels lit */
+.tx { width: 100%; height: auto; display: block; }
+.tx .body { fill: var(--well); stroke: var(--rule); }
+.tx .mark { fill: none; stroke: var(--dim); }
+.tx text { fill: var(--dim); font-family: var(--mono); font-size: 9px; }
+.tx .on text, .tx text.on { fill: var(--hi); }
+.tx .on .mark { stroke: var(--hi); }
+
+/* ---- pilot: level, achievements, flights */
+.lvl { height: 4px; background: var(--faint); margin: 6px 0 4px; }
+.lvl i { display: block; height: 100%; background: var(--hi); box-shadow: var(--bloom); }
+.ach { display: grid; gap: 0; }
+.ach div { display: grid; grid-template-columns: 16px 1fr auto; gap: 8px; padding: 5px 0; border-bottom: 1px solid var(--faint); font-size: 13px; }
+.ach .m { color: var(--dim); text-align: center; }
+.ach .got .m, .ach .got span { color: var(--hi); }
+.ach .note { font-size: 11px; }
+.flights { font-size: 12px; font-family: var(--mono); }
+.flights div { display: grid; grid-template-columns: 1fr auto auto auto; gap: 10px; padding: 3px 0; border-bottom: 1px solid var(--faint); }
+.flights .hdr { color: var(--dim); font-family: var(--display); font-size: 10px; letter-spacing: .12em; }
+
 .caption { max-width: 900px; color: #68756c; font-size: 12px; line-height: 1.5; }
 .caption b { color: #93a398; font-weight: 400; }
 
