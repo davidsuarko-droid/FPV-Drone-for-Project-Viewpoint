@@ -1152,8 +1152,16 @@ local function squareFacts(sq, hasWindow, ax, ay)
     -- into a height from whichever storey the drone happened to be in, so crossing a storey
     -- line while over the steps moved the floor two and a half metres and threw the drone
     -- after it.
+    --
+    -- And only the riser the drone would actually hit, not the whole flight above it. A step
+    -- over your head by more than a metre is the underside of the staircase, and under a
+    -- staircase there is room: in the recording the drone sat at 4.97 metres with the step at
+    -- 6.92 - two metres over its head - and the square was still a wall, so it hung there
+    -- scraping. "Снова застряю" is that. Between a stride and a metre and a third is a riser
+    -- you are about to fly into; above that is a ceiling you fly under.
     local rampM = rampSurface(sq, ax, ay)
-    if rampM and rampM > droneHeightM() + STEP_UP then f = f + 16 end
+    local overhead = rampM and (rampM - droneHeightM()) or 0
+    if rampM and overhead > STEP_UP and overhead < 1.3 then f = f + 16 end
 
     -- Only worth measuring when something see-through and solid is standing there - and on a
     -- staircase square, the height reported is the staircase's own surface over the world

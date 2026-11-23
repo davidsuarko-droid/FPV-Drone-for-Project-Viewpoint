@@ -210,20 +210,29 @@ end
 --- noise, not anything the drone did. The player's own emitter is always there, so when the
 --- pool has nothing left the sound comes from the pilot instead of not coming at all: slightly
 --- wrong direction beats silence, and a drone is heard through goggles, not through a room.
-local function oneShot(name, x, y, z)
+local function oneShot(x, y, z, ...)
     local sx, sy, sz = placeFor({}, x, y, z, 1)
-    local played = false
+    local emitter
     local ok, e = pcall(function() return getWorld():getFreeEmitter(sx, sy, sz) end)
-    if ok and e then
-        played = pcall(function() e:playSound(name) end)
+    if ok and e then emitter = e end
+    if not emitter then
+        pcall(function() emitter = getPlayer():getEmitter() end)
     end
-    if not played then
-        pcall(function() getPlayer():getEmitter():playSound(name) end)
+    if not emitter then return end
+    -- The names in order of preference, and the first one the game actually has wins.
+    --
+    -- playSound hands back a handle, and zero means it played nothing - which is how a name
+    -- the game does not know is told apart from one it does. That is what lets the game's own
+    -- recorded sound be asked for first and ours be the fallback rather than the default.
+    for _, name in ipairs({ ... }) do
+        local handle = 0
+        pcall(function() handle = emitter:playSound(name) or 0 end)
+        if handle ~= 0 then return name end
     end
 end
 
 function FPVSound.bang(x, y, z)
-    oneShot("FPVDroneCrash", x, y, z)
+    oneShot(x, y, z, "FPVDroneCrash")
 end
 
 --- The link flinching: static, not glass.
@@ -234,5 +243,12 @@ end
 --- our own was tried first and it read as a second, closer window, which is a lie about where
 --- the pilot is standing.
 function FPVSound.glass(x, y, z)
-    oneShot("FPVDroneStatic", x, y, z)
+    -- The game's own radio static first, ours only if this build has no such sound.
+    --
+    -- Generated noise sounds generated - the pilot heard it for exactly what it is - and the
+    -- game already ships recorded static for its radios: Object/Radio/Zap and
+    -- Object/Radio/Static, played through the same emitter next to the pilot. A real recording
+    -- of a real knock on a real receiver is a thing no amount of white noise arithmetic gets
+    -- to, and it costs the mod nothing to ship.
+    oneShot(x, y, z, "RadioZap", "RadioStatic", "FPVDroneStatic")
 end

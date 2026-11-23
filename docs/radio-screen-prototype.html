@@ -1,384 +1,423 @@
 <title>FPV Zomboid Config</title>
 <meta name="claude:viewport-fit-sides" content="cover">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira+Stencil+One&family=Share+Tech+Mono&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;600;700&family=Share+Tech+Mono&display=swap">
 <style>
-/* Layout: one hand-held device - stencilled header, icon rail down the left, one panel at a
-   time, key hints along the bottom. The screen is a phosphor CRT, so the whole page commits to
-   one dark world and the palette is swapped by data-crt, not by the viewer's light/dark. */
+/* Layout: no drawn plastic. The page IS the screen - one dark field, a thin list of pages down
+   the left, and everything else laid out on rules and spacing instead of cards. Hierarchy is
+   carried by brightness (hi / ink / dim / faint), the way an instrument does it: what matters
+   burns, what is service barely glows. */
 :root {
   color-scheme: dark;
-  --ink: #7dffa8;            /* phosphor */
-  --ink-dim: #2f6a45;
-  --ink-faint: #16301f;
-  --glow: rgba(125, 255, 168, .30);
-  --warn: #ffd166;
+  --hi: #d6ffe4;             /* the few values that matter: burns */
+  --ink: #6cf59a;            /* normal reading */
+  --dim: #35805a;            /* labels, units */
+  --faint: #15291e;          /* grids, rules */
+  --rule: #1d3c2a;
+  --warn: #ffcf5c;
   --bad: #ff6b5e;
-  --bg: #050806;
-  --panel: #091109;
-  --metal: #11170f;
-  --font-display: "Saira Stencil One", "Arial Black", sans-serif;
-  --font-data: "Share Tech Mono", ui-monospace, "Consolas", monospace;
+  --bg: #040805;
+  --well: #070e09;           /* inset wells: meters, the curve */
+  --glow: rgba(108, 245, 154, .22);
+  --display: "Chakra Petch", "Segoe UI", sans-serif;
+  --mono: "Share Tech Mono", ui-monospace, Consolas, monospace;
+  /* A theme is not a hue swap. Each one is a different kind of display, so what changes is the
+     bloom around lit pixels, the texture of the panel, how black the black is, and how far the
+     brightest value sits from the normal one. */
+  --bloom-px: 10;
+  --bloom: 0 0 10px var(--glow);
+  --tex: repeating-linear-gradient(to bottom, rgba(0,0,0,.13) 0 1px, transparent 1px 3px);
+  --fringe: none;
+  --track: .02em;
 }
+/* Amber monochrome: no scanline, a wide soft halo, and the brightest value only just above the
+   normal one - the tube cannot do contrast, it can only do warmth. */
 [data-crt="amber"] {
-  --ink: #ffb648; --ink-dim: #80541a; --ink-faint: #2e1f08;
-  --glow: rgba(255, 182, 72, .28); --bg: #0a0704; --panel: #130d05; --metal: #1a1208;
+  --hi: #ffd389; --ink: #ffb648; --dim: #8a5c1c; --faint: #2b1d07; --rule: #3d2a0c;
+  --glow: rgba(255, 170, 60, .34); --bg: #090603; --well: #120c05;
+  --bloom-px: 18; --bloom: 0 0 18px var(--glow); --tex: none; --track: .06em;
 }
+/* Ultraviolet: a tight, hard dot with colour fringing at the edges and near-white highlights. */
 [data-crt="purple"] {
-  --ink: #c79bff; --ink-dim: #5d3f8c; --ink-faint: #221635;
-  --glow: rgba(199, 155, 255, .30); --bg: #07050b; --panel: #100a18; --metal: #170f20;
+  --hi: #f3ecff; --ink: #bd8dff; --dim: #6a4a9c; --faint: #1e1430; --rule: #2d1f45;
+  --glow: rgba(189, 141, 255, .30); --bg: #05030a; --well: #0c0714;
+  --bloom-px: 4; --bloom: 0 0 4px var(--glow);
+  --tex: none; --fringe: 1px 0 0 rgba(255,0,170,.5), -1px 0 0 rgba(0,200,255,.4);
 }
+/* Backlit LCD: no glow at all, a visible pixel grid, and black that is not black, because a
+   backlight leaks. */
 [data-crt="ice"] {
-  --ink: #8fd8ff; --ink-dim: #2b5f7d; --ink-faint: #0f2634;
-  --glow: rgba(143, 216, 255, .28); --bg: #04070a; --panel: #080f15; --metal: #0d161d;
+  --hi: #eaf7ff; --ink: #74cdff; --dim: #3b7ea8; --faint: #10273a; --rule: #1a3d57;
+  --glow: rgba(116, 205, 255, 0); --bg: #070d13; --well: #0b141c;
+  --bloom-px: 0; --bloom: none; --track: 0;
+  --tex: repeating-linear-gradient(to bottom, rgba(255,255,255,.022) 0 1px, transparent 1px 2px),
+         repeating-linear-gradient(90deg, rgba(255,255,255,.022) 0 1px, transparent 1px 2px);
 }
 
 * { box-sizing: border-box; }
 body {
   margin: 0; background: var(--bg); color: var(--ink);
-  font-family: var(--font-data); font-size: 14px; line-height: 1.45;
+  font-family: var(--display); font-size: 15px; line-height: 1.4;
+  font-variant-numeric: tabular-nums;
   padding-left: max(16px, env(safe-area-inset-left, 0px));
   padding-right: max(16px, env(safe-area-inset-right, 0px));
-  padding-block: 20px;
-  display: flex; flex-direction: column; align-items: center; gap: 14px;
+  padding-block: 18px;
+  display: flex; flex-direction: column; align-items: center; gap: 12px;
 }
-button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
-:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; padding: 0; }
+:focus-visible { outline: 1px solid var(--hi); outline-offset: 2px; }
 
-/* ---- the device */
-.device {
-  width: 100%; max-width: 940px; background: var(--panel);
-  border: 1px solid var(--ink-dim); border-radius: 10px; overflow: hidden;
-  box-shadow: 0 0 0 4px var(--metal), 0 18px 50px rgba(0, 0, 0, .7), inset 0 0 70px rgba(0, 0, 0, .55);
-  position: relative;
+.screen {
+  width: 100%; max-width: 900px; background: var(--bg); position: relative;
+  border: 1px solid var(--rule);
 }
-/* Scanlines and a corner vignette: it is a camera feed of a screen, not a web page. */
-.device::after {
-  content: ""; position: absolute; inset: 0; pointer-events: none; z-index: 5;
-  background:
-    repeating-linear-gradient(to bottom, rgba(0,0,0,.20) 0 1px, transparent 1px 3px),
-    radial-gradient(130% 100% at 50% 50%, transparent 55%, rgba(0,0,0,.65) 100%);
-  mix-blend-mode: multiply;
+/* The panel's own texture - scanline, pixel grid or nothing, depending on what kind of display
+   this theme is. No wash, no vignette: a flat field, and brightness does the work. */
+.screen::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none; z-index: 4;
+  background-image: var(--tex);
 }
-.bar {
+.stuck { position: absolute; right: 26px; bottom: 44px; width: 2px; height: 2px; background: var(--bad); opacity: .8; z-index: 5; }
+/* One scratch across the glass: a hairline, not a gradient wash. */
+.scratch {
+  position: absolute; top: -8%; left: 31%; width: 1px; height: 116%; z-index: 5;
+  background: rgba(255, 255, 255, .07); transform: rotate(13deg); pointer-events: none;
+}
+
+/* ---- header: the one place with big type */
+header {
   display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap;
-  padding: 10px 14px; border-bottom: 1px solid var(--ink-faint);
-  background: linear-gradient(180deg, rgba(255,255,255,.05), transparent);
+  padding: 10px 16px 8px; border-bottom: 1px solid var(--rule);
 }
-.logo {
-  font-family: var(--font-display); font-size: clamp(17px, 4.4vw, 23px);
-  letter-spacing: .06em; text-shadow: 0 0 14px var(--glow);
+.brand {
+  font-size: clamp(16px, 4vw, 20px); font-weight: 700; color: var(--hi);
+  letter-spacing: calc(.14em + var(--track)); text-shadow: var(--fringe);
 }
-.ver { color: var(--ink-dim); font-size: 12px; }
-.bar .right { margin-left: auto; display: flex; align-items: center; gap: 12px; font-size: 12px; }
-.batt { display: inline-flex; align-items: center; gap: 5px; }
-.batt i {
-  width: 22px; height: 11px; border: 1px solid currentColor; border-radius: 2px;
-  position: relative; display: inline-block;
-}
-.batt i::before { content: ""; position: absolute; inset: 2px auto 2px 2px; width: 12px; background: currentColor; }
-.batt i::after { content: ""; position: absolute; right: -4px; top: 3px; width: 2px; height: 5px; background: currentColor; }
+.brand b { color: var(--ink); font-weight: 700; }
+.sub { color: var(--dim); font-size: 12px; letter-spacing: .08em; }
+header .right { margin-left: auto; display: flex; gap: 18px; align-items: baseline; }
+.stat { display: flex; align-items: baseline; gap: 6px; }
+.stat .n { color: var(--hi); font-size: 17px; font-weight: 600; }
+.stat .u { color: var(--dim); font-size: 11px; letter-spacing: .1em; }
 
-.body { display: grid; grid-template-columns: 186px 1fr; min-height: 430px; }
-nav { border-right: 1px solid var(--ink-faint); padding: 10px 8px; display: flex; flex-direction: column; gap: 2px; }
+.work { display: grid; grid-template-columns: 162px 1fr; }
+nav { border-right: 1px solid var(--rule); padding: 10px 0 14px; }
+nav p {
+  margin: 14px 0 4px; padding: 0 16px; color: var(--dim); font-size: 10px; letter-spacing: .18em;
+}
+nav p:first-child { margin-top: 0; }
 nav button {
-  display: flex; align-items: center; gap: 9px; padding: 7px 10px; border-radius: 4px;
-  color: var(--ink); opacity: .72; text-align: left; width: 100%;
+  display: block; width: 100%; text-align: left; padding: 5px 16px; color: var(--dim);
+  border-left: 2px solid transparent;
 }
-nav button:hover { opacity: 1; background: var(--ink-faint); }
-nav button[aria-current="true"] { opacity: 1; background: var(--ink); color: var(--bg); font-weight: 700; }
-nav svg { width: 15px; height: 15px; flex: none; }
-.rail-note { margin-top: auto; padding: 8px 10px; color: var(--ink-dim); font-size: 11px; line-height: 1.35; }
-.rail-head {
-  margin: 10px 0 2px; padding: 0 10px 4px; color: var(--ink-dim); font-size: 10px;
-  letter-spacing: .14em; border-bottom: 1px solid var(--ink-faint);
+nav button:hover { color: var(--ink); }
+nav button[aria-current="true"] { color: var(--hi); border-left-color: var(--hi); background: var(--faint); }
+main { padding: 14px 16px 18px; min-width: 0; }
+footer {
+  display: flex; gap: 16px; flex-wrap: wrap; padding: 7px 16px;
+  border-top: 1px solid var(--rule); color: var(--dim); font-size: 11px;
 }
+footer b { color: var(--ink); font-weight: 400; }
 
-main { padding: 14px 16px; min-width: 0; }
-h2 { font-family: var(--font-display); font-weight: 400; font-size: 19px; margin: 0 0 12px; letter-spacing: .04em; }
-.tabs { display: flex; gap: 6px; margin-bottom: 12px; flex-wrap: wrap; }
-.tabs button { padding: 4px 12px; border: 1px solid var(--ink-dim); border-radius: 3px; font-size: 13px; }
-.tabs button[aria-pressed="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
-.foot {
-  display: flex; gap: 16px; flex-wrap: wrap; justify-content: flex-end;
-  padding: 7px 14px; border-top: 1px solid var(--ink-faint); color: var(--ink-dim); font-size: 11px;
+/* ---- headings and labels */
+h2 { font-size: 13px; font-weight: 600; letter-spacing: .18em; color: var(--dim); margin: 0 0 12px; }
+h3 { font-size: 11px; font-weight: 600; letter-spacing: .16em; color: var(--dim); margin: 18px 0 8px; }
+.lede { color: var(--hi); font-size: 19px; font-weight: 600; margin: 0 0 4px; }
+.note { color: var(--dim); font-size: 12px; line-height: 1.45; }
+.cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 22px; }
+
+/* ---- data lists: rules, not boxes */
+.data { display: grid; grid-template-columns: 1fr auto; gap: 0 14px; }
+.data dt, .data dd { padding: 4px 0; border-bottom: 1px solid var(--faint); margin: 0; }
+.data dt { color: var(--dim); font-size: 13px; }
+.data dd { text-align: right; color: var(--ink); }
+.data dd.hi { color: var(--hi); font-weight: 600; }
+.data dd.warn { color: var(--warn); }
+.data dd.bad { color: var(--bad); }
+
+/* ---- meters live in a well, so a reading does not look like a button */
+.well { background: var(--well); border: 1px solid var(--faint); padding: 10px 12px; }
+.ch { display: grid; grid-template-columns: 38px 1fr 56px 46px; gap: 10px; align-items: center; font-size: 12px; padding: 2px 0; }
+.ch .id { color: var(--dim); letter-spacing: .06em; }
+.ch.bound .id { color: var(--hi); }
+.ch .us { text-align: right; color: var(--ink); font-family: var(--mono); }
+.ch .what { color: var(--dim); font-size: 11px; letter-spacing: .08em; }
+.ch.bound .what { color: var(--ink); }
+.ch.off .us, .ch.off .what { color: var(--faint); }
+.track { height: 6px; background: var(--faint); position: relative; }
+.track i { position: absolute; top: 0; bottom: 0; background: var(--ink); }
+.track::after { content: ""; position: absolute; left: 50%; top: -2px; bottom: -2px; width: 1px; background: var(--dim); }
+.track.lin::after { display: none; }
+
+/* ---- gimbals, with corner marks and trims */
+.pads { display: flex; gap: 22px; flex-wrap: wrap; }
+.pad-wrap { width: 170px; }
+.pad {
+  position: relative; aspect-ratio: 1; background: var(--well); border: 1px solid var(--rule);
+  touch-action: none; cursor: grab;
+  background-image:
+    linear-gradient(var(--faint) 1px, transparent 1px),
+    linear-gradient(90deg, var(--faint) 1px, transparent 1px);
+  background-size: 25% 25%, 25% 25%;
 }
-.foot kbd { color: var(--ink); font: inherit; }
-
-/* ---- shared pieces */
-.rows { display: flex; flex-direction: column; gap: 6px; }
-.row {
-  display: grid; grid-template-columns: 1fr auto; gap: 10px; align-items: center;
-  padding: 6px 10px; border: 1px solid var(--ink-faint); border-radius: 3px;
+.pad:active { cursor: grabbing; }
+.pad .cross { position: absolute; inset: 0; }
+.pad .cross::before, .pad .cross::after {
+  content: ""; position: absolute; background: var(--rule);
 }
-.row.live { border-color: var(--ink-dim); }
-.row.armed { border-color: var(--warn); }
-.pill {
-  border: 1px solid var(--ink-dim); border-radius: 3px; padding: 2px 9px; font-size: 12px;
-  white-space: nowrap;
+.pad .cross::before { left: 0; right: 0; top: 50%; height: 1px; }
+.pad .cross::after { top: 0; bottom: 0; left: 50%; width: 1px; }
+.corner { position: absolute; width: 13px; height: 13px; border: 1px solid var(--rule); }
+.corner.seen { border-color: var(--hi); box-shadow: var(--bloom); }
+.corner.tl { left: 4px; top: 4px; border-right: 0; border-bottom: 0; }
+.corner.tr { right: 4px; top: 4px; border-left: 0; border-bottom: 0; }
+.corner.bl { left: 4px; bottom: 4px; border-right: 0; border-top: 0; }
+.corner.br { right: 4px; bottom: 4px; border-left: 0; border-top: 0; }
+.knob {
+  position: absolute; width: 14px; height: 14px; margin: -7px 0 0 -7px; border-radius: 50%;
+  background: var(--hi); box-shadow: var(--bloom);
 }
-.pill.on { background: var(--ink); color: var(--bg); border-color: var(--ink); }
-.pill.off { color: var(--ink-dim); }
-.meter { height: 12px; border: 1px solid var(--ink-dim); border-radius: 2px; position: relative; overflow: hidden; }
-.meter span { position: absolute; top: 0; bottom: 0; background: var(--ink); opacity: .85; }
-.meter.mid::before { content: ""; position: absolute; left: 50%; top: 0; bottom: 0; width: 1px; background: var(--ink-dim); }
-.grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; }
-.kv { display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; }
-.kv dt { color: var(--ink-dim); }
-.kv dd { margin: 0; font-variant-numeric: tabular-nums; }
-.ok { color: var(--ink); }
-.warn { color: var(--warn); }
-.bad { color: var(--bad); }
-.btn { border: 1px solid var(--ink-dim); border-radius: 3px; padding: 6px 14px; }
-.btn:hover { background: var(--ink-faint); }
-.btn.primary { background: var(--ink); color: var(--bg); border-color: var(--ink); font-weight: 700; }
-.note { color: var(--ink-dim); font-size: 12px; margin-top: 10px; }
+.pad-head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 6px; }
+.pad-head span { color: var(--dim); font-size: 11px; letter-spacing: .12em; }
+.pad-head b { color: var(--hi); font-weight: 600; font-family: var(--mono); font-size: 13px; }
+.trim { display: flex; justify-content: space-between; color: var(--dim); font-size: 10px; margin-top: 5px; letter-spacing: .08em; }
 
-/* ---- home */
-.hero { display: grid; grid-template-columns: minmax(0, 190px) 1fr; gap: 16px; align-items: center; }
-.frame { border: 1px solid var(--ink-dim); border-radius: 4px; padding: 10px; }
-.frame svg { width: 100%; height: auto; display: block; filter: drop-shadow(0 0 8px var(--glow)); }
-.actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 14px; }
-
-/* ---- sticks */
-.gimbals { display: flex; gap: 18px; flex-wrap: wrap; justify-content: center; }
-.gimbal { text-align: center; }
-.gimbal .pad {
-  width: 148px; height: 148px; border: 1px solid var(--ink-dim); border-radius: 4px;
-  position: relative; touch-action: none; background:
-    linear-gradient(var(--ink-faint) 1px, transparent 1px) 0 0 / 100% 25%,
-    linear-gradient(90deg, var(--ink-faint) 1px, transparent 1px) 0 0 / 25% 100%;
+/* ---- switches */
+.sw { display: grid; grid-template-columns: 1fr auto; gap: 10px; align-items: baseline; padding: 5px 0; border-bottom: 1px solid var(--faint); }
+.sw .where { color: var(--hi); font-family: var(--mono); font-size: 13px; }
+.sw.waiting .where { color: var(--warn); }
+.sw .off { color: var(--dim); }
+.sw button.where { text-decoration: underline dotted var(--rule); text-underline-offset: 3px; }
+.lamps { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+.lamp { display: grid; gap: 3px; justify-items: center; }
+.lamp button {
+  width: 42px; padding: 4px 0; border: 1px solid var(--rule); color: var(--dim);
+  font-size: 11px; letter-spacing: .08em; text-align: center;
 }
-.gimbal .knob {
-  position: absolute; width: 18px; height: 18px; margin: -9px 0 0 -9px; border-radius: 50%;
-  background: var(--ink); box-shadow: 0 0 12px var(--glow);
+.lamp button.down { border-color: var(--hi); color: var(--hi); background: var(--faint); }
+.lamp .ends { display: flex; gap: 2px; }
+.lamp .ends i { width: 18px; height: 3px; background: var(--faint); display: block; }
+.lamp .ends i.seen { background: var(--hi); }
+
+/* ---- curve */
+canvas { display: block; width: 100%; height: auto; background: var(--well); border: 1px solid var(--faint); }
+.slider { margin-bottom: 12px; }
+.slider label { display: flex; justify-content: space-between; align-items: baseline; }
+.slider label span { color: var(--dim); font-size: 12px; letter-spacing: .1em; }
+.slider label b { color: var(--hi); font-size: 16px; font-weight: 600; }
+.slider input { width: 100%; accent-color: var(--ink); margin: 2px 0 0; }
+.slider .hint { color: var(--dim); font-size: 11px; }
+
+/* ---- controls */
+.acts { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 16px; }
+.act { border: 1px solid var(--rule); padding: 7px 16px; color: var(--ink); letter-spacing: .06em; }
+.act:hover { border-color: var(--ink); }
+.act.key { background: var(--ink); color: var(--bg); border-color: var(--ink); font-weight: 600; }
+.act.key:hover { background: var(--hi); border-color: var(--hi); }
+.act[disabled] { color: var(--faint); border-color: var(--faint); cursor: default; }
+.chips { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 14px; }
+.chips button { padding: 3px 12px; color: var(--dim); border-bottom: 1px solid transparent; letter-spacing: .08em; font-size: 13px; }
+.chips button[aria-pressed="true"] { color: var(--hi); border-bottom-color: var(--hi); }
+
+/* ---- problems, log, profiles */
+.prob { display: grid; grid-template-columns: auto 1fr; gap: 6px 10px; font-size: 12px; align-items: baseline; }
+.prob .code { font-family: var(--mono); color: var(--warn); white-space: nowrap; }
+.prob .code.error { color: var(--bad); }
+.prob .code.info { color: var(--dim); }
+.prob .code.ok { color: var(--ink); }
+.log { font-family: var(--mono); font-size: 12px; max-height: 210px; overflow: auto; }
+.log div { padding: 2px 0; border-bottom: 1px solid var(--faint); }
+.log .t { color: var(--dim); }
+.pick { display: grid; grid-template-columns: 1fr auto; gap: 10px; padding: 5px 0; border-bottom: 1px solid var(--faint); align-items: baseline; }
+.pick .on { color: var(--hi); }
+/* Each swatch is a small sample of that display: its own black, its own lit pixels, its own
+   bloom and texture. Picking a theme should look like picking a different screen. */
+.swatches { display: grid; grid-template-columns: repeat(auto-fit, minmax(118px, 1fr)); gap: 8px; }
+.swatches button {
+  display: grid; gap: 6px; padding: 8px; border: 1px solid var(--rule); color: var(--dim);
+  font-size: 11px; letter-spacing: .08em; text-align: left;
 }
-.gimbal figcaption { color: var(--ink-dim); font-size: 12px; margin-top: 6px; }
-
-/* ---- rates */
-.curve { border: 1px solid var(--ink-dim); border-radius: 3px; display: block; width: 100%; height: auto; }
-.sliders { display: flex; flex-direction: column; gap: 10px; }
-.slider label { display: flex; justify-content: space-between; font-size: 13px; }
-.slider input { width: 100%; accent-color: var(--ink); }
-
-/* ---- channels */
-.chan { display: grid; grid-template-columns: 46px 1fr 68px; gap: 10px; align-items: center; font-size: 13px; }
-.chan .no { color: var(--bg); background: var(--ink-dim); border-radius: 2px; text-align: center; }
-.chan.bound .no { background: var(--ink); }
-.btns { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 10px; }
-.btns button { border: 1px solid var(--ink-dim); border-radius: 2px; padding: 4px 9px; font-size: 12px; }
-.btns button.down { background: var(--ink); color: var(--bg); }
-
-/* ---- wizard */
-.steps { display: flex; align-items: center; gap: 6px; margin-bottom: 16px; }
-.steps .dot {
-  width: 26px; height: 26px; border-radius: 50%; border: 1px solid var(--ink-dim);
-  display: grid; place-items: center; font-size: 12px; flex: none;
+.swatches button[aria-pressed="true"] { border-color: var(--hi); color: var(--hi); }
+.swatches .sample {
+  height: 34px; position: relative; display: grid; align-content: center; gap: 4px;
+  padding: 0 7px; overflow: hidden;
 }
-.steps .dot.on { background: var(--ink); color: var(--bg); border-color: var(--ink); }
-.steps .line { height: 1px; background: var(--ink-faint); flex: 1; }
-.steps .cap { color: var(--ink-dim); font-size: 11px; }
+.swatches .sample::after { content: ""; position: absolute; inset: 0; background-image: var(--s-tex); }
+.swatches .sample b, .swatches .sample i { display: block; height: 3px; }
+.swatches .sample b { width: 68%; background: var(--s-hi); box-shadow: var(--s-bloom); }
+.swatches .sample i { width: 42%; background: var(--s-ink); }
 
-/* ---- problems and log */
-.prob { display: grid; grid-template-columns: auto 1fr; gap: 4px 10px; align-items: start; font-size: 13px; }
-.prob code { color: var(--bg); background: var(--ink-dim); padding: 0 5px; border-radius: 2px; }
-.prob code.error { background: var(--bad); }
-.prob code.warn { background: var(--warn); }
-.log { font-size: 12px; max-height: 240px; overflow: auto; }
-.log div { border-bottom: 1px solid var(--ink-faint); padding: 3px 0; }
-.log .t { color: var(--ink-dim); }
+.caption { max-width: 900px; color: #68756c; font-size: 12px; line-height: 1.5; }
+.caption b { color: #93a398; font-weight: 400; }
 
-/* ---- theme row */
-.swatches { display: flex; gap: 8px; flex-wrap: wrap; }
-.swatches button { border: 1px solid var(--ink-dim); border-radius: 3px; padding: 5px 12px; font-size: 13px; }
-.swatches button[aria-pressed="true"] { border-color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); }
-.swatches i { width: 10px; height: 10px; border-radius: 50%; display: inline-block; margin-right: 6px; }
-
-.caption { max-width: 940px; color: #6d7a70; font-size: 12px; line-height: 1.5; }
-.caption b { color: #9fb0a4; font-weight: 400; }
-
-@media (max-width: 680px) {
-  .body { grid-template-columns: 1fr; }
-  nav { flex-direction: row; overflow-x: auto; border-right: 0; border-bottom: 1px solid var(--ink-faint); }
-  nav button span { display: none; }
-  nav button { padding: 8px 11px; }
-  .rail-note { display: none; }
-  .hero { grid-template-columns: 1fr; }
+@media (max-width: 660px) {
+  .work { grid-template-columns: 1fr; }
+  nav { border-right: 0; border-bottom: 1px solid var(--rule); display: flex; flex-wrap: wrap; padding: 6px 10px; }
+  nav p { display: none; }
+  nav button { width: auto; border-left: 0; border-bottom: 2px solid transparent; padding: 5px 10px; }
+  nav button[aria-current="true"] { border-left: 0; border-bottom-color: var(--hi); background: none; }
 }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
 </style>
 
-<div class="device" data-crt="green" id="device">
-  <div class="bar">
-    <span class="logo">FPV ZOMBOID</span>
-    <span class="ver" id="verText">config v0.5.120</span>
+<div class="screen" data-crt="green" id="screen">
+  <span class="stuck" title="битый пиксель"></span>
+  <span class="scratch"></span>
+  <header>
+    <span class="brand">FPV <b>ZOMBOID</b></span>
+    <span class="sub" id="verText">0.5.120</span>
     <span class="right">
-      <span id="linkText" class="ok">LINK 100%</span>
-      <span class="batt"><i></i><span id="battText">78%</span></span>
+      <span class="stat"><span class="n" id="linkN">100</span><span class="u">LINK %</span></span>
+      <span class="stat"><span class="n" id="cellN">4.18</span><span class="u">V/БАНКА</span></span>
     </span>
-  </div>
-
-  <div class="body">
+  </header>
+  <div class="work">
     <nav id="nav"></nav>
     <main id="main"></main>
   </div>
-
-  <div class="foot" id="foot"></div>
+  <footer id="foot"></footer>
 </div>
 
 <p class="caption">
-  Прототип экрана настройки аппаратуры. Кривая считается той же формулой, что и в моде
-  (<b>Betaflight actual rates</b>), стики таскаются мышью, каналы и проверки живые. В игре этот
-  экран открывается по <b>F10</b> — это отладочный вход; потом его место занимает пульт предметом
-  в инвентаре. Цвет экрана переключается на вкладке «Система».
+  Прототип экрана настройки. Кривая считается формулой из мода (<b>actual rates</b>), стики
+  таскаются мышью, каналы живые и показаны в микросекундах, как их шлёт аппаратура. Калибровка
+  кончается, когда дело сделано, а не по таймеру. В игре экран открывается по <b>F10</b> —
+  отладочный вход; дальше его место занимает пульт предметом.
 </p>
 
 <script>
 // ---------------------------------------------------------------- state
-// Everything the real screen would read from FPVDroneJ.diagnostics(), kept here as one object
-// so the Lua port has an obvious shape to fill.
 const S = {
-  tab: 'home',
+  tab: 'drone',
   crt: 'green',
   axis: 'roll',
-  mixPage: 0,
   profile: 'Default',
   profiles: ['Default', 'Freestyle', 'Cinematic', 'Long range'],
-  armed: false,
-  flying: false,
-  mode: 'acro',              // acro | angle | 3d
-  // Sticks, exactly as the mod normalises them: roll/pitch/yaw -1..1, throttle 0..1.
+  armed: false, flying: false, mode: 'acro',
   roll: 0, pitch: 0, yaw: 0, thr: 0,
-  // Per axis rates. Names are Betaflight's own for the actual-rates curve.
   rates: {
     roll:  { rate: 700, centre: 210, expo: 0.57 },
     pitch: { rate: 700, centre: 210, expo: 0.57 },
     yaw:   { rate: 700, centre: 210, expo: 0.57 },
   },
   deadband: 0.03,
-  map: { roll: 0, pitch: 1, thr: 2, yaw: 3, arm: -1, mode: -1, toggle: -1, tilt: -1 },
-  buttonMap: { arm: 1, mode: 2, toggle: 3, drop: 0 },
+  map: { roll: 0, pitch: 1, thr: 2, yaw: 3, arm: -1, mode: -1, toggle: -1, tilt: -1, drop: -1 },
+  btn: { arm: 1, mode: 2, toggle: 3, tilt: 0, drop: 0 },
   invert: { roll: false, pitch: false, thr: false, yaw: false },
   channels: 8,
-  buttons: [false, false, false, false, false, false],
+  switches: [
+    { name: 'SA', down: false, low: false, high: false },
+    { name: 'SB', down: false, low: false, high: false },
+    { name: 'SC', down: false, low: false, high: false },
+    { name: 'SD', down: false, low: false, high: false },
+  ],
   binding: null,
-  wizard: 0,
-  pollHz: 60,
+  cal: null,                  // null | { phase, corners }
+  still: 0,
   log: [],
 };
 
+// Stick travel as a radio actually sends it. 988-2012 us is what EdgeTX puts out at the ends,
+// and this is the number a pilot compares against Betaflight's receiver tab.
+const US_MID = 1500, US_SPAN = 512;
+const us = (v) => Math.round(US_MID + v * US_SPAN);
+
 const AXES = [
-  ['thr', 'THROTTLE', 'T'],
-  ['roll', 'ROLL', 'A'],
-  ['pitch', 'PITCH', 'E'],
-  ['yaw', 'YAW', 'R'],
+  ['thr', 'ГАЗ', 'T'],
+  ['roll', 'КРЕН', 'A'],
+  ['pitch', 'ТАНГАЖ', 'E'],
+  ['yaw', 'РЫСКАНИЕ', 'R'],
 ];
 const ACTIONS = [
-  ['arm', 'ARM / DISARM', 'газ вниз 0.4 с, если тумблера нет'],
-  ['mode', 'Режим полёта', 'низ angle, верх acro; 3D только трёхпозиционным'],
-  ['toggle', 'Вызов и посадка', 'вверх — дрон перед пилотом, вниз — убран'],
-  ['tilt', 'Наклон камеры', 'крутилка, 0..60°'],
-  ['drop', 'Сброс заряда', 'ещё не сделано в моде'],
+  ['arm', 'Вооружить', 'или газ в самый низ на 0.4 с'],
+  ['mode', 'Режим полёта', 'низ — angle, верх — acro'],
+  ['toggle', 'Вызвать и убрать', 'вверх — дрон перед пилотом'],
+  ['tilt', 'Наклон камеры', 'крутилка, 0…60°'],
+  ['drop', 'Сброс заряда', 'в моде ещё нет'],
 ];
+const CORNERS = ['tl', 'tr', 'bl', 'br'];
+const CORNER_RU = { tl: 'влево-вверх', tr: 'вправо-вверх', bl: 'влево-вниз', br: 'вправо-вниз' };
 
 function say(what) {
-  const t = new Date();
-  S.log.unshift({ t: t.toTimeString().slice(0, 8), what });
-  if (S.log.length > 60) S.log.pop();
+  S.log.unshift({ t: new Date().toTimeString().slice(0, 8), what });
+  if (S.log.length > 50) S.log.pop();
 }
 
 // ---------------------------------------------------------------- the real maths
-// Lifted from Quad.rateFor: Betaflight "actual rates". Half stick gives the centre sensitivity,
-// full stick gives the max rate, expo decides how much of the travel is spent getting there.
+// Quad.rateFor: Betaflight actual rates.
 function rateFor(stick, maxRate, centre, expo) {
   const s = Math.max(-1, Math.min(1, stick));
   const expof = Math.abs(s) * (Math.pow(s, 5) * expo + s * (1 - expo));
-  const span = Math.max(0, maxRate - centre);
-  return s * centre + span * expof;
+  return s * centre + Math.max(0, maxRate - centre) * expof;
 }
-
-// Radio.axis(): dead band taken off the middle, the rest stretched back out to the ends.
-function withDeadband(v, deadband) {
+// Radio.axis(): the dead band comes off the middle, the rest is stretched back to the ends.
+function deadband(v) {
   const d = Math.abs(v);
-  if (d <= deadband) return 0;
-  return Math.sign(v) * (d - deadband) / (1 - deadband);
+  if (d <= S.deadband) return 0;
+  return Math.sign(v) * (d - S.deadband) / (1 - S.deadband);
 }
-
-// What each channel is carrying right now, as the radio would send it: -1..1.
+function axisValue(key) { return key === 'thr' ? S.thr : deadband(S[key]); }
+function signedOf(key) {
+  const v = key === 'thr' ? S.thr * 2 - 1 : deadband(S[key]);
+  return S.invert[key] ? -v : v;
+}
 function channelValue(i) {
-  for (const [key] of AXES) {
-    if (S.map[key] !== i) continue;
-    let v = key === 'thr' ? S.thr * 2 - 1 : S[key];
-    return S.invert[key] ? -v : v;
-  }
-  for (const [name, n] of Object.entries(S.buttonMap)) {
-    if (n > 0 && S.map[name] === i) return S.buttons[n - 1] ? 1 : -1;
+  for (const [key] of AXES) if (S.map[key] === i) return signedOf(key);
+  for (const [name, ch] of Object.entries(S.map)) {
+    if (ch === i && S.btn[name] > 0) return S.switches[S.btn[name] - 1]?.down ? 1 : -1;
   }
   return 0;
 }
-
-// Diag.checks(), the same codes and the same wording, worked out from the state above.
+function sourceOf(key) {
+  const b = S.btn[key] || 0;
+  if (b > 0) return S.switches[b - 1] ? S.switches[b - 1].name : 'кнопка ' + b;
+  return S.map[key] >= 0 ? 'CH' + (S.map[key] + 1) : null;
+}
+function blockReason() {
+  if (!S.flying) return 'дрон убран';
+  if (!S.armed) return 'не вооружён';
+  return '';
+}
+// Diag.checks(), same codes, same wording.
 function checks() {
-  const out = [];
+  const out = [], seen = {};
   const add = (code, sev, where, why, fix) => out.push({ code, sev, where, why, fix });
-  const seen = {};
   for (const [key, label] of AXES) {
     const ch = S.map[key];
-    if (ch < 0) add('AXIS_UNBOUND', 'error', label, 'нет канала', 'назначить на вкладке «Переключатели»');
+    if (ch < 0) add('AXIS_UNBOUND', 'error', label, 'нет канала', 'назначить движением стика');
     else if (ch >= S.channels) add('AXIS_OFF_DEVICE', 'error', label,
-      'канал ' + (ch + 1) + ', а устройство шлёт ' + S.channels, 'калибровка от другой аппаратуры');
-    else if (seen[ch] !== undefined) add('SAME_CHANNEL', 'error', seen[ch] + '+' + label,
-      'оба на канале ' + (ch + 1), 'назначить один на другой канал');
+      'CH' + (ch + 1) + ', а приходит ' + S.channels, 'калибровка от другой аппаратуры');
+    else if (seen[ch]) add('SAME_CHANNEL', 'error', seen[ch] + ' + ' + label,
+      'оба на CH' + (ch + 1), 'назначить один на другой канал');
     if (ch >= 0) seen[ch] = label;
   }
-  if (!S.buttons.length) add('NO_BUTTONS', 'info', 'устройство', 'кнопок не приезжает',
-    'в микшере EdgeTX нет выходов выше CH8');
-  if (S.map.arm < 0 && !S.buttonMap.arm) add('NO_ARM_SOURCE', 'info', 'ARM', 'тумблер не найден',
-    'арм газом вниз и кнопкой в окне Viewpoint');
-  if (S.map.mode < 0 && !S.buttonMap.mode) add('NO_MODE_SOURCE', 'info', 'Режим', 'тумблер не найден',
+  if (!sourceOf('arm')) add('NO_ARM_SOURCE', 'info', 'Вооружить', 'тумблер не найден',
+    'арм газом вниз или кнопкой в окне Viewpoint');
+  if (!sourceOf('mode')) add('NO_MODE_SOURCE', 'info', 'Режим', 'тумблер не найден',
     'режим остаётся тем, что выбран здесь');
   if (S.deadband > 0.15) add('DEADBAND_BIG', 'warn', 'калибровка',
-    S.deadband.toFixed(2) + ' хода', 'десятая доля это уже много');
-  if (Math.abs(S.roll) > 0.15 || Math.abs(S.pitch) > 0.15)
-    add('STICK_OFF_CENTRE', 'warn', 'стики', 'стик не в центре в покое', 'снять центры заново');
-  if (S.thr > 0.1 && !S.flying) add('THROTTLE_NOT_IDLE', 'warn', 'THROTTLE',
-    'газ ' + S.thr.toFixed(2) + ' на земле', 'если стик внизу — газ реверсирован');
+    S.deadband.toFixed(2) + ' хода', 'десятая доля — уже много');
+  if (!S.flying && (Math.abs(S.roll) > 0.15 || Math.abs(S.pitch) > 0.15))
+    add('STICK_OFF_CENTRE', 'warn', 'стики', 'не в центре в покое', 'снять центры заново');
+  if (!S.flying && S.thr > 0.1) add('THROTTLE_NOT_IDLE', 'warn', 'ГАЗ',
+    us(S.thr * 2 - 1) + ' µs на земле', 'если стик внизу — газ реверсирован');
   return out;
 }
 
-// Drone.blockReason(): why the sticks are not reaching the motors.
-function blockReason() {
-  if (!S.flying) return 'дрон убран';
-  if (!S.armed) return 'не вооружён — газ в самый низ и подержать';
-  return '';
-}
-
 // ---------------------------------------------------------------- chrome
-const ICONS = {
-  home: 'M3 9l7-6 7 6v7a1 1 0 0 1-1 1h-4v-5H8v5H4a1 1 0 0 1-1-1z',
-  sticks: 'M2 7h16v6H2zM6 10h.01M14 10h.01',
-  rates: 'M3 15c4 0 6-9 13-9',
-  mixers: 'M3 5h14M3 10h14M3 15h14',
-  switches: 'M3 7h9a3 3 0 1 1 0 6H3a3 3 0 1 1 0-6z',
-  system: 'M10 6.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7zM10 2v2M10 16v2M2 10h2M16 10h2',
-  diag: 'M10 2a8 8 0 1 0 0 16 8 8 0 0 0 0-16zM10 6v5M10 14h.01',
-};
-// Two blocks, and the order is the order a pilot needs them in. Everything above the divider is
-// what a first flight needs - rates included, they are not an advanced setting, they are how the
-// quad feels. Below it is the wiring: which channel is what, and why something does not work.
 const TABS = [
-  ['home', 'Дрон'], ['sticks', 'Стики'], ['rates', 'Рейты'],
-  ['--', 'РАСШИРЕННОЕ'],
-  ['mixers', 'Каналы'], ['switches', 'Переключатели'], ['system', 'Профили'],
+  ['ПОЛЁТ'], ['drone', 'Дрон'], ['sticks', 'Стики'], ['cal', 'Калибровка'], ['rates', 'Рейты'],
+  ['РАСШИРЕННОЕ'], ['chan', 'Каналы'], ['bind', 'Переключатели'], ['prof', 'Профили'],
   ['diag', 'Диагностика'],
 ];
 const HINTS = {
-  home: [['ENT', 'Выбрать'], ['F10', 'Закрыть']],
-  sticks: [['мышь', 'Тащить стик'], ['ENT', 'Калибровка']],
-  rates: [['←/→', 'Ось'], ['↑/↓', 'Параметр']],
-  mixers: [['ENT', 'Назначить']],
-  switches: [['ENT', 'Поймать движение'], ['DEL', 'Снять']],
-  system: [['ENT', 'Выбрать профиль']],
-  diag: [['ENT', 'Проверить заново']],
+  drone: 'Открыто по <b>F10</b>. В игре этим станет пульт в руках.',
+  sticks: 'Тащи стик мышью. Газ с трещоткой — остаётся где поставил.',
+  cal: 'Калибровка кончается, когда все углы достали, а не по таймеру.',
+  rates: 'Та же кривая, что в полётном контроллере: actual rates.',
+  chan: 'Каналы как их шлёт аппаратура, в микросекундах.',
+  bind: 'Жми строку, потом щёлкай тумблером. Только на земле.',
+  prof: 'Профиль лежит при аппаратуре, а не при сохранении мира.',
+  diag: 'Коды те же, что отдаёт мод.',
 };
 
 function el(html) {
@@ -390,193 +429,232 @@ function el(html) {
 function drawNav() {
   const nav = document.getElementById('nav');
   nav.innerHTML = '';
-  for (const [id, label] of TABS) {
-    if (id === '--') { nav.appendChild(el(`<p class="rail-head">${label}</p>`)); continue; }
-    const b = el(`<button type="button" aria-current="${S.tab === id}">
-      <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"
-           stroke-linecap="round" stroke-linejoin="round"><path d="${ICONS[id]}"/></svg>
-      <span>${label}</span></button>`);
+  for (const row of TABS) {
+    if (row.length === 1) { nav.appendChild(el(`<p>${row[0]}</p>`)); continue; }
+    const [id, label] = row;
+    const b = el(`<button type="button" aria-current="${S.tab === id}">${label}</button>`);
     b.onclick = () => { S.tab = id; S.binding = null; draw(); };
     nav.appendChild(b);
   }
-  nav.appendChild(el(`<p class="rail-note">Пульт: RadioMaster TX<br>Каналов: ${S.channels}<br>
-    Профиль: ${S.profile}</p>`));
-}
-
-function drawFoot() {
-  document.getElementById('foot').innerHTML =
-    (HINTS[S.tab] || []).map(([k, v]) => `<span><kbd>[${k}]</kbd> ${v}</span>`).join('');
 }
 
 // ---------------------------------------------------------------- panels
-function panelHome() {
-  const block = blockReason();
+function panelDrone() {
   const problems = checks();
-  const worst = problems.find(p => p.sev === 'error') || problems[0];
-  return `
-    <div class="hero">
-      <div class="frame">${droneSvg()}</div>
+  const worst = problems.find(p => p.sev === 'error') || problems.find(p => p.sev === 'warn');
+  const block = blockReason();
+  return `<h2>СОСТОЯНИЕ</h2>
+    <div class="cols">
       <div>
-        <dl class="kv">
+        <p class="lede">${S.armed ? 'ВООРУЖЁН' : S.flying ? 'На земле, разоружён' : 'Убран'}</p>
+        <p class="note">${block ? 'Стики не доходят до моторов: ' + block + '.'
+          : 'Стики управляют дроном.'}</p>
+        <dl class="data" style="margin-top:14px">
+          <dt>Режим</dt><dd class="hi">${S.mode === '3d' ? '3D' : S.mode === 'angle' ? 'ANGLE' : 'ACRO'}</dd>
+          <dt>Аппаратура</dt><dd>RadioMaster TX, ${S.channels} каналов</dd>
           <dt>Профиль</dt><dd>${S.profile}</dd>
-          <dt>Режим</dt><dd>${S.mode === '3d' ? '3D' : S.mode === 'angle' ? 'Angle' : 'Acro'}</dd>
-          <dt>Аппаратура</dt><dd class="ok">подключена ✓</dd>
-          <dt>Состояние</dt><dd class="${S.armed ? 'warn' : ''}">${S.armed ? 'ВООРУЖЁН' : 'разоружён'}</dd>
-          <dt>Почему не летит</dt><dd>${block || '—'}</dd>
-          <dt>Настройка</dt><dd class="${worst ? (worst.sev === 'error' ? 'bad' : 'warn') : 'ok'}">
+          <dt>Газ</dt><dd>${Math.round(S.thr * 100)}% · ${us(S.thr * 2 - 1)} µs</dd>
+          <dt>Настройка</dt>
+          <dd class="${worst ? (worst.sev === 'error' ? 'bad' : 'warn') : 'hi'}">
             ${worst ? worst.code : 'без замечаний'}</dd>
         </dl>
-        <div class="actions">
-          <button class="btn primary" data-go="wizard">Быстрая настройка</button>
-          <button class="btn" data-act="arm">${S.armed ? 'Разоружить' : 'Вооружить'}</button>
-          <button class="btn" data-go="mixers">Расширенное</button>
+        <div class="acts">
+          <button class="act key" data-act="arm">${S.armed ? 'Разоружить' : 'Вооружить'}</button>
+          <button class="act" data-go="cal">Калибровка</button>
         </div>
       </div>
-    </div>
-    <p class="note">Пока это окно вызывается по F10 и остаётся отладочным. В игре его будет
-      открывать пульт: взял в руки, ПКМ → «Настроить», и подносишь к лицу.</p>`;
+      <div>
+        <h3>ПАЧКА И ЛИНК</h3>
+        <dl class="data">
+          <dt>Банка</dt><dd class="hi">4.18 В</dd>
+          <dt>Пачка 4S</dt><dd>16.7 В</dd>
+          <dt>Съедено</dt><dd>11 мАч</dd>
+          <dt>Ток</dt><dd>2.07 А</dd>
+          <dt>Горячий мотор</dt><dd>36 °C</dd>
+          <dt>Видеолинк</dt><dd>100%</dd>
+        </dl>
+        <h3>ЧТО ДЕЛАЮТ ТУМБЛЕРЫ</h3>
+        <dl class="data">
+          ${ACTIONS.slice(0, 3).map(([k, label]) => `<dt>${label}</dt>
+            <dd class="${sourceOf(k) ? '' : 'warn'}">${sourceOf(k) || 'не назначен'}</dd>`).join('')}
+        </dl>
+      </div>
+    </div>`;
 }
 
-function panelWizard() {
-  const caps = ['Устройство', 'Калибровка', 'Профиль', 'Готово'];
-  const steps = caps.map((c, i) => `
-    ${i ? '<span class="line"></span>' : ''}
-    <span class="dot ${i <= S.wizard ? 'on' : ''}">${i + 1}</span>
-    <span class="cap">${c}</span>`).join('');
-  const bodies = [
-    `<p>Обнаружен контроллер: <b>RadioMaster TX</b>, каналов ${S.channels}, кнопок ${S.buttons.length}.</p>
-     <p class="note">Выигрывает устройство с наибольшим числом осей; то, на котором делалась
-       калибровка, выигрывает всегда. Геймпад получает штраф, чтобы не перебивать аппаратуру.</p>`,
-    `<p>Отпусти стики и не трогай их: снимаются центры. Потом прогони каждый стик по всем углам
-       и щёлкни каждым тумблером в обе стороны — снимаются края.</p>
-     <p class="note">Газ стоит на краю, поэтому его «центр» бессмысленный: он ставится в середину
-       хода отдельно.</p>`,
-    `<p>Профиль <b>${S.profile}</b> будет записан в <b>Zomboid/fpv-radio.cfg</b> — при аппаратуре,
-       а не при сохранении мира, чтобы настройка работала на любом сервере.</p>`,
-    `<p class="ok">Готово. Каналы: AETR, арм на кнопке ${S.buttonMap.arm}, режим на кнопке
-       ${S.buttonMap.mode}.</p>
-     <p class="note">Проверить можно на вкладке «Диагностика»: там видно, что получила модель.</p>`,
-  ];
-  return `<h2>Быстрая настройка</h2>
-    <div class="steps">${steps}</div>
-    ${bodies[S.wizard]}
-    <div class="actions">
-      ${S.wizard > 0 ? '<button class="btn" data-wiz="-1">Назад</button>' : ''}
-      ${S.wizard < 3
-        ? '<button class="btn primary" data-wiz="1">Далее &nbsp;›</button>'
-        : '<button class="btn primary" data-go="home">Закрыть</button>'}
+function gimbal(side) {
+  const left = side === 'left';
+  const x = left ? S.yaw : S.roll;
+  const y = left ? S.thr * 2 - 1 : -S.pitch;
+  const seen = S.cal ? S.cal.corners[side] : {};
+  const marks = CORNERS.map(c => `<span class="corner ${c} ${seen[c] ? 'seen' : ''}"></span>`).join('');
+  return `<div class="pad-wrap">
+      <div class="pad-head"><span>${left ? 'ГАЗ · РЫСКАНИЕ' : 'ТАНГАЖ · КРЕН'}</span>
+        <b>${us(x)}</b></div>
+      <div class="pad" id="pad-${side}">
+        <span class="cross"></span>${marks}
+        <span class="knob" id="knob-${side}"></span>
+      </div>
+      <div class="trim"><span>TRM ${left ? 'T' : 'E'} 0</span><span>${us(y)} µs</span></div>
     </div>`;
 }
 
 function panelSticks() {
-  const r = (v) => v.toFixed(2).replace('-0.00', '0.00');
-  const bars = AXES.map(([key, label]) => {
-    const v = key === 'thr' ? S.thr : withDeadband(S[key], S.deadband);
-    const fill = key === 'thr' ? v * 100 : Math.abs(v) * 50;
-    const left = key === 'thr' ? 0 : (v < 0 ? 50 - fill : 50);
-    return `<div class="row live"><div style="min-width:0">
-        <div style="display:flex;justify-content:space-between"><span>${label}</span>
-          <span>${key === 'thr' ? Math.round(v * 100) + '%' : r(v)}</span></div>
-        <div class="meter ${key === 'thr' ? '' : 'mid'}">
-          <span style="left:${left}%;width:${fill}%"></span></div>
-      </div><span class="pill ${S.invert[key] ? 'on' : 'off'}" data-inv="${key}">REV</span></div>`;
+  const rows = AXES.map(([key, label]) => {
+    const v = axisValue(key);
+    const lin = key === 'thr';
+    const fill = lin ? v * 100 : Math.abs(v) * 50;
+    const from = lin ? 0 : (v < 0 ? 50 - fill : 50);
+    return `<div class="ch bound">
+        <span class="id">${label.slice(0, 3)}</span>
+        <span class="track ${lin ? 'lin' : ''}"><i style="left:${from}%;width:${fill}%"></i></span>
+        <span class="us">${us(signedOf(key))}</span>
+        <button class="what" data-inv="${key}">${S.invert[key] ? 'РЕВЕРС' : 'прямо'}</button>
+      </div>`;
   }).join('');
-  return `<h2>Управление</h2>
-    <div class="tabs">
-      <button aria-pressed="true">Стики</button>
-      <button aria-pressed="false" data-go="wizard">Калибровка</button>
-      <button aria-pressed="false" data-go="rates">Мёртвая зона</button>
-    </div>
-    <div class="grid2">
-      <div class="gimbals">
-        <figure class="gimbal" style="margin:0">
-          <div class="pad" id="padLeft"><div class="knob" id="knobLeft"></div></div>
-          <figcaption>газ / рыскание</figcaption>
-        </figure>
-        <figure class="gimbal" style="margin:0">
-          <div class="pad" id="padRight"><div class="knob" id="knobRight"></div></div>
-          <figcaption>тангаж / крен</figcaption>
-        </figure>
+  return `<h2>СТИКИ</h2>
+    <div class="cols">
+      <div class="pads">${gimbal('left')}${gimbal('right')}</div>
+      <div>
+        <div class="well">${rows}</div>
+        <dl class="data" style="margin-top:14px">
+          <dt>Мёртвая зона</dt><dd>${(S.deadband * 100).toFixed(1)}% хода</dd>
+          <dt>Центр</dt><dd>${US_MID} µs</dd>
+          <dt>Ход</dt><dd>${US_MID - US_SPAN}…${US_MID + US_SPAN} µs</dd>
+        </dl>
+        <p class="note" style="margin-top:10px">Левый стик с трещоткой: газ остаётся там, где
+          поставил. Правый подпружинен. Реверс здесь тот же, что на странице настроек — если он
+          уже стоит в калибровке, два реверса сократятся, и проверка это скажет.</p>
       </div>
-      <div class="rows">${bars}
-        <div class="row"><span>Мёртвая зона</span><span>${S.deadband.toFixed(3)}</span></div>
+    </div>`;
+}
+
+function panelCal() {
+  if (!S.cal) {
+    return `<h2>КАЛИБРОВКА</h2>
+      <p class="lede">Две минуты, два движения</p>
+      <p class="note">Сначала отпусти стики — снимутся центры. Потом прогони оба стика по всем
+        углам и щёлкни каждым тумблером в обе стороны. Калибровка закончится сама, когда всё
+        будет увидено: ничего отсчитывать и подтверждать не надо.</p>
+      <dl class="data" style="margin-top:16px;max-width:360px">
+        <dt>Куда запишется</dt><dd>fpv-radio.cfg</dd>
+        <dt>Что сотрётся</dt><dd>центры, края, направления</dd>
+        <dt>Что останется</dt><dd>рейты, привязки, профиль</dd>
+      </dl>
+      <div class="acts"><button class="act key" data-cal="start">Начать</button></div>`;
+  }
+  const c = S.cal;
+  const missing = [];
+  for (const side of ['left', 'right']) {
+    for (const k of CORNERS) {
+      if (!c.corners[side][k]) missing.push((side === 'left' ? 'левый' : 'правый') + ' ' + CORNER_RU[k]);
+    }
+  }
+  const swMissing = S.switches.filter(s => !s.low || !s.high).map(s => s.name);
+  const done = c.phase === 'done';
+  const lamps = S.switches.map((s, i) => `<span class="lamp">
+      <button class="${s.down ? 'down' : ''}" data-sw="${i}">${s.name}</button>
+      <span class="ends"><i class="${s.low ? 'seen' : ''}"></i><i class="${s.high ? 'seen' : ''}"></i></span>
+    </span>`).join('');
+  return `<h2>КАЛИБРОВКА · ${done ? 'ГОТОВО' : c.phase === 'rest' ? 'ЦЕНТРЫ' : 'КРАЯ'}</h2>
+    <p class="lede">${done ? 'Всё увидено'
+      : c.phase === 'rest' ? 'Отпусти стики'
+      : 'Прогони стики по углам и щёлкни тумблерами'}</p>
+    <p class="note">${done ? 'Края и центры сняты, направления определены. Можно записывать.'
+      : c.phase === 'rest' ? 'Ничего не трогай — записывается, где всё стоит в покое.'
+      : 'Осталось: ' + [missing.slice(0, 3).join(', '), swMissing.length
+          ? 'тумблеры ' + swMissing.join(' ') : ''].filter(Boolean).join('; ')
+        + (missing.length > 3 ? ' и ещё ' + (missing.length - 3) : '')}</p>
+    <div class="cols" style="margin-top:14px">
+      <div class="pads">${gimbal('left')}${gimbal('right')}</div>
+      <div>
+        <h3>ТУМБЛЕРЫ · ОБА КОНЦА</h3>
+        <div class="lamps">${lamps}</div>
+        <div class="acts">
+          ${done ? '<button class="act key" data-cal="save">Записать</button>' : ''}
+          <button class="act" data-cal="stop">${done ? 'Отмена' : 'Прервать'}</button>
+          ${c.phase === 'rest' ? '<button class="act key" data-cal="ends">Центры сняты</button>' : ''}
+        </div>
       </div>
-    </div>
-    <p class="note">Левый стик газа не возвращается в центр — как на настоящей аппаратуре с
-      трещоткой. Правый подпружинен. Реверс здесь — тот же, что на странице настроек; если он уже
-      стоит в калибровке, два реверса сокращаются, и проверка скажет REVERSED_TWICE.</p>`;
+    </div>`;
 }
 
 function panelRates() {
   const a = S.rates[S.axis];
   const at = (s) => Math.round(rateFor(s, a.rate, a.centre, a.expo));
+  const live = axisValue(S.axis === 'yaw' ? 'yaw' : S.axis === 'pitch' ? 'pitch' : 'roll');
   const sliders = [
-    ['rate', 'Rate', 200, 1600, 10, '°/с на полном стике'],
-    ['centre', 'Center sensitivity', 20, 800, 5, '°/с, наклон у центра'],
-    ['expo', 'Expo', 0, 0.95, 0.01, 'сколько хода уходит на разгон'],
-  ].map(([key, label, min, max, step, hint]) => `
-    <div class="slider">
+    ['rate', 'RATE', 200, 1600, 10, '°/с на полном стике'],
+    ['centre', 'CENTER SENS', 20, 800, 5, '°/с, наклон у центра'],
+    ['expo', 'EXPO', 0, 0.95, 0.01, 'сколько хода уходит на разгон'],
+  ].map(([key, label, min, max, step, hint]) => `<div class="slider">
       <label for="sl-${key}"><span>${label}</span>
         <b>${key === 'expo' ? a[key].toFixed(2) : a[key]}</b></label>
       <input id="sl-${key}" type="range" min="${min}" max="${max}" step="${step}"
              value="${a[key]}" data-rate="${key}">
-      <div class="note" style="margin:0">${hint}</div>
+      <div class="hint">${hint}</div>
     </div>`).join('');
-  return `<h2>Рейты — actual rates</h2>
-    <div class="tabs">
+  return `<h2>РЕЙТЫ · ACTUAL</h2>
+    <div class="chips">
       ${['roll', 'pitch', 'yaw'].map(ax => `<button data-axis="${ax}"
         aria-pressed="${S.axis === ax}">${ax.toUpperCase()}</button>`).join('')}
-      <button data-sync="1" aria-pressed="false">Связать оси</button>
+      <button data-sync="1" aria-pressed="false">связать оси</button>
     </div>
-    <div class="grid2">
-      <div><canvas class="curve" id="curve" width="420" height="300"></canvas></div>
-      <div class="sliders">${sliders}
-        <dl class="kv">
-          <dt>Половина стика</dt><dd>${at(0.5)} °/с</dd>
-          <dt>Полный стик</dt><dd>${at(1)} °/с</dd>
-          <dt>Сейчас просит</dt><dd>${at(S.axis === 'yaw' ? S.yaw : S.axis === 'pitch' ? S.pitch : S.roll)} °/с</dd>
+    <div class="cols">
+      <div><canvas id="curve" width="420" height="300"></canvas>
+        <p class="note" style="margin-top:8px">s·centre + (rate − centre)·|s|·(s⁵·expo +
+          s·(1 − expo)) — формула полётного контроллера, один в один. Профиль с настоящего
+          квада ложится как есть.</p>
+      </div>
+      <div>${sliders}
+        <dl class="data">
+          <dt>Полстика</dt><dd>${at(0.5)} °/с</dd>
+          <dt>Полный стик</dt><dd class="hi">${at(1)} °/с</dd>
+          <dt>Сейчас просит</dt><dd>${at(live)} °/с</dd>
         </dl>
       </div>
-    </div>
-    <p class="note">Та же формула, что в моде: <b>s·centre + (rate − centre)·|s|·(s⁵·expo +
-      s·(1 − expo))</b> — Betaflight actual rates. Профиль, переписанный с настоящего квада,
-      ложится один в один. Кривая говорит, чего просят, а не чего дрон добился.</p>`;
+    </div>`;
 }
 
 function drawCurve() {
   const c = document.getElementById('curve');
   if (!c) return;
   const ctx = c.getContext('2d');
-  const css = getComputedStyle(document.getElementById('device'));
+  const css = getComputedStyle(document.getElementById('screen'));
+  const hi = css.getPropertyValue('--hi').trim();
   const ink = css.getPropertyValue('--ink').trim();
-  const dim = css.getPropertyValue('--ink-dim').trim();
-  const faint = css.getPropertyValue('--ink-faint').trim();
+  const dim = css.getPropertyValue('--dim').trim();
+  const faint = css.getPropertyValue('--faint').trim();
   const a = S.rates[S.axis];
-  const W = c.width, H = c.height, pad = 34;
+  const W = c.width, H = c.height, pad = 36;
   ctx.clearRect(0, 0, W, H);
-  ctx.font = '12px "Share Tech Mono", monospace';
-
+  ctx.font = '11px "Share Tech Mono", monospace';
   const x = (s) => pad + (s + 1) / 2 * (W - pad * 2);
   const y = (v) => H - pad - (v / a.rate + 1) / 2 * (H - pad * 2);
 
-  ctx.strokeStyle = faint; ctx.lineWidth = 1;
-  for (let i = 0; i <= 4; i++) {
-    const gx = pad + i * (W - pad * 2) / 4, gy = pad + i * (H - pad * 2) / 4;
+  ctx.strokeStyle = faint;
+  for (let i = 0; i <= 8; i++) {
+    const gx = pad + i * (W - pad * 2) / 8, gy = pad + i * (H - pad * 2) / 8;
     ctx.beginPath(); ctx.moveTo(gx, pad); ctx.lineTo(gx, H - pad); ctx.stroke();
     ctx.beginPath(); ctx.moveTo(pad, gy); ctx.lineTo(W - pad, gy); ctx.stroke();
   }
   ctx.strokeStyle = dim;
   ctx.beginPath(); ctx.moveTo(pad, y(0)); ctx.lineTo(W - pad, y(0)); ctx.stroke();
   ctx.beginPath(); ctx.moveTo(x(0), pad); ctx.lineTo(x(0), H - pad); ctx.stroke();
-
   ctx.fillStyle = dim;
-  ctx.fillText(a.rate + '°/с', 2, pad + 4);
-  ctx.fillText('-' + a.rate, 2, H - pad + 4);
-  ctx.fillText('-100%', pad - 14, H - 12);
-  ctx.fillText('+100%', W - pad - 26, H - 12);
+  ctx.fillText(a.rate + ' °/с', 4, pad - 8);
+  ctx.fillText('-' + a.rate, 4, H - pad + 14);
+  ctx.fillText('ЛЕВО', pad, H - 14);
+  ctx.fillText('ПРАВО', W - pad - 34, H - 14);
+  // Half stick, the number every rate profile is judged by.
+  ctx.strokeStyle = faint;
+  ctx.beginPath(); ctx.moveTo(x(0.5), pad); ctx.lineTo(x(0.5), H - pad); ctx.stroke();
 
-  ctx.strokeStyle = ink; ctx.lineWidth = 2;
-  ctx.shadowColor = ink; ctx.shadowBlur = 8;
+  // The curve blooms as much as this kind of display blooms: a phosphor tube smears, an LCD
+  // does not smear at all.
+  const bloom = parseFloat(css.getPropertyValue('--bloom-px')) || 0;
+  ctx.strokeStyle = ink; ctx.lineWidth = bloom ? 2 : 1.5;
+  ctx.shadowColor = ink; ctx.shadowBlur = bloom * 0.7;
   ctx.beginPath();
   for (let i = 0; i <= 200; i++) {
     const s = -1 + i / 100;
@@ -584,256 +662,183 @@ function drawCurve() {
     i ? ctx.lineTo(x(s), y(v)) : ctx.moveTo(x(s), y(v));
   }
   ctx.stroke();
-  ctx.shadowBlur = 0;
+  ctx.shadowBlur = 0; ctx.lineWidth = 1;
 
-  const live = S.axis === 'yaw' ? S.yaw : S.axis === 'pitch' ? S.pitch : S.roll;
-  const lv = rateFor(withDeadband(live, S.deadband), a.rate, a.centre, a.expo);
-  ctx.fillStyle = ink;
-  ctx.beginPath(); ctx.arc(x(withDeadband(live, S.deadband)), y(lv), 4.5, 0, Math.PI * 2); ctx.fill();
+  const liveKey = S.axis === 'yaw' ? 'yaw' : S.axis === 'pitch' ? 'pitch' : 'roll';
+  const s = axisValue(liveKey);
+  ctx.fillStyle = hi;
+  ctx.beginPath(); ctx.arc(x(s), y(rateFor(s, a.rate, a.centre, a.expo)), 4, 0, Math.PI * 2); ctx.fill();
 }
 
-function panelMixers() {
+function panelChan() {
   const rows = [];
   for (let i = 0; i < 16; i++) {
     const v = channelValue(i);
+    const off = i >= S.channels;
     let what = '—', bound = false;
     for (const [key, label, letter] of AXES) {
-      if (S.map[key] === i) { what = letter + ' (' + label.toLowerCase() + ')'; bound = true; }
+      if (S.map[key] === i) { what = letter + ' · ' + label.toLowerCase(); bound = true; }
     }
-    for (const [name, n] of Object.entries(S.buttonMap)) {
+    for (const [name] of ACTIONS) {
       if (S.map[name] === i) { what = name.toUpperCase(); bound = true; }
     }
-    const off = i >= S.channels;
-    rows.push(`<div class="chan ${bound ? 'bound' : ''}">
-      <span class="no">CH${i + 1}</span>
-      <span style="display:flex;gap:8px;align-items:center;min-width:0">
-        <span style="flex:1;min-width:0">${what}</span>
-        <span class="meter mid" style="width:120px;flex:none">
-          <span style="left:${v < 0 ? 50 + v * 50 : 50}%;width:${Math.abs(v) * 50}%"></span></span>
-      </span>
-      <span class="${off ? 'bad' : ''}">${off ? 'нет' : v.toFixed(2)}</span>
+    rows.push(`<div class="ch ${bound ? 'bound' : ''} ${off ? 'off' : ''}">
+      <span class="id">CH${i + 1}</span>
+      <span class="track"><i style="left:${v < 0 ? 50 + v * 50 : 50}%;width:${Math.abs(v) * 50}%"></i></span>
+      <span class="us">${off ? '—' : us(v)}</span>
+      <span class="what">${what}</span>
     </div>`);
   }
-  return `<h2>Каналы</h2>
-    <div class="rows">${rows.join('')}</div>
-    <p class="note">Весов микшера здесь нет и не будет: микширует сама аппаратура, а мод читает
-      каналы сырыми. Показывать «100%», который ни на что не влияет, — враньё. Каналы выше
-      ${S.channels} подсвечены: устройство их не шлёт, в микшере EdgeTX нет выходов выше CH8.</p>`;
+  return `<h2>КАНАЛЫ</h2>
+    <div class="well">${rows.join('')}</div>
+    <p class="note" style="margin-top:12px">Весов микшера тут нет: микширует аппаратура, мод
+      читает каналы сырыми, и показывать «100%», который ни на что не влияет, — враньё.
+      CH${S.channels + 1} и дальше гаснут: устройство их не шлёт, в микшере EdgeTX нет выходов
+      выше CH8 — отсюда и нехватка каналов под тумблеры.</p>`;
 }
 
-function panelSwitches() {
+function panelBind() {
   const rows = ACTIONS.map(([key, label, hint]) => {
-    const btn = S.buttonMap[key] || 0;
-    const ch = S.map[key];
     const planned = key === 'drop';
-    const where = S.binding === key ? 'жду движения…'
-      : btn > 0 ? 'кнопка ' + btn
-      : ch >= 0 ? 'канал ' + (ch + 1)
-      : planned ? 'не сделано' : 'не назначено';
-    return `<div class="row ${S.binding === key ? 'armed' : ''}">
-      <div style="min-width:0"><div>${label}</div><div class="note" style="margin:0">${hint}</div></div>
-      <button class="pill ${S.binding === key ? 'on' : (btn || ch >= 0) ? '' : 'off'}"
-              data-bind="${key}" ${planned ? 'disabled' : ''}>${where}</button>
+    const where = S.binding === key ? 'жду движения…' : sourceOf(key) || (planned ? 'нет в моде' : 'не назначено');
+    return `<div class="sw ${S.binding === key ? 'waiting' : ''}">
+      <span><span style="color:var(--ink)">${label}</span><br>
+        <span class="note">${hint}</span></span>
+      ${planned ? `<span class="where off">${where}</span>`
+        : `<button class="where ${sourceOf(key) ? '' : 'off'}" data-bind="${key}">${where}</button>`}
     </div>`;
   }).join('');
-  const btns = S.buttons.map((down, i) =>
-    `<button class="${down ? 'down' : ''}" data-btn="${i}">SW${i + 1}</button>`).join('');
-  return `<h2>Привязка функций</h2>
-    <div class="rows">${rows}</div>
-    <div class="btns">${btns}</div>
-    <p class="note">Нажми строку, потом щёлкни тумблером — он и назначится, вместе с направлением.
-      ${S.binding ? '<b>Жду. Щёлкни тумблером ниже или подвигай стик.</b>' : ''}
-      Назначать можно только на земле: в воздухе то же движение крутит дрон. Тумблеры тут
-      ненастоящие — это те кнопки, которыми EdgeTX отдаёт каналы выше CH8.</p>`;
+  const lamps = S.switches.map((s, i) =>
+    `<span class="lamp"><button class="${s.down ? 'down' : ''}" data-sw="${i}">${s.name}</button></span>`).join('');
+  return `<h2>ПЕРЕКЛЮЧАТЕЛИ</h2>
+    <div>${rows}</div>
+    <h3>ТУМБЛЕРЫ АППАРАТУРЫ</h3>
+    <div class="lamps">${lamps}</div>
+    <p class="note" style="margin-top:12px">${S.binding
+      ? '<span style="color:var(--warn)">Жду: щёлкни тумблером или подвигай стик.</span>'
+      : 'Жми строку, потом щёлкай тем, что хочешь на неё повесить.'}
+      В EdgeTX в режиме USB Joystick каналы с CH9 приезжают кнопками — это они и есть.
+      Назначать можно только на земле: в воздухе то же движение крутит дрон.</p>`;
 }
 
-function panelSystem() {
-  const profiles = S.profiles.map(p => `<div class="row ${p === S.profile ? 'live' : ''}">
-      <span>${p}</span>
-      <span class="pill ${p === S.profile ? 'on' : ''}" data-profile="${p}">
-        ${p === S.profile ? 'активен ✓' : 'выбрать'}</span>
+function panelProf() {
+  const list = S.profiles.map(p => `<div class="pick">
+      <span class="${p === S.profile ? 'on' : ''}">${p}</span>
+      ${p === S.profile ? '<span class="note">активен</span>'
+        : `<button class="note" data-profile="${p}" style="text-decoration:underline dotted">выбрать</button>`}
     </div>`).join('');
-  const swatch = (id, name, color) => `<button data-crt="${id}" aria-pressed="${S.crt === id}">
+  const sw = (id, name, color) => `<button data-crt="${id}" aria-pressed="${S.crt === id}">
       <i style="background:${color}"></i>${name}</button>`;
-  return `<h2>Система</h2>
-    <div class="grid2">
-      <div>
-        <div class="note" style="margin:0 0 8px">Профили — файлы при аппаратуре</div>
-        <div class="rows">${profiles}</div>
-        <div class="actions">
-          <button class="btn">Сохранить</button>
-          <button class="btn">Копировать</button>
-          <button class="btn">Удалить</button>
+  return `<h2>ПРОФИЛИ</h2>
+    <div class="cols">
+      <div>${list}
+        <div class="acts">
+          <button class="act">Сохранить</button>
+          <button class="act">Копировать</button>
+          <button class="act">Удалить</button>
         </div>
       </div>
       <div>
-        <div class="note" style="margin:0 0 8px">Цвет экрана</div>
+        <h3 style="margin-top:0">ЦВЕТ ЭКРАНА</h3>
         <div class="swatches">
-          ${swatch('green', 'Фосфор', '#7dffa8')}
-          ${swatch('amber', 'Янтарь', '#ffb648')}
-          ${swatch('purple', 'Ультрафиолет', '#c79bff')}
-          ${swatch('ice', 'Лёд', '#8fd8ff')}
+          ${sw('green', 'фосфор', '#6cf59a')}
+          ${sw('amber', 'янтарь', '#ffb648')}
+          ${sw('purple', 'ультрафиолет', '#bd8dff')}
+          ${sw('ice', 'лёд', '#74cdff')}
         </div>
-        <dl class="kv" style="margin-top:16px">
-          <dt>Версия мода</dt><dd>0.5.120</dd>
+        <dl class="data" style="margin-top:18px">
           <dt>Файл настройки</dt><dd>fpv-radio.cfg</dd>
           <dt>Чёрный ящик</dt><dd>fpv-flight.csv</dd>
-          <dt>Открывается</dt><dd>F10 (отладка)</dd>
+          <dt>Версия</dt><dd>0.5.120</dd>
         </dl>
+        <p class="note" style="margin-top:10px">Настройка живёт при аппаратуре: настроил один
+          раз — работает в любом сохранении и на любом сервере.</p>
       </div>
-    </div>
-    <p class="note">Профиль лежит при аппаратуре, а не при мире: настроил один раз — работает в
-      любом сохранении и на любом сервере.</p>`;
+    </div>`;
 }
 
 function panelDiag() {
   const problems = checks();
-  const probs = problems.length ? problems.map(p => `
-      <code class="${p.sev}">${p.code}</code>
-      <span>${p.where}: ${p.why}. <span class="note" style="display:inline">${p.fix}</span></span>`).join('')
-    : '<code>OK</code><span>замечаний нет</span>';
+  const probs = problems.length
+    ? problems.map(p => `<span class="code ${p.sev}">${p.code}</span>
+        <span>${p.where}: ${p.why}. <span class="note">${p.fix}</span></span>`).join('')
+    : '<span class="code ok">OK</span><span>замечаний нет</span>';
   const log = S.log.length
     ? S.log.map(l => `<div><span class="t">${l.t}</span> ${l.what}</div>`).join('')
-    : '<div class="note">пока пусто — подвигай стиками и пощёлкай тумблерами</div>';
-  return `<h2>Диагностика</h2>
-    <div class="grid2">
+    : '<div class="note">пусто</div>';
+  return `<h2>ДИАГНОСТИКА</h2>
+    <div class="cols">
       <div>
-        <dl class="kv">
-          <dt>Устройство</dt><dd class="ok">подключено ✓</dd>
-          <dt>Частота опроса</dt><dd>${S.pollHz} Гц</dd>
-          <dt>Давность ответа</dt><dd>${(1000 / S.pollHz).toFixed(1)} мс</dd>
-          <dt>Неподвижно</dt><dd>${S.still} мс</dd>
+        <dl class="data">
+          <dt>Устройство</dt><dd class="hi">подключено</dd>
+          <dt>Опрос</dt><dd>60 Гц (кадры)</dd>
+          <dt>Давность ответа</dt><dd>16.7 мс</dd>
+          <dt>Неподвижно</dt><dd>${(S.still / 1000).toFixed(1)} с</dd>
           <dt>Ошибок чтения</dt><dd>0</dd>
-          <dt>Качество линка</dt><dd>100%</dd>
-          <dt>Банка</dt><dd>4.18 В</dd>
-          <dt>Горячий мотор</dt><dd>36 °C</dd>
-          <dt>Стики доходят</dt><dd class="${blockReason() ? 'warn' : 'ok'}">
-            ${blockReason() || 'да'}</dd>
+          <dt>Стики доходят</dt>
+          <dd class="${blockReason() ? 'warn' : 'hi'}">${blockReason() || 'да'}</dd>
         </dl>
-        <p class="note">Частота опроса — это кадры рендера: мод читает аппаратуру из кадра.
-          Частоты радиолинка у нас нет и выдумывать её незачем — пульт подключён по USB.</p>
+        <p class="note" style="margin-top:10px">Частота опроса — это кадры: мод читает
+          аппаратуру из кадра. Частоты радиолинка у нас нет, пульт подключён по USB, и выдумывать
+          её незачем.</p>
       </div>
       <div>
-        <div class="note" style="margin:0 0 8px">Проверки настройки</div>
+        <h3 style="margin-top:0">ПРОВЕРКИ</h3>
         <div class="prob">${probs}</div>
-        <div class="note" style="margin:14px 0 8px">События</div>
+        <h3>СОБЫТИЯ</h3>
         <div class="log">${log}</div>
       </div>
     </div>`;
 }
 
-function droneSvg() {
-  return `<svg viewBox="0 0 120 100" fill="none" stroke="currentColor" stroke-width="2.4"
-    stroke-linecap="round">
-    <path d="M22 22 L46 42 M98 22 L74 42 M22 78 L46 58 M98 78 L74 58"/>
-    <rect x="44" y="40" width="32" height="20" rx="3"/>
-    <path d="M60 40 v-7" stroke-width="2"/>
-    <circle cx="22" cy="22" r="11" stroke-dasharray="3 4"/>
-    <circle cx="98" cy="22" r="11" stroke-dasharray="3 4"/>
-    <circle cx="22" cy="78" r="11" stroke-dasharray="3 4"/>
-    <circle cx="98" cy="78" r="11" stroke-dasharray="3 4"/>
-    <path d="M50 46 h8 v8" stroke-width="1.6"/>
-  </svg>`;
-}
-
-// ---------------------------------------------------------------- draw and wire
-S.still = 0;
+// ---------------------------------------------------------------- draw
+const PANELS = {
+  drone: panelDrone, sticks: panelSticks, cal: panelCal, rates: panelRates,
+  chan: panelChan, bind: panelBind, prof: panelProf, diag: panelDiag,
+};
 
 function draw() {
-  const panels = {
-    home: panelHome, wizard: panelWizard, sticks: panelSticks, rates: panelRates,
-    mixers: panelMixers, switches: panelSwitches, system: panelSystem, diag: panelDiag,
-  };
-  document.getElementById('main').innerHTML = panels[S.tab]();
+  document.getElementById('main').innerHTML = PANELS[S.tab]();
+  document.getElementById('foot').innerHTML = HINTS[S.tab] || '';
   drawNav();
-  drawFoot();
-  if (S.tab === 'sticks') wireSticks();
+  if (S.tab === 'sticks' || S.tab === 'cal') wirePads();
   if (S.tab === 'rates') drawCurve();
   placeKnobs();
 }
 
-document.addEventListener('click', (e) => {
-  const t = e.target.closest('[data-go],[data-act],[data-wiz],[data-axis],[data-sync],[data-bind],[data-btn],[data-profile],[data-crt],[data-inv]');
-  if (!t) return;
-  const d = t.dataset;
-  if (d.go) { S.tab = d.go; if (d.go === 'wizard') S.wizard = 0; }
-  if (d.act === 'arm') {
-    if (!S.armed && S.thr > 0.05) { say('ARM отклонён: газ ' + S.thr.toFixed(2) + ', сперва вниз'); }
-    else { S.armed = !S.armed; S.flying = S.armed || S.flying; say(S.armed ? 'ARM' : 'DISARM'); }
-  }
-  if (d.wiz) S.wizard = Math.max(0, Math.min(3, S.wizard + Number(d.wiz)));
-  if (d.axis) S.axis = d.axis;
-  if (d.sync) {
-    const a = S.rates[S.axis];
-    for (const k of ['roll', 'pitch', 'yaw']) S.rates[k] = { ...a };
-    say('рейты ' + S.axis.toUpperCase() + ' скопированы на все оси');
-  }
-  if (d.bind) {
-    S.binding = S.binding === d.bind ? null : d.bind;
-    if (S.binding) say('жду движения для «' + d.bind + '»');
-  }
-  if (d.btn !== undefined) {
-    const i = Number(d.btn);
-    S.buttons[i] = !S.buttons[i];
-    if (S.binding && S.buttons[i]) {
-      const taken = Object.entries(S.buttonMap).find(([k, n]) => n === i + 1 && k !== S.binding);
-      if (taken) say('конфликт: кнопка ' + (i + 1) + ' уже у «' + taken[0] + '»');
-      else {
-        S.buttonMap[S.binding] = i + 1;
-        say('«' + S.binding + '» = кнопка ' + (i + 1));
-        S.binding = null;
-      }
-    } else if (S.buttonMap.mode === i + 1) {
-      S.mode = S.buttons[i] ? 'acro' : 'angle';
-      say('режим: ' + S.mode);
-    } else if (S.buttonMap.arm === i + 1) {
-      if (S.buttons[i] && S.thr > 0.05) say('ARM отклонён: газ не внизу');
-      else { S.armed = S.buttons[i]; S.flying = S.armed || S.flying; say(S.armed ? 'ARM тумблером' : 'DISARM тумблером'); }
-    } else if (S.buttonMap.toggle === i + 1) {
-      S.flying = S.buttons[i];
-      if (!S.flying) S.armed = false;
-      say(S.flying ? 'дрон выставлен перед пилотом' : 'дрон убран');
-    }
-  }
-  if (d.profile) { S.profile = d.profile; say('профиль: ' + d.profile); }
-  if (d.crt) { S.crt = d.crt; document.getElementById('device').dataset.crt = d.crt; }
-  if (d.inv) { S.invert[d.inv] = !S.invert[d.inv]; say('реверс ' + d.inv.toUpperCase()); }
-  draw();
-});
-
-document.addEventListener('input', (e) => {
-  const key = e.target.dataset.rate;
-  if (!key) return;
-  S.rates[S.axis][key] = Number(e.target.value);
-  const label = e.target.previousElementSibling.querySelector('b');
-  if (label) label.textContent = key === 'expo' ? Number(e.target.value).toFixed(2) : e.target.value;
-  drawCurve();
-});
-
-// ---- the two gimbals
-function placeKnobs() {
-  const set = (id, x, y) => {
-    const k = document.getElementById(id);
-    if (k) { k.style.left = (x + 1) / 2 * 100 + '%'; k.style.top = (1 - (y + 1) / 2) * 100 + '%'; }
-  };
-  set('knobLeft', S.yaw, S.thr * 2 - 1);
-  set('knobRight', S.roll, -S.pitch);
+function refreshLive() {
+  if (!['sticks', 'cal', 'chan', 'diag', 'drone'].includes(S.tab)) return;
+  const main = document.getElementById('main');
+  main.innerHTML = PANELS[S.tab]();
+  if (S.tab === 'sticks' || S.tab === 'cal') wirePads();
+  placeKnobs();
 }
 
-function wireSticks() {
-  const grab = (padId, onMove, release) => {
-    const pad = document.getElementById(padId);
+function placeKnobs() {
+  const put = (side, x, y) => {
+    const k = document.getElementById('knob-' + side);
+    if (k) { k.style.left = (x + 1) / 2 * 100 + '%'; k.style.top = (1 - (y + 1) / 2) * 100 + '%'; }
+  };
+  put('left', S.yaw, S.thr * 2 - 1);
+  put('right', S.roll, -S.pitch);
+}
+
+// ---------------------------------------------------------------- input
+function wirePads() {
+  const bind = (side, onMove, release) => {
+    const pad = document.getElementById('pad-' + side);
     if (!pad) return;
     const move = (ev) => {
       const r = pad.getBoundingClientRect();
-      const px = (ev.clientX - r.left) / r.width * 2 - 1;
-      const py = 1 - (ev.clientY - r.top) / r.height * 2;
-      onMove(Math.max(-1, Math.min(1, px)), Math.max(-1, Math.min(1, py)));
+      const px = Math.max(-1, Math.min(1, (ev.clientX - r.left) / r.width * 2 - 1));
+      const py = Math.max(-1, Math.min(1, 1 - (ev.clientY - r.top) / r.height * 2));
+      onMove(px, py);
       S.still = 0;
+      noteCorner(side, px, py);
       if (S.binding) catchStick();
       placeKnobs();
-      if (S.tab === 'rates') drawCurve();
       refreshLive();
+      if (S.tab === 'rates') drawCurve();
     };
     pad.addEventListener('pointerdown', (ev) => {
       pad.setPointerCapture(ev.pointerId);
@@ -849,40 +854,108 @@ function wireSticks() {
       pad.addEventListener('pointerup', up);
     });
   };
-  // Throttle has a ratchet: it stays where it is put. Yaw springs back, as on a real gimbal.
-  grab('padLeft', (x, y) => { S.yaw = x; S.thr = (y + 1) / 2; }, () => { S.yaw = 0; });
-  grab('padRight', (x, y) => { S.roll = x; S.pitch = -y; }, () => { S.roll = 0; S.pitch = 0; });
+  bind('left', (x, y) => { S.yaw = x; S.thr = (y + 1) / 2; }, () => { S.yaw = 0; });
+  bind('right', (x, y) => { S.roll = x; S.pitch = -y; }, () => { S.roll = 0; S.pitch = 0; });
 }
 
-// Binding by movement: whichever stick moved furthest from where it rested takes the function.
+// The calibration is finished by being finished: each corner lights when it has been reached.
+function noteCorner(side, x, y) {
+  if (!S.cal || S.cal.phase !== 'sweep') return;
+  const near = 0.8;
+  if (x < -near && y > near) S.cal.corners[side].tl = true;
+  if (x > near && y > near) S.cal.corners[side].tr = true;
+  if (x < -near && y < -near) S.cal.corners[side].bl = true;
+  if (x > near && y < -near) S.cal.corners[side].br = true;
+  checkCalDone();
+}
+
+function checkCalDone() {
+  if (!S.cal || S.cal.phase !== 'sweep') return;
+  const corners = ['left', 'right'].every(s => CORNERS.every(k => S.cal.corners[s][k]));
+  const sw = S.switches.every(s => s.low && s.high);
+  if (corners && sw) { S.cal.phase = 'done'; say('калибровка: всё увидено'); }
+}
+
 function catchStick() {
   const moved = [['roll', S.roll], ['pitch', S.pitch], ['yaw', S.yaw], ['thr', S.thr * 2 - 1]]
     .sort((a, b) => Math.abs(b[1]) - Math.abs(a[1]))[0];
   if (Math.abs(moved[1]) < 0.4) return;
   S.map[S.binding] = S.map[moved[0]];
-  S.buttonMap[S.binding] = 0;
-  say('«' + S.binding + '» = канал ' + (S.map[moved[0]] + 1) + ' (' + moved[0] + ')');
+  S.btn[S.binding] = 0;
+  say('«' + S.binding + '» = CH' + (S.map[moved[0]] + 1));
   S.binding = null;
   draw();
 }
 
-// Only the numbers that change every frame, so dragging a stick does not rebuild the panel.
-function refreshLive() {
-  if (S.tab === 'sticks' || S.tab === 'mixers' || S.tab === 'diag' || S.tab === 'home') {
-    const main = document.getElementById('main');
-    const scroll = main.scrollTop;
-    const panels = { sticks: panelSticks, mixers: panelMixers, diag: panelDiag, home: panelHome };
-    main.innerHTML = panels[S.tab]();
-    main.scrollTop = scroll;
-    if (S.tab === 'sticks') wireSticks();
-    placeKnobs();
-  }
-}
+document.addEventListener('click', (e) => {
+  const t = e.target.closest('[data-go],[data-act],[data-axis],[data-sync],[data-bind],[data-sw],[data-profile],[data-crt],[data-inv],[data-cal],[data-rate]');
+  if (!t) return;
+  const d = t.dataset;
 
-setInterval(() => {
-  S.still += 500;
-  if (S.tab === 'diag') refreshLive();
-}, 500);
+  if (d.go) S.tab = d.go;
+  if (d.act === 'arm') {
+    if (!S.armed && S.thr > 0.05) say('ARM отклонён: газ ' + us(S.thr * 2 - 1) + ' µs, сперва вниз');
+    else { S.armed = !S.armed; if (S.armed) S.flying = true; say(S.armed ? 'ARM' : 'DISARM'); }
+  }
+  if (d.axis) S.axis = d.axis;
+  if (d.sync) {
+    const a = { ...S.rates[S.axis] };
+    for (const k of ['roll', 'pitch', 'yaw']) S.rates[k] = { ...a };
+    say('рейты ' + S.axis.toUpperCase() + ' скопированы на все оси');
+  }
+  if (d.bind) {
+    S.binding = S.binding === d.bind ? null : d.bind;
+    if (S.binding) say('жду движения для «' + d.bind + '»');
+  }
+  if (d.sw !== undefined) {
+    const i = Number(d.sw), s = S.switches[i];
+    s.down = !s.down;
+    if (s.down) s.high = true; else s.low = true;
+    S.still = 0;
+    if (S.cal) checkCalDone();
+    if (S.binding && s.down) {
+      const taken = Object.entries(S.btn).find(([k, n]) => n === i + 1 && k !== S.binding);
+      if (taken) say('конфликт: ' + s.name + ' уже у «' + taken[0] + '»');
+      else {
+        S.btn[S.binding] = i + 1; S.map[S.binding] = -1;
+        say('«' + S.binding + '» = ' + s.name);
+        S.binding = null;
+      }
+    } else if (S.btn.mode === i + 1) {
+      S.mode = s.down ? 'acro' : 'angle'; say('режим: ' + S.mode);
+    } else if (S.btn.arm === i + 1) {
+      if (s.down && S.thr > 0.05) say('ARM отклонён: газ не внизу');
+      else { S.armed = s.down; if (S.armed) S.flying = true; say(s.down ? 'ARM тумблером' : 'DISARM тумблером'); }
+    } else if (S.btn.toggle === i + 1) {
+      S.flying = s.down;
+      if (!S.flying) S.armed = false;
+      say(S.flying ? 'дрон выставлен перед пилотом' : 'дрон убран');
+    }
+  }
+  if (d.profile) { S.profile = d.profile; say('профиль: ' + d.profile); }
+  if (d.crt) { S.crt = d.crt; document.getElementById('screen').dataset.crt = d.crt; }
+  if (d.inv) { S.invert[d.inv] = !S.invert[d.inv]; say('реверс ' + d.inv.toUpperCase()); }
+  if (d.cal === 'start') {
+    S.cal = { phase: 'rest', corners: { left: {}, right: {} } };
+    for (const s of S.switches) { s.low = false; s.high = false; }
+    say('калибровка начата');
+  }
+  if (d.cal === 'ends') { S.cal.phase = 'sweep'; say('центры сняты'); }
+  if (d.cal === 'stop') { S.cal = null; say('калибровка прервана'); }
+  if (d.cal === 'save') { S.cal = null; S.tab = 'sticks'; say('калибровка записана в fpv-radio.cfg'); }
+  draw();
+});
+
+document.addEventListener('input', (e) => {
+  const key = e.target.dataset.rate;
+  if (!key) return;
+  S.rates[S.axis][key] = Number(e.target.value);
+  const b = e.target.previousElementSibling.querySelector('b');
+  if (b) b.textContent = key === 'expo' ? Number(e.target.value).toFixed(2) : e.target.value;
+  drawCurve();
+});
+
+setInterval(() => { S.still += 500; if (S.tab === 'diag') refreshLive(); }, 500);
 
 draw();
 say('экран настройки открыт (F10)');
