@@ -215,7 +215,12 @@ function square:getWindowTo()
 end
 function square:getWindowFrameTo() return nil end
 function square:getDoorTo() return nil end
-function square:isBlockedTo() return false end
+-- The game's "a person cannot get there", which is also true of the top of a flight of stairs.
+function square:isBlockedTo() return true end
+function square:isStairBlockedTo() return true end
+function square:isWallTo() return false end
+function square:isWindowBlockedTo() return false end
+function square:isDoorBlockedTo() return false end
 function square:isHoppableTo() return false end
 function square:getObjects() return { size = zero, get = function() return nil end } end
 

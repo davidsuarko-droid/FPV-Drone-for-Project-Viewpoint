@@ -1630,7 +1630,13 @@ local function edgeFacts(a, b)
             or tryNum(function() return b:getWindowFrameTo(a) and 1 or 0 end, 0) == 1 then
         f = f + 4
     end
-    if tryNum(function() return a:isBlockedTo(b) and 1 or 0 end, 0) == 1 then f = f + 8 end
+    -- Not isBlockedTo. That is these three and isStairBlockedTo, and the fourth is a rule about
+    -- legs: from the top step of a flight a person goes up and not straight on, so the game shuts
+    -- that side of the square, from floor to ceiling. Read as a wall it stood across every
+    -- landing, and the next flight up, whose top step is in the same column, stood over it.
+    if tryNum(function()
+                return (a:isWallTo(b) or a:isWindowBlockedTo(b) or a:isDoorBlockedTo(b)) and 1 or 0
+            end, 0) == 1 then f = f + 8 end
     local door = nil
     pcall(function() door = a:getDoorTo(b) end)
     if not door then pcall(function() door = b:getDoorTo(a) end) end
@@ -1693,6 +1699,15 @@ end
 ---
 --- Each thing the game thread reports now stands on its own, with its own pcall at the call
 --- site. One of them failing costs that one thing, instead of quietly taking the others.
+--- Flown off the top of a flight, is the slab just over the drone the landing it came up to?
+---
+--- The steps end at the slab and not above it, so the last of them leaves the drone a hand
+--- under the landing's floor, on the storey below, with the landing for a ceiling.
+local offStairs = -9999
+function FPVDrone.isLanding(me, slab, msSinceStairs)
+    return msSinceStairs < 500 and me < slab and slab - me <= 0.45
+end
+
 local function pushLevels()
     -- The ceiling, which is the floor of the storey above, and the floor of this one. Given as
     -- heights over the world's zero, not over the floor: the flight model measures clearance
@@ -1738,13 +1753,16 @@ local function pushLevels()
     local roofed = not hole and (
             (over ~= nil and tryNum(function() return over:hasFloor() and 1 or 0 end, 0) == 1)
             or (not outside(under) and outside(over)))
-    FPVDroneJ.ceiling(roofed and (lvl + 1) * STOREY or 9999)
+    local me = droneHeightM()
+    local slab = (lvl + 1) * STOREY
+    local landing = roofed and FPVDrone.isLanding(me, slab, getTimestampMs() - offStairs)
+    FPVDroneJ.ceiling(roofed and not landing and slab or 9999)
 
     local floored = under ~= nil
             and tryNum(function() return under:hasFloor() and 1 or 0 end, 0) == 1
     -- Standing on a roof is the same line, one storey lower: open where we are, covered below.
     if not floored then floored = outside(under) and not outside(below) end
-    local floorM = floored and lvl * STOREY or -9999
+    local floorM = landing and slab or floored and lvl * STOREY or -9999
 
     -- A staircase is a sloped floor, so its surface belongs here, with the rest of the floor.
     --
@@ -1758,7 +1776,6 @@ local function pushLevels()
     -- storey line - one ends there, the next begins there - and the surface is continuous.
     local ax = math.max(0, math.min(0.999, (T.wx or 0) - ix))
     local ay = math.max(0, math.min(0.999, (T.wy or 0) - iy))
-    local me = droneHeightM()
     local step = nil
     for _, l in ipairs({ lvl - 1, lvl }) do
         local sq = (l == lvl) and under or cell:getGridSquare(ix, iy, l)
@@ -1783,7 +1800,10 @@ local function pushLevels()
             step = m
         end
     end
-    if step then floorM = math.max(floorM, step) end
+    if step then
+        floorM = math.max(floorM, step)
+        if me - step < 1.2 then offStairs = getTimestampMs() end
+    end
     FPVDroneJ.floorAt(floorM)
 end
 

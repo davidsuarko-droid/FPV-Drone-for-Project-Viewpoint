@@ -155,6 +155,13 @@ public final class LuaSmokeTest {
         check("two panes flown through in one frame are two panes broken, " + smashes,
                 smashes instanceof Double && ((Double) smashes) == 2);
 
+        run("__open = (__edges and #__edges == 100 and not string.find(__edges, '9')) and 1 or 0 "
+                + "local l = FPVDrone.isLanding "
+                + "__landing = (l(9.75, 9.80, 30) and not l(9.75, 9.80, 900) and not l(9.0, 9.80, 30) "
+                + "and not l(9.85, 9.80, 30)) and 1 or 0", "stairs");
+        check("the top of a flight is not a wall", is("__open", 1));
+        check("and the slab it leads to is a floor, for half a second and within a step", is("__landing", 1));
+
         run("local n = FPVDrone.nextPayload "
                 + "__load = (n(0, false) == 1 and n(1, false) == 0 and n(2, false) == 0 "
                 + "and n(0, true) == 0 and n(1, true) == 2 and n(2, true) == 1) and 1 or 0", "F6");
@@ -347,6 +354,7 @@ public final class LuaSmokeTest {
              // Two panes flown through in one frame: both have to be broken, not only the first.
              + "  smashedPanes = function() if __asked then return '' end __asked = true "
              + "return '10,20,0,2;-11,20,1,0;' end,\n"
+             + "  worldFacts = function(_, _, _, _, e) __edges = e end,\n"
              + "  radioStatus = function() return 'no radio' end,\n"
              + "  keyboardMode = function() return true end,\n"
              + "  takeCalibration = function() return '' end,\n"
