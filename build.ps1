@@ -47,7 +47,9 @@ $hash = "nogit"
 try {
     $build = [int](git -C $root rev-list --count HEAD 2>$null)
     $hash = (git -C $root rev-parse --short HEAD 2>$null)
-    if (git -C $root status --porcelain 2>$null) { $hash = "$hash+" }
+    # Only what goes into the mod and is already known to git: notes and the modeller's files,
+    # half laid out, do not make this another build than the commit it was made from.
+    if (git -C $root status --porcelain --untracked-files=no -- src test mod build.ps1 2>$null) { $hash = "$hash+" }
 } catch { }
 $ver = "$series.$build"
 Write-Host "version $ver ($hash)"

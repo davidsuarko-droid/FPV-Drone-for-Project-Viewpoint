@@ -84,7 +84,7 @@ public final class Drone {
     private static double windDeg;
     /** Side to side across the screen, as the eye meets it: the way cameras are sold. */
     private static double fov = 120;
-    private static double fisheye = 0.3;
+    private static double fisheye = 0.1;
     private static double rangeM = 400;
 
     /**

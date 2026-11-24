@@ -1247,6 +1247,15 @@ function FPVDrone.takeParked()
     return true
 end
 
+--- What F6 makes of the Payload. On the ground it is hung and taken off, and is never live; in
+--- the air it goes live and back to safe, and comes off only by being dropped. One round of
+--- three - off, hung, live, off - made a hung charge vanish in flight and come alive in the hand.
+function FPVDrone.nextPayload(now, inTheAir)
+    if now == 0 then return inTheAir and 0 or 1 end
+    if inTheAir then return now == 1 and 2 or 1 end
+    return 0
+end
+
 local function onKey(key)
     if not FPVDroneJ then return end
 
@@ -1306,7 +1315,7 @@ local function onKey(key)
     elseif key == keyFor("FPV Drop", Keyboard.KEY_F5) then
         FPVDroneJ.drop()
     elseif key == keyFor("FPV Payload", Keyboard.KEY_F6) then
-        FPVDroneJ.payload(((T.payload or 0) + 1) % 3)
+        FPVDroneJ.payload(FPVDrone.nextPayload(T.payload or 0, FPVDroneJ.flying()))
     elseif key == keyFor("FPV Flight Mode", Keyboard.KEY_F7) then
         FPVDroneJ.mode(T.angle ~= 1)
     end

@@ -155,6 +155,11 @@ public final class LuaSmokeTest {
         check("two panes flown through in one frame are two panes broken, " + smashes,
                 smashes instanceof Double && ((Double) smashes) == 2);
 
+        run("local n = FPVDrone.nextPayload "
+                + "__load = (n(0, false) == 1 and n(1, false) == 0 and n(2, false) == 0 "
+                + "and n(0, true) == 0 and n(1, true) == 2 and n(2, true) == 1) and 1 or 0", "F6");
+        check("F6 hangs it on the ground and makes it live in the air, and never loses it", is("__load", 1));
+
         // One drone: lying, picked up, sent up again.
         run(String.join("\n",
                 "__flying = false __lying = {} __picked = 0",
