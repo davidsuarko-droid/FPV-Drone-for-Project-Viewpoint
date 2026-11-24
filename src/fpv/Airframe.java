@@ -44,16 +44,21 @@ final class Airframe {
     /** From outside it is drawn as big as the item on the floor: scale 0.9 against an honest 0.564. */
     private static final float SEEN_FROM_OUTSIDE = 0.9f / 0.564f;
     /** Above this share of throttle a propeller is a blur and not four blades. */
-    private static final double BLUR_FROM = 0.04;
+    private static final double BLUR_FROM = 0.12;
     private static final double TURNS_A_SECOND = 60;
 
-    /** Where each motor stands, x right, y nose, z up, in the order Quad counts them. */
+    /**
+     * Where each propeller stands, x right, y nose, z up: front right, rear right, rear left,
+     * front left, which is the order of the mesh file and of the modeller.
+     */
     static final double[][] HUB = {
         { 0.083, 0.072, 0.016 }, { 0.083, -0.072, 0.016 },
         { -0.083, -0.072, 0.016 }, { -0.083, 0.072, 0.016 },
     };
     /** Clockwise seen from above is minus: props out, front right and rear left clockwise. */
     private static final int[] SPIN = { -1, 1, -1, 1 };
+    /** Which of Quad's motors turns it. Quad counts from the rear right: see where it mixes them. */
+    static final int[] MOTOR = { 3, 0, 1, 2 };
 
     /** How light it is where the drone is, 0..1, from Lua. */
     static volatile float light = 1;
@@ -167,9 +172,9 @@ final class Airframe {
                .set("uNear", goggles ? 1f : 0f);
         if (!goggles) part(c, 0, body, 1, skin, 0);
         for (int i = 0; i < 4; i++) {
-            angle[i] = (angle[i] + SPIN[i] * q.motor[i] * TURNS_A_SECOND * 2 * Math.PI * dt)
-                    % (2 * Math.PI);
-            boolean blur = q.armed && q.motor[i] > BLUR_FROM;
+            double turns = q.armed ? q.motor[MOTOR[i]] : 0;
+            angle[i] = (angle[i] + SPIN[i] * turns * TURNS_A_SECOND * 2 * Math.PI * dt) % (2 * Math.PI);
+            boolean blur = turns > BLUR_FROM;
             part(c, (blur ? 5 : 1) + i, hub(body, HUB[i], angle[i]), blur ? 0.55f : 1,
                     blur ? blurSkin : skin, blur ? 1 : 0);
         }

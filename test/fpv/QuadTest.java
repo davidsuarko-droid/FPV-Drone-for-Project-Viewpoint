@@ -762,7 +762,36 @@ public final class QuadTest {
         double left = bank.motorShare(1) + bank.motorShare(2);
         check("rolling right is the right pair easing off: 0 and 3 at " + r(right * 50)
                 + "% against " + r(left * 50) + "%", left > right + 0.3);
-        check("so motor 0 is the rear right, and 1, 2, 3 go round from there", true);
+        // And each propeller that is drawn is turned by the motor standing under it. Stick by stick,
+        // with the throttle shut: what speeds up has to be on the side that has to push.
+        for (int[] t : new int[][] { { 1, 0 }, { -1, 0 }, { 0, 1 }, { 0, -1 } }) {
+            Quad q = fresh();
+            q.armed = true;
+            q.stickRoll = t[0];
+            q.stickPitch = t[1];
+            run(q, 0.3);
+            boolean asAsked = true;
+            for (int p = 0; p < 4; p++) {
+                double[] hub = Airframe.HUB[p];
+                // Right roll: the left pair pushes. Nose down: the back pair.
+                boolean pushes = t[0] * -hub[0] + t[1] * -hub[1] > 0;
+                asAsked &= q.motor[Airframe.MOTOR[p]] > 0.12 == pushes;
+            }
+            check("roll " + t[0] + " pitch " + t[1] + " at no throttle: the propellers that turn are the right two", asAsked);
+        }
+        Quad still = fresh();
+        still.armed = true;
+        run(still, 0.2);
+        check("armed and nothing asked, all four idle", still.motorShare(0) == Quad.IDLE && still.motorShare(3) == Quad.IDLE);
+        // Turning left is the clockwise pair, which on this frame is front right and rear left.
+        Quad turn = fresh();
+        turn.armed = true;
+        turn.throttle = 0.5;
+        turn.stickYaw = -1;
+        run(turn, 0.3);
+        check("turning left is front right and rear left running ahead",
+                turn.motor[Airframe.MOTOR[0]] > turn.motor[Airframe.MOTOR[1]]
+                && turn.motor[Airframe.MOTOR[2]] > turn.motor[Airframe.MOTOR[3]]);
     }
 
     private static void switchDetents() {

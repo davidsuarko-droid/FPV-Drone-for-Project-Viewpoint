@@ -271,6 +271,8 @@ public final class Quad {
 
     /** Centre to the rim of a propeller, and how far over the centre its disc stands. */
     private static final double RIM = 0.11 + 0.0635, RIM_UP = 0.016;
+    /** What an armed motor turns at with nothing asked of it. Betaflight's own five and a half. */
+    static final double IDLE = 0.055;
     private double struck;                  // seconds of propellers still recovering
 
     /** How high the centre is when something first touches: the belly, or a rim if tilted. */
@@ -488,10 +490,14 @@ public final class Quad {
             // front right. QuadTest.theMotorsSitWhereTheySay pins it so it cannot drift again.
             double sRoll = (i == 0 || i == 3) ? -1 : 1;  // right pair eases off for a right roll
             double sPitch = (i < 2) ? 1 : -1;            // rear pair pushes for a nose-down pitch
-            double sYaw = (i == 0 || i == 2) ? 1 : -1;   // diagonals spin opposite ways
+            // Props out, as the modeller built it: front right and rear left clockwise. A turn to
+            // the left is what the frame does when the clockwise pair runs ahead.
+            double sYaw = (i == 1 || i == 3) ? 1 : -1;
             double want = thr + sRoll * dRoll + sPitch * dPitch + sYaw * dYaw;
             wanted += Math.abs(want);
-            motor[i] = Math.max(0, Math.min(1, want));   // a motor cannot go below stop or past full
+            // A flight controller never lets an armed motor stop: started again in the air it may
+            // not start. In 3D the middle of the stick is stopped, and says so.
+            motor[i] = Math.max(armed && !mode3D ? IDLE : 0, Math.min(1, want));
             got += motor[i];
         }
 
