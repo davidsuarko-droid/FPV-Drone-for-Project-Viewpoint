@@ -159,5 +159,7 @@
     "UI_FPV_DebugWatch": "watch from outside",
     "UI_FPV_DebugInside": "back in the goggles",
     "UI_FPV_DebugEndlessOn": "endless pack: on",
-    "UI_FPV_DebugEndlessOff": "endless pack: off"
+    "UI_FPV_DebugEndlessOff": "endless pack: off",
+    "UI_FPV_DebugBomber": "new drone with a bomb",
+    "UI_FPV_DebugBomberFlying": "leave the goggles first"
 }

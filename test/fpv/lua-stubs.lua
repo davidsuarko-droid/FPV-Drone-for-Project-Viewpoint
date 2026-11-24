@@ -216,6 +216,16 @@ end
 function square:getWindowFrameTo() return nil end
 function square:getDoorTo() return nil end
 -- The game's "a person cannot get there", which is also true of the top of a flight of stairs.
+-- A wall on the north side of every square, until it is taken away.
+__walls, __traps, __lights = 0, 0, 0
+local wallThere = { name = "wall" }
+function square:getWall(north) return north and wallThere or nil end
+function square:transmitRemoveItemFromSquare(o) if o == wallThere then __walls = __walls + 1 end end
+IsoTrap = { new = function(who, item)
+    if not (who and item) then error("a trap needs somebody and something") end
+    return { place = function() end, triggerExplosion = function() __traps = __traps + 1 end }
+end }
+IsoLightSource = { new = function() return {} end }
 function square:isBlockedTo() return true end
 function square:isStairBlockedTo() return true end
 function square:isWallTo() return false end
@@ -265,7 +275,10 @@ instanceItem = function(name)
     item.getWorldItem = function() return world end
     return item
 end
-getCell = function() return { getGridSquare = function() return theSquare end } end
+getCell = function()
+    return { getGridSquare = function() return theSquare end,
+             addLamppost = function() __lights = __lights + 1 end }
+end
 getWorld = function() return { getFreeEmitter = function() return nil end } end
 getCore = function()
     return { getScreenWidth = function() return 1600 end,

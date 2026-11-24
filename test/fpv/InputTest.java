@@ -130,6 +130,40 @@ public final class InputTest {
         Drone.leave();
         check("asked again, they come off", !Drone.flying());
         theItemLiesAsTheDroneLay();
+        aLiveOneFlownIntoAWallIsGone();
+    }
+
+    private static void aLiveOneFlownIntoAWallIsGone() {
+        Drone.takeBooms();
+        Drone.pilot(50, 60, 0, 0);
+        for (int live = 0; live < 2; live++) {
+            Drone.bomber();
+            check("the bench sends one up with a Payload on it", Drone.flying() && Drone.payload() == 1);
+            if (live == 1) Drone.payload(2);
+            String none = "0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000";
+            // Blocked along the north side of the drone's own square: the middle of twenty-five.
+            String wall = none.substring(0, 48) + "08" + none.substring(50);
+            Drone.worldFacts(50, 60, "00".repeat(25), "0,".repeat(24) + "0", wall);
+            Drone.ruleOnWhatWasSeen(0.3, 0.3);
+            Drone.quad.pos[0] = 0.5; Drone.quad.pos[1] = -0.5;
+            Drone.quad.vel[1] = 0;
+            Drone.walls();
+            Drone.quad.pos[1] = 0.2;
+            Drone.quad.vel[1] = 12;                                     // north, into it
+            Drone.walls();
+            String said = Drone.takeBooms();
+            if (live == 0) {
+                check("safe, it is a bump", said.isEmpty() && Drone.payload() == 1);
+                Drone.land();
+                Drone.pickedUp();
+            } else {
+                check("live, it goes off where it hit: " + said, said.startsWith("50.5") && said.endsWith(";"));
+                check("once", Drone.takeBooms().isEmpty() && Drone.payload() == 0);
+                Drone.leave();
+                check("and leaves nothing on the floor", !Drone.flying() && Drone.parkedAt().isEmpty());
+            }
+        }
+        Drone.payload(0);
     }
 
     /** The three turns put together again the way Viewpoint does, against the drone's own axes. */

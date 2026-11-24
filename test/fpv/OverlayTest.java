@@ -84,6 +84,20 @@ public final class OverlayTest {
         check("in metres and the right way up, " + lo + ".." + hi, lo > -0.05 && lo < 0 && hi > 0.04 && hi < 0.1);
 
         theLensPutsThingsWhereItShould();
+        int flash = 0, late = 0, under = 0;
+        double far = 0;
+        for (int i = 0; i < Blast.PIECES; i++) {
+            if (Blast.piece(i, 0.05) != null) flash++;
+            if (Blast.piece(i, 6.0) != null) late++;
+            for (double t = 0; t < 6; t += 0.05) {
+                double[] piece = Blast.piece(i, t);
+                if (piece == null) continue;
+                if (piece[1] < 0) under++;
+                far = Math.max(far, Math.hypot(piece[0], piece[2]));
+            }
+        }
+        check("a blast is all there at once, gone in the end, and none of it underground, " + flash + " " + late
+                + ", " + far + " m across", flash > 50 && late == 0 && under == 0 && far < 20);
 
         // From the camera's own seat: a front propeller is ahead, to its side, and in the picture.
         float[] fr = Airframe.hub(Airframe.fromLens(25), Airframe.HUB[0], 0);

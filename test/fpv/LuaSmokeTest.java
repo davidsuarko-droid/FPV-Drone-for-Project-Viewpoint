@@ -55,6 +55,7 @@ public final class LuaSmokeTest {
         "mod/42/media/lua/client/FPV_Debug.lua",
         "mod/42/media/lua/client/FPV_Setup.lua",
         "mod/42/media/lua/client/FPV_OSD.lua",
+        "mod/42/media/lua/client/FPV_Boom.lua",
     };
 
     private static Object thread;
@@ -167,6 +168,15 @@ public final class LuaSmokeTest {
                 + "and n(0, true) == 0 and n(1, true) == 2 and n(2, true) == 1) and 1 or 0", "F6");
         check("F6 hangs it on the ground and makes it live in the air, and never loses it", is("__load", 1));
 
+        run("__walls, __traps, __lights, __blasts = 0, 0, 0, 0 "
+                + "__booms = '10.500,20.100,2.010;-3.200,-4.900,0.000;' FPVBoom.tick() FPVBoom.tick() "
+                // Against the wall on the line y = 20, from x = 10.5: that one and the ones a step
+                // along it, and not the next row of the street.
+                + "__walls = 0 __opened = FPVBoom.breach(getCell(), 10.5, 20.1, 2)", "a boom");
+        check("two booms are two explosions, shown and lit", is("__traps", 2) && is("__blasts", 2) && is("__lights", 2));
+        check("a blast against a wall opens it and the next pieces of it, " + rawget.invoke(env, "__opened"),
+                is("__opened", 5) && is("__walls", 5));
+
         // One drone: lying, picked up, sent up again.
         run(String.join("\n",
                 "__flying = false __lying = {} __picked = 0",
@@ -228,7 +238,7 @@ public final class LuaSmokeTest {
                 "for i = 1, #FPVDebug.builds do hit('build' .. i) end",
                 "for i = 1, 4 do hit('mark' .. i); hit('go' .. i) end",
                 "for i = 1, 4 do hit('wx' .. i) end",
-                "hit('pack'); hit('uncrash'); hit('park'); hit('unpark'); hit('watch'); hit('watch'); hit('endless'); hit('endless')",
+                "hit('pack'); hit('uncrash'); hit('park'); hit('unpark'); hit('watch'); hit('watch'); hit('endless'); hit('endless'); hit('bomber')",
                 "w:render(); hit('hit')",
                 "w.page = 1",
                 "w:render()",
@@ -354,6 +364,8 @@ public final class LuaSmokeTest {
              // Two panes flown through in one frame: both have to be broken, not only the first.
              + "  smashedPanes = function() if __asked then return '' end __asked = true "
              + "return '10,20,0,2;-11,20,1,0;' end,\n"
+             + "  booms = function() local b = __booms or '' __booms = '' return b end,\n"
+             + "  blast = function() __blasts = (__blasts or 0) + 1 end,\n"
              + "  worldFacts = function(_, _, _, _, e) __edges = e end,\n"
              + "  radioStatus = function() return 'no radio' end,\n"
              + "  keyboardMode = function() return true end,\n"

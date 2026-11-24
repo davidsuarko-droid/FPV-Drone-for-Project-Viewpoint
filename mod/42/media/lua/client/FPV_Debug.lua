@@ -231,6 +231,18 @@ function FPVDebug.watchToggle()
     FPVDroneJ.watch(FPVDebug.watching)
 end
 
+--- A new drone with a bomb on it, as often as it is asked for. Not the pilot's own: the one in
+--- the bag stays there.
+function FPVDebug.bomber()
+    if FPVDroneJ.flying() then
+        FPVDebug.note = getText("UI_FPV_DebugBomberFlying")
+        return
+    end
+    FPVDebug.bombing = true
+    FPVDroneJ.bomber()
+    if FPVSetup and FPVSetup.instance and FPVDroneJ.flying() then FPVSetup.toggle() end
+end
+
 --- A pack that never runs down, for testing without landing.
 function FPVDebug.endlessToggle()
     FPVDebug.endless = not FPVDebug.endless

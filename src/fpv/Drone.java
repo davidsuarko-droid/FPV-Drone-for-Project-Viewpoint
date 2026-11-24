@@ -443,6 +443,7 @@ public final class Drone {
         // now and costs nothing while the view is off.
         Overlay.attach(ctx);
         Airframe.attach(ctx);
+        Blast.attach(ctx);
         Main.info("drone addon attached");
     }
 
@@ -452,6 +453,7 @@ public final class Drone {
         if (frames != null) { frames.close(); frames = null; }
         Overlay.detach();
         Airframe.detach();
+        Blast.detach();
         ctx = null;
     }
 
@@ -833,6 +835,7 @@ public final class Drone {
             impactN = hit != null ? hit[1] : fallN;
             impactAlt = ground;
             impactAge = 0;
+            boom(homeX + impactE, homeY - impactN, impactAlt, "the Payload landed");
             if (hasTarget) {
                 missM = Math.hypot(impactE - targetE, impactN - targetN);
             }
@@ -1185,6 +1188,10 @@ public final class Drone {
             double t = (double) i / steps;
             double sx = prevX + dx * t, sy = prevY + dy * t;
             if (pushAt(prevX, prevY, sx, sy, push)) {
+                // Leaving it, not arriving: it started the frame against this wall. Carried back
+                // for that, and again on every pass, a drone taking off beside a wall was thrown
+                // four and a half metres.
+                if (dx * push[0] + dy * push[1] >= 0) continue;
                 // Back to where it should have stopped, not just out of the square it is in:
                 // the drone is already past, and the depth is what carries it back.
                 push[2] += far * (1 - t);
@@ -1450,6 +1457,8 @@ public final class Drone {
         status = "on the ground";
         lastNs = 0;
         leaving = false;
+        wrecked = false;
+        selfArming = false;
     }
 
     private static boolean leaving;
@@ -1467,7 +1476,7 @@ public final class Drone {
      */
     public static synchronized void leave() {
         if (!flying) return;
-        if (leaving || onGround && quad.groundSpeed() < 0.5) { land(); return; }
+        if (wrecked || leaving || onGround && quad.groundSpeed() < 0.5) { land(); return; }
         leaving = true;
         leaveBy = flightSeconds + 8;
         setArmed(false, "goggles off in the air");
@@ -1491,7 +1500,7 @@ public final class Drone {
                     flightSeconds, topKph, scrubs, groundings, quad.soc() * 100,
                     quad.hottestMotor()));
         }
-        if (flying) {
+        if (flying && !wrecked) {
             // Where it is now, in the game's own coordinates, so Lua can put the model there.
             parkedX = homeX + quad.pos[0];
             parkedY = homeY - quad.pos[1];
@@ -1507,6 +1516,8 @@ public final class Drone {
             leaving = false;
         }
         flying = false;
+        wrecked = false;
+        selfArming = false;
         // Putting the drone away puts the release back on its safety, and leaves the charge
         // hanging where it was. The charge is fair: you folded the drone up with the bomb still
         // on it. A release left off its safety is not - it would ride in the backpack one knock
@@ -1680,6 +1691,10 @@ public final class Drone {
                 releaseCamera();
                 finishRestore(state);
                 GamePad.mute(false);
+                // A charge let go goes on falling when the goggles are off.
+                long at = System.nanoTime();
+                if (falling && lastNs != 0) fallStep(Math.min(0.1, (at - lastNs) / 1e9));
+                lastNs = at;
                 return;
             }
             // The sticks fly the drone and nothing else while it is up.
@@ -1693,6 +1708,17 @@ public final class Drone {
             double dt = lastNs == 0 ? 0 : Math.min(0.1, (now - lastNs) / 1e9);
             lastNs = now;
             frameDt = Math.max(1 / 240.0, Math.min(0.25, dt));
+
+            if (wrecked) {
+                flightSeconds += dt;
+                shake *= Math.exp(-dt * 7);
+                signal = 0;
+                fallStep(dt);
+                pose();
+                if (flightSeconds - wreckedAt > DEAD_PICTURE) land();
+                return;
+            }
+            if (selfArming && payload == 1) payloadFromPilot(2);
 
             sticks();
             applyWind(dt);
@@ -1737,6 +1763,8 @@ public final class Drone {
      *    not a safety.
      */
     private static void payloadSwitch() {
+        // The bench's bomb looks after its own safety, whatever switch the pilot has or has not.
+        if (selfArming) return;
         if (radio.connected() && radio.hasPayloadSource()) payloadLatch(radio.payloadOn());
     }
 
@@ -1767,7 +1795,8 @@ public final class Drone {
         dropWasOn = on;
         // One switch for the safety and the release is no safety at all: it would arm and drop
         // in the same flick. Refused, and the checks page says why.
-        if (Radio.sameSource(radio.dropButton, radio.chDrop, radio.payloadButton, radio.chPayload)) return;
+        if (!selfArming
+                && Radio.sameSource(radio.dropButton, radio.chDrop, radio.payloadButton, radio.chPayload)) return;
         if (on && flying) drop();
     }
 
@@ -2167,7 +2196,68 @@ public final class Drone {
         }
     }
 
+    // ---- what goes off
+
+    private static final java.util.ArrayDeque<String> booms = new java.util.ArrayDeque<>();
+
+    /** An explosion, in squares, squares and metres over the world. Lua makes it happen. */
+    private static void boom(double x, double y, double altM, String why) {
+        synchronized (booms) {
+            booms.add(String.format(java.util.Locale.ROOT, "%.3f,%.3f,%.3f", x, y, altM / LEVEL_M));
+        }
+        double near = Math.sqrt(Math.pow(x - droneSquareX(), 2) + Math.pow(y - droneSquareY(), 2)
+                + Math.pow(altM - droneAltM(), 2));
+        if (flying && near < 20) shake = Math.max(shake, 1 - near / 20);
+        Recorder.event(flightSeconds, "boom", String.format(java.util.Locale.ROOT,
+                "at %.1f %.1f %.1f m: %s", x, y, altM, why));
+    }
+
+    /** "x,y,storeys;" for every explosion since Lua last asked. */
+    static String takeBooms() {
+        synchronized (booms) {
+            if (booms.isEmpty()) return "";
+            String all = String.join(";", booms) + ";";
+            booms.clear();
+            return all;
+        }
+    }
+
+    /** It went off and took the drone with it: this many seconds of dead picture, and it is over. */
+    private static final double DEAD_PICTURE = 1.2;
+    private static boolean wrecked;
+    private static double wreckedAt;
+
+    /**
+     * A live Payload flown into something. There is no drone after this: nothing lies on the floor
+     * and nothing can be flown from there.
+     */
+    private static void blowUp(String why) {
+        payload = 0;
+        wrecked = true;
+        wreckedAt = flightSeconds;
+        setArmed(false, "it blew up");
+        quad.vel[0] = quad.vel[1] = quad.vel[2] = 0;
+        signal = 0;
+        status = "no signal";
+        boom(droneSquareX(), droneSquareY(), droneAltM(), "the drone, " + why);
+        Main.info("the drone blew up: " + why);
+    }
+
+    /** The bench: a fresh drone at the pilot's place with a Payload that makes itself live. */
+    private static boolean selfArming;
+    static synchronized void bomber() {
+        if (flying || !pilotKnown) return;
+        parked = false;
+        carried = false;
+        fresh(pilotX, pilotY, pilotLevel, pilotYaw);
+        freshPack();
+        payload(1);
+        selfArming = true;
+        Main.info("bench: out with a Payload");
+    }
+
     private static void crash(String why) {
+        if (payload == 2 && flying && !wrecked) { blowUp(why); return; }
         Recorder.event(flightSeconds, noCrash ? "bump" : "crash", why + " at "
                 + Math.round(quad.groundSpeed() * 3.6) + " km/h");
         // Stopping the drone is the caller's business - hitSolid pushes it out and takes away

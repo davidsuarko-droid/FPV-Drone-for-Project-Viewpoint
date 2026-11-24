@@ -137,7 +137,7 @@ public final class Fisheye {
         }
     }
 
-    // ---- OpenGL, by name. Only calls made of whole numbers, and one array of them.
+    // ---- OpenGL, by name. Only calls made of whole numbers, yes or no, and one array.
 
     private static final int UNIT = 15;
     private static final int TEXTURE0 = 0x84C0, TEXTURE_2D = 0x0DE1, READ_FRAMEBUFFER = 0x8CA8, VIEWPORT = 0x0BA2;
@@ -147,7 +147,7 @@ public final class Fisheye {
         return (Integer) call(cls, name, args);
     }
 
-    private static Object call(String cls, String name, Object... args) throws Exception {
+    static Object call(String cls, String name, Object... args) throws Exception {
         String key = cls + name + args.length;
         Method m = found.get(key);
         if (m == null) {
@@ -156,7 +156,8 @@ public final class Fisheye {
                 if (!each.getName().equals(name) || want.length != args.length) continue;
                 boolean fits = true;
                 for (int i = 0; i < want.length; i++) {
-                    fits &= want[i] == (args[i] instanceof int[] ? int[].class : int.class);
+                    fits &= want[i] == (args[i] instanceof int[] ? int[].class
+                            : args[i] instanceof Boolean ? boolean.class : int.class);
                 }
                 if (fits) m = each;
             }

@@ -34,10 +34,10 @@ public final class Main {
      * and a version that lies is worse than no version at all.
      */
     /** Series and build count, written here by build.ps1. Do not edit by hand. */
-    public static final String VERSION = "0.5.158";
+    public static final String VERSION = "0.5.159";
 
     /** The commit it was built from, with a + if the working copy had changes. */
-    public static final String BUILD = "2583e47";
+    public static final String BUILD = "e3f532b+";
     private static boolean attached;
 
     public static void main(String[] args) {
@@ -201,6 +201,21 @@ public final class Main {
     /** "x,y,side,storey;" for every pane flown through since the last time this was asked. */
     public static String smashedPanes() {
         try { return Drone.takeSmashed(); } catch (Throwable t) { error("smashedPanes", t); return ""; }
+    }
+
+    /** "x,y,storeys;" for every explosion since the last time this was asked. */
+    public static String booms() {
+        try { return Drone.takeBooms(); } catch (Throwable t) { error("booms", t); return ""; }
+    }
+
+    /** Show one, at squares, squares, storeys. */
+    public static void blast(Object x, Object y, Object level) {
+        try { Blast.at(num(x), num(y), num(level)); } catch (Throwable t) { error("blast", t); }
+    }
+
+    /** The bench: a fresh drone with a Payload on it. */
+    public static void bomber() {
+        try { if (attached) Drone.bomber(); } catch (Throwable t) { error("bomber", t); }
     }
 
     public static void endlessPack(Object on) {

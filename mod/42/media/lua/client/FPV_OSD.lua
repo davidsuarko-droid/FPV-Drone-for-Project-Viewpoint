@@ -1207,7 +1207,8 @@ local wasOut, lastAt = false, ""
 function FPVDrone.syncParked()
     local at = (FPVDroneJ.parkedAt and FPVDroneJ.parkedAt()) or ""
     local out = FPVDroneJ.flying()
-    if out and not wasOut and lastAt == "" then FPVDrone.takeFromBag() end
+    if out and not wasOut and lastAt == "" and not FPVDebug.bombing then FPVDrone.takeFromBag() end
+    if out and not wasOut then FPVDebug.bombing = false end
     wasOut, lastAt = out, at
     if at == (placedAt or "") then
         if at ~= "" and placed[1] then

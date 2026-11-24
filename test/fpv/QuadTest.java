@@ -502,6 +502,15 @@ public final class QuadTest {
         check("a wall beside a window is a wall from end to end", brick);
         check("and a window beside a wall is glass from end to end", glass);
 
+        // Away from a wall it was touching, fast: nothing to do with the wall any more.
+        Drone.launch(10.5, 20.05, 0, 0);
+        world(10, 20, "000000000", oneEdge(0, 0, 0, WorldRules.BLOCKED));
+        Drone.quad.pos[1] -= 0.7; Drone.quad.vel[1] = -15;
+        Drone.walls();
+        check("leaving a wall it stood against, it is not thrown: " + r(Drone.droneSquareY()),
+                Math.abs(Drone.droneSquareY() - 20.75) < 1e-6);
+        Drone.land();
+
         // Into an inside corner, fast and on the diagonal: both walls crossed in one frame.
         Drone.launch(10.4, 20.4, 0, 0);
         world(10, 20, "000000000", bothEdges(oneEdge(0, 0, 0, WorldRules.BLOCKED), oneEdge(0, 0, 1, WorldRules.BLOCKED)));
