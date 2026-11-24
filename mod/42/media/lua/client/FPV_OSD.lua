@@ -38,7 +38,9 @@ local BINDS = {
     { id = "FPV Drone Out",    key = Keyboard.KEY_F8 },
     { id = "FPV Arm",          key = Keyboard.KEY_F9 },
     { id = "FPV Flight Mode",  key = Keyboard.KEY_F7 },
-    { id = "FPV Payload",      key = Keyboard.KEY_F6 },
+    -- On nothing. F6 is the game's fastest speed and other mods' menus, and a charge hung by
+    -- somebody reaching for either is not worth a default.
+    { id = "FPV Payload",      key = 0 },
     { id = "FPV Drop",         key = Keyboard.KEY_F5 },
     { id = "FPV Target",       key = Keyboard.KEY_F4 },
     { id = "FPV Collisions",   key = Keyboard.KEY_F3 },
@@ -48,8 +50,10 @@ local BINDS = {
 --- Declare them. The game reads this table when the options screen is built, and the label for
 --- each one comes from UI_optionscreen_binding_<id> - which is why those keys exist in UI.json
 --- with spaces in them, matching how the game writes its own.
+local declared = false
 local function declareKeys()
     if type(keyBinding) ~= "table" then return end
+    declared = true
     table.insert(keyBinding, { value = "[FPV Drone]" })
     for _, b in ipairs(BINDS) do
         table.insert(keyBinding, { value = b.id, key = b.key })
@@ -64,7 +68,9 @@ Events.OnGameBoot.Add(declareKeys)
 local function keyFor(id, fallback)
     local k = nil
     pcall(function() k = getCore():getKey(id) end)
-    if type(k) == "number" and k > 0 then return k end
+    -- Nought is an answer: the pilot took the key off it. Only while the game has not been told
+    -- of our bindings does it mean "never heard of it".
+    if type(k) == "number" and (k > 0 or declared) then return k end
     return fallback
 end
 
@@ -1247,7 +1253,7 @@ function FPVDrone.takeParked()
     return true
 end
 
---- What F6 makes of the Payload. On the ground it is hung and taken off, and is never live; in
+--- What the key makes of the Payload. On the ground it is hung and taken off, and is never live; in
 --- the air it goes live and back to safe, and comes off only by being dropped. One round of
 --- three - off, hung, live, off - made a hung charge vanish in flight and come alive in the hand.
 function FPVDrone.nextPayload(now, inTheAir)
@@ -1314,7 +1320,7 @@ local function onKey(key)
         FPVDroneJ.target()
     elseif key == keyFor("FPV Drop", Keyboard.KEY_F5) then
         FPVDroneJ.drop()
-    elseif key == keyFor("FPV Payload", Keyboard.KEY_F6) then
+    elseif key == keyFor("FPV Payload", 0) then
         FPVDroneJ.payload(FPVDrone.nextPayload(T.payload or 0, FPVDroneJ.flying()))
     elseif key == keyFor("FPV Flight Mode", Keyboard.KEY_F7) then
         FPVDroneJ.mode(T.angle ~= 1)
