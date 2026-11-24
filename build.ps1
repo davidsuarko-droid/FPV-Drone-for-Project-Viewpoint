@@ -111,7 +111,7 @@ if (Test-Path $gameJava) {
     # Kahlua reads stdlib.lua from the working directory, and that file belongs to the game.
     Copy-Item (Join-Path $game "stdlib.lua") (Join-Path $out "stdlib.lua") -Force
     Push-Location $out
-    & $gameJava -cp "test;$game\projectzomboid.jar" fpv.LuaSmokeTest $root
+    & $gameJava -cp "test;$game\projectzomboid.jar;$vpJar" fpv.LuaSmokeTest $root
     Pop-Location
 } else {
     Write-Host "no game Java found, skipping the Lua smoke test"

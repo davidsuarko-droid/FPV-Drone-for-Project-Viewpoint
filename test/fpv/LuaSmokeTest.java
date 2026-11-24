@@ -90,6 +90,20 @@ public final class LuaSmokeTest {
                       .getMethod("loadstring", String.class, String.class,
                                  Class.forName("se.krka.kahlua.vm.KahluaTable"));
 
+        // The settings file, put to Viewpoint's own reader. A label three words too long and the
+        // addon is refused whole: no drone, and the pilot is the one who finds out.
+        String settings = Files.readString(root.resolve(Path.of("mod", "42", "media", "viewpoint",
+                "addons", "fpv-drone", "settings.properties")), StandardCharsets.UTF_8);
+        String refused = "";
+        try {
+            Class.forName("viewpoint.addons.settings.SettingsSchema")
+                 .getMethod("parse", String.class).invoke(null, settings);
+        } catch (java.lang.reflect.InvocationTargetException e) {
+            refused = String.valueOf(e.getCause());
+        }
+        check("Viewpoint accepts the settings file" + (refused.isEmpty() ? "" : " - " + refused),
+                refused.isEmpty());
+
         run(Files.readString(root.resolve("test").resolve("fpv").resolve("lua-stubs.lua")),
             "stubs");
         run(bridge(), "the Java side as Lua sees it");
