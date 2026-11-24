@@ -1,0 +1,126 @@
+{
+ "units": "metres",
+ "axes": "same as parts.json: nose +Y, right +X, up +Z; each FBX pivot = prop hub, spins about up",
+ "texture": "fpv_view_prop_{black|grey|white|blue|green|red|orange}.png 1024x512 RGBA straight alpha, one picture for all view models of that color",
+ "models": {
+  "drone_view_prop_cw": {
+   "file": "view/drone_view_prop_cw.fbx",
+   "tris": 244
+  },
+  "drone_view_slow_cw": {
+   "file": "view/drone_view_slow_cw.fbx",
+   "tris": 324
+  },
+  "drone_view_mid_cw": {
+   "file": "view/drone_view_mid_cw.fbx",
+   "tris": 324
+  },
+  "drone_view_fast_cw": {
+   "file": "view/drone_view_fast_cw.fbx",
+   "tris": 324
+  },
+  "drone_view_prop_ccw": {
+   "file": "view/drone_view_prop_ccw.fbx",
+   "tris": 244
+  },
+  "drone_view_slow_ccw": {
+   "file": "view/drone_view_slow_ccw.fbx",
+   "tris": 324
+  },
+  "drone_view_mid_ccw": {
+   "file": "view/drone_view_mid_ccw.fbx",
+   "tris": 324
+  },
+  "drone_view_fast_ccw": {
+   "file": "view/drone_view_fast_ccw.fbx",
+   "tris": 324
+  },
+  "whoop_view_prop_cw": {
+   "file": "view/whoop_view_prop_cw.fbx",
+   "tris": 332
+  },
+  "whoop_view_slow_cw": {
+   "file": "view/whoop_view_slow_cw.fbx",
+   "tris": 324
+  },
+  "whoop_view_mid_cw": {
+   "file": "view/whoop_view_mid_cw.fbx",
+   "tris": 324
+  },
+  "whoop_view_fast_cw": {
+   "file": "view/whoop_view_fast_cw.fbx",
+   "tris": 324
+  },
+  "whoop_view_prop_ccw": {
+   "file": "view/whoop_view_prop_ccw.fbx",
+   "tris": 332
+  },
+  "whoop_view_slow_ccw": {
+   "file": "view/whoop_view_slow_ccw.fbx",
+   "tris": 324
+  },
+  "whoop_view_mid_ccw": {
+   "file": "view/whoop_view_mid_ccw.fbx",
+   "tris": 324
+  },
+  "whoop_view_fast_ccw": {
+   "file": "view/whoop_view_fast_ccw.fbx",
+   "tris": 324
+  }
+ },
+ "states": {
+  "prop": "stopped, opaque",
+  "slow": "idle / spinning up",
+  "mid": "low throttle",
+  "fast": "flight"
+ },
+ "spin_from_above": {
+  "FR": "CW",
+  "FL": "CCW",
+  "RR": "CCW",
+  "RL": "CW"
+ },
+ "use": "cw model on FR/RL, ccw on FL/RR",
+ "draw_only_in_goggles": true,
+ "hubs_m": {
+  "drone": [
+   0.083,
+   0.072,
+   0.016
+  ],
+  "whoop": [
+   0.0437,
+   0.0223,
+   -0.0005
+  ],
+  "whoop_orange": [
+   0.0336,
+   0.026,
+   -0.0005
+  ],
+  "note": "right front; mirror X/Y for the others. Only the two front ones get into the frame"
+ },
+ "eye_m": {
+  "drone": [
+   0,
+   0.074,
+   0.03
+  ],
+  "whoop": [
+   0,
+   -0.014,
+   0.012
+  ],
+  "whoop_orange": [
+   0,
+   -0.014,
+   0.012
+  ],
+  "note": "where the lens is relative to the props when drawing them in the goggles. The game camera itself need not move: draw the props shifted so that eye_m lands on the camera. Chosen for looks with DVD (closer and lower than the real lens)"
+ },
+ "whoop_guards": "draw parts/whoop[_orange]_guard_fl and _fr (texture fpv_drone*.png) together with the props: the rings are what one sees in a whoop",
+ "tested_camera": "lensFov 120, fisheye 0.7, camAngle 0/25/35/45, in Blender through the same formulas as Fisheye.java (view_fisheye.py); not in the game",
+ "blending": "needs real alpha blending; with pixel discard (dither) it looks like TV snow. For blending draw back faces too, depth write off",
+ "spin_visual": "do not spin the blurred discs at real rpm, it aliases: slow about 6 turns/s, mid about 3, fast about 1 with a little jitter. Suggestion, not tested in game",
+ "tilt": "the camera tilts, the props stay with the frame: rotate them by -camAngle about the eye. DVD: props only at the edges of the picture. lensFov 120, fisheye 0.7: 0 deg = edges left and right, 25 = lower corners, 35 = almost gone, 45 = not seen"
+}

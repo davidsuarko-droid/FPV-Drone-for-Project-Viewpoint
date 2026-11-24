@@ -1,0 +1,312 @@
+{
+ "units": "metres",
+ "axes": "nose +Y, right +X, up +Z; FBX forward -Z, up Y",
+ "note": "position_m is absolute in drone space; each FBX has its own pivot there. battery includes + (front) and - (rear) wires; tape wraps body and battery, add it last.",
+ "assembly_order": [
+  "body",
+  "guard_*",
+  "motor_*",
+  "wires_*",
+  "camera",
+  "antenna",
+  "battery",
+  "tape",
+  "prop_*"
+ ],
+ "spin_from_above": {
+  "FL": "CCW",
+  "FR": "CW",
+  "RL": "CW",
+  "RR": "CCW"
+ },
+ "texture": "fpv_drone.png for everything except discs (fpv_drone_alpha.png). Whole spinning drone = variants/whoop_noprops.fbx + whoop_discs.fbx (alpha).",
+ "colors": {
+  "prop": "fpv_prop_{black|grey|white|blue|green|red|orange}.png (256, opaque) on parts/whoop_prop_* and parts/drone_prop_*",
+  "disc": "fpv_disc_{black|grey|white|blue|green|red|orange}.png (256, RGBA) on parts/whoop_disc_*, parts/drone_disc_*, whoop_discs.fbx, fpv_drone_discs.fbx",
+  "mixed_colors": "draw noprops + 4 separate prop/disc parts, each with its own texture",
+  "player_choice": "player picks one color for the drone; per-motor colors are also possible"
+ },
+ "variants": {
+  "props": "variants/whoop_props.fbx",
+  "noprops": "variants/whoop_noprops.fbx",
+  "discs": "whoop_discs.fbx"
+ },
+ "guard_outer_radius_m": 0.0225,
+ "max_radius_m": 0.0713,
+ "bottom_z_m": -0.0275,
+ "tris": {
+  "props": 1430,
+  "noprops": 1282,
+  "discs": 132
+ },
+ "parts": {
+  "body": {
+   "parent": null,
+   "position_m": [
+    0,
+    0,
+    0
+   ],
+   "tris": 320,
+   "file": "parts/whoop_body.fbx"
+  },
+  "antenna": {
+   "parent": "body",
+   "position_m": [
+    -0.012,
+    -0.036,
+    0.0188
+   ],
+   "tris": 32,
+   "file": "parts/whoop_antenna.fbx"
+  },
+  "guard_fr": {
+   "parent": "body",
+   "position_m": [
+    0.0437,
+    0.0223,
+    0
+   ],
+   "tris": 108,
+   "file": "parts/whoop_guard_fr.fbx"
+  },
+  "motor_fr": {
+   "parent": "guard_fr",
+   "position_m": [
+    0.0437,
+    0.0223,
+    0
+   ],
+   "tris": 20,
+   "file": "parts/whoop_motor_fr.fbx"
+  },
+  "wires_fr": {
+   "parent": "body",
+   "position_m": [
+    0.0236,
+    0.0223,
+    -0.0059
+   ],
+   "tris": 24,
+   "file": "parts/whoop_wires_fr.fbx"
+  },
+  "prop_fr": {
+   "parent": "motor_fr",
+   "position_m": [
+    0.0437,
+    0.0223,
+    -0.0005
+   ],
+   "tris": 37,
+   "file": "parts/whoop_prop_fr.fbx"
+  },
+  "disc_fr": {
+   "parent": "motor_fr",
+   "position_m": [
+    0.0437,
+    0.0223,
+    -0.0005
+   ],
+   "tris": 33,
+   "file": "parts/whoop_disc_fr.fbx"
+  },
+  "guard_rr": {
+   "parent": "body",
+   "position_m": [
+    0.0437,
+    -0.0223,
+    0
+   ],
+   "tris": 96,
+   "file": "parts/whoop_guard_rr.fbx"
+  },
+  "motor_rr": {
+   "parent": "guard_rr",
+   "position_m": [
+    0.0437,
+    -0.0223,
+    0
+   ],
+   "tris": 20,
+   "file": "parts/whoop_motor_rr.fbx"
+  },
+  "wires_rr": {
+   "parent": "body",
+   "position_m": [
+    0.0236,
+    -0.0223,
+    -0.0059
+   ],
+   "tris": 24,
+   "file": "parts/whoop_wires_rr.fbx"
+  },
+  "prop_rr": {
+   "parent": "motor_rr",
+   "position_m": [
+    0.0437,
+    -0.0223,
+    -0.0005
+   ],
+   "tris": 37,
+   "file": "parts/whoop_prop_rr.fbx"
+  },
+  "disc_rr": {
+   "parent": "motor_rr",
+   "position_m": [
+    0.0437,
+    -0.0223,
+    -0.0005
+   ],
+   "tris": 33,
+   "file": "parts/whoop_disc_rr.fbx"
+  },
+  "guard_fl": {
+   "parent": "body",
+   "position_m": [
+    -0.0437,
+    0.0223,
+    0
+   ],
+   "tris": 108,
+   "file": "parts/whoop_guard_fl.fbx"
+  },
+  "motor_fl": {
+   "parent": "guard_fl",
+   "position_m": [
+    -0.0437,
+    0.0223,
+    0
+   ],
+   "tris": 20,
+   "file": "parts/whoop_motor_fl.fbx"
+  },
+  "wires_fl": {
+   "parent": "body",
+   "position_m": [
+    -0.0236,
+    0.0223,
+    -0.0059
+   ],
+   "tris": 24,
+   "file": "parts/whoop_wires_fl.fbx"
+  },
+  "prop_fl": {
+   "parent": "motor_fl",
+   "position_m": [
+    -0.0437,
+    0.0223,
+    -0.0005
+   ],
+   "tris": 37,
+   "file": "parts/whoop_prop_fl.fbx"
+  },
+  "disc_fl": {
+   "parent": "motor_fl",
+   "position_m": [
+    -0.0437,
+    0.0223,
+    -0.0005
+   ],
+   "tris": 33,
+   "file": "parts/whoop_disc_fl.fbx"
+  },
+  "guard_rl": {
+   "parent": "body",
+   "position_m": [
+    -0.0437,
+    -0.0223,
+    0
+   ],
+   "tris": 96,
+   "file": "parts/whoop_guard_rl.fbx"
+  },
+  "motor_rl": {
+   "parent": "guard_rl",
+   "position_m": [
+    -0.0437,
+    -0.0223,
+    0
+   ],
+   "tris": 20,
+   "file": "parts/whoop_motor_rl.fbx"
+  },
+  "wires_rl": {
+   "parent": "body",
+   "position_m": [
+    -0.0236,
+    -0.0223,
+    -0.0059
+   ],
+   "tris": 24,
+   "file": "parts/whoop_wires_rl.fbx"
+  },
+  "prop_rl": {
+   "parent": "motor_rl",
+   "position_m": [
+    -0.0437,
+    -0.0223,
+    -0.0005
+   ],
+   "tris": 37,
+   "file": "parts/whoop_prop_rl.fbx"
+  },
+  "disc_rl": {
+   "parent": "motor_rl",
+   "position_m": [
+    -0.0437,
+    -0.0223,
+    -0.0005
+   ],
+   "tris": 33,
+   "file": "parts/whoop_disc_rl.fbx"
+  },
+  "camera": {
+   "parent": "body",
+   "position_m": [
+    0,
+    0.0328,
+    0
+   ],
+   "tris": 250,
+   "file": "parts/whoop_camera.fbx"
+  },
+  "battery": {
+   "parent": "body",
+   "position_m": [
+    0,
+    -0.0085,
+    0.0306
+   ],
+   "tris": 96,
+   "file": "parts/whoop_battery.fbx"
+  },
+  "tape": {
+   "parent": "body",
+   "position_m": [
+    0,
+    0,
+    0
+   ],
+   "tris": 32,
+   "file": "parts/whoop_tape.fbx"
+  }
+ },
+ "stages": [
+  "stages/whoop_stage_01_body.fbx",
+  "stages/whoop_stage_02_guards.fbx",
+  "stages/whoop_stage_03_motors.fbx",
+  "stages/whoop_stage_04_wires.fbx",
+  "stages/whoop_stage_05_camera.fbx",
+  "stages/whoop_stage_06_antenna.fbx",
+  "stages/whoop_stage_07_battery.fbx",
+  "variants/whoop_noprops.fbx",
+  "variants/whoop_props.fbx"
+ ],
+ "wear": {
+  "new": "fpv_drone.png",
+  "worn": "fpv_drone_worn.png",
+  "rusty": "fpv_drone_rusty.png",
+  "dirty": "fpv_drone_dirty.png",
+  "note": "same meshes; DVD decision: bottles keep their real colors, drones change only by wear"
+ }
+}

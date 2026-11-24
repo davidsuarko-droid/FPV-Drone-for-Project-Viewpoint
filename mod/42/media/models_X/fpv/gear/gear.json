@@ -1,0 +1,96 @@
+{
+ "units": "metres for items; worn files: 0.01 vertices with Lcl Scaling 100 (same as working workshop head items)",
+ "texture": "fpv_gear.png (512, opaque) for goggles and radio; modules as items: fpv_module_{green|yellow|red|blue}.png (128)",
+ "goggles": {
+  "worn": "fpv_goggles_{m|f}_{closed|open}.fbx",
+  "bone": "Bip01_Head",
+  "item": "fpv_goggles_item_{closed|open}.fbx",
+  "tris": {
+   "item": 3282,
+   "worn_m": 2217,
+   "worn_f": 2265
+  }
+ },
+ "radio": {
+  "item_full": "fpv_radio.fbx",
+  "item_base": "fpv_radio_base.fbx (no sticks, no modules)",
+  "axes": "right +X, away from pilot +Y, face up +Z (Blender); FBX forward -Z, up Y",
+  "sticks": {
+   "fpv_radio_stick_l.fbx": [
+    -0.0495,
+    -0.004,
+    0.021
+   ],
+   "fpv_radio_stick_r.fbx": [
+    0.0495,
+    -0.004,
+    0.021
+   ],
+   "range_deg": 20
+  },
+  "slots": {
+   "fpv_radio_slot_green.fbx": [
+    -0.046,
+    0.05,
+    -0.001
+   ],
+   "fpv_radio_slot_yellow.fbx": [
+    -0.0235,
+    0.05,
+    -0.001
+   ],
+   "fpv_radio_slot_red.fbx": [
+    -0.0015,
+    0.05,
+    -0.001
+   ],
+   "fpv_radio_slot_blue.fbx": [
+    0.0195,
+    0.05,
+    -0.001
+   ],
+   "free_slot_center_m": [
+    0.039,
+    0.05,
+    -0.001
+   ]
+  },
+  "worn": "fpv_radio_worn_{m|f}{|_jacket|_vest|_rig}.fbx",
+  "bone": "Bip01_Spine1",
+  "worn_note": "'' = no outerwear, _jacket = over jackets (best single choice), _vest = over vests and padded jackets, _rig = over chest rigs, webbing and ponchos; rigid, not skinned",
+  "tris": {
+   "item": 4014,
+   "worn": "1849-1881 (light version)"
+  }
+ },
+ "modules_items": {
+  "files": "fpv_module_{green|yellow|red|blue}.fbx",
+  "tris": {
+   "green": 134,
+   "yellow": 124,
+   "red": 238,
+   "blue": 214
+  }
+ },
+ "palettes": {
+  "file": "textures/fpv/fpv_gear_{palette}_{wear}.png (512, opaque), same meshes: goggles, radio, worn versions",
+  "palette": [
+   "bleach",
+   "army",
+   "desert",
+   "black",
+   "rescue",
+   "medic",
+   "retro",
+   "scrap"
+  ],
+  "wear": [
+   "new",
+   "worn",
+   "rusty",
+   "dirty"
+  ],
+  "default": "fpv_gear.png = bleach_new",
+  "menu": "DVD decision: right click on the item, cycle through looks"
+ }
+}

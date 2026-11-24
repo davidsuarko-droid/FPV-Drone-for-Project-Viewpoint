@@ -1,0 +1,623 @@
+{
+ "units": "metres",
+ "axes": "Blender right-handed: nose +Y, right +X, up +Z; FBX exported with forward -Z, up Y",
+ "note": "position_m is absolute in drone space (body origin = 0,0,0); each FBX has its own pivot at that point. Props/discs spin about local Z (Blender up), props-out, blade pitch matches spin_from_above.",
+ "camera_tilt_deg": [
+  0,
+  70
+ ],
+ "camera_tilt_axis": "local X, positive = up",
+ "texture": "fpv_drone.png (opaque) for everything except discs (parts/drone_disc_*, fpv_drone_discs.fbx): those use fpv_drone_alpha.png (same atlas, RGBA). One material per mesh.",
+ "parts": {
+  "body": {
+   "parent": null,
+   "position_m": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "tris": 100,
+   "file": "parts/drone_body.fbx"
+  },
+  "arm_FR": {
+   "parent": "body",
+   "position_m": [
+    0.02,
+    0.029,
+    0.0
+   ],
+   "tris": 21,
+   "file": "parts/drone_arm_fr.fbx"
+  },
+  "motor_FR": {
+   "parent": "arm_FR",
+   "position_m": [
+    0.083,
+    0.072,
+    0.0
+   ],
+   "tris": 32,
+   "file": "parts/drone_motor_fr.fbx"
+  },
+  "wires_FR": {
+   "parent": "arm_FR",
+   "position_m": [
+    0.02,
+    0.029,
+    0.0082
+   ],
+   "tris": 60,
+   "file": "parts/drone_wires_fr.fbx"
+  },
+  "prop_FR": {
+   "parent": "motor_FR",
+   "position_m": [
+    0.083,
+    0.072,
+    0.016
+   ],
+   "tris": 29,
+   "file": "parts/drone_prop_fr.fbx"
+  },
+  "disc_FR": {
+   "parent": "motor_FR",
+   "position_m": [
+    0.083,
+    0.072,
+    0.016
+   ],
+   "tris": 33,
+   "file": "parts/drone_disc_fr.fbx"
+  },
+  "arm_RR": {
+   "parent": "body",
+   "position_m": [
+    0.02,
+    -0.029,
+    0.0
+   ],
+   "tris": 21,
+   "file": "parts/drone_arm_rr.fbx"
+  },
+  "motor_RR": {
+   "parent": "arm_RR",
+   "position_m": [
+    0.083,
+    -0.072,
+    0.0
+   ],
+   "tris": 32,
+   "file": "parts/drone_motor_rr.fbx"
+  },
+  "wires_RR": {
+   "parent": "arm_RR",
+   "position_m": [
+    0.02,
+    -0.029,
+    0.0082
+   ],
+   "tris": 60,
+   "file": "parts/drone_wires_rr.fbx"
+  },
+  "prop_RR": {
+   "parent": "motor_RR",
+   "position_m": [
+    0.083,
+    -0.072,
+    0.016
+   ],
+   "tris": 29,
+   "file": "parts/drone_prop_rr.fbx"
+  },
+  "disc_RR": {
+   "parent": "motor_RR",
+   "position_m": [
+    0.083,
+    -0.072,
+    0.016
+   ],
+   "tris": 33,
+   "file": "parts/drone_disc_rr.fbx"
+  },
+  "arm_FL": {
+   "parent": "body",
+   "position_m": [
+    -0.02,
+    0.029,
+    0.0
+   ],
+   "tris": 21,
+   "file": "parts/drone_arm_fl.fbx"
+  },
+  "motor_FL": {
+   "parent": "arm_FL",
+   "position_m": [
+    -0.083,
+    0.072,
+    0.0
+   ],
+   "tris": 32,
+   "file": "parts/drone_motor_fl.fbx"
+  },
+  "wires_FL": {
+   "parent": "arm_FL",
+   "position_m": [
+    -0.02,
+    0.029,
+    0.0082
+   ],
+   "tris": 60,
+   "file": "parts/drone_wires_fl.fbx"
+  },
+  "prop_FL": {
+   "parent": "motor_FL",
+   "position_m": [
+    -0.083,
+    0.072,
+    0.016
+   ],
+   "tris": 29,
+   "file": "parts/drone_prop_fl.fbx"
+  },
+  "disc_FL": {
+   "parent": "motor_FL",
+   "position_m": [
+    -0.083,
+    0.072,
+    0.016
+   ],
+   "tris": 33,
+   "file": "parts/drone_disc_fl.fbx"
+  },
+  "arm_RL": {
+   "parent": "body",
+   "position_m": [
+    -0.02,
+    -0.029,
+    0.0
+   ],
+   "tris": 21,
+   "file": "parts/drone_arm_rl.fbx"
+  },
+  "motor_RL": {
+   "parent": "arm_RL",
+   "position_m": [
+    -0.083,
+    -0.072,
+    0.0
+   ],
+   "tris": 32,
+   "file": "parts/drone_motor_rl.fbx"
+  },
+  "wires_RL": {
+   "parent": "arm_RL",
+   "position_m": [
+    -0.02,
+    -0.029,
+    0.0082
+   ],
+   "tris": 60,
+   "file": "parts/drone_wires_rl.fbx"
+  },
+  "prop_RL": {
+   "parent": "motor_RL",
+   "position_m": [
+    -0.083,
+    -0.072,
+    0.016
+   ],
+   "tris": 29,
+   "file": "parts/drone_prop_rl.fbx"
+  },
+  "disc_RL": {
+   "parent": "motor_RL",
+   "position_m": [
+    -0.083,
+    -0.072,
+    0.016
+   ],
+   "tris": 33,
+   "file": "parts/drone_disc_rl.fbx"
+  },
+  "camera_mount": {
+   "parent": "body",
+   "position_m": [
+    0.0,
+    0.053,
+    0.002
+   ],
+   "tris": 44,
+   "file": "parts/drone_camera_mount.fbx"
+  },
+  "camera": {
+   "parent": "camera_mount",
+   "position_m": [
+    0.0,
+    0.053,
+    0.002
+   ],
+   "tris": 88,
+   "file": "parts/drone_camera.fbx"
+  },
+  "antenna": {
+   "parent": "body",
+   "position_m": [
+    -0.019,
+    -0.037,
+    0.016
+   ],
+   "tris": 38,
+   "file": "parts/drone_antenna.fbx"
+  },
+  "battery_2row": {
+   "parent": "body",
+   "position_m": [
+    0.0,
+    0.0,
+    -0.008
+   ],
+   "tris": 448,
+   "file": "parts/drone_battery_2row.fbx"
+  },
+  "straps_2row": {
+   "parent": "body",
+   "position_m": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "tris": 116,
+   "file": "parts/drone_straps_2row.fbx"
+  },
+  "battery_1row": {
+   "parent": "body",
+   "position_m": [
+    0,
+    0,
+    -0.008
+   ],
+   "tris": 248,
+   "file": "parts/drone_battery_1row.fbx"
+  },
+  "straps_1row": {
+   "parent": "body",
+   "position_m": [
+    0,
+    0,
+    0
+   ],
+   "tris": 100,
+   "file": "parts/drone_straps_1row.fbx"
+  },
+  "decal_top": {
+   "parent": "body",
+   "position_m": [
+    0,
+    -0.028,
+    0.01825
+   ],
+   "tris": 2,
+   "file": "parts/drone_decal_top.fbx",
+   "optional": true,
+   "size_mm": [
+    34,
+    17
+   ],
+   "uv": "0..1; U = drone right (+X), V = towards nose (+Y); text upright when looking from behind",
+   "texture": "fpv_decal_01.png (RGBA 256x128, transparent background; example '01')",
+   "purpose": "drawable zone: replace the texture with the player's drawing"
+  },
+  "top_battery_2row": {
+   "parent": "body",
+   "position_m": [
+    0,
+    -0.006,
+    0.018
+   ],
+   "tris": 448,
+   "file": "parts/drone_top_battery_2row.fbx"
+  },
+  "top_battery_1row": {
+   "parent": "body",
+   "position_m": [
+    0,
+    -0.006,
+    0.018
+   ],
+   "tris": 248,
+   "file": "parts/drone_top_battery_1row.fbx"
+  },
+  "top_straps_2row": {
+   "parent": "body",
+   "position_m": [
+    0,
+    0,
+    0
+   ],
+   "tris": 116,
+   "file": "parts/drone_top_straps_2row.fbx"
+  },
+  "top_straps_1row": {
+   "parent": "body",
+   "position_m": [
+    0,
+    0,
+    0
+   ],
+   "tris": 100,
+   "file": "parts/drone_top_straps_1row.fbx"
+  },
+  "decal_front": {
+   "parent": "body",
+   "position_m": [
+    0,
+    0.032623,
+    0.012312
+   ],
+   "tris": 2,
+   "file": "parts/drone_decal_front.fbx",
+   "optional": true,
+   "size_mm": [
+    22,
+    11
+   ],
+   "texture": "fpv_decal_01.png"
+  },
+  "leg_FR": {
+   "parent": "motor_FR",
+   "position_m": [
+    0.083,
+    0.072,
+    -0.008
+   ],
+   "tris": 13,
+   "file": "parts/drone_leg_fr.fbx"
+  },
+  "leg_RR": {
+   "parent": "motor_RR",
+   "position_m": [
+    0.083,
+    -0.072,
+    -0.008
+   ],
+   "tris": 13,
+   "file": "parts/drone_leg_rr.fbx"
+  },
+  "leg_FL": {
+   "parent": "motor_FL",
+   "position_m": [
+    -0.083,
+    0.072,
+    -0.008
+   ],
+   "tris": 13,
+   "file": "parts/drone_leg_fl.fbx"
+  },
+  "leg_RL": {
+   "parent": "motor_RL",
+   "position_m": [
+    -0.083,
+    -0.072,
+    -0.008
+   ],
+   "tris": 13,
+   "file": "parts/drone_leg_rl.fbx"
+  },
+  "clamp_plate": {
+   "parent": "body",
+   "position_m": [
+    0,
+    0,
+    0
+   ],
+   "tris": 10,
+   "file": "parts/drone_clamp_plate.fbx"
+  },
+  "jaw_R": {
+   "parent": "clamp_plate",
+   "position_m": [
+    0.012,
+    0,
+    -0.012
+   ],
+   "tris": 16,
+   "file": "parts/drone_jaw_r.fbx",
+   "hinge": "local Y (nose axis); Blender sign: negative = open"
+  },
+  "jaw_L": {
+   "parent": "clamp_plate",
+   "position_m": [
+    -0.012,
+    0,
+    -0.012
+   ],
+   "tris": 16,
+   "file": "parts/drone_jaw_l.fbx",
+   "hinge": "local Y (nose axis); Blender sign: positive = open"
+  }
+ },
+ "spin_from_above": {
+  "FL": "CCW",
+  "FR": "CW",
+  "RL": "CW",
+  "RR": "CCW"
+ },
+ "warning": "Do NOT use variants/*_discs: whole drone shares one alpha material, so it sorts wrongly (battery shows through the body, seen in Blender). For a spinning drone use variants/drone_*_noprops.fbx (opaque) plus fpv_drone_discs.fbx (alpha) as a second model.",
+ "combat": {
+  "frame_center_height_m": 0.085,
+  "payload_mount_m": [
+   0,
+   0,
+   -0.0125
+  ],
+  "payload_mount_note": "top of the payload touches this point, x=0 y=0, payload lies along Y",
+  "jaw_open_deg": 35,
+  "jaw_free_drop_deg": 16,
+  "jaw_open_limit_deg": 35,
+  "fits_mm": 54,
+  "thin_payload": {
+   "diameter_mm": 29,
+   "jaw_deg": -15,
+   "payload_center_z_m": -0.048,
+   "note": "rigid jaws cannot press a 29 mm pipe to the plate; it lies in the closed jaws"
+  },
+  "variants": {
+   "closed_props": "variants/drone_combat_{strong_2row|weak_1row}_props.fbx",
+   "closed_spinning": "variants/drone_combat_*_noprops.fbx + fpv_drone_discs.fbx",
+   "open_spinning": "variants/drone_combat_*_noprops_open.fbx + fpv_drone_discs.fbx"
+  }
+ },
+ "non_combat": {
+  "battery_top": "variants/drone_top_{strong_2row|weak_1row}_{props|noprops}.fbx",
+  "battery_bottom": "fpv_drone.fbx and variants/drone_{strong_2row|weak_1row}_*.fbx (old version, kept)"
+ },
+ "mass_g": {
+  "strong_2row": 650,
+  "weak_1row": 550,
+  "breakdown": {
+   "frame": 200,
+   "motor": [
+    33,
+    4
+   ],
+   "prop": [
+    5,
+    4
+   ],
+   "flight_controller_esc": 30,
+   "vtx_antenna": 15,
+   "camera": 10,
+   "receiver": 3,
+   "battery_cell": [
+    25,
+    "8 strong / 4 weak"
+   ],
+   "wires_ties_screws_tape": 40
+  },
+  "source": "docs/model-brief.md section 8 (developer, per DVD this is the developer's decision)",
+  "combat_note": "legs and clamps are not in this breakdown"
+ },
+ "colors": {
+  "prop": "fpv_prop_{black|grey|white|blue|green|red|orange}.png (256, opaque) on parts/drone_prop_*",
+  "disc": "fpv_disc_{black|grey|white|blue|green|red|orange}.png (256, RGBA) on parts/drone_disc_* and fpv_drone_discs.fbx",
+  "player_choice": "player picks one color for the drone; per-motor colors are also possible",
+  "note": "joined *_props variants have fixed colors (FL orange, others black); for a chosen color use *_noprops + parts/drone_prop_* (still) or fpv_drone_discs.fbx (spinning)"
+ },
+ "assembly_order": {
+  "battery_bottom": [
+   "body",
+   "arm_*",
+   "motor_*",
+   "wires_*",
+   "camera_mount",
+   "camera",
+   "antenna",
+   "battery_*",
+   "straps_*",
+   "prop_*"
+  ],
+  "battery_top": [
+   "body",
+   "arm_*",
+   "motor_*",
+   "wires_*",
+   "camera_mount",
+   "camera",
+   "antenna",
+   "top_battery_*",
+   "top_straps_*",
+   "prop_*"
+  ],
+  "combat": [
+   "body",
+   "arm_*",
+   "motor_*",
+   "wires_*",
+   "camera_mount",
+   "camera",
+   "antenna",
+   "leg_*",
+   "clamp_plate",
+   "jaw_*",
+   "top_battery_*",
+   "top_straps_*",
+   "prop_*"
+  ],
+  "optional": [
+   "decal_top (battery_bottom)",
+   "decal_front (battery_top, combat)"
+  ]
+ },
+ "stages": {
+  "battery_bottom": [
+   "stages/drone_stage_01_body.fbx",
+   "stages/drone_stage_02_arms.fbx",
+   "stages/drone_stage_03_motors.fbx",
+   "stages/drone_stage_04_wires.fbx",
+   "stages/drone_stage_05_camera.fbx",
+   "stages/drone_stage_06_antenna.fbx",
+   "stages/drone_stage_07_battery_row1.fbx",
+   "stages/drone_stage_08_battery_full.fbx",
+   "stages/drone_stage_09_straps.fbx",
+   "stages/drone_stage_10_props.fbx"
+  ],
+  "battery_top_strong": [
+   "stages/drone_stage_01_body.fbx",
+   "stages/drone_stage_02_arms.fbx",
+   "stages/drone_stage_03_motors.fbx",
+   "stages/drone_stage_04_wires.fbx",
+   "stages/drone_stage_05_camera.fbx",
+   "stages/drone_stage_06_antenna.fbx",
+   "stages/drone_stage_top_07_battery_row1.fbx",
+   "stages/drone_stage_top_08_battery_full.fbx",
+   "variants/drone_top_strong_2row_noprops.fbx",
+   "variants/drone_top_strong_2row_props.fbx"
+  ],
+  "combat_strong": [
+   "stages/drone_stage_01_body.fbx",
+   "stages/drone_stage_02_arms.fbx",
+   "stages/drone_stage_03_motors.fbx",
+   "stages/drone_stage_04_wires.fbx",
+   "stages/drone_stage_05_camera.fbx",
+   "stages/drone_stage_06_antenna.fbx",
+   "stages/drone_stage_combat_07_legs.fbx",
+   "stages/drone_stage_combat_08_clamps.fbx",
+   "stages/drone_stage_combat_09_battery_row1.fbx",
+   "stages/drone_stage_combat_10_battery_full.fbx",
+   "variants/drone_combat_strong_2row_noprops.fbx",
+   "variants/drone_combat_strong_2row_props.fbx"
+  ],
+  "battery_top_weak": [
+   "stages/drone_stage_01_body.fbx",
+   "stages/drone_stage_02_arms.fbx",
+   "stages/drone_stage_03_motors.fbx",
+   "stages/drone_stage_04_wires.fbx",
+   "stages/drone_stage_05_camera.fbx",
+   "stages/drone_stage_06_antenna.fbx",
+   "stages/drone_stage_top_07_battery_row1.fbx",
+   "variants/drone_top_weak_1row_noprops.fbx",
+   "variants/drone_top_weak_1row_props.fbx"
+  ],
+  "combat_weak": [
+   "stages/drone_stage_01_body.fbx",
+   "stages/drone_stage_02_arms.fbx",
+   "stages/drone_stage_03_motors.fbx",
+   "stages/drone_stage_04_wires.fbx",
+   "stages/drone_stage_05_camera.fbx",
+   "stages/drone_stage_06_antenna.fbx",
+   "stages/drone_stage_combat_07_legs.fbx",
+   "stages/drone_stage_combat_08_clamps.fbx",
+   "stages/drone_stage_combat_09_battery_row1.fbx",
+   "variants/drone_combat_weak_1row_noprops.fbx",
+   "variants/drone_combat_weak_1row_props.fbx"
+  ]
+ },
+ "stages_note": "last two entries (top/combat): straps on = noprops, then props (or separate colored props)",
+ "wear": {
+  "new": "fpv_drone.png",
+  "worn": "fpv_drone_worn.png",
+  "rusty": "fpv_drone_rusty.png",
+  "dirty": "fpv_drone_dirty.png",
+  "note": "same meshes; DVD decision: bottles keep their real colors, drones change only by wear"
+ }
+}
