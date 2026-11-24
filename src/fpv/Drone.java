@@ -84,7 +84,7 @@ public final class Drone {
     private static double windDeg;
     /** Side to side across the screen, as the eye meets it: the way cameras are sold. */
     private static double fov = 120;
-    private static double fisheye = 0.7;
+    private static double fisheye = 0.3;
     private static double rangeM = 400;
 
     /**
@@ -2024,7 +2024,10 @@ public final class Drone {
             // eight hundred and seventy one "touches" for about thirty seconds of skimming,
             // which is the frame rate wearing a different hat - and a summary that counts
             // frames and calls them touches is a document that lies.
-            if (!onGround) groundings++;
+            if (!onGround) {
+                groundings++;
+                if (quad.armed) quad.strike();
+            }
             onGround = true;
             // Skimming is not landing.
             //
@@ -2033,8 +2036,12 @@ public final class Drone {
             // touched seventy six times - so it could never get past about fifty. A quad
             // brushing the ground scrubs a little and keeps going; only one that has actually
             // stopped flying slides to a halt, and that is what the throttle tells us.
-            boolean resting = !quad.armed || quad.throttle < 0.08;
-            if (resting) { quad.vel[0] *= 0.1; quad.vel[1] *= 0.1; }
+            // On its back or its side with a stick pushed over: that is the pilot flipping it
+            // upright, and the sticks are his whatever the throttle says.
+            boolean flipping = quad.armed && quad.bodyAxis(2)[2] < 0.7
+                    && Math.max(Math.abs(quad.stickRoll), Math.abs(quad.stickPitch)) > 0.5;
+            boolean resting = !flipping && (!quad.armed || quad.throttle < 0.08);
+            if (resting) { quad.vel[0] *= 0.1; quad.vel[1] *= 0.1; quad.settle(frameDt); }
             else quad.touch(frameDt);
             if (resting) quad.rate[0] = quad.rate[1] = quad.rate[2] = 0;
             if (!crashed) status = quad.armed ? "idling on the ground" : "landed";

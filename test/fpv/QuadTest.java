@@ -1313,6 +1313,7 @@ public final class QuadTest {
         Quad flat = new Quad();
         flat.armed = true; flat.reset(0, 0, 0.04, 0);
         flat.vel[0] = 10;
+        flat.strike();
         double before = flat.groundSpeed();
         for (int i = 0; i < 30; i++) { flat.touch(1 / 60.0); flat.step(1 / 60.0); }
         check("flat on its belly it skids, " + r(before) + " to " + r(flat.groundSpeed()) + " m/s",
@@ -1326,20 +1327,50 @@ public final class QuadTest {
         check("leaned over, a rim is lower than the belly: " + r(leant.belly()),
                 leant.bodyAxis(0)[2] < -0.4 && leant.belly() > 0.06);
         leant.vel[0] = 10;
-        double lowest = 1;
+        leant.strike();
+        double lowest = 1, fastest = 0;
         for (int i = 0; i < 30; i++) {
-            if (i < 3) leant.touch(1 / 60.0);
             leant.step(1 / 60.0);
             lowest = Math.min(lowest, leant.bodyAxis(2)[2]);
+            fastest = Math.max(fastest, Math.abs(leant.rate[1]));
         }
-        check("so it goes over on its back, up axis down to " + r(lowest), lowest < -0.5);
+        check("it goes over, up axis down to " + r(lowest) + ", at " + r(Math.toDegrees(fastest)) + " deg/s",
+                lowest < 0.2 && Math.toDegrees(fastest) < 520);
+        check("and half a second later the sticks have it again, " + r(Math.toDegrees(leant.rate[1])) + " deg/s",
+                Math.abs(Math.toDegrees(leant.rate[1])) < 40);
+
+        // Dragged along the ground it is not struck again and again.
+        Quad dragged = new Quad();
+        dragged.armed = true; dragged.reset(0, 0, 0.1, 0);
+        dragged.q = new double[] { Math.cos(half), 0, Math.sin(half), 0 };
+        dragged.throttle = 0.5;
+        for (int i = 0; i < 60; i++) { dragged.vel[0] = 4; dragged.touch(1 / 60.0); dragged.step(1 / 60.0); }
+        check("dragged along it does not spin up", Math.abs(Math.toDegrees(dragged.rate[1])) < 40);
 
         // The same at a walking pace is a nudge and not a wreck.
         Quad slow = new Quad();
         slow.armed = true; slow.reset(0, 0, 0.1, 0);
         slow.q = new double[] { Math.cos(half / 2), 0, Math.sin(half / 2), 0 };
-        slow.vel[0] = 0.4;
-        for (int i = 0; i < 30; i++) { if (i < 3) slow.touch(1 / 60.0); slow.step(1 / 60.0); }
-        check("a gentle landing on a tilt is forgiven", slow.bodyAxis(2)[2] > 0.8);
+        slow.vel[0] = 2;
+        slow.strike();
+        check("a gentle landing on a tilt is forgiven", slow.rate[1] == 0 && slow.vel[0] == 2);
+
+        // Left alone it lies flat, from any way it came down.
+        java.util.Random rnd = new java.util.Random(3);
+        double worst = 1;
+        boolean nearer = true;
+        for (int n = 0; n < 300; n++) {
+            Quad lies = new Quad();
+            lies.q = new double[] { rnd.nextGaussian(), rnd.nextGaussian(), rnd.nextGaussian(), rnd.nextGaussian() };
+            double len = 0;
+            for (double v : lies.q) len += v * v;
+            for (int i = 0; i < 4; i++) lies.q[i] /= Math.sqrt(len);
+            double was = lies.bodyAxis(2)[2];
+            for (int i = 0; i < 60; i++) lies.settle(1 / 60.0);
+            worst = Math.min(worst, Math.abs(lies.bodyAxis(2)[2]));
+            nearer &= lies.bodyAxis(2)[2] > 0 == was > -0.2;
+        }
+        check("left alone it lies flat, " + r(worst), worst > 0.999);
+        check("on the side it came down nearer to", nearer);
     }
 }

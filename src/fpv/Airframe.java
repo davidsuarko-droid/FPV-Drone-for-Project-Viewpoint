@@ -27,6 +27,7 @@ import viewpoint.api.render.GpuBuffer;
 import viewpoint.api.render.GpuMesh;
 import viewpoint.api.render.GpuProgram;
 import viewpoint.api.render.GpuTexture;
+import viewpoint.api.render.Picture;
 import viewpoint.api.render.Primitive;
 
 /**
@@ -61,6 +62,7 @@ final class Airframe {
     private static int failures;
     private static GpuProgram program;
     private static GpuTexture skin, blurSkin;
+    private static Picture skinPicture, blurPicture;
     private static final GpuMesh[] mesh = new GpuMesh[9];       // body, blades x4, discs x4
     private static final int[] count = new int[9];
     private static final double[] angle = new double[4];
@@ -71,7 +73,13 @@ final class Airframe {
 
     static void attach(AddonContext ctx) {
         try {
-            reg = ctx.render().draw(DrawPoint.AFTER_OPAQUE, c -> frame(ctx, c));
+            // Here and not in build(): reading a picture is for the main thread only, and drawing
+            // is not on it. Left there, nothing was ever drawn.
+            if (skinPicture == null) {
+                skinPicture = ctx.render().picture(resource("fpv_drone.png"));
+                blurPicture = ctx.render().picture(resource("fpv_drone_alpha.png"));
+            }
+            reg = ctx.render().draw(DrawPoint.AFTER_OPAQUE, Airframe::frame);
         } catch (Throwable t) {
             Main.warn("airframe: this Viewpoint does not let us draw (" + t + ")");
         }
@@ -91,10 +99,10 @@ final class Airframe {
         java.util.Arrays.fill(mesh, null);
     }
 
-    private static void frame(AddonContext ctx, DrawContext c) {
+    private static void frame(DrawContext c) {
         if (failures >= 3 || !Drone.flying()) return;
         try {
-            if (program == null) build(ctx, c.gpu());
+            if (program == null) build(c.gpu());
             draw(c);
         } catch (Throwable t) {
             forget();
@@ -103,10 +111,10 @@ final class Airframe {
         }
     }
 
-    private static void build(AddonContext ctx, Gpu gpu) throws IOException {
+    private static void build(Gpu gpu) throws IOException {
         program = gpu.program(VERTEX, FRAGMENT);
-        skin = gpu.texture(ctx.render().picture(resource("fpv_drone.png")));
-        blurSkin = gpu.texture(ctx.render().picture(resource("fpv_drone_alpha.png")));
+        skin = gpu.texture(skinPicture);
+        blurSkin = gpu.texture(blurPicture);
         float[][] parts = read(resource("airframe.mesh"));
         for (int i = 0; i < mesh.length; i++) {
             GpuBuffer b = gpu.buffer(parts[i].length * 4).upload(parts[i]);

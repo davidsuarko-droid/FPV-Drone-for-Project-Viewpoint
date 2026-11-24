@@ -281,32 +281,59 @@ public final class Quad {
     }
 
     /**
-     * Something of it is on the ground and the motors are running.
+     * It has just arrived on the ground.
      *
-     * Flat on its belly it skids, and the ground takes as much speed as its weight on the ground
-     * allows. Leaned over - and a quad going anywhere is leaned over - the first thing down is
-     * the rim of a propeller, and a rim does not skid: it catches, the drone goes on over it,
-     * and what is left is a tumble. Nothing here decides to tip it over. The ground pulls back
-     * at the rim, the rim is below the centre, and that is the torque.
+     * Flat on its belly it skids. Leaned over - and a quad going anywhere is leaned over - the
+     * first thing down is the rim of a propeller, and a rim does not skid: it catches, and the
+     * drone goes on over it. The blow is once, on arriving. Dealt every frame it was on the
+     * ground, the motors kept feeding it: fourteen hundred degrees a second in the recording,
+     * with the sticks dead for as long as any rim touched anything.
      */
+    public void strike() {
+        double speed = groundSpeed();
+        if (belly() <= 0.045 || speed < 2.5) return;
+        double ex = vel[0] / speed, ey = vel[1] / speed;
+        vel[0] *= 0.6; vel[1] *= 0.6;
+        // About the level axis to the left of the way it was going: the top goes on ahead.
+        double spin = Math.min(8, speed * 0.9);
+        for (int i = 0; i < 3; i++) {
+            double[] b = bodyAxis(i);
+            rate[i] += spin * (-ey * b[0] + ex * b[1]);
+        }
+        struck = 0.2;
+    }
+
+    /** On the ground with the motors running: it takes what its weight on it allows. */
     public void touch(double dt) {
         double speed = groundSpeed();
         if (speed < 0.05) return;
-        double h = belly();
-        boolean rim = h > 0.045;
         double weight = Math.max(0, G - thrustNow * bodyAxis(2)[2] / mass);
-        double lost = rim ? speed * (1 - Math.exp(-6 * dt)) : Math.min(speed, 0.6 * weight * dt);
-        double ex = vel[0] / speed, ey = vel[1] / speed;
-        vel[0] -= ex * lost; vel[1] -= ey * lost;
-        // About the level axis to the left of the way it was going: the top goes on ahead.
-        // 0.08 m is how far out a five inch quad's mass sits.
-        // On its belly the arms either side of the contact hold it level, and it does not tip.
-        double spin = rim ? h * lost / (0.08 * 0.08) : 0;
-        for (int i = 0; i < 3; i++) {
-            double[] b = bodyAxis(i);
-            rate[i] = Math.max(-25, Math.min(25, rate[i] + spin * (-ey * b[0] + ex * b[1])));
-        }
-        if (rim && speed > 2) struck = 0.3;
+        double keep = 1 - Math.min(speed, 0.6 * weight * dt) / speed;
+        vel[0] *= keep; vel[1] *= keep;
+    }
+
+    /**
+     * Left alone on the ground it lies flat, on its belly or on its back, whichever is nearer.
+     * Standing on one propeller at thirty degrees it took off sideways into the ground again.
+     */
+    public void settle(double dt) {
+        double[] up = bodyAxis(2);
+        double side = up[2] < -0.2 ? -1 : 1;
+        double ax = up[1] * side, ay = -up[0] * side;                // up x (0, 0, side)
+        double sin = Math.sqrt(ax * ax + ay * ay);
+        double turn = Math.min(6 * dt, Math.atan2(sin, up[2] * side));
+        if (turn < 1e-6) return;
+        // Dead on its edge there is no nearer way: over its own left.
+        double[] left = bodyAxis(1);
+        if (sin < 1e-6) { ax = left[0]; ay = left[1]; sin = Math.max(1e-6, Math.hypot(ax, ay)); }
+        double c = Math.cos(turn / 2), s = Math.sin(turn / 2) / sin;
+        double x = ax * s, y = ay * s;
+        // A turn of the world, so it goes on the left of the attitude.
+        q = new double[] { c * q[0] - x * q[1] - y * q[2],
+                           c * q[1] + x * q[0] + y * q[3],
+                           c * q[2] + y * q[0] - x * q[3],
+                           c * q[3] + x * q[2] - y * q[1] };
+        normalise();
     }
 
     private void sub(double dt) {
