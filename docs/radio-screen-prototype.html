@@ -332,13 +332,13 @@ const AXES = [
 // click, and then you move the thing on the transmitter that should do it - the same way a sim
 // does it, because that is the only way that works without a manual.
 const ACTIONS = [
-  ['arm', 'Arm', 'взвод моторов; и Disarm, в том числе в воздухе. Либо Throttle в самый низ', 'ПОЛЁТ'],
+  ['arm', 'Arm', 'взвод моторов, и выключение тоже - в том числе в воздухе. Либо газ в самый низ', 'ПОЛЁТ'],
   ['mode', 'Mode', '', 'ПОЛЁТ'],
   ['toggle', 'Drone Out', 'вызвать дрон и убрать обратно', 'ПОЛЁТ'],
-  ['tilt', 'Camera Tilt', 'куда смотрит камера на Frame, 0-60\u00b0; дрон от этого не поворачивается', 'КАМЕРА'],
-  ['beeper', 'Пищалка', 'искать упавший дрон в траве', 'КАМЕРА'],
-  ['safe', 'Release', 'предохранитель замка: снят - следующий щелчок сделает Drop', 'PAYLOAD'],
-  ['drop', 'Drop', 'отцепить Payload в полёте', 'PAYLOAD'],
+  ['tilt', 'Camera Tilt', 'куда смотрит камера на раме, 0-60\u00b0; дрон от этого не поворачивается', 'КАМЕРА'],
+  ['beeper', 'Beeper', 'включить Buzzer на дроне: упавший ищут на звук', 'КАМЕРА'],
+  ['safe', 'Release', 'предохранитель замка: снят - следующим щелчком груз уйдёт', 'PAYLOAD'],
+  ['drop', 'Drop', 'отцепить груз в полёте', 'PAYLOAD'],
   ['fire', 'Remote Fuse', 'подрыв по радио; радиус считается от пилота, а не от дрона', 'PAYLOAD'],
 ];
 // What the mode switch says depends on whether 3D is allowed and on who owns the switch.
@@ -350,7 +350,7 @@ const GROUPS = ['ПОЛЁТ', 'КАМЕРА', 'PAYLOAD'];
 const HELD = { arm: 1, mode: 1, toggle: 1, safe: 1 };
 // Fuses the game already knows how to build.
 const FUSES = [
-  ['timer', 'Timer Fuse', 'ванильный: отсчёт с Drop, по умолчанию 10 с'],
+  ['timer', 'Timer Fuse', 'ванильный: отсчёт со сброса, по умолчанию 10 с'],
   ['sensor', 'Sensor Fuse', 'ванильный: сядь и уйди, сработает на 3-6 клеток'],
   ['remote', 'Remote Fuse', 'ванильный, но радиус от пилота - нужен ретранслятор'],
   ['impact', 'Impact Fuse', 'наш, не предмета: порог по скорости удара'],
@@ -589,7 +589,7 @@ const hasTx = (id) => TX_MODS.find(m => m.id === id).has;
 
 // Add-ons: the ones that open a page of their own once they go on the airframe.
 const MODULES = [
-  { id: 'beep', name: 'ПИЩАЛКА', has: true, tab: 'ПОИСК', from: 'ElectronicsScrap, Battery',
+  { id: 'beep', name: 'Buzzer', has: true, tab: 'ПОИСК', from: 'ElectronicsScrap, Battery',
     what: 'найти дрон в траве' },
   { id: 'relay', name: 'РЕТРАНСЛЯТОР', has: false, tab: 'СВЯЗЬ', from: 'HamRadioMakeShift, RadioTransmitter',
     what: 'дальше летит, подрыв с пульта' },
@@ -597,10 +597,10 @@ const MODULES = [
     what: 'увезти и сбросить то, что подцепил в инвентаре' },
 ];
 const MOD_PANELS = {
-  beep: { title: 'ПОИСК', lede: 'ПИЩАЛКА НА БОРТУ',
+  beep: { title: 'ПОИСК', lede: 'BUZZER НА БОРТУ',
     rows: [['ГРОМКОСТЬ', '95 дБ'], ['СЛЫШНО', 'до 30 м'], ['ПИТАНИЕ', 'от аккумулятора, 2 ч'],
            ['КНОПКА', 'не назначена']],
-    note: 'Упавший в траву дрон находится по писку. Зомби на писк тоже идут.' },
+    note: 'Упавший в траву дрон находится по писку: включается с пульта. Зомби на писк тоже идут.' },
   relay: { title: 'СВЯЗЬ', lede: 'РЕТРАНСЛЯТОР НА КРЫШЕ',
     rows: [['ЗАПАС ДАЛЬНОСТИ', '+180 м'], ['СТЕН ДО ПИЛОТА', '2'], ['ПОДРЫВ С ПУЛЬТА', 'есть'],
            ['КАЧЕСТВО СИГНАЛА', '100%']],
