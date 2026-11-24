@@ -34,10 +34,10 @@ public final class Main {
      * and a version that lies is worse than no version at all.
      */
     /** Series and build count, written here by build.ps1. Do not edit by hand. */
-    public static final String VERSION = "0.5.133";
+    public static final String VERSION = "0.5.144";
 
     /** The commit it was built from, with a + if the working copy had changes. */
-    public static final String BUILD = "903906a+";
+    public static final String BUILD = "2e0e545+";
     private static boolean attached;
 
     public static void main(String[] args) {
@@ -88,6 +88,57 @@ public final class Main {
         }
     }
 
+    /**
+     * Read the transmitter once, for a screen that is open with no drone in the air.
+     *
+     * Polling twice in a frame would have the radio's edge detection see every flick twice, so
+     * something has to stop that. This used to be "only when the addon is not attached", on the
+     * grounds that the drone's own frame polls otherwise - and that was wrong in the case that
+     * matters most. The drone's frame runs only while Viewpoint is drawing, and the setup screen
+     * is most often opened in the plain isometric game, where no frame ever comes. With the
+     * addon attached and no drone in the air, nobody polled at all and every stick on the screen
+     * sat dead still while the same sticks flew the drone perfectly.
+     *
+     * So the guard is the age of the last sample instead. It cannot poll twice in a frame, it
+     * cannot care who is attached, and there is no third case to get wrong.
+     */
+    public static void pollRadio() {
+        try {
+            double age = Drone.radio.sampleAgeMs();
+            if (age < 0 || age > 15) Drone.radio.poll();
+        } catch (Throwable t) { error("pollRadio", t); }
+    }
+
+    /**
+     * The rates curve, sampled from the very function that flies the drone.
+     *
+     * The screen used to print three numbers and call that a rates page, and the pilot said the
+     * obvious thing: he cannot see the curve. A curve is a shape, and a shape has to be drawn.
+     *
+     * It is sampled here rather than worked out in Lua on purpose. Lua drawing a curve of its
+     * own would be a second implementation of the rates, free to drift from the first, and then
+     * the page would be showing a curve the drone does not fly. Forty-one points is enough for
+     * a line a few hundred pixels wide, and it costs nothing: the page asks once a second.
+     *
+     * Not gated on the addon. The curve belongs to the settings, not to a drone in the air, and
+     * the whole point of this screen is that it opens in a plain game.
+     *
+     * "stick,roll,pitch,yaw;" with the rates in degrees a second.
+     */
+    public static String rateCurve() {
+        try {
+            StringBuilder out = new StringBuilder(1200);
+            for (int i = 0; i <= 40; i++) {
+                double s = i / 20.0 - 1.0;
+                out.append(String.format(java.util.Locale.ROOT, "%.3f,%.1f,%.1f,%.1f;", s,
+                        Math.toDegrees(Drone.quad.rateFor(s, Drone.quad.rateRoll)),
+                        Math.toDegrees(Drone.quad.rateFor(s, Drone.quad.ratePitch)),
+                        Math.toDegrees(Drone.quad.rateFor(s, Drone.quad.rateYaw))));
+            }
+            return out.toString();
+        } catch (Throwable t) { error("rateCurve", t); return ""; }
+    }
+
     /** "name,channelCount,calStage,secondsLeft,ch0,ch1,..." for the calibration screen. */
     public static String channels() {
         try { return attached ? Drone.radio.report() : ""; } catch (Throwable t) { return ""; }
@@ -98,8 +149,23 @@ public final class Main {
         catch (Throwable t) { error("launch", t); }
     }
 
+    /** "x,y,level,yaw" of the drone lying in the world, or "" when there is none. */
+    public static String parkedAt() {
+        try { return attached ? Drone.parkedAt() : ""; } catch (Throwable t) { return ""; }
+    }
+
+    /** Take control of the drone lying in the world, from where it lies and as it is. */
+    public static void resume() {
+        try { if (attached) Drone.resume(); } catch (Throwable t) { error("resume", t); }
+    }
+
     public static void land() {
-        try { Drone.land(); } catch (Throwable t) { error("land", t); }
+        try { Drone.leave(); } catch (Throwable t) { error("land", t); }
+    }
+
+    /** The drone's item is gone from the floor it was left on. */
+    public static void pickedUp() {
+        try { Drone.pickedUp(); } catch (Throwable t) { error("pickedUp", t); }
     }
 
     public static void arm(Object on) {
@@ -108,6 +174,76 @@ public final class Main {
 
     public static void mode(Object angle) {
         try { Drone.mode(truth(angle)); } catch (Throwable t) { error("mode", t); }
+    }
+
+    // ---- the debug bench
+
+    /** Draw what the game thinks is in the way, over the picture. */
+    public static void debugOverlay(Object on) {
+        try { Overlay.enabled(truth(on)); } catch (Throwable t) { error("debugOverlay", t); }
+    }
+
+    /** "kind,x1,y1,x2,y2;..." with every place 0..1 of the frame; empty while the view is off. */
+    public static String debugShapes() {
+        try { return attached ? Overlay.shapes() : ""; } catch (Throwable t) { return ""; }
+    }
+
+    /** Build an airframe now, in the settings page's own words. Answers with what was clamped. */
+    public static String applySpec(Object spec) {
+        try {
+            return attached ? Drone.applySpec(spec == null ? "" : String.valueOf(spec)) : "";
+        } catch (Throwable t) {
+            error("applySpec", t);
+            return "";
+        }
+    }
+
+    /** "x,y,side,storey;" for every pane flown through since the last time this was asked. */
+    public static String smashedPanes() {
+        try { return Drone.takeSmashed(); } catch (Throwable t) { error("smashedPanes", t); return ""; }
+    }
+
+    public static void endlessPack(Object on) {
+        try { Drone.endlessPack(truth(on)); } catch (Throwable t) { error("endlessPack", t); }
+    }
+
+    public static void freshPack() {
+        try { if (attached) Drone.freshPack(); } catch (Throwable t) { error("freshPack", t); }
+    }
+
+    public static void uncrash() {
+        try { if (attached) Drone.uncrash(); } catch (Throwable t) { error("uncrash", t); }
+    }
+
+    /** Let the Payload go. */
+    public static void drop() {
+        try { if (attached) Drone.drop(); } catch (Throwable t) { error("drop", t); }
+    }
+
+    /** Put the Target under the mark, or take it away. */
+    public static void target() {
+        try { if (attached) Drone.target(); } catch (Throwable t) { error("target", t); }
+    }
+
+    /** "aim=x,y;fall=s;ahead=m;target=x,y;load=x,y;impact=x,y;miss=m;" - places 0..1 of the frame. */
+    public static String dropAim() {
+        try { return attached ? Drone.dropAim() : ""; } catch (Throwable t) { return ""; }
+    }
+
+    /**
+     * What the drone is carrying: 0 nothing, 1 a charge, 2 live.
+     *
+     * This is the pilot's switch, so the two safeties apply here: a charge will not go live in
+     * the first seconds after control is taken, nor while the drone is close enough to the pilot
+     * to hurt him. Answers with the reason when it refuses, and an empty string when it did it.
+     */
+    public static String payload(Object state) {
+        try {
+            return attached ? Drone.payloadFromPilot((int) num(state)) : "";
+        } catch (Throwable t) {
+            error("payload", t);
+            return "";
+        }
     }
 
     // ---- the setup screen in the game
@@ -127,13 +263,38 @@ public final class Main {
     }
 
     /** One line of `key=value` pairs, the whole input chain as it stands. See Diag. */
+    /**
+     * The whole input chain, as a snapshot. Answers whether or not the addon is attached.
+     *
+     * It used to answer only while attached, which meant the setup screen was blank in a game
+     * where Viewpoint had not started - and setting a transmitter up is exactly what a pilot
+     * does before any of that. None of this needs the renderer: it reads the radio and the
+     * flight model, both of which exist from the moment the mod is loaded.
+     */
     public static String diagnostics() {
-        try { return attached ? Diag.snapshot() : ""; } catch (Throwable t) { return ""; }
+        try { return Diag.snapshot(); } catch (Throwable t) { return ""; }
     }
 
     /** One problem per line: `code|severity|component|evidence|what to do`. Empty when clean. */
     public static String checks() {
-        try { return attached ? Diag.checks() : ""; } catch (Throwable t) { return ""; }
+        try { return Diag.checks(); } catch (Throwable t) { return ""; }
+    }
+
+    /** Look at the drone from where the player stands, instead of out of it. */
+    public static void watch(Object on) {
+        try { Drone.watch(truth(on)); } catch (Throwable t) { error("watch", t); }
+    }
+
+    /** How light it is where the drone is, 0..1. */
+    public static void modelLight(Object level) {
+        try {
+            double l = num(level);
+            if (Double.isFinite(l)) Airframe.light = (float) Math.max(0.02, Math.min(1, l));
+        } catch (Throwable t) { error("modelLight", t); }
+    }
+
+    public static void unbind(Object function) {
+        try { Drone.radio.unbind((int) num(function)); } catch (Throwable t) { error("unbind", t); }
     }
 
     public static void bindCancel() {
@@ -142,7 +303,7 @@ public final class Main {
 
     /** "channel,button,invert;..." for throttle, roll, pitch, yaw, mode, goggles, tilt, arm. */
     public static String bindings() {
-        try { return attached ? Drone.radio.bindings() : ""; } catch (Throwable t) { return ""; }
+        try { return Drone.radio.bindings(); } catch (Throwable t) { return ""; }
     }
 
     /** -1 when nothing is being bound, otherwise the function waiting for a stick. */
@@ -223,12 +384,6 @@ public final class Main {
         try { Drone.indoors(truth(inside)); } catch (Throwable t) { error("indoors", t); }
     }
 
-    public static void obstacleMap(Object ix, Object iy, Object bits) {
-        try {
-            Drone.obstacleMap((int) num(ix), (int) num(iy), bits == null ? null : bits.toString());
-        } catch (Throwable t) { error("obstacleMap", t); }
-    }
-
     public static void worldFacts(Object ix, Object iy, Object squares, Object tops,
                                   Object edges) {
         try {
@@ -242,14 +397,6 @@ public final class Main {
     public static void linkFacts(Object steps) {
         try { Drone.linkFacts(steps == null ? null : steps.toString()); }
         catch (Throwable t) { error("linkFacts", t); }
-    }
-
-    public static void edgeMap(Object ix, Object iy, Object bits, Object panes) {
-        try {
-            Drone.edgeMap((int) num(ix), (int) num(iy),
-                          bits == null ? null : bits.toString(),
-                          panes == null ? null : panes.toString());
-        } catch (Throwable t) { error("edgeMap", t); }
     }
 
     public static void ceiling(Object metres) {

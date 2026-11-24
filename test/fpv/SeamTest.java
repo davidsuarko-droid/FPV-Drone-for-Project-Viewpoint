@@ -24,6 +24,7 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Properties;
 import java.util.Set;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -53,7 +54,139 @@ public final class SeamTest {
         telemetryMatchesTheFieldList(lua);
         theSettingsFileIsOneViewpointWillRead();
         everyLuaNameIsDefinedSomewhere(lua);
+        theBitsMeanTheSameOnBothSides(lua);
+        everyDefaultMatchesTheCode();
         System.out.println("SeamTest: " + checks + " checks passed");
+    }
+
+    /**
+     * The number in the settings file is the number in the code.
+     *
+     * Every setting is read as `field = clamp(s.number("key"), lo, hi, field)` - and the last
+     * argument, the fallback, is the field's own value. So when a key cannot be read at all -
+     * an older Viewpoint, a settings page that failed to build, the catch in readSettings - the
+     * pilot does not fly the file's default. He flies the code's, and nothing says so.
+     *
+     * Four of them had drifted apart before anyone looked: thrust to weight said 4 in the file
+     * and 9 in the code, the pack 1300 against 2600, the wind 0.8 against 0.3, the link 400 m
+     * against 150. The thrust one cost an evening of "the throttle behaves oddly" that no
+     * amount of reading the flight model could have explained, because the flight model was
+     * right and was simply being handed a different drone.
+     *
+     * Both halves are read rather than listed: the pairs come out of readSettings itself and
+     * the values out of the fields by reflection, so adding a setting puts it under this check
+     * without anyone remembering to.
+     *
+     * Not covered: the handful read without clamp (`expo`, `camAngle`), the toggles, and the
+     * channel numbers, which mean "as calibrated" at zero rather than a default at all.
+     */
+    private static void everyDefaultMatchesTheCode() throws Exception {
+        String src = Files.readString(Path.of("src", "fpv", "Drone.java"));
+        String body = src.substring(src.indexOf("private static void readSettings"));
+        body = body.substring(0, body.indexOf("\n    }\n"));
+
+        Properties file = new Properties();
+        try (var in = Files.newInputStream(Path.of("mod", "42", "media", "viewpoint",
+                "addons", "fpv-drone", "settings.properties"))) {
+            file.load(in);
+        }
+
+        Matcher m = Pattern.compile(
+                "(\\w+(?:\\.\\w+)?)\\s*=\\s*(?:\\(int\\)\\s*)?clamp\\(s\\.number\\(\"(\\w+)\"\\),"
+                + "\\s*([-\\d.]+),\\s*([-\\d.]+)").matcher(body);
+        List<String> wrong = new ArrayList<>();
+        int seen = 0;
+        while (m.find()) {
+            String path = m.group(1), key = m.group(2);
+            String want = file.getProperty(key + ".default");
+            if (want == null) { wrong.add(key + ": no default in the file"); continue; }
+            double code = fieldValue(path);
+            // Milliohms on the page, ohms in the model - readSettings divides by a thousand.
+            if (key.equals("packR")) code *= 1000;
+            seen++;
+            if (Math.abs(code - Double.parseDouble(want)) > 1e-6) {
+                wrong.add(key + ": file " + want + ", code " + code + " (" + path + ")");
+            }
+            // And the limits, which are the same limit written in two places. Where they
+            // differed, a file edited by hand could hold a value the page would never let
+            // anyone pick, and nothing would ever say so.
+            checkLimit(wrong, key, "min", m.group(3), file, key.equals("packR"));
+            checkLimit(wrong, key, "max", m.group(4), file, key.equals("packR"));
+        }
+        check(seen + " settings read with a fallback, every default the same on both sides"
+                + (wrong.isEmpty() ? "" : " - WRONG: " + wrong), wrong.isEmpty() && seen > 15);
+    }
+
+    private static void checkLimit(List<String> wrong, String key, String which,
+                                   String inCode, Properties file, boolean milli) {
+        String want = file.getProperty(key + "." + which);
+        if (want == null) return;                       // not every setting states one
+        double code = Double.parseDouble(inCode);
+        if (milli) code = code;                         // packR is in milliohms on both sides
+        if (Math.abs(code - Double.parseDouble(want)) > 1e-6) {
+            wrong.add(key + "." + which + ": file " + want + ", code " + inCode);
+        }
+    }
+
+    /** `quad.twr`, `radio.deadband` or a static of Drone, as a number. */
+    private static double fieldValue(String path) throws Exception {
+        String[] bit = path.split("\\.");
+        Object owner;
+        String name;
+        if (bit.length == 2) {
+            owner = bit[0].equals("quad") ? new Quad() : new Radio();
+            name = bit[1];
+        } else {
+            owner = null;                       // a static of Drone
+            name = bit[0];
+        }
+        java.lang.reflect.Field f = (owner == null ? Drone.class : owner.getClass())
+                .getDeclaredField(name);
+        f.setAccessible(true);
+        return ((Number) f.get(owner)).doubleValue();
+    }
+
+    /**
+     * A bit set in Lua is the bit WorldRules reads.
+     *
+     * Lua writes these as bare numbers - `f = f + 8` - because that is all it can write: it
+     * cannot see a Java constant. WorldRules reads them as names. Nothing joined the two, and
+     * the whole collision system rests on them meaning the same thing. Renumber WINDOW and
+     * GONE in WorldRules, which is a one line change that compiles, and Lua goes on setting the
+     * old numbers: every window in the world quietly becomes a smashed one, or a brick wall,
+     * and the suite stays green.
+     *
+     * This was found by an audit of the project, not by anything failing - which is the point.
+     * It reads the numbers out of the two functions in FPV_OSD.lua that build these bytes and
+     * compares them with the constants, so neither side can be renumbered alone.
+     */
+    private static void theBitsMeanTheSameOnBothSides(Path lua) throws IOException {
+        String src = Files.readString(lua.resolve(Path.of("client", "FPV_OSD.lua")));
+
+        check("the edge bits Lua sets are the ones WorldRules reads",
+                addendsOf(src, "edgeFacts").equals(Set.of(
+                        WorldRules.WINDOW, WorldRules.GONE, WorldRules.FRAME,
+                        WorldRules.BLOCKED, WorldRules.DOOR_OPEN, WorldRules.HOPPABLE)));
+
+        check("and the square bits as well",
+                addendsOf(src, "squareFacts").equals(Set.of(
+                        WorldRules.TREE, WorldRules.SOLID, WorldRules.TRANS,
+                        WorldRules.SQUARE_WINDOW, WorldRules.RAMP)));
+    }
+
+    /** Every `f = f + N` inside one Lua function, as numbers. */
+    private static Set<Integer> addendsOf(String src, String function) {
+        int from = src.indexOf("function " + function + "(");
+        check("FPV_OSD.lua still has " + function, from >= 0);
+        if (from < 0) return Set.of();
+        // To the next top level `end` of that function: it is the first line that is exactly
+        // "end", because everything inside it is indented.
+        int to = src.indexOf("\nend", from);
+        if (to < 0) to = src.length();
+        Set<Integer> out = new LinkedHashSet<>();
+        Matcher m = Pattern.compile("f = f \\+ (\\d+)").matcher(src.substring(from, to));
+        while (m.find()) out.add(Integer.parseInt(m.group(1)));
+        return out;
     }
 
     private static void everyCallHasAWrapper(Path lua) throws IOException {
@@ -154,7 +287,10 @@ public final class SeamTest {
     private static final java.util.Set<String> GLOBALS = java.util.Set.of(
             "addSound", "getCell", "getClimateManager", "getCore", "getFileReader",
             "getFileWriter", "getPlayer", "getTexture", "getText", "getTimestampMs",
-            "getWorld", "isClient", "isKeyDown", "ipairs", "pairs", "pcall", "print",
+            "getGameTime", "getWorld", "instanceItem", "isClient", "isKeyDown", "ipairs",
+            "getTextManager", "table", "math", "string", "HaloTextHelper",
+            "pairs",
+            "pcall", "print",
             "sendClientCommand", "sendServerCommand", "tonumber", "tostring", "type",
             // what a crude reader mistakes for a call
             "function", "and", "not", "or", "return", "then", "else", "elseif", "while",

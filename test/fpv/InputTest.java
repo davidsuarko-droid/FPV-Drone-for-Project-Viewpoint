@@ -31,7 +31,7 @@ package fpv;
 public final class InputTest {
     private static int checks;
 
-    public static void main(String[] args) {
+    public static void main(String[] args) throws Exception {
         modeComesFromAButtonToo();
         axisIsNormalisedAroundItsCentre();
         directionIsAppliedOnce();
@@ -47,6 +47,12 @@ public final class InputTest {
         thePayloadOnlyLogsWhenItChanges();
         swappingThePackChargesIt();
         puttingTheDroneAwayTakesTheFuseOff();
+        theReleaseNeedsTheSafetyOff();
+        theLatchIsDeadOnTheGround();
+        oneFlickIsOneCommand();
+        twoFunctionsOnOneSwitch();
+        aFunctionCanBeTakenOff();
+        comingBackDoesNotMoveIt();
         System.out.println("InputTest: " + checks + " checks passed");
     }
 
@@ -64,6 +70,171 @@ public final class InputTest {
         check("put away: safety back on, charge still hanging", Drone.payload() == 1);
         Drone.land();
         check("and putting it away again changes nothing", Drone.payload() == 1);
+        Drone.payload(0);
+    }
+
+    private static void theLatchIsDeadOnTheGround() throws Exception {
+        Drone.armNear = 0;                                  // both safeties already satisfied,
+        Drone.land();
+        java.lang.reflect.Field f = Drone.class.getDeclaredField("flightSeconds");
+        f.setAccessible(true);                              // as after a real flight
+        f.setDouble(null, 60);
+        Drone.payload(1);
+        Drone.payloadLatch(true);
+        check("a latch left up does nothing on the ground", Drone.payload() == 1);
+        Drone.launch(100, 100, 0, 0);
+        Drone.payloadLatch(true);
+        check("and a flight that begins with it up begins safe", Drone.payload() == 1);
+        Drone.payload(2);
+        Drone.payloadLatch(false);
+        check("latch down is safe, at once", Drone.payload() == 1);
+        Drone.payload(2);
+        Drone.land();
+        Drone.payloadLatch(true);
+        check("landing with the latch up stays safe", Drone.payload() == 1);
+        Drone.payload(0);
+        Drone.armNear = 3;
+    }
+
+    private static void comingBackDoesNotMoveIt() {
+        Drone.launch(100, 200, 1, 90);
+        Drone.quad.pos[0] = 3.4; Drone.quad.pos[1] = -2.2; Drone.quad.pos[2] = 3.1;
+        double x = 103.4, y = 202.2, alt = Drone.LEVEL_M + 3.1;
+        Drone.quad.q = new double[] { 0.6, 0.8, 0, 0 };
+        Drone.quad.mah = 321;
+        Drone.land();
+        Drone.resume();
+        check("it lies as it fell and flies from there as it lay", Math.abs(Drone.quad.q[1] - 0.8) < 1e-9);
+        check("the drone is where it was left",
+                Math.abs(Drone.droneSquareX() - x) < 1e-6 && Math.abs(Drone.droneSquareY() - y) < 1e-6);
+        double now = (Drone.homeLevel() * Drone.LEVEL_M) + Drone.droneUpM();
+        check("and at the height it was left, " + now + " against " + alt, Math.abs(now - alt) < 1e-6);
+        Drone.land();
+
+        // Picked up, it is not there to be flown from there: it goes up from the pilot, as it is.
+        Drone.pickedUp();
+        check("picked up, it lies nowhere", Drone.parkedAt().isEmpty());
+        Drone.resume();
+        check("and cannot be flown from where it lay", !Drone.flying());
+        Drone.launch(50, 60, 0, 0);
+        check("it goes up from the pilot with the pack it had, " + Drone.quad.mah,
+                Drone.droneSquareX() == 50 && Drone.quad.mah == 321);
+        Drone.land();
+        Drone.pickedUp();
+        Drone.launch(50, 60, 0, 0);
+
+        // Out of the goggles in the air: not yet, motors off. Asked twice: now.
+        Drone.quad.armed = true;
+        Drone.leave();
+        check("in the air the motors stop and the goggles stay", Drone.flying() && !Drone.quad.armed);
+        Drone.leave();
+        check("asked again, they come off", !Drone.flying());
+        theItemLiesAsTheDroneLay();
+    }
+
+    /** The three turns put together again the way Viewpoint does, against the drone's own axes. */
+    private static void theItemLiesAsTheDroneLay() {
+        java.util.Random r = new java.util.Random(4);
+        double worst = 0;
+        for (int n = 0; n < 2000; n++) {
+            Quad quad = new Quad();
+            if (n < 8) {
+                quad.reset(0, 0, 0, n * 45);                      // east, west and the rest, level
+            } else {
+                double[] q = new double[4];
+                double len = 0;
+                for (int i = 0; i < 4; i++) { q[i] = r.nextGaussian(); len += q[i] * q[i]; }
+                for (int i = 0; i < 4; i++) q[i] /= Math.sqrt(len);
+                quad.q = q;
+            }
+            double[] t = Drone.itemTurn(quad.q);
+            double a = Math.toRadians(t[0]), b = Math.toRadians(t[1]), c = Math.toRadians(t[2]);
+            double[][] m = times(times(
+                    new double[][] { { 1, 0, 0 }, { 0, Math.cos(a), -Math.sin(a) }, { 0, Math.sin(a), Math.cos(a) } },
+                    new double[][] { { Math.cos(b), 0, Math.sin(b) }, { 0, 1, 0 }, { -Math.sin(b), 0, Math.cos(b) } }),
+                    new double[][] { { Math.cos(c), -Math.sin(c), 0 }, { Math.sin(c), Math.cos(c), 0 }, { 0, 0, 1 } });
+            double[] nose = quad.bodyAxis(0), left = quad.bodyAxis(1), up = quad.bodyAxis(2);
+            // East, up, north against right, up, nose.
+            double[][] want = { { -left[0], up[0], nose[0] }, { -left[2], up[2], nose[2] }, { -left[1], up[1], nose[1] } };
+            for (int i = 0; i < 3; i++) for (int k = 0; k < 3; k++) worst = Math.max(worst, Math.abs(m[i][k] - want[i][k]));
+        }
+        check("the item on the floor lies as the drone lay, off by " + worst, worst < 0.03);
+        Quad east = new Quad();
+        east.reset(0, 0, 0, 0);
+        check("level and facing east is a quarter turn from north", Math.abs(Drone.itemTurn(east.q)[1] - 90) < 0.1);
+    }
+
+    private static double[][] times(double[][] a, double[][] b) {
+        double[][] o = new double[3][3];
+        for (int i = 0; i < 3; i++) for (int k = 0; k < 3; k++) for (int j = 0; j < 3; j++) o[i][k] += a[i][j] * b[j][k];
+        return o;
+    }
+
+    private static void aFunctionCanBeTakenOff() {
+        Radio r = new Radio();
+        r.chPayload = 6; r.payloadButton = 2;
+        r.startBinding(Radio.F_PAYLOAD);
+        r.unbind(Radio.F_PAYLOAD);
+        check("taken off, it is on nothing and nobody is waiting",
+                r.chPayload == -1 && r.payloadButton == 0 && r.binding == -1);
+        check("and has no source to read", !r.hasPayloadSource());
+        Radio again = new Radio();
+        again.load(r.save());
+        check("a function taken off stays off after a restart", again.chPayload == -1);
+        r.unbind(Radio.F_THROTTLE);
+        check("a stick cannot be taken off", r.chThrottle >= 0);
+    }
+
+    private static void twoFunctionsOnOneSwitch() {
+        check("one channel twice is one source", Radio.sameSource(0, 6, 0, 6));
+        check("two channels are two", !Radio.sameSource(0, 6, 0, 7));
+        check("unbound twice is not a clash", !Radio.sameSource(0, -1, 0, -1));
+        check("one button twice is one source", Radio.sameSource(3, -1, 3, 6));
+        check("a button and a channel are two", !Radio.sameSource(3, 6, 0, 6));
+    }
+
+    /** The widths are the ones measured in the pilot's log: 0.10 to 0.23 s of a finger. */
+    private static void oneFlickIsOneCommand() {
+        Drone.flick(true, 0);                               // wherever it was resting
+        int n = 0;
+        for (double t : new double[] { 10, 50, 90 }) {
+            if (Drone.flick(false, t)) n++;
+            if (Drone.flick(true, t + 0.17)) n++;
+        }
+        check("three presses of a button are three commands, got " + n, n == 3);
+        n = 0;
+        if (Drone.flick(false, 200)) n++;
+        if (Drone.flick(true, 260)) n++;
+        check("and a latch acts on each flick, got " + n, n == 2);
+    }
+
+    /**
+     * The release does nothing while the safety is on, and that is the whole arrangement.
+     *
+     * The transmitter has a latch for the charge and a press for the release, the way an
+     * aircraft has a master arm switch and a firing button, and the point of the pair is that
+     * the quick one cannot act alone. Knock the release, brush it, let the switch bounce - the
+     * charge stays on the drone, because what decides is the latch the pilot flipped on purpose
+     * while he was still a long way from his own roof.
+     *
+     * Checked at the only place it can be checked: drop() itself. A test that only asked
+     * whether the switch was read would pass with the interlock deleted.
+     */
+    private static void theReleaseNeedsTheSafetyOff() {
+        Drone.launch(100, 100, 0, 0);
+        Drone.arm(true);
+
+        Drone.payload(1);                                  // hung, and on its safety
+        Drone.drop();
+        check("a charge on its safety does not fall", Drone.payload() == 1);
+
+        Drone.payload(2);                                  // the pilot flips the latch
+        Drone.drop();
+        check("off its safety, the same press lets it go", Drone.payload() == 0);
+
+        Drone.drop();
+        check("and there is nothing left to drop twice", Drone.payload() == 0);
+        Drone.land();
         Drone.payload(0);
     }
 
@@ -216,12 +387,19 @@ public final class InputTest {
         check("a button clears the arm channel", r.chArm == -1);
 
         String[] rows = r.bindings().split(";", -1);
-        check("bindings() carries a row per function, arm last", rows.length == 8);
+        check("bindings() carries a row per function, the safety last", rows.length == 10);
         check("the arm row names its button", rows[7].split(",")[1].equals("12"));
+        // Drop ships bound to nothing at all: a release that arrives by accident is a charge
+        // on the ground, and there is no taking one back.
+        check("drop starts unbound", rows[8].split(",")[0].equals("-1")
+                && rows[8].split(",")[1].equals("0"));
 
         // Out of range must still be refused, or the screen could bind nothing to nothing.
-        r.startBinding(8);
-        check("there is no function eight", r.binding == -1);
+        check("the payload safety starts unbound too", rows[9].split(",")[0].equals("-1")
+                && rows[9].split(",")[1].equals("0"));
+
+        r.startBinding(10);
+        check("there is no function ten", r.binding == -1);
     }
 
     /**

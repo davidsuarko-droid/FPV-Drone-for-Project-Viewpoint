@@ -53,6 +53,7 @@ final class Film {
     }
 
     private void draw(DrawContext ctx) {
+        fpv.Fisheye.draw(ctx);
         if (broken) return;
         double strength = fpv.Drone.filmStrength();
         if (strength <= 0.001) return;          // not flying: not a single instruction spent

@@ -102,6 +102,8 @@ public final class Diag {
         kv(b, "src.mode", source(r.modeButton, r.chMode, r.hasModeSource()));
         kv(b, "src.toggle", source(r.toggleButton, r.chToggle, r.hasToggleSource()));
         kv(b, "src.tilt", r.chTilt >= 0 ? "ch" + (r.chTilt + 1) : "none");
+        kv(b, "src.drop", source(r.dropButton, r.chDrop, r.hasDropSource()));
+        kv(b, "src.payload", source(r.payloadButton, r.chPayload, r.hasPayloadSource()));
         kv(b, "modePos", r.hasModeSource() ? String.valueOf(r.modePos()) : "-");
         kv(b, "armOn", r.hasArmSource() ? (r.armOn() ? "1" : "0") : "-");
 
@@ -122,6 +124,17 @@ public final class Diag {
         num(b, "actRollDps", Math.toDegrees(q.rate[0]), 1);
         num(b, "actPitchDps", Math.toDegrees(q.rate[1]), 1);
         num(b, "actYawDps", -Math.toDegrees(q.rate[2]), 1);
+        // The airframe as the settings have it, so a setting that is quietly wrong can be seen.
+        //
+        // This cost an evening. The pilot flew a drone whose thrust to weight was four while
+        // everything - the physics, the hover point, the climb, every number of it - had been
+        // tuned at nine, and it read as "the throttle behaves oddly, I cannot say how".
+        // Nothing was broken: the setting said four and the model obeyed. A number that
+        // changes how the whole thing flies has to be on a screen somewhere.
+        num(b, "twr", q.twr, 2);
+        num(b, "massKg", q.mass, 3);
+        num(b, "cells", q.cells, 0);
+        num(b, "capacity", q.capacityMah, 0);
         num(b, "linkQ", Drone.linkQuality(), 3);
         num(b, "socPct", q.soc() * 100, 1);
         num(b, "flightS", Drone.flightTime(), 1);
@@ -231,6 +244,21 @@ public final class Diag {
                             "both on channel " + (ch + 1),
                             "bind one of them to another channel");
                     }
+                }
+            }
+            // The switches, against each other and against the sticks.
+            String[] swNames = { "throttle", "roll", "pitch", "yaw", "arm", "mode", "drone out",
+                                 "camera tilt", "drop", "payload" };
+            int[] swCh = { r.chThrottle, r.chRoll, r.chPitch, r.chYaw, r.chArm, r.chMode,
+                           r.chToggle, r.chTilt, r.chDrop, r.chPayload };
+            int[] swBtn = { 0, 0, 0, 0, r.armButton, r.modeButton, r.toggleButton, 0,
+                            r.dropButton, r.payloadButton };
+            for (int i = 0; i < swCh.length; i++) {
+                for (int j = Math.max(i + 1, 4); j < swCh.length; j++) {
+                    if (!Radio.sameSource(swBtn[i], swCh[i], swBtn[j], swCh[j])) continue;
+                    add(b, "SAME_CHANNEL", "error", swNames[i] + "+" + swNames[j],
+                        "both on " + (swBtn[i] > 0 ? "button " + swBtn[i] : "channel " + (swCh[i] + 1)),
+                        "bind one of them to another switch");
                 }
             }
             // Only worth saying when the quad is not being flown: in flight a stick that is off

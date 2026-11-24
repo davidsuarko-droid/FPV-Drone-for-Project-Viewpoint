@@ -18,19 +18,55 @@
      Keys are the three at the top of this file; change them and restart.
 ]]
 
-local KEY_LAUNCH    = Keyboard.KEY_F8     -- put the drone down / pick it up
--- No arm key: the throttle held at the bottom arms it, from a radio or from the keyboard, and
--- F6 is what Rax's cheat menu opens with.
-local KEY_MODE      = Keyboard.KEY_F7     -- acro / angle, for radios with no spare switch
---- Arm and disarm from the keyboard.
+--- Every key the mod uses, in the game's own key bindings screen.
 ---
---- There was no such key at all. The radio arms by holding the throttle down, and anyone
---- flying without a radio - which is every first flight, and the whole keyboard mode - had no
---- way to arm whatsoever: the wizard even printed "keyboard only (F9)" for a key that did not
---- exist. The guard against arming with the throttle up lives in Drone.arm, so this is one
---- line that asks for the opposite of what it is now.
-local KEY_ARM       = Keyboard.KEY_F9
-local KEY_CALIBRATE = Keyboard.KEY_F10    -- окно настройки аппаратуры
+--- They used to be constants at the top of this file with "change them and restart" written
+--- beside them, which is not a setting, it is a note to whoever can edit Lua. Now they go into
+--- the game's Options, Key Bindings, under FPV Drone, and a pilot rebinds them like any other
+--- key in the game - including onto something his left hand can actually reach while his right
+--- is holding a stick.
+---
+--- The defaults are the keys that were hard-coded here before, so nothing moves under anyone
+--- who has got used to them. Names carry the FPV prefix because this table is the game's, not
+--- ours: a binding called "Arm" would sit next to the game's own and mean something else.
+---
+--- Drone Out is the one that matters. It was on the transmitter, taking a switch that an
+--- aircraft would spend on something you need in flight - and this one you press twice a
+--- flight, at the start and at the end, with your hands free and nothing chasing you. The
+--- switches are the scarce thing: the smaller radios have four.
+local BINDS = {
+    { id = "FPV Drone Out",    key = Keyboard.KEY_F8 },
+    { id = "FPV Arm",          key = Keyboard.KEY_F9 },
+    { id = "FPV Flight Mode",  key = Keyboard.KEY_F7 },
+    { id = "FPV Payload",      key = Keyboard.KEY_F6 },
+    { id = "FPV Drop",         key = Keyboard.KEY_F5 },
+    { id = "FPV Target",       key = Keyboard.KEY_F4 },
+    { id = "FPV Collisions",   key = Keyboard.KEY_F3 },
+    { id = "FPV Setup",        key = Keyboard.KEY_F10 },
+}
+
+--- Declare them. The game reads this table when the options screen is built, and the label for
+--- each one comes from UI_optionscreen_binding_<id> - which is why those keys exist in UI.json
+--- with spaces in them, matching how the game writes its own.
+local function declareKeys()
+    if type(keyBinding) ~= "table" then return end
+    table.insert(keyBinding, { value = "[FPV Drone]" })
+    for _, b in ipairs(BINDS) do
+        table.insert(keyBinding, { value = b.id, key = b.key })
+    end
+end
+Events.OnGameBoot.Add(declareKeys)
+
+--- What a binding is set to right now, or its default if the game has not got it yet.
+---
+--- Asked each time rather than cached: a pilot who rebinds a key mid-game expects it to work
+--- at once, and a key press is a rare enough event that one lookup costs nothing.
+local function keyFor(id, fallback)
+    local k = nil
+    pcall(function() k = getCore():getKey(id) end)
+    if type(k) == "number" and k > 0 then return k end
+    return fallback
+end
 
 local THROTTLE_RATE = 1.6                 -- per second, when flying on the keyboard
 
@@ -43,7 +79,8 @@ local noiseTimer = 0
 --- The model holds its "through glass" flag for ten frames, so that Lua gets a chance to break
 --- the pane before the model charges for it again. Read without an edge, that is the same
 --- smash three times over: three cracks for one window.
-local wasSmashed = false
+-- The square the drone was over on the last tick: see the witness in pushSolidMap.
+local lastSquare
 
 --- What is left of the last pane, one down to zero. Set where the glass breaks, read where the
 --- picture is drawn - and kept here, next to the other thing the render loop owns, because a
@@ -60,6 +97,7 @@ local FIELDS = {
     "sig", "time", "dist", "wind", "wx", "wy", "wlevel",
     "clear", "hit", "hitX", "hitY", "hitKph", "m1", "m2", "m3", "m4", "motorC",
     "drift", "sRoll", "sPitch", "sYaw", "homeDeg", "smashed", "radio", "windDeg",
+    "payload", "armWait", "armNear",
 }
 
 --- Split on commas. The pattern always eats the comma, so every step moves forward: a pattern
@@ -390,6 +428,97 @@ function FPVOsd:motors(x, y, size, shares, hot, put, watts)
     put(watt, x + span / 2 - textWidth(watt, size) / 2, y + span / 2 - size / 2, size, warm)
 end
 
+--- Aiming a Drop: where it will land, what you are aiming at, and where it went.
+---
+--- This is the answer to "did I drop on the point or not", and it has to be three marks rather
+--- than one. CCIP says where a Payload let go now would land - it is ahead of the drone, because
+--- the load leaves with the drone's speed and keeps it. The Target is the point being aimed at,
+--- and it has to be put down and stay put, or there is nothing to measure a miss against. The
+--- impact is where it really landed, kept for a few seconds with the Miss Distance beside it.
+---
+--- Every place comes from Java already projected with the renderer's own matrices, 0..1 across
+--- and down, so the marks sit on the ground they mean.
+function FPVOsd:aiming(w, h)
+    if not FPVDroneJ.dropAim then return end
+    local line = FPVDroneJ.dropAim()
+    if not line or line == "" then return end
+
+    local at = {}
+    for pair in string.gmatch(line .. ";", "([^;]*);") do
+        local key, value = string.match(pair, "([^=]*)=(.*)")
+        if key and value then at[key] = value end
+    end
+
+    local function spot(name)
+        local v = at[name]
+        if not v then return nil end
+        local x, y = string.match(v, "([^,]*),([^,]*)")
+        if not x or not y then return nil end
+        return tonumber(x) * w, tonumber(y) * h
+    end
+
+    local function label(text, x, y, r, g, b)
+        if FPVGlyph and FPVGlyph.ready() then
+            FPVGlyph.draw(self, text, x, y, math.max(10, h * 0.022), r, g, b, 0.95)
+        else
+            self:drawText(text, x, y, r, g, b, 0.95, UIFont.Small)
+        end
+    end
+
+    local function cross(x, y, size, r, g, b)
+        self:drawLine2(x - size, y, x - size * 0.3, y, 0.9, r, g, b)
+        self:drawLine2(x + size * 0.3, y, x + size, y, 0.9, r, g, b)
+        self:drawLine2(x, y - size, x, y - size * 0.3, 0.9, r, g, b)
+        self:drawLine2(x, y + size * 0.3, x, y + size, 0.9, r, g, b)
+    end
+
+    local function ring(x, y, size, r, g, b)
+        local n = 10
+        local prevX, prevY
+        for i = 0, n do
+            local a2 = i / n * math.pi * 2
+            local px, py = x + math.cos(a2) * size, y + math.sin(a2) * size
+            if prevX then self:drawLine2(prevX, prevY, px, py, 0.9, r, g, b) end
+            prevX, prevY = px, py
+        end
+    end
+
+    local size = math.max(6, h * 0.018)
+
+    -- The Target first, so the mark that moves is drawn over the one that does not.
+    local tx, ty = spot("target")
+    if tx then
+        ring(tx, ty, size * 1.4, 1, 0.85, 0.3)
+        cross(tx, ty, size * 0.7, 1, 0.85, 0.3)
+    end
+
+    local ax, ay = spot("aim")
+    if ax then
+        cross(ax, ay, size, 1, 1, 1)
+        ring(ax, ay, size * 0.45, 1, 1, 1)
+        -- How far ahead it will land and how long it falls: the two numbers that turn a mark
+        -- into a decision. Without them the pilot cannot tell a mark eight metres ahead from
+        -- one eighty metres ahead.
+        local ahead, fall = tonumber(at["ahead"] or ""), tonumber(at["fall"] or "")
+        if ahead and fall then
+            label(string.format("%.0fM %.1fS", ahead, fall), ax + size * 1.6, ay - size, 1, 1, 1)
+        end
+    end
+
+    local lx, ly = spot("load")
+    if lx then ring(lx, ly, size * 0.3, 1, 1, 1) end
+
+    local ix, iy = spot("impact")
+    if ix then
+        cross(ix, iy, size * 1.2, 1, 0.33, 0.27)
+        ring(ix, iy, size * 0.8, 1, 0.33, 0.27)
+        local miss = tonumber(at["miss"] or "")
+        if miss then
+            label(string.format("MISS %.1fM", miss), ix + size * 1.6, iy - size, 1, 0.33, 0.27)
+        end
+    end
+end
+
 --- The arrow home.
 ---
 --- A distance on its own answers half the question. Out past the second street a pilot knows
@@ -500,6 +629,16 @@ function FPVOsd:render()
     local cx, cy = w / 2, h / 2
     local lowBattery = T.soc < 25
     local noSignal = T.sig < 25
+
+    -- The collision view goes under the instruments.
+    --
+    -- Under, because it belongs to the picture rather than to the goggles: it is what the game
+    -- believes about the world, and the instruments are what we believe about the drone. Drawn
+    -- over the readings it would hide the very numbers a test is being run to read.
+    FPVDebug.draw(self)
+
+    -- Aiming marks belong to the picture as well: they stand on the ground, not on the glass.
+    self:aiming(w, h)
 
     self:horizon(cx, cy, T.roll, T.pitch, h / 110)
 
@@ -692,6 +831,30 @@ function FPVOsd:render()
         put(T.crashed == 1 and "CRASHED" or (T.armed == 1 and
                 (T.angle == 2 and "3D" or (T.angle == 1 and "ANGLE" or "ACRO")) or "DISARMED"),
                 x0, by - step * 2 - r * 0.4, big, T.crashed == 1 or T.armed == 0)
+
+        -- And over the mode, the same size: what is hanging underneath.
+        --
+        -- Only when something is. An empty line there every flight would be a word the eye
+        -- learns to skip, and this is the one word it must never skip - so it is absent while
+        -- the drone carries nothing, white while the charge is hung and safe, and red the
+        -- moment its fuse is live. Red is kept for exactly this kind of thing on this screen:
+        -- one colour, so that red can mean something.
+        local carrying = T.payload or 0
+        if carrying >= 1 then
+            put("BOMB", x0, by - step * 3 - r * 0.4, big, carrying >= 2)
+            -- And why it cannot be made live yet.
+            --
+            -- Two guards, two different faults: seconds, because the moment control is taken is
+            -- where the game hitches and where our own faults land; metres, because a drone that
+            -- lives in the world can be standing right next to the pilot when he connects to it.
+            -- A switch that does nothing has to say why, or it reads as broken.
+            local wait, near = T.armWait or 0, T.armNear or 0
+            if carrying == 1 and (wait > 0 or near > 0) then
+                local why = wait > 0 and string.format("SAFE %.0fS", wait)
+                        or string.format("SAFE %.0fM", near)
+                put(why, x0, by - step * 3 + r * 0.5, r, false)
+            end
+        end
 
         -- The lens back on one line at the top, where it was and where there is room.
         --
@@ -886,35 +1049,266 @@ local function playerYawDegrees(p)
     return a
 end
 
+--- The drone as a thing lying on a floor.
+---
+--- The model is put on the square the flight ended over, and taken away again when the pilot
+--- connects back to it. The world object is kept by reference rather than searched for: the
+--- square hands it back when it is created, and holding that is both cheaper and surer than
+--- walking a square's contents looking for something that looks like ours.
+FPVDrone = FPVDrone or {}
+
+local parkedObject, parkedSquare
+
+--- Every drone model we have put in the world.
+---
+--- One drone cannot be in two places, so a second model on the ground is always a leftover - the
+--- bench puts one down to be looked at, a landing puts one down where the flight ended, and
+--- neither knew about the other. Keeping the list means the leftovers can be swept up, and
+--- means picking the drone up takes away whatever is lying about rather than one remembered
+--- object.
+local placed = {}
+
+--- The "x,y,level,yaw" the model on the floor was made for, or nil when there is none.
+local placedAt = nil
+
+--- Note a model we put in the world, so it can be taken away again.
+function FPVDrone.remember(sq, obj)
+    if sq and obj then placed[#placed + 1] = { sq = sq, obj = obj } end
+end
+
+--- The drone models lying on a square, however they came to be there.
+local function dronesOn(sq)
+    local found = {}
+    local objs = sq and sq.getWorldObjects and sq:getWorldObjects()
+    if not objs then return found end
+    for i = 0, objs:size() - 1 do
+        local o = objs:get(i)
+        local item = o and o.getItem and o:getItem()
+        if item and item.getFullType and item:getFullType() == "Base.FPVDrone" then
+            found[#found + 1] = o
+        end
+    end
+    return found
+end
+
+--- Whether ours has been seen lying where it was put: until it has, not seeing it says nothing.
+local seenLying = false
+
+--- Take away every drone model we put down. Returns how many there were.
+function FPVDrone.clearParked()
+    local n = 0
+    for i = #placed, 1, -1 do
+        local it = placed[i]
+        -- A square can be unloaded between leaving the drone and coming back for it, and the
+        -- object can already be gone. Neither is worth an error on the one key that gets the
+        -- pilot back into the goggles, so the removal is allowed to fail quietly.
+        if it.sq and it.obj and pcall(function() it.sq:removeWorldObject(it.obj) end) then
+            n = n + 1
+        end
+        -- And again by what is there now. A square that was unloaded and came back has the same
+        -- drone on it as a different object, and the one remembered removes nothing.
+        pcall(function()
+            local sq = getCell():getGridSquare(it.sq:getX(), it.sq:getY(), it.sq:getZ())
+            for _, o in ipairs(dronesOn(sq)) do sq:removeWorldObject(o) end
+        end)
+        placed[i] = nil
+    end
+    seenLying = false
+    parkedObject, parkedSquare = nil, nil
+    placedAt = nil
+    return n
+end
+
+--- Every drone model lying near the pilot, whoever put it there.
+---
+--- The list above only knows what this run of the game put down. A drone left on the floor by
+--- an earlier session is still on that floor, and after a change of scale it is on it at the
+--- wrong size - which is exactly how the pilot ended up with a two metre drone he could not
+--- get rid of. So the sweep looks at the squares themselves rather than at our own memory.
+function FPVDrone.sweepParked(radius)
+    radius = radius or 12
+    local p, cell = getPlayer(), getCell()
+    if not p or not cell then return 0 end
+    local px, py, pz = math.floor(p:getX()), math.floor(p:getY()), p:getZ()
+    local n = 0
+    for dx = -radius, radius do
+        for dy = -radius, radius do
+            local sq = cell:getGridSquare(px + dx, py + dy, pz)
+            local objs = sq and sq.getWorldObjects and sq:getWorldObjects()
+            if objs then
+                for i = objs:size() - 1, 0, -1 do
+                    local o = objs:get(i)
+                    local item = o and o.getItem and o:getItem()
+                    local full = item and item.getFullType and item:getFullType()
+                    if full == "Base.FPVDrone" then
+                        if pcall(function() sq:removeWorldObject(o) end) then n = n + 1 end
+                    end
+                end
+            end
+        end
+    end
+    return n
+end
+
+function FPVDrone.showParked()
+    local at = FPVDroneJ.parkedAt and FPVDroneJ.parkedAt() or ""
+    if at == "" then return false end
+    local n = {}
+    for part in string.gmatch(at .. ",", "([^,]*),") do n[#n + 1] = tonumber(part) end
+    local x, y, level = n[1], n[2], n[3]
+    if not x or not level then return false end
+    local cell = getCell()
+    local sq = cell and cell:getGridSquare(math.floor(x), math.floor(y), level)
+    if not sq then
+        -- The square is not loaded. Say nothing and try again next tick: printing this every
+        -- tick would be thousands of lines, and the square usually arrives a moment later.
+        return false
+    end
+    -- Inside the square, where the drone actually was, not in its corner.
+    --
+    -- The item is made first and asked for its world object afterwards, rather than taking what
+    -- AddWorldInventoryItem returns: that return is a ComboItem, and handing a ComboItem to
+    -- removeWorldObject throws. It threw on every F8 back into the goggles.
+    local item = instanceItem("Base.FPVDrone")
+    if not item then
+        print("[FPVDrone] parked: Base.FPVDrone did not instance - is the item script loaded?")
+        return true     -- said once: this runs every tick until it answers true
+    end
+    sq:AddWorldInventoryItem(item, x - math.floor(x), y - math.floor(y), n[8] or 0)
+    -- The way it lay: three turns Java worked out, see Drone.itemTurn. Left alone, the game lays
+    -- every dropped thing down at a random angle.
+    item:setWorldXRotation(n[5] or 0)
+    item:setWorldZRotation(n[6] or 0)
+    item:setWorldYRotation(n[7] or 0)
+    parkedObject = item.getWorldItem and item:getWorldItem() or nil
+    parkedSquare = sq
+    FPVDrone.remember(sq, parkedObject)
+    print("[FPVDrone] parked at " .. at)
+    return true
+end
+
+--- Make what is on the floor match what the drone side says, once a tick.
+---
+--- The model used to be put down by whoever handled the key and taken away by whoever handled
+--- the key, which meant two call sites that had to agree - and they did not: F8 knew about a
+--- parked drone and the switch on the transmitter did not, so flicking the switch left a model
+--- lying there and made a second drone. There is no agreeing to do if nobody decides anything:
+--- Java owns "is there a drone on the floor and where", and this reflects it.
+---
+--- And it is one drone. Picked up off the floor it is no longer lying there to be flown from
+--- there; sent up out of the bag it is no longer in the bag.
+local wasOut, lastAt = false, ""
+function FPVDrone.syncParked()
+    local at = (FPVDroneJ.parkedAt and FPVDroneJ.parkedAt()) or ""
+    local out = FPVDroneJ.flying()
+    if out and not wasOut and lastAt == "" then FPVDrone.takeFromBag() end
+    wasOut, lastAt = out, at
+    if at == (placedAt or "") then
+        if at ~= "" and placed[1] then
+            local sq = getCell():getGridSquare(placed[1].sq:getX(), placed[1].sq:getY(), placed[1].sq:getZ())
+            if sq then
+                if #dronesOn(sq) > 0 then
+                    seenLying = true
+                elseif seenLying then
+                    print("[FPVDrone] picked up: the drone is with the pilot now")
+                    placed, placedAt, seenLying = {}, nil, false
+                    FPVDroneJ.pickedUp()
+                    lastAt = ""
+                end
+            end
+        end
+        return
+    end
+    -- Whatever is down there belongs to a state we are no longer in.
+    FPVDrone.clearParked()
+    placedAt = nil
+    if at ~= "" and FPVDrone.showParked() then placedAt = at end
+end
+
+--- The drone in the pilot's bag is the one that has just gone up. With none there it goes up
+--- all the same: until it can be found or built, a drone nobody owns is how the mod is tried.
+function FPVDrone.takeFromBag()
+    pcall(function()
+        local p = getPlayer()
+        local item = p:getInventory():getFirstTypeRecurse("Base.FPVDrone")
+        if not item then return end
+        p:removeFromHands(item)
+        item:getContainer():Remove(item)
+        print("[FPVDrone] out of the bag and into the air")
+    end)
+end
+
+--- Take the parked model away, and say whether there was one.
+function FPVDrone.takeParked()
+    local at = FPVDroneJ.parkedAt and FPVDroneJ.parkedAt() or ""
+    if at == "" then return false end
+    -- Everything, not just the one we remembered: see `placed`.
+    FPVDrone.clearParked()
+    return true
+end
+
 local function onKey(key)
-    if not FPVDroneJ or not FPVDroneJ.ready() then return end
-    if key == KEY_LAUNCH then
+    if not FPVDroneJ then return end
+
+    -- The setup window first, and before the check below.
+    --
+    -- Setting a transmitter up happens before any of the flying: in a plain game, with Viewpoint
+    -- not started and no drone anywhere. This used to sit behind "is the addon attached", so in
+    -- that game F10 did nothing at all - no window, no message, nothing to tell the pilot why.
+    -- Everything else here commands a drone and does need the addon.
+    if key == keyFor("FPV Setup", Keyboard.KEY_F10) then
+        if FPVSetup and FPVSetup.toggle then
+            FPVSetup.toggle()
+        else
+            print("[FPVDrone] F10: the setup window is not loaded (FPV_Setup.lua), doing nothing")
+        end
+        return
+    end
+
+    -- Nothing below this line works without the addon, and until now the key simply did
+    -- nothing - which is how a whole evening went on the pilot pressing F8 at a drone that was
+    -- never there. Viewpoint keeps an addon switched off after its jar changes until it is
+    -- accepted again, so after every build of ours this is exactly the state the game is in,
+    -- and silence is the worst possible answer to it.
+    if not FPVDroneJ.ready() then
+        local why = getText("UI_FPV_NoAddon")
+        print("[FPVDrone] " .. why)
+        if HaloTextHelper and HaloTextHelper.addBadText then
+            local p = getPlayer()
+            if p then HaloTextHelper.addBadText(p, why) end
+        end
+        return
+    end
+    if key == keyFor("FPV Drone Out", Keyboard.KEY_F8) then
         if FPVDroneJ.flying() then
             FPVDroneJ.land()
         else
             local p = getPlayer()
             if not p then return end
             kbThrottle = 0
-            FPVDroneJ.launch(p:getX(), p:getY(), p:getZ(), playerYawDegrees(p))
+            -- A drone left on a floor is still there. Coming back to it means connecting to it
+            -- where it lies, with the pack as empty as it was - not getting a fresh one out of
+            -- a pocket. Only when there is nothing parked does a flight start at the pilot.
+            -- The model on the floor is not asked and not touched here: syncParked below
+            -- puts it down and takes it away from whatever the drone side says.
+            if ((FPVDroneJ.parkedAt and FPVDroneJ.parkedAt()) or "") ~= "" then
+                FPVDroneJ.resume()
+            else
+                FPVDroneJ.launch(p:getX(), p:getY(), p:getZ(), playerYawDegrees(p))
+            end
         end
-    elseif key == KEY_ARM then
+    elseif key == keyFor("FPV Arm", Keyboard.KEY_F9) then
         FPVDroneJ.arm(T.armed ~= 1)
-    elseif key == KEY_MODE then
+    elseif key == keyFor("FPV Collisions", Keyboard.KEY_F3) then
+        print("[FPVDrone] collision view: " .. tostring(FPVDebug.toggleHitboxes()))
+    elseif key == keyFor("FPV Target", Keyboard.KEY_F4) then
+        FPVDroneJ.target()
+    elseif key == keyFor("FPV Drop", Keyboard.KEY_F5) then
+        FPVDroneJ.drop()
+    elseif key == keyFor("FPV Payload", Keyboard.KEY_F6) then
+        FPVDroneJ.payload(((T.payload or 0) + 1) % 3)
+    elseif key == keyFor("FPV Flight Mode", Keyboard.KEY_F7) then
         FPVDroneJ.mode(T.angle ~= 1)
-    elseif key == KEY_CALIBRATE then
-        -- The window, or nothing at all.
-        --
-        -- The fallback used to be FPVDroneJ.calibrate(), which is the old in-game wizard: it
-        -- takes the sticks and the camera for its countdown and gives nothing back until it is
-        -- finished. That is what "F10 froze everything and the calibration started by itself"
-        -- is - not a hang, but a wizard nobody asked for, started because the window was not
-        -- there to open. A missing window is a bug to be read in the console, not a reason to
-        -- take the game away from the pilot.
-        if FPVSetup and FPVSetup.toggle then
-            FPVSetup.toggle()
-        else
-            print("[FPVDrone] F10: the setup window is not loaded (FPV_Setup.lua), doing nothing")
-        end
     end
 end
 
@@ -1175,7 +1569,16 @@ local function squareFacts(sq, hasWindow, ax, ay)
     -- you are about to fly into; above that is a ceiling you fly under.
     local rampM = rampSurface(sq, ax, ay)
     local overhead = rampM and (rampM - droneHeightM()) or 0
-    if rampM and overhead > STEP_UP and overhead < 1.3 then f = f + 16 end
+    if rampM and overhead > STEP_UP and overhead < 1.3 then
+        -- Unless there is a flight under the drone in this same column. Then this is the next
+        -- flight up, a storey over the steps being climbed, and not a riser in front of it. It
+        -- stopped the climb on every storey but the last, which has no next flight.
+        local lower = tryNum(function()
+            local b = getCell():getGridSquare(sq:getX(), sq:getY(), sq:getZ() - 1)
+            return rampSurface(b, ax, ay)
+        end, nil)
+        if not (lower and lower <= droneHeightM() + STEP_UP) then f = f + 16 end
+    end
 
     -- Only worth measuring when something see-through and solid is standing there - and on a
     -- staircase square, the height reported is the staircase's own surface over the world
@@ -1387,10 +1790,12 @@ local function pushSolidMap()
         return sq or nil
     end
 
-    -- Nine squares, in reading order from (dx -1, dy -1): what stands in each, and how tall.
+    -- Twenty-five squares, in reading order from (dx -2, dy -2): what stands in each, and how
+    -- tall. Five across rather than three so there are two squares of warning on every side;
+    -- see the note on BLOCK in Drone.java for which lines that really adds.
     local squares, tops, n = {}, {}, 1
-    for dy = -1, 1 do
-        for dx = -1, 1 do
+    for dy = -2, 2 do
+        for dx = -2, 2 do
             local here = at(dx, dy)
             local windowed = here ~= nil and (
                     hasWindowBetween(here, at(dx, dy - 1))
@@ -1410,12 +1815,10 @@ local function pushSolidMap()
 
     -- And the lines between squares. Two bits a square - the line along its north side and the
     -- line along its west side - name every edge in the grid exactly once, with none asked
-    -- about twice. A 4x4 block starting one square before the drone reaches a square past it
-    -- in both directions, which is the margin the flight model needs to catch a wall it would
-    -- otherwise cross inside a single frame.
+    -- about twice. Which lines that covers is written on BLOCK in Drone.java.
     local edges, e = {}, 1
-    for dy = -1, 2 do
-        for dx = -1, 2 do
+    for dy = -2, 2 do
+        for dx = -2, 2 do
             local sq = at(dx, dy)
             edges[e] = string.format("%02x", edgeFacts(sq, at(dx, dy - 1)))
             edges[e + 1] = string.format("%02x", edgeFacts(sq, at(dx - 1, dy)))
@@ -1425,76 +1828,58 @@ local function pushSolidMap()
     FPVDroneJ.worldFacts(ix, iy, table.concat(squares), table.concat(tops, ","),
             table.concat(edges))
 
-    -- Glass gives way to something arriving fast enough. The flight model has already decided
-    -- - it is the one that knows the speed into the pane rather than over the ground - and
-    -- only the game thread may break it.
-    if (T.smashed or 0) == 1 and not wasSmashed then
-        -- The crack, first, and whatever else happens.
-        --
-        -- It used to be played inside "if the window object was found and is whole", which is
-        -- why it sometimes did not sound at all: find the wrong square and nothing happens -
-        -- no glass, no noise, no crack - and from the pilot's chair that looks like the sound
-        -- being unreliable. The flight model has already decided this was glass and taken a
-        -- third of the speed for it; the pilot is owed the sound whether or not Lua then
-        -- manages to find the pane in the world.
+    -- Glass gives way to something arriving fast enough. The flight model has decided that, and
+    -- names the pane: a square, which of its sides, and the storey. Nothing to search for. The
+    -- storey below is tried because a drone a few centimetres over the floor line is on the
+    -- storey above the window it is going through.
+    for px, py, side, pl in string.gmatch(FPVDroneJ.smashedPanes() or "",
+            "(-?%d+),(-?%d+),(%d),(-?%d+);") do
+        px, py, side, pl = tonumber(px), tonumber(py), tonumber(side), tonumber(pl)
         FPVSound.glass(T.wx or 0, T.wy or 0, T.wlevel or 0)
-
-        -- And now the pane itself, which does need the right square.
-        --
-        -- Looked for across both storeys and across the corner. The square was taken from the
-        -- push vector alone, and two squares that meet only at a corner have no edge between
-        -- them, so getWindowTo answers nothing: a pane taken on the diagonal was never broken,
-        -- never made a noise, and never told anyone why. The storey below is tried because a
-        -- drone a few centimetres over the floor line is on the storey above the window it is
-        -- going through.
-        -- One pane: the one across the edge that was crossed.
-        --
-        -- The model now names a square that shares an edge with the drone's own - it steps
-        -- only along the dominant axis of the push - so there is nothing to search for and
-        -- nothing to guess. The search that used to be here broke whichever pane it found
-        -- first, which on a diagonal approach could be a window in the next room: the effect
-        -- played, the log said nothing was missing, and the window the pilot had just flown
-        -- through was still whole. Two storeys are still tried, because a drone a few
-        -- centimetres over the floor line belongs to the storey above the window it crosses.
-        local hx, hy = math.floor(T.hitX or 0), math.floor(T.hitY or 0)
+        local ox, oy = px, py
+        if side == 0 then oy = py - 1 else ox = px - 1 end
         local window, pane
-        for _, l in ipairs({ lvl, lvl - 1 }) do
-            if not window then
-                local a = cell:getGridSquare(ix, iy, l)
-                local b = cell:getGridSquare(hx, hy, l)
-                if a and b then
-                    local got
-                    pcall(function() got = a:getWindowTo(b) end)
-                    if not got then pcall(function() got = b:getWindowTo(a) end) end
-                    if got then window, pane = got, l end
-                end
+        for _, l in ipairs({ pl, pl - 1 }) do
+            local a = cell:getGridSquare(px, py, l)
+            local b = cell:getGridSquare(ox, oy, l)
+            if not window and a and b then
+                local got
+                pcall(function() got = a:getWindowTo(b) end)
+                if not got then pcall(function() got = b:getWindowTo(a) end) end
+                if got then window, pane = got, l end
             end
         end
         if window then
-            local whole = tryNum(function()
+            if tryNum(function()
                 return (window:isDestroyed() or window:isSmashed() or window:IsOpen()) and 0 or 1
-            end, 1) == 1
-            if whole then
+            end, 1) == 1 then
                 pcall(function() window:smashWindow() end)
-                -- Which pane, out loud. The pilot reported the effect playing while the window
-                -- stayed whole, and the only way to tell "we broke the wrong one" from "it did
-                -- not break" is to write down which one was asked.
                 print(string.format("[FPVDrone] glass: smashed the pane between %d,%d and %d,%d on %d",
-                        ix, iy, hx, hy, pane))
+                        px, py, ox, oy, pane))
                 -- The noise, which is for the zombies rather than for the ears.
-                pcall(function() addSound(getPlayer(), hx, hy, pane, 18, 18) end)
+                pcall(function() addSound(getPlayer(), px, py, pane, 18, 18) end)
             end
         else
-            -- Flown through glass that is still whole: the model charged for the pane and the
-            -- world kept it. Said out loud, because it is the one thing left that can still go
-            -- wrong here and it cannot be seen from the cockpit - the drone goes through either
-            -- way. If this line never appears again, the corner and the storey below between
-            -- them found every pane.
             print(string.format("[FPVDrone] glass: no pane found between %d,%d and %d,%d on %d",
-                    ix, iy, hx, hy, lvl))
+                    px, py, ox, oy, pl))
         end
     end
-    wasSmashed = (T.smashed or 0) == 1
+
+    -- The witness. If the drone is now on the far side of something the game calls a wall, that
+    -- is a hole in the model, and this line says where and which way it was flown through.
+    local here = at(0, 0)
+    if here and lastSquare and here ~= lastSquare and (T.flying or 0) == 1
+            and here:getZ() == lastSquare:getZ()
+            and math.abs(here:getX() - lastSquare:getX()) + math.abs(here:getY() - lastSquare:getY()) == 1 then
+        local f = edgeFacts(lastSquare, here)
+        local function has(bit) return math.floor(f / bit) % 2 == 1 end
+        if has(8) and not has(1) and not has(4) and not has(16) and not has(32) then
+            print(string.format("[FPVDrone] WALL PASSED from %d,%d to %d,%d on %d facts %d at %.2f,%.2f,%.2f nose %.0f %.0f km/h",
+                    lastSquare:getX(), lastSquare:getY(), here:getX(), here:getY(), here:getZ(), f,
+                    T.wx, T.wy, T.wlevel, T.yaw or 0, T.kph or 0))
+        end
+    end
+    lastSquare = here
 
 
     -- Under a roof there is no weather wind, so the flight model is told where it is.
@@ -1550,6 +1935,10 @@ local function onTick()
     local p = getPlayer()
     if p then FPVDroneJ.pilot(p:getX(), p:getY(), p:getZ(), playerYawDegrees(p)) end
 
+    -- The drone lying on the floor, whoever put it there - a key, a switch on the transmitter,
+    -- or the bench. One place, so the two paths cannot drift apart again.
+    pcall(FPVDrone.syncParked)
+
     if not FPVDroneJ.flying() then return end
 
     slowTick = slowTick + 1
@@ -1557,6 +1946,11 @@ local function onTick()
         slowTick = 0
         pcall(pushWind)
         pcall(pushLinkPath)
+        pcall(function()
+            local sq = getCell():getGridSquare(math.floor(T.wx), math.floor(T.wy), math.floor(T.wlevel))
+                    or p:getCurrentSquare()
+            FPVDroneJ.modelLight(sq:getLightLevel(0))
+        end)
     end
     pcall(pushSolidMap)
     pcall(pushLevels)
@@ -1595,6 +1989,14 @@ local function onStart()
     osd:initialise()
     osd:instantiate()
     osd:addToUIManager()
+    -- The OSD covers the whole screen, and a window that covers the whole screen takes every
+    -- click on it. The Lua isMouseOver and onMouseDown above are not enough: the hit test that
+    -- decides who gets a click is on the Java side, and it reads this flag. Without it the
+    -- pilot cannot hit a zombie, shove one, or right click anything, anywhere, ever - which is
+    -- what he had been living with and putting down to some other mod.
+    if osd.javaObject and osd.javaObject.setConsumeMouseEvents then
+        osd.javaObject:setConsumeMouseEvents(false)
+    end
     osd:setVisible(true)
     pcall(loadCalibration)
     print("[FPVDrone] OSD ready, build " .. tostring(FPVDroneJ.version()))

@@ -61,6 +61,7 @@ public final class Drone {
 
     /** Where the floor was last frame, to tell a surface arriving from a drone descending. */
     private static double lastFloorM = -9999;
+    private static double altBeforeM = 9999;    // where the drone was last frame, over the world
     private static double flightSeconds;
     private static double signal = 1;
     private static double distance;
@@ -81,8 +82,10 @@ public final class Drone {
 
     /** Where the wind blows, as degrees clockwise from straight up on the pilot's screen. */
     private static double windDeg;
-    private static double fov = 100;        // analog FPV cameras are wide
-    private static double rangeM = 150;
+    /** Side to side across the screen, as the eye meets it: the way cameras are sold. */
+    private static double fov = 120;
+    private static double fisheye = 0.7;
+    private static double rangeM = 400;
 
     /**
      * What one wall between the antennas leaves of the signal.
@@ -129,7 +132,7 @@ public final class Drone {
     private static boolean onGround;
     private static boolean modeSwitchPicksCamera = false;
     private static boolean noCrash = true;
-    private static double windScale = 0.3;
+    private static double windScale = 0.8;
     private static boolean allow3D = false;
     // The view to come back to. Left null on purpose: naming an enum constant here would make
     // this class need Viewpoint's classes the moment it is touched, and the flight model's own
@@ -146,6 +149,7 @@ public final class Drone {
     private static double shelter = 1;
     private static double windSpeed, windTowards;
     private static boolean toggleWasOn;
+    private static double flickAt = -1e9;
     private static boolean armBlocked;
 
     /**
@@ -177,10 +181,24 @@ public final class Drone {
      * edges:   the 4x4 from one square before, two bits each - north line then west line.
      * panes:   the same bits again, set where that edge is glass.
      */
-    private record Obstacles(int squareX, int squareY, int squares,
-                             int edgeX, int edgeY, int edges, int panes) { }
+    /**
+     * Five squares across. A square carries its north and its west line, so the lines known
+     * run from two squares west (north) of the drone's own to its far side plus one east
+     * (south). Four across, starting one behind, was one line past the drone's square on every
+     * side; this adds one line west and north and a ring of solid squares, and nothing east or
+     * south. Not shown in flight to fix anything: floors and ceilings do not use it at all.
+     *
+     * Fifty edges no longer fit in an int, hence the long.
+     */
+    static final int BLOCK = 5;                 // squares across, odd so it centres
+    static final int REACH = BLOCK / 2;         // squares of margin on every side
+    static final int SQUARES = BLOCK * BLOCK;   // 25
+    static final int EDGES = SQUARES * 2;       // 50: a north line and a west line each
 
-    private static final Obstacles NOTHING = new Obstacles(0, 0, 0, 0, 0, 0, 0);
+    private record Obstacles(int squareX, int squareY, int squares,
+                             int edgeX, int edgeY, long edges, long panes) { }
+
+    private static final Obstacles NOTHING = new Obstacles(0, 0, 0, 0, 0, 0L, 0L);
     private static volatile Obstacles around = NOTHING;
 
     /**
@@ -235,6 +253,28 @@ public final class Drone {
      */
     public static String applySpec(String spec) {
         StringBuilder clamped = new StringBuilder();
+        // How wide the airframe is belongs to the build as much as its thrust does, and it is
+        // the one knob that was the same for every class on the bench - which quietly took away
+        // the whole point of a Whoop. The 3D model settled the real number for a 5": the props
+        // reach 0.174 m from the centre, because the motors sit 0.11 m out on a 220 mm diagonal
+        // and a five inch blade is another 0.064 m. It lives in Drone rather than in Quad, so
+        // Predict cannot set it and it is read here instead.
+        Double safety = Predict.parse(spec).get("armNear");
+        if (safety != null) {
+            armNear = Math.max(0, Math.min(50, safety));
+            Main.info("debug: charge goes live past " + armNear + " m from the pilot");
+        }
+
+        Double asked = Predict.parse(spec).get("hitRadius");
+        if (asked != null) {
+            double was = hitRadius;
+            hitRadius = Math.max(0.02, Math.min(1.0, asked));
+            if (hitRadius != asked) {
+                if (clamped.length() > 0) clamped.append(' ');
+                clamped.append("hitRadius");
+            }
+            if (hitRadius != was) Main.info("debug: airframe radius " + hitRadius + " m");
+        }
         int wasCells = quad.cells;
         double wasCapacity = quad.capacityMah;
         Predict.applySpec(quad, Predict.parse(spec), clamped);
@@ -250,6 +290,14 @@ public final class Drone {
         Recorder.event(flightSeconds, "debug/build", spec);
         Main.info("debug: built " + spec);
         return clamped.toString();
+    }
+
+    /** The bench: a pack that never runs down. It still sags and it still warms up. */
+    private static boolean endlessPack;
+    static void endlessPack(boolean on) {
+        if (on == endlessPack) return;
+        endlessPack = on;
+        Recorder.event(flightSeconds, "debug/pack", on ? "endless" : "ordinary again");
     }
 
     /** A new pack, as if just plugged in. The airframe, the weather and the wear stay. */
@@ -268,7 +316,7 @@ public final class Drone {
     }
 
     private static final Facts NOTHING_SEEN =
-            new Facts(0, 0, new int[9], new double[9], new int[32]);
+            new Facts(0, 0, new int[SQUARES], new double[SQUARES], new int[EDGES]);
     private static volatile Facts seen = NOTHING_SEEN;
 
     /**
@@ -300,7 +348,47 @@ public final class Drone {
     private static volatile double shake;
 
     private static boolean smashed;                   // went through a pane this frame
-    private static int smashHold;                     // frames left of "that pane is a hole now"
+
+    /**
+     * A pane flown through: the square it stands on, which side of it, and until when it is a
+     * hole here although the world still has glass in it. Lua breaks it on its next tick; if it
+     * never does, the pane is whole again.
+     */
+    private record Hole(int x, int y, int side, double until) { }
+    private static final java.util.ArrayList<Hole> holes = new java.util.ArrayList<>();
+    private static final java.util.ArrayDeque<String> smashedPanes = new java.util.ArrayDeque<>();
+    private static double clock;                      // seconds, only ever forwards, for the holes
+
+    private static boolean isHole(int x, int y, int side) {
+        for (Hole h : holes) if (h.x == x && h.y == y && h.side == side) return true;
+        return false;
+    }
+
+    /** Through the pane named in push: a hole from now on, and a job for Lua. */
+    static void smash(double[] push, double level) {
+        int x = (int) push[4], y = (int) push[5], side = (int) push[6];
+        holes.add(new Hole(x, y, side, clock + 1.0));
+        synchronized (smashedPanes) {
+            smashedPanes.add(x + "," + y + "," + side + "," + (int) Math.floor(level));
+            while (smashedPanes.size() > 16) smashedPanes.poll();
+        }
+    }
+
+    /** "x,y,side,storey;" for every pane flown through since Lua last asked. */
+    static String takeSmashed() {
+        synchronized (smashedPanes) {
+            if (smashedPanes.isEmpty()) return "";
+            String all = String.join(";", smashedPanes) + ";";
+            smashedPanes.clear();
+            return all;
+        }
+    }
+
+    /** Glass that has waited long enough for Lua is glass again. */
+    static void forgetHoles(double dt) {
+        clock += dt;
+        holes.removeIf(h -> h.until < clock);
+    }
 
     /**
      * How fast a drone has to arrive at a pane to take it with it, in km/h, measured into the
@@ -308,7 +396,16 @@ public final class Drone {
      * coming at it square, and it is the square hit that breaks it.
      */
     public static final double SMASH_KPH = 28;
-    /** Half the span of the airframe, in metres (a tile is about one metre). A 5 inch quad is 25 cm. */
+    /**
+     * How wide the drone collides, from its centre, in metres. A tile is about one metre, so
+     * this is in tiles as well.
+     *
+     * Narrower than the airframe on purpose, and the number stayed where it was when the 3D
+     * model came in and measured the real thing at 0.174. The reasons are written out where the
+     * classes are listed, in FPV_Debug.lua; the short of it is that this game's own scale reads
+     * tighter than it claims, nobody ever sees this hull, and a forgiving one is what makes a
+     * gap worth flying through.
+     */
     private static double hitRadius = 0.15;
 
     // Keyboard flying, so it can be tested with no transmitter plugged in.
@@ -317,11 +414,11 @@ public final class Drone {
 
     /** Every key in settings.properties; each one gets a change notice. */
     private static final String[] SETTING_KEYS = {
-        "mass", "twr", "drag", "fov", "camAngle", "physicalCamera", "film", "frame43", "record",
+        "mass", "twr", "drag", "lensFov", "fisheye", "camAngle", "physicalCamera", "film", "frame43", "record",
         "rateRoll", "ratePitch", "rateYaw", "centreSens", "expo", "maxLean", "mirrorRoll",
         "cells", "capacity", "packR", "maxAmps", "range", "wallLoss", "hitRadius",
         "joystick", "chRoll", "chPitch", "chThrottle", "chYaw", "chArm", "chMode",
-        "modeSwitchCamera", "noCrash", "allow3D", "windScale", "deadband", "armButton", "modeButton", "chToggle", "toggleButton", "invRoll", "invPitch", "invThrottle", "invYaw",
+        "modeSwitchCamera", "noCrash", "allow3D", "windScale", "deadband", "armButton", "modeButton", "chToggle", "toggleButton", "chDrop", "dropButton", "chPayload", "payloadButton", "invRoll", "invPitch", "invThrottle", "invYaw",
     };
 
     private Drone() {}
@@ -345,6 +442,7 @@ public final class Drone {
         // renderer's own matrices - only comes through a draw listener, so the listener goes on
         // now and costs nothing while the view is off.
         Overlay.attach(ctx);
+        Airframe.attach(ctx);
         Main.info("drone addon attached");
     }
 
@@ -353,6 +451,7 @@ public final class Drone {
         GamePad.forget();
         if (frames != null) { frames.close(); frames = null; }
         Overlay.detach();
+        Airframe.detach();
         ctx = null;
     }
 
@@ -370,17 +469,18 @@ public final class Drone {
             double e = s.number("expo");
             if (Double.isFinite(e) && e > 0 && e <= 1) quad.expo = e;
             quad.maxLean = clamp(s.number("maxLean"), 5, 80, quad.maxLean);
-            quad.capacityMah = clamp(s.number("capacity"), 100, 10000, quad.capacityMah);
+            quad.capacityMah = clamp(s.number("capacity"), 200, 10000, quad.capacityMah);
             quad.cells = (int) clamp(s.number("cells"), 1, 8, quad.cells);
-            quad.maxAmps = clamp(s.number("maxAmps"), 5, 300, quad.maxAmps);
+            quad.maxAmps = clamp(s.number("maxAmps"), 10, 250, quad.maxAmps);
             // Milliohms on the page, ohms in the model: nobody writes 0.014 on a battery.
             quad.resistance = clamp(s.number("packR"), 4, 60, quad.resistance * 1000) / 1000.0;
             quad.hoverVolts = quad.cells * 3.7;
             quad.mirrorRoll = s.toggle("mirrorRoll");
-            fov = clamp(s.number("fov"), 15, 150, fov);
+            fov = clamp(s.number("lensFov"), 60, 155, fov);
+            fisheye = clamp(s.number("fisheye"), 0, 1, fisheye);
             double tilt = s.number("camAngle");
             if (Double.isFinite(tilt) && tilt >= 0 && tilt <= 60) quad.camAngle = tilt;
-            rangeM = clamp(s.number("range"), 20, 5000, rangeM);
+            rangeM = clamp(s.number("range"), 50, 2000, rangeM);
             wallLoss = clamp(s.number("wallLoss"), 0.4, 0.99, wallLoss);
             hitRadius = clamp(s.number("hitRadius"), 0.02, 1.0, hitRadius);
             physicalCamera = s.toggle("physicalCamera");
@@ -402,6 +502,8 @@ public final class Drone {
             radio.chThrottle = channel(s.number("chThrottle"), radio.chThrottle);
             radio.chYaw = channel(s.number("chYaw"), radio.chYaw);
             radio.chArm = channel(s.number("chArm"), radio.chArm);
+            radio.chDrop = channel(s.number("chDrop"), radio.chDrop);
+            radio.chPayload = channel(s.number("chPayload"), radio.chPayload);
             radio.chMode = channel(s.number("chMode"), radio.chMode);
             radio.chToggle = channel(s.number("chToggle"), radio.chToggle);
             int toggleBtn = button(s.number("toggleButton"));
@@ -412,6 +514,10 @@ public final class Drone {
             // than keeping whatever was there - otherwise a button number can never be cleared.
             int armBtn = button(s.number("armButton"));
             radio.armButton = armBtn > 0 ? armBtn : radio.fileArmButton;
+            int dropBtn = button(s.number("dropButton"));
+            radio.dropButton = dropBtn > 0 ? dropBtn : radio.fileDropButton;
+            int loadBtn = button(s.number("payloadButton"));
+            radio.payloadButton = loadBtn > 0 ? loadBtn : radio.filePayloadButton;
             int modeBtn = button(s.number("modeButton"));
             radio.modeButton = modeBtn > 0 ? modeBtn : radio.fileModeButton;
             // The reverse switches sit on top of whatever the calibration found, so a stick can
@@ -470,12 +576,13 @@ public final class Drone {
     /** Arrow keys in flight: the camera tilt on the frame and how wide the lens is. */
     public static void tweakCamera(double dTilt, double dFov) {
         quad.camAngle = Math.max(0, Math.min(60, quad.camAngle + dTilt));
-        fov = Math.max(15, Math.min(150, fov + dFov));
+        fov = Math.max(60, Math.min(155, fov + dFov));
     }
 
     public static double cameraTilt() { return quad.camAngle; }
 
     public static double cameraFov() { return fov; }
+    static double fisheye() { return fisheye; }
 
     /**
      * Air temperature in Celsius and how hard it is raining, 0 to 1, from the game's weather.
@@ -540,6 +647,70 @@ public final class Drone {
      */
     private static int payload;
 
+    /**
+     * How long after taking control a charge refuses to go live, seconds.
+     *
+     * The pilot asked for this and named the reason exactly: at the moment control is taken the
+     * game can hitch, the connection can stall, something of ours can misfire - and if the
+     * charge is live in that second, the player blows himself up for a fault that is not his.
+     * Ten seconds is enough to be somewhere else.
+     */
+    public static final double ARM_DELAY = 10;
+
+    /**
+     * And how close to the pilot a charge refuses to go live, metres. Part of the build.
+     *
+     * Both rules are needed, and they catch different faults. Time covers the moment of taking
+     * control, where a hitch can kill a drone that did nothing wrong. Distance covers the rest
+     * of the flight, and it matters more once the drone lives in the world rather than appearing
+     * at the pilot's feet: you can walk up to a parked drone, connect to it, and be standing
+     * right beside a live charge. Neither rule covers the other's case.
+     *
+     * Deliberately SMALL by default, and this is the pilot's decision rather than a safety
+     * default gone soft. Three metres takes away the faults that are ours - a hitch, a stall, a
+     * bug - and leaves the ones that are his: flying back at himself, forgetting what is hanging
+     * underneath, misjudging a wall. He should be able to blow himself up. He should not be able
+     * to blame us for it.
+     *
+     * It grows with the build, because that is what better gear really buys: a taped charge on a
+     * first drone has nothing but tape, while a proper release has its own safeties. Three metres
+     * taped, five with a switch, ten on a rig with claws - set from the build spec as armNear.
+     */
+    public static double armNear = 3;
+
+    /** How long until a charge may be made live, seconds; 0 when the wait is over. */
+    public static double armWait() {
+        return Math.max(0, ARM_DELAY - flightSeconds);
+    }
+
+    /** How much further from the pilot a charge has to be before it may go live, metres. */
+    public static double armNear() {
+        return Math.max(0, armNear - distance);
+    }
+
+    /**
+     * The pilot's own switch, with the two safeties applied. Lua calls this one.
+     *
+     * The state setter below stays plain on purpose: land() and crash() set it directly and
+     * should, and a guard in there made the state untestable - in a unit test there is no frame,
+     * so the flight clock and the distance to the pilot are both zero and nothing could ever go
+     * live. The rule is about a pilot pressing a switch, so it lives on the path a pilot uses.
+     */
+    public static String payloadFromPilot(int state) {
+        if (state >= 2) {
+            if (armWait() > 0) {
+                status = "the charge stays safe for " + (int) Math.ceil(armWait()) + " s";
+                return status;
+            }
+            if (armNear() > 0) {
+                status = "too close to the pilot: " + (int) Math.ceil(armNear()) + " m further";
+                return status;
+            }
+        }
+        payload(state);
+        return "";
+    }
+
     public static void payload(int state) {
         int want = Math.max(0, Math.min(2, state));
         // Only on a change. Today this arrives from a key press, so one call is one event; the
@@ -552,6 +723,158 @@ public final class Drone {
     }
 
     public static int payload() { return payload; }
+
+    // ---- the Drop: where it will land, where it did, and how far that was from the Target
+    //
+    // Three states live here. A Target, which the pilot puts under the mark and which stays
+    // where he put it; a Payload on its way down, which is stepped by the frame; and the last
+    // impact, kept for a few seconds so he can see where it went and how far that was.
+
+    private static boolean hasTarget;
+    private static double targetE, targetN, targetAlt;
+
+    private static boolean falling;
+    private static double fallE, fallN, fallAlt, fallVE, fallVN, fallVUp;
+
+    private static double impactE, impactN, impactAlt;
+    private static double impactAge = 999;          // seconds since it landed
+    private static double missM = -1;
+
+    /** The floor the Payload will land on, in metres over the world's zero, or NaN if unknown. */
+    private static double groundAlt() {
+        if (lastFloorM < -9000) return Double.NaN;
+        return lastFloorM;
+    }
+
+    private static double droneAltM() { return homeZ * LEVEL_M + quad.pos[2]; }
+
+    /**
+     * Where a Payload let go right now would land: {east, north, altM, seconds}, or null.
+     *
+     * The floor is taken as the one under the drone, which is the honest limitation of this:
+     * flown off the edge of a roof the mark will sit on the roof's height until the drone is
+     * past it. Saying so is better than pretending - the pilot can see the mark jump when the
+     * floor underneath changes, and that jump is information too.
+     */
+    static double[] aimPoint() {
+        double ground = groundAlt();
+        if (Double.isNaN(ground)) return null;
+        return Drop.impact(quad.pos[0], quad.pos[1], droneAltM(),
+                quad.vel[0], quad.vel[1], quad.vel[2], ground);
+    }
+
+    /** Let the Payload go. It keeps the drone's speed, which is the whole art of dropping. */
+    /**
+     * Let the charge go.
+     *
+     * Only with the safety off, which is the interlock the whole arrangement rests on: the
+     * release can be knocked, brushed or bounced and nothing happens, because the thing that
+     * decides is the latch the pilot has been holding deliberately since before he flew over
+     * his own roof. Two decisions, and the second one is not a reflex.
+     */
+    public static void drop() {
+        if (!flying || payload < 2) {
+            if (flying && payload == 1) status = "the charge is still on its safety";
+            return;
+        }
+        fallE = quad.pos[0];
+        fallN = quad.pos[1];
+        fallAlt = droneAltM();
+        fallVE = quad.vel[0];
+        fallVN = quad.vel[1];
+        fallVUp = quad.vel[2];
+        falling = true;
+        impactAge = 999;
+        missM = -1;
+        payload = 0;
+        Recorder.event(flightSeconds, "drop", String.format(java.util.Locale.ROOT,
+                "from %.1f m at %.1f km/h", fallAlt - (Double.isNaN(groundAlt()) ? fallAlt
+                        : groundAlt()), quad.groundSpeed() * 3.6));
+    }
+
+    /** Put the Target where the mark is now, or take it away if it is already there. */
+    public static void target() {
+        if (hasTarget) {
+            hasTarget = false;
+            Recorder.event(flightSeconds, "target", "cleared");
+            return;
+        }
+        double[] aim = aimPoint();
+        if (aim == null) return;
+        targetE = aim[0];
+        targetN = aim[1];
+        targetAlt = aim[2];
+        hasTarget = true;
+        missM = -1;
+        Recorder.event(flightSeconds, "target", "set");
+    }
+
+    /** One frame of whatever is in the air that is not the drone. */
+    private static void fallStep(double dt) {
+        if (impactAge < 999) impactAge += dt;
+        if (!falling) return;
+        double ground = groundAlt();
+        if (Double.isNaN(ground)) ground = fallAlt - 200;    // nothing known: let it go on falling
+        double[] hit = Drop.impact(fallE, fallN, fallAlt, fallVE, fallVN, fallVUp, ground);
+        // Stepped by walking the same integrator a frame at a time, so the fall on screen and
+        // the point the mark promised come from one piece of arithmetic.
+        double step = Math.min(0.1, dt);
+        double speed = Math.sqrt(fallVE * fallVE + fallVN * fallVN + fallVUp * fallVUp);
+        double hold = Drop.DRAG * speed;
+        fallVE -= fallVE * hold * step;
+        fallVN -= fallVN * hold * step;
+        fallVUp += (-Drop.G - fallVUp * hold) * step;
+        fallE += fallVE * step;
+        fallN += fallVN * step;
+        fallAlt += fallVUp * step;
+        if (fallAlt <= ground) {
+            falling = false;
+            impactE = hit != null ? hit[0] : fallE;
+            impactN = hit != null ? hit[1] : fallN;
+            impactAlt = ground;
+            impactAge = 0;
+            if (hasTarget) {
+                missM = Math.hypot(impactE - targetE, impactN - targetN);
+            }
+            Recorder.event(flightSeconds, "impact", missM >= 0
+                    ? String.format(java.util.Locale.ROOT, "%.2f m from the target", missM)
+                    : "no target set");
+        }
+    }
+
+    /**
+     * What the goggles draw for aiming: places on the frame, 0..1, and the numbers in metres.
+     *
+     * Everything here is projected with the renderer's own matrices, the same ones the collision
+     * view uses, so the mark sits on the ground it means rather than near it.
+     */
+    public static String dropAim() {
+        StringBuilder b = new StringBuilder();
+        if (!flying) return "";
+        if (payload >= 1) {
+            double[] aim = aimPoint();
+            if (aim != null) {
+                place(b, "aim", aim[0], aim[1], aim[2]);
+                b.append("fall=").append(Radio.fmt(aim[3])).append(';');
+                b.append("ahead=").append(Radio.fmt(
+                        Math.hypot(aim[0] - quad.pos[0], aim[1] - quad.pos[1]))).append(';');
+            }
+        }
+        if (hasTarget) place(b, "target", targetE, targetN, targetAlt);
+        if (falling) place(b, "load", fallE, fallN, fallAlt);
+        if (impactAge < 6) {
+            place(b, "impact", impactE, impactN, impactAlt);
+            if (missM >= 0) b.append("miss=").append(Radio.fmt(missM)).append(';');
+        }
+        return b.toString();
+    }
+
+    private static void place(StringBuilder b, String name, double east, double north, double altM) {
+        double[] at = Overlay.at(homeX + east, homeY - north, altM / LEVEL_M);
+        if (at == null) return;
+        b.append(name).append('=').append(Radio.fmt(at[0])).append(',')
+         .append(Radio.fmt(at[1])).append(';');
+    }
 
     /**
      * The build screen's numbers, from this model rather than from a formula of the screen's own.
@@ -627,11 +950,6 @@ public final class Drone {
         quad.windMean[2] = 0;
     }
 
-    public static void obstacleMap(int ix, int iy, String bits) {
-        Obstacles o = around;
-        around = new Obstacles(ix, iy, asBits(bits), o.edgeX, o.edgeY, o.edges, o.panes);
-    }
-
     /**
      * The walls around the drone, two bits a square: north edge then west edge, for the 4x4
      * block of squares starting at (ix - 1, iy - 1). See edgeBits.
@@ -645,19 +963,19 @@ public final class Drone {
      * block from one square before, north line then west line of each.
      */
     public static void worldFacts(int ix, int iy, String squares, String tops, String edges) {
-        int[] sq = new int[9];
-        double[] top = new double[9];
-        int[] ed = new int[32];
-        for (int i = 0; i < 9 && squares != null && i * 2 + 1 < squares.length(); i++) {
+        int[] sq = new int[SQUARES];
+        double[] top = new double[SQUARES];
+        int[] ed = new int[EDGES];
+        for (int i = 0; i < SQUARES && squares != null && i * 2 + 1 < squares.length(); i++) {
             sq[i] = hex(squares.charAt(i * 2)) * 16 + hex(squares.charAt(i * 2 + 1));
         }
         if (tops != null) {
             String[] parts = tops.split(",", -1);
-            for (int i = 0; i < 9 && i < parts.length; i++) {
+            for (int i = 0; i < SQUARES && i < parts.length; i++) {
                 try { top[i] = Double.parseDouble(parts[i]) / 100.0; } catch (Exception ignored) { }
             }
         }
-        for (int i = 0; i < 32 && edges != null && i * 2 + 1 < edges.length(); i++) {
+        for (int i = 0; i < EDGES && edges != null && i * 2 + 1 < edges.length(); i++) {
             ed[i] = hex(edges.charAt(i * 2)) * 16 + hex(edges.charAt(i * 2 + 1));
         }
         seen = new Facts(ix, iy, sq, top, ed);
@@ -711,9 +1029,15 @@ public final class Drone {
      * the wrong storey put it up 2.45 metres in one frame; a flight of stairs in the shaft
      * above claimed to be underfoot the moment the drone climbed past it. Six metres a second
      * is faster than any real surface arrives and slow enough that nothing teleports.
+     *
+     * Only a floor over the drone can leap at it. One that appears below - a slab flown onto
+     * from an open shaft, where the last floor was the ground storeys down - is simply there.
+     * Held back as well, it crept up at six metres a second while the drone fell past it: all
+     * ten floors the recorder saw flown through were this.
      */
-    static double floorUnder(double floorAt, double terrainM, double was, double dt) {
+    static double floorUnder(double floorAt, double terrainM, double was, double dt, double altBefore) {
         double best = Math.max(floorAt, terrainM);
+        if (best <= altBefore) return best;
         double rise = 6.0 * Math.max(1 / 240.0, Math.min(0.25, dt));
         if (was > -9000 && best > was + rise) return was + rise;
         return best;
@@ -742,14 +1066,14 @@ public final class Drone {
         Facts f = seen;
         double high = overFloor;
         int squares = 0;
-        for (int i = 0; i < 9; i++) {
+        for (int i = 0; i < SQUARES; i++) {
             if (WorldRules.squareBlocks(f.squares()[i], f.tops()[i], high)) squares |= 1 << i;
         }
-        int edges = 0, panes = 0;
-        for (int i = 0; i < 32; i++) {
+        long edges = 0, panes = 0;
+        for (int i = 0; i < EDGES; i++) {
             int what = WorldRules.edge(f.edges()[i], overStorey);
-            if (what != WorldRules.OPEN) edges |= 1 << i;
-            if (what == WorldRules.GLASS) panes |= 1 << i;
+            if (what != WorldRules.OPEN) edges |= 1L << i;
+            if (what == WorldRules.GLASS) panes |= 1L << i;
         }
         around = new Obstacles(f.ix(), f.iy(), squares, f.ix(), f.iy(), edges, panes);
     }
@@ -769,13 +1093,6 @@ public final class Drone {
             else if (WorldRules.squareBlocks(square, 0, 2.0)) walls++;
         }
         linkPath(walls);
-    }
-
-    /** Only the collision tests use these two: Lua sends facts, not verdicts. */
-    public static void edgeMap(int ix, int iy, String bits, String panes) {
-        Obstacles o = around;
-        around = new Obstacles(o.squareX, o.squareY, o.squares, ix, iy,
-                               asBits(bits), asBits(panes));
     }
 
     private static int asBits(String bits) {
@@ -881,19 +1198,21 @@ public final class Drone {
     private static boolean pushAt(double prevX, double prevY, double gx, double gy, double[] push) {
         Obstacles map = around;                 // one read: everything below agrees with itself
         int bits = map.squares();
-        int walls = map.edges();
+        long walls = map.edges();
         if (bits == 0 && walls == 0) return false;
         double best = -1, bx = 0, by = 0;
-        boolean glass = false;
+        boolean glass = false, bestSquarely = false;
+        int edgeX = 0, edgeY = 0, edgeSide = -1;
 
         // A step of more than a few squares is not flight, it is a launch or a teleport, and
         // sweeping it would find walls the drone never passed.
         boolean sweep = Math.abs(gx - prevX) < 3 && Math.abs(gy - prevY) < 3;
-        for (int i = 0; i < 16 && walls != 0; i++) {
-            double sx = map.edgeX() + (i % 4) - 1, sy = map.edgeY() + (i / 4) - 1;
+        for (int i = 0; i < SQUARES && walls != 0; i++) {
+            double sx = map.edgeX() + (i % BLOCK) - REACH, sy = map.edgeY() + (i / BLOCK) - REACH;
             for (int side = 0; side < 2; side++) {
-                if ((walls & (1 << (i * 2 + side))) == 0) continue;
+                if ((walls & (1L << (i * 2 + side))) == 0) continue;
                 // side 0 is the north edge, along y = sy; side 1 is the west edge, along x = sx.
+                if (isHole((int) sx, (int) sy, side)) continue;
                 boolean flat = side == 0;
                 double along = flat ? gx : gy;              // along the wall, and across it
                 double across = flat ? gy : gx;
@@ -901,6 +1220,11 @@ public final class Drone {
                 double pAcross = flat ? prevY : prevX;
                 double lo = flat ? sx : sy, line = flat ? sy : sx;
                 double depth = -1, nx = 0, ny = 0;
+                // Over this stretch of line, or only within a radius of its end. A window and the
+                // wall it is set in are one line and both are swept a radius past their ends, so
+                // they tied on depth and whichever came first in the list was "what was hit":
+                // brick went for glass, and the glass beside brick for brick.
+                boolean squarely = along >= lo && along <= lo + 1;
 
                 // Touching it, here and now.
                 double near = Math.max(lo, Math.min(lo + 1, along));
@@ -925,21 +1249,25 @@ public final class Drone {
                         double back = Math.abs(across - line) + hitRadius;
                         if (back > depth) {
                             depth = back;
+                            squarely = at >= lo && at <= lo + 1;
                             double outward = pAcross > line ? 1 : -1;
                             nx = 0; ny = 0;
                             if (flat) ny = outward; else nx = outward;
                         }
                     }
                 }
-                if (depth > best) {
+                if (depth < 0) continue;
+                if (best < 0 || squarely && !bestSquarely || squarely == bestSquarely && depth > best) {
                     best = depth; bx = nx; by = ny;
-                    glass = (map.panes() & (1 << (i * 2 + side))) != 0;
+                    bestSquarely = squarely;
+                    edgeX = (int) sx; edgeY = (int) sy; edgeSide = side;
+                    glass = (map.panes() & (1L << (i * 2 + side))) != 0;
                 }
             }
         }
-        for (int dy = -1; dy <= 1 && bits != 0; dy++) {
-            for (int dx = -1; dx <= 1; dx++) {
-                if ((bits & (1 << ((dy + 1) * 3 + dx + 1))) == 0) continue;
+        for (int dy = -REACH; dy <= REACH && bits != 0; dy++) {
+            for (int dx = -REACH; dx <= REACH; dx++) {
+                if ((bits & (1 << ((dy + REACH) * BLOCK + dx + REACH))) == 0) continue;
                 double tx = map.squareX() + dx, ty = map.squareY() + dy;   // one tile across
                 double cx = Math.max(tx, Math.min(tx + 1, gx)); // nearest point of that square
                 double cy = Math.max(ty, Math.min(ty + 1, gy));
@@ -950,6 +1278,7 @@ public final class Drone {
                 if (depth <= best) continue;
                 best = depth;
                 glass = false;                                  // a table is not a window
+                edgeSide = -1;
                 if (d > 1e-6) { bx = ex / d; by = ey / d; }
                 else {
                     // Centre inside the square: out is away from the middle of it.
@@ -962,12 +1291,127 @@ public final class Drone {
         if (best < 0) return false;
         push[0] = bx; push[1] = by; push[2] = best;
         if (push.length > 3) push[3] = glass ? 1 : 0;
+        if (push.length > 6) { push[4] = edgeX; push[5] = edgeY; push[6] = edgeSide; }
         return true;
     }
 
     // ---- commands
 
+    // ---- a drone left where it was
+    //
+    // The first step of what the pilot asked for: leaving the goggles does not put the drone back
+    // in his pocket. It stays on the floor where it was flown to, with its pack as empty as he
+    // left it, and coming back means connecting to it there. The whole architecture goes this
+    // way eventually - the drone as a thing in the world, the transmitter paired to it - and this
+    // is the part of it that needs no items and no crafting to be true.
+
+    private static boolean parked;
+    private static double parkedX, parkedY, parkedLevel, parkedYaw, parkedUpM, parkedBelly = 0.04;
+
+    private static double[] parkedQ = { 1, 0, 0, 0 };
+    private static boolean carried;              // it was picked up, and is in somebody's bag
+
+    /**
+     * "x,y,level,yaw,rx,ry,rz,lift" of the drone lying in the world, or "" when there is none.
+     *
+     * The last four are how the item on the floor has to be turned to lie the way the drone lay:
+     * degrees for the item's worldXRotation, worldZRotation and worldYRotation in that order,
+     * and how far up its square, in storeys, so that no part of it is under the floor.
+     */
+    public static String parkedAt() {
+        if (!parked) return "";
+        double[] r = itemTurn(parkedQ);
+        return String.format(java.util.Locale.ROOT, "%.3f,%.3f,%.0f,%.0f,%.1f,%.1f,%.1f,%.3f",
+                parkedX, parkedY, parkedLevel, parkedYaw, r[0], r[1], r[2], itemLift());
+    }
+
+    /**
+     * An attitude as the three turns of a floor item.
+     *
+     * Viewpoint builds it as Rx(worldX) Ry(worldZ) Rz(worldY) over a frame of east, up, north
+     * (RigidCapture.item), and the game loads a mesh exported with its nose along -z as nose
+     * along +z (Assimp, MAKE_LEFT_HANDED). So at nothing it points north with its right to the
+     * east, and the columns below are its right, its up and its nose in that frame.
+     */
+    static double[] itemTurn(double[] q) {
+        double[] nose = Quad.axisOf(q, 0), left = Quad.axisOf(q, 1), up = Quad.axisOf(q, 2);
+        double y = Math.asin(Math.max(-1, Math.min(1, nose[0])));
+        double x, z;
+        if (Math.abs(nose[0]) > 0.9999) {        // dead east or west: one turn does the work of two
+            x = 0;
+            z = Math.atan2(-left[2], up[2]);
+        } else {
+            x = Math.atan2(-nose[2], nose[1]);
+            z = Math.atan2(-up[0], -left[0]);
+        }
+        return new double[] { Math.toDegrees(x), Math.toDegrees(y), Math.toDegrees(z) };
+    }
+
+    /** The modeller's mesh as a box, in drone space, and how much bigger the floor item is drawn. */
+    private static final double[][] MESH = { { -0.13, 0.13 }, { -0.13, 0.13 }, { -0.0095, 0.0522 } };
+    private static final double ITEM_SCALE = 0.9 * 1.5;
+
+    private static double itemLift() {
+        double[] nose = Quad.axisOf(parkedQ, 0), left = Quad.axisOf(parkedQ, 1), up = Quad.axisOf(parkedQ, 2);
+        double low = 0;
+        for (int i = 0; i < 8; i++) {
+            low = Math.min(low, -left[2] * MESH[0][i & 1] + nose[2] * MESH[1][i >> 1 & 1]
+                    + up[2] * MESH[2][i >> 2]);
+        }
+        return Math.max(0, (parkedUpM - parkedBelly - low * ITEM_SCALE) / LEVEL_M);
+    }
+
+    /** The item is no longer on the floor where it was left: somebody has it. */
+    public static synchronized void pickedUp() {
+        if (!parked) return;
+        parked = false;
+        carried = true;
+        Recorder.event(0, "pickup", String.format(java.util.Locale.ROOT, "from %.1f %.1f level %.0f",
+                parkedX, parkedY, parkedLevel));
+    }
+
+    /**
+     * Fly the drone that is lying in the world, from where it lies and as it is.
+     *
+     * The pack, the water in it, the warmth of it and the wear are kept: this is the same drone,
+     * not a new one, and that is the whole point of leaving it there. launch() resets all of
+     * that - it is the one that puts a fresh drone down - so the state is lifted out and put
+     * back around it rather than launch() being taught a second meaning.
+     */
+    public static synchronized void resume() {
+        if (!parked) return;
+        double[] q = parkedQ;
+        sameDrone(() -> fresh(parkedX, parkedY, parkedLevel, parkedYaw));
+        // Where it lies, not a hand's height over the storey: launch() sets a fresh drone down
+        // from 30 cm, which made this one hop, and on a staircase put it inside the steps.
+        quad.pos[2] = parkedUpM;
+        quad.q = q.clone();
+        parked = false;
+        Recorder.event(0, "resume", String.format(java.util.Locale.ROOT,
+                "at %.1f %.1f level %.0f, %.0f%% left", parkedX, parkedY, parkedLevel,
+                quad.soc() * 100));
+    }
+
+    /** Set it down somewhere and keep everything that was used up. */
+    private static void sameDrone(Runnable setDown) {
+        double mah = quad.mah, volts = quad.volts, packC = quad.packC, wet = quad.wet;
+        double[] motorC = quad.motorC.clone();
+        setDown.run();
+        quad.mah = mah;
+        quad.volts = volts;
+        quad.packC = packC;
+        quad.wet = wet;
+        System.arraycopy(motorC, 0, quad.motorC, 0, motorC.length);
+    }
+
+    /** From the pilot's own place. The one he picked up is the one he flies, pack and all. */
     public static synchronized void launch(double x, double y, double level, double yawDeg) {
+        if (!carried) { fresh(x, y, level, yawDeg); return; }
+        carried = false;
+        sameDrone(() -> fresh(x, y, level, yawDeg));
+    }
+
+    private static void fresh(double x, double y, double level, double yawDeg) {
         homeX = x; homeY = y; homeZ = level; homeYaw = yawDeg;
         pilotX = x; pilotY = y; pilotLevel = level;
         quad.reset(0, 0, 0.3, yawDeg);        // 30 cm off the ground, where you set it down
@@ -988,7 +1432,13 @@ public final class Drone {
         ceilingM = 9999;
         floorAtM = -9999;
         lastFloorM = -9999;
-        smashHold = 0;
+        altBeforeM = 9999;
+        falling = false;
+        hasTarget = false;
+        impactAge = 999;
+        missM = -1;
+        holes.clear();
+        takeSmashed();
         shake = 0;
         prevGx = x; prevGy = y;
         crashed = false;
@@ -999,6 +1449,36 @@ public final class Drone {
         restoreFrames = 0;
         status = "on the ground";
         lastNs = 0;
+        leaving = false;
+    }
+
+    private static boolean leaving;
+    private static double leaveBy;
+
+    /**
+     * The pilot wants out of the goggles.
+     *
+     * Landed, that is the end of it. In the air the motors stop and the goggles stay on until
+     * the drone is down - it falls by the same model it flies by, floors and walls included, for
+     * a second or three, and lies where it fell. Cut off at once it was put on the floor of its
+     * storey whether there was one or not: the recorder has a drone left hanging six metres up.
+     *
+     * Asked twice, or if there is no ground to be found, the goggles come off anyway.
+     */
+    public static synchronized void leave() {
+        if (!flying) return;
+        if (leaving || onGround && quad.groundSpeed() < 0.5) { land(); return; }
+        leaving = true;
+        leaveBy = flightSeconds + 8;
+        setArmed(false, "goggles off in the air");
+        Main.info("goggles off asked for in the air: it falls first");
+    }
+
+    /** Once a frame, after the world has had its say. */
+    private static void leaveStep() {
+        if (!leaving) return;
+        status = "motors off, falling";
+        if (onGround && quad.groundSpeed() < 0.5 && Math.abs(quad.vel[2]) < 0.5 || flightSeconds > leaveBy) land();
     }
 
     public static synchronized void land() {
@@ -1010,6 +1490,21 @@ public final class Drone {
                     "%.0f s, top %.0f km/h, %d scrapes, %d touches, %.0f%% left, %.0f C hottest",
                     flightSeconds, topKph, scrubs, groundings, quad.soc() * 100,
                     quad.hottestMotor()));
+        }
+        if (flying) {
+            // Where it is now, in the game's own coordinates, so Lua can put the model there.
+            parkedX = homeX + quad.pos[0];
+            parkedY = homeY - quad.pos[1];
+            parkedBelly = quad.belly();
+            double alt = droneAltM();
+            // On whatever is under it, when that is known, and never hanging over it.
+            if (lastFloorM > -9000) alt = Math.min(alt, lastFloorM + parkedBelly);
+            parkedLevel = Math.floor((alt - parkedBelly + 0.05) / LEVEL_M);
+            parkedYaw = quad.vpYaw();
+            parkedUpM = alt - parkedLevel * LEVEL_M;
+            parkedQ = quad.q.clone();
+            parked = true;
+            leaving = false;
         }
         flying = false;
         // Putting the drone away puts the release back on its safety, and leaves the charge
@@ -1178,6 +1673,8 @@ public final class Drone {
         try {
             radio.poll();
             toggleSwitch();
+            payloadSwitch();
+            dropSwitch();
             tiltFromKnob();
             if (!flying) {
                 releaseCamera();
@@ -1189,21 +1686,29 @@ public final class Drone {
             if (radio.connected()) GamePad.mute(true);
 
             long now = System.nanoTime();
-            double dt = lastNs == 0 ? 0 : (now - lastNs) / 1e9;
+            // A tenth of a second at most. What is under the drone and round it is known for one
+            // storey and two squares, as of the last tick: through a hitch of a quarter second a
+            // falling drone passed a whole storey between two looks, floor and all. Time stands
+            // still for the rest of the hitch instead.
+            double dt = lastNs == 0 ? 0 : Math.min(0.1, (now - lastNs) / 1e9);
             lastNs = now;
             frameDt = Math.max(1 / 240.0, Math.min(0.25, dt));
 
             sticks();
             applyWind(dt);
             armOnThrottleDown();
+            if (leaving) setArmed(false, "goggles off in the air");
             quad.step(dt);
+            if (endlessPack) quad.mah = 0;
             shake *= Math.exp(-Math.min(0.25, dt) * 7);
             // The same quarter second the physics refuses to integrate past: a hitch while the
         // world streams in used to put thirty seconds on the flight clock while the drone
         // moved for a quarter of one, and the clock stayed wrong for the rest of the flight.
         flightSeconds += Math.min(0.25, dt);
             world(state);
+            fallStep(dt);
             if (quad.soc() <= 0) { setArmed(false, "pack empty"); status = "pack empty"; }
+            leaveStep();
             pose();
         } catch (Throwable t) {
             Main.error("frame", t);
@@ -1216,18 +1721,89 @@ public final class Drone {
      * drone down in front of the pilot and the camera goes to it; flicked down it is put away.
      * The keyboard's F8 does the same thing and the two do not fight: whoever moves last wins.
      */
+    /**
+     * The charge's safety, read off the transmitter every frame.
+     *
+     * A latch, not an edge, so it is read as a state and applied as a state - the drone is
+     * whatever the switch says it is. payload() ignores a value it already holds, so handing it
+     * the same thing sixty times a second costs nothing and writes nothing.
+     *
+     * Three rules in six lines, and each is there for a reason the pilot gave:
+     *  - with nothing hung, the switch means nothing at all. That is the multi-purpose control
+     *    he asked for: the meaning comes from what is under the drone, not from the switch;
+     *  - going live goes through payloadFromPilot, so the ten seconds and the three metres still
+     *    apply. A switch must not be a way round a safety;
+     *  - going back on safe is immediate and never refused. A safety that can be declined is
+     *    not a safety.
+     */
+    private static void payloadSwitch() {
+        if (radio.connected() && radio.hasPayloadSource()) payloadLatch(radio.payloadOn());
+    }
+
+    /**
+     * Only in the air. On the ground flightSeconds and distance still hold the last flight's
+     * numbers, so a latch left up used to make the charge live again the frame after land() had
+     * made it safe, and the next flight then started live, past both safeties.
+     */
+    static void payloadLatch(boolean live) {
+        if (payload == 0) return;
+        if (!live) payload(1);
+        else if (flying && payload != 2) payloadFromPilot(2);
+    }
+
+    private static boolean dropWasOn;
+
+    /**
+     * The release, read off the transmitter the same way the goggles switch is.
+     *
+     * On the rising edge only. Held down it must not go on releasing, and flicked back it must
+     * not release again - a charge let go is gone, and the one thing this must never do is go
+     * off twice because a switch bounced.
+     */
+    private static void dropSwitch() {
+        if (!radio.connected() || !radio.hasDropSource()) return;
+        boolean on = radio.dropOn();
+        if (on == dropWasOn) return;
+        dropWasOn = on;
+        // One switch for the safety and the release is no safety at all: it would arm and drop
+        // in the same flick. Refused, and the checks page says why.
+        if (Radio.sameSource(radio.dropButton, radio.chDrop, radio.payloadButton, radio.chPayload)) return;
+        if (on && flying) drop();
+    }
+
+    /**
+     * Did the pilot just flick it? The way back of a momentary button is not a second flick.
+     *
+     * Following the level instead made one press on the pilot's radio two commands: in the log
+     * every "drone away" is followed by "drone out" 0.10 to 0.23 s later, which is a finger.
+     * ponytail: a press held past FLICK_S counts twice; needs a per-binding "momentary" flag.
+     */
+    static final double FLICK_S = 0.7;
+
+    static boolean flick(boolean on, double now) {
+        if (on == toggleWasOn) return false;
+        toggleWasOn = on;
+        if (now - flickAt < FLICK_S) return false;
+        flickAt = now;
+        return true;
+    }
+
     private static void toggleSwitch() {
         if (!radio.connected() || !radio.hasToggleSource()) return;
-        boolean on = radio.toggleOn();
-        if (on == toggleWasOn) return;
-        toggleWasOn = on;
-        if (on && !flying) {
+        if (!flick(radio.toggleOn(), System.nanoTime() / 1e9)) return;
+        if (!flying) {
+            // The same thing F8 does: a drone lying in the world is connected to, not replaced.
+            if (parked) {
+                resume();
+                Main.info("toggle switch: back to the drone left at " + parkedAt());
+                return;
+            }
             if (!pilotKnown) { Main.warn("toggle: the pilot's place is not known yet"); return; }
             launch(pilotX, pilotY, pilotLevel, pilotYaw);
             Main.info("toggle switch: drone out");
-        } else if (!on && flying) {
-            land();
-            Main.info("toggle switch: drone away");
+        } else {
+            leave();
+            Main.info("toggle switch: " + (flying ? "goggles off when it is down" : "drone away"));
         }
     }
 
@@ -1381,7 +1957,8 @@ public final class Drone {
         // drone is actually in.
         double underneath = floorUnder(floorAtM,
                 ground.isPresent() ? ground.getAsDouble() * LEVEL_M : -9999,
-                lastFloorM, frameDt);
+                lastFloorM, frameDt, altBeforeM);
+        altBeforeM = altM;
         // And the step of a staircase, if the drone is over one: a ramp is floor, and this is
         // where its floor is. Only the drone's own square counts - the step beside it is not
         // under it, and a drone lifted by the staircase in the next room would be a ghost.
@@ -1400,15 +1977,13 @@ public final class Drone {
             // and the branch is not rare: it is taken every time the drone flies past what
             // the game has streamed in, which the radio link deliberately allows.
             ruleOnWhatWasSeen();
-            hitX = Integer.MIN_VALUE; hitY = Integer.MIN_VALUE; hitKph = 0; smashed = false;
-            double[] far = new double[4];
-            if (quad.armed && solidPush(prevGx, prevGy, gx, gy, far)) hitSolid(far);
-            prevGx = homeX + quad.pos[0]; prevGy = homeY - quad.pos[1];
+            walls();
             return;
         }
         double floorM = underneath;
         quad.clearance = altM - floorM;        // the flight model floats it near the ground
-        if (altM <= floorM + 0.04) {
+        double belly = quad.belly();
+        if (altM <= floorM + belly) {
             boolean hard = quad.vel[2] < -3.0 || quad.groundSpeed() > 6.0;
             if (hard && quad.armed) crash("hit the ground");
 
@@ -1428,7 +2003,7 @@ public final class Drone {
             // metre under the floor the frame it arrives, which looked like a wall arriving
             // and yanked it back by the collar. That is the "near the ground something is
             // off" of a pilot who flies low and fast, and it was mine.
-            double lift = (floorM + 0.04) - altM;
+            double lift = (floorM + belly) - altM;
             boolean cameUpAtIt = floorM - lastFloorM > 0.35;
             if (lift > 0.35 && cameUpAtIt) {
                 if (quad.armed && quad.groundSpeed() > 2.0) crash("flew into the steps");
@@ -1459,8 +2034,8 @@ public final class Drone {
             // brushing the ground scrubs a little and keeps going; only one that has actually
             // stopped flying slides to a halt, and that is what the throttle tells us.
             boolean resting = !quad.armed || quad.throttle < 0.08;
-            double keep = resting ? 0.1 : 0.985;
-            quad.vel[0] *= keep; quad.vel[1] *= keep;
+            if (resting) { quad.vel[0] *= 0.1; quad.vel[1] *= 0.1; }
+            else quad.touch(frameDt);
             if (resting) quad.rate[0] = quad.rate[1] = quad.rate[2] = 0;
             if (!crashed) status = quad.armed ? "idling on the ground" : "landed";
         } else {
@@ -1485,61 +2060,7 @@ public final class Drone {
         // What the facts mean at the height the drone is at this instant.
         ruleOnWhatWasSeen();
 
-        // A wall, a window, a tree: hit when the airframe reaches it, not when its centre does.
-        double[] push = new double[4];
-        hitX = Integer.MIN_VALUE; hitY = Integer.MIN_VALUE; hitKph = 0;
-        smashed = false;
-        if (smashHold > 0) smashHold--;
-        if (quad.armed && solidPush(prevGx, prevGy, gx, gy, push)) {
-            // Which square, in whole squares - and across the edge actually crossed, not a
-            // corner.
-            //
-            // The push points away from the obstacle, and taken on both axes at once it names
-            // a diagonal neighbour whenever the drone arrives at an angle. Two squares that
-            // meet at a corner have no edge between them, so Lua then had to search the
-            // squares around for a pane, and it broke whichever one it found first - sometimes
-            // a window in the next room, out of sight, while the one the pilot flew through
-            // stayed whole. Fly at it a few times and eventually the search lands on the right
-            // pane, which is exactly what the pilot described.
-            //
-            // A swept crossing goes through one edge, and the dominant axis of the push is
-            // which one. Only that axis is stepped, so the pair is always orthogonal, always
-            // shares an edge, and names one pane: the one that was hit.
-            double outX = Math.abs(push[0]), outY = Math.abs(push[1]);
-            int stepX = outX >= outY ? (int) Math.signum(push[0]) : 0;
-            int stepY = outY > outX ? (int) Math.signum(push[1]) : 0;
-            hitX = (int) Math.floor(gx) - stepX;
-            hitY = (int) Math.floor(gy) - stepY;
-            hitKph = quad.groundSpeed() * 3.6;
-
-            // Glass, hit hard enough: through it, not stopped by it.
-            //
-            // The speed that counts is the speed into the pane, not over the ground - skimming
-            // the front of a house at eighty is not hitting the window at eighty. And going
-            // through costs: the glass and its frame take about a third of the speed with them,
-            // so breaking in is a decision rather than a free doorway. You arrive in the room
-            // slower than you left the street, and the far wall of that room is now very close.
-            //
-            // The hold is because the model steps faster than Lua does. Lua breaks the pane on
-            // the frame after it is told to, and until it has, the model would keep finding
-            // whole glass in the same place and charging for it again.
-            double into = intoSpeed(quad.vel, push);
-            if (hitGlass(push) && (into * 3.6 >= SMASH_KPH || smashHold > 0)) {
-                if (smashHold == 0) {
-                    quad.vel[0] *= 0.68; quad.vel[1] *= 0.68; quad.vel[2] *= 0.68;
-                    hitKph = into * 3.6;
-                    // Once a pane, not once a frame: the hold below keeps this branch alive
-                    // for ten frames so that Lua has time to break the glass.
-                    shake = 1;
-                }
-                smashHold = 10;
-                smashed = true;
-                status = "through the glass";
-            } else {
-                hitSolid(push);
-            }
-        }
-        prevGx = homeX + quad.pos[0]; prevGy = homeY - quad.pos[1];
+        walls();
 
         lastFloorM = floorM;
 
@@ -1548,11 +2069,61 @@ public final class Drone {
         Facts f = seen;
         Recorder.row(flightSeconds, quad, gx, gy, level, signal, (int) Math.round(wallsSeen),
                      String.format(java.util.Locale.ROOT, "%.2f,%.2f,%02x,%.2f",
-                                   ceilingM, floorAtM, f.squares()[4], f.tops()[4]),
+                                   ceilingM, floorAtM, f.squares()[SQUARES / 2],
+                                   f.tops()[SQUARES / 2]),
                      status);
-        if (smashed) {
-            Recorder.event(flightSeconds, "glass", "through a pane at " + Math.round(hitKph) + " km/h");
+    }
+
+    /**
+     * A wall, a window, a tree: hit when the airframe reaches it, not when its centre does.
+     *
+     * More than once a frame. Being pushed out of one wall moves the drone, and that move used to
+     * be nobody's business: into a corner at speed both walls were crossed in the same frame, one
+     * was answered, and by the next frame the drone had started from beyond the other.
+     *
+     * Armed or not: a drone falling with its motors off is stopped by a wall like any other.
+     */
+    static void walls() {
+        hitX = Integer.MIN_VALUE; hitY = Integer.MIN_VALUE; hitKph = 0;
+        smashed = false;
+        forgetHoles(frameDt);
+        for (int hop = 0; hop < 4; hop++) {
+            double gx = homeX + quad.pos[0], gy = homeY - quad.pos[1];
+            double[] push = new double[7];
+            if (!solidPush(prevGx, prevGy, gx, gy, push)) break;
+            if (push[2] < 1e-9) break;
+            // The far square of the edge that was hit, for whoever wants to say where.
+            int ex = (int) push[4], ey = (int) push[5];
+            if (push[6] == 0) { hitX = ex; hitY = push[1] > 0 ? ey - 1 : ey; }
+            else if (push[6] == 1) { hitX = push[0] > 0 ? ex - 1 : ex; hitY = ey; }
+            else { hitX = (int) Math.floor(gx); hitY = (int) Math.floor(gy); }
+            hitKph = Math.max(hitKph, quad.groundSpeed() * 3.6);
+
+            // Glass, hit hard enough: through it, not stopped by it.
+            //
+            // The speed that counts is the speed into the pane, not over the ground - skimming
+            // the front of a house at eighty is not hitting the window at eighty. And going
+            // through costs: the glass and its frame take about a third of the speed with them,
+            // so breaking in is a decision rather than a free doorway.
+            //
+            // The pane that was crossed, by name, into a list Lua empties. It used to be "the
+            // square the drone is in now and the one behind it", worked out after the crossing:
+            // eleven panes in the pilot's log, eight of them looked for one square too far on.
+            double into = intoSpeed(quad.vel, push);
+            if (hitGlass(push) && into * 3.6 >= SMASH_KPH) {
+                hitKph = into * 3.6;
+                quad.vel[0] *= 0.68; quad.vel[1] *= 0.68; quad.vel[2] *= 0.68;
+                shake = 1;
+                smashed = true;
+                smash(push, homeZ + quad.pos[2] / LEVEL_M);
+                status = "through the glass";
+                Recorder.event(flightSeconds, "glass", String.format(java.util.Locale.ROOT,
+                        "through a pane at %.0f km/h, %d %d side %d", hitKph, ex, ey, (int) push[6]));
+            } else {
+                hitSolid(push);
+            }
         }
+        prevGx = homeX + quad.pos[0]; prevGy = homeY - quad.pos[1];
     }
 
     /**
@@ -1619,7 +2190,17 @@ public final class Drone {
         quad.camAngle = Math.max(0, Math.min(60, u * 60));       // level to steeply up
     }
 
+    private static boolean watch;
+
+    /** The bench's view from outside: the camera stays the player's and the drone is looked at. */
+    static void watch(boolean on) { watch = on; }
+    static boolean watching() { return watch; }
+
     private static void pose() {
+        if (watch) {
+            if (claim != null) { restoreFrames = 0; releaseCamera(); }
+            return;
+        }
         if (claim == null) {
             claim = ctx.camera().claim(physicalCamera);
             // Going out again before the view has finished going back - six frames - used to ask
@@ -1668,7 +2249,7 @@ public final class Drone {
                    homeZ + (quad.pos[2] + up[2] * rise) / LEVEL_M,
                    quad.vpYaw() + Math.sin(t * 71) * 3.4 * sh,
                    quad.vpPitch() + Math.sin(t * 97 + 1.3) * 2.6 * sh,
-                   quad.vpRoll() + Math.sin(t * 53 + 2.1) * 6.0 * sh).fov(fov);
+                   quad.vpRoll() + Math.sin(t * 53 + 2.1) * 6.0 * sh).fov(Fisheye.verticalFov());
     }
 
     // ---- telemetry for the OSD (FPV_OSD.lua names the fields in this order)
@@ -1734,7 +2315,9 @@ public final class Drone {
         add(b, "smashed", smashed ? 1 : 0);          // Lua breaks the pane the model has just gone through
         add(b, "radio", radio.connected() ? 1 : 0);
         add(b, "windDeg", windDeg);
-        add(b, "payload", payload);                 // 0 nothing, 1 a charge, 2 release live
+        add(b, "payload", payload);                 // 0 nothing, 1 a charge, 2 live
+        add(b, "armWait", armWait());               // seconds until a charge may be made live
+        add(b, "armNear", armNear());               // metres of the pilot's safety circle left
         b.append(',').append(status.replace(',', ' '));   // the status has no name: it is the rest
         namesTaken = true;
         return b.toString();

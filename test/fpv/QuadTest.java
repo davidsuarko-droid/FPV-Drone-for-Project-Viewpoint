@@ -74,9 +74,21 @@ public final class QuadTest {
             if (q.vel[2] > 0) hi = t; else lo = t;
         }
         double hover = (lo + hi) / 2;
-        double want = 1 / Math.sqrt(fresh().twr);
-        check("hover throttle is 1/sqrt(twr) = " + r(want) + ", got " + r(hover),
-                Math.abs(hover - want) < 0.04);
+
+        // 1/sqrt(twr) is the hover point at the pack's NOMINAL voltage, and a fresh pack is not
+        // at its nominal voltage - it is at 4.2 a cell against 3.7, and thrust goes as the
+        // square of that. So the honest expectation carries the sag, the same way the model
+        // does (Quad: sagV = volts / hoverVolts, sag = sagV * sagV).
+        //
+        // Written without it, this check was quietly wrong and survived on a tolerance wide
+        // enough to hide the error: at nine to one it was out by 0.04 and passed, and the day
+        // the default became four to one it was out by 0.05 and failed. The number it was
+        // testing had not changed - only how much of the error fitted inside the slack.
+        Quad at = fresh();
+        double sagV = at.volts / at.hoverVolts;
+        double want = 1 / Math.sqrt(at.twr * sagV * sagV);
+        check("hover throttle with a full pack is " + r(want) + ", got " + r(hover),
+                Math.abs(hover - want) < 0.02);
 
         Quad q = fresh();
         q.throttle = hover;
@@ -280,36 +292,98 @@ public final class QuadTest {
                 + r(rolled), Math.abs(off) < 2 && q.vpRoll() > 20);
     }
 
+    // ---------------------------------------------------------------- the world, as Lua sends it
+    //
+    // These helpers exist because the geometry tests used to set the world up through
+    // Drone.obstacleMap and Drone.edgeMap, and the game calls neither. Those two take verdicts
+    // already made - "this square is solid", "this edge is blocked" - and write them straight
+    // into the collision map. The live path is worldFacts: Lua sends what it SAW, in the bytes
+    // it really builds, and WorldRules turns that into the verdict.
+    //
+    // So twenty-eight checks were testing a road with no traffic on it. WorldRules.SILL could
+    // change, the bit layout between Lua and WorldRules could be renumbered, squareBlocks could
+    // start answering backwards, and every one of them would stay green. That is how a drone
+    // kept flying through windows and floors with the suite passing.
+    //
+    // Now they go in as facts and come out as verdicts, through the same two functions the
+    // game runs. The bytes below are the ones Lua writes: see WorldRules for what each bit is.
+
+    /** The nine squares around the drone, two hex digits each, SOLID wherever the mask says 1. */
+    private static String squaresFrom(String mask) {
+        // The mask is still written as the 3x3 around the drone, because that is all a test is
+        // ever about; the block it goes into is 5x5, so it is laid into the middle of it.
+        StringBuilder b = new StringBuilder();
+        for (int i = 0; i < Drone.SQUARES; i++) {
+            int dx = i % Drone.BLOCK - Drone.REACH, dy = i / Drone.BLOCK - Drone.REACH;
+            boolean solid = dx >= -1 && dx <= 1 && dy >= -1 && dy <= 1
+                    && mask.charAt((dy + 1) * 3 + dx + 1) == '1';
+            b.append(solid ? String.format("%02x", WorldRules.SOLID) : "00");
+        }
+        return b.toString();
+    }
+
+    /**
+     * One edge of the 4x4 block, as the 64 characters Lua sends: two hex digits per edge.
+     * `side` 0 is the north line of that square, 1 is the west one. `saw` is what Lua saw there.
+     */
+    private static String oneEdge(int dx, int dy, int side, int saw) {
+        StringBuilder b = new StringBuilder();
+        int want = ((dy + Drone.REACH) * Drone.BLOCK + (dx + Drone.REACH)) * 2 + side;
+        for (int i = 0; i < Drone.EDGES; i++) {
+            b.append(i == want ? String.format("%02x", saw) : "00");
+        }
+        return b.toString();
+    }
+
+    /** One height per square of the block, all of them the floor. */
+    private static String flatTops() {
+        return ("0,".repeat(Drone.SQUARES)).substring(0, Drone.SQUARES * 2 - 1);
+    }
+
+    private static String noEdges() { return oneEdge(99, 99, 0, 0); }
+
+    /**
+     * Put a world around the drone and let the rules rule on it.
+     *
+     * The height is 1.2 m over the floor and over the storey, which is deliberately between
+     * WorldRules.SILL and WorldRules.LINTEL: that is the band where a window is glass rather
+     * than the brickwork under or over it, so a pane here is a pane.
+     */
+    private static void world(int ix, int iy, String mask, String edges) {
+        Drone.worldFacts(ix, iy, squaresFrom(mask), flatTops(), edges);
+        Drone.ruleOnWhatWasSeen(1.2, 1.2);
+    }
+
     private static void hitbox() {
         //          dx -1  0 +1
         // dy -1       .  .  .
         // dy  0       .  X  .      only the square under the drone is solid
         // dy +1       .  .  .
-        Drone.obstacleMap(10, 20, "000010000");
+        world(10, 20, "000010000", noEdges());
         check("inside a solid square is a hit", Drone.touchesSolid(10.5, 20.5));
         check("20 cm clear of it is not", !Drone.touchesSolid(9.8, 20.5));
         check("10 cm clear of it is a hit", Drone.touchesSolid(9.92, 20.5));
 
         // Now only the square to the east (dx +1, dy 0), which is character index 5.
-        Drone.obstacleMap(10, 20, "000001000");
+        world(10, 20, "000001000", noEdges());
         check("a wall one square east is a hit at 10 cm", Drone.touchesSolid(10.92, 20.5));
         check("and not at 25 cm", !Drone.touchesSolid(10.75, 20.5));
         check("the square the drone is over is now clear", !Drone.touchesSolid(10.5, 20.5));
 
         // And the one to the south (dx 0, dy +1), character index 7: the game's y grows south.
-        Drone.obstacleMap(10, 20, "000000010");
+        world(10, 20, "000000010", noEdges());
         check("a wall one square south is a hit at 10 cm", Drone.touchesSolid(10.5, 20.92));
         check("nothing to the north", !Drone.touchesSolid(10.5, 20.08));
 
         // And crossing a solid square between two looks, which is a table at speed: the square
         // east of the drone, flown over from west of it to east of it in one frame.
-        Drone.obstacleMap(10, 20, "000001000");
+        world(10, 20, "000001000", noEdges());
         double[] over = new double[4];
         check("a square crossed in one frame is still a hit",
                 Drone.solidPush(10.5, 20.5, 12.5, 20.5, over));
         check("and the push carries it back out, " + r(over[2]) + " m", over[2] > 1.0);
 
-        Drone.obstacleMap(10, 20, "000000000");
+        world(10, 20, "000000000", noEdges());
         check("open air is never a hit", !Drone.touchesSolid(10.5, 20.5));
     }
 
@@ -321,26 +395,18 @@ public final class QuadTest {
      */
     private static void slidesAlongWalls() {
         // Only the square to the east is solid, so out is westwards: push[0] = -1.
-        Drone.obstacleMap(10, 20, "000001000");
+        world(10, 20, "000001000", noEdges());
         double[] push = new double[3];
         check("a wall to the east pushes back west",
                 Drone.solidPush(10.95, 20.5, push) && push[0] < -0.99 && Math.abs(push[1]) < 0.01);
         check("and says how deep it is in, " + r(push[2]) + " m", push[2] > 0 && push[2] < 0.3);
 
         // The square to the south, so out is northwards - the game counts y southwards.
-        Drone.obstacleMap(10, 20, "000000010");
+        world(10, 20, "000000010", noEdges());
         check("a wall to the south pushes back north",
                 Drone.solidPush(10.5, 20.95, push) && push[1] < -0.99 && Math.abs(push[0]) < 0.01);
 
         check("open air pushes nowhere", !Drone.solidPush(10.5, 20.08, push));
-    }
-
-    /** One edge of the 4x4 block, as the 32 characters Lua sends. side 0 is north, 1 is west. */
-    private static String oneEdge(int dx, int dy, int side) {
-        char[] bits = new char[32];
-        java.util.Arrays.fill(bits, '0');
-        bits[((dy + 1) * 4 + (dx + 1)) * 2 + side] = '1';
-        return new String(bits);
     }
 
     /**
@@ -350,13 +416,17 @@ public final class QuadTest {
      * of it, which is what a pane you were too slow for used to do, and that crossing one inside
      * a single frame is caught. At a hundred km/h a drone covers a square between two looks, so
      * a test that only asks where it ended up would let it hop the wall clean.
+     *
+     * The edges go in as what Lua saw, not as "blocked": BLOCKED is the game's own "you cannot
+     * get from here to there", WINDOW is a pane. Which of those becomes a wall and which becomes
+     * glass is WorldRules.edge's business, and now it is actually asked.
      */
     private static void wallsAreOnTheEdges() {
-        Drone.obstacleMap(10, 20, "000000000");
         double[] push = new double[3];
+        theGroundTripsIt();
 
         // The north side of the square the drone is over: the line y = 20, x from 10 to 11.
-        Drone.edgeMap(10, 20, oneEdge(0, 0, 0), "");
+        world(10, 20, "000000000", oneEdge(0, 0, 0, WorldRules.BLOCKED));
         check("the middle of the square is clear - a wall is not a solid square",
                 !Drone.touchesSolid(10.5, 20.5));
         check("8 cm south of the wall is a hit",
@@ -372,7 +442,7 @@ public final class QuadTest {
                 push[1] > 0.99 && push[2] > 0.6 && push[2] < 0.7);
 
         // A pane on the far side of the next square east: the line x = 11.
-        Drone.edgeMap(10, 20, oneEdge(1, 0, 1), "");
+        world(10, 20, "000000000", oneEdge(1, 0, 1, WorldRules.BLOCKED));
         check("a pane one square east stops the drone at the pane, not at the square",
                 !Drone.touchesSolid(10.84, 20.5) && Drone.touchesSolid(10.88, 20.5));
         check("pushing back west", Drone.solidPush(10.88, 20.5, push) && push[0] < -0.99);
@@ -382,16 +452,89 @@ public final class QuadTest {
                 !Drone.solidPush(10.5, 20.5, 40.5, 20.5, push));
 
         // Glass is told apart from brick, because it is the one wall the drone may go through.
+        // A window at chest height is glass; the same line read at ankle height is the brickwork
+        // under the sill, and that difference is WorldRules.edge's, not ours.
         double[] pane = new double[4];
-        Drone.edgeMap(10, 20, oneEdge(0, 0, 0), oneEdge(0, 0, 0));
+        world(10, 20, "000000000", oneEdge(0, 0, 0, WorldRules.WINDOW));
         check("a pane stops the drone like a wall does",
                 Drone.solidPush(10.5, 20.5, 10.5, 20.08, pane));
         check("and says it was glass", Drone.hitGlass(pane));
-        Drone.edgeMap(10, 20, oneEdge(0, 0, 0), "");
+
+        world(10, 20, "000000000", oneEdge(0, 0, 0, WorldRules.BLOCKED));
         check("a brick wall in the same place says it was not",
                 Drone.solidPush(10.5, 20.5, 10.5, 20.08, pane) && !Drone.hitGlass(pane));
 
-        Drone.edgeMap(10, 20, "", "");
+        // The bricks under the sill: the same window, met at ankle height, is a wall and not a
+        // pane. Nothing in the old tests could tell these two apart, because they never asked
+        // WorldRules anything.
+        Drone.worldFacts(10, 20, squaresFrom("000000000"), flatTops(),
+                oneEdge(0, 0, 0, WorldRules.WINDOW));
+        Drone.ruleOnWhatWasSeen(0.3, 0.3);
+        check("the same window at ankle height is brickwork, not glass",
+                Drone.solidPush(10.5, 20.5, 10.5, 20.08, pane) && !Drone.hitGlass(pane));
+
+        // The pilot's own recording: a pane on the line y = 20, crossed going north in one frame.
+        // What has to come out is the pane that was crossed, not the square the drone ended up in.
+        double[] hit = new double[7];
+        world(10, 20, "000000000", oneEdge(0, 0, 0, WorldRules.WINDOW));
+        check("crossing a pane in one frame names that pane",
+                Drone.solidPush(10.5, 20.2, 10.5, 19.8, hit) && Drone.hitGlass(hit)
+                && hit[4] == 10 && hit[5] == 20 && hit[6] == 0);
+
+        // Once through it is a hole, for as long as Lua may need to break it, and not for ever.
+        Drone.smash(hit, 2.4);
+        check("and tells Lua which: " + "10,20,0,2;", Drone.takeSmashed().equals("10,20,0,2;"));
+        check("once", Drone.takeSmashed().isEmpty());
+        check("behind it there is a hole", !Drone.solidPush(10.5, 19.8, 10.5, 20.2, hit));
+        Drone.forgetHoles(1.1);
+        check("which closes if nobody broke the glass", Drone.solidPush(10.5, 19.8, 10.5, 20.2, hit));
+
+        // Brick beside glass, on one line. Each is what it is wherever on it you arrive.
+        String beside = bothEdges(oneEdge(0, 0, 0, WorldRules.WINDOW), oneEdge(1, 0, 0, WorldRules.BLOCKED));
+        String other = bothEdges(oneEdge(0, 0, 0, WorldRules.BLOCKED), oneEdge(1, 0, 0, WorldRules.WINDOW));
+        boolean brick = true, glass = true;
+        for (double x = 11.01; x < 11.99; x += 0.02) {
+            world(10, 20, "000000000", beside);
+            brick &= Drone.solidPush(x, 20.3, x, 19.7, hit) && !Drone.hitGlass(hit);
+            world(10, 20, "000000000", other);
+            glass &= Drone.solidPush(x, 20.3, x, 19.7, hit) && Drone.hitGlass(hit);
+        }
+        check("a wall beside a window is a wall from end to end", brick);
+        check("and a window beside a wall is glass from end to end", glass);
+
+        // Into an inside corner, fast and on the diagonal: both walls crossed in one frame.
+        Drone.launch(10.4, 20.4, 0, 0);
+        world(10, 20, "000000000", bothEdges(oneEdge(0, 0, 0, WorldRules.BLOCKED), oneEdge(0, 0, 1, WorldRules.BLOCKED)));
+        boolean kept = true;
+        for (int i = 0; i < 30; i++) {
+            Drone.quad.pos[0] -= 0.45; Drone.quad.pos[1] += 0.45;      // west and north
+            Drone.quad.vel[0] = -13; Drone.quad.vel[1] = 13;
+            Drone.walls();
+            kept &= Drone.droneSquareX() > 10 && Drone.droneSquareY() > 20;
+        }
+        check("a corner holds, " + r(Drone.droneSquareX()) + " " + r(Drone.droneSquareY()), kept);
+        Drone.land();
+
+        // And a window someone has already smashed is a hole to fly through.
+        world(10, 20, "000000000", oneEdge(0, 0, 0, WorldRules.WINDOW | WorldRules.GONE));
+        check("a smashed window is an opening, not a wall",
+                !Drone.touchesSolid(10.5, 20.08));
+
+        // The outermost lines the block knows about, one per side.
+        world(10, 20, "000000000", oneEdge(-2, 0, 1, WorldRules.BLOCKED));
+        check("a wall two squares west is caught when it is crossed",
+                Drone.solidPush(8.5, 20.5, 7.5, 20.5, push) && push[0] > 0.99);
+        world(10, 20, "000000000", oneEdge(2, 0, 1, WorldRules.BLOCKED));
+        check("and two squares east, the side that always used to work",
+                Drone.solidPush(11.5, 20.5, 12.5, 20.5, push) && push[0] < -0.99);
+        world(10, 20, "000000000", oneEdge(0, -2, 0, WorldRules.BLOCKED));
+        check("two squares north as well",
+                Drone.solidPush(10.5, 18.5, 10.5, 17.5, push) && push[1] > 0.99);
+        world(10, 20, "000000000", oneEdge(0, 2, 0, WorldRules.BLOCKED));
+        check("and two squares south",
+                Drone.solidPush(10.5, 21.5, 10.5, 22.5, push) && push[1] < -0.99);
+
+        world(10, 20, "000000000", noEdges());
         check("no walls, no hits", !Drone.touchesSolid(10.5, 20.08));
     }
 
@@ -1112,13 +1255,21 @@ public final class QuadTest {
         // A good pack sags, but not catastrophically: half a volt over a minute of half
         // throttle is the pack working, not the pack dying.
         check("voltage sags under load, " + r(v0) + " -> " + r(q.volts), q.volts < v0 - 0.4);
-        check("a minute at half throttle eats a tenth to a third of the pack, used "
-                + r(q.mah) + " mAh", q.mah > 250 && q.mah < 650);
+        // In milliamp hours, not as a share of the pack: this is about how hard the motors
+        // pull, and that does not change when a different pack is bolted on. Worded as a share
+        // it quietly meant "a tenth of 2600", and the day the pack became 1300 the words were
+        // wrong while the check still passed.
+        check("a minute at half throttle eats 250..650 mAh, used " + r(q.mah) + " mAh",
+                q.mah > 250 && q.mah < 650);
         // Half throttle is harder work than flying usually is, so this is the short end of
         // what the pack gives: hovering goes nearly three times as far.
+        //
+        // Three to four minutes on a 4S 1300 is what a real five inch freestyle quad does, and
+        // the band here is the one that broke when the pack was corrected from 2600 to 1300 -
+        // it had been written around the bigger pack without saying so.
         double minutes = q.capacityMah / q.mah;
-        check("so the pack lasts 4..9 minutes at half throttle, got " + r(minutes) + " min",
-                minutes > 4 && minutes < 9);
+        check("so the pack lasts 2.5..5 minutes at half throttle, got " + r(minutes) + " min",
+                minutes > 2.5 && minutes < 5);
     }
 
     // ---- helpers
@@ -1149,4 +1300,46 @@ public final class QuadTest {
     private static String r(double v) { return String.format(java.util.Locale.ROOT, "%.2f", v); }
 
     private QuadTest() {}
+
+    /** Two edge strings laid over one another: whichever has something there. */
+    private static String bothEdges(String a, String b) {
+        StringBuilder o = new StringBuilder();
+        for (int i = 0; i < a.length(); i++) o.append((char) Math.max(a.charAt(i), b.charAt(i)));
+        return o.toString();
+    }
+
+    private static void theGroundTripsIt() {
+        // Level and flat on its belly at 10 m/s: it skids and stays the right way up.
+        Quad flat = new Quad();
+        flat.armed = true; flat.reset(0, 0, 0.04, 0);
+        flat.vel[0] = 10;
+        double before = flat.groundSpeed();
+        for (int i = 0; i < 30; i++) { flat.touch(1 / 60.0); flat.step(1 / 60.0); }
+        check("flat on its belly it skids, " + r(before) + " to " + r(flat.groundSpeed()) + " m/s",
+                flat.groundSpeed() < 8 && flat.groundSpeed() > 4 && flat.bodyAxis(2)[2] > 0.9);
+
+        // Nose down thirty degrees at the same speed: the front rims are the lowest thing it has.
+        Quad leant = new Quad();
+        leant.armed = true; leant.reset(0, 0, 0.1, 0);
+        double half = Math.toRadians(30) / 2;
+        leant.q = new double[] { Math.cos(half), 0, Math.sin(half), 0 };
+        check("leaned over, a rim is lower than the belly: " + r(leant.belly()),
+                leant.bodyAxis(0)[2] < -0.4 && leant.belly() > 0.06);
+        leant.vel[0] = 10;
+        double lowest = 1;
+        for (int i = 0; i < 30; i++) {
+            if (i < 3) leant.touch(1 / 60.0);
+            leant.step(1 / 60.0);
+            lowest = Math.min(lowest, leant.bodyAxis(2)[2]);
+        }
+        check("so it goes over on its back, up axis down to " + r(lowest), lowest < -0.5);
+
+        // The same at a walking pace is a nudge and not a wreck.
+        Quad slow = new Quad();
+        slow.armed = true; slow.reset(0, 0, 0.1, 0);
+        slow.q = new double[] { Math.cos(half / 2), 0, Math.sin(half / 2), 0 };
+        slow.vel[0] = 0.4;
+        for (int i = 0; i < 30; i++) { if (i < 3) slow.touch(1 / 60.0); slow.step(1 / 60.0); }
+        check("a gentle landing on a tilt is forgiven", slow.bodyAxis(2)[2] > 0.8);
+    }
 }

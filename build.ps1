@@ -71,6 +71,11 @@ Write-Host "compiling fpv (ZombieBuddy jar)..."
 & $javac --release 21 -Xlint:-options -nowarn `
     -cp "$zbJar;$vpJar" -d "$out\zb" (Get-ChildItem "$root\src\fpv\*.java").FullName
 if ($LASTEXITCODE) { throw "compile failed" }
+# What the flying model is drawn from: the mesh tools/mesh.py made, and the modeller's textures.
+Copy-Item "$root\src\fpv\airframe.mesh", "$root\mod\42\media\textures\fpv\fpv_drone.png", `
+    "$root\mod\42\media\textures\fpv\fpv_drone_alpha.png" "$out\zb\fpv"
+New-Item -ItemType Directory -Path "$out\test\fpv" -Force | Out-Null
+Copy-Item "$root\src\fpv\airframe.mesh" "$out\test\fpv"
 & $jar --create --file "$root\mod\42\media\java\client\FPVDrone.jar" -C "$out\zb" .
 if ($LASTEXITCODE) { throw "jar failed" }
 
@@ -118,6 +123,15 @@ if ($LASTEXITCODE) { throw "the self-check failed" }
 & $java -cp "$out\test;$zbJar;$vpJar" fpv.WorldRulesTest
 if ($LASTEXITCODE) { throw "the self-check failed" }
 & $java -cp "$out\test;$zbJar;$vpJar" fpv.QuadTest
+if ($LASTEXITCODE) { throw "the self-check failed" }
+# The build screen's numbers, which have to keep coming out of the flight model itself.
+& $java -cp "$out\test;$zbJar;$vpJar" fpv.PredictTest
+if ($LASTEXITCODE) { throw "the self-check failed" }
+# The collision view's projection, against matrices built by hand.
+& $java -cp "$out\test;$zbJar;$vpJar" fpv.OverlayTest
+if ($LASTEXITCODE) { throw "the self-check failed" }
+# Where a dropped Payload lands: the arithmetic behind the CCIP mark.
+& $java -cp "$out\test;$zbJar;$vpJar" fpv.DropTest
 if ($LASTEXITCODE) { throw "the self-check failed" }
 # The input chain: channels, calibration, bindings, rates and the diagnostic contract.
 & $java -cp "$out\test;$zbJar;$vpJar" fpv.InputTest

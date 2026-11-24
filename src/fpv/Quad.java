@@ -30,7 +30,11 @@ public final class Quad {
 
     // ---- airframe (5 inch freestyle quad, all settable from the settings page)
     public double mass = 0.65;          // kg
-    public double twr = 9.0;            // max static thrust / weight at a full pack
+    // Four, not nine, and the settings file says four too - see the note in FPV_Debug.lua.
+    // A quad built out of a scrapyard does not lift nine times its own weight; nine to one is a
+    // machine from before all this. This number is also the fallback when the settings cannot
+    // be read at all, so it has to be the drone a player would otherwise have been given.
+    public double twr = 4.0;            // max static thrust / weight at a full pack
     // Rates the way a flight controller states them: Betaflight "actual rates". Full stick gives
     // the max rate, the centre sensitivity sets how sharp the stick is around the middle, and the
     // expo bends the travel in between - which is what makes a quad feel calm around centre and
@@ -96,8 +100,8 @@ public final class Quad {
 
     // ---- battery (4S 1300 mAh)
     public int cells = 4;
-    public double capacityMah = 2600;   // a big pack on a good build; craft will vary this
-    public double maxAmps = 65;         // at full throttle, fresh pack
+    public double capacityMah = 1300;   // what a five inch freestyle really carries
+    public double maxAmps = 85;         // at full throttle, fresh pack
     /**
      * Internal resistance of the pack, ohms.
      *
@@ -206,6 +210,7 @@ public final class Quad {
         mah = 0;
         thrustNow = 0;
         wash = 0;
+        struck = 0;
         washP = 0;
         washQ = 0;
         volts = fullVolts();
@@ -264,6 +269,46 @@ public final class Quad {
         updatePose(dt);
     }
 
+    /** Centre to the rim of a propeller, and how far over the centre its disc stands. */
+    private static final double RIM = 0.11 + 0.0635, RIM_UP = 0.016;
+    private double struck;                  // seconds of propellers still recovering
+
+    /** How high the centre is when something first touches: the belly, or a rim if tilted. */
+    public double belly() {
+        double up = bodyAxis(2)[2];
+        double lean = Math.sqrt(Math.max(0, 1 - up * up));
+        return Math.max(0.04, RIM * lean - RIM_UP * up);
+    }
+
+    /**
+     * Something of it is on the ground and the motors are running.
+     *
+     * Flat on its belly it skids, and the ground takes as much speed as its weight on the ground
+     * allows. Leaned over - and a quad going anywhere is leaned over - the first thing down is
+     * the rim of a propeller, and a rim does not skid: it catches, the drone goes on over it,
+     * and what is left is a tumble. Nothing here decides to tip it over. The ground pulls back
+     * at the rim, the rim is below the centre, and that is the torque.
+     */
+    public void touch(double dt) {
+        double speed = groundSpeed();
+        if (speed < 0.05) return;
+        double h = belly();
+        boolean rim = h > 0.045;
+        double weight = Math.max(0, G - thrustNow * bodyAxis(2)[2] / mass);
+        double lost = rim ? speed * (1 - Math.exp(-6 * dt)) : Math.min(speed, 0.6 * weight * dt);
+        double ex = vel[0] / speed, ey = vel[1] / speed;
+        vel[0] -= ex * lost; vel[1] -= ey * lost;
+        // About the level axis to the left of the way it was going: the top goes on ahead.
+        // 0.08 m is how far out a five inch quad's mass sits.
+        // On its belly the arms either side of the contact hold it level, and it does not tip.
+        double spin = rim ? h * lost / (0.08 * 0.08) : 0;
+        for (int i = 0; i < 3; i++) {
+            double[] b = bodyAxis(i);
+            rate[i] = Math.max(-25, Math.min(25, rate[i] + spin * (-ey * b[0] + ex * b[1])));
+        }
+        if (rim && speed > 2) struck = 0.3;
+    }
+
     private void sub(double dt) {
         // ---- rate target from the sticks.
         // In this frame a positive body rate p puts the LEFT side down, q puts the nose down and
@@ -291,6 +336,8 @@ public final class Quad {
         double spin = Math.sqrt(Math.max(0.02, armed ? Math.min(1, throttle) : 0.02));
         double authority = (0.25 + 0.75 * spin) * (1 - 0.35 * wash);
         double lag = tauRate / Math.max(0.2, authority);
+        // Propellers that have just met the ground are not steering anything.
+        if (struck > 0) { struck -= dt; authority *= 0.12; }
         double cap = maxAngAcc * authority;
         rate[0] = track(rate[0], tp, dt, lag, cap);
         rate[1] = track(rate[1], tq, dt, lag, cap);
@@ -738,7 +785,7 @@ public final class Quad {
         return new double[]{ -left[0], -left[1], -left[2] };
     }
 
-    private static double[] axisOf(double[] q, int i) {
+    static double[] axisOf(double[] q, int i) {
         double w = q[0], x = q[1], y = q[2], z = q[3];
         switch (i) {
             case 0: return new double[]{1 - 2 * (y * y + z * z), 2 * (x * y + w * z), 2 * (x * z - w * y)};

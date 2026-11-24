@@ -153,13 +153,19 @@ check("the side of a staircase is a wall at any height",
         // the shaft above claiming to be underfoot. Falling away is not rationed - fly off a
         // roof and the ground really is three storeys down.
         check("a floor may not leap up at the drone",
-                Drone.floorUnder(12.0, -9999, 9.8, 1 / 60.0) < 9.91);
+                Drone.floorUnder(12.0, -9999, 9.8, 1 / 60.0, 9.8) < 9.91);
         check("but it rises steadily, not never",
-                Drone.floorUnder(12.0, -9999, 9.8, 1 / 60.0) > 9.8);
+                Drone.floorUnder(12.0, -9999, 9.8, 1 / 60.0, 9.8) > 9.8);
         check("and it may fall away as fast as it likes",
-                Drone.floorUnder(3.5, -9999, 9.8, 1 / 60.0) == 3.5);
+                Drone.floorUnder(3.5, -9999, 9.8, 1 / 60.0, 9.8) == 3.5);
+        // Numbers from the recorder: falling onto a slab from over an open shaft, the floor held
+        // in mind 3.30 m and creeping, the slab 9.80 m, the drone at 9.86 m and 6.9 m/s down.
+        check("a slab that appears under the drone is there at once",
+                Drone.floorUnder(9.8, -9999, 3.3, 1 / 60.0, 9.86) == 9.8);
+        check("also when this very frame carried the drone through it",
+                Drone.floorUnder(9.8, 0.0, 0.0, 1 / 30.0, 9.95) == 9.8);
         check("with nothing underneath before, there is nothing to ration against",
-                Drone.floorUnder(9.8, -9999, -9999, 1 / 60.0) == 9.8);
+                Drone.floorUnder(9.8, -9999, -9999, 1 / 60.0, 9.8) == 9.8);
     }
 
     /**
@@ -167,7 +173,7 @@ check("the side of a staircase is a wall at any height",
      * through Drone.worldFacts, decided at a named height, and asked about as geometry.
      *
      * Everything else about collisions is tested by handing Drone the finished bits, which
-     * skips the whole of this: the hex, the numbering of the nine squares and the thirty-two
+     * skips the whole of this: the hex, the numbering of the squares and of the
      * edges, and the rule that each square carries the line along its north side first and its
      * west side second. Swap those two in Lua and every other check still passes while the
      * drone flies through half the walls in Louisville. This is the check that notices.
@@ -175,20 +181,41 @@ check("the side of a staircase is a wall at any height",
      * The layout is the one documented on Drone.worldFacts, and it is normative: Lua matches
      * this, not the other way round.
      */
+    /** A block of nothing with one square holding `saw`, two hex digits each. */
+    private static String oneSquare(int index, int saw) {
+        StringBuilder b = new StringBuilder();
+        for (int i = 0; i < Drone.SQUARES; i++) {
+            b.append(i == index ? String.format("%02x", saw) : "00");
+        }
+        return b.toString();
+    }
+
+    /** The same, for the heights: centimetres over the storey, comma separated. */
+    private static String oneTop(int index, int cm) {
+        StringBuilder b = new StringBuilder();
+        for (int i = 0; i < Drone.SQUARES; i++) {
+            b.append(i == 0 ? "" : ",").append(i == index ? cm : 0);
+        }
+        return b.toString();
+    }
+
     private static void theWireFromLua() {
         // Nine squares of nothing, nine heights of nothing.
         // Two hex digits a square: five bits of facts no longer fit in one, and a square
         // silently read half a digit wide is the kind of fault that flies through walls.
-        String empty = "000000000000000000";
-        String tops = "0,0,0,0,0,0,0,0,0";
-        char[] edges = new char[64];
+        // Built from the block's own size rather than written out, because it was written out
+        // once and went stale the day the block grew from four squares across to five.
+        String empty = "0".repeat(Drone.SQUARES * 2);
+        String tops = ("0,".repeat(Drone.SQUARES)).substring(0, Drone.SQUARES * 2 - 1);
+        char[] edges = new char[Drone.EDGES * 2];
         java.util.Arrays.fill(edges, '0');
 
-        // The drone's own square is the middle of the 4x4 block that starts one before it:
-        // dx 0, dy 0 is index (0+1)*4 + (0+1) = 5, so its north line is edge 10 and its west
-        // line is edge 11. A plain brick wall is BLOCKED and nothing else.
-        edges[10 * 2] = '0';
-        edges[10 * 2 + 1] = Integer.toHexString(WorldRules.BLOCKED).charAt(0);
+        // The drone's own square is the middle of the block, and each square carries its north
+        // line first and its west line second. A plain brick wall is BLOCKED and nothing else.
+        final int mine = Drone.REACH * Drone.BLOCK + Drone.REACH;
+        final int north = mine * 2;
+        edges[north * 2] = '0';
+        edges[north * 2 + 1] = Integer.toHexString(WorldRules.BLOCKED).charAt(0);
 
         Drone.worldFacts(10, 20, empty, tops, new String(edges));
         Drone.ruleOnWhatWasSeen(1.4);
@@ -201,8 +228,8 @@ check("the side of a staircase is a wall at any height",
 
         // The same wall, now glass, at a height inside the opening and below the sill.
         int pane = WorldRules.WINDOW | WorldRules.BLOCKED;
-        edges[10 * 2] = Integer.toHexString(pane / 16).charAt(0);
-        edges[10 * 2 + 1] = Integer.toHexString(pane % 16).charAt(0);
+        edges[north * 2] = Integer.toHexString(pane / 16).charAt(0);
+        edges[north * 2 + 1] = Integer.toHexString(pane % 16).charAt(0);
         Drone.worldFacts(10, 20, empty, tops, new String(edges));
 
         double[] push = new double[4];
@@ -239,8 +266,8 @@ check("the side of a staircase is a wall at any height",
 
         // And a square filled with a table, at three heights.
         java.util.Arrays.fill(edges, '0');
-        String table = "00000000" + String.format("%02x", WorldRules.TRANS) + "00000000";
-        Drone.worldFacts(10, 20, table, "0,0,0,0,75,0,0,0,0", new String(edges));
+        Drone.worldFacts(10, 20, oneSquare(mine, WorldRules.TRANS), oneTop(mine, 75),
+                new String(edges));
         Drone.ruleOnWhatWasSeen(0.75);
         check("a table reported for the drone's own square is in the way at table height",
                 Drone.touchesSolid(10.5, 20.5));
@@ -255,8 +282,8 @@ check("the side of a staircase is a wall at any height",
 
         // And the staircase through the wire, where the height comes across in centimetres.
         java.util.Arrays.fill(edges, '0');
-        String stairs = "00000000" + String.format("%02x", WorldRules.RAMP) + "00000000";
-        Drone.worldFacts(10, 20, stairs, "0,0,0,0,160,0,0,0,0", new String(edges));
+        Drone.worldFacts(10, 20, oneSquare(mine, WorldRules.RAMP), oneTop(mine, 160),
+                new String(edges));
         Drone.ruleOnWhatWasSeen(1.0);
 check("a staircase under the drone's own square is in the way",
                 Drone.touchesSolid(10.5, 20.5));

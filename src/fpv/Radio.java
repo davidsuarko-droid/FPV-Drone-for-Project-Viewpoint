@@ -83,19 +83,45 @@ public final class Radio {
     /** A pot or slider for the camera's tilt, if the pilot has one spare. -1 when not bound. */
     public int chTilt = -1;
     /** 0 = take arm / mode / toggle off a channel, 1..32 = take it off that button instead. */
-    public int armButton = 0, modeButton = 0, toggleButton = 0;
+    public int armButton = 0, modeButton = 0, toggleButton = 0, dropButton = 0,
+            payloadButton = 0;
+
+    /**
+     * The release, on a switch of the pilot's own choosing.
+     *
+     * It started on F5, which is no place for it: the pilot has both hands on the transmitter
+     * and nothing spare for a keyboard. Unbound by default (-1) rather than squatting on a
+     * channel, because the thing it does cannot be taken back - a charge let go is gone - and a
+     * function like that must never arrive by accident on whatever happens to sit there.
+     */
+    public int chDrop = -1;
+
+    /**
+     * The charge's safety, and it is a latch rather than a press.
+     *
+     * A press has no resting state: you cannot look at a button and see whether the thing under
+     * your drone is live. A latch can only be in one of two places and one of them means safe,
+     * which is what a safety is for - the same reason an aircraft has a master arm switch and
+     * not a master arm button. The pilot is holding it the whole time he flies over his own
+     * roof.
+     *
+     * Unbound by default, like the release.
+     */
+    public int chPayload = -1;
     /**
      * The same three as the calibration file set them. The settings page uses 0 to mean "as
      * calibrated", so without keeping the file's own value a button number, once set on the
      * page, could never be taken off again.
      */
-    public int fileArmButton = 0, fileModeButton = 0, fileToggleButton = 0;
+    public int fileArmButton = 0, fileModeButton = 0, fileToggleButton = 0, fileDropButton = 0,
+            filePayloadButton = 0;
 
     // ---- binding, the way a game binds keys: pick the row, then move the stick you want
     public static final int F_THROTTLE = 0, F_ROLL = 1, F_PITCH = 2, F_YAW = 3, F_MODE = 4,
-            F_GOGGLES = 5, F_TILT = 6, F_ARM = 7;
+            F_GOGGLES = 5, F_TILT = 6, F_ARM = 7, F_DROP = 8, F_PAYLOAD = 9;
     private static final String[] F_NAMES =
-            { "throttle", "roll", "pitch", "yaw", "mode", "goggles", "camera tilt", "arm" };
+            { "throttle", "roll", "pitch", "yaw", "mode", "goggles", "camera tilt", "arm",
+              "drop", "payload safety" };
 
     /** Which function is waiting to be bound, -1 when nothing is. */
     public int binding = -1;
@@ -152,19 +178,41 @@ public final class Radio {
             // the air is the emergency stop that saves the props - so it belongs on a switch of
             // the pilot's own choosing, like every other one.
             case F_ARM: chArm = channel; armButton = button; break;
+            case F_DROP: chDrop = channel; dropButton = button; break;
+            case F_PAYLOAD: chPayload = channel; payloadButton = button; break;
             default: break;
         }
         bindMessage = F_NAMES[function] + " = " + (button > 0 ? "button " + button
                 : "channel " + (channel + 1) + (invert[channel] ? " reversed" : ""));
         Main.info("bound " + bindMessage);
         binding = -1;
+        Main.calibrationDone();                 // written down at once, not when "save" is found
+    }
+
+    /** Take a function off whatever it sits on. The four sticks always sit on something. */
+    public void unbind(int function) {
+        binding = -1;
+        switch (function) {
+            case F_MODE: chMode = -1; modeButton = fileModeButton = 0; break;
+            case F_GOGGLES: chToggle = -1; toggleButton = fileToggleButton = 0; break;
+            case F_TILT: chTilt = -1; break;
+            case F_ARM: chArm = -1; armButton = fileArmButton = 0; break;
+            case F_DROP: chDrop = -1; dropButton = fileDropButton = 0; break;
+            case F_PAYLOAD: chPayload = -1; payloadButton = filePayloadButton = 0; break;
+            default: return;
+        }
+        bindMessage = F_NAMES[function] + " = nothing";
+        Main.info("bound " + bindMessage);
+        Main.calibrationDone();
     }
 
     /** What each function is bound to, for the setup screen: "channel,invert" per line. */
     public String bindings() {
         StringBuilder b = new StringBuilder();
-        int[] ch = { chThrottle, chRoll, chPitch, chYaw, chMode, chToggle, chTilt, chArm };
-        int[] bt = { 0, 0, 0, 0, modeButton, toggleButton, 0, armButton };
+        int[] ch = { chThrottle, chRoll, chPitch, chYaw, chMode, chToggle, chTilt, chArm, chDrop,
+                     chPayload };
+        int[] bt = { 0, 0, 0, 0, modeButton, toggleButton, 0, armButton, dropButton,
+                     payloadButton };
         for (int i = 0; i < ch.length; i++) {
             if (i > 0) b.append(';');
             b.append(ch[i]).append(',').append(bt[i]).append(',')
@@ -175,7 +223,8 @@ public final class Radio {
 
     /** Turn one function's direction around by hand. */
     public void flip(int function) {
-        int[] ch = { chThrottle, chRoll, chPitch, chYaw, chMode, chToggle, chTilt, chArm };
+        int[] ch = { chThrottle, chRoll, chPitch, chYaw, chMode, chToggle, chTilt, chArm, chDrop,
+                     chPayload };
         if (function < 0 || function >= ch.length) return;
         int c = ch[function];
         if (c >= 0 && c < CHANNELS) invert[c] = !invert[c];
@@ -552,6 +601,27 @@ public final class Radio {
         return toggleButton > 0 ? button(toggleButton) : switchPos(chToggle) == 2;
     }
 
+    /** Is there anywhere to read the release from? Nothing is bound to it by default. */
+    public boolean hasDropSource() { return hasSource(dropButton, chDrop); }
+
+    public boolean dropOn() {
+        return dropButton > 0 ? button(dropButton) : switchPos(chDrop) == 2;
+    }
+
+    /** A button wins over a channel, as it does wherever the two are read. */
+    static boolean sameSource(int btnA, int chA, int btnB, int chB) {
+        if (btnA > 0 || btnB > 0) return btnA == btnB;
+        return chA >= 0 && chA == chB;
+    }
+
+    /** Is there anywhere to read the charge's safety from? */
+    public boolean hasPayloadSource() { return hasSource(payloadButton, chPayload); }
+
+    /** True when the safety is off the charge, which is to say the charge is live. */
+    public boolean payloadOn() {
+        return payloadButton > 0 ? button(payloadButton) : switchPos(chPayload) == 2;
+    }
+
     /** A switch counts only once it has been used, so the keyboard stays in charge until then. */
     private boolean hasSource(int button, int channel) {
         if (button > 0) return button <= buttonCount && everPressed[button - 1];
@@ -597,11 +667,14 @@ public final class Radio {
         b.append("map=").append(chRoll).append(',').append(chPitch).append(',').append(chThrottle)
          .append(',').append(chYaw).append(',').append(chArm).append(',').append(chMode).append('\n');
         b.append("buttons=").append(armButton).append(',').append(modeButton)
-         .append(',').append(toggleButton).append('\n');
+         .append(',').append(toggleButton).append(',').append(dropButton)
+         .append(',').append(payloadButton).append('\n');
         b.append("toggle=").append(chToggle).append('\n');
         // Read back by load() and, until now, never written: the camera tilt knob was bound in
         // the wizard, worked for that session, and was gone by the next start.
         b.append("tilt=").append(chTilt).append('\n');
+        b.append("drop=").append(chDrop).append('\n');
+        b.append("payload=").append(chPayload).append('\n');
         for (int i = 0; i < CHANNELS; i++) {
             b.append("ch").append(i).append('=').append(fmt(min[i])).append(',').append(fmt(mid[i]))
              .append(',').append(fmt(max[i])).append(',').append(invert[i]).append('\n');
@@ -629,12 +702,18 @@ public final class Radio {
                     armButton = fileArmButton = Integer.parseInt(p[0].trim());
                     modeButton = fileModeButton = Integer.parseInt(p[1].trim());
                     if (p.length >= 3) toggleButton = fileToggleButton = Integer.parseInt(p[2].trim());
+                    if (p.length >= 4) dropButton = fileDropButton = Integer.parseInt(p[3].trim());
+                    if (p.length >= 5) payloadButton = filePayloadButton = Integer.parseInt(p[4].trim());
                 } else if (key.equals("device")) {
                     wantDevice = val.trim();
                 } else if (key.equals("toggle")) {
                     chToggle = sane(Integer.parseInt(val.trim()));
                 } else if (key.equals("tilt")) {
                     chTilt = sane(Integer.parseInt(val.trim()));
+                } else if (key.equals("drop")) {
+                    chDrop = sane(Integer.parseInt(val.trim()));
+                } else if (key.equals("payload")) {
+                    chPayload = sane(Integer.parseInt(val.trim()));
                 } else if (key.startsWith("ch") && p.length >= 4) {
                     int i = Integer.parseInt(key.substring(2).trim());
                     if (i < 0 || i >= CHANNELS) continue;

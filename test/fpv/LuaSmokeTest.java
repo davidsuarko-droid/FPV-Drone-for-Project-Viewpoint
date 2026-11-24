@@ -52,6 +52,7 @@ public final class LuaSmokeTest {
         "mod/42/media/lua/client/FPV_Glyphs.lua",
         "mod/42/media/lua/client/FPV_Net.lua",
         "mod/42/media/lua/client/FPV_Sound.lua",
+        "mod/42/media/lua/client/FPV_Debug.lua",
         "mod/42/media/lua/client/FPV_Setup.lua",
         "mod/42/media/lua/client/FPV_OSD.lua",
     };
@@ -109,6 +110,9 @@ public final class LuaSmokeTest {
         run(String.join("\n",
                 "local n = 0",
                 "local list = __handlers or {}",
+                // The display first: it is what reads the telemetry, and until it has, the tick
+                // knows no place to look at and the whole gathering of the world is skipped.
+                "FPVOsd:new():render()",
                 "for i = 1, 20 do",
                 "  local h = list[i]",
                 "  if h == nil then break end",
@@ -133,6 +137,144 @@ public final class LuaSmokeTest {
                 + (failed instanceof Double && ((Double) failed) > 0 ? " - " + why : ""),
                 !(failed instanceof Double) || ((Double) failed) == 0);
 
+        Object smashes = rawget.invoke(env, "__smashes");
+        check("two panes flown through in one frame are two panes broken, " + smashes,
+                smashes instanceof Double && ((Double) smashes) == 2);
+
+        // One drone: lying, picked up, sent up again.
+        run(String.join("\n",
+                "__flying = false __lying = {} __picked = 0",
+                "__parked = '0.5,0.5,0,90,10.0,20.0,30.0,0.010'",
+                "FPVDrone.syncParked() FPVDrone.syncParked()",
+                "__one = #__lying",
+                "local it = __lying[1]:getItem()",
+                "__turned = (it.rx == 10 and it.turn == 20 and it.ry == 30) and 1 or 0",
+                "__lying = {}",                                   // a hand takes it
+                "FPVDrone.syncParked() FPVDrone.syncParked()",
+                "__after = #__lying",
+                "__gone = 0",
+                "__bag = { getContainer = function() return { Remove = function() __gone = __gone + 1 end } end }",
+                "__flying = true FPVDrone.syncParked() FPVDrone.syncParked()",
+                // Down again, and up again from where it lies: nothing leaves the bag for that.
+                "__flying = false __parked = '0.5,0.5,0,0,0,0,0,0' FPVDrone.syncParked() FPVDrone.syncParked()",
+                "__flying = true __parked = '' FPVDrone.syncParked()",
+                "__left = #__lying",
+                "__bag = nil __parked = '1234.500,5678.250,0,90,10.0,20.0,30.0,0.010'"),
+            "the one drone, from the floor to the bag to the air");
+        check("a drone left on the floor lies there once, the way it lay", is("__one", 1) && is("__turned", 1));
+        check("picked up, it is said once and not put down again", is("__picked", 1) && is("__after", 0));
+        check("sent up, it leaves the bag, and only then", is("__gone", 1));
+        check("flown from the floor, it is not left on the floor as well", is("__left", 0));
+
+        // The setup window, opened and drawn.
+        //
+        // This is the screen that once froze the game on F10, and loading the file never showed
+        // it: the fault is always in the first frame, reaching for something that is not there.
+        // So the window is opened here, every page of it is drawn twice against a real snapshot
+        // and real checks, and every button on it is pressed. None of it needs the game.
+        run(String.join("\n",
+                "FPVSetup.toggle()",
+                "local w = FPVSetup.instance",
+                "if not w then error('the setup window did not open') end",
+                "for page = 1, 5 do",
+                "  w.page = page",
+                "  w:render()",
+                "  w:render()",
+                "end",
+                // The bench, every button of it. These reach into the game - the player, the
+                // calendar, the climate - which is exactly why they are pressed here, where the
+                // game is a handful of stubs and a mistake costs nothing.
+                // The bench, every target on it. These reach into the game - the player, the
+                // calendar, the climate - which is exactly why they are pressed here, where the
+                // game is a handful of stubs and a mistake costs nothing.
+                //
+                // Pressing by name rather than calling the handler is the point: a target only
+                // exists because the page drew it this frame, so this walks the same path a
+                // mouse does and fails when a button is drawn but never registered.
+                "local function hit(id)",
+                "  if not w:press(id) then error('no target on the screen: ' .. id) end",
+                "end",
+                "w.page = 5",
+                "w:render()",
+                "hit('hit'); w:render()",
+                // Every airframe on the bench, however many there are: a count written out
+                // here would quietly stop covering the newest one.
+                "for i = 1, #FPVDebug.builds do hit('build' .. i) end",
+                "for i = 1, 4 do hit('mark' .. i); hit('go' .. i) end",
+                "for i = 1, 4 do hit('wx' .. i) end",
+                "hit('pack'); hit('uncrash'); hit('park'); hit('unpark'); hit('watch'); hit('watch'); hit('endless'); hit('endless')",
+                "w:render(); hit('hit')",
+                "w.page = 1",
+                "w:render()",
+                // Escape only reaches a window that asked the game for key events.
+                "if not w.wantKeyEvents then error('the window never asked for keys') end",
+                "w:onKeyRelease(Keyboard.KEY_DELETE)",
+                "for id = 0, 9 do hit('bind' .. id) end",
+                "for id = 0, 3 do hit('flip' .. id) end",
+                "hit('centre'); hit('ends'); hit('save')",
+                "for i = 1, 4 do w:render(); hit('key' .. i) end",
+                "w.page = 3",
+                "w:render(); hit('again'); w:render()",
+                "w:onClose()",
+                // And now the same window in a game with no addon attached: Viewpoint not
+                // running, nothing to fly, every call answering an empty string. This is the
+                // case the pilot asked about, and the one that used to do nothing at all -
+                // F10 sat behind "is the addon attached", so in a plain game there was no
+                // window and no message saying why.
+                "local warm = FPVDroneJ",
+                "FPVDroneJ = setmetatable({",
+                "  ready = function() return false end,",
+                "  version = function() return '0.0.cold' end,",
+                "}, { __index = function() return function() return '' end end })",
+                "FPVSetup.toggle()",
+                "local cold = FPVSetup.instance",
+                "if not cold then error('the window refused to open with no addon') end",
+                "for page = 1, 5 do cold.page = page; cold:render(); cold:render() end",
+                "cold.page = 1",
+                "cold:render()",
+                "if not cold:press('bind0') then error('no bind row with no addon') end",
+                "if not cold:press('flip0') then error('no reverse box with no addon') end",
+                "cold:onCentre(); cold:onEnds(); cold:onSave(); cold:render()",
+                "cold:onClose()",
+                "FPVDroneJ = warm",
+                "__coldOpened = true",
+                "__setupPages = 5",
+                "__setupClosed = FPVSetup.instance == nil"),
+            "the setup window: open, draw every page, press every target, close");
+        Object pages = rawget.invoke(env, "__setupPages");
+        check("the setup window drew all five of its pages twice over",
+                pages instanceof Double && ((Double) pages) == 5);
+        check("it opens and draws in a game with no addon attached, and closes again",
+                Boolean.TRUE.equals(rawget.invoke(env, "__coldOpened")));
+        check("and closing it let go of the instance",
+                Boolean.TRUE.equals(rawget.invoke(env, "__setupClosed")));
+
+        // The goggles, drawn.
+        //
+        // Loading the file and running the handlers never touched this: the display is drawn by
+        // the game's UI, which these stubs do not have, so the richest code in the mod - the
+        // horizon, the gauges, the collision view, the aiming marks - had never been executed
+        // outside the game. It is also the code that broke before, and broke in the way that
+        // leaves nothing on the screen and nothing in the log worth reading.
+        run(String.join("\n",
+                "local o = FPVOsd:new()",
+                "o:initialise()",
+                "o:instantiate()",
+                "o.width, o.height = 1920, 1080",
+                "FPVDebug.setHitboxes(true)",
+                "o:render()",
+                "o:render()",
+                "FPVDebug.setHitboxes(false)",
+                "o:render()",
+                // One path now: Java says where the drone is lying and the model follows.
+                "FPVDrone.syncParked()",
+                "if not FPVDrone.takeParked() then error('a parked drone was not seen') end",
+                "FPVDrone.syncParked(); FPVDrone.syncParked()",
+                "__osdDrawn = true"),
+            "the goggles: three frames, with the collision view and the aiming marks");
+        check("the goggles draw a frame outside the game",
+                Boolean.TRUE.equals(rawget.invoke(env, "__osdDrawn")));
+
         Object ran = rawget.invoke(env, "__ran");
         check("ran every handler the mod registered: " + ran,
                 ran instanceof Double && ((Double) ran) >= 1);
@@ -147,18 +289,45 @@ public final class LuaSmokeTest {
      * of the right shape and count rather than against nothing. Anything else answers with a
      * function returning zero, which is enough for a file to load and for its own code to run.
      */
+    private static boolean is(String name, double want) throws Exception {
+        Object v = rawget.invoke(env, name);
+        return v instanceof Double && (Double) v == want;
+    }
+
     private static String bridge() {
         // Flying, and saying so in the line too: most of this code does nothing on the
         // ground, and the half that does nothing is not the half that breaks.
         String line = Drone.telemetry().replace("'", " ");
         if (line.startsWith("0,")) line = "1," + line.substring(2);
-        return "FPVDroneJ = setmetatable({\n"
+        return "__flying = true __parked = '1234.500,5678.250,0,90,10.0,20.0,30.0,0.010'\n"
+             + "FPVDroneJ = setmetatable({\n"
              + "  ready = function() return true end,\n"
-             + "  flying = function() return true end,\n"
+             + "  flying = function() return __flying end,\n"
              + "  version = function() return '0.0.test' end,\n"
              + "  telemetry = function() return '" + line + "' end,\n"
              + "  camera = function() return '25,100,-' end,\n"
-             + "  channels = function() return '' end,\n"
+             + "  channels = function() return '" + Drone.radio.report().replace("'", " ") + "' end,\n"
+             // The setup screen reads these three every frame, and all three are parsers: a
+             // snapshot of forty-odd keys, a checks list of five fields a line, eight binding
+             // triples. Handing the screen a zero here would test nothing at all.
+             + "  diagnostics = function() return '" + Diag.snapshot().replace("'", " ") + "' end,\n"
+             + "  checks = function() return '" + Diag.checks().replace("'", " ") + "' end,\n"
+             + "  bindings = function() return '" + Drone.radio.bindings().replace("'", " ") + "' end,\n"
+             + "  binding = function() return -1 end,\n"
+             // A drone lying on a floor, so the parking path is walked rather than skipped.
+             + "  parkedAt = function() return __parked end,\n"
+             + "  pickedUp = function() __parked = '' __picked = (__picked or 0) + 1 end,\n"
+             // Two more parsers in the goggles, and both of them walk strings from here: the
+             // collision view's shapes and the aiming marks. Answering 0 would have them skip
+             // every line and prove nothing.
+             + "  debugShapes = function() return "
+             + "'1,0.10,0.10,0.20,0.20;2,0.3,0.3,0.4,0.4;5,0.50,0.50,0.60,0.50;' end,\n"
+             + "  dropAim = function() return "
+             + "'aim=0.512,0.644;fall=1.80;ahead=8.30;target=0.400,0.600;"
+             + "load=0.450,0.620;impact=0.455,0.618;miss=2.41;' end,\n"
+             // Two panes flown through in one frame: both have to be broken, not only the first.
+             + "  smashedPanes = function() if __asked then return '' end __asked = true "
+             + "return '10,20,0,2;-11,20,1,0;' end,\n"
              + "  radioStatus = function() return 'no radio' end,\n"
              + "  keyboardMode = function() return true end,\n"
              + "  takeCalibration = function() return '' end,\n"

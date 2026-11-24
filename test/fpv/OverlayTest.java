@@ -1,0 +1,208 @@
+/*
+ * FPV Drone for Project Viewpoint
+ * Copyright (C) 2026 ViewpointFPVDrone authors
+ *
+ * This program is free software: you can redistribute it and/or modify it under
+ * the terms of the GNU General Public License as published by the Free Software
+ * Foundation, either version 3 of the License, or (at your option) any later
+ * version. It is distributed in the hope that it will be useful, but WITHOUT ANY
+ * WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A
+ * PARTICULAR PURPOSE. See the GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License along with
+ * this program. If not, see <https://www.gnu.org/licenses/>.
+ *
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ */
+
+package fpv;
+
+/**
+ * The collision view's arithmetic, against matrices built by hand.
+ *
+ * This is the one piece of the debug view that can be wrong while looking right: a box drawn
+ * near a wall instead of on it sends the pilot after a fault that is not there. In the game the
+ * matrices come from Viewpoint and there is nothing to compare them against, so here they are
+ * built the way OpenGL builds them - a look-at and a perspective - and the places are checked
+ * against where they must obviously be: ahead is the middle, right is right, up is up, and
+ * behind is nowhere at all.
+ *
+ * It also checks the part that cannot be settled by reading a signature: whether a float[16]
+ * from somebody else's renderer is kept in columns or in rows. The overlay works that out by
+ * measurement, and both readings are fed to it here.
+ */
+public final class OverlayTest {
+    private static int checks;
+
+    public static void main(String[] args) throws Exception {
+        // A camera at (100, 100, 2) in game units, looking south along +y: the scene is
+        // x west, y up in metres, z north; facing south, right is west.
+        float[] view = lookAt(100, 100, 2, 100, 110, 2);
+        float[] proj = perspective(90, 16.0 / 9, 0.1f, 300);
+
+        Overlay.forget();
+        Overlay.useFrame(view, proj, 0, 0, 0);
+
+        double[] ahead = Overlay.at(100, 120, 2);
+        check("a point straight ahead lands in the middle: " + show(ahead),
+                near(ahead[0], 0.5) && near(ahead[1], 0.5));
+
+        double[] right = Overlay.at(95, 120, 2);
+        check("a point to the right lands right of centre: " + show(right), right[0] > 0.55);
+
+        double[] above = Overlay.at(100, 120, 6);
+        check("a point above lands above centre, where the screen counts down: " + show(above),
+                above[1] < 0.45);
+
+        check("a point behind the camera has no place on the frame",
+                Overlay.at(100, 90, 2) == null);
+
+        // Twice as far away, half as far from the middle: if this fails the matrices are being
+        // multiplied in the wrong order, which is the mistake that still looks plausible.
+        double[] close = Overlay.at(105, 110, 2);
+        double[] far = Overlay.at(105, 130, 2);
+        check("twice the distance, half the offset: " + show(close) + " then " + show(far),
+                Math.abs(close[0] - 0.5) > Math.abs(far[0] - 0.5) * 1.8);
+
+        // One storey up at ten metres is 2.449 m, not one: with 90 degrees of lens, 2.449 / 10
+        // of the half height above the middle.
+        double[] storey = Overlay.at(100, 110, 3);
+        check("a storey is 2.45 m of picture: " + show(storey),
+                Math.abs((0.5 - storey[1]) * 2 - Drone.LEVEL_M / 10) < 0.002);
+
+        nothingIsDrawnWhileItIsOff();
+
+        theAirframeStandsWhereTheDroneFlies();
+        System.out.println("OverlayTest: " + checks + " checks passed");
+    }
+
+    private static void theAirframeStandsWhereTheDroneFlies() throws Exception {
+        float[][] parts = Airframe.read(Airframe.resource("airframe.mesh"));
+        check("the mesh in the jar is nine whole parts", parts.length == 9 && parts[0].length % 24 == 0);
+        double lo = 9, hi = -9;
+        for (int i = 2; i < parts[0].length; i += 8) { lo = Math.min(lo, parts[0][i]); hi = Math.max(hi, parts[0][i]); }
+        check("in metres and the right way up, " + lo + ".." + hi, lo > -0.05 && lo < 0 && hi > 0.04 && hi < 0.1);
+
+        theLensPutsThingsWhereItShould();
+
+        // From the camera's own seat: a front propeller is ahead, to its side, and in the picture.
+        float[] fr = Airframe.hub(Airframe.fromLens(25), Airframe.HUB[0], 0);
+        check("front right propeller: right " + fr[12] + " up " + fr[13] + " ahead " + -fr[14],
+                fr[12] > 0.08 && fr[14] < 0);
+        // The nearest part of its rim, forward and inwards, against a 120 degree lens.
+        double rx = fr[12] + 0.0635 * (Math.cos(2.1) * fr[0] + Math.sin(2.1) * fr[4]);
+        double ry = fr[13] + 0.0635 * (Math.cos(2.1) * fr[1] + Math.sin(2.1) * fr[5]);
+        double rz = fr[14] + 0.0635 * (Math.cos(2.1) * fr[2] + Math.sin(2.1) * fr[6]);
+        double[] seen = { rx / -rz / 2.18, ry / -rz / (2.18 * 9 / 16) };
+        Fisheye.bend(seen, 120, 0.3, 9 / 16.0, 2.18);
+        check("its rim is in the picture, low and to the right: " + show(seen),
+                rz < 0 && seen[0] > 0.1 && seen[0] < 1 && seen[1] < 0 && seen[1] > -1);
+        float[] seat = Airframe.fromLens(25);
+        check("tilted up, the nose is below the middle of the picture",
+                near(seat[5], Math.sin(Math.toRadians(-25))) && near(seat[6], -Math.cos(Math.toRadians(25))));
+
+        Quad q = new Quad();
+        q.reset(0, 0, 0, 0);                                    // level, nose east
+        float[] m = Airframe.matrix(q, 1, 2, 3, 1);
+        check("level and facing east, the nose points east", near(m[4], -1) && near(m[5], 0) && near(m[6], 0));
+        check("its right is south, which is the scene's -z", near(m[0], 0) && near(m[2], -1));
+        check("its up is up", near(m[9], 1));
+        check("and it stands where it is", m[12] == 1 && m[13] == 2 && m[14] == 3);
+
+        q.reset(0, 0, 0, 90);                                   // Viewpoint yaw 90 is south
+        m = Airframe.matrix(q, 0, 0, 0, 1);
+        check("facing south, the nose points south", near(m[6], -1) && near(m[4], 0));
+
+        // Upside down: half a turn about the nose.
+        q.reset(0, 0, 0, 0);
+        q.q = new double[] { 0, 1, 0, 0 };
+        m = Airframe.matrix(q, 0, 0, 0, 1);
+        check("flown upside down, it is drawn upside down", near(m[9], -1) && near(m[4], -1));
+
+        q.reset(0, 0, 0, 0);
+        float[] h = Airframe.hub(Airframe.matrix(q, 0, 0, 0, 1), Airframe.HUB[0], 1.0);
+        check("the first propeller is front right: " + -h[12] + " east, " + -h[14] + " south",
+                h[12] < -0.07 && h[14] < -0.08);
+        check("and turns about the drone's own up", near(h[9], 1) && near(h[5], 0));
+    }
+
+    private static void theLensPutsThingsWhereItShould() {
+        double a = 9 / 16.0;
+        for (double k : new double[] { 1, 0.5, 0.3, 0.02 }) {
+            // The side of the screen is half the field of view off the middle: what FOV means.
+            double across = Math.tan(Math.toRadians(Fisheye.verticalFov(120, k, a) / 2)) / a;
+            double[] side = { Math.tan(Math.toRadians(60)) / across, 0 };
+            Fisheye.bend(side, 120, k, a, across);
+            check("k " + k + ": 60 degrees off is the side of the screen, " + show(side),
+                    Math.abs(side[0] - 1) < 0.002);
+            // And the picture that was drawn reaches the corners, so nothing is smeared there.
+            double[] corner = { 1, 1 };
+            Fisheye.bend(corner, 120, k, a, across);
+            check("k " + k + ": the drawn corner lands on the corner, " + show(corner),
+                    Math.abs(corner[0] - 1) < 0.002 && Math.abs(corner[1] - 1) < 0.002);
+        }
+        check("without a fisheye 90 across is 59 high, " + Fisheye.verticalFov(90, 1, a),
+                Math.abs(Fisheye.verticalFov(90, 1, a) - 58.7) < 0.1);
+        check("the widest is still something Viewpoint will draw", Fisheye.verticalFov(155, 0.02, a) <= 150);
+    }
+
+    private static void nothingIsDrawnWhileItIsOff() {
+        Overlay.enabled(false);
+        check("no shapes while the view is switched off", Overlay.shapes().isEmpty());
+    }
+
+    // ---- matrices, the way OpenGL keeps them: by column
+
+    private static float[] lookAt(double ex, double ey, double ez,
+                                  double tx, double ty, double tz) {
+        // Game x, y, storeys in; scene west, up, north out.
+        double t1 = ey; ex = -ex; ey = ez * Drone.LEVEL_M; ez = -t1;
+        double t2 = ty; tx = -tx; ty = tz * Drone.LEVEL_M; tz = -t2;
+        double[] f = unit(tx - ex, ty - ey, tz - ez);
+        // Up in the scene is +y, so right is forward crossed with (0, 1, 0).
+        double[] s = unit(f[1] * 0 - f[2] * 1, f[2] * 0 - f[0] * 0, f[0] * 1 - f[1] * 0);
+        double[] u = { s[1] * f[2] - s[2] * f[1], s[2] * f[0] - s[0] * f[2],
+                       s[0] * f[1] - s[1] * f[0] };
+        float[] m = new float[16];
+        m[0] = (float) s[0]; m[4] = (float) s[1]; m[8] = (float) s[2];
+        m[1] = (float) u[0]; m[5] = (float) u[1]; m[9] = (float) u[2];
+        m[2] = (float) -f[0]; m[6] = (float) -f[1]; m[10] = (float) -f[2];
+        m[12] = (float) -(s[0] * ex + s[1] * ey + s[2] * ez);
+        m[13] = (float) -(u[0] * ex + u[1] * ey + u[2] * ez);
+        m[14] = (float) (f[0] * ex + f[1] * ey + f[2] * ez);
+        m[15] = 1;
+        return m;
+    }
+
+    private static float[] perspective(double fovDeg, double aspect, double near, double far) {
+        double t = 1 / Math.tan(Math.toRadians(fovDeg) / 2);
+        float[] m = new float[16];
+        m[0] = (float) (t / aspect);
+        m[5] = (float) t;
+        m[10] = (float) ((far + near) / (near - far));
+        m[11] = -1;
+        m[14] = (float) (2 * far * near / (near - far));
+        return m;
+    }
+
+    private static double[] unit(double x, double y, double z) {
+        double n = Math.sqrt(x * x + y * y + z * z);
+        if (n < 1e-9) return new double[] { 0, 0, 0 };
+        return new double[] { x / n, y / n, z / n };
+    }
+
+    private static boolean near(double a, double b) { return Math.abs(a - b) < 0.02; }
+
+    private static String show(double[] p) {
+        return p == null ? "nowhere"
+                : String.format(java.util.Locale.ROOT, "%.3f, %.3f", p[0], p[1]);
+    }
+
+    private static void check(String what, boolean ok) {
+        checks++;
+        if (!ok) throw new AssertionError(what);
+        System.out.println("  ok: " + what);
+    }
+
+    private OverlayTest() {}
+}

@@ -8,43 +8,137 @@
 --
 -- SPDX-License-Identifier: GPL-3.0-or-later
 
---[[ FPV Drone: transmitter setup inside the game (F10).
+--[[ FPVCTL: the transmitter screen (F10 for now, the radio in the inventory later).
 
-     Binding works the way key bindings do: press the row, move the stick or flick the switch you
-     want, and it is bound, direction included. Below that: centres and ends by hand, a reverse
-     button per row, and every axis and button shown live.
+     The look is the one docs/radio-screen-prototype.html sets out: a program the character wrote
+     himself in 1993, so it obeys what a text mode could do that year. One monospace font. Two
+     intensities and no third, because a monochrome card had one intensity bit - a warning is
+     bright with a marker, never a different colour. Inverse video for selection. Frames with the
+     title cut into the top rule. Dot leaders between a name and its value, which is how every
+     printed list of the period stayed readable.
 
-     All the state lives in Java (the FPVDroneJ table); this file is only the screen. Every word
-     on it comes from media/lua/shared/Translate - the game does not read Lua files as UTF-8, so
-     text written here directly would come out as rubbish.
+     The leaders are not decoration. The first build of this screen put each column at a guessed
+     offset, and "Drone Out, выставить и убрать" ran straight over the channel beside it - a name
+     written in two languages has no width you can guess in advance. A leader measures what is
+     actually there and fills what is left, so the thing cannot come apart again.
+
+     There are no ISButtons here. Every target is a rectangle this file drew and remembers, which
+     is what lets a row be the button: press the function, then move the stick that should do it.
+     That is how key bindings work everywhere, and it is one gesture instead of hunting for a
+     small button at the end of a row.
+
+     Every number on the screen is live and every one of them comes from the Java side (the
+     FPVDroneJ table): diagnostics() once a frame, checks() once a second, and nothing is computed
+     here. A setup screen that calculates anything of its own is a screen that can disagree with
+     the drone.
+
+     Every word comes from media/lua/shared/Translate - the game does not read Lua files as UTF-8,
+     so Russian written here directly would come out as rubbish.
 ]]
 
-local FUNCS = {
-    { id = 0, key = "UI_FPV_Throttle" },
-    { id = 1, key = "UI_FPV_Roll" },
-    { id = 2, key = "UI_FPV_Pitch" },
-    { id = 3, key = "UI_FPV_Yaw" },
-    { id = 4, key = "UI_FPV_Mode" },
-    { id = 5, key = "UI_FPV_Goggles" },
-    { id = 6, key = "UI_FPV_Tilt" },
+local PAGE_CONTROL, PAGE_RATES, PAGE_CHECKS, PAGE_STATE, PAGE_DEBUG = 1, 2, 3, 4, 5
+
+--- The sections, in two groups. The group is the rule: lose the drone and only the lower group
+--- goes with it.
+local SECTIONS = {
+    { page = PAGE_CONTROL, key = "UI_FPV_PageControl", group = "UI_FPV_GroupRadio" },
+    { page = PAGE_RATES,   key = "UI_FPV_PageRates" },
+    { page = PAGE_CHECKS,  key = "UI_FPV_PageChecks" },
+    { page = PAGE_STATE,   key = "UI_FPV_PageState",  group = "UI_FPV_GroupDrone" },
+    { page = PAGE_DEBUG,   key = "UI_FPV_PageDebug",  group = "UI_FPV_GroupBench" },
 }
+
+--- The roles, in the order a pilot sets them up. `id` is what bind() and flip() take, `sec`
+--- starts a new section above the row.
+---
+--- The name is the English term and nothing else - that is the glossary rule - and the Russian
+--- that says what it does lives on the line below it, where its width costs nothing.
+---
+--- Arm is id 7 and is the newest of them: for a long time the engine commanded arming from a
+--- channel nobody could reassign, which is exactly the hole this screen exists to close. If the
+--- Java side turns out not to offer it yet, the row says so instead of pretending - see armOk.
+local ROLES = {
+    { id = 0, key = "UI_FPV_Throttle", axis = "thr",   note = "UI_FPV_ThrottleNote", sec = "UI_FPV_SecAxes" },
+    { id = 1, key = "UI_FPV_Roll",     axis = "roll",  note = "UI_FPV_RollNote" },
+    { id = 2, key = "UI_FPV_Pitch",    axis = "pitch", note = "UI_FPV_PitchNote" },
+    { id = 3, key = "UI_FPV_Yaw",      axis = "yaw",   note = "UI_FPV_YawNote" },
+    { id = 7, key = "UI_FPV_Arm",      src = "arm",    note = "UI_FPV_ArmHint",     sec = "UI_FPV_SecFlight" },
+    { id = 4, key = "UI_FPV_Mode",     src = "mode",   note = "UI_FPV_ModeHint" },
+    { id = 5, key = "UI_FPV_Goggles",  src = "toggle", note = "UI_FPV_GogglesHint" },
+    { id = 6, key = "UI_FPV_Tilt",     src = "tilt",   note = "UI_FPV_TiltHint",    sec = "UI_FPV_SecCamera" },
+    { id = 9, key = "UI_FPV_Payload",  src = "payload", note = "UI_FPV_PayloadHint", sec = "UI_FPV_SecPayload" },
+    { id = 8, key = "UI_FPV_Drop",     src = "drop",   note = "UI_FPV_DropHint" },
+}
+
+-- ---------------------------------------------------------------- the phosphor
+--
+-- Two intensities, as a monochrome card had: normal and bright. There is deliberately no third
+-- colour anywhere in this file - when something is wrong it goes bright and gets a marker, which
+-- is what the hardware of the period left you.
+
+local INK  = { 0.282, 0.831, 0.439 }
+local HI   = { 0.631, 1.000, 0.741 }
+local BG   = { 0.024, 0.039, 0.027 }
+local DIM  = 0.5                      -- the leaders and the rules: same ink, less of it
+
+local BAR  = 18                       -- the title bar and the key bar
+local LINE = 19                       -- one text line, the height of UIFont.Small
+local W, H = 900, 648
+
+local NAV_X, NAV_W = 10, 176
+local BOX_X = 194
+local BOX_W = W - BOX_X - 10
+local CX    = BOX_X + 12              -- where a page's text starts
+local CW    = 470                     -- how wide a page's rows are
+local RX    = BOX_X + 496             -- the right panel, inside the same frame
+local RW    = BOX_W - 506
+local TOP   = BAR + 14                -- the top of the frames
+local BOT   = H - BAR - 12            -- the bottom of them
 
 FPVSetup = ISPanel:derive("FPVSetup")
 
+local function font()
+    -- Small, not Code, and this is a change the prototype would not have made.
+    --
+    -- The 1993 look wants one monospace face, and the game has one: UIFont.Code is Courier New
+    -- at fourteen pixels with a line height of sixteen. On a screen it is thin, light, and the
+    -- pilot could not read it. UIFont.Small is Noto Sans SemiBold at nineteen - half again as
+    -- tall and far heavier in the stroke.
+    --
+    -- Nothing else about the look depends on the typeface: the frames, the two intensities, the
+    -- inverse video and the dot leaders carry it, and every column here is measured rather than
+    -- counted in characters, so a proportional face costs nothing. Readable beats period.
+    return UIFont.Small or UIFont.Code
+end
+
+local function measure(s)
+    local tm = getTextManager and getTextManager()
+    if not tm or not tm.MeasureStringX then return #tostring(s or "") * 8 end
+    return tm:MeasureStringX(font(), tostring(s or ""))
+end
+
 function FPVSetup:new()
-    local w, h = 800, 560
-    local o = ISPanel.new(self, (getCore():getScreenWidth() - w) / 2,
-                                (getCore():getScreenHeight() - h) / 2, w, h)
-    o.backgroundColor = { r = 0, g = 0, b = 0, a = 0.88 }
-    o.borderColor = { r = 0.45, g = 1, b = 0.5, a = 0.7 }
+    local o = ISPanel.new(self, (getCore():getScreenWidth() - W) / 2,
+                                (getCore():getScreenHeight() - H) / 2, W, H)
+    o.backgroundColor = { r = BG[1], g = BG[2], b = BG[3], a = 0.96 }
+    o.borderColor = { r = INK[1], g = INK[2], b = INK[3], a = 1 }
     o.moveWithMouse = true
-    o.rows = {}
+    o.page = PAGE_CONTROL
     o.note = getText("UI_FPV_Hint")
+    o.checkLines = {}
+    -- Every rectangle that can be pressed, rebuilt every frame. Rebuilding rather than keeping
+    -- means a target can never outlive the thing it was drawn for.
+    o.hits = {}
+    -- Far enough back that the first frame fetches them: a screen that opens on an empty CHECKS
+    -- page and fills it a second later looks broken for exactly that second.
+    o.checksAt = -1e9
     return o
 end
 
---- Split on a one-character separator. The pattern always eats that character, so the scan
---- always moves forward: a pattern that can match nothing never ends in this game's Lua.
+--- Split on a one-character separator.
+---
+--- The pattern always eats that separator, so the scan always moves forward. A Lua pattern that
+--- can match the empty string never finishes in this game's Lua, and build.ps1 refuses one.
 local function splitOn(line, sep)
     local parts, n = {}, 0
     for part in string.gmatch((line or "") .. sep, "([^" .. sep .. "]*)" .. sep) do
@@ -54,47 +148,181 @@ local function splitOn(line, sep)
     return parts, n
 end
 
-function FPVSetup:createChildren()
-    ISPanel.createChildren(self)
-    local y = 48
-    for i, f in ipairs(FUNCS) do
-        local row = {}
-        row.bind = ISButton:new(14, y, 120, 24, getText("UI_FPV_Bind"), self, FPVSetup.onBind)
-        row.bind.internal = f.id
-        row.bind:initialise()
-        self:addChild(row.bind)
-
-        row.flip = ISButton:new(142, y, 110, 24, getText("UI_FPV_Flip"), self, FPVSetup.onFlip)
-        row.flip.internal = f.id
-        row.flip:initialise()
-        self:addChild(row.flip)
-
-        self.rows[i] = row
-        y = y + 30
+--- The snapshot as a table. Keys hold dots (`roll.out`), so they are read, never guessed.
+local function snapshot()
+    local out = {}
+    for _, pair in ipairs((splitOn(FPVDroneJ.diagnostics(), ";"))) do
+        local eq = string.find(pair, "=", 1, true)
+        if eq and eq > 1 then
+            out[string.sub(pair, 1, eq - 1)] = string.sub(pair, eq + 1)
+        end
     end
-
-    y = y + 8
-    self.centreButton = ISButton:new(14, y, 300, 24, getText("UI_FPV_Centre"), self, FPVSetup.onCentre)
-    self.centreButton:initialise()
-    self:addChild(self.centreButton)
-
-    self.endsButton = ISButton:new(324, y, 300, 24, getText("UI_FPV_Ends"), self, FPVSetup.onEnds)
-    self.endsButton:initialise()
-    self:addChild(self.endsButton)
-
-    y = y + 32
-    self.saveButton = ISButton:new(14, y, 120, 24, getText("UI_FPV_Save"), self, FPVSetup.onSave)
-    self.saveButton:initialise()
-    self:addChild(self.saveButton)
-
-    self.closeButton = ISButton:new(142, y, 110, 24, getText("UI_FPV_Close"), self, FPVSetup.onClose)
-    self.closeButton:initialise()
-    self:addChild(self.closeButton)
-    self.listY = y + 36
+    return out
 end
 
-function FPVSetup:onBind(button) FPVDroneJ.bind(button.internal) end
-function FPVSetup:onFlip(button) FPVDroneJ.flip(button.internal) end
+local function num(diag, key, fallback)
+    return tonumber(diag[key] or "") or fallback
+end
+
+-- ---------------------------------------------------------------- what a text mode could draw
+
+--- Text in one of the two intensities.
+function FPVSetup:say(text, x, y, bright, alpha)
+    local c = bright and HI or INK
+    self:drawText(tostring(text), x, y, c[1], c[2], c[3], alpha or 1, font())
+end
+
+function FPVSetup:sayRight(text, x, y, bright, alpha)
+    local c = bright and HI or INK
+    self:drawTextRight(tostring(text), x, y, c[1], c[2], c[3], alpha or 1, font())
+end
+
+--- A bar of the full width, written in the background colour on the ink: inverse video, which is
+--- the only emphasis a monochrome card had.
+function FPVSetup:inverse(x, y, w, h, left, right)
+    self:drawRect(x, y, w, h, 1, INK[1], INK[2], INK[3])
+    if left then self:drawText(left, x + 8, y + 1, BG[1], BG[2], BG[3], 1, font()) end
+    if right then self:drawTextRight(right, x + w - 8, y + 1, BG[1], BG[2], BG[3], 1, font()) end
+end
+
+--- A frame, with its title cut into the top rule the way Turbo Vision cut it in.
+function FPVSetup:frame(x, y, w, h, title, double)
+    self:drawRectBorder(x, y, w, h, 1, INK[1], INK[2], INK[3])
+    if double then
+        self:drawRectBorder(x + 3, y + 3, w - 6, h - 6, DIM, INK[1], INK[2], INK[3])
+    end
+    if title then
+        local tw = measure(title) + 16
+        self:drawRect(x + 18, y - 7, tw, 15, 1, BG[1], BG[2], BG[3])
+        self:say(title, x + 26, y - 8, true)
+    end
+end
+
+--- A name, a dot leader, and a value: the field, and the whole reason this screen holds together.
+function FPVSetup:field(x, w, y, key, value, bright)
+    self:say(key, x, y)
+    local kw = measure(key)
+    local vw = value and measure(value) or 0
+    local from, to = x + kw + 7, x + w - vw - 7
+    if to > from then
+        local dot = " ."
+        local dw = measure(dot)
+        if dw > 0 then
+            local n = math.floor((to - from) / dw)
+            if n > 0 then
+                self:drawText(string.rep(dot, n), from, y, INK[1], INK[2], INK[3], DIM, font())
+            end
+        end
+    end
+    if value then self:sayRight(value, x + w, y, bright) end
+end
+
+--- A section rule: a word, then a line to the edge, the way a listing marked its parts.
+function FPVSetup:rule(x, w, y, title)
+    local t = "- " .. title .. " -"
+    self:say(t, x, y, false, 0.8)
+    local from = x + measure(t) + 8
+    if x + w > from then
+        self:drawRect(from, y + 8, x + w - from, 1, DIM, INK[1], INK[2], INK[3])
+    end
+end
+
+--- A meter built out of blocks, because that is what a character cell could hold.
+function FPVSetup:meter(x, y, w, h, fill, bright)
+    local c = bright and HI or INK
+    self:drawRectBorder(x, y, w, h, DIM, c[1], c[2], c[3])
+    local f = math.max(0, math.min(1, fill or 0))
+    if f > 0 then self:drawRect(x + 1, y + 1, (w - 2) * f, h - 2, 0.85, c[1], c[2], c[3]) end
+end
+
+--- A switch, drawn as its positions with the one it is in picked out in inverse video.
+function FPVSetup:positions(x, y, labels, at)
+    for i, label in ipairs(labels) do
+        local w = measure(label) + 14
+        if i - 1 == at then
+            self:inverse(x, y, w, LINE - 1, label)
+        else
+            self:drawRectBorder(x, y, w, LINE - 1, DIM, INK[1], INK[2], INK[3])
+            self:say(label, x + 7, y - 1)
+        end
+        x = x + w + 6
+    end
+end
+
+--- A stick, as a box with the gate drawn in it and the stick itself a block.
+function FPVSetup:stickBox(x, y, size, title, hx, hy)
+    self:frame(x, y, size, size, title)
+    local cx, cy = x + size / 2, y + size / 2
+    self:drawRect(x + 6, cy, size - 12, 1, DIM, INK[1], INK[2], INK[3])
+    self:drawRect(cx, y + 6, 1, size - 12, DIM, INK[1], INK[2], INK[3])
+    local px = cx + math.max(-1, math.min(1, hx)) * (size / 2 - 10)
+    local py = cy - math.max(-1, math.min(1, hy)) * (size / 2 - 10)
+    self:drawRect(px - 4, py - 4, 8, 8, 1, HI[1], HI[2], HI[3])
+end
+
+-- ---------------------------------------------------------------- targets
+
+--- Remember a rectangle that can be pressed. `id` is what a test presses it by.
+function FPVSetup:target(id, x, y, w, h, fn, arg)
+    self.hits[#self.hits + 1] = { id = id, x = x, y = y, w = w, h = h, fn = fn, arg = arg }
+end
+
+--- Is the pointer over that rectangle right now?
+function FPVSetup:over(x, y, w, h)
+    if not self.getMouseX then return false end
+    local mx, my = self:getMouseX(), self:getMouseY()
+    return mx >= x and mx < x + w and my >= y and my < y + h
+end
+
+function FPVSetup:onMouseDown(x, y)
+    for _, r in ipairs(self.hits) do
+        if x >= r.x and x < r.x + r.w and y >= r.y and y < r.y + r.h then
+            r.fn(self, r.arg)
+            return true
+        end
+    end
+    return ISPanel.onMouseDown(self, x, y)
+end
+
+--- Press a target by name. The key bar and the tests both go through this, so neither of them
+--- needs to know where anything was drawn.
+function FPVSetup:press(id)
+    for _, r in ipairs(self.hits) do
+        if r.id == id then
+            r.fn(self, r.arg)
+            return true
+        end
+    end
+    return false
+end
+
+-- ---------------------------------------------------------------- what the targets do
+
+function FPVSetup:onSection(page)
+    self.page = page
+    FPVDroneJ.bindCancel()
+end
+
+function FPVSetup:onBind(id)
+    if id == 7 and not self.armOk then
+        self.note = getText("UI_FPV_ArmNoBind")
+        return
+    end
+    -- The row that is already waiting: pressing it again is "never mind".
+    if (tonumber(FPVDroneJ.binding()) or -1) == id then
+        FPVDroneJ.bindCancel()
+        return
+    end
+    FPVDroneJ.bind(id)
+end
+
+function FPVSetup:onFlip(id)
+    if id == 7 and not self.armOk then
+        self.note = getText("UI_FPV_ArmNoBind")
+        return
+    end
+    FPVDroneJ.flip(id)
+end
 
 function FPVSetup:onCentre()
     FPVDroneJ.calibrateCentre()
@@ -105,6 +333,8 @@ function FPVSetup:onEnds()
     FPVDroneJ.calibrateEnds()
     self.note = getText("UI_FPV_EndsHint")
 end
+
+function FPVSetup:onCheckAgain() self.checksAt = 0 end
 
 function FPVSetup:onSave()
     local text = FPVDroneJ.calibrationText()
@@ -117,102 +347,590 @@ function FPVSetup:onSave()
 end
 
 function FPVSetup:onClose()
-    print("[FPVDrone] setup: closing the window")
     FPVDroneJ.bindCancel()
     self:setVisible(false)
     self:removeFromUIManager()
     FPVSetup.instance = nil
 end
 
-local function tint(hot)
-    if hot then return 1, 0.85, 0.3 else return 0.45, 1, 0.5 end
+function FPVSetup:onHitboxes() FPVDebug.toggleHitboxes() end
+function FPVSetup:onBuild(i) FPVDebug.build(i) end
+function FPVSetup:onMark(i) FPVDebug.mark(i) end
+function FPVSetup:onGoMark(i) FPVDebug.goMark(i) end
+function FPVSetup:onWeather(w) FPVDebug.weather(w) end
+function FPVSetup:onFreshPack() FPVDebug.freshPack() end
+function FPVSetup:onUncrash() FPVDebug.uncrash() end
+function FPVSetup:onEndless() FPVDebug.endlessToggle() end
+function FPVSetup:onWatch() FPVDebug.watchToggle() end
+function FPVSetup:onPark() FPVDebug.park() end
+function FPVSetup:onUnpark() FPVDebug.unpark() end
+
+-- ---------------------------------------------------------------- the chrome
+
+--- An action: a word in brackets that lights up under the pointer, pressed like everything else.
+function FPVSetup:action(id, x, y, label, fn, arg, lit)
+    local text = "[ " .. label .. " ]"
+    local w, h = measure(text) + 4, LINE + 2
+    if self:over(x, y, w, h) then
+        self:inverse(x, y, w, h, text)
+    else
+        -- `lit` is for the handful of actions the page exists for - the calibration - which
+        -- have to be findable without hunting along a row of identical brackets.
+        self:say(text, x + 2, y, lit)
+    end
+    self:target(id, x, y, w, h, fn, arg)
+    return w
 end
 
-function FPVSetup:bar(x, y, w, h, fill, hot)
-    local r, g, b = tint(hot)
-    self:drawRect(x, y, w, h, 0.3, 0, 0, 0)
-    self:drawRect(x, y, math.max(0, math.min(1, fill)) * w, h, 0.75, r, g, b)
-    self:drawRectBorder(x, y, w, h, 0.5, r, g, b)
+function FPVSetup:titleBar()
+    local clock = ""
+    if getGameTime then
+        local t = getGameTime()
+        local hour = t and t.getTimeOfDay and t:getTimeOfDay() or nil
+        if hour then
+            clock = string.format("%02d:%02d", math.floor(hour) % 24, math.floor(hour % 1 * 60))
+        end
+    end
+    local page = ""
+    for _, s in ipairs(SECTIONS) do
+        if s.page == self.page then page = getText(s.key) end
+    end
+    self:inverse(0, 0, W, BAR, "FPVCTL " .. FPVDroneJ.version(), page .. "   " .. clock)
 end
 
---- How long a frame of this window took, when it took too long.
+function FPVSetup:keyBar()
+    local y = H - BAR
+    self:drawRect(0, y, W, BAR, 1, INK[1], INK[2], INK[3])
+    local x = 8
+    local keys = {
+        { "UI_FPV_KeyChecks", function(s) s:onSection(PAGE_CHECKS) end },
+        { "UI_FPV_KeyCal",    FPVSetup.onCentre },
+        { "UI_FPV_KeySave",   FPVSetup.onSave },
+        { "UI_FPV_KeyBench",  function(s) s:onSection(PAGE_DEBUG) end },
+        { "UI_FPV_Close",     FPVSetup.onClose },
+    }
+    for i, k in ipairs(keys) do
+        local label = getText(k[1])
+        local w = measure(label) + 20
+        if self:over(x, y, w, BAR) then
+            self:drawRect(x, y, w, BAR, 1, BG[1], BG[2], BG[3])
+            self:say(label, x + 10, y + 1, true)
+        else
+            self:drawText(label, x + 10, y + 1, BG[1], BG[2], BG[3], 1, font())
+        end
+        self:target("key" .. i, x, y, w, BAR, k[2])
+        x = x + w
+    end
+end
+
+function FPVSetup:nav(diag)
+    self:frame(NAV_X, TOP, NAV_W, BOT - TOP, getText("UI_FPV_NavTitle"))
+    local y = TOP + 14
+    for _, s in ipairs(SECTIONS) do
+        if s.group then
+            y = y + 8
+            self:say(getText(s.group), NAV_X + 8, y, false, 0.8)
+            y = y + LINE
+        end
+        local label = getText(s.key)
+        local w, h = NAV_W - 12, LINE + 1
+        local x = NAV_X + 6
+        -- The page you are on is solid inverse video; the one under the pointer is only half
+        -- lit. Drawing both the same way made it look as though two sections were open at once.
+        if self.page == s.page then
+            self:inverse(x, y, w, h, label)
+        elseif self:over(x, y, w, h) then
+            self:drawRect(x, y, w, h, 0.35, INK[1], INK[2], INK[3])
+            self:say(label, x + 8, y, true)
+        else
+            self:say(label, x + 8, y)
+        end
+        self:target("page" .. s.page, x, y, w, h, FPVSetup.onSection, s.page)
+        y = y + LINE + 3
+    end
+
+    -- The transmitter itself, down the empty half of this column. It used to be written along
+    -- the top of the frame beside its title, where the two ran into each other.
+    y = y + 14
+    self:rule(NAV_X + 6, NAV_W - 12, y, getText("UI_FPV_GroupRadio"))
+    y = y + LINE + 4
+    local dev = diag and diag["dev"] or ""
+    if dev == "" or dev == "none" then dev = getText("UI_FPV_NoRadio") end
+    self:say(dev, NAV_X + 8, y, dev ~= getText("UI_FPV_NoRadio"))
+    y = y + LINE
+    self:say(getText("UI_FPV_Axes", math.floor(num(diag or {}, "axes", 0))), NAV_X + 8, y, false, 0.9)
+    y = y + LINE
+    self:say(getText("UI_FPV_Buttons", math.floor(num(diag or {}, "btns", 0))), NAV_X + 8, y, false, 0.9)
+
+    -- Said once, where it cannot be missed, rather than left to be guessed from empty pages.
+    if not self.ready then
+        self:say("!", NAV_X + 8, BOT - 96, true)
+        self:say(getText("UI_FPV_NoAddon"), NAV_X + 8, BOT - 76, true, 0.9)
+    end
+end
+
+-- ---------------------------------------------------------------- the pages
+
+--- Which of a role's source the pilot is looking at, in words.
+function FPVSetup:sourceText(role, diag, hot)
+    if hot then return getText("UI_FPV_Waiting") end
+    if role.axis then
+        local ch = diag[role.axis .. ".ch"]
+        if not ch or ch == "none" then return getText("UI_FPV_None") end
+        return getText("UI_FPV_Axis", tonumber(ch) or 0)
+    end
+    local src = diag["src." .. role.src] or "none"
+    local unseen = string.find(src, "/unseen", 1, true) ~= nil
+    if unseen then src = string.sub(src, 1, string.find(src, "/unseen", 1, true) - 1) end
+    local what
+    if src == "none" or src == "" then
+        what = getText("UI_FPV_None")
+    elseif string.sub(src, 1, 3) == "btn" then
+        what = getText("UI_FPV_Button", tonumber(string.sub(src, 4)) or 0)
+    else
+        what = getText("UI_FPV_Axis", tonumber(string.sub(src, 3)) or 0)
+    end
+    if unseen then return getText("UI_FPV_Unseen", what) end
+    return what
+end
+
+function FPVSetup:controlPage(diag)
+    local waitingFor = tonumber(FPVDroneJ.binding()) or -1
+    local y = TOP + 16
+
+    self:say(getText("UI_FPV_BindHow"), CX, y, false, 0.9)
+    y = y + LINE + 6
+
+    for _, role in ipairs(ROLES) do
+        if role.sec then
+            y = y + 6
+            self:rule(CX, CW, y, getText(role.sec))
+            y = y + LINE + 4
+        end
+
+        local hot = waitingFor == role.id
+        local rowH = LINE * 2 + 4
+        -- The row is the button. Pressing it asks the engine to watch for the next thing that
+        -- moves, which is the gesture every key binding in every game already taught the pilot.
+        if hot or self:over(CX - 6, y - 2, CW + 12, rowH) then
+            self:drawRect(CX - 6, y - 2, CW + 12, rowH, hot and 0.35 or 0.16, INK[1], INK[2], INK[3])
+        end
+        self:target("bind" .. role.id, CX - 6, y - 2, CW + 12, rowH, FPVSetup.onBind, role.id)
+
+        self:field(CX, CW, y, getText(role.key), self:sourceText(role, diag, hot), hot)
+        local line2 = y + LINE
+
+        if role.axis then
+            local out = num(diag, role.axis .. ".out", 0)
+            local fill = role.axis == "thr" and out or (out + 1) / 2
+            self:meter(CX + 10, line2 + 2, 140, LINE - 5, fill, hot)
+            self:say(string.format("%+0.2f", out), CX + 158, line2, hot)
+            self:say(string.format("%+0.2f %+0.2f %+0.2f",
+                    num(diag, role.axis .. ".min", 0), num(diag, role.axis .. ".mid", 0),
+                    num(diag, role.axis .. ".max", 0)), CX + 218, line2, false, 0.8)
+            -- The reverse box is its own target, inside the row. It goes to the front of the
+            -- list because the search takes the first rectangle that contains the point, and
+            -- this one sits on top of the row that was registered a moment ago.
+            local inv = diag[role.axis .. ".inv"] or "00"
+            local on = inv == "10" or inv == "01"
+            local box = on and "[X]" or "[ ]"
+            local bw = measure(box)
+            local bx = CX + CW - bw
+            self:say(box, bx, line2, on)
+            table.insert(self.hits, 1, { id = "flip" .. role.id, x = bx - 4, y = line2 - 2,
+                    w = bw + 8, h = LINE, fn = FPVSetup.onFlip, arg = role.id })
+        else
+            self:say(getText(role.note), CX + 10, line2, false, 0.85)
+            if role.src == "mode" then
+                self:positions(CX + CW - 120, line2, { "1", "2", "3" },
+                        tonumber(diag["modePos"] or "") or -1)
+            elseif role.src == "arm" then
+                local on = diag["armOn"] == "1"
+                self:sayRight(getText(on and "UI_FPV_StateArmed" or "UI_FPV_StateDisarmed"),
+                        CX + CW, line2, on)
+            elseif role.src == "toggle" then
+                self:sayRight(getText(diag["flying"] == "1" and "UI_FPV_StateFlying"
+                        or "UI_FPV_StateLanded"), CX + CW, line2)
+            end
+        end
+        y = y + rowH + 3
+    end
+
+    -- Calibration, and what it is saying right now.
+    y = y + 8
+    self:rule(CX, CW, y, getText("UI_FPV_SecCal"))
+    y = y + LINE + 4
+    local w = self:action("centre", CX, y, getText("UI_FPV_ActCentre"), FPVSetup.onCentre, nil, true)
+    w = w + self:action("ends", CX + w + 10, y, getText("UI_FPV_ActEnds"), FPVSetup.onEnds, nil, true) + 10
+    self:action("save", CX + w + 10, y, getText("UI_FPV_Save"), FPVSetup.onSave, nil, true)
+    y = y + LINE + 8
+
+    local hint = self.note
+    local parts = (splitOn(FPVDroneJ.channels(), ","))
+    local stage, left = tonumber(parts[3]) or 0, tonumber(parts[4]) or 0
+    if stage == 1 then hint = getText("UI_FPV_StageCentre", left)
+    elseif stage == 2 then hint = getText("UI_FPV_StageEnds", left) end
+    self:say(hint, CX, y, true)
+
+    self:sticks(diag, parts)
+end
+
+--- The right panel: the transmitter itself, as it arrives, before anything of ours touches it.
+function FPVSetup:sticks(diag, parts)
+    local size = math.min(RW, 150)
+    local y = TOP + 16
+
+    -- Left stick is throttle and yaw, right is pitch and roll: mode 2, which is what a
+    -- RadioMaster leaves the factory as.
+    self:stickBox(RX, y, size, getText("UI_FPV_StickLeft"),
+            num(diag, "yaw.out", 0), num(diag, "thr.out", 0) * 2 - 1)
+    y = y + size + 14
+    self:stickBox(RX, y, size, getText("UI_FPV_StickRight"),
+            num(diag, "roll.out", 0), num(diag, "pitch.out", 0))
+    y = y + size + 14
+
+    local count = tonumber(parts[2]) or 0
+    -- Every channel as it arrives. On a radio that sends its switches as channels this is the
+    -- only place to see which one a switch is.
+    for i = 0, count - 1 do
+        local cx, cy = RX + (i % 2) * 94, y + math.floor(i / 2) * LINE
+        self:say("CH" .. (i + 1), cx, cy, false, 0.9)
+        self:meter(cx + 40, cy + 4, 46, LINE - 8, ((tonumber(parts[5 + i]) or 0) + 1) / 2)
+    end
+    y = y + math.ceil(count / 2) * LINE + 8
+    self:say(getText("UI_FPV_RawButtons"), RX, y, false, 0.8)
+    y = y + LINE
+    local bits = parts[5 + count]
+    if bits and bits ~= "" then
+        for i = 1, #bits do
+            local col = (i - 1) % 6
+            local row = math.floor((i - 1) / 6)
+            local on = string.sub(bits, i, i) == "1"
+            self:say(on and "X" or ".", RX + col * 30, y + row * LINE, on)
+            self:say(tostring(i), RX + col * 30 + 11, y + row * LINE, false, 0.6)
+        end
+    else
+        self:say(getText("UI_FPV_NoButtonsYet"), RX, y, true, 0.9)
+    end
+end
+
+--- The rates curve: stick across, degrees a second up, one line per axis.
 ---
---- The pilot reports that pressing F10 freezes the game hard and does not let go. Nothing in
---- this file can hang - every loop here is bounded by the number of channels, and the whole
---- window is about twenty draw calls - and the console shows no error of any kind, so the
---- cause is somewhere this file cannot see from the inside. Rather than guess at it a third
---- time, the window now times itself and says so. One press of F10 then answers the question:
---- a line here means the stall is ours, silence means it is not, and either way the next fix
---- is aimed instead of hopeful.
-local slowest = 0
+--- The points come from Java, from the same function the drone flies on - see Main.rateCurve.
+--- Drawing is all that happens here.
+function FPVSetup:curve(x, y, w, h, diag)
+    self:frame(x, y, w, h, getText("UI_FPV_NameCurve"))
+
+    local pts = (splitOn(FPVDroneJ.rateCurve and FPVDroneJ.rateCurve() or "", ";"))
+    local top = 0
+    local rows = {}
+    for _, p in ipairs(pts) do
+        if p ~= "" then
+            local f = splitOn(p, ",")
+            local st = tonumber(f[1])
+            if st then
+                local r, pi, yw = tonumber(f[2]) or 0, tonumber(f[3]) or 0, tonumber(f[4]) or 0
+                rows[#rows + 1] = { st, r, pi, yw }
+                top = math.max(top, math.abs(r), math.abs(pi), math.abs(yw))
+            end
+        end
+    end
+    if top < 1 then
+        self:say(getText("UI_FPV_RatesIdle"), x + 12, y + h / 2, false, 0.8)
+        return
+    end
+
+    local x0, y0 = x + 10, y + 10
+    -- drawLine2 alone takes screen coordinates: every other draw call adds the window's corner.
+    local ax, ay = self:getAbsoluteX(), self:getAbsoluteY()
+    local pw, ph = w - 20, h - 20
+    local function px(st) return x0 + (st + 1) / 2 * pw end
+    local function py(dps) return y0 + ph / 2 - dps / top * (ph / 2) end
+
+    -- The axes of the plot: centre stick and zero rate.
+    self:drawRect(x0, y0 + ph / 2, pw, 1, DIM, INK[1], INK[2], INK[3])
+    self:drawRect(x0 + pw / 2, y0, 1, ph, DIM, INK[1], INK[2], INK[3])
+    self:sayRight(string.format("%+.0f", top), x + w - 12, y + 6, false, 0.75)
+    self:sayRight(string.format("%+.0f", -top), x + w - 12, y + h - LINE - 6, false, 0.75)
+
+    -- Three lines. Roll and pitch usually lie on top of each other, which is itself worth
+    -- seeing: when they part, somebody set them apart on purpose.
+    local lines = { { 2, false }, { 3, false }, { 4, true } }
+    for _, which in ipairs(lines) do
+        local col, bright = which[1], which[2]
+        local c = bright and HI or INK
+        for i = 2, #rows do
+            local a1, b1 = rows[i - 1], rows[i]
+            if self.drawLine2 then
+                self:drawLine2(ax + px(a1[1]), ay + py(a1[col]), ax + px(b1[1]), ay + py(b1[col]),
+                        bright and 1 or 0.85, c[1], c[2], c[3])
+            else
+                self:drawRect(px(a1[1]), py(b1[col]), math.max(1, px(b1[1]) - px(a1[1])), 2,
+                        bright and 1 or 0.85, c[1], c[2], c[3])
+            end
+        end
+    end
+
+    -- Where the sticks are this instant, on the curve they are riding.
+    local live = { { "roll.out", 2 }, { "pitch.out", 3 }, { "yaw.out", 4 } }
+    for _, l in ipairs(live) do
+        local st = num(diag, l[1], 0)
+        local i = math.max(2, math.min(#rows, math.floor((st + 1) / 2 * (#rows - 1)) + 1))
+        self:drawRect(px(st) - 3, py(rows[i][l[2]]) - 3, 6, 6, 1, HI[1], HI[2], HI[3])
+    end
+end
+
+function FPVSetup:ratesPage(diag)
+    local y = TOP + 16
+    self:field(CX, CW, y, getText("UI_FPV_NameRates"), diag["rates"] or "-", true)
+    y = y + LINE + 4
+    self:say(getText("UI_FPV_RatesWhere"), CX, y, false, 0.85)
+    y = y + LINE + 10
+
+    self:curve(CX, y, CW, 210, diag)
+    y = y + 222
+
+    self:say(getText("UI_FPV_RatesAsked"), CX + 150, y, false, 0.8)
+    self:say(getText("UI_FPV_RatesHeld"), CX + 260, y, false, 0.8)
+    y = y + LINE + 2
+
+    local axes = {
+        { "UI_FPV_Roll", "cmdRollDps", "actRollDps" },
+        { "UI_FPV_Pitch", "cmdPitchDps", "actPitchDps" },
+        { "UI_FPV_Yaw", "cmdYawDps", "actYawDps" },
+    }
+    for _, a in ipairs(axes) do
+        local asked, held = num(diag, a[2], 0), num(diag, a[3], 0)
+        self:say(getText(a[1]), CX, y)
+        self:sayRight(string.format("%+.1f", asked), CX + 230, y)
+        -- Asked against held is the one thing worth watching here: they part company when the
+        -- motors are out of authority, which is a real limit rather than a setting.
+        self:sayRight(string.format("%+.1f", held), CX + 340, y, math.abs(asked - held) > 50)
+        y = y + LINE + 3
+    end
+end
+
+function FPVSetup:checksPage()
+    -- Once a second, as the contract asks: checks() walks the whole chain, and nothing on it
+    -- changes faster than a pilot can read.
+    local now = getTimestampMs()
+    if now - self.checksAt > 1000 then
+        self.checksAt = now
+        self.checkLines = (splitOn(FPVDroneJ.checks(), "\n"))
+    end
+
+    -- On its own line. Drawn beside the first check it landed on top of that check's value:
+    -- two things written at the same place, which is the fault this screen keeps having and
+    -- the reason every column here is measured.
+    local y = TOP + 16
+    self:action("again", CX, y, getText("UI_FPV_ChecksAgain"), FPVSetup.onCheckAgain)
+    y = y + LINE + 10
+
+    local any = false
+    for _, line in ipairs(self.checkLines) do
+        if line ~= "" then
+            any = true
+            local f = splitOn(line, "|")
+            local code, how, where, why, fix = f[1] or "", f[2] or "", f[3] or "", f[4] or "", f[5] or ""
+            -- No red: the marker says how bad it is and the intensity says it is worth reading,
+            -- which is all a monochrome card ever had.
+            local mark = how == "error" and "!!" or (how == "warn" and " !" or "  ")
+            self:say(mark, CX, y, how ~= "")
+            self:field(CX + 26, CW - 26, y, code, where, how ~= "")
+            y = y + LINE
+            self:say(why, CX + 26, y, false, 0.85)
+            y = y + LINE
+            if fix ~= "" then
+                self:say("> " .. fix, CX + 26, y, false, 0.7)
+                y = y + LINE
+            end
+            y = y + 6
+            if y > BOT - 40 then return end
+        end
+    end
+    if not any then
+        self:say(getText("UI_FPV_ChecksClean"), CX, y + LINE + 6, true)
+    end
+end
+
+function FPVSetup:statePage(diag)
+    local y = TOP + 16
+    local function row(key, value, bright)
+        self:field(CX, CW, y, key, value, bright)
+        y = y + LINE + 2
+    end
+
+    local flying = diag["flying"] == "1"
+    row(getText("UI_FPV_PageState"),
+            getText(flying and "UI_FPV_StateFlying" or "UI_FPV_StateLanded"), flying)
+    row(getText("UI_FPV_Arm"),
+            getText(diag["armed"] == "1" and "UI_FPV_StateArmed" or "UI_FPV_StateDisarmed"))
+    row(getText("UI_FPV_Mode"), diag["mode"] or "-")
+    row(getText("UI_FPV_NameInput"),
+            getText(diag["input"] == "keyboard" and "UI_FPV_Keyboard" or "UI_FPV_Radio"))
+    y = y + 6
+    row(getText("UI_FPV_NameLink"), string.format("%.0f%%", num(diag, "linkQ", 0) * 100))
+    row(getText("UI_FPV_NamePack"), string.format("%.0f%%", num(diag, "socPct", 0)))
+    row(getText("UI_FPV_NameTime"), string.format("%.0f", num(diag, "flightS", 0)))
+    y = y + 6
+    row(getText("UI_FPV_NamePoll"), string.format("%.0f Hz  %.0f ms",
+            num(diag, "pollHz", 0), num(diag, "sampleAgeMs", 0)))
+    y = y + 10
+
+    -- The airframe, straight from the settings. A thrust to weight of four where the physics
+    -- was tuned at nine flies like a different aircraft, and there was nowhere to see it.
+    -- Shown, not judged. The first version of this lit up whenever thrust to weight was far
+    -- from nine, on the belief that nine was the tuned figure - and the figure actually flown
+    -- and tuned for a month turned out to be four. A screen that scolds the pilot for his own
+    -- settings on the strength of our wrong belief is worse than one that just prints them.
+    local twr = num(diag, "twr", 0)
+    self:rule(CX, CW, y, getText("UI_FPV_NameFrame"))
+    y = y + LINE + 4
+    row(getText("UI_FPV_NameTwr"), string.format("%.1f", twr), false)
+    row(getText("UI_FPV_NameMass"), string.format("%.0f %s", num(diag, "massKg", 0) * 1000,
+            getText("UI_FPV_Grams")))
+    row(getText("UI_FPV_NamePackSize"), string.format("%.0fS %.0f mAh",
+            num(diag, "cells", 0), num(diag, "capacity", 0)))
+
+
+    local block = diag["block"] or ""
+    if block == "" then
+        self:say(getText("UI_FPV_StateOk"), CX, y)
+    else
+        self:say("!! " .. getText("UI_FPV_StateBlock", block), CX, y, true)
+    end
+    local status = diag["status"] or ""
+    if status ~= "" then self:say(status, CX, y + LINE + 4, false, 0.85) end
+end
+
+function FPVSetup:debugPage()
+    local y = TOP + 16
+    self:say(getText("UI_FPV_DebugWhy"), CX, y, false, 0.9)
+    y = y + LINE + 8
+
+    self:rule(CX, CW, y, getText("UI_FPV_NameHitboxes"))
+    y = y + LINE + 4
+    self:action("hit", CX, y, getText(FPVDebug.hitboxes and "UI_FPV_DebugOn" or "UI_FPV_DebugOff"),
+            FPVSetup.onHitboxes)
+    self:say(getText("UI_FPV_DebugHitKey"), CX + 120, y, false, 0.8)
+    y = y + LINE + 4
+    self:say(getText("UI_FPV_DebugLegend"), CX, y, false, 0.8)
+    y = y + LINE
+    self:say(getText("UI_FPV_DebugHitNote"), CX, y, false, 0.7)
+    y = y + LINE + 10
+
+    self:rule(CX, CW, y, getText("UI_FPV_DebugBuilds"))
+    y = y + LINE + 4
+    self:say(getText("UI_FPV_DebugBuildsNote"), CX, y, false, 0.7)
+    y = y + LINE + 2
+    for i, b in ipairs(FPVDebug.builds) do
+        local col = (i - 1) % 2
+        local line = math.floor((i - 1) / 2)
+        self:action("build" .. i, CX + col * 240, y + line * (LINE + 4), getText(b.key),
+                FPVSetup.onBuild, i)
+    end
+    y = y + math.ceil(#FPVDebug.builds / 2) * (LINE + 4) + 10
+
+    self:rule(CX, CW, y, getText("UI_FPV_DebugMarks"))
+    y = y + LINE + 4
+    for i = 1, 4 do
+        local w = self:action("mark" .. i, CX, y, getText("UI_FPV_DebugMark", i), FPVSetup.onMark, i)
+        self:action("go" .. i, CX + w + 8, y, getText("UI_FPV_DebugGo", i), FPVSetup.onGoMark, i)
+        local m = FPVDebug.marks[i]
+        if m then
+            self:say(string.format("%.0f, %.0f, %.0f", m.x, m.y, m.z), CX + 280, y, false, 0.8)
+        end
+        y = y + LINE + 4
+    end
+    y = y + 8
+
+    self:rule(CX, CW, y, getText("UI_FPV_DebugWeather"))
+    y = y + LINE + 4
+    local weather = { { "UI_FPV_DebugWinter", "winter" }, { "UI_FPV_DebugSummer", "summer" },
+                      { "UI_FPV_DebugSnow", "snow" }, { "UI_FPV_DebugStorm", "storm" } }
+    local x = CX
+    for i, wx in ipairs(weather) do
+        x = x + self:action("wx" .. i, x, y, getText(wx[1]), FPVSetup.onWeather, wx[2]) + 8
+    end
+    y = y + LINE + 4
+    self:say(getText("UI_FPV_DebugServerNote"), CX, y, false, 0.7)
+    y = y + LINE + 10
+
+    self:rule(CX, CW, y, getText("UI_FPV_GroupDrone"))
+    y = y + LINE + 4
+    x = CX
+    x = x + self:action("pack", x, y, getText("UI_FPV_DebugPack"), FPVSetup.onFreshPack) + 8
+    x = x + self:action("uncrash", x, y, getText("UI_FPV_DebugUncrash"), FPVSetup.onUncrash) + 8
+    self:action("watch", x, y, getText(FPVDebug.watching and "UI_FPV_DebugInside" or "UI_FPV_DebugWatch"),
+            FPVSetup.onWatch)
+    y = y + LINE + 4
+    x = CX
+    x = x + self:action("park", x, y, getText("UI_FPV_DebugPark"), FPVSetup.onPark) + 8
+    x = x + self:action("unpark", x, y, getText("UI_FPV_DebugUnpark"), FPVSetup.onUnpark) + 8
+    self:action("endless", x, y, getText(FPVDebug.endless and "UI_FPV_DebugEndlessOn" or "UI_FPV_DebugEndlessOff"),
+            FPVSetup.onEndless, nil, FPVDebug.endless)
+    y = y + LINE + 8
+
+    -- Whatever the bench last did, in its own words.
+    local note = FPVDebug.note or ""
+    if note ~= "" then self:say(note, CX, y, true) end
+end
+
+-- ---------------------------------------------------------------- the frame of it
 
 function FPVSetup:render()
-    local began = getTimestampMs()
     ISPanel.render(self)
     if not FPVDroneJ then return end
 
-    local parts, n = splitOn(FPVDroneJ.channels(), ",")
-    local name = (n > 0 and parts[1] ~= "") and parts[1] or getText("UI_FPV_NoRadio")
-    local count = tonumber(parts[2]) or 0
-    local stage, left = tonumber(parts[3]) or 0, tonumber(parts[4]) or 0
+    self.hits = {}
 
-    self:drawText(getText("UI_FPV_Device", name), 14, 12, 0.45, 1, 0.5, 1, UIFont.Medium)
-    self:drawTextRight(getText("UI_FPV_Axes", count), self.width - 14, 14, 0.45, 1, 0.5, 1, UIFont.Small)
+    -- With no addon attached nothing is calling the transmitter, so the screen does it itself.
+    -- See Main.pollRadio: while the addon IS attached, the drone's own frame polls, and polling
+    -- twice would make every flick of a switch arrive twice.
+    self.ready = FPVDroneJ.ready and FPVDroneJ.ready() or false
+    -- Always, not only without the addon: pollRadio decides for itself whether a poll is due,
+    -- by how old the last sample is. See Main.pollRadio for why that had to change.
+    if FPVDroneJ.pollRadio then FPVDroneJ.pollRadio() end
 
-    local waitingFor = tonumber(FPVDroneJ.binding()) or -1
-    local bindings = splitOn(FPVDroneJ.bindings(), ";")
+    local diag = snapshot()
 
-    local y = 48
-    for i, f in ipairs(FUNCS) do
-        local b = splitOn(bindings[i] or "-1,0,0", ",")
-        local ch, btn, inv = tonumber(b[1]) or -1, tonumber(b[2]) or 0, (tonumber(b[3]) or 0) == 1
-        local hot = waitingFor == f.id
-        local r, g, bl = tint(hot)
+    -- The arm row only offers to bind when the engine really has that function. bindings() grew
+    -- an eighth triple when it was added; before that, pressing the row did nothing at all,
+    -- which is the one kind of lie a setup screen must not tell.
+    local _, triples = splitOn(FPVDroneJ.bindings(), ";")
+    self.armOk = triples >= 8
 
-        local what
-        if hot then what = getText("UI_FPV_Waiting")
-        elseif btn > 0 then what = getText("UI_FPV_Button", btn)
-        elseif ch >= 0 then what = inv and getText("UI_FPV_AxisInv", ch + 1) or getText("UI_FPV_Axis", ch + 1)
-        else what = getText("UI_FPV_None") end
+    self:titleBar()
+    self:nav(diag)
 
-        self:drawText(getText(f.key), 262, y + 4, r, g, bl, 1, UIFont.Small)
-        self:drawTextRight(what, self.width - 170, y + 4, r, g, bl, 1, UIFont.Small)
-        if ch >= 0 and ch < count then
-            self:bar(self.width - 158, y + 5, 144, 14, ((tonumber(parts[5 + ch]) or 0) + 1) / 2, hot)
-        end
-        y = y + 30
+    self:frame(BOX_X, TOP, BOX_W, BOT - TOP, getText("UI_FPV_Setup"), true)
+
+    if self.page == PAGE_CONTROL then
+        self:controlPage(diag)
+    elseif self.page == PAGE_RATES then
+        self:ratesPage(diag)
+    elseif self.page == PAGE_CHECKS then
+        self:checksPage()
+    elseif self.page == PAGE_DEBUG then
+        self:debugPage()
+    else
+        self:statePage(diag)
     end
 
-    local hint = self.note
-    if stage == 1 then hint = getText("UI_FPV_StageCentre", left)
-    elseif stage == 2 then hint = getText("UI_FPV_StageEnds", left) end
-    self:drawText(hint, 14, self.listY, 1, 0.85, 0.3, 1, UIFont.Small)
+    self:keyBar()
+end
 
-    local top = self.listY + 24
-    self:drawText(getText("UI_FPV_RawAxes"), 14, top, 0.45, 1, 0.5, 1, UIFont.Small)
-    local bx, by = 14, top + 20
-    for i = 0, count - 1 do
-        self:drawText(getText("UI_FPV_Axis", i + 1), bx, by, 0.45, 1, 0.5, 1, UIFont.Small)
-        self:bar(bx + 60, by + 3, 120, 12, ((tonumber(parts[5 + i]) or 0) + 1) / 2, false)
-        by = by + 20
-        if by > self.height - 26 then by = top + 20; bx = bx + 200 end
-    end
+--- Without setWantKeyEvents below the game never asks either of these.
+function FPVSetup:isKeyConsumed(key)
+    return key == Keyboard.KEY_ESCAPE or key == Keyboard.KEY_DELETE
+end
 
-    local tookSoFar = getTimestampMs() - began
-    if tookSoFar > 40 and tookSoFar > slowest then
-        slowest = tookSoFar
-        print("[FPVDrone] setup window: " .. tookSoFar .. " ms before the raw buttons, "
-                .. count .. " axes")
-    end
-
-    local bits = parts[5 + count]
-    if bits and bits ~= "" then
-        self:drawText(getText("UI_FPV_RawButtons"), 430, top, 0.45, 1, 0.5, 1, UIFont.Small)
-        for i = 1, #bits do
-            local on = string.sub(bits, i, i) == "1"
-            self:bar(430 + (i - 1) * 28, top + 20, 24, 14, on and 1 or 0, false)
-            self:drawText(tostring(i), 430 + (i - 1) * 28 + 7, top + 36, 0.45, 1, 0.5, 1, UIFont.Small)
-        end
+function FPVSetup:onKeyRelease(key)
+    local waiting = tonumber(FPVDroneJ.binding()) or -1
+    if key == Keyboard.KEY_DELETE then
+        if waiting >= 0 then FPVDroneJ.unbind(waiting) end
+    elseif key == Keyboard.KEY_ESCAPE then
+        if waiting >= 0 then FPVDroneJ.bindCancel() else self:onClose() end
     end
 end
 
@@ -221,16 +939,19 @@ function FPVSetup.toggle()
         FPVSetup.instance:onClose()
         return
     end
-    if not FPVDroneJ or not FPVDroneJ.ready() then
-        print("[FPVDrone] setup: the Java side is not ready")
+    -- Opened with or without the addon attached. Without it there is no drone and no picture,
+    -- but the transmitter is still there to be calibrated and bound, and that is work a pilot
+    -- does before taking anything off. The only thing that can stop the window is the Java side
+    -- being absent altogether.
+    if not FPVDroneJ then
+        print("[FPVDrone] setup: the Java side is not loaded at all")
         return
     end
-    print("[FPVDrone] setup: opening the window")
     local w = FPVSetup:new()
     w:initialise()
     w:instantiate()
+    w:setWantKeyEvents(true)
     w:addToUIManager()
     w:setVisible(true)
     FPVSetup.instance = w
-    print("[FPVDrone] setup: window open")
 end

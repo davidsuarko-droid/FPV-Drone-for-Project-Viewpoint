@@ -31,11 +31,11 @@
 __pcallFails = {}
 local realPcall = pcall
 pcall = function(f, ...)
-    local ok, err = realPcall(f, ...)
-    if not ok then
-        __pcallFails[#__pcallFails + 1] = tostring(err)
+    local got = { realPcall(f, ...) }
+    if not got[1] then
+        __pcallFails[#__pcallFails + 1] = tostring(got[2]) .. " " .. string.sub(tostring(got[3]), 1, 400)
     end
-    return ok, err
+    return got[1], got[2], got[3], got[4]
 end
 
 local function nothing() end
@@ -59,16 +59,32 @@ function Element.new(self, x, y, w, h)
 end
 
 function Element:initialise() end
-function Element:instantiate() end
+-- The real one builds the window's children here, which is why nobody calls createChildren by
+-- hand. A stub that skipped it left every button nil and the first frame indexing nothing.
+function Element:instantiate()
+    if self.createChildren then self:createChildren() end
+end
 function Element:addToUIManager() end
 function Element:removeFromUIManager() end
 function Element:setVisible() end
 function Element:isVisible() return true end
 function Element:getX() return self.x or 0 end
+function Element:getAbsoluteX() return self.x or 0 end
+function Element:getAbsoluteY() return self.y or 0 end
 function Element:getY() return self.y or 0 end
 function Element:getWidth() return self.width or 100 end
 function Element:getHeight() return self.height or 100 end
+-- The pointer. A screen that lights a row up under it asks where it is every frame, and off
+-- the window is a perfectly ordinary answer.
+function Element:getMouseX() return -1 end
+function Element:getMouseY() return -1 end
+-- Dragging a window by its background: the real ISPanel does this, and a screen that hands it
+-- the clicks it did not use calls straight into it.
+function Element:onMouseDown() return false end
 function Element:drawRect() end
+-- Lines, for the rates curve. Without this in the stub the test walks the fallback branch and
+-- the real one is never run.
+function Element:drawLine2() end
 function Element:drawRectBorder() end
 function Element:drawPolygon() end
 function Element:drawText() end
@@ -76,10 +92,34 @@ function Element:drawTextRight() end
 function Element:drawTextureScaled() end
 function Element:drawTexture() end
 function Element:setAlwaysOnTop() end
+function Element:setWantKeyEvents(on) self.wantKeyEvents = on end
 function Element:setCapture() end
 function Element:bringToTop() end
 
+-- The real ISPanel draws its own background and border here, and every window on top of it
+-- starts its own render with ISPanel.render(self). Without this the first frame of any window
+-- calls nil, which is exactly the fault these stubs exist to catch early.
+function Element:render() end
+-- Every window's createChildren starts by calling its parent's, so the base one has to exist.
+function Element:createChildren() end
+function Element:prerender() end
+function Element:update() end
+
+function Element:addChild(child)
+    self.__kids = self.__kids or {}
+    self.__kids[#self.__kids + 1] = child
+end
+function Element:removeChild() end
+function Element:setEnable() end
+function Element:setFont() end
+function Element:setTitle() end
+function Element:setWidth(w) self.width = w end
+function Element:setHeight(h) self.height = h end
+
 ISPanel = Element
+-- A button is an Element that keeps the extra arguments nobody here reads: ISButton:new takes
+-- x, y, w, h, title, target and the handler, and Element.new ignores all but the first four.
+ISButton = Element
 ISButtonPrompt = { prerender = nothing }
 
 UIManager = { AddUI = nothing, RemoveUI = nothing, getUI = function() return { size = zero } end }
@@ -106,13 +146,49 @@ Events = setmetatable({}, { __index = function(t, name)
     return slot
 end })
 
-UIFont = { Small = 1, Medium = 2, Large = 3 }
+-- Code is the game's monospace face. The screen asks for it by name and falls back to Small,
+-- so the stub carries it to keep the test on the same path the game takes.
+-- Floating text over the player: the game's own way of answering a key press that cannot do
+-- what it was asked.
+-- The game's own key bindings table: mods add their rows to it at boot and the options screen
+-- reads it. getKey below answers what a binding is set to.
+keyBinding = {}
+
+HaloTextHelper = { addBadText = nothing, addText = nothing, addTextWithArrow = nothing }
+
+UIFont = { Small = 1, Medium = 2, Large = 3, Code = 4 }
+
+-- Measuring text is how the dot leaders know where to stop. The real one asks the font; this
+-- one answers in whole characters, which is enough to walk the same code.
+getTextManager = function()
+    return { MeasureStringX = function(_, _, text) return #tostring(text or "") * 8 end }
+end
 
 Keyboard = setmetatable({}, { __index = function(_, k) return #tostring(k) end })
 
 -- ---------------------------------------------------------------- the world
 local square = {}
 square.__index = square
+
+-- A drone left on a floor: the square takes the item and hands back the object it made, which is
+-- what the mod keeps hold of so it can take it away again.
+function square:AddWorldInventoryItem(item, x, y, z)
+    -- The game hands back a ComboItem here, NOT the world object - and removeWorldObject below
+    -- refuses a ComboItem, loudly, exactly as the game did. Taking this return value and giving
+    -- it back to the game threw on every F8 into the goggles and could not be seen from here,
+    -- because the stub used to accept anything. Now it does not.
+    __lying[#__lying + 1] = item:getWorldItem()
+    return { kind = "comboItem", item = item, x = x, y = y, z = z }
+end
+function square:removeWorldObject(obj)
+    if type(obj) ~= "table" or obj.kind ~= "worldItem" then
+        error("expected argument of type IsoWorldInventoryObject, got "
+                .. tostring(type(obj) == "table" and obj.kind or obj))
+    end
+    local left = {}
+    for _, o in ipairs(__lying) do if o ~= obj then left[#left + 1] = o end end
+    __lying = left
+end
 function square:getX() return 0 end
 function square:getY() return 0 end
 function square:getZ() return 0 end
@@ -130,7 +206,13 @@ function square:isSolidTrans() return false end
 function square:isOutside() return true end
 function square:hasFloor() return true end
 function square:getWindow() return nil end
-function square:getWindowTo() return nil end
+-- Every side of it is a window, and it counts how often it was told to break.
+__smashes = 0
+function square:getWindowTo()
+    local no = function() return false end
+    return { isDestroyed = no, isSmashed = no, IsOpen = no,
+             smashWindow = function() __smashes = __smashes + 1 end }
+end
 function square:getWindowFrameTo() return nil end
 function square:getDoorTo() return nil end
 function square:isBlockedTo() return false end
@@ -138,19 +220,55 @@ function square:isHoppableTo() return false end
 function square:getObjects() return { size = zero, get = function() return nil end } end
 
 local theSquare = setmetatable({}, square)
+-- What lies on it: a list, as the game hands one over.
+__lying = {}
+function square:getWorldObjects()
+    return { size = function() return #__lying end, get = function(_, i) return __lying[i + 1] end }
+end
 
 local player = {
     getX = zero, getY = zero, getZ = zero,
+    -- The debug bench jumps the player to a mark, which is six setters and no return value.
+    setX = nothing, setY = nothing, setZ = nothing,
+    setLx = nothing, setLy = nothing, setLz = nothing,
+    getCurrentSquare = function() return nil end,
+    getInventory = function()
+        return { AddItem = nothing, getFirstTypeRecurse = function() return __bag end }
+    end,
+    removeFromHands = nothing,
+    getEmitter = function() return nil end,
     getUsername = function() return "tester" end,
     getForwardDirection = function() return { getX = zero, getY = function() return 1 end } end,
 }
 
 getPlayer = function() return player end
+
+-- One item, enough to be put on a square and carried. The bench creates these.
+instanceItem = function(name)
+    -- An item that has been put on a square knows the world object the game made for it. That
+    -- is what the mod keeps hold of: what AddWorldInventoryItem returns is a ComboItem, and
+    -- handing one of those to removeWorldObject throws.
+    local item
+    item = { getFullType = function() return name end,
+             getModData = function() return {} end,
+             getName = function() return name end,
+             setWorldXRotation = function(_, deg) item.rx = deg end,
+             setWorldYRotation = function(_, deg) item.ry = deg end,
+             setWorldZRotation = function(_, deg) item.turn = deg end,
+    }
+    local world = { kind = "worldItem", item = item, getItem = function() return item end }
+    item.getWorldItem = function() return world end
+    return item
+end
 getCell = function() return { getGridSquare = function() return theSquare end } end
 getWorld = function() return { getFreeEmitter = function() return nil end } end
 getCore = function()
     return { getScreenWidth = function() return 1600 end,
-             getScreenHeight = function() return 900 end }
+             getScreenHeight = function() return 900 end,
+             -- Answers nothing, on purpose: a binding the game has never heard of comes back
+             -- as zero, and the mod has to fall back to its own default rather than compare
+             -- every key press against nil.
+             getKey = function() return 0 end }
 end
 getClimateManager = function()
     return { getWindspeedKph = function() return 8 end,
@@ -160,7 +278,19 @@ getClimateManager = function()
              getWindAngleIntensity = function() return 0.25 end,
              getAirTemperatureForCharacter = function() return 14 end,
              getTemperature = function() return 14 end,
-             getPrecipitationIntensity = zero }
+             getPrecipitationIntensity = zero,
+             -- What the bench asks for: snow, a blizzard now, and the storm the game keeps for
+             -- the first winter. All of them answer nothing, which is all the caller wants.
+             setPrecipitationIsSnow = nothing,
+             transmitTriggerBlizzard = nothing,
+             triggerWinterIsComingStorm = nothing,
+             getSeasonNameTranslated = function() return "winter" end }
+end
+
+-- The calendar. Months are counted from zero in this game, and the bench sets one.
+getGameTime = function()
+    return { setMonth = nothing, getMonth = zero, setDay = nothing, getDay = zero,
+             setYear = nothing, getYear = function() return 1993 end }
 end
 
 getTexture = function() return nil end

@@ -1,0 +1,82 @@
+module Base
+{
+    /* The drone as a thing in the world.
+     *
+     * This is the first step of "the drone lives in the world and the transmitter connects to
+     * it": before any crafting, before any spawn rules, there is an item with the real model on
+     * it, so it can be put on the ground and walked around.
+     *
+     * The mesh is the merged variant with its props on - one object, not twenty parts, because
+     * in this game the cost is draw calls and not triangles. The spinning version (a drone
+     * without props plus a separate disc) belongs to a flying drone, not to one lying on a floor.
+     *
+     * About scale, and this is the third number, so here is the whole chain.
+     *
+     * The mesh is in metres: 0.26 across. Measured against the vanilla battery - an unmistakable
+     * AA mesh, and a real AA is 50.5 mm - one game unit came out at about 17.7 mm, which made
+     * the converter 56.4. In the game that drone was the size of a railway carriage lying across
+     * a street. At 4.0 it was about two metres, next to a pilot who is one and three quarters.
+     *
+     * Two measurements, one ratio: 56.4 and 4.0 are fourteen apart, and the drone shrank by
+     * fourteen. So the chain through the battery was never wrong - it was out by a clean factor
+     * of a hundred, which is exactly what it means for the loader to bake an FBX unit scale of
+     * centimetres into the vertices after all. 56.4 / 100 = 0.564, and the two-metre drone at
+     * 4.0 agrees: 0.26 * 4.0 / 0.564 = 1.84 m, against the two metres measured on screen.
+     *
+     * None of this needs a re-export. The mesh was right every time; the converter was not.
+     *
+     * And then one deliberate lie. 0.564 is the honest number: it draws the drone 0.36 m across
+     * with its props on, against about 0.40 m for a real five inch. In the game it read as a
+     * toy - the pilot asked for it bigger so it carries on a character's back, and his own rule
+     * covers this: what is seen is adjusted to the game, what is felt in the hands is not. So
+     * this line is 0.9 and the drone is about sixty centimetres across.
+     *
+     * Raised again after flying it: half a metre still read as a toy, and the pilot pointed out
+     * what settles it - a Whoop is nine centimetres across for real. Honest scaling would draw
+     * it at six, which is a speck on a floor nobody would ever find. Scale is per model here,
+     * so the classes do not have to share one ratio: the big ones can sit near the truth and
+     * the small ones can be flattered, the way every game draws a key bigger than a key. The masses, the thrust and
+     * the pack are untouched - a scale is a picture, and nothing in the flight model reads it.
+     */
+    model FPVDroneParked
+    {
+        mesh = fpv/variants/drone_top_strong_2row_props,
+        texture = fpv/fpv_drone,
+        scale = 0.9,
+    }
+
+    /* The same drone, in a hand.
+     *
+     * The game wants two models for one item and they are not interchangeable: WorldStaticModel
+     * is what lies on the floor, StaticModel is what the character holds, and only the held one
+     * carries an attachment. Bip01_Prop2 is the bone the game hangs a held prop from - that is
+     * the name every vanilla model uses, from a burger to a book, and it is not ours to choose.
+     *
+     * Offset and rotation start at nothing on purpose. Where a quadcopter sits well in a hand
+     * is not something to work out on paper: one look in the game settles it, and then these
+     * three numbers are the only thing that changes.
+     */
+    model FPVDroneHeld
+    {
+        mesh = fpv/variants/drone_top_strong_2row_props,
+        texture = fpv/fpv_drone,
+        scale = 0.9,
+        attachment Bip01_Prop2
+        {
+            offset = 0.0 0.0 0.0,
+            rotate = 0.0 0.0 0.0,
+        }
+    }
+
+    item FPVDrone
+    {
+        DisplayCategory = Electronics,
+        ItemType = base:normal,
+        DisplayName = FPV Drone,
+        Icon = FPVDrone,
+        Weight = 0.65,
+        StaticModel = FPVDroneHeld,
+        WorldStaticModel = FPVDroneParked,
+        Tooltip = Tooltip_FPVDrone,
+    }
+}

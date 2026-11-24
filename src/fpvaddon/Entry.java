@@ -56,7 +56,7 @@ public final class Entry implements Addon {
            .button("Land and put the drone away", () -> fpv.Drone.land())
            .button("Arm / disarm", () -> fpv.Drone.toggleArm())
            .section("Airframe")
-           .setting("mass").setting("twr").setting("drag").setting("fov").setting("camAngle")
+           .setting("mass").setting("twr").setting("drag").setting("lensFov").setting("fisheye").setting("camAngle")
            .setting("physicalCamera").setting("film").setting("frame43")
            .section("Rates")
            .setting("rateRoll").setting("ratePitch").setting("rateYaw")
@@ -66,6 +66,11 @@ public final class Entry implements Addon {
            .setting("cells").setting("capacity").setting("packR").setting("maxAmps")
            .setting("range")
            .setting("hitRadius").setting("noCrash").setting("windScale")
+           // Both of these were declared, read, and on no page at all, so neither could be
+           // changed from inside the game. wallLoss is how much a wall costs the video link;
+           // record writes every flight to Zomboid/fpv-flight.csv and was on by default, which
+           // is a file quietly growing for anyone who installs this.
+           .setting("wallLoss").setting("record")
            .tab("Transmitter")
            .section("Transmitter")
            .value("Found", () -> fpv.Drone.radio.connected()
@@ -80,7 +85,8 @@ public final class Entry implements Addon {
            .section("Channels")
            .setting("joystick")
            .setting("chRoll").setting("chPitch").setting("chThrottle").setting("chYaw")
-           .setting("chArm").setting("chMode")
+           .setting("chArm").setting("chDrop").setting("dropButton")
+           .setting("chPayload").setting("payloadButton").setting("chMode")
            .setting("armButton").setting("modeButton")
            .setting("chToggle").setting("toggleButton")
            .section("Invert stick directions")
