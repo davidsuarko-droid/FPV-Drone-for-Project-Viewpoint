@@ -1103,7 +1103,7 @@ local function dronesOn(sq)
     for i = 0, objs:size() - 1 do
         local o = objs:get(i)
         local item = o and o.getItem and o:getItem()
-        if item and item.getFullType and item:getFullType() == "Base.FPVDrone" then
+        if item and item.getFullType and item:getFullType() == "Base.FPVBleatley" then
             found[#found + 1] = o
         end
     end
@@ -1159,7 +1159,7 @@ function FPVDrone.sweepParked(radius)
                     local o = objs:get(i)
                     local item = o and o.getItem and o:getItem()
                     local full = item and item.getFullType and item:getFullType()
-                    if full == "Base.FPVDrone" then
+                    if full == "Base.FPVBleatley" then
                         if pcall(function() sq:removeWorldObject(o) end) then n = n + 1 end
                     end
                 end
@@ -1188,9 +1188,9 @@ function FPVDrone.showParked()
     -- The item is made first and asked for its world object afterwards, rather than taking what
     -- AddWorldInventoryItem returns: that return is a ComboItem, and handing a ComboItem to
     -- removeWorldObject throws. It threw on every F8 back into the goggles.
-    local item = instanceItem("Base.FPVDrone")
+    local item = instanceItem("Base.FPVBleatley")
     if not item then
-        print("[FPVDrone] parked: Base.FPVDrone did not instance - is the item script loaded?")
+        print("[FPVDrone] parked: Base.FPVBleatley did not instance - is the item script loaded?")
         return true     -- said once: this runs every tick until it answers true
     end
     sq:AddWorldInventoryItem(item, x - math.floor(x), y - math.floor(y), n[8] or 0)
@@ -1250,7 +1250,7 @@ end
 function FPVDrone.takeFromBag()
     pcall(function()
         local p = getPlayer()
-        local item = p:getInventory():getFirstTypeRecurse("Base.FPVDrone")
+        local item = p:getInventory():getFirstTypeRecurse("Base.FPVBleatley")
         if not item then return end
         p:removeFromHands(item)
         item:getContainer():Remove(item)

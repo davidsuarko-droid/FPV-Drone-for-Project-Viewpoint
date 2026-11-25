@@ -9,11 +9,11 @@
 		<guid>6d6c3524-9f4c-5346-a179-99977b0ee7c1</guid>
 	</files>
 	<files>
-		<path>media/clothing/clothingItems/FPV_Radio_Strap.xml</path>
-		<guid>d4887b2a-ac2f-50c8-bce5-6d242d4ed473</guid>
+		<path>media/clothing/clothingItems/FPV_Controller_Strap.xml</path>
+		<guid>b9c6a1d2-b89d-5a7d-ad97-2346049d150b</guid>
 	</files>
 	<files>
-		<path>media/clothing/clothingItems/FPV_Radio_Held.xml</path>
-		<guid>b86adce3-c5dd-50fb-8e7a-42dc75df1f54</guid>
+		<path>media/clothing/clothingItems/FPV_Controller_Held.xml</path>
+		<guid>a082d297-7ac1-5b7a-81bc-96cfb4c48595</guid>
 	</files>
 </fileGuidTable>

@@ -197,10 +197,10 @@ end
 function FPVDebug.park()
     local p = getPlayer()
     if not p then return end
-    local item = instanceItem("Base.FPVDrone")
+    local item = instanceItem("Base.FPVBleatley")
     if not item then
         FPVDebug.note = getText("UI_FPV_DebugParkFailed")
-        print("[FPVDrone] park: instanceItem('Base.FPVDrone') gave nothing - is the item script loaded?")
+        print("[FPVDrone] park: instanceItem('Base.FPVBleatley') gave nothing - is the item script loaded?")
         return
     end
     local sq = p:getCurrentSquare()

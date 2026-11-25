@@ -38,9 +38,9 @@ module Base
      * the small ones can be flattered, the way every game draws a key bigger than a key. The masses, the thrust and
      * the pack are untouched - a scale is a picture, and nothing in the flight model reads it.
      */
-    model FPVDroneParked
+    model FPVBleatleyParked
     {
-        mesh = fpv/variants/drone_top_strong_2row_props,
+        mesh = fpv/variants/Bleatley_top_strong_2row_props,
         texture = fpv/fpv_drone,
         scale = 0.9,
     }
@@ -56,9 +56,9 @@ module Base
      * is not something to work out on paper: one look in the game settles it, and then these
      * three numbers are the only thing that changes.
      */
-    model FPVDroneHeld
+    model FPVBleatleyHeld
     {
-        mesh = fpv/variants/drone_top_strong_2row_props,
+        mesh = fpv/variants/Bleatley_top_strong_2row_props,
         texture = fpv/fpv_drone,
         scale = 0.9,
         attachment Bip01_Prop2
@@ -68,16 +68,16 @@ module Base
         }
     }
 
-    item FPVDrone
+    item FPVBleatley
     {
         DisplayCategory = Electronics,
         ItemType = base:normal,
-        DisplayName = FPV Drone,
-        Icon = FPVDrone,
+        DisplayName = Bleatley,
+        Icon = FPVBleatley,
         Weight = 0.65,
-        StaticModel = FPVDroneHeld,
-        WorldStaticModel = FPVDroneParked,
-        AttachmentType = FPVDrone,
-        Tooltip = Tooltip_FPVDrone,
+        StaticModel = FPVBleatleyHeld,
+        WorldStaticModel = FPVBleatleyParked,
+        AttachmentType = FPVBleatley,
+        Tooltip = Tooltip_FPVBleatley,
     }
 }

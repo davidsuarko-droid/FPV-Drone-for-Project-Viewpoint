@@ -203,7 +203,7 @@ final class Airframe {
     }
 
     private static final float[] IDENTITY = { 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1 };
-    /** Where the modeller put the camera (parts.json), in drone space. */
+    /** Where the modeller put the camera (Bleatley_parts.json), in drone space. */
     private static final double CAMERA_NOSE = 0.053, CAMERA_UP = 0.002;
 
     /**

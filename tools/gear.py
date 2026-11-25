@@ -22,11 +22,11 @@ def put(path, text):
 
 # ---- worn: name, male and female model, bone
 WORN = [
-    ('FPV_Goggles_Open', 'goggles_{}_open', 'Bip01_Head'),
-    ('FPV_Goggles_Down', 'goggles_{}_closed', 'Bip01_Head'),
+    ('FPV_Goggles_Open', 'Goggles_{}_open', 'Bip01_Head'),
+    ('FPV_Goggles_Down', 'Goggles_{}_closed', 'Bip01_Head'),
     # The jacket fit: the one the modeller says sits on most things.
-    ('FPV_Radio_Strap', 'radio_worn_{}_jacket', 'Bip01_Spine1'),
-    ('FPV_Radio_Held', 'radio_pilot_{}_jacket', 'Bip01_Spine1'),
+    ('FPV_Controller_Strap', 'Controller_worn_{}_jacket', 'Bip01_Spine1'),
+    ('FPV_Controller_Held', 'Controller_pilot_{}_jacket', 'Bip01_Spine1'),
 ]
 table = []
 for name, model, bone in WORN:
@@ -34,8 +34,8 @@ for name, model, bone in WORN:
     path = 'media/clothing/clothingItems/%s.xml' % name
     put(path[6:], '''<?xml version="1.0" encoding="utf-8"?>
 <clothingItem>
-	<m_MaleModel>media\\models_X\\fpv\\gear\\fpv_%s.fbx</m_MaleModel>
-	<m_FemaleModel>media\\models_X\\fpv\\gear\\fpv_%s.fbx</m_FemaleModel>
+	<m_MaleModel>media\\models_X\\fpv\\gear\\%s.fbx</m_MaleModel>
+	<m_FemaleModel>media\\models_X\\fpv\\gear\\%s.fbx</m_FemaleModel>
 	<m_GUID>%s</m_GUID>
 	<m_Static>true</m_Static>
 	<m_AllowRandomHue>false</m_AllowRandomHue>
@@ -63,33 +63,33 @@ def item(name, **kw):
 
 
 GEAR = 'fpv/fpv_gear'
-model('FPVGogglesOpen', 'fpv/gear/fpv_goggles_item_open', GEAR, 0.9)
-model('FPVGogglesDown', 'fpv/gear/fpv_goggles_item_closed', GEAR, 0.9)
-model('FPVRadio', 'fpv/gear/fpv_radio', GEAR, 0.9)
-model('FPVWhoopParked', 'fpv/variants/whoop_props', 'fpv/fpv_drone', 1.1)
-model('FPVWhoopOrangeParked', 'fpv/variants/whoop_orange_props', 'fpv/fpv_drone', 1.1)
+model('FPVGogglesOpen', 'fpv/gear/Goggles_item_open', GEAR, 0.9)
+model('FPVGogglesDown', 'fpv/gear/Goggles_item_closed', GEAR, 0.9)
+model('FPVController', 'fpv/gear/Controller', GEAR, 0.9)
+model('FPVTablasParked', 'fpv/variants/Tablas_props', 'fpv/fpv_drone', 1.1)
+model('FPVPillBodyParked', 'fpv/variants/PillBody_props', 'fpv/fpv_drone', 1.1)
 for c in ('Green', 'Yellow', 'Red', 'Blue'):
     model('FPVModule' + c, 'fpv/gear/fpv_module_' + c.lower(), 'fpv/fpv_module_' + c.lower(), 0.9)
 for name, m in back['models'].items():
     # Hung from a rope the drone is drawn at the size the modeller gave for that.
-    model('FPVBack_' + name, 'fpv/back/' + name, 'fpv/fpv_back', 0.77 if name.startswith('hang') else 0.6545)
+    model('FPVBack_' + name, 'fpv/back/' + name, 'fpv/fpv_back', 0.77 if name.endswith('_hang') else 0.6545)
 
 goggles = dict(DisplayCategory='Electronics', ItemType='base:clothing', Weight=0.4, Icon='SafetyGoggles',
                BloodLocation='Head', BodyLocation='base:maskeyes', CanHaveHoles='false', Cosmetic='true')
-item('FPVGoggles', DisplayName='FPV Goggles', ClothingItem='FPV_Goggles_Open', WorldStaticModel='FPVGogglesOpen',
+item('FPVGoggles', DisplayName='Goggles', ClothingItem='FPV_Goggles_Open', WorldStaticModel='FPVGogglesOpen',
      ClothingItemExtra='Base.FPVGogglesDown', ClothingItemExtraOption='FPVGogglesDown',
      ClothingExtraSubmenu='FPVGogglesUp', **goggles)
-item('FPVGogglesDown', DisplayName='FPV Goggles (down)', ClothingItem='FPV_Goggles_Down',
+item('FPVGogglesDown', DisplayName='Goggles (down)', ClothingItem='FPV_Goggles_Down',
      WorldStaticModel='FPVGogglesDown', ClothingItemExtra='Base.FPVGoggles', ClothingItemExtraOption='FPVGogglesUp',
      ClothingExtraSubmenu='FPVGogglesDown', **goggles)
 radio = dict(DisplayCategory='Electronics', ItemType='base:clothing', Weight=0.7, Icon='WalkieTalkieBudget',
-             BodyLocation='fpvdrone:strap', CanHaveHoles='false', Cosmetic='true', WorldStaticModel='FPVRadio',
-             StaticModel='FPVRadio')
-item('FPVRadio', DisplayName='FPV Transmitter', ClothingItem='FPV_Radio_Strap', **radio)
-item('FPVRadioHeld', DisplayName='FPV Transmitter', ClothingItem='FPV_Radio_Held', **radio)
-for name, title, m, w in (('FPVWhoop', 'FPV Whoop', 'FPVWhoopParked', 0.05),
-                          ('FPVWhoopOrange', 'FPV Whoop (orange)', 'FPVWhoopOrangeParked', 0.05)):
-    item(name, DisplayCategory='Electronics', ItemType='base:normal', DisplayName=title, Weight=w, Icon='FPVDrone',
+             BodyLocation='fpvdrone:strap', CanHaveHoles='false', Cosmetic='true', WorldStaticModel='FPVController',
+             StaticModel='FPVController')
+item('FPVController', DisplayName='Controller', ClothingItem='FPV_Controller_Strap', **radio)
+item('FPVControllerHeld', DisplayName='Controller', ClothingItem='FPV_Controller_Held', **radio)
+for name, title, m, w in (('FPVTablas', 'Tablas', 'FPVTablasParked', 0.05),
+                          ('FPVPillBody', 'PillBody', 'FPVPillBodyParked', 0.05)):
+    item(name, DisplayCategory='Electronics', ItemType='base:normal', DisplayName=title, Weight=w, Icon='FPVBleatley',
          StaticModel=m, WorldStaticModel=m, AttachmentType=name)
 for c in ('Green', 'Yellow', 'Red', 'Blue'):
     item('FPVModule' + c, DisplayCategory='Electronics', ItemType='base:normal', DisplayName='FPV Module (%s)' % c.lower(),

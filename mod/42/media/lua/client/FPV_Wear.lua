@@ -46,13 +46,13 @@ local function goggles(p, down)
 end
 
 local function radio(p, held)
-    if held then FPVWear.swap(p, "Base.FPVRadio", "Base.FPVRadioHeld")
-    else FPVWear.swap(p, "Base.FPVRadioHeld", "Base.FPVRadio") end
+    if held then FPVWear.swap(p, "Base.FPVController", "Base.FPVControllerHeld")
+    else FPVWear.swap(p, "Base.FPVControllerHeld", "Base.FPVController") end
 end
 
 function FPVWear.equipped(p)
     return (FPVWear.worn(p, "Base.FPVGoggles") or FPVWear.worn(p, "Base.FPVGogglesDown")
-            or FPVWear.worn(p, "Base.FPVRadio") or FPVWear.worn(p, "Base.FPVRadioHeld")) ~= nil
+            or FPVWear.worn(p, "Base.FPVController") or FPVWear.worn(p, "Base.FPVControllerHeld")) ~= nil
 end
 
 -- ---------------------------------------------------------------- the pilot's pose
@@ -218,7 +218,7 @@ end)
 -- ---------------------------------------------------------------- the bench
 
 --- Everything there is, into the pilot's own inventory.
-FPVWear.ALL = { "FPVDrone", "FPVWhoop", "FPVWhoopOrange", "FPVGoggles", "FPVRadio",
+FPVWear.ALL = { "FPVBleatley", "FPVTablas", "FPVPillBody", "FPVGoggles", "FPVController",
                 "FPVModuleGreen", "FPVModuleYellow", "FPVModuleRed", "FPVModuleBlue" }
 function FPVWear.giveAll()
     local inv = getPlayer():getInventory()

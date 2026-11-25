@@ -3,35 +3,35 @@ module Base
 {
     model FPVGogglesOpen
     {
-        mesh = fpv/gear/fpv_goggles_item_open,
+        mesh = fpv/gear/Goggles_item_open,
         texture = fpv/fpv_gear,
         scale = 0.9,
     }
 
     model FPVGogglesDown
     {
-        mesh = fpv/gear/fpv_goggles_item_closed,
+        mesh = fpv/gear/Goggles_item_closed,
         texture = fpv/fpv_gear,
         scale = 0.9,
     }
 
-    model FPVRadio
+    model FPVController
     {
-        mesh = fpv/gear/fpv_radio,
+        mesh = fpv/gear/Controller,
         texture = fpv/fpv_gear,
         scale = 0.9,
     }
 
-    model FPVWhoopParked
+    model FPVTablasParked
     {
-        mesh = fpv/variants/whoop_props,
+        mesh = fpv/variants/Tablas_props,
         texture = fpv/fpv_drone,
         scale = 1.1,
     }
 
-    model FPVWhoopOrangeParked
+    model FPVPillBodyParked
     {
-        mesh = fpv/variants/whoop_orange_props,
+        mesh = fpv/variants/PillBody_props,
         texture = fpv/fpv_drone,
         scale = 1.1,
     }
@@ -64,114 +64,114 @@ module Base
         scale = 0.9,
     }
 
-    model FPVBack_drone_on_schoolbag
+    model FPVBack_Bleatley_on_schoolbag
     {
-        mesh = fpv/back/drone_on_schoolbag,
+        mesh = fpv/back/Bleatley_on_schoolbag,
         texture = fpv/fpv_back,
         scale = 0.6545,
     }
 
-    model FPVBack_drone_on_hikingbag
+    model FPVBack_Bleatley_on_hikingbag
     {
-        mesh = fpv/back/drone_on_hikingbag,
+        mesh = fpv/back/Bleatley_on_hikingbag,
         texture = fpv/fpv_back,
         scale = 0.6545,
     }
 
-    model FPVBack_drone_on_bighikingbag
+    model FPVBack_Bleatley_on_bighikingbag
     {
-        mesh = fpv/back/drone_on_bighikingbag,
+        mesh = fpv/back/Bleatley_on_bighikingbag,
         texture = fpv/fpv_back,
         scale = 0.6545,
     }
 
-    model FPVBack_drone_on_alice_pack
+    model FPVBack_Bleatley_on_alice_pack
     {
-        mesh = fpv/back/drone_on_alice_pack,
+        mesh = fpv/back/Bleatley_on_alice_pack,
         texture = fpv/fpv_back,
         scale = 0.6545,
     }
 
-    model FPVBack_drone_on_hydrationbackpack
+    model FPVBack_Bleatley_on_hydrationbackpack
     {
-        mesh = fpv/back/drone_on_hydrationbackpack,
+        mesh = fpv/back/Bleatley_on_hydrationbackpack,
         texture = fpv/fpv_back,
         scale = 0.6545,
     }
 
-    model FPVBack_drone_on_crudeleatherbag
+    model FPVBack_Bleatley_on_crudeleatherbag
     {
-        mesh = fpv/back/drone_on_crudeleatherbag,
+        mesh = fpv/back/Bleatley_on_crudeleatherbag,
         texture = fpv/fpv_back,
         scale = 0.6545,
     }
 
-    model FPVBack_drone_on_duffelbag
+    model FPVBack_Bleatley_on_duffelbag
     {
-        mesh = fpv/back/drone_on_duffelbag,
+        mesh = fpv/back/Bleatley_on_duffelbag,
         texture = fpv/fpv_back,
         scale = 0.6545,
     }
 
-    model FPVBack_drone_on_craftedframepack_small
+    model FPVBack_Bleatley_on_craftedframepack_small
     {
-        mesh = fpv/back/drone_on_craftedframepack_small,
+        mesh = fpv/back/Bleatley_on_craftedframepack_small,
         texture = fpv/fpv_back,
         scale = 0.6545,
     }
 
-    model FPVBack_drone_on_craftedframepack_lrg
+    model FPVBack_Bleatley_on_craftedframepack_lrg
     {
-        mesh = fpv/back/drone_on_craftedframepack_lrg,
+        mesh = fpv/back/Bleatley_on_craftedframepack_lrg,
         texture = fpv/fpv_back,
         scale = 0.6545,
     }
 
-    model FPVBack_drone_on_craftedframepack_lrg2
+    model FPVBack_Bleatley_on_craftedframepack_lrg2
     {
-        mesh = fpv/back/drone_on_craftedframepack_lrg2,
+        mesh = fpv/back/Bleatley_on_craftedframepack_lrg2,
         texture = fpv/fpv_back,
         scale = 0.6545,
     }
 
-    model FPVBack_drone_on_craftedframepack_lrg3
+    model FPVBack_Bleatley_on_craftedframepack_lrg3
     {
-        mesh = fpv/back/drone_on_craftedframepack_lrg3,
+        mesh = fpv/back/Bleatley_on_craftedframepack_lrg3,
         texture = fpv/fpv_back,
         scale = 0.6545,
     }
 
-    model FPVBack_drone_on_universal
+    model FPVBack_Bleatley_on_universal
     {
-        mesh = fpv/back/drone_on_universal,
+        mesh = fpv/back/Bleatley_on_universal,
         texture = fpv/fpv_back,
         scale = 0.6545,
     }
 
-    model FPVBack_hang_drone
+    model FPVBack_Bleatley_hang
     {
-        mesh = fpv/back/hang_drone,
+        mesh = fpv/back/Bleatley_hang,
         texture = fpv/fpv_back,
         scale = 0.77,
     }
 
-    model FPVBack_hang_whoop
+    model FPVBack_Tablas_hang
     {
-        mesh = fpv/back/hang_whoop,
+        mesh = fpv/back/Tablas_hang,
         texture = fpv/fpv_back,
         scale = 0.77,
     }
 
-    model FPVBack_hang_whoop_orange
+    model FPVBack_PillBody_hang
     {
-        mesh = fpv/back/hang_whoop_orange,
+        mesh = fpv/back/PillBody_hang,
         texture = fpv/fpv_back,
         scale = 0.77,
     }
 
     item FPVGoggles
     {
-        DisplayName = FPV Goggles,
+        DisplayName = Goggles,
         ClothingItem = FPV_Goggles_Open,
         WorldStaticModel = FPVGogglesOpen,
         ClothingItemExtra = Base.FPVGogglesDown,
@@ -189,7 +189,7 @@ module Base
 
     item FPVGogglesDown
     {
-        DisplayName = FPV Goggles (down),
+        DisplayName = Goggles (down),
         ClothingItem = FPV_Goggles_Down,
         WorldStaticModel = FPVGogglesDown,
         ClothingItemExtra = Base.FPVGoggles,
@@ -205,10 +205,10 @@ module Base
         Cosmetic = true,
     }
 
-    item FPVRadio
+    item FPVController
     {
-        DisplayName = FPV Transmitter,
-        ClothingItem = FPV_Radio_Strap,
+        DisplayName = Controller,
+        ClothingItem = FPV_Controller_Strap,
         DisplayCategory = Electronics,
         ItemType = base:clothing,
         Weight = 0.7,
@@ -216,14 +216,14 @@ module Base
         BodyLocation = fpvdrone:strap,
         CanHaveHoles = false,
         Cosmetic = true,
-        WorldStaticModel = FPVRadio,
-        StaticModel = FPVRadio,
+        WorldStaticModel = FPVController,
+        StaticModel = FPVController,
     }
 
-    item FPVRadioHeld
+    item FPVControllerHeld
     {
-        DisplayName = FPV Transmitter,
-        ClothingItem = FPV_Radio_Held,
+        DisplayName = Controller,
+        ClothingItem = FPV_Controller_Held,
         DisplayCategory = Electronics,
         ItemType = base:clothing,
         Weight = 0.7,
@@ -231,32 +231,32 @@ module Base
         BodyLocation = fpvdrone:strap,
         CanHaveHoles = false,
         Cosmetic = true,
-        WorldStaticModel = FPVRadio,
-        StaticModel = FPVRadio,
+        WorldStaticModel = FPVController,
+        StaticModel = FPVController,
     }
 
-    item FPVWhoop
+    item FPVTablas
     {
         DisplayCategory = Electronics,
         ItemType = base:normal,
-        DisplayName = FPV Whoop,
+        DisplayName = Tablas,
         Weight = 0.05,
-        Icon = FPVDrone,
-        StaticModel = FPVWhoopParked,
-        WorldStaticModel = FPVWhoopParked,
-        AttachmentType = FPVWhoop,
+        Icon = FPVBleatley,
+        StaticModel = FPVTablasParked,
+        WorldStaticModel = FPVTablasParked,
+        AttachmentType = FPVTablas,
     }
 
-    item FPVWhoopOrange
+    item FPVPillBody
     {
         DisplayCategory = Electronics,
         ItemType = base:normal,
-        DisplayName = FPV Whoop (orange),
+        DisplayName = PillBody,
         Weight = 0.05,
-        Icon = FPVDrone,
-        StaticModel = FPVWhoopOrangeParked,
-        WorldStaticModel = FPVWhoopOrangeParked,
-        AttachmentType = FPVWhoopOrange,
+        Icon = FPVBleatley,
+        StaticModel = FPVPillBodyParked,
+        WorldStaticModel = FPVPillBodyParked,
+        AttachmentType = FPVPillBody,
     }
 
     item FPVModuleGreen

@@ -1,0 +1,13 @@
+{
+    "Base.FPVBleatley": "Bleatley",
+    "Base.FPVTablas": "Tablas",
+    "Base.FPVPillBody": "PillBody",
+    "Base.FPVGoggles": "Goggles",
+    "Base.FPVGogglesDown": "Goggles (опущены)",
+    "Base.FPVController": "Controller",
+    "Base.FPVControllerHeld": "Controller",
+    "Base.FPVModuleGreen": "Плата FPV (зелёная)",
+    "Base.FPVModuleYellow": "Плата FPV (жёлтая)",
+    "Base.FPVModuleRed": "Плата FPV (красная)",
+    "Base.FPVModuleBlue": "Плата FPV (синяя)"
+}

@@ -19,17 +19,17 @@
   "RL": "CW",
   "RR": "CCW"
  },
- "texture": "fpv_drone.png for everything except discs (fpv_drone_alpha.png). Whole spinning drone = variants/whoop_noprops.fbx + whoop_discs.fbx (alpha).",
+ "texture": "fpv_drone.png for everything except discs (fpv_drone_alpha.png). Whole spinning drone = variants/Tablas_noprops.fbx + Tablas_discs.fbx (alpha).",
  "colors": {
-  "prop": "fpv_prop_{black|grey|white|blue|green|red|orange}.png (256, opaque) on parts/whoop_prop_* and parts/drone_prop_*",
-  "disc": "fpv_disc_{black|grey|white|blue|green|red|orange}.png (256, RGBA) on parts/whoop_disc_*, parts/drone_disc_*, whoop_discs.fbx, fpv_drone_discs.fbx",
+  "prop": "fpv_prop_{black|grey|white|blue|green|red|orange}.png (256, opaque) on parts/whoop_prop_* and parts/Bleatley_prop_*",
+  "disc": "fpv_disc_{black|grey|white|blue|green|red|orange}.png (256, RGBA) on parts/whoop_disc_*, parts/Bleatley_disc_*, Tablas_discs.fbx, Bleatley_discs.fbx",
   "mixed_colors": "draw noprops + 4 separate prop/disc parts, each with its own texture",
   "player_choice": "player picks one color for the drone; per-motor colors are also possible"
  },
  "variants": {
-  "props": "variants/whoop_props.fbx",
-  "noprops": "variants/whoop_noprops.fbx",
-  "discs": "whoop_discs.fbx"
+  "props": "variants/Tablas_props.fbx",
+  "noprops": "variants/Tablas_noprops.fbx",
+  "discs": "Tablas_discs.fbx"
  },
  "guard_outer_radius_m": 0.0225,
  "max_radius_m": 0.0713,
@@ -48,7 +48,7 @@
     0
    ],
    "tris": 320,
-   "file": "parts/whoop_body.fbx"
+   "file": "parts/Tablas_body.fbx"
   },
   "antenna": {
    "parent": "body",
@@ -58,7 +58,7 @@
     0.0188
    ],
    "tris": 32,
-   "file": "parts/whoop_antenna.fbx"
+   "file": "parts/Tablas_antenna.fbx"
   },
   "guard_fr": {
    "parent": "body",
@@ -68,7 +68,7 @@
     0
    ],
    "tris": 108,
-   "file": "parts/whoop_guard_fr.fbx"
+   "file": "parts/Tablas_guard_fr.fbx"
   },
   "motor_fr": {
    "parent": "guard_fr",
@@ -78,7 +78,7 @@
     0
    ],
    "tris": 20,
-   "file": "parts/whoop_motor_fr.fbx"
+   "file": "parts/Tablas_motor_fr.fbx"
   },
   "wires_fr": {
    "parent": "body",
@@ -88,7 +88,7 @@
     -0.0059
    ],
    "tris": 24,
-   "file": "parts/whoop_wires_fr.fbx"
+   "file": "parts/Tablas_wires_fr.fbx"
   },
   "prop_fr": {
    "parent": "motor_fr",
@@ -118,7 +118,7 @@
     0
    ],
    "tris": 96,
-   "file": "parts/whoop_guard_rr.fbx"
+   "file": "parts/Tablas_guard_rr.fbx"
   },
   "motor_rr": {
    "parent": "guard_rr",
@@ -128,7 +128,7 @@
     0
    ],
    "tris": 20,
-   "file": "parts/whoop_motor_rr.fbx"
+   "file": "parts/Tablas_motor_rr.fbx"
   },
   "wires_rr": {
    "parent": "body",
@@ -138,7 +138,7 @@
     -0.0059
    ],
    "tris": 24,
-   "file": "parts/whoop_wires_rr.fbx"
+   "file": "parts/Tablas_wires_rr.fbx"
   },
   "prop_rr": {
    "parent": "motor_rr",
@@ -168,7 +168,7 @@
     0
    ],
    "tris": 108,
-   "file": "parts/whoop_guard_fl.fbx"
+   "file": "parts/Tablas_guard_fl.fbx"
   },
   "motor_fl": {
    "parent": "guard_fl",
@@ -178,7 +178,7 @@
     0
    ],
    "tris": 20,
-   "file": "parts/whoop_motor_fl.fbx"
+   "file": "parts/Tablas_motor_fl.fbx"
   },
   "wires_fl": {
    "parent": "body",
@@ -188,7 +188,7 @@
     -0.0059
    ],
    "tris": 24,
-   "file": "parts/whoop_wires_fl.fbx"
+   "file": "parts/Tablas_wires_fl.fbx"
   },
   "prop_fl": {
    "parent": "motor_fl",
@@ -218,7 +218,7 @@
     0
    ],
    "tris": 96,
-   "file": "parts/whoop_guard_rl.fbx"
+   "file": "parts/Tablas_guard_rl.fbx"
   },
   "motor_rl": {
    "parent": "guard_rl",
@@ -228,7 +228,7 @@
     0
    ],
    "tris": 20,
-   "file": "parts/whoop_motor_rl.fbx"
+   "file": "parts/Tablas_motor_rl.fbx"
   },
   "wires_rl": {
    "parent": "body",
@@ -238,7 +238,7 @@
     -0.0059
    ],
    "tris": 24,
-   "file": "parts/whoop_wires_rl.fbx"
+   "file": "parts/Tablas_wires_rl.fbx"
   },
   "prop_rl": {
    "parent": "motor_rl",
@@ -268,7 +268,7 @@
     0
    ],
    "tris": 250,
-   "file": "parts/whoop_camera.fbx"
+   "file": "parts/Tablas_camera.fbx"
   },
   "battery": {
    "parent": "body",
@@ -278,7 +278,7 @@
     0.0306
    ],
    "tris": 96,
-   "file": "parts/whoop_battery.fbx"
+   "file": "parts/Tablas_battery.fbx"
   },
   "tape": {
    "parent": "body",
@@ -288,19 +288,19 @@
     0
    ],
    "tris": 32,
-   "file": "parts/whoop_tape.fbx"
+   "file": "parts/Tablas_tape.fbx"
   }
  },
  "stages": [
-  "stages/whoop_stage_01_body.fbx",
-  "stages/whoop_stage_02_guards.fbx",
-  "stages/whoop_stage_03_motors.fbx",
-  "stages/whoop_stage_04_wires.fbx",
-  "stages/whoop_stage_05_camera.fbx",
-  "stages/whoop_stage_06_antenna.fbx",
-  "stages/whoop_stage_07_battery.fbx",
-  "variants/whoop_noprops.fbx",
-  "variants/whoop_props.fbx"
+  "stages/Tablas_stage_01_body.fbx",
+  "stages/Tablas_stage_02_guards.fbx",
+  "stages/Tablas_stage_03_motors.fbx",
+  "stages/Tablas_stage_04_wires.fbx",
+  "stages/Tablas_stage_05_camera.fbx",
+  "stages/Tablas_stage_06_antenna.fbx",
+  "stages/Tablas_stage_07_battery.fbx",
+  "variants/Tablas_noprops.fbx",
+  "variants/Tablas_props.fbx"
  ],
  "wear": {
   "new": "fpv_drone.png",

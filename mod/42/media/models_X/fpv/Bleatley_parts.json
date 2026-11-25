@@ -7,7 +7,7 @@
   70
  ],
  "camera_tilt_axis": "local X, positive = up",
- "texture": "fpv_drone.png (opaque) for everything except discs (parts/drone_disc_*, fpv_drone_discs.fbx): those use fpv_drone_alpha.png (same atlas, RGBA). One material per mesh.",
+ "texture": "fpv_drone.png (opaque) for everything except discs (parts/Bleatley_disc_*, Bleatley_discs.fbx): those use fpv_drone_alpha.png (same atlas, RGBA). One material per mesh.",
  "parts": {
   "body": {
    "parent": null,
@@ -17,7 +17,7 @@
     0.0
    ],
    "tris": 100,
-   "file": "parts/drone_body.fbx"
+   "file": "parts/Bleatley_body.fbx"
   },
   "arm_FR": {
    "parent": "body",
@@ -27,7 +27,7 @@
     0.0
    ],
    "tris": 21,
-   "file": "parts/drone_arm_fr.fbx"
+   "file": "parts/Bleatley_arm_fr.fbx"
   },
   "motor_FR": {
    "parent": "arm_FR",
@@ -37,7 +37,7 @@
     0.0
    ],
    "tris": 32,
-   "file": "parts/drone_motor_fr.fbx"
+   "file": "parts/Bleatley_motor_fr.fbx"
   },
   "wires_FR": {
    "parent": "arm_FR",
@@ -47,7 +47,7 @@
     0.0082
    ],
    "tris": 60,
-   "file": "parts/drone_wires_fr.fbx"
+   "file": "parts/Bleatley_wires_fr.fbx"
   },
   "prop_FR": {
    "parent": "motor_FR",
@@ -57,7 +57,7 @@
     0.016
    ],
    "tris": 29,
-   "file": "parts/drone_prop_fr.fbx"
+   "file": "parts/Bleatley_prop_fr.fbx"
   },
   "disc_FR": {
    "parent": "motor_FR",
@@ -67,7 +67,7 @@
     0.016
    ],
    "tris": 33,
-   "file": "parts/drone_disc_fr.fbx"
+   "file": "parts/Bleatley_disc_fr.fbx"
   },
   "arm_RR": {
    "parent": "body",
@@ -77,7 +77,7 @@
     0.0
    ],
    "tris": 21,
-   "file": "parts/drone_arm_rr.fbx"
+   "file": "parts/Bleatley_arm_rr.fbx"
   },
   "motor_RR": {
    "parent": "arm_RR",
@@ -87,7 +87,7 @@
     0.0
    ],
    "tris": 32,
-   "file": "parts/drone_motor_rr.fbx"
+   "file": "parts/Bleatley_motor_rr.fbx"
   },
   "wires_RR": {
    "parent": "arm_RR",
@@ -97,7 +97,7 @@
     0.0082
    ],
    "tris": 60,
-   "file": "parts/drone_wires_rr.fbx"
+   "file": "parts/Bleatley_wires_rr.fbx"
   },
   "prop_RR": {
    "parent": "motor_RR",
@@ -107,7 +107,7 @@
     0.016
    ],
    "tris": 29,
-   "file": "parts/drone_prop_rr.fbx"
+   "file": "parts/Bleatley_prop_rr.fbx"
   },
   "disc_RR": {
    "parent": "motor_RR",
@@ -117,7 +117,7 @@
     0.016
    ],
    "tris": 33,
-   "file": "parts/drone_disc_rr.fbx"
+   "file": "parts/Bleatley_disc_rr.fbx"
   },
   "arm_FL": {
    "parent": "body",
@@ -127,7 +127,7 @@
     0.0
    ],
    "tris": 21,
-   "file": "parts/drone_arm_fl.fbx"
+   "file": "parts/Bleatley_arm_fl.fbx"
   },
   "motor_FL": {
    "parent": "arm_FL",
@@ -137,7 +137,7 @@
     0.0
    ],
    "tris": 32,
-   "file": "parts/drone_motor_fl.fbx"
+   "file": "parts/Bleatley_motor_fl.fbx"
   },
   "wires_FL": {
    "parent": "arm_FL",
@@ -147,7 +147,7 @@
     0.0082
    ],
    "tris": 60,
-   "file": "parts/drone_wires_fl.fbx"
+   "file": "parts/Bleatley_wires_fl.fbx"
   },
   "prop_FL": {
    "parent": "motor_FL",
@@ -157,7 +157,7 @@
     0.016
    ],
    "tris": 29,
-   "file": "parts/drone_prop_fl.fbx"
+   "file": "parts/Bleatley_prop_fl.fbx"
   },
   "disc_FL": {
    "parent": "motor_FL",
@@ -167,7 +167,7 @@
     0.016
    ],
    "tris": 33,
-   "file": "parts/drone_disc_fl.fbx"
+   "file": "parts/Bleatley_disc_fl.fbx"
   },
   "arm_RL": {
    "parent": "body",
@@ -177,7 +177,7 @@
     0.0
    ],
    "tris": 21,
-   "file": "parts/drone_arm_rl.fbx"
+   "file": "parts/Bleatley_arm_rl.fbx"
   },
   "motor_RL": {
    "parent": "arm_RL",
@@ -187,7 +187,7 @@
     0.0
    ],
    "tris": 32,
-   "file": "parts/drone_motor_rl.fbx"
+   "file": "parts/Bleatley_motor_rl.fbx"
   },
   "wires_RL": {
    "parent": "arm_RL",
@@ -197,7 +197,7 @@
     0.0082
    ],
    "tris": 60,
-   "file": "parts/drone_wires_rl.fbx"
+   "file": "parts/Bleatley_wires_rl.fbx"
   },
   "prop_RL": {
    "parent": "motor_RL",
@@ -207,7 +207,7 @@
     0.016
    ],
    "tris": 29,
-   "file": "parts/drone_prop_rl.fbx"
+   "file": "parts/Bleatley_prop_rl.fbx"
   },
   "disc_RL": {
    "parent": "motor_RL",
@@ -217,7 +217,7 @@
     0.016
    ],
    "tris": 33,
-   "file": "parts/drone_disc_rl.fbx"
+   "file": "parts/Bleatley_disc_rl.fbx"
   },
   "camera_mount": {
    "parent": "body",
@@ -227,7 +227,7 @@
     0.002
    ],
    "tris": 44,
-   "file": "parts/drone_camera_mount.fbx"
+   "file": "parts/Bleatley_camera_mount.fbx"
   },
   "camera": {
    "parent": "camera_mount",
@@ -237,7 +237,7 @@
     0.002
    ],
    "tris": 88,
-   "file": "parts/drone_camera.fbx"
+   "file": "parts/Bleatley_camera.fbx"
   },
   "antenna": {
    "parent": "body",
@@ -247,7 +247,7 @@
     0.016
    ],
    "tris": 38,
-   "file": "parts/drone_antenna.fbx"
+   "file": "parts/Bleatley_antenna.fbx"
   },
   "battery_2row": {
    "parent": "body",
@@ -257,7 +257,7 @@
     -0.008
    ],
    "tris": 448,
-   "file": "parts/drone_battery_2row.fbx"
+   "file": "parts/Bleatley_battery_2row.fbx"
   },
   "straps_2row": {
    "parent": "body",
@@ -267,7 +267,7 @@
     0.0
    ],
    "tris": 116,
-   "file": "parts/drone_straps_2row.fbx"
+   "file": "parts/Bleatley_straps_2row.fbx"
   },
   "battery_1row": {
    "parent": "body",
@@ -277,7 +277,7 @@
     -0.008
    ],
    "tris": 248,
-   "file": "parts/drone_battery_1row.fbx"
+   "file": "parts/Bleatley_battery_1row.fbx"
   },
   "straps_1row": {
    "parent": "body",
@@ -287,7 +287,7 @@
     0
    ],
    "tris": 100,
-   "file": "parts/drone_straps_1row.fbx"
+   "file": "parts/Bleatley_straps_1row.fbx"
   },
   "decal_top": {
    "parent": "body",
@@ -297,7 +297,7 @@
     0.01825
    ],
    "tris": 2,
-   "file": "parts/drone_decal_top.fbx",
+   "file": "parts/Bleatley_decal_top.fbx",
    "optional": true,
    "size_mm": [
     34,
@@ -315,7 +315,7 @@
     0.018
    ],
    "tris": 448,
-   "file": "parts/drone_top_battery_2row.fbx"
+   "file": "parts/Bleatley_top_battery_2row.fbx"
   },
   "top_battery_1row": {
    "parent": "body",
@@ -325,7 +325,7 @@
     0.018
    ],
    "tris": 248,
-   "file": "parts/drone_top_battery_1row.fbx"
+   "file": "parts/Bleatley_top_battery_1row.fbx"
   },
   "top_straps_2row": {
    "parent": "body",
@@ -335,7 +335,7 @@
     0
    ],
    "tris": 116,
-   "file": "parts/drone_top_straps_2row.fbx"
+   "file": "parts/Bleatley_top_straps_2row.fbx"
   },
   "top_straps_1row": {
    "parent": "body",
@@ -345,7 +345,7 @@
     0
    ],
    "tris": 100,
-   "file": "parts/drone_top_straps_1row.fbx"
+   "file": "parts/Bleatley_top_straps_1row.fbx"
   },
   "decal_front": {
    "parent": "body",
@@ -355,7 +355,7 @@
     0.012312
    ],
    "tris": 2,
-   "file": "parts/drone_decal_front.fbx",
+   "file": "parts/Bleatley_decal_front.fbx",
    "optional": true,
    "size_mm": [
     22,
@@ -371,7 +371,7 @@
     -0.008
    ],
    "tris": 13,
-   "file": "parts/drone_leg_fr.fbx"
+   "file": "parts/Delivery_leg_fr.fbx"
   },
   "leg_RR": {
    "parent": "motor_RR",
@@ -381,7 +381,7 @@
     -0.008
    ],
    "tris": 13,
-   "file": "parts/drone_leg_rr.fbx"
+   "file": "parts/Delivery_leg_rr.fbx"
   },
   "leg_FL": {
    "parent": "motor_FL",
@@ -391,7 +391,7 @@
     -0.008
    ],
    "tris": 13,
-   "file": "parts/drone_leg_fl.fbx"
+   "file": "parts/Delivery_leg_fl.fbx"
   },
   "leg_RL": {
    "parent": "motor_RL",
@@ -401,7 +401,7 @@
     -0.008
    ],
    "tris": 13,
-   "file": "parts/drone_leg_rl.fbx"
+   "file": "parts/Delivery_leg_rl.fbx"
   },
   "clamp_plate": {
    "parent": "body",
@@ -411,7 +411,7 @@
     0
    ],
    "tris": 10,
-   "file": "parts/drone_clamp_plate.fbx"
+   "file": "parts/Delivery_clamp_plate.fbx"
   },
   "jaw_R": {
    "parent": "clamp_plate",
@@ -421,7 +421,7 @@
     -0.012
    ],
    "tris": 16,
-   "file": "parts/drone_jaw_r.fbx",
+   "file": "parts/Delivery_jaw_r.fbx",
    "hinge": "local Y (nose axis); Blender sign: negative = open"
   },
   "jaw_L": {
@@ -432,7 +432,7 @@
     -0.012
    ],
    "tris": 16,
-   "file": "parts/drone_jaw_l.fbx",
+   "file": "parts/Delivery_jaw_l.fbx",
    "hinge": "local Y (nose axis); Blender sign: positive = open"
   }
  },
@@ -442,7 +442,7 @@
   "RL": "CW",
   "RR": "CCW"
  },
- "warning": "Do NOT use variants/*_discs: whole drone shares one alpha material, so it sorts wrongly (battery shows through the body, seen in Blender). For a spinning drone use variants/drone_*_noprops.fbx (opaque) plus fpv_drone_discs.fbx (alpha) as a second model.",
+ "warning": "Do NOT use variants/*_discs: whole drone shares one alpha material, so it sorts wrongly (battery shows through the body, seen in Blender). For a spinning drone use variants/Bleatley_*_noprops.fbx (opaque) plus Bleatley_discs.fbx (alpha) as a second model.",
  "combat": {
   "frame_center_height_m": 0.085,
   "payload_mount_m": [
@@ -462,14 +462,14 @@
    "note": "rigid jaws cannot press a 29 mm pipe to the plate; it lies in the closed jaws"
   },
   "variants": {
-   "closed_props": "variants/drone_combat_{strong_2row|weak_1row}_props.fbx",
-   "closed_spinning": "variants/drone_combat_*_noprops.fbx + fpv_drone_discs.fbx",
-   "open_spinning": "variants/drone_combat_*_noprops_open.fbx + fpv_drone_discs.fbx"
+   "closed_props": "variants/Delivery_{strong_2row|weak_1row}_props.fbx",
+   "closed_spinning": "variants/Delivery_*_noprops.fbx + Bleatley_discs.fbx",
+   "open_spinning": "variants/Delivery_*_noprops_open.fbx + Bleatley_discs.fbx"
   }
  },
  "non_combat": {
-  "battery_top": "variants/drone_top_{strong_2row|weak_1row}_{props|noprops}.fbx",
-  "battery_bottom": "fpv_drone.fbx and variants/drone_{strong_2row|weak_1row}_*.fbx (old version, kept)"
+  "battery_top": "variants/Bleatley_top_{strong_2row|weak_1row}_{props|noprops}.fbx",
+  "battery_bottom": "Bleatley.fbx and variants/drone_{strong_2row|weak_1row}_*.fbx (old version, kept)"
  },
  "mass_g": {
   "strong_2row": 650,
@@ -498,10 +498,10 @@
   "combat_note": "legs and clamps are not in this breakdown"
  },
  "colors": {
-  "prop": "fpv_prop_{black|grey|white|blue|green|red|orange}.png (256, opaque) on parts/drone_prop_*",
-  "disc": "fpv_disc_{black|grey|white|blue|green|red|orange}.png (256, RGBA) on parts/drone_disc_* and fpv_drone_discs.fbx",
+  "prop": "fpv_prop_{black|grey|white|blue|green|red|orange}.png (256, opaque) on parts/Bleatley_prop_*",
+  "disc": "fpv_disc_{black|grey|white|blue|green|red|orange}.png (256, RGBA) on parts/Bleatley_disc_* and Bleatley_discs.fbx",
   "player_choice": "player picks one color for the drone; per-motor colors are also possible",
-  "note": "joined *_props variants have fixed colors (FL orange, others black); for a chosen color use *_noprops + parts/drone_prop_* (still) or fpv_drone_discs.fbx (spinning)"
+  "note": "joined *_props variants have fixed colors (FL orange, others black); for a chosen color use *_noprops + parts/Bleatley_prop_* (still) or Bleatley_discs.fbx (spinning)"
  },
  "assembly_order": {
   "battery_bottom": [
@@ -550,66 +550,66 @@
  },
  "stages": {
   "battery_bottom": [
-   "stages/drone_stage_01_body.fbx",
-   "stages/drone_stage_02_arms.fbx",
-   "stages/drone_stage_03_motors.fbx",
-   "stages/drone_stage_04_wires.fbx",
-   "stages/drone_stage_05_camera.fbx",
-   "stages/drone_stage_06_antenna.fbx",
-   "stages/drone_stage_07_battery_row1.fbx",
-   "stages/drone_stage_08_battery_full.fbx",
-   "stages/drone_stage_09_straps.fbx",
-   "stages/drone_stage_10_props.fbx"
+   "stages/Bleatley_stage_01_body.fbx",
+   "stages/Bleatley_stage_02_arms.fbx",
+   "stages/Bleatley_stage_03_motors.fbx",
+   "stages/Bleatley_stage_04_wires.fbx",
+   "stages/Bleatley_stage_05_camera.fbx",
+   "stages/Bleatley_stage_06_antenna.fbx",
+   "stages/Bleatley_stage_07_battery_row1.fbx",
+   "stages/Bleatley_stage_08_battery_full.fbx",
+   "stages/Bleatley_stage_09_straps.fbx",
+   "stages/Bleatley_stage_10_props.fbx"
   ],
   "battery_top_strong": [
-   "stages/drone_stage_01_body.fbx",
-   "stages/drone_stage_02_arms.fbx",
-   "stages/drone_stage_03_motors.fbx",
-   "stages/drone_stage_04_wires.fbx",
-   "stages/drone_stage_05_camera.fbx",
-   "stages/drone_stage_06_antenna.fbx",
-   "stages/drone_stage_top_07_battery_row1.fbx",
-   "stages/drone_stage_top_08_battery_full.fbx",
-   "variants/drone_top_strong_2row_noprops.fbx",
-   "variants/drone_top_strong_2row_props.fbx"
+   "stages/Bleatley_stage_01_body.fbx",
+   "stages/Bleatley_stage_02_arms.fbx",
+   "stages/Bleatley_stage_03_motors.fbx",
+   "stages/Bleatley_stage_04_wires.fbx",
+   "stages/Bleatley_stage_05_camera.fbx",
+   "stages/Bleatley_stage_06_antenna.fbx",
+   "stages/Bleatley_stage_top_07_battery_row1.fbx",
+   "stages/Bleatley_stage_top_08_battery_full.fbx",
+   "variants/Bleatley_top_strong_2row_noprops.fbx",
+   "variants/Bleatley_top_strong_2row_props.fbx"
   ],
   "combat_strong": [
-   "stages/drone_stage_01_body.fbx",
-   "stages/drone_stage_02_arms.fbx",
-   "stages/drone_stage_03_motors.fbx",
-   "stages/drone_stage_04_wires.fbx",
-   "stages/drone_stage_05_camera.fbx",
-   "stages/drone_stage_06_antenna.fbx",
-   "stages/drone_stage_combat_07_legs.fbx",
-   "stages/drone_stage_combat_08_clamps.fbx",
-   "stages/drone_stage_combat_09_battery_row1.fbx",
-   "stages/drone_stage_combat_10_battery_full.fbx",
-   "variants/drone_combat_strong_2row_noprops.fbx",
-   "variants/drone_combat_strong_2row_props.fbx"
+   "stages/Bleatley_stage_01_body.fbx",
+   "stages/Bleatley_stage_02_arms.fbx",
+   "stages/Bleatley_stage_03_motors.fbx",
+   "stages/Bleatley_stage_04_wires.fbx",
+   "stages/Bleatley_stage_05_camera.fbx",
+   "stages/Bleatley_stage_06_antenna.fbx",
+   "stages/Delivery_stage_07_legs.fbx",
+   "stages/Delivery_stage_08_clamps.fbx",
+   "stages/Delivery_stage_09_battery_row1.fbx",
+   "stages/Delivery_stage_10_battery_full.fbx",
+   "variants/Delivery_strong_2row_noprops.fbx",
+   "variants/Delivery_strong_2row_props.fbx"
   ],
   "battery_top_weak": [
-   "stages/drone_stage_01_body.fbx",
-   "stages/drone_stage_02_arms.fbx",
-   "stages/drone_stage_03_motors.fbx",
-   "stages/drone_stage_04_wires.fbx",
-   "stages/drone_stage_05_camera.fbx",
-   "stages/drone_stage_06_antenna.fbx",
-   "stages/drone_stage_top_07_battery_row1.fbx",
-   "variants/drone_top_weak_1row_noprops.fbx",
-   "variants/drone_top_weak_1row_props.fbx"
+   "stages/Bleatley_stage_01_body.fbx",
+   "stages/Bleatley_stage_02_arms.fbx",
+   "stages/Bleatley_stage_03_motors.fbx",
+   "stages/Bleatley_stage_04_wires.fbx",
+   "stages/Bleatley_stage_05_camera.fbx",
+   "stages/Bleatley_stage_06_antenna.fbx",
+   "stages/Bleatley_stage_top_07_battery_row1.fbx",
+   "variants/Bleatley_top_weak_1row_noprops.fbx",
+   "variants/Bleatley_top_weak_1row_props.fbx"
   ],
   "combat_weak": [
-   "stages/drone_stage_01_body.fbx",
-   "stages/drone_stage_02_arms.fbx",
-   "stages/drone_stage_03_motors.fbx",
-   "stages/drone_stage_04_wires.fbx",
-   "stages/drone_stage_05_camera.fbx",
-   "stages/drone_stage_06_antenna.fbx",
-   "stages/drone_stage_combat_07_legs.fbx",
-   "stages/drone_stage_combat_08_clamps.fbx",
-   "stages/drone_stage_combat_09_battery_row1.fbx",
-   "variants/drone_combat_weak_1row_noprops.fbx",
-   "variants/drone_combat_weak_1row_props.fbx"
+   "stages/Bleatley_stage_01_body.fbx",
+   "stages/Bleatley_stage_02_arms.fbx",
+   "stages/Bleatley_stage_03_motors.fbx",
+   "stages/Bleatley_stage_04_wires.fbx",
+   "stages/Bleatley_stage_05_camera.fbx",
+   "stages/Bleatley_stage_06_antenna.fbx",
+   "stages/Delivery_stage_07_legs.fbx",
+   "stages/Delivery_stage_08_clamps.fbx",
+   "stages/Delivery_stage_09_battery_row1.fbx",
+   "variants/Delivery_weak_1row_noprops.fbx",
+   "variants/Delivery_weak_1row_props.fbx"
   ]
  },
  "stages_note": "last two entries (top/combat): straps on = noprops, then props (or separate colored props)",

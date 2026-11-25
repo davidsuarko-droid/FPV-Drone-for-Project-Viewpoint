@@ -204,7 +204,7 @@ public final class LuaSmokeTest {
                 + "  and FPVGear.kind('skinned/backpacks/FemaleAlicepack') == 'alicepack' "
                 + "  and FPVGear.kind('Skinned/BackPacks/RoadsideDuffel_Male ') == 'roadsideduffel' "
                 + "  and FPVGear.kind('some/mod/Bag') == 'default' and FPVGear.kind(nil) == 'default' "
-                + "  and FPVGear.model('drone', 'schoolbag', true) == 'Base.FPVBack_drone_on_schoolbag') and 1 or 0", "backpack");
+                + "  and FPVGear.model('drone', 'schoolbag', true) == 'Base.FPVBack_Bleatley_on_schoolbag') and 1 or 0", "backpack");
         check("every place on every bag has an attachment on both bodies, " + rawget.invoke(env, "__hung"),
                 is("__unhung", 0) && (Double) rawget.invoke(env, "__hung") > 60);
         check("a bag is known by its model, and a stranger is the default", is("__kinds", 1));
@@ -212,7 +212,7 @@ public final class LuaSmokeTest {
         // The goggles: on the pilot the drone waits for them, without them it does not.
         run("local p = { items = {} } "
                 + "local function thing(full) return { getFullType = function() return full end, getBodyLocation = function() return full end } end "
-                + "local worn = { thing('Base.FPVGoggles'), thing('Base.FPVRadio') } "
+                + "local worn = { thing('Base.FPVGoggles'), thing('Base.FPVController') } "
                 + "p.getWornItems = function() return { size = function() return #worn end, "
                 + "  get = function(_, i) return { getItem = function() return worn[i + 1] end } end } end "
                 + "p.removeWornItem = function(_, item) local k = {} for _, w in ipairs(worn) do if w ~= item then k[#k + 1] = w end end worn = k end "
@@ -226,7 +226,7 @@ public final class LuaSmokeTest {
                 + "local a = __queued a:start() a:animEvent('FPV_goggles_closed') "
                 + "__down = FPVWear.worn(p, 'Base.FPVGogglesDown') and 1 or 0 "
                 + "__flying = true now = 5000 a:update() a:update() __flying = false a:update() now = 9000 a:update() "
-                + "a:perform() __up = (FPVWear.worn(p, 'Base.FPVGoggles') and FPVWear.worn(p, 'Base.FPVRadio')) and 1 or 0 "
+                + "a:perform() __up = (FPVWear.worn(p, 'Base.FPVGoggles') and FPVWear.worn(p, 'Base.FPVController')) and 1 or 0 "
                 + "worn = {} __bare = 0 FPVWear.out(function() __bare = __bare + 1 end) "
                 + "instanceItem, getPlayer, getTimestampMs = made, player, clock", "goggles");
         check("with goggles on, the drone waits for them; with none it does not", is("__before", 0) && is("__bare", 1));

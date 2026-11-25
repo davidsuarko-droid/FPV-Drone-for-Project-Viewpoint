@@ -1,38 +1,38 @@
 {
  "units": "metres",
- "axes": "same as parts.json: nose +Y, right +X, up +Z; each FBX pivot = prop hub, spins about up",
+ "axes": "same as Bleatley_parts.json: nose +Y, right +X, up +Z; each FBX pivot = prop hub, spins about up",
  "texture": "fpv_view_prop_{black|grey|white|blue|green|red|orange}.png 1024x512 RGBA straight alpha, one picture for all view models of that color",
  "models": {
-  "drone_view_prop_cw": {
-   "file": "view/drone_view_prop_cw.fbx",
+  "Bleatley_view_prop_cw": {
+   "file": "view/Bleatley_view_prop_cw.fbx",
    "tris": 244
   },
-  "drone_view_slow_cw": {
-   "file": "view/drone_view_slow_cw.fbx",
+  "Bleatley_view_slow_cw": {
+   "file": "view/Bleatley_view_slow_cw.fbx",
    "tris": 324
   },
-  "drone_view_mid_cw": {
-   "file": "view/drone_view_mid_cw.fbx",
+  "Bleatley_view_mid_cw": {
+   "file": "view/Bleatley_view_mid_cw.fbx",
    "tris": 324
   },
-  "drone_view_fast_cw": {
-   "file": "view/drone_view_fast_cw.fbx",
+  "Bleatley_view_fast_cw": {
+   "file": "view/Bleatley_view_fast_cw.fbx",
    "tris": 324
   },
-  "drone_view_prop_ccw": {
-   "file": "view/drone_view_prop_ccw.fbx",
+  "Bleatley_view_prop_ccw": {
+   "file": "view/Bleatley_view_prop_ccw.fbx",
    "tris": 244
   },
-  "drone_view_slow_ccw": {
-   "file": "view/drone_view_slow_ccw.fbx",
+  "Bleatley_view_slow_ccw": {
+   "file": "view/Bleatley_view_slow_ccw.fbx",
    "tris": 324
   },
-  "drone_view_mid_ccw": {
-   "file": "view/drone_view_mid_ccw.fbx",
+  "Bleatley_view_mid_ccw": {
+   "file": "view/Bleatley_view_mid_ccw.fbx",
    "tris": 324
   },
-  "drone_view_fast_ccw": {
-   "file": "view/drone_view_fast_ccw.fbx",
+  "Bleatley_view_fast_ccw": {
+   "file": "view/Bleatley_view_fast_ccw.fbx",
    "tris": 324
   },
   "whoop_view_prop_cw": {
@@ -118,7 +118,7 @@
   ],
   "note": "where the lens is relative to the props when drawing them in the goggles. The game camera itself need not move: draw the props shifted so that eye_m lands on the camera. Chosen for looks with DVD (closer and lower than the real lens)"
  },
- "whoop_guards": "draw parts/whoop[_orange]_guard_fl and _fr (texture fpv_drone*.png) together with the props: the rings are what one sees in a whoop",
+ "whoop_guards": "draw parts/{Tablas|PillBody}_guard_fl and _fr (texture fpv_drone*.png) together with the props: the rings are what one sees in a whoop",
  "tested_camera": "lensFov 120, fisheye 0.7, camAngle 0/25/35/45, in Blender through the same formulas as Fisheye.java (view_fisheye.py); not in the game",
  "blending": "needs real alpha blending; with pixel discard (dither) it looks like TV snow. For blending draw back faces too, depth write off",
  "spin_visual": "do not spin the blurred discs at real rpm, it aliases: slow about 6 turns/s, mid about 3, fast about 1 with a little jitter. Suggestion, not tested in game",

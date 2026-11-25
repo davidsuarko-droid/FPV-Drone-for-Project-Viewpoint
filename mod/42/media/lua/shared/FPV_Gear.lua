@@ -20,9 +20,9 @@ FPVGear = FPVGear or {}
 
 --- Which item goes to which place, and the word for it in the hotbar.
 FPVGear.PLACES = {
-    drone        = { item = "Base.FPVDrone",       type = "FPVDrone",       name = "FPV drone" },
-    whoop        = { item = "Base.FPVWhoop",       type = "FPVWhoop",       name = "FPV Whoop" },
-    whoop_orange = { item = "Base.FPVWhoopOrange", type = "FPVWhoopOrange", name = "FPV Whoop" },
+    drone        = { item = "Base.FPVBleatley", type = "FPVBleatley", name = "Bleatley" },
+    whoop        = { item = "Base.FPVTablas",   type = "FPVTablas",   name = "Tablas" },
+    whoop_orange = { item = "Base.FPVPillBody", type = "FPVPillBody", name = "PillBody" },
 }
 
 local function strap()
@@ -57,7 +57,7 @@ local function places()
     end
 end
 
---- "drone_on_schoolbag" for a bag and a place, "" when this bag has no such place.
+--- "Base.FPVBack_Bleatley_on_schoolbag" for a bag and a place, "" when this bag has no such place.
 function FPVGear.model(place, bag, female)
     local b = FPVBackData[bag] or FPVBackData.default
     local where = (b[female and "F" or "M"] or b.M)[place]

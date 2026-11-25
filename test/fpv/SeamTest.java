@@ -55,6 +55,7 @@ public final class SeamTest {
         theSettingsFileIsOneViewpointWillRead();
         everyLuaNameIsDefinedSomewhere(lua);
         theBitsMeanTheSameOnBothSides(lua);
+        everyFileNamedIsThere();
         everyDefaultMatchesTheCode();
         System.out.println("SeamTest: " + checks + " checks passed");
     }
@@ -172,6 +173,51 @@ public final class SeamTest {
                 addendsOf(src, "squareFacts").equals(Set.of(
                         WorldRules.TREE, WorldRules.SOLID, WorldRules.TRANS,
                         WorldRules.SQUARE_WINDOW, WorldRules.RAMP, WorldRules.CHAIR)));
+    }
+
+    /**
+     * Every model, texture and worn thing the scripts name is there. The game says nothing when one
+     * is not: the item is simply not drawn, and it is found by whoever wears it.
+     */
+    private static void everyFileNamedIsThere() throws IOException {
+        Path media = Path.of("mod", "42", "media");
+        Set<String> have = new LinkedHashSet<>();
+        try (var all = Files.walk(media)) {
+            all.forEach(p -> have.add(media.relativize(p).toString().replace('\\', '/').toLowerCase()));
+        }
+        String scripts = "";
+        try (var all = Files.list(media.resolve("scripts"))) {
+            for (Path p : all.toList()) scripts += Files.readString(p);
+        }
+        Set<String> models = new LinkedHashSet<>(), items = new LinkedHashSet<>();
+        add(models, scripts, "\\bmodel (\\w+)");
+        add(items, scripts, "\\bitem (\\w+)");
+        List<String> missing = new ArrayList<>();
+        int seen = 0;
+        for (String[] kind : new String[][] { { "mesh = ([^,\s]+),", "models_x/", ".fbx" }, { "texture = ([^,\s]+),", "textures/", ".png" } }) {
+            Set<String> named = new LinkedHashSet<>();
+            add(named, scripts, kind[0]);
+            for (String n : named) { seen++; if (!have.contains((kind[1] + n + kind[2]).toLowerCase())) missing.add(n); }
+        }
+        Set<String> used = new LinkedHashSet<>();
+        add(used, scripts, "StaticModel = (\\w+)");
+        add(used, Files.readString(media.resolve(Path.of("lua", "shared", "FPV_BackData.lua"))), "model = \"(\\w+)\"");
+        for (String n : used) { seen++; if (!models.contains(n)) missing.add("model " + n); }
+        Set<String> worn = new LinkedHashSet<>();
+        add(worn, scripts, "ClothingItem = (\\w+)");
+        for (String n : worn) {
+            String file = "clothing/clothingItems/" + n + ".xml";
+            seen++;
+            if (!have.contains(file.toLowerCase())) { missing.add(file); continue; }
+            Set<String> drawn = new LinkedHashSet<>();
+            add(drawn, Files.readString(media.resolve(file)), "Model>media.([^<]+)<");
+            for (String d : drawn) { seen++; if (!have.contains(d.replace('\\', '/').toLowerCase())) missing.add(d); }
+        }
+        Set<String> lua = new LinkedHashSet<>();
+        add(lua, read(Path.of("mod", "42", "media", "lua")), "Base\\.(FPV\\w+)");
+        for (String n : lua) { seen++; if (!items.contains(n) && !n.startsWith("FPVBack") ) missing.add("item " + n); }
+        check(seen + " models, textures, worn things and items are named and all there"
+                + (missing.isEmpty() ? "" : " - MISSING " + missing), missing.isEmpty() && seen > 60);
     }
 
     /** Every `f = f + N` inside one Lua function, as numbers. */

@@ -1,0 +1,13 @@
+{
+    "Base.FPVBleatley": "Bleatley",
+    "Base.FPVTablas": "Tablas",
+    "Base.FPVPillBody": "PillBody",
+    "Base.FPVGoggles": "Goggles",
+    "Base.FPVGogglesDown": "Goggles (down)",
+    "Base.FPVController": "Controller",
+    "Base.FPVControllerHeld": "Controller",
+    "Base.FPVModuleGreen": "FPV Module (green)",
+    "Base.FPVModuleYellow": "FPV Module (yellow)",
+    "Base.FPVModuleRed": "FPV Module (red)",
+    "Base.FPVModuleBlue": "FPV Module (blue)"
+}

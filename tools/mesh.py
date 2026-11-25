@@ -4,7 +4,7 @@
     python tools/mesh.py            writes src/fpv/airframe.mesh
     python tools/mesh.py --check    prints what it found and writes nothing
 
-Drone space out: x right, y nose, z up, metres, centre of the frame at 0,0,0 (parts.json).
+Drone space out: x right, y nose, z up, metres, centre of the frame at 0,0,0 (Bleatley_parts.json).
 File: for each of body, prop x4, disc x4: int32 vertex count, then 8 float32 a vertex
 (position 3, normal 3, uv 2), little endian. Triangles, no index.
 """
@@ -126,8 +126,8 @@ def bounds(t):
 
 
 def main():
-    spec = json.load(open(os.path.join(DIR, 'parts.json'), encoding='utf-8'))['parts']
-    blocks = [('body', 'variants/drone_top_strong_2row_noprops.fbx', None)]
+    spec = json.load(open(os.path.join(DIR, 'Bleatley_parts.json'), encoding='utf-8'))['parts']
+    blocks = [('body', 'variants/Bleatley_top_strong_2row_noprops.fbx', None)]
     for kind in ('prop', 'disc'):
         for m in ('FR', 'RR', 'RL', 'FL'):
             e = spec['%s_%s' % (kind, m)]
