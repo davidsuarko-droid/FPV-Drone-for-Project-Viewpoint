@@ -366,6 +366,7 @@ function FPVSetup:onGive()
 end
 function FPVSetup:onKind() FPVDebug.nextKind() end
 function FPVSetup:onBomber() FPVDebug.bomber() end
+function FPVSetup:onDropper() FPVDebug.setDropper(not FPVDebug.dropper) end
 function FPVSetup:onWatch() FPVDebug.watchToggle() end
 function FPVSetup:onPark() FPVDebug.park() end
 function FPVSetup:onUnpark() FPVDebug.unpark() end
@@ -872,6 +873,8 @@ function FPVSetup:debugPage()
     x = CX
     x = x + self:action("bomber", x, y, getText("UI_FPV_DebugBomber"), FPVSetup.onBomber) + 8
     x = x + self:action("kind", x, y, FPVDroneJ.payloadName(FPVDebug.kind), FPVSetup.onKind) + 8
+    x = x + self:action("dropper", x, y, getText(FPVDebug.dropper and "UI_FPV_DebugDropper" or "UI_FPV_DebugKamikaze"),
+            FPVSetup.onDropper, nil, FPVDebug.dropper) + 8
     self:action("give", x, y, getText("UI_FPV_DebugGive"), FPVSetup.onGive)
     y = y + LINE + 4
     x = CX

@@ -178,6 +178,7 @@ function FPVDebug.build(i)
     if not b or not FPVDroneJ then return end
     local clamped = FPVDroneJ.applySpec(b.spec)
     FPVDebug.lastBuild = i
+    FPVDebug.setDropper(b.key == "UI_FPV_BuildHeavy")
     -- Asked rather than worked out here: the screen has no model of its own, and this is the
     -- same call the build page uses.
     local numbers = FPVDroneJ.predict("")
@@ -252,6 +253,12 @@ function FPVDebug.bomber()
 end
 
 --- A pack that never runs down, for testing without landing.
+--- A Lifter lets its Payload go, everything else goes off with it.
+function FPVDebug.setDropper(on)
+    FPVDebug.dropper = on
+    FPVDroneJ.dropper(on)
+end
+
 function FPVDebug.endlessToggle()
     FPVDebug.endless = not FPVDebug.endless
     FPVDroneJ.endlessPack(FPVDebug.endless)

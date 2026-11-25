@@ -140,7 +140,7 @@ if ($LASTEXITCODE) { throw "the self-check failed" }
 if ($LASTEXITCODE) { throw "the self-check failed" }
 # The Lua half of the seam is read out of the shipped files, so this one runs from the root.
 Push-Location $root
-& $java -cp "$out\test;$zbJar;$vpJar" fpv.SeamTest
+& $java -cp "$out\test;$zbJar;$vpJar" fpv.SeamTest "$game\media\scripts"
 Pop-Location
 if ($LASTEXITCODE) { throw "the self-check failed" }
 

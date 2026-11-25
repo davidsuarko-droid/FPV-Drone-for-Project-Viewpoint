@@ -49,6 +49,7 @@ public final class InputTest {
         puttingTheDroneAwayTakesTheFuseOff();
         theReleaseNeedsTheSafetyOff();
         theLatchIsDeadOnTheGround();
+        oneSwitchForAllOfIt();
         oneFlickIsOneCommand();
         theRadioThatCameBack();
         twoFunctionsOnOneSwitch();
@@ -389,6 +390,58 @@ public final class InputTest {
      * Checked at the only place it can be checked: drop() itself. A test that only asked
      * whether the switch was read would pass with the interlock deleted.
      */
+    /** A radio with one switch left: for a kamikaze it is the safety, for a Lifter it is the Drop. */
+    private static void oneSwitchForAllOfIt() throws Exception {
+        java.lang.reflect.Field f = Drone.class.getDeclaredField("flightSeconds");
+        f.setAccessible(true);
+        Drone.armNear = 0;
+        for (int kind : new int[] { 1, 4, 8 }) {
+            Drone.choose(kind);
+            Drone.loose.clear();
+            Drone.launch(100, 100, 0, 0);
+            Drone.payload(0);
+            Drone.payload(1);
+            Drone.oneSwitch(true);
+            f.setDouble(null, 60);
+            Drone.oneSwitch(true);
+            check(kind + ": a switch left up at take-off lets nothing go", Drone.payload() == 1);
+            Drone.oneSwitch(false);
+            check(kind + ": nor does putting it down", Drone.payload() == 1 && Drone.loose.kind == 0);
+            f.setDouble(null, 1);
+            Drone.oneSwitch(true);
+            check(kind + ": and in the first ten seconds it is refused", Drone.payload() == 1);
+            Drone.oneSwitch(false);
+            f.setDouble(null, 60);
+            Drone.oneSwitch(true);
+            if (kind == 4) {
+                check("a Molotov is lit by up", Drone.payload() == 2 && Drone.charge.lit());
+                Drone.oneSwitch(false);
+            }
+            check(kind + ": and it is let go", Drone.payload() == 0 && Drone.loose.kind == kind);
+            Drone.loose.clear();
+            Drone.land();
+        }
+        Drone.choose(8);
+        Drone.launch(100, 100, 0, 0);
+        Drone.payload(1);
+        Drone.payload(2);
+        check("an alarm made live rings at once", Drone.charge.step(0.1) == Payload.RING);
+        Drone.payload(0);
+        Drone.land();
+        Drone.choose(1);
+        Drone.armNear = 3;
+
+        Radio r = Drone.radio;
+        int ch = r.chDrop, btn = r.dropButton, pch = r.chPayload, pbtn = r.payloadButton;
+        r.chDrop = -1; r.dropButton = 0; r.chPayload = 6; r.payloadButton = 0;
+        check("no Drop of its own: one control", Drone.oneControl());
+        r.chDrop = 6;
+        check("both on one switch: one control", Drone.oneControl());
+        r.chDrop = 7;
+        check("each on its own: two", !Drone.oneControl());
+        r.chDrop = ch; r.dropButton = btn; r.chPayload = pch; r.payloadButton = pbtn;
+    }
+
     private static void theReleaseNeedsTheSafetyOff() {
         Drone.launch(100, 100, 0, 0);
         Drone.arm(true);

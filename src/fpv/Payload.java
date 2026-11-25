@@ -82,8 +82,9 @@ final class Payload {
 
     void clear() { kind = 0; fuse = -1; ringing = 0; }
 
-    /** Its safety off, or a match to it. */
+    /** Its safety off, or a match to it. An alarm that was to wait for its time does not. */
     void live() {
+        if (what().how == ALARM && fuse > 0) fuse = 0.01;
         if (fuse < 0 && what().how != IMPACT) fuse = what().fuse;
     }
 

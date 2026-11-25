@@ -34,10 +34,10 @@ public final class Main {
      * and a version that lies is worse than no version at all.
      */
     /** Series and build count, written here by build.ps1. Do not edit by hand. */
-    public static final String VERSION = "0.5.186";
+    public static final String VERSION = "0.5.187";
 
     /** The commit it was built from, with a + if the working copy had changes. */
-    public static final String BUILD = "14aedc2+";
+    public static final String BUILD = "a2c323d+";
     private static boolean attached;
 
     public static void main(String[] args) {
@@ -254,6 +254,11 @@ public final class Main {
     /** The bench: a fresh drone with a Payload on it. */
     public static void bomber() {
         try { if (attached) Drone.bomber(); } catch (Throwable t) { error("bomber", t); }
+    }
+
+    /** Whether the Payload is for letting go of. */
+    public static void dropper(Object on) {
+        try { Drone.dropper = truth(on); } catch (Throwable t) { error("dropper", t); }
     }
 
     public static void endlessPack(Object on) {

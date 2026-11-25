@@ -158,6 +158,8 @@
     "UI_FPV_PayloadHint": "the safety: off means the charge is live, and Drop does nothing without it",
     "UI_FPV_DebugWatch": "watch from outside",
     "UI_FPV_DebugInside": "back in the goggles",
+    "UI_FPV_DebugKamikaze": "Kamikaze",
+    "UI_FPV_DebugDropper": "Drop",
     "UI_FPV_DebugEndlessOn": "endless pack: on",
     "UI_FPV_DebugEndlessOff": "endless pack: off",
     "UI_FPV_DebugBomber": "new drone with a Payload",

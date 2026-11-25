@@ -28,7 +28,7 @@ FPVBoom.KINDS = {
     { item = "Base.Firecracker", size = 0.15, look = 26, glow = 4 },
     { item = "Base.SmokeBomb",   size = 1.3,  look = 2 },
     { item = "Base.NoiseTrap",   size = 0 },
-    { ring = "AlarmClockLoop",   reach = 40 },
+    { ring = "AlarmClockRingingLoop", reach = 40 },
     -- The watch is a small sound and the speaker is what makes it a big one.
     { ring = "WatchAlarmLoop",   reach = 100 },
 }
@@ -101,6 +101,7 @@ function FPVBoom.ring(kind, x, y, z)
         if not ringer then
             ringer = getWorld():getFreeEmitter(x, y, z)
             ringer:playSound(kind.ring)
+            print(string.format("[FPVDrone] rings %s at %.1f,%.1f on %.2f", kind.ring, x, y, z))
         else
             ringer:setPos(x, y, z)
         end
@@ -122,6 +123,12 @@ function FPVBoom.at(x, y, z, number)
     if kind.ring then FPVBoom.ring(kind, x, y, z) return end
     local l = math.floor(z + 0.02)
     local sq = cell:getGridSquare(math.floor(x), math.floor(y), l)
+    -- The ground is not flat: a drone lying in a dip is a hand under nought, and there is no
+    -- storey down there for the game to blow up.
+    if not sq and z - l > 0.8 then
+        sq = cell:getGridSquare(math.floor(x), math.floor(y), l + 1)
+        if sq then l = l + 1 end
+    end
     while not sq and l > 0 do
         l = l - 1
         sq = cell:getGridSquare(math.floor(x), math.floor(y), l)

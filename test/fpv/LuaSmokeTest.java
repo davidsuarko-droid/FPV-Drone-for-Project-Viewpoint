@@ -280,6 +280,13 @@ public final class LuaSmokeTest {
         check("two booms are two explosions, shown and lit", is("__traps", 2) && is("__blasts", 2) && is("__lights", 2));
         check("a blast against a wall opens it and the next pieces of it, " + rawget.invoke(env, "__opened"),
                 is("__opened", 5) && is("__walls", 5));
+        run("local cellWas, put = getCell, 0 "
+                + "local real = getCell() "
+                + "getCell = function() return setmetatable({ getGridSquare = function(_, x, y, l) if l < 0 then return nil end return real:getGridSquare(x, y, l) end }, { __index = function(_, k) return function(_, ...) return real[k] and real[k](real, ...) end end }) end "
+                + "local trap = IsoTrap.new IsoTrap.new = function(...) put = put + 1 return trap(...) end "
+                + "FPVBoom.at(12646.79, 1602.65, -0.032, 1) "
+                + "IsoTrap.new = trap getCell = cellWas __dip = put", "dip");
+        check("a drone in a dip, a hand under nought, still goes off", is("__dip", 1));
 
         // One drone: lying, picked up, sent up again.
         run(String.join("\n",

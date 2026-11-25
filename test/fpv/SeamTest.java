@@ -56,6 +56,7 @@ public final class SeamTest {
         everyLuaNameIsDefinedSomewhere(lua);
         theBitsMeanTheSameOnBothSides(lua);
         everyFileNamedIsThere();
+        if (args.length > 0) theGameHasWhatTheBoomsName(Path.of(args[0]), lua);
         everyDefaultMatchesTheCode();
         System.out.println("SeamTest: " + checks + " checks passed");
     }
@@ -179,6 +180,26 @@ public final class SeamTest {
      * Every model, texture and worn thing the scripts name is there. The game says nothing when one
      * is not: the item is simply not drawn, and it is found by whoever wears it.
      */
+    /** An alarm rang for nobody: there is no sound by that name, and the game does not say so. */
+    private static void theGameHasWhatTheBoomsName(Path scripts, Path lua) throws Exception {
+        String boom = Files.readString(lua.resolve(Path.of("client", "FPV_Boom.lua")));
+        Set<String> items = new LinkedHashSet<>(), rings = new LinkedHashSet<>(), has = new LinkedHashSet<>();
+        add(items, boom, "item = \"Base\\.(\\w+)\"");
+        add(rings, boom, "ring = \"(\\w+)\"");
+        try (var all = Files.walk(scripts)) {
+            for (Path p : all.filter(f -> f.toString().endsWith(".txt")).toList()) {
+                String s = new String(Files.readAllBytes(p), java.nio.charset.StandardCharsets.ISO_8859_1);
+                add(has, s, "(?m)^\\s*item (\\w+)\\s*$");
+                add(has, s, "(?m)^\\s*sound (\\w+)\\s*$");
+            }
+        }
+        Set<String> gone = new LinkedHashSet<>(items);
+        gone.addAll(rings);
+        gone.removeAll(has);
+        check(items.size() + " things and " + rings.size() + " alarms are the game's own" + (gone.isEmpty() ? "" : " - GONE " + gone),
+                gone.isEmpty() && items.size() >= 7 && rings.size() >= 2);
+    }
+
     private static void everyFileNamedIsThere() throws IOException {
         Path media = Path.of("mod", "42", "media");
         Set<String> have = new LinkedHashSet<>();

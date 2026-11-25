@@ -119,14 +119,15 @@
 | № | Что должно быть | В игре | Следит |
 |---|---|---|---|
 | Г1 | Тумблер Payload — предохранитель, Drop без него не бросает | ❔ | `Drone.java#payloadSwitch` `Drone.java#dropSwitch` «a charge on its safety does not fall» |
-| Г2 | Сброс падает туда, где метка | ❔ | `Drop.java#impact` `Drone.java#dropAim` «standing still it lands underneath» |
-| Г3 | Pipe Bomb, Aerosol: взрыв, видно, ломает стены | ❔ | `FPV_Boom.lua#at` `FPV_Boom.lua#breach` `Blast.java` «two booms are two explosions» «a blast against a wall opens it» |
+| Г2 | Метка, куда упадёт: видно и понятно | ✅ 25.11 `14aedc2` | `Drop.java#impact` `Drone.java#dropAim` «standing still it lands underneath» |
+| Г3 | Pipe Bomb, Aerosol: взрыв, видно, ломает стены, убивает, в том числе у земли в яме | 🔧 | `FPV_Boom.lua#at` `FPV_Boom.lua#breach` `Blast.java` «two booms are two explosions» «a blast against a wall opens it» «a drone in a dip, a hand under nought» |
 | Г4 | Камикадзе: взрыв там, где ударился, дрона больше нет | ❔ | `Drone.java#blowUp` «live, it goes off where it hit» |
-| Г5 | Molotov: поджёг — 15 с, красная камера, таймер | ❔ | `Payload.java` `Drone.java#dropOrLight` «lit, a knock breaks it» |
+| Г5 | Molotov: поджёг — 15 с, красная камера, таймер | 🔧 | `Payload.java` `Drone.java#dropOrLight` «lit, a knock breaks it» |
 | Г6 | Петарда, дым, Flame Trap, Noise Maker | ❔ | `Payload.java` `FPV_Boom.lua#at` «a firecracker cares for its fuse» |
-| Г7 | Будильник и Siren звенят минуту, уводят зомби | ❔ | `Payload.java` `FPV_Boom.lua#ring` «rings for a minute and does not go off» |
+| Г7 | Будильник и Siren: 30 с после подвески или сразу тумблером, звенят минуту, уводят зомби | 🔧 | `Payload.java` «an alarm made live rings at once» `FPV_Boom.lua#ring` «rings for a minute and does not go off» |
 | Г8 | С грузом тяжелее | ❔ | «with a pipe bomb on it climbs slower» |
 | Г9 | Клавиша Payload (по умолчанию не назначена): на земле вешает груз, в полёте взводит, не теряет | 🔧 | `FPV_OSD.lua#nextPayload` «F6 hangs it on the ground and makes it live in the air» |
+| Г10 | Один тумблер на всё: Kamikaze — взводит, взрыв от удара; Drop (Lifter) — сбрасывает; Molotov вверх поджёг, вниз сбросил | 🔧 | `Drone.java#oneSwitch` `Drone.java#oneControl` `Drone.java#payloadSwitch` «: a switch left up at take-off lets nothing go» «a Molotov is lit by up» |
 
 ## Снаряжение
 

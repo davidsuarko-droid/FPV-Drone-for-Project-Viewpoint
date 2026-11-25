@@ -1855,7 +1855,38 @@ public final class Drone {
     private static void payloadSwitch() {
         // The bench's bomb looks after its own safety, whatever switch the pilot has or has not.
         if (selfArming) return;
-        if (radio.connected() && radio.hasPayloadSource()) payloadLatch(radio.payloadOn());
+        if (!radio.connected() || !payloadBound()) return;
+        // A flick, so one nobody has touched yet is nothing; a latch is believed once it has moved.
+        if (dropper && oneControl()) oneSwitch(radio.payloadOn());
+        else if (radio.hasPayloadSource()) payloadLatch(radio.payloadOn());
+    }
+
+    private static boolean payloadBound() { return radio.chPayload >= 0 || radio.payloadButton > 0; }
+
+    /** What the one under the drone is for: to be let go, or to go off with the drone. */
+    static boolean dropper;
+
+    /** A radio with nothing left to put the Drop on: the Payload switch is all there is. */
+    static boolean oneControl() {
+        return radio.chDrop < 0 && radio.dropButton <= 0
+                || Radio.sameSource(radio.dropButton, radio.chDrop, radio.payloadButton, radio.chPayload);
+    }
+
+    private static Boolean oneWas;
+
+    /**
+     * Up lets it go. What has to be lit first is lit by up and let go by down. On the flick and
+     * not on the position: a switch left up at take-off would drop it the moment the ten seconds
+     * were over.
+     */
+    static void oneSwitch(boolean up) {
+        boolean moved = flying && oneWas != null && oneWas != up;
+        oneWas = flying ? up : null;
+        if (!moved || payload == 0) return;
+        int how = charge.what().how();
+        boolean burns = how == Payload.LIT || how == Payload.CLOCK;
+        if (up && payload == 1 && !payloadFromPilot(2).isEmpty()) return;
+        if (burns ? !up && charge.lit() : up) drop();
     }
 
     /**
@@ -2408,7 +2439,8 @@ public final class Drone {
         payload = 0;
         charge.clear();
         payload(1);
-        selfArming = true;
+        selfArming = !(radio.connected() && payloadBound());
+        oneWas = null;
         Main.info("bench: out with a Payload");
     }
 
