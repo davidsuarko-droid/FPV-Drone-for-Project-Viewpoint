@@ -1148,13 +1148,37 @@ public final class QuadTest {
         check("a minute of hard rain soaks it part way, wet " + r(q.wet * 100) + "%",
                 q.wet > 0.4 && q.wet < 0.9);
 
-        Quad dry = fresh();
-        dry.rain = 0;
-        dry.wet = 1;
-        dry.throttle = 0.5;
-        run(dry, 120.0);
-        check("and drying out takes far longer than getting wet, still " + r(dry.wet * 100) + "%",
-                dry.wet > 0.7);
+        Quad lying = fresh();
+        lying.wet = 1;
+        lying.armed = false;
+        run(lying, 120.0);
+        check("lying about it hardly dries, still " + r(lying.wet * 100) + "%", lying.wet > 0.7);
+        Quad flown = fresh();
+        flown.wet = 1;
+        flown.armed = true;
+        flown.throttle = 0.5;
+        run(flown, 75.0);
+        check("flown under a roof it blows itself dry, " + r(flown.wet * 100) + "% after 75 s",
+                flown.wet < 0.4 && flown.wet > 0.05);
+
+        // And what water does: a motor stops for a moment, seen on it and felt as a corner dropping.
+        Quad soaked = fresh(), fine = fresh();
+        int stopped = 0;
+        double tilt = 0, steady = 0;
+        for (Quad d : new Quad[] { soaked, fine }) { d.armed = true; d.throttle = 0.5; d.rain = 1; }
+        fine.rain = 0;
+        soaked.wet = 1;
+        for (int i = 0; i < 600; i++) {
+            soaked.step(1 / 60.0);
+            fine.step(1 / 60.0);
+            boolean dead = false;
+            for (double m : soaked.motor) dead |= m == 0;
+            if (dead) stopped++;
+            tilt = Math.max(tilt, 1 - soaked.bodyAxis(2)[2]);
+            steady = Math.max(steady, 1 - fine.bodyAxis(2)[2]);
+        }
+        check("soaked, a motor stops now and then: " + stopped + " frames of 600", stopped > 60 && stopped < 350);
+        check("and the drone is thrown about by it, " + r(tilt) + " against " + r(steady), tilt > 0.02 && tilt > steady * 3);
     }
 
     /**

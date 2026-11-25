@@ -67,6 +67,7 @@ public final class Quad {
     public final double[] motor = new double[4];
     /** Winding temperature of each motor, Celsius. */
     public final double[] motorC = { 20, 20, 20, 20 };
+    private int deadMotor;
     private double misfire;             // seconds left of a motor missing its beat, from water
     private double wash;                // how badly the air under the quad is churned up
     private double washP, washQ;        // the wobble the loop has not caught yet
@@ -528,18 +529,34 @@ public final class Quad {
 
         // Rain. A quad is not sealed: a few minutes of drizzle is survivable and pilots do fly
         // in it, but water finds the motors and the board eventually, and when it does the
-        // first sign is not a clean failure - it is the motors missing a beat. Drying off takes
-        // far longer than getting wet, which is why one shower can end an afternoon.
+        // first sign is not a clean failure - it is a motor missing a beat.
+        //
+        // What dries it is its own propellers. Left lying it takes ten minutes; hovering under a
+        // roof, a couple. It was ten either way, and a drone flown into a house stayed soaked.
         if (rain > 0.02) {
             wet = Math.min(1, wet + rain * dt / 90.0);
         } else {
-            wet = Math.max(0, wet - dt / 600.0);
+            double blown = (motor[0] + motor[1] + motor[2] + motor[3]) / 4;
+            wet = Math.max(0, wet - dt * (1 / 600.0 + (armed ? blown / 50.0 : 0)));
         }
         if (wet > 0.55) {
             double risk = (wet - 0.55) / 0.45;
             misfire = Math.max(0, misfire - dt);
-            if (misfire <= 0 && noise.nextDouble() < risk * dt * 1.5) misfire = 0.12 + noise.nextDouble() * 0.2;
-            if (misfire > 0) asked *= 0.35;
+            if (misfire <= 0 && armed && noise.nextDouble() < risk * dt * 1.5) {
+                misfire = 0.12 + noise.nextDouble() * 0.2;
+                deadMotor = noise.nextInt(4);
+            }
+            // One motor, and the drone drops that corner. All four at once for a fifth of a
+            // second, which is what this used to be, was a dip nobody could tell from a gust.
+            if (misfire > 0) {
+                motor[deadMotor] = 0;
+                asked *= 0.75;
+                double kick = Math.toRadians(140) * Math.min(1, dt / 0.04);
+                washP += (deadMotor == 1 || deadMotor == 2 ? 1 : -1) * kick;       // the left side down
+                washQ += (deadMotor >= 2 ? 1 : -1) * kick;                         // the nose down
+                washP = Math.max(-1.1, Math.min(1.1, washP));
+                washQ = Math.max(-1.1, Math.min(1.1, washQ));
+            }
         }
 
         // Motors take a moment to change speed: the punch out of a dive is not instant.

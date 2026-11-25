@@ -1425,6 +1425,9 @@ local function pushWind()
     local temp = tryNum(function() return cm:getAirTemperatureForCharacter(p) end, nil)
     if not temp then temp = tryNum(function() return cm:getTemperature() end, 20) end
     local wet = tryNum(function() return cm:getPrecipitationIntensity() end, 0)
+    -- Snow is dry until something melts it: it bounces off a cold frame, and only what lands on a
+    -- motor is water. Taken for rain, two minutes of winter had the drone soaked through.
+    if tryNum(function() return cm:getPrecipitationIsSnow() and 1 or 0 end, 0) == 1 then wet = wet * 0.2 end
     FPVDroneJ.weather(temp, wet)
 end
 

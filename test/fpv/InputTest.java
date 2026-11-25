@@ -194,6 +194,13 @@ public final class InputTest {
         for (int i = 0; i < 60; i++) { light.step(1 / 60.0); laden.step(1 / 60.0); }
         check("with a pipe bomb on it climbs slower and still climbs: " + light.vel[2] + " against " + laden.vel[2],
                 laden.vel[2] > 0.5 && light.vel[2] > laden.vel[2] + 2);
+        // And sideways, where gravity has no say: the same push, more to push.
+        Quad a = new Quad(), b = new Quad();
+        for (Quad q : new Quad[] { a, b }) { q.reset(0, 0, 50, 0); q.armed = true; q.throttle = 0.6; q.q = new double[] { Math.cos(0.2), 0, Math.sin(0.2), 0 }; }
+        b.loadKg = 0.65;
+        for (int i = 0; i < 20; i++) { a.step(1 / 60.0); b.step(1 / 60.0); }
+        check("twice the weight is half the push sideways: " + a.vel[0] + " against " + b.vel[0],
+                b.vel[0] > a.vel[0] * 0.4 && b.vel[0] < a.vel[0] * 0.62);
     }
 
     private static void aLiveOneFlownIntoAWallIsGone() {
