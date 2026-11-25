@@ -172,6 +172,7 @@ square.__index = square
 
 -- A drone left on a floor: the square takes the item and hands back the object it made, which is
 -- what the mod keeps hold of so it can take it away again.
+function square:haveFire() return false end
 function square:AddWorldInventoryItem(item, x, y, z)
     -- The game hands back a ComboItem here, NOT the world object - and removeWorldObject below
     -- refuses a ComboItem, loudly, exactly as the game did. Taking this return value and giving

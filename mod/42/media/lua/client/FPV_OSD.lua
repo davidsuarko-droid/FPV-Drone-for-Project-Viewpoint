@@ -1897,6 +1897,26 @@ function FPVDrone.snowAt(sq, x, y)
     return 0.3 + 0.2 * (s - 7.5) / 2.5
 end
 
+--- How near a fire a drone is, 0 to 1: two squares off and a storey over it there is nothing to feel.
+function FPVDrone.fireAt(cell, x, y, level)
+    local l = math.floor(level)
+    local near = 0
+    for dx = -2, 2 do
+        for dy = -2, 2 do
+            local sq = cell:getGridSquare(math.floor(x) + dx, math.floor(y) + dy, l)
+            if sq and sq:haveFire() then
+                local ex, ey, ez = sq:getX() + 0.5 - x, sq:getY() + 0.5 - y, (level - l) * 2
+                near = math.max(near, 1 - math.sqrt(ex * ex + ey * ey + ez * ez) / 2)
+            end
+        end
+    end
+    return near
+end
+
+local function pushFire()
+    FPVDroneJ.fire(tryNum(function() return FPVDrone.fireAt(getCell(), T.wx, T.wy, T.wlevel) end, 0))
+end
+
 local function pushSnow()
     local x, y = math.floor(T.wx), math.floor(T.wy)
     local sq = getCell():getGridSquare(x, y, math.floor(T.wlevel))
@@ -2093,6 +2113,7 @@ local function onTick()
     end
     pcall(pushSolidMap)
     pcall(pushLevels)
+    if T.wx then pcall(pushFire) end
     if T.wx then pcall(pushSnow) end
 
     if FPVDroneJ.keyboardMode() then

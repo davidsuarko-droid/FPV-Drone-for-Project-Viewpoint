@@ -20,6 +20,7 @@ FPVBoom = FPVBoom or {}
 ---   breach       it opens walls
 ---   glow         how far it lights the place up, in squares
 ---   ring, reach  it does not go off, it rings: the sound, and how far it is heard
+---   thing        what lies there of it when it has been dropped
 FPVBoom.KINDS = {
     { item = "Base.PipeBomb",    size = 1.0,  look = 31, breach = true, glow = 14 },
     { item = "Base.Aerosolbomb", size = 0.9,  look = 31, breach = true, glow = 14 },
@@ -27,10 +28,10 @@ FPVBoom.KINDS = {
     { item = "Base.Molotov",     size = 0.6,  look = 14, glow = 10 },
     { item = "Base.Firecracker", size = 0.15, look = 26, glow = 4 },
     { item = "Base.SmokeBomb",   size = 1.3,  look = 2 },
-    { item = "Base.NoiseTrap",   size = 0 },
-    { ring = "AlarmClockRingingLoop", reach = 60 },
+    { ring = "NoiseMakerActivate", reach = 40, thing = "Base.NoiseTrap" },
+    { ring = "AlarmClockRingingLoop", reach = 60, thing = "Base.AlarmClock2" },
     -- A watch on a speaker would be heard across a room. This is a police car's, across a district.
-    { ring = "VehicleSirenYelp", reach = 200 },
+    { ring = "VehicleSirenYelp", reach = 200, thing = "Base.Speaker" },
 }
 
 --- How far a blast opens a wall, and how far it takes doors and glass, in squares.
@@ -94,16 +95,20 @@ end
 
 --- A ring of an alarm, once a second for as long as it rings. The sound is a loop, so it is the
 --- same one kept going from where the thing now is.
-local ringer, ringerEnds
+local ringer, ringerEnds, ringing, ringingKind
 function FPVBoom.ring(kind, x, y, z)
     addSound(getPlayer(), math.floor(x), math.floor(y), math.floor(z), kind.reach, kind.reach)
     pcall(function()
         if not ringer then
             ringer = getWorld():getFreeEmitter(x, y, z)
-            ringer:playSound(kind.ring)
             print(string.format("[FPVDrone] rings %s at %.1f,%.1f on %.2f", kind.ring, x, y, z))
         else
             ringer:setPos(x, y, z)
+        end
+        -- Some of these are loops and some are over in a few seconds.
+        if ringingKind ~= kind or not ringer:isPlaying(ringing) then
+            if ringing then ringer:stopSound(ringing) end
+            ringing, ringingKind = ringer:playSound(kind.ring), kind
         end
         ringerEnds = getTimestampMs() + 1500
     end)
@@ -112,15 +117,11 @@ end
 function FPVBoom.quiet()
     if not ringer or getTimestampMs() < ringerEnds then return end
     pcall(function() ringer:stopAll() end)
-    ringer = nil
+    ringer, ringing, ringingKind = nil, nil, nil
 end
 
---- Something went off, at squares, squares, storeys.
-function FPVBoom.at(x, y, z, number)
-    local cell = getCell()
-    local kind = FPVBoom.KINDS[number or 1]
-    if not cell or not kind then return end
-    if kind.ring then FPVBoom.ring(kind, x, y, z) return end
+--- The square something is in or falls to, and the storey of it.
+local function squareAt(cell, x, y, z)
     local l = math.floor(z + 0.02)
     local sq = cell:getGridSquare(math.floor(x), math.floor(y), l)
     -- The ground is not flat: a drone lying in a dip is a hand under nought, and there is no
@@ -132,6 +133,25 @@ function FPVBoom.at(x, y, z, number)
     while not sq and l > 0 do
         l = l - 1
         sq = cell:getGridSquare(math.floor(x), math.floor(y), l)
+    end
+    return sq, l
+end
+
+--- Something went off, at squares, squares, storeys. Over a hundred it only lies there.
+function FPVBoom.at(x, y, z, number)
+    local cell = getCell()
+    local lies = (number or 1) > 100
+    local kind = FPVBoom.KINDS[lies and number - 100 or number or 1]
+    if not cell or not kind then return end
+    if kind.ring and not lies then FPVBoom.ring(kind, x, y, z) return end
+    local sq, l = squareAt(cell, x, y, z)
+    if lies then
+        if sq and kind.thing then
+            sq:AddWorldInventoryItem(instanceItem(kind.thing), x - math.floor(x), y - math.floor(y),
+                    math.max(0, math.min(0.9, z - l)))
+            print(string.format("[FPVDrone] dropped %s at %.2f,%.2f on %d", kind.thing, x, y, l))
+        end
+        return
     end
     if kind.size > 0 then FPVDroneJ.blast(x, y, z, kind.size, kind.look) end
     if not sq then

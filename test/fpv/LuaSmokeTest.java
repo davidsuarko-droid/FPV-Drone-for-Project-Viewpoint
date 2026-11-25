@@ -287,6 +287,24 @@ public final class LuaSmokeTest {
                 + "FPVBoom.at(12646.79, 1602.65, -0.032, 1) "
                 + "IsoTrap.new = trap getCell = cellWas __dip = put", "dip");
         check("a drone in a dip, a hand under nought, still goes off", is("__dip", 1));
+        // An alarm: rings where it is, a sound that is over is started again, and dropped it lies there.
+        run("local world, cell = getWorld, getCell local real = getCell() local plays, on, put, stopped = 0, true, nil, 0 "
+                + "local e = { setPos = function() end, playSound = function() plays = plays + 1 return plays end, "
+                + "  isPlaying = function() return on end, stopSound = function() stopped = stopped + 1 end, stopAll = function() end } "
+                + "getWorld = function() return { getFreeEmitter = function() return e end } end "
+                + "getCell = function() return { getGridSquare = function() return { AddWorldInventoryItem = function(_, it, x, y, z) put = it end, getX = function() return 1 end, getY = function() return 1 end } end } end "
+                + "FPVBoom.at(5, 5, 0, 7) FPVBoom.at(5, 5, 0, 7) local loop = plays == 1 "
+                + "on = false FPVBoom.at(5, 5, 0, 7) local again = plays == 2 "
+                + "on = true FPVBoom.at(5, 5, 0, 8) local other = plays == 3 and stopped >= 1 "
+                + "local nothing = put == nil FPVBoom.at(5.5, 5.5, -0.03, 108) local lies = put ~= nil and plays == 3 "
+                + "getWorld, getCell = world, cell __ring = (loop and again and other and nothing and lies) and 1 or 0", "ring");
+        check("an alarm goes on ringing, and dropped it lies there", is("__ring", 1));
+        run("local lit = { [3] = true } local cell = { getGridSquare = function(_, x, y, l) return { haveFire = function() return lit[x] and y == 3 and l == 0 end, "
+                + "getX = function() return x end, getY = function() return y end } end } "
+                + "local inIt, by, off = FPVDrone.fireAt(cell, 3.5, 3.5, 0), FPVDrone.fireAt(cell, 4.5, 3.5, 0), FPVDrone.fireAt(cell, 5.6, 3.5, 0) "
+                + "local over = FPVDrone.fireAt(cell, 3.5, 3.5, 0.99) "
+                + "__fire = (inIt > 0.95 and by > 0.4 and by < 0.6 and off == 0 and over < 0.05) and 1 or 0", "fire");
+        check("fire is felt in it, less beside it, and not two squares or a storey away", is("__fire", 1));
 
         // One drone: lying, picked up, sent up again.
         run(String.join("\n",

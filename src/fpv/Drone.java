@@ -656,9 +656,10 @@ public final class Drone {
      * The pilot asked for this and named the reason exactly: at the moment control is taken the
      * game can hitch, the connection can stall, something of ours can misfire - and if the
      * charge is live in that second, the player blows himself up for a fault that is not his.
-     * Ten seconds is enough to be somewhere else.
+     * Two seconds covers the hitch. It was ten, and then the switch was a switch that did nothing
+     * for ten seconds: DVD took it for lag.
      */
-    public static final double ARM_DELAY = 10;
+    public static final double ARM_DELAY = 2;
 
     /**
      * And how close to the pilot a charge refuses to go live, metres. Part of the build.
@@ -898,6 +899,10 @@ public final class Drone {
                 loose.clear();
             } else {
                 lying = true;
+                // An alarm lies there to be seen and picked up: Lua puts the thing itself down.
+                if (loose.what().how() == Payload.ALARM) {
+                    boom(homeX + impactE, homeY - impactN, impactAlt, THING + loose.kind, "");
+                }
             }
             if (hasTarget) {
                 missM = Math.hypot(impactE - targetE, impactN - targetN);
@@ -1459,6 +1464,7 @@ public final class Drone {
     /** The item is no longer on the floor where it was left: somebody has it. */
     public static synchronized void pickedUp() {
         if (!parked) return;
+        if (payload == 2) payload(1);           // whoever picks it up switches the alarm off
         parked = false;
         carried = true;
         Recorder.event(0, "pickup", String.format(java.util.Locale.ROOT, "from %.1f %.1f level %.0f",
@@ -1613,7 +1619,8 @@ public final class Drone {
         // away from dropping, and start the next flight the same way. This is not a balance
         // decision; it is the only way round that makes sense, which is why it needed no
         // argument once we understood what the switch actually guards.
-        if (payload == 2) payload(1);        // a lit one stays lit: payload() says so
+        // An alarm goes on ringing: left somewhere and walked away from is what it is for.
+        if (payload == 2 && charge.what().how() != Payload.ALARM) payload(1);   // a lit one stays lit
         setArmed(false, "the drone was put away");
         releaseCamera();
         GamePad.mute(false);
@@ -2384,12 +2391,20 @@ public final class Drone {
     private static final java.util.ArrayDeque<String> booms = new java.util.ArrayDeque<>();
 
     /** An explosion, in squares, squares and metres over the world. Lua makes it happen. */
+    /** Added to a kind: not going off, only lying there. */
+    static final int THING = 100;
+
+    /** How hot it is where the drone is, over the air: 0 nowhere near a fire, 1 in it. */
+    public static void fire(double near) {
+        quad.fireC = 250 * Math.max(0, Math.min(1, Double.isFinite(near) ? near : 0));
+    }
+
     private static void boom(double x, double y, double altM, int kind, String why) {
         synchronized (booms) {
             booms.add(String.format(java.util.Locale.ROOT, "%.3f,%.3f,%.3f,%d", x, y, altM / LEVEL_M, kind));
             while (booms.size() > 16) booms.poll();
         }
-        if (Payload.of(kind).how() == Payload.ALARM) return;
+        if (kind > THING || Payload.of(kind).how() == Payload.ALARM) return;
         double near = Math.sqrt(Math.pow(x - droneSquareX(), 2) + Math.pow(y - droneSquareY(), 2)
                 + Math.pow(altM - droneAltM(), 2));
         if (flying && near < 20) shake = Math.max(shake, 1 - near / 20);

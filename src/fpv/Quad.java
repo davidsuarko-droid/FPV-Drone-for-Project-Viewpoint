@@ -146,6 +146,8 @@ public final class Quad {
      * from the game's weather.
      */
     public double ambientC = 20;
+    /** Degrees a fire adds to the air round the drone. */
+    public double fireC;
     public double rain = 0;
     /** How wet the airframe has got, 0 dry to 1 soaked through. */
     public double wet = 0;
@@ -519,7 +521,8 @@ public final class Quad {
         double hottest = 0;
         for (int i = 0; i < 4; i++) {
             double heat = 160 * motor[i] * motor[i] * 0.012;
-            double lost = (motorC[i] - ambientC) * 0.03 * airflow;
+            // Flames are not a breeze: what comes off them is the same however fast it is flown through.
+            double lost = (motorC[i] - ambientC) * 0.03 * airflow - fireC * 0.06;
             motorC[i] += (heat - lost) * dt;
             if (motorC[i] > hottest) hottest = motorC[i];
         }
@@ -681,7 +684,7 @@ public final class Quad {
         // not known until the weather says - and it says after the quad is built, so this waits
         // rather than assuming a room.
         if (!Double.isFinite(packC)) packC = ambientC;
-        packC += (amps * amps * resistance / 310.0 - (packC - ambientC) * 0.004) * dt;
+        packC += (amps * amps * resistance / 310.0 - (packC - ambientC) * 0.004 + fireC * 0.02) * dt;
         double packChill = Math.max(0, Math.min(1, (20 - packC) / 30.0));
         // The same second regime for the resistance: a frozen pack does not sag, it refuses.
         double packFreeze = Math.max(0, Math.min(1, (-10 - packC) / 25.0));

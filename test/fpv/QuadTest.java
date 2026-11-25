@@ -1334,6 +1334,23 @@ public final class QuadTest {
         run(warmed, 60.0);
         check("a minute wide open warms the pack, " + r(warmed.packC) + "C in 0C air",
                 warmed.packC > 4 && warmed.packC < 45);
+
+        // Fire. Hovering over it the motors are past giving all they have in under ten seconds, and
+        // away from it they come back.
+        Quad hot = new Quad();
+        hot.reset(0, 0, 50, 0);
+        hot.armed = true;
+        hot.throttle = 0.34;
+        for (int i = 0; i < 60; i++) hot.step(0.05);
+        double coolC = hot.hottestMotor(), coolPack = hot.packC;
+        hot.fireC = 250;
+        for (int i = 0; i < 160; i++) hot.step(0.05);
+        double inFire = hot.hottestMotor();
+        check("eight seconds in a fire cook the motors: " + r(coolC) + " then " + r(inFire), inFire > 90 && coolC < 60);
+        check("and the pack, " + r(coolPack) + " then " + r(hot.packC), hot.packC > coolPack + 20);
+        hot.fireC = 0;
+        for (int i = 0; i < 1200; i++) hot.step(0.05);
+        check("out of it they cool: " + r(hot.hottestMotor()), hot.hottestMotor() < 70);
     }
 
     private static void packRunsDown() {

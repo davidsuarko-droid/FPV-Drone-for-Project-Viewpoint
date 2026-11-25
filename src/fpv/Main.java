@@ -34,10 +34,10 @@ public final class Main {
      * and a version that lies is worse than no version at all.
      */
     /** Series and build count, written here by build.ps1. Do not edit by hand. */
-    public static final String VERSION = "0.5.192";
+    public static final String VERSION = "0.5.193";
 
     /** The commit it was built from, with a + if the working copy had changes. */
-    public static final String BUILD = "b86976b+";
+    public static final String BUILD = "7899f85+";
     private static boolean attached;
 
     public static void main(String[] args) {
@@ -204,6 +204,11 @@ public final class Main {
     }
 
     /** How deep the snow is on the drone's square, metres; nought where there is a roof or a floor. */
+    /** How near a fire the drone is, 0 to 1. */
+    public static void fire(Object near) {
+        try { Drone.fire(num(near)); } catch (Throwable t) { error("fire", t); }
+    }
+
     public static void snow(Object depth) {
         try {
             double d = num(depth);

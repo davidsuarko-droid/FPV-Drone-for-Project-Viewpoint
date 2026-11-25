@@ -60,6 +60,7 @@
 | Б5 | Дождь мочит моторы, мокрый мотор иногда встаёт | 🔧 | `Quad.java#sub` `FPV_OSD.lua#pushWind` «soaked, a motor stops now and then» |
 | Б6 | Под крышей не мокнет, в полёте сохнет за полторы минуты | 🔧 | `Quad.java#sub` `FPV_OSD.lua#pushWind` «flown under a roof it blows itself dry» |
 | Б7 | Моторы греются, на пределе теряют тягу | ❔ | `Quad.java#hottestMotor` «the motors do not run away in temperature» |
+| Б8 | Огонь рядом быстро греет моторы и батарею, тяга падает; отлетел — остыл | ❔ | `FPV_OSD.lua#fireAt` `Quad.java#sub` «eight seconds in a fire» «fire is felt in it» |
 
 ## Связь
 
@@ -123,11 +124,13 @@
 | Г3 | Pipe Bomb, Aerosol: взрыв, видно, ломает стены, убивает, в том числе у земли в яме | 🔧 | `FPV_Boom.lua#at` `FPV_Boom.lua#breach` `Blast.java` «two booms are two explosions» «a blast against a wall opens it» «a drone in a dip, a hand under nought» |
 | Г4 | Камикадзе: взрыв там, где ударился, дрона больше нет | ❔ | `Drone.java#blowUp` «live, it goes off where it hit» |
 | Г5 | Molotov: поджёг — 15 с, красная камера, таймер | 🔧 | `Payload.java` `Drone.java#dropOrLight` «lit, a knock breaks it» |
-| Г6 | Петарда, дым, Flame Trap, Noise Maker (у земли не терялся) | 🔧 | `Payload.java` `FPV_Boom.lua#at` «a firecracker cares for its fuse» |
-| Г7 | Будильник и Siren: тумблер вверх — через 5 с звенит минуту, вниз — замолчал; Siren слышно издалека; уводят зомби | 🔧 | `Payload.java` «an alarm made live rings in five seconds» `FPV_Boom.lua#ring` «rings for a minute and does not go off» |
+| Г6 | Петарда, дым, Flame Trap | ❔ | `Payload.java` `FPV_Boom.lua#at` «a firecracker cares for its fuse» |
+| Г7 | Noise Maker, Alarm Clock, Siren: тумблер вверх — через 5 с звучит минуту прямо с дрона, вниз — замолчал; можно оставить и выйти; уводят зомби | 🔧 | `Payload.java` «an alarm made live rings in five seconds» `FPV_Boom.lua#ring` «rings for a minute and does not go off» |
 | Г8 | С грузом тяжелее | ❔ | «with a pipe bomb on it climbs slower» |
 | Г9 | Клавиша Payload (по умолчанию не назначена): на земле вешает груз, в полёте взводит, не теряет | 🔧 | `FPV_OSD.lua#nextPayload` «F6 hangs it on the ground and makes it live in the air» |
-| Г10 | Один тумблер на всё: Kamikaze — взводит, взрыв от удара; Drop (Lifter) — сбрасывает, и груз уже активен (горит, звенит); положение 1 — выключено, 3 — включено | 🔧 | `Drone.java#oneSwitch` `Drone.java#oneControl` `Drone.java#payloadSwitch` «: a switch left up at take-off lets nothing go» «: and it leaves live» |
+| Г10 | Один тумблер на всё: Kamikaze — взводит, взрыв от удара; Drop (Lifter) — сбрасывает, и груз уже активен (горит, звенит); положение 1 — выключено, 3 — включено | ✅ 25.11 `7899f85` | `Drone.java#oneSwitch` `Drone.java#oneControl` `Drone.java#payloadSwitch` «: a switch left up at take-off lets nothing go» «: and it leaves live» |
+| Г11 | Взвод сразу, как щёлкнул: не раньше 2 с от вылета и не ближе 3 м, дальше без задержки | 🔧 | `Drone.java#payloadFromPilot` `Drone.java#armWait` «: and in the first two seconds it is refused» |
+| Г12 | Сброшенные Noise Maker, Alarm Clock, Siren лежат на полу, можно поднять | ❔ | `FPV_Boom.lua#at` «and dropped it lies there» |
 
 ## Снаряжение
 
@@ -155,7 +158,7 @@
 | У9 | Пульт не водит персонажа в полёте | ❔ | `GamePad.java` |
 | У10 | Кабель вынул и вставил: мод ждёт свой пульт, сам находит, дрон не запускается и не дёргается | 🔧 | `Radio.java#choose` `Radio.java#poll` `Drone.java#newRadio` «with its cable out nothing else flies the drone» «a switch that is up when the radio comes back» |
 | У11 | vJoy не берётся вместо пульта | 🔧 | `Radio.java#choose` «the calibrated radio is picked over vJoy» |
-| У12 | Мастер (F10): щёлкнул всем, предложена раскладка по тому, что пришло с любого пульта; принял — работает и сохранено | ❔ | `Survey.java` `Radio.java#applySurvey` `FPV_Setup.lua#wizardPage` «a T8L: » «a button is never the Arm» «the wizard is used only when it has found something» |
+| У12 | Мастер (F10): щёлкнул всем, предложена раскладка по тому, что пришло с любого пульта; принял — работает и сохранено | ✅ 25.11 `7899f85` | `Survey.java` `Radio.java#applySurvey` `FPV_Setup.lua#wizardPage` «a T8L: » «a button is never the Arm» «the wizard is used only when it has found something» |
 | У13 | Пока назначаешь тумблер или идёт мастер, дрон на него не отвечает | 🔧 | `Drone.java#onFrame` `Radio.java#endSurvey` «and nobody has flicked anything» |
 
 ## Отладка
@@ -189,7 +192,8 @@
 - [ ] Дрон в руке (модель в ладони) — моделер
 - [ ] Вылет: Whoop с ладони, 5" с пола — моделер
 - [ ] Whoop летают: Tablas и PillBody
-- [ ] Delivery: вещь и полёт
+- [ ] Урон дрона: состояние 0–100 %, ступени, треснувшая картинка, смена батареи (ROADMAP, «Урон дрона»)
+- [ ] Модель Delivery для Drop: вещь, полёт, клешни
 - [ ] Payload: свой груз из сумки, активатор поджига, время будильника, Siren крафтом, груз видно на дроне
 - [ ] Buzzer крафтом, Lost Model Beacon
 - [ ] Крафт и поломка на части, навык даёт описания деталей

@@ -185,6 +185,7 @@ public final class SeamTest {
         String boom = Files.readString(lua.resolve(Path.of("client", "FPV_Boom.lua")));
         Set<String> items = new LinkedHashSet<>(), rings = new LinkedHashSet<>(), has = new LinkedHashSet<>();
         add(items, boom, "item = \"Base\\.(\\w+)\"");
+        add(items, boom, "thing = \"Base\\.(\\w+)\"");
         add(rings, boom, "ring = \"(\\w+)\"");
         try (var all = Files.walk(scripts)) {
             for (Path p : all.filter(f -> f.toString().endsWith(".txt")).toList()) {

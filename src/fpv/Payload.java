@@ -44,7 +44,7 @@ final class Payload {
         new Kind("MOLOTOV", 1.5, 15, LIT, true),
         new Kind("FIRECRACKER", 0.1, 5, CLOCK, false),
         new Kind("SMOKE BOMB", 1.5, 0, IMPACT, false),
-        new Kind("NOISE MAKER", 1.5, 0, IMPACT, false),
+        new Kind("NOISE MAKER", 1.5, 5, ALARM, false),
         new Kind("ALARM CLOCK", 1.0, 5, ALARM, false),
         new Kind("SIREN", 1.8, 5, ALARM, false),          // a digital watch on a Speaker
     };
