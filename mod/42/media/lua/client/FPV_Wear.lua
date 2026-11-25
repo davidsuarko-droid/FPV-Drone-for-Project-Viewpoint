@@ -142,11 +142,20 @@ end
 
 --- The bag on the pilot's back, what kind it is, or nil.
 function FPVWear.bag(p)
+    local function kind(item)
+        local path = ""
+        pcall(function() path = item:getClothingItem():getModel(p:isFemale()) end)
+        return FPVGear.kind(path)
+    end
     local bag = p:getClothingItem_Back()
-    if not bag then return nil end
-    local path = ""
-    pcall(function() path = bag:getClothingItem():getModel(p:isFemale()) end)
-    return bag, FPVGear.kind(path)
+    if bag then return bag, kind(bag) end
+    -- A satchel is worn somewhere else. Only one the modeller has a place on.
+    local worn = p:getWornItems()
+    for i = 0, worn:size() - 1 do
+        local item = worn:get(i):getItem()
+        if item and instanceof(item, "InventoryContainer") and kind(item) ~= "default" then return item, kind(item) end
+    end
+    return nil
 end
 
 --- Three more slots on whatever bag is worn, and the right picture of the drone in each.

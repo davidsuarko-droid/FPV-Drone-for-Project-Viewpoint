@@ -195,12 +195,14 @@ public final class LuaSmokeTest {
         run("local n, bad = 0, 0 "
                 + "for bag, sexes in pairs(FPVBackData) do for place in pairs(FPVGear.PLACES) do "
                 + "  for _, sex in ipairs({ 'M', 'F' }) do "
-                + "    if sexes[sex][place] then n = n + 1 "
+                + "    if (sexes[sex] or sexes.M)[place] then n = n + 1 "
                 + "      local a = __attachments[sex .. FPVGear.slot(place, bag)] "
                 + "      if not a or a.bone ~= 'Bip01_BackPack' or not a.at.x or not a.turn.z then bad = bad + 1 end end "
                 + "  end end end __hung, __unhung = n, bad "
                 + "__kinds = (FPVGear.kind('media\\\\models_X\\\\Skinned\\\\BackPacks\\\\M_SchoolBag') == 'schoolbag' "
                 + "  and FPVGear.kind('skinned/backpacks/F_Alice_Pack.fbx') == 'alice_pack' "
+                + "  and FPVGear.kind('skinned/backpacks/FemaleAlicepack') == 'alicepack' "
+                + "  and FPVGear.kind('Skinned/BackPacks/RoadsideDuffel_Male ') == 'roadsideduffel' "
                 + "  and FPVGear.kind('some/mod/Bag') == 'default' and FPVGear.kind(nil) == 'default' "
                 + "  and FPVGear.model('drone', 'schoolbag', true) == 'Base.FPVBack_drone_on_schoolbag') and 1 or 0", "backpack");
         check("every place on every bag has an attachment on both bodies, " + rawget.invoke(env, "__hung"),

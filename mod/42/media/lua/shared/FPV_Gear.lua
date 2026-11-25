@@ -45,7 +45,7 @@ local function places()
             group:getOrCreateLocation(id):setAttachmentName(id)
             for sex, body in pairs({ M = "MaleBody", F = "FemaleBody" }) do
                 local script = getScriptManager():getModelScript(body)
-                local where = sexes[sex][place]
+                local where = (sexes[sex] or sexes.M)[place]
                 if script and where and not script:getAttachmentById(id) then
                     local a = script:addAttachment(ModelAttachment.new(id))
                     a:setBone("Bip01_BackPack")
@@ -60,14 +60,17 @@ end
 --- "drone_on_schoolbag" for a bag and a place, "" when this bag has no such place.
 function FPVGear.model(place, bag, female)
     local b = FPVBackData[bag] or FPVBackData.default
-    local where = b[female and "F" or "M"][place]
+    local where = (b[female and "F" or "M"] or b.M)[place]
     return where and ("Base." .. where.model) or ""
 end
 
 --- The kind of a worn bag: the name of the model it is drawn with, as the modeller's table has it.
 function FPVGear.kind(path)
     local name = string.lower(string.match(string.gsub(path or "", "\\", "/"), "([^/]+)$") or "")
+    name = string.gsub(name, "%s+$", "")
     name = string.gsub(string.gsub(name, "%.%w+$", ""), "^[mf]_", "")
+    name = string.gsub(string.gsub(name, "^female", ""), "^male", "")
+    name = string.gsub(string.gsub(name, "_female$", ""), "_male$", "")
     return FPVBackData[name] and name or "default"
 end
 

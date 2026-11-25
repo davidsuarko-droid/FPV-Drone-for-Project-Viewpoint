@@ -100,6 +100,18 @@ put('scripts/FPVDrone_gear.txt', ''.join(out))
 # ---- where on which bag: bone space, male and female
 bags = dict(back['bags'])
 bags['default'] = back['default']
+# The modeller's names for bags of other mods, by the file each is drawn with: that is all the game
+# will say about a bag.
+DRAWN = {
+    'Bag_L_Tight': 'bag_l_tight', 'Bag_XLCoffin_Tight': 'bag_xlcoffin_tight', 'Bag_Coffin_Tight': 'bag_coffin_tight',
+    'Bag_Small_Tight': 'bag_small_tight', 'Bag_Duffel_Tight': 'bag_duffel_tight',
+    'Bag_ALICEpack_Army_Tier1': 'alicepack', 'Bag_B4BHoffman': 'backpackhoffman', 'Bag_B4BEvangelo': 'backpackevangelo',
+    'Bag_B4BHolly': 'backpackholly', 'Bag_B4BWalker': 'backpackwalker', 'Bag_Packsport_Plain': 'packportbackpackplain',
+    'Bag_PAWSBackpackAZ': 'spiffobackpack', 'Bag_RoadsideDuffel': 'roadsideduffel', 'AliceBackpack': 'alicebackpack',
+    'GugaBackpack': 'gugabackpack', 'ZhiziBackpack': 'zhizibackpack',
+}
+for name, b in back['mod_bags'].items():
+    bags[DRAWN[name.split('/')[1]]] = b
 lua = ['-- Made by tools/gear.py from models_X/fpv/back/back.json. Change it there.\n', 'FPVBackData = {\n']
 for key, b in bags.items():
     lua.append('    ["%s"] = {\n' % key)

@@ -204,4 +204,196 @@ FPVBackData = {
             whoop_orange = { model = "FPVBack_hang_whoop_orange", at = { 0.0561, 0.0745, 0.0975 }, turn = { 18.7, 0.0, 0.0 } },
         },
     },
+    ["bag_l_tight"] = {
+        M = {
+            drone = { model = "FPVBack_drone_on_universal", at = { 0.1181, 0.0000, -0.0509 }, turn = { 18.1, 5.6, -91.8 } },
+            whoop = { model = "FPVBack_hang_whoop", at = { 0.0842, -0.0802, 0.0505 }, turn = { -13.5, 0.0, -180.0 } },
+            whoop_orange = { model = "FPVBack_hang_whoop_orange", at = { 0.0842, 0.0770, 0.0428 }, turn = { 10.5, 0.0, 0.0 } },
+        },
+        F = {
+            drone = { model = "FPVBack_drone_on_universal", at = { 0.1181, 0.0000, -0.0509 }, turn = { 18.1, 5.6, -91.8 } },
+            whoop = { model = "FPVBack_hang_whoop", at = { 0.0842, -0.0802, 0.0505 }, turn = { -13.5, 0.0, -180.0 } },
+            whoop_orange = { model = "FPVBack_hang_whoop_orange", at = { 0.0842, 0.0770, 0.0428 }, turn = { 10.5, 0.0, 0.0 } },
+        },
+    },
+    ["bag_xlcoffin_tight"] = {
+        M = {
+            drone = { model = "FPVBack_drone_on_universal", at = { 0.1097, 0.0000, 0.0066 }, turn = { 18.1, 6.1, -92.0 } },
+            whoop = { model = "FPVBack_hang_whoop", at = { 0.0755, -0.0757, -0.2117 }, turn = { -0.0, 0.0, -135.0 } },
+            whoop_orange = { model = "FPVBack_hang_whoop_orange", at = { 0.0779, 0.0541, -0.2194 }, turn = { 8.0, -7.9, -44.4 } },
+        },
+        F = {
+            drone = { model = "FPVBack_drone_on_universal", at = { 0.1097, 0.0000, 0.0066 }, turn = { 18.1, 6.1, -92.0 } },
+            whoop = { model = "FPVBack_hang_whoop", at = { 0.0755, -0.0757, -0.2117 }, turn = { -0.0, 0.0, -135.0 } },
+            whoop_orange = { model = "FPVBack_hang_whoop_orange", at = { 0.0779, 0.0541, -0.2194 }, turn = { 8.0, -7.9, -44.4 } },
+        },
+    },
+    ["bag_coffin_tight"] = {
+        M = {
+            drone = { model = "FPVBack_drone_on_universal", at = { 0.0444, 0.0000, -0.0810 }, turn = { 18.8, 16.9, -95.7 } },
+            whoop = { model = "FPVBack_hang_whoop", at = { 0.0374, -0.0416, -0.0817 }, turn = { -0.0, 0.0, -135.0 } },
+            whoop_orange = { model = "FPVBack_hang_whoop_orange", at = { 0.0362, 0.0404, -0.0894 }, turn = { -0.0, 0.0, -45.0 } },
+        },
+        F = {
+            drone = { model = "FPVBack_drone_on_universal", at = { 0.0444, 0.0000, -0.0810 }, turn = { 18.8, 16.9, -95.7 } },
+            whoop = { model = "FPVBack_hang_whoop", at = { 0.0374, -0.0416, -0.0817 }, turn = { -0.0, 0.0, -135.0 } },
+            whoop_orange = { model = "FPVBack_hang_whoop_orange", at = { 0.0362, 0.0404, -0.0894 }, turn = { -0.0, 0.0, -45.0 } },
+        },
+    },
+    ["bag_small_tight"] = {
+        M = {
+            drone = { model = "FPVBack_drone_on_universal", at = { 0.0526, 0.0000, -0.0002 }, turn = { 18.3, -10.4, -86.6 } },
+            whoop = { model = "FPVBack_hang_whoop", at = { 0.0249, -0.0577, -0.0783 }, turn = { -0.0, 0.0, -135.0 } },
+            whoop_orange = { model = "FPVBack_hang_whoop_orange", at = { 0.0263, 0.0603, -0.0860 }, turn = { -0.0, 0.0, -45.0 } },
+        },
+        F = {
+            drone = { model = "FPVBack_drone_on_universal", at = { 0.0526, 0.0000, -0.0002 }, turn = { 18.3, -10.4, -86.6 } },
+            whoop = { model = "FPVBack_hang_whoop", at = { 0.0249, -0.0577, -0.0783 }, turn = { -0.0, 0.0, -135.0 } },
+            whoop_orange = { model = "FPVBack_hang_whoop_orange", at = { 0.0263, 0.0603, -0.0860 }, turn = { -0.0, 0.0, -45.0 } },
+        },
+    },
+    ["alicepack"] = {
+        M = {
+            drone = { model = "FPVBack_drone_on_universal", at = { 0.1475, 0.0000, -0.0951 }, turn = { 18.1, 5.7, -91.8 } },
+            whoop = { model = "FPVBack_hang_whoop", at = { 0.1083, -0.0611, 0.0273 }, turn = { -45.0, -0.0, -180.0 } },
+            whoop_orange = { model = "FPVBack_hang_whoop_orange", at = { 0.1083, 0.0666, 0.0196 }, turn = { 45.0, 0.0, 0.0 } },
+        },
+        F = {
+            drone = { model = "FPVBack_drone_on_universal", at = { 0.1475, 0.0000, -0.0951 }, turn = { 18.1, 5.7, -91.8 } },
+            whoop = { model = "FPVBack_hang_whoop", at = { 0.1083, -0.0611, 0.0273 }, turn = { -45.0, -0.0, -180.0 } },
+            whoop_orange = { model = "FPVBack_hang_whoop_orange", at = { 0.1083, 0.0666, 0.0196 }, turn = { 45.0, 0.0, 0.0 } },
+        },
+    },
+    ["backpackhoffman"] = {
+        M = {
+            drone = { model = "FPVBack_drone_on_universal", at = { 0.0846, 0.0000, 0.0243 }, turn = { 18.5, -13.0, -85.7 } },
+            whoop = { model = "FPVBack_hang_whoop", at = { 0.0567, -0.0401, 0.0726 }, turn = { -30.0, -0.0, -180.0 } },
+            whoop_orange = { model = "FPVBack_hang_whoop_orange", at = { 0.0567, 0.0671, 0.0649 }, turn = { 23.2, 0.0, 0.0 } },
+        },
+        F = {
+            drone = { model = "FPVBack_drone_on_universal", at = { 0.0846, 0.0000, 0.0243 }, turn = { 18.5, -13.0, -85.7 } },
+            whoop = { model = "FPVBack_hang_whoop", at = { 0.0567, -0.0401, 0.0726 }, turn = { -30.0, -0.0, -180.0 } },
+            whoop_orange = { model = "FPVBack_hang_whoop_orange", at = { 0.0567, 0.0671, 0.0649 }, turn = { 23.2, 0.0, 0.0 } },
+        },
+    },
+    ["backpackevangelo"] = {
+        M = {
+            drone = { model = "FPVBack_drone_on_universal", at = { 0.1016, 0.0000, -0.0065 }, turn = { 18.2, -7.4, -87.6 } },
+            whoop = { model = "FPVBack_hang_whoop", at = { 0.0644, -0.0656, 0.0558 }, turn = { -27.0, -0.0, -180.0 } },
+            whoop_orange = { model = "FPVBack_hang_whoop_orange", at = { 0.0644, 0.0708, 0.0481 }, turn = { 19.5, 0.0, 0.0 } },
+        },
+        F = {
+            drone = { model = "FPVBack_drone_on_universal", at = { 0.1016, 0.0000, -0.0065 }, turn = { 18.2, -7.4, -87.6 } },
+            whoop = { model = "FPVBack_hang_whoop", at = { 0.0644, -0.0656, 0.0558 }, turn = { -27.0, -0.0, -180.0 } },
+            whoop_orange = { model = "FPVBack_hang_whoop_orange", at = { 0.0644, 0.0708, 0.0481 }, turn = { 19.5, 0.0, 0.0 } },
+        },
+    },
+    ["backpackholly"] = {
+        M = {
+            drone = { model = "FPVBack_drone_on_universal", at = { 0.0971, 0.0000, 0.0451 }, turn = { 18.2, -9.0, -87.1 } },
+            whoop = { model = "FPVBack_hang_whoop", at = { 0.0674, -0.0537, 0.1036 }, turn = { -20.3, 0.0, -180.0 } },
+            whoop_orange = { model = "FPVBack_hang_whoop_orange", at = { 0.0674, 0.0674, 0.0959 }, turn = { 27.0, 0.0, 0.0 } },
+        },
+        F = {
+            drone = { model = "FPVBack_drone_on_universal", at = { 0.0971, 0.0000, 0.0451 }, turn = { 18.2, -9.0, -87.1 } },
+            whoop = { model = "FPVBack_hang_whoop", at = { 0.0674, -0.0537, 0.1036 }, turn = { -20.3, 0.0, -180.0 } },
+            whoop_orange = { model = "FPVBack_hang_whoop_orange", at = { 0.0674, 0.0674, 0.0959 }, turn = { 27.0, 0.0, 0.0 } },
+        },
+    },
+    ["packportbackpackplain"] = {
+        M = {
+            drone = { model = "FPVBack_drone_on_universal", at = { 0.1204, 0.0000, -0.0261 }, turn = { 18.0, -1.7, -89.5 } },
+            whoop = { model = "FPVBack_hang_whoop", at = { 0.0720, -0.0751, 0.0533 }, turn = { -21.8, 0.0, -180.0 } },
+            whoop_orange = { model = "FPVBack_hang_whoop_orange", at = { 0.0720, 0.0683, 0.0456 }, turn = { 22.5, 0.0, 0.0 } },
+        },
+        F = {
+            drone = { model = "FPVBack_drone_on_universal", at = { 0.1204, 0.0000, -0.0261 }, turn = { 18.0, -1.7, -89.5 } },
+            whoop = { model = "FPVBack_hang_whoop", at = { 0.0720, -0.0751, 0.0533 }, turn = { -21.8, 0.0, -180.0 } },
+            whoop_orange = { model = "FPVBack_hang_whoop_orange", at = { 0.0720, 0.0683, 0.0456 }, turn = { 22.5, 0.0, 0.0 } },
+        },
+    },
+    ["spiffobackpack"] = {
+        M = {
+            drone = { model = "FPVBack_drone_on_universal", at = { 0.1168, 0.0000, 0.0620 }, turn = { 19.7, -23.7, -81.8 } },
+            whoop = { model = "FPVBack_hang_whoop", at = { 0.0959, -0.0348, 0.0856 }, turn = { -24.8, 0.0, -180.0 } },
+            whoop_orange = { model = "FPVBack_hang_whoop_orange", at = { 0.0959, 0.0298, 0.0779 }, turn = { 41.2, 0.0, 0.0 } },
+        },
+        F = {
+            drone = { model = "FPVBack_drone_on_universal", at = { 0.1168, 0.0000, 0.0620 }, turn = { 19.7, -23.7, -81.8 } },
+            whoop = { model = "FPVBack_hang_whoop", at = { 0.0959, -0.0348, 0.0856 }, turn = { -24.8, 0.0, -180.0 } },
+            whoop_orange = { model = "FPVBack_hang_whoop_orange", at = { 0.0959, 0.0298, 0.0779 }, turn = { 41.2, 0.0, 0.0 } },
+        },
+    },
+    ["backpackwalker"] = {
+        M = {
+            drone = { model = "FPVBack_drone_on_universal", at = { 0.0807, 0.0000, 0.0063 }, turn = { 18.2, -8.8, -87.1 } },
+            whoop = { model = "FPVBack_hang_whoop", at = { 0.0483, -0.0541, 0.0512 }, turn = { -26.3, 0.0, -180.0 } },
+            whoop_orange = { model = "FPVBack_hang_whoop_orange", at = { 0.0483, 0.0719, 0.0435 }, turn = { 14.2, 0.0, 0.0 } },
+        },
+        F = {
+            drone = { model = "FPVBack_drone_on_universal", at = { 0.0807, 0.0000, 0.0063 }, turn = { 18.2, -8.8, -87.1 } },
+            whoop = { model = "FPVBack_hang_whoop", at = { 0.0483, -0.0541, 0.0512 }, turn = { -26.3, 0.0, -180.0 } },
+            whoop_orange = { model = "FPVBack_hang_whoop_orange", at = { 0.0483, 0.0719, 0.0435 }, turn = { 14.2, 0.0, 0.0 } },
+        },
+    },
+    ["alicebackpack"] = {
+        M = {
+            drone = { model = "FPVBack_drone_on_universal", at = { 0.1289, 0.0000, -0.0107 }, turn = { 18.0, -1.9, -89.4 } },
+            whoop = { model = "FPVBack_hang_whoop", at = { 0.0826, -0.0724, 0.0531 }, turn = { -39.0, -0.0, -180.0 } },
+            whoop_orange = { model = "FPVBack_hang_whoop_orange", at = { 0.0826, 0.0682, 0.0454 }, turn = { 39.7, 0.0, 0.0 } },
+        },
+        F = {
+            drone = { model = "FPVBack_drone_on_universal", at = { 0.1289, 0.0000, -0.0107 }, turn = { 18.0, -1.9, -89.4 } },
+            whoop = { model = "FPVBack_hang_whoop", at = { 0.0826, -0.0724, 0.0531 }, turn = { -39.0, -0.0, -180.0 } },
+            whoop_orange = { model = "FPVBack_hang_whoop_orange", at = { 0.0826, 0.0682, 0.0454 }, turn = { 39.7, 0.0, 0.0 } },
+        },
+    },
+    ["gugabackpack"] = {
+        M = {
+            drone = { model = "FPVBack_drone_on_universal", at = { 0.1204, 0.0000, 0.0255 }, turn = { 18.4, -12.3, -85.9 } },
+            whoop = { model = "FPVBack_hang_whoop", at = { 0.0819, -0.0512, 0.0762 }, turn = { -21.0, 0.0, -180.0 } },
+            whoop_orange = { model = "FPVBack_hang_whoop_orange", at = { 0.0819, 0.0720, 0.0685 }, turn = { 21.0, 0.0, 0.0 } },
+        },
+        F = {
+            drone = { model = "FPVBack_drone_on_universal", at = { 0.1204, 0.0000, 0.0255 }, turn = { 18.4, -12.3, -85.9 } },
+            whoop = { model = "FPVBack_hang_whoop", at = { 0.0819, -0.0512, 0.0762 }, turn = { -21.0, 0.0, -180.0 } },
+            whoop_orange = { model = "FPVBack_hang_whoop_orange", at = { 0.0819, 0.0720, 0.0685 }, turn = { 21.0, 0.0, 0.0 } },
+        },
+    },
+    ["zhizibackpack"] = {
+        M = {
+            drone = { model = "FPVBack_drone_on_universal", at = { 0.1335, 0.0000, -0.1411 }, turn = { 19.9, 24.7, -98.6 } },
+            whoop = { model = "FPVBack_hang_whoop", at = { 0.0992, -0.0807, 0.0222 }, turn = { -9.8, 0.0, -180.0 } },
+            whoop_orange = { model = "FPVBack_hang_whoop_orange", at = { 0.0992, 0.0733, 0.0145 }, turn = { 5.2, 0.0, 0.0 } },
+        },
+        F = {
+            drone = { model = "FPVBack_drone_on_universal", at = { 0.1335, 0.0000, -0.1411 }, turn = { 19.9, 24.7, -98.6 } },
+            whoop = { model = "FPVBack_hang_whoop", at = { 0.0992, -0.0807, 0.0222 }, turn = { -9.8, 0.0, -180.0 } },
+            whoop_orange = { model = "FPVBack_hang_whoop_orange", at = { 0.0992, 0.0733, 0.0145 }, turn = { 5.2, 0.0, 0.0 } },
+        },
+    },
+    ["bag_duffel_tight"] = {
+        M = {
+            drone = { model = "FPVBack_drone_on_universal", at = { 0.0852, -0.0000, -0.2088 }, turn = { 18.3, 9.7, -93.2 } },
+            whoop = { model = "FPVBack_hang_whoop", at = { 0.0393, -0.1583, -0.0696 }, turn = { -7.5, 0.0, -180.0 } },
+            whoop_orange = { model = "FPVBack_hang_whoop_orange", at = { 0.0393, 0.1305, -0.0773 }, turn = { 0.7, 0.0, 0.0 } },
+        },
+        F = {
+            drone = { model = "FPVBack_drone_on_universal", at = { 0.0852, -0.0000, -0.2088 }, turn = { 18.3, 9.7, -93.2 } },
+            whoop = { model = "FPVBack_hang_whoop", at = { 0.0393, -0.1583, -0.0696 }, turn = { -7.5, 0.0, -180.0 } },
+            whoop_orange = { model = "FPVBack_hang_whoop_orange", at = { 0.0393, 0.1305, -0.0773 }, turn = { 0.7, 0.0, 0.0 } },
+        },
+    },
+    ["roadsideduffel"] = {
+        M = {
+            drone = { model = "FPVBack_drone_on_universal", at = { 0.1215, 0.0000, -0.0428 }, turn = { 18.0, -2.0, -89.4 } },
+            whoop = { model = "FPVBack_hang_whoop", at = { 0.0755, -0.0302, 0.0142 }, turn = { -45.0, -0.0, -180.0 } },
+            whoop_orange = { model = "FPVBack_hang_whoop_orange", at = { 0.0755, 0.1339, 0.0065 }, turn = { -0.0, 0.0, 0.0 } },
+        },
+        F = {
+            drone = { model = "FPVBack_drone_on_universal", at = { 0.1215, 0.0000, -0.0428 }, turn = { 18.0, -2.0, -89.4 } },
+            whoop = { model = "FPVBack_hang_whoop", at = { 0.0755, -0.0302, 0.0142 }, turn = { -45.0, -0.0, -180.0 } },
+            whoop_orange = { model = "FPVBack_hang_whoop_orange", at = { 0.0755, 0.1339, 0.0065 }, turn = { -0.0, 0.0, 0.0 } },
+        },
+    },
 }

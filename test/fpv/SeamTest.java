@@ -287,7 +287,7 @@ public final class SeamTest {
     private static final java.util.Set<String> GLOBALS = java.util.Set.of(
             "addSound", "getCell", "getClimateManager", "getCore", "getFileReader",
             "getFileWriter", "getPlayer", "getTexture", "getText", "getTimestampMs",
-            "triggerEvent", "getPlayerHotbar", "getScriptManager",
+            "triggerEvent", "instanceof", "getPlayerHotbar", "getScriptManager",
             "getGameTime", "getWorld", "instanceItem", "isClient", "isKeyDown", "ipairs",
             "getTextManager", "table", "math", "string", "HaloTextHelper",
             "pairs",
