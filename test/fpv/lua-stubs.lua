@@ -321,3 +321,45 @@ sendClientCommand = nothing
 addSound = nothing
 getFileWriter = function() return nil end
 getFileReader = function() return nil end
+
+-- ---------------------------------------------------------------- what is worn and hung
+require = function() end
+ISBaseTimedAction = {}
+function ISBaseTimedAction:derive() local c = setmetatable({}, { __index = self }) return c end
+function ISBaseTimedAction.new(class, character) return setmetatable({ character = character }, { __index = class }) end
+function ISBaseTimedAction:setActionAnim(name) __anims = (__anims or "") .. name .. " " end
+function ISBaseTimedAction:forceComplete() __completed = (__completed or 0) + 1 end
+function ISBaseTimedAction.perform() end
+function ISBaseTimedAction.stop() end
+ISClothingExtraAction = { createItemNew = function(_, _, new) return new end }
+ISTimedActionQueue = { clear = nothing, add = function(a) __queued = a end }
+ISHotbarAttachDefinition = {}
+local function list()
+    local t = {}
+    return { add = function(_, v) t[#t + 1] = v end, size = function() return #t end, get = function(_, i) return t[i + 1] end }
+end
+ArrayList = { new = list }
+getPlayerHotbar = function() return { refresh = function() __refreshed = (__refreshed or 0) + 1 end } end
+__attachments = {}
+local function body(name)
+    return { getAttachmentById = function(_, id) return __attachments[name .. id] end,
+             addAttachment = function(_, a) __attachments[name .. a.id] = a return a end }
+end
+local bodies = { MaleBody = body("M"), FemaleBody = body("F") }
+getScriptManager = function() return { getModelScript = function(_, n) return bodies[n] end } end
+local function vec() return { set = function(v, x, y, z) v.x, v.y, v.z = x, y, z end } end
+ModelAttachment = { new = function(id)
+    local at, turn = vec(), vec()
+    return { id = id, at = at, turn = turn, setBone = function(a, b) a.bone = b end,
+             getOffset = function() return at end, getRotate = function() return turn end }
+end }
+__locations = 0
+AttachedLocations = { getGroup = function()
+    return { getOrCreateLocation = function()
+        __locations = __locations + 1
+        return { setAttachmentName = nothing }
+    end }
+end }
+BodyLocations = { getGroup = function() return { getOrCreateLocation = nothing } end }
+ItemBodyLocation = { get = function() return "strap" end, register = nothing }
+ResourceLocation = { of = function(id) return id end }

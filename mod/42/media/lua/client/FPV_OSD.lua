@@ -1267,6 +1267,26 @@ function FPVDrone.takeParked()
     return true
 end
 
+--- Into the goggles, from the key or from the transmitter's switch.
+---
+--- A drone left on a floor is still there. Coming back to it means connecting to it where it lies,
+--- with the pack as empty as it was - not getting a fresh one out of a pocket. Only when there is
+--- nothing parked does a flight start at the pilot. The model on the floor is not asked and not
+--- touched here: syncParked puts it down and takes it away from whatever the drone side says.
+function FPVDrone.goOut()
+    kbThrottle = 0
+    local function go()
+        local p = getPlayer()
+        if not p or FPVDroneJ.flying() then return end
+        if ((FPVDroneJ.parkedAt and FPVDroneJ.parkedAt()) or "") ~= "" then
+            FPVDroneJ.resume()
+        else
+            FPVDroneJ.launch(p:getX(), p:getY(), p:getZ(), playerYawDegrees(p))
+        end
+    end
+    if FPVWear and FPVWear.out then FPVWear.out(go) else go() end
+end
+
 --- What the key makes of the Payload. On the ground it is hung and taken off, and is never live; in
 --- the air it goes live and back to safe, and comes off only by being dropped. One round of
 --- three - off, hung, live, off - made a hung charge vanish in flight and come alive in the hand.
@@ -1312,19 +1332,7 @@ local function onKey(key)
         if FPVDroneJ.flying() then
             FPVDroneJ.land()
         else
-            local p = getPlayer()
-            if not p then return end
-            kbThrottle = 0
-            -- A drone left on a floor is still there. Coming back to it means connecting to it
-            -- where it lies, with the pack as empty as it was - not getting a fresh one out of
-            -- a pocket. Only when there is nothing parked does a flight start at the pilot.
-            -- The model on the floor is not asked and not touched here: syncParked below
-            -- puts it down and takes it away from whatever the drone side says.
-            if ((FPVDroneJ.parkedAt and FPVDroneJ.parkedAt()) or "") ~= "" then
-                FPVDroneJ.resume()
-            else
-                FPVDroneJ.launch(p:getX(), p:getY(), p:getZ(), playerYawDegrees(p))
-            end
+            FPVDrone.goOut()
         end
     elseif key == keyFor("FPV Arm", Keyboard.KEY_F9) then
         FPVDroneJ.arm(T.armed ~= 1)
@@ -2072,6 +2080,8 @@ local function onTick()
     -- the pilot is standing before it happens.
     local p = getPlayer()
     if p then FPVDroneJ.pilot(p:getX(), p:getY(), p:getZ(), playerYawDegrees(p)) end
+
+    if FPVDroneJ.takeAsked() == true and not FPVDroneJ.flying() then FPVDrone.goOut() end
 
     -- The drone lying on the floor, whoever put it there - a key, a switch on the transmitter,
     -- or the bench. One place, so the two paths cannot drift apart again.

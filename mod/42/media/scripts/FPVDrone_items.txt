@@ -77,6 +77,7 @@ module Base
         Weight = 0.65,
         StaticModel = FPVDroneHeld,
         WorldStaticModel = FPVDroneParked,
+        AttachmentType = FPVDrone,
         Tooltip = Tooltip_FPVDrone,
     }
 }

@@ -1,0 +1,78 @@
+-- FPV Drone for Project Viewpoint
+-- Copyright (C) 2026 ViewpointFPVDrone authors
+-- SPDX-License-Identifier: GPL-3.0-or-later
+
+--[[
+    Where the gear goes on a body: the strap the transmitter hangs on, and three places for drones
+    on a backpack - the five inch on the back of it, a Whoop on a rope either side.
+
+    The backpacks are the game's own. Nothing of theirs is replaced: a place is an attachment
+    added to the body, a location that names it and a slot in the hotbar, one of each for every
+    kind of bag, because every kind puts the drone somewhere else. The numbers are the modeller's
+    (FPV_BackData.lua, made by tools/gear.py).
+--]]
+
+require "NPCs/BodyLocations"
+require "NPCs/AttachedLocations"
+require "FPV_BackData"
+
+FPVGear = FPVGear or {}
+
+--- Which item goes to which place, and the word for it in the hotbar.
+FPVGear.PLACES = {
+    drone        = { item = "Base.FPVDrone",       type = "FPVDrone",       name = "FPV drone" },
+    whoop        = { item = "Base.FPVWhoop",       type = "FPVWhoop",       name = "FPV Whoop" },
+    whoop_orange = { item = "Base.FPVWhoopOrange", type = "FPVWhoopOrange", name = "FPV Whoop" },
+}
+
+local function strap()
+    local loc = ItemBodyLocation.get(ResourceLocation.of("fpvdrone:strap"))
+    if not loc then
+        print("[FPVDrone] gear: the strap's body location is not registered")
+        return
+    end
+    BodyLocations.getGroup("Human"):getOrCreateLocation(loc)
+end
+
+--- The word for a place on a kind of bag, the same in all three tables.
+function FPVGear.slot(place, bag) return "FPV_" .. place .. "_" .. bag end
+
+local function places()
+    local group = AttachedLocations.getGroup("Human")
+    for bag, sexes in pairs(FPVBackData) do
+        for place, p in pairs(FPVGear.PLACES) do
+            local id = FPVGear.slot(place, bag)
+            group:getOrCreateLocation(id):setAttachmentName(id)
+            for sex, body in pairs({ M = "MaleBody", F = "FemaleBody" }) do
+                local script = getScriptManager():getModelScript(body)
+                local where = sexes[sex][place]
+                if script and where and not script:getAttachmentById(id) then
+                    local a = script:addAttachment(ModelAttachment.new(id))
+                    a:setBone("Bip01_BackPack")
+                    a:getOffset():set(where.at[1], where.at[2], where.at[3])
+                    a:getRotate():set(where.turn[1], where.turn[2], where.turn[3])
+                end
+            end
+        end
+    end
+end
+
+--- "drone_on_schoolbag" for a bag and a place, "" when this bag has no such place.
+function FPVGear.model(place, bag, female)
+    local b = FPVBackData[bag] or FPVBackData.default
+    local where = b[female and "F" or "M"][place]
+    return where and ("Base." .. where.model) or ""
+end
+
+--- The kind of a worn bag: the name of the model it is drawn with, as the modeller's table has it.
+function FPVGear.kind(path)
+    local name = string.lower(string.match(string.gsub(path or "", "\\", "/"), "([^/]+)$") or "")
+    name = string.gsub(string.gsub(name, "%.%w+$", ""), "^[mf]_", "")
+    return FPVBackData[name] and name or "default"
+end
+
+Events.OnGameBoot.Add(function()
+    pcall(strap)
+    local ok, err = pcall(places)
+    if not ok then print("[FPVDrone] gear: backpack places not made: " .. tostring(err)) end
+end)

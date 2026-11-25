@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<fileGuidTable>
+	<files>
+		<path>media/clothing/clothingItems/FPV_Goggles_Open.xml</path>
+		<guid>ec057ccb-d40f-560f-a342-63e39732f976</guid>
+	</files>
+	<files>
+		<path>media/clothing/clothingItems/FPV_Goggles_Down.xml</path>
+		<guid>6d6c3524-9f4c-5346-a179-99977b0ee7c1</guid>
+	</files>
+	<files>
+		<path>media/clothing/clothingItems/FPV_Radio_Strap.xml</path>
+		<guid>d4887b2a-ac2f-50c8-bce5-6d242d4ed473</guid>
+	</files>
+	<files>
+		<path>media/clothing/clothingItems/FPV_Radio_Held.xml</path>
+		<guid>b86adce3-c5dd-50fb-8e7a-42dc75df1f54</guid>
+	</files>
+</fileGuidTable>

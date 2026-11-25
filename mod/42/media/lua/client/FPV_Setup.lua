@@ -361,6 +361,9 @@ function FPVSetup:onWeather(w) FPVDebug.weather(w) end
 function FPVSetup:onFreshPack() FPVDebug.freshPack() end
 function FPVSetup:onUncrash() FPVDebug.uncrash() end
 function FPVSetup:onEndless() FPVDebug.endlessToggle() end
+function FPVSetup:onGive()
+    FPVDebug.note = getText("UI_FPV_DebugGiven", FPVWear.giveAll())
+end
 function FPVSetup:onKind() FPVDebug.nextKind() end
 function FPVSetup:onBomber() FPVDebug.bomber() end
 function FPVSetup:onWatch() FPVDebug.watchToggle() end
@@ -868,7 +871,8 @@ function FPVSetup:debugPage()
     y = y + LINE + 4
     x = CX
     x = x + self:action("bomber", x, y, getText("UI_FPV_DebugBomber"), FPVSetup.onBomber) + 8
-    self:action("kind", x, y, FPVDroneJ.payloadName(FPVDebug.kind), FPVSetup.onKind)
+    x = x + self:action("kind", x, y, FPVDroneJ.payloadName(FPVDebug.kind), FPVSetup.onKind) + 8
+    self:action("give", x, y, getText("UI_FPV_DebugGive"), FPVSetup.onGive)
     y = y + LINE + 4
     x = CX
     x = x + self:action("park", x, y, getText("UI_FPV_DebugPark"), FPVSetup.onPark) + 8

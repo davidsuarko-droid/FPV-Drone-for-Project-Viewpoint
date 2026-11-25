@@ -171,7 +171,7 @@ public final class SeamTest {
         check("and the square bits as well",
                 addendsOf(src, "squareFacts").equals(Set.of(
                         WorldRules.TREE, WorldRules.SOLID, WorldRules.TRANS,
-                        WorldRules.SQUARE_WINDOW, WorldRules.RAMP)));
+                        WorldRules.SQUARE_WINDOW, WorldRules.RAMP, WorldRules.CHAIR)));
     }
 
     /** Every `f = f + N` inside one Lua function, as numbers. */
@@ -287,6 +287,7 @@ public final class SeamTest {
     private static final java.util.Set<String> GLOBALS = java.util.Set.of(
             "addSound", "getCell", "getClimateManager", "getCore", "getFileReader",
             "getFileWriter", "getPlayer", "getTexture", "getText", "getTimestampMs",
+            "triggerEvent", "getPlayerHotbar", "getScriptManager",
             "getGameTime", "getWorld", "instanceItem", "isClient", "isKeyDown", "ipairs",
             "getTextManager", "table", "math", "string", "HaloTextHelper",
             "pairs",

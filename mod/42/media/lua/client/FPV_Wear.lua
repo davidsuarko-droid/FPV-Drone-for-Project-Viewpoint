@@ -1,0 +1,218 @@
+-- FPV Drone for Project Viewpoint
+-- Copyright (C) 2026 ViewpointFPVDrone authors
+-- SPDX-License-Identifier: GPL-3.0-or-later
+
+--[[
+    The pilot's side of it: goggles up and down, the transmitter on its strap and in the hands, the
+    pilot's pose while the drone is up, and the drones on a backpack. All of it is for looking at.
+    Nothing here decides whether a drone flies: without goggles and transmitter it flies the same.
+--]]
+
+require "Hotbar/ISHotbarAttachDefinition"
+require "TimedActions/ISBaseTimedAction"
+require "TimedActions/ISClothingExtraAction"
+require "FPV_Gear"
+
+FPVWear = FPVWear or {}
+
+-- ---------------------------------------------------------------- what is worn
+
+--- The worn item of this type, or nil.
+function FPVWear.worn(p, full)
+    local worn = p:getWornItems()
+    for i = 0, worn:size() - 1 do
+        local item = worn:get(i):getItem()
+        if item and item:getFullType() == full then return item end
+    end
+    return nil
+end
+
+--- One worn thing for another, as the game does it when a hood goes up: same dirt, same wear.
+function FPVWear.swap(p, from, to)
+    local item = FPVWear.worn(p, from)
+    if not item then return false end
+    local new = ISClothingExtraAction.createItemNew(ISClothingExtraAction, item, instanceItem(to))
+    p:removeWornItem(item, false)
+    p:getInventory():Remove(item)
+    p:getInventory():AddItem(new)
+    p:setWornItem(new:getBodyLocation(), new)
+    triggerEvent("OnClothingUpdated", p)
+    return true
+end
+
+local function goggles(p, down)
+    if down then FPVWear.swap(p, "Base.FPVGoggles", "Base.FPVGogglesDown")
+    else FPVWear.swap(p, "Base.FPVGogglesDown", "Base.FPVGoggles") end
+end
+
+local function radio(p, held)
+    if held then FPVWear.swap(p, "Base.FPVRadio", "Base.FPVRadioHeld")
+    else FPVWear.swap(p, "Base.FPVRadioHeld", "Base.FPVRadio") end
+end
+
+function FPVWear.equipped(p)
+    return (FPVWear.worn(p, "Base.FPVGoggles") or FPVWear.worn(p, "Base.FPVGogglesDown")
+            or FPVWear.worn(p, "Base.FPVRadio") or FPVWear.worn(p, "Base.FPVRadioHeld")) ~= nil
+end
+
+-- ---------------------------------------------------------------- the pilot's pose
+
+ISFPVPilot = ISBaseTimedAction:derive("ISFPVPilot")
+
+function ISFPVPilot:isValid() return true end
+function ISFPVPilot:waitToStart() return false end
+
+--- Three parts: on, flying for as long as it lasts, and off. Each is a name in AnimSets/player/actions.
+function ISFPVPilot:start()
+    self.part, self.until_ = "on", getTimestampMs() + 2900
+    self:setActionAnim("FPV_Start")
+end
+
+function ISFPVPilot:animEvent(event)
+    if event == "FPV_goggles_closed" then goggles(self.character, true)
+    elseif event == "FPV_goggles_open" then goggles(self.character, false)
+    elseif event == "FPV_radio_in_hands" then radio(self.character, true)
+    elseif event == "FPV_radio_on_strap" then radio(self.character, false) end
+end
+
+function ISFPVPilot:update()
+    local now, flying = getTimestampMs(), FPVDroneJ.flying()
+    if self.part == "on" and now >= self.until_ then
+        -- Whatever the events did or did not do, from here on it is worn down and held.
+        goggles(self.character, true)
+        radio(self.character, true)
+        self.part = "flying"
+        self:setActionAnim("FPV_PilotActive")
+    elseif self.part == "flying" and not flying then
+        self.part, self.until_ = "off", now + 2600
+        self:setActionAnim("FPV_Stop")
+    elseif self.part == "off" and now >= self.until_ then
+        self:forceComplete()
+    end
+end
+
+local function undressed(p)
+    goggles(p, false)
+    radio(p, false)
+end
+
+function ISFPVPilot:stop()
+    undressed(self.character)
+    FPVWear.action = nil
+    ISBaseTimedAction.stop(self)
+end
+
+function ISFPVPilot:perform()
+    undressed(self.character)
+    FPVWear.action = nil
+    ISBaseTimedAction.perform(self)
+end
+
+function ISFPVPilot:new(p)
+    local o = ISBaseTimedAction.new(self, p)
+    o.stopOnWalk, o.stopOnRun, o.stopOnAim = false, false, false
+    o.maxTime = -1
+    return o
+end
+
+--- Goggles on first, if there are any: the view goes to the drone when they are down.
+local GOGGLES_MS = 900
+local outAt
+
+function FPVWear.out(go)
+    local p = getPlayer()
+    if not p or not FPVWear.equipped(p) then go() return end
+    if not FPVWear.action then
+        FPVWear.action = ISFPVPilot:new(p)
+        ISTimedActionQueue.clear(p)
+        ISTimedActionQueue.add(FPVWear.action)
+    end
+    outAt = { at = getTimestampMs() + GOGGLES_MS, go = go }
+end
+
+-- ---------------------------------------------------------------- on the backpack
+
+--- The hotbar's slots, one for every place on every kind of bag.
+for bag in pairs(FPVBackData) do
+    for place, p in pairs(FPVGear.PLACES) do
+        local id = FPVGear.slot(place, bag)
+        table.insert(ISHotbarAttachDefinition, { type = id, name = p.name, animset = "back", attachments = { [p.type] = id } })
+    end
+end
+
+--- The bag on the pilot's back, what kind it is, or nil.
+function FPVWear.bag(p)
+    local bag = p:getClothingItem_Back()
+    if not bag then return nil end
+    local path = ""
+    pcall(function() path = bag:getClothingItem():getModel(p:isFemale()) end)
+    return bag, FPVGear.kind(path)
+end
+
+--- Three more slots on whatever bag is worn, and the right picture of the drone in each.
+local dressed
+function FPVWear.backpack(p)
+    local bag, kind = FPVWear.bag(p)
+    if bag and dressed ~= bag then
+        dressed = bag
+        local list = ArrayList.new()
+        local had = bag:getAttachmentsProvided()
+        for i = 0, had and had:size() - 1 or -1 do
+            if not string.find(had:get(i), "^FPV_") then list:add(had:get(i)) end
+        end
+        for place in pairs(FPVGear.PLACES) do
+            if FPVGear.model(place, kind, p:isFemale()) ~= "" then list:add(FPVGear.slot(place, kind)) end
+        end
+        bag:setAttachmentsProvided(list)
+        local hotbar = getPlayerHotbar(p:getPlayerNum())
+        if hotbar then hotbar:refresh() end
+        print("[FPVDrone] backpack: " .. kind)
+    elseif not bag then
+        dressed = nil
+    end
+    -- Hung up it is another model: the drone with what holds it. Off the bag it is itself again.
+    local items = p:getInventory():getItems()
+    for i = 0, items:size() - 1 do
+        local item = items:get(i)
+        for place, where in pairs(FPVGear.PLACES) do
+            if item:getFullType() == where.item then
+                local hung = kind and item:getAttachedSlot() ~= -1
+                local want = hung and FPVGear.model(place, kind, p:isFemale()) or item:getScriptItem():getStaticModel()
+                if want and want ~= "" and item:getStaticModel() ~= want then
+                    item:setStaticModel(want)
+                    p:resetModelNextFrame()
+                end
+            end
+        end
+    end
+end
+
+local slow = 0
+Events.OnTick.Add(function()
+    local p = getPlayer()
+    if not p then return end
+    if outAt and getTimestampMs() >= outAt.at then
+        local go = outAt.go
+        outAt = nil
+        go()
+    end
+    slow = slow + 1
+    if slow < 15 then return end
+    slow = 0
+    local ok, err = pcall(FPVWear.backpack, p)
+    if not ok and FPVWear.said ~= err then
+        FPVWear.said = err
+        print("[FPVDrone] backpack: " .. tostring(err))
+    end
+end)
+
+-- ---------------------------------------------------------------- the bench
+
+--- Everything there is, into the pilot's own inventory.
+FPVWear.ALL = { "FPVDrone", "FPVWhoop", "FPVWhoopOrange", "FPVGoggles", "FPVRadio",
+                "FPVModuleGreen", "FPVModuleYellow", "FPVModuleRed", "FPVModuleBlue" }
+function FPVWear.giveAll()
+    local inv = getPlayer():getInventory()
+    for _, name in ipairs(FPVWear.ALL) do inv:AddItem("Base." .. name) end
+    return #FPVWear.ALL
+end

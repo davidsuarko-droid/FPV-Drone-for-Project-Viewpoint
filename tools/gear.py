@@ -1,0 +1,115 @@
+# -*- coding: utf-8 -*-
+"""Everything the game has to be told about the modeller's goggles, transmitter and backpack drones.
+
+    python tools/gear.py
+
+Reads models_X/fpv/back/back.json. Writes the ClothingItem files and their GUID table, the item
+and model scripts (scripts/FPVDrone_gear.txt) and the numbers for the backpacks as Lua
+(lua/shared/FPV_BackData.lua). All of it generated: change it here and run it again.
+"""
+import io, json, os, uuid
+
+ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'mod', '42', 'media')
+NS = uuid.UUID('6f1c7d0e-4a5b-4b7a-9a51-f9d0000d2026')
+
+
+def put(path, text):
+    p = os.path.join(ROOT, path)
+    os.makedirs(os.path.dirname(p), exist_ok=True)
+    io.open(p, 'w', encoding='utf-8', newline='\n').write(text)
+    print(path)
+
+
+# ---- worn: name, male and female model, bone
+WORN = [
+    ('FPV_Goggles_Open', 'goggles_{}_open', 'Bip01_Head'),
+    ('FPV_Goggles_Down', 'goggles_{}_closed', 'Bip01_Head'),
+    # The jacket fit: the one the modeller says sits on most things.
+    ('FPV_Radio_Strap', 'radio_worn_{}_jacket', 'Bip01_Spine1'),
+    ('FPV_Radio_Held', 'radio_pilot_{}_jacket', 'Bip01_Spine1'),
+]
+table = []
+for name, model, bone in WORN:
+    guid = str(uuid.uuid5(NS, name))
+    path = 'media/clothing/clothingItems/%s.xml' % name
+    put(path[6:], '''<?xml version="1.0" encoding="utf-8"?>
+<clothingItem>
+	<m_MaleModel>media\\models_X\\fpv\\gear\\fpv_%s.fbx</m_MaleModel>
+	<m_FemaleModel>media\\models_X\\fpv\\gear\\fpv_%s.fbx</m_FemaleModel>
+	<m_GUID>%s</m_GUID>
+	<m_Static>true</m_Static>
+	<m_AllowRandomHue>false</m_AllowRandomHue>
+	<m_AllowRandomTint>false</m_AllowRandomTint>
+	<m_AttachBone>%s</m_AttachBone>
+	<m_MasksFolder>none</m_MasksFolder>
+	<textureChoices>fpv\\fpv_gear</textureChoices>
+</clothingItem>
+''' % (model.format('m'), model.format('f'), guid, bone))
+    table.append('\t<files>\n\t\t<path>%s</path>\n\t\t<guid>%s</guid>\n\t</files>\n' % (path, guid))
+put('fileGuidTable.xml', '<?xml version="1.0" encoding="utf-8"?>\n<fileGuidTable>\n%s</fileGuidTable>\n' % ''.join(table))
+
+# ---- items and their models
+back = json.load(io.open(os.path.join(ROOT, 'models_X/fpv/back/back.json'), encoding='utf-8'))
+out = ['/* Made by tools/gear.py. Change it there. */\nmodule Base\n{\n']
+
+
+def model(name, mesh, texture, scale):
+    out.append('    model %s\n    {\n        mesh = %s,\n        texture = %s,\n        scale = %s,\n    }\n\n'
+               % (name, mesh, texture, scale))
+
+
+def item(name, **kw):
+    out.append('    item %s\n    {\n%s    }\n\n' % (name, ''.join('        %s = %s,\n' % kv for kv in kw.items())))
+
+
+GEAR = 'fpv/fpv_gear'
+model('FPVGogglesOpen', 'fpv/gear/fpv_goggles_item_open', GEAR, 0.9)
+model('FPVGogglesDown', 'fpv/gear/fpv_goggles_item_closed', GEAR, 0.9)
+model('FPVRadio', 'fpv/gear/fpv_radio', GEAR, 0.9)
+model('FPVWhoopParked', 'fpv/variants/whoop_props', 'fpv/fpv_drone', 1.1)
+model('FPVWhoopOrangeParked', 'fpv/variants/whoop_orange_props', 'fpv/fpv_drone', 1.1)
+for c in ('Green', 'Yellow', 'Red', 'Blue'):
+    model('FPVModule' + c, 'fpv/gear/fpv_module_' + c.lower(), 'fpv/fpv_module_' + c.lower(), 0.9)
+for name, m in back['models'].items():
+    # Hung from a rope the drone is drawn at the size the modeller gave for that.
+    model('FPVBack_' + name, 'fpv/back/' + name, 'fpv/fpv_back', 0.77 if name.startswith('hang') else 0.6545)
+
+goggles = dict(DisplayCategory='Electronics', ItemType='base:clothing', Weight=0.4, Icon='SafetyGoggles',
+               BloodLocation='Head', BodyLocation='base:maskeyes', CanHaveHoles='false', Cosmetic='true')
+item('FPVGoggles', DisplayName='FPV Goggles', ClothingItem='FPV_Goggles_Open', WorldStaticModel='FPVGogglesOpen',
+     ClothingItemExtra='Base.FPVGogglesDown', ClothingItemExtraOption='FPVGogglesDown',
+     ClothingExtraSubmenu='FPVGogglesUp', **goggles)
+item('FPVGogglesDown', DisplayName='FPV Goggles (down)', ClothingItem='FPV_Goggles_Down',
+     WorldStaticModel='FPVGogglesDown', ClothingItemExtra='Base.FPVGoggles', ClothingItemExtraOption='FPVGogglesUp',
+     ClothingExtraSubmenu='FPVGogglesDown', **goggles)
+radio = dict(DisplayCategory='Electronics', ItemType='base:clothing', Weight=0.7, Icon='WalkieTalkieBudget',
+             BodyLocation='fpvdrone:strap', CanHaveHoles='false', Cosmetic='true', WorldStaticModel='FPVRadio',
+             StaticModel='FPVRadio')
+item('FPVRadio', DisplayName='FPV Transmitter', ClothingItem='FPV_Radio_Strap', **radio)
+item('FPVRadioHeld', DisplayName='FPV Transmitter', ClothingItem='FPV_Radio_Held', **radio)
+for name, title, m, w in (('FPVWhoop', 'FPV Whoop', 'FPVWhoopParked', 0.05),
+                          ('FPVWhoopOrange', 'FPV Whoop (orange)', 'FPVWhoopOrangeParked', 0.05)):
+    item(name, DisplayCategory='Electronics', ItemType='base:normal', DisplayName=title, Weight=w, Icon='FPVDrone',
+         StaticModel=m, WorldStaticModel=m, AttachmentType=name)
+for c in ('Green', 'Yellow', 'Red', 'Blue'):
+    item('FPVModule' + c, DisplayCategory='Electronics', ItemType='base:normal', DisplayName='FPV Module (%s)' % c.lower(),
+         Weight=0.02, Icon='Receiver', WorldStaticModel='FPVModule' + c)
+out.append('}\n')
+put('scripts/FPVDrone_gear.txt', ''.join(out))
+
+# ---- where on which bag: bone space, male and female
+bags = dict(back['bags'])
+bags['default'] = back['default']
+lua = ['-- Made by tools/gear.py from models_X/fpv/back/back.json. Change it there.\n', 'FPVBackData = {\n']
+for key, b in bags.items():
+    lua.append('    ["%s"] = {\n' % key)
+    for g in ('M', 'F'):
+        lua.append('        %s = {\n' % g)
+        for slot, v in (b.get(g) or b['M']).items():
+            lua.append('            %s = { model = "FPVBack_%s", at = { %s }, turn = { %s } },\n' % (
+                slot, v['model'], ', '.join('%.4f' % x for x in v['offset']),
+                ', '.join('%.1f' % x for x in v['rotate_guess'])))
+        lua.append('        },\n')
+    lua.append('    },\n')
+lua.append('}\n')
+put('lua/shared/FPV_BackData.lua', ''.join(lua))

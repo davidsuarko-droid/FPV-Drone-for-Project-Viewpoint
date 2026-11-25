@@ -56,6 +56,9 @@ public final class LuaSmokeTest {
         "mod/42/media/lua/client/FPV_Setup.lua",
         "mod/42/media/lua/client/FPV_OSD.lua",
         "mod/42/media/lua/client/FPV_Boom.lua",
+        "mod/42/media/lua/shared/FPV_BackData.lua",
+        "mod/42/media/lua/shared/FPV_Gear.lua",
+        "mod/42/media/lua/client/FPV_Wear.lua",
     };
 
     private static Object thread;
@@ -188,6 +191,47 @@ public final class LuaSmokeTest {
                 "furniture");
         check("a table, a chair, the floor beside the chair, and a fridge", is("__stands", 1));
 
+        // The backpack: every place on every kind of bag, for both bodies, with numbers on it.
+        run("local n, bad = 0, 0 "
+                + "for bag, sexes in pairs(FPVBackData) do for place in pairs(FPVGear.PLACES) do "
+                + "  for _, sex in ipairs({ 'M', 'F' }) do "
+                + "    if sexes[sex][place] then n = n + 1 "
+                + "      local a = __attachments[sex .. FPVGear.slot(place, bag)] "
+                + "      if not a or a.bone ~= 'Bip01_BackPack' or not a.at.x or not a.turn.z then bad = bad + 1 end end "
+                + "  end end end __hung, __unhung = n, bad "
+                + "__kinds = (FPVGear.kind('media\\\\models_X\\\\Skinned\\\\BackPacks\\\\M_SchoolBag') == 'schoolbag' "
+                + "  and FPVGear.kind('skinned/backpacks/F_Alice_Pack.fbx') == 'alice_pack' "
+                + "  and FPVGear.kind('some/mod/Bag') == 'default' and FPVGear.kind(nil) == 'default' "
+                + "  and FPVGear.model('drone', 'schoolbag', true) == 'Base.FPVBack_drone_on_schoolbag') and 1 or 0", "backpack");
+        check("every place on every bag has an attachment on both bodies, " + rawget.invoke(env, "__hung"),
+                is("__unhung", 0) && (Double) rawget.invoke(env, "__hung") > 60);
+        check("a bag is known by its model, and a stranger is the default", is("__kinds", 1));
+
+        // The goggles: on the pilot the drone waits for them, without them it does not.
+        run("local p = { items = {} } "
+                + "local function thing(full) return { getFullType = function() return full end, getBodyLocation = function() return full end } end "
+                + "local worn = { thing('Base.FPVGoggles'), thing('Base.FPVRadio') } "
+                + "p.getWornItems = function() return { size = function() return #worn end, "
+                + "  get = function(_, i) return { getItem = function() return worn[i + 1] end } end } end "
+                + "p.removeWornItem = function(_, item) local k = {} for _, w in ipairs(worn) do if w ~= item then k[#k + 1] = w end end worn = k end "
+                + "p.setWornItem = function(_, _, item) worn[#worn + 1] = item end "
+                + "p.getInventory = function() return { Remove = function() end, AddItem = function() end } end "
+                + "local made, player = instanceItem, getPlayer instanceItem = function(full) return thing(full) end "
+                + "getPlayer = function() return p end triggerEvent = function() end "
+                + "local now = 1000 local clock = getTimestampMs getTimestampMs = function() return now end "
+                + "__went = 0 __anims = '' __flying = false "
+                + "FPVWear.out(function() __went = __went + 1 end) __before = __went "
+                + "local a = __queued a:start() a:animEvent('FPV_goggles_closed') "
+                + "__down = FPVWear.worn(p, 'Base.FPVGogglesDown') and 1 or 0 "
+                + "__flying = true now = 5000 a:update() a:update() __flying = false a:update() now = 9000 a:update() "
+                + "a:perform() __up = (FPVWear.worn(p, 'Base.FPVGoggles') and FPVWear.worn(p, 'Base.FPVRadio')) and 1 or 0 "
+                + "worn = {} __bare = 0 FPVWear.out(function() __bare = __bare + 1 end) "
+                + "instanceItem, getPlayer, getTimestampMs = made, player, clock", "goggles");
+        check("with goggles on, the drone waits for them; with none it does not", is("__before", 0) && is("__bare", 1));
+        check("down they go, and up again with the transmitter on its strap", is("__down", 1) && is("__up", 1));
+        check("on, flying, off, and it ends: " + rawget.invoke(env, "__anims"),
+                "FPV_Start FPV_PilotActive FPV_Stop ".equals(rawget.invoke(env, "__anims")) && is("__completed", 1));
+
         run("local n = FPVDrone.nextPayload "
                 + "__load = (n(0, false) == 1 and n(1, false) == 0 and n(2, false) == 0 "
                 + "and n(0, true) == 0 and n(1, true) == 2 and n(2, true) == 1) and 1 or 0", "F6");
@@ -263,7 +307,7 @@ public final class LuaSmokeTest {
                 "for i = 1, #FPVDebug.builds do hit('build' .. i) end",
                 "for i = 1, 4 do hit('mark' .. i); hit('go' .. i) end",
                 "for i = 1, 4 do hit('wx' .. i) end",
-                "hit('pack'); hit('uncrash'); hit('park'); hit('unpark'); hit('watch'); hit('watch'); hit('endless'); hit('endless'); hit('bomber'); for i = 1, 9 do hit('kind') end",
+                "hit('pack'); hit('uncrash'); hit('park'); hit('unpark'); hit('watch'); hit('watch'); hit('endless'); hit('endless'); hit('bomber'); for i = 1, 9 do hit('kind') end; hit('give')",
                 "w:render(); hit('hit')",
                 "w.page = 1",
                 "w:render()",
@@ -395,6 +439,7 @@ public final class LuaSmokeTest {
              + "  snow = function(d) __snow = d end,\n"
              + "  snowTracks = function() local t = __tracks or '' __tracks = '' return t end,\n"
              + "  blast = function() __blasts = (__blasts or 0) + 1 end,\n"
+             + "  takeAsked = function() local a = __asksOut == true __asksOut = false return a end,\n"
              + "  worldFacts = function(_, _, _, _, e) __edges = e end,\n"
              + "  radioStatus = function() return 'no radio' end,\n"
              + "  keyboardMode = function() return true end,\n"

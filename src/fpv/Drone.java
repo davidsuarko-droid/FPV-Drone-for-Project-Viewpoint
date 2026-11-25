@@ -573,6 +573,7 @@ public final class Drone {
     public static void pilot(double x, double y, double level, double yawDeg) {
         pilotX = x; pilotY = y; pilotLevel = level; pilotYaw = yawDeg;
         pilotKnown = true;
+        luaSeen = System.nanoTime();
     }
 
     /** Arrow keys in flight: the camera tilt on the frame and how wide the lens is. */
@@ -1932,10 +1933,22 @@ public final class Drone {
         return true;
     }
 
+    private static volatile boolean askedOut;
+    private static volatile long luaSeen = System.nanoTime() - 10_000_000_000L;
+
+    /** Whether the switch has asked for the drone since Lua last looked. */
+    static boolean takeAsked() {
+        boolean a = askedOut;
+        askedOut = false;
+        return a;
+    }
+
     private static void toggleSwitch() {
         if (!radio.connected() || !radio.hasToggleSource()) return;
         if (!flick(radio.toggleOn(), System.nanoTime() / 1e9)) return;
         if (!flying) {
+            // The pilot puts the goggles on first, and Lua is who can do that.
+            if (System.nanoTime() - luaSeen < 1_000_000_000L) { askedOut = true; return; }
             // The same thing F8 does: a drone lying in the world is connected to, not replaced.
             if (parked) {
                 resume();

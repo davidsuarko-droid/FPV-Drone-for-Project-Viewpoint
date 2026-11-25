@@ -1,0 +1,302 @@
+/* Made by tools/gear.py. Change it there. */
+module Base
+{
+    model FPVGogglesOpen
+    {
+        mesh = fpv/gear/fpv_goggles_item_open,
+        texture = fpv/fpv_gear,
+        scale = 0.9,
+    }
+
+    model FPVGogglesDown
+    {
+        mesh = fpv/gear/fpv_goggles_item_closed,
+        texture = fpv/fpv_gear,
+        scale = 0.9,
+    }
+
+    model FPVRadio
+    {
+        mesh = fpv/gear/fpv_radio,
+        texture = fpv/fpv_gear,
+        scale = 0.9,
+    }
+
+    model FPVWhoopParked
+    {
+        mesh = fpv/variants/whoop_props,
+        texture = fpv/fpv_drone,
+        scale = 1.1,
+    }
+
+    model FPVWhoopOrangeParked
+    {
+        mesh = fpv/variants/whoop_orange_props,
+        texture = fpv/fpv_drone,
+        scale = 1.1,
+    }
+
+    model FPVModuleGreen
+    {
+        mesh = fpv/gear/fpv_module_green,
+        texture = fpv/fpv_module_green,
+        scale = 0.9,
+    }
+
+    model FPVModuleYellow
+    {
+        mesh = fpv/gear/fpv_module_yellow,
+        texture = fpv/fpv_module_yellow,
+        scale = 0.9,
+    }
+
+    model FPVModuleRed
+    {
+        mesh = fpv/gear/fpv_module_red,
+        texture = fpv/fpv_module_red,
+        scale = 0.9,
+    }
+
+    model FPVModuleBlue
+    {
+        mesh = fpv/gear/fpv_module_blue,
+        texture = fpv/fpv_module_blue,
+        scale = 0.9,
+    }
+
+    model FPVBack_drone_on_schoolbag
+    {
+        mesh = fpv/back/drone_on_schoolbag,
+        texture = fpv/fpv_back,
+        scale = 0.6545,
+    }
+
+    model FPVBack_drone_on_hikingbag
+    {
+        mesh = fpv/back/drone_on_hikingbag,
+        texture = fpv/fpv_back,
+        scale = 0.6545,
+    }
+
+    model FPVBack_drone_on_bighikingbag
+    {
+        mesh = fpv/back/drone_on_bighikingbag,
+        texture = fpv/fpv_back,
+        scale = 0.6545,
+    }
+
+    model FPVBack_drone_on_alice_pack
+    {
+        mesh = fpv/back/drone_on_alice_pack,
+        texture = fpv/fpv_back,
+        scale = 0.6545,
+    }
+
+    model FPVBack_drone_on_hydrationbackpack
+    {
+        mesh = fpv/back/drone_on_hydrationbackpack,
+        texture = fpv/fpv_back,
+        scale = 0.6545,
+    }
+
+    model FPVBack_drone_on_crudeleatherbag
+    {
+        mesh = fpv/back/drone_on_crudeleatherbag,
+        texture = fpv/fpv_back,
+        scale = 0.6545,
+    }
+
+    model FPVBack_drone_on_duffelbag
+    {
+        mesh = fpv/back/drone_on_duffelbag,
+        texture = fpv/fpv_back,
+        scale = 0.6545,
+    }
+
+    model FPVBack_drone_on_craftedframepack_small
+    {
+        mesh = fpv/back/drone_on_craftedframepack_small,
+        texture = fpv/fpv_back,
+        scale = 0.6545,
+    }
+
+    model FPVBack_drone_on_craftedframepack_lrg
+    {
+        mesh = fpv/back/drone_on_craftedframepack_lrg,
+        texture = fpv/fpv_back,
+        scale = 0.6545,
+    }
+
+    model FPVBack_drone_on_craftedframepack_lrg2
+    {
+        mesh = fpv/back/drone_on_craftedframepack_lrg2,
+        texture = fpv/fpv_back,
+        scale = 0.6545,
+    }
+
+    model FPVBack_drone_on_craftedframepack_lrg3
+    {
+        mesh = fpv/back/drone_on_craftedframepack_lrg3,
+        texture = fpv/fpv_back,
+        scale = 0.6545,
+    }
+
+    model FPVBack_drone_on_universal
+    {
+        mesh = fpv/back/drone_on_universal,
+        texture = fpv/fpv_back,
+        scale = 0.6545,
+    }
+
+    model FPVBack_hang_drone
+    {
+        mesh = fpv/back/hang_drone,
+        texture = fpv/fpv_back,
+        scale = 0.77,
+    }
+
+    model FPVBack_hang_whoop
+    {
+        mesh = fpv/back/hang_whoop,
+        texture = fpv/fpv_back,
+        scale = 0.77,
+    }
+
+    model FPVBack_hang_whoop_orange
+    {
+        mesh = fpv/back/hang_whoop_orange,
+        texture = fpv/fpv_back,
+        scale = 0.77,
+    }
+
+    item FPVGoggles
+    {
+        DisplayName = FPV Goggles,
+        ClothingItem = FPV_Goggles_Open,
+        WorldStaticModel = FPVGogglesOpen,
+        ClothingItemExtra = Base.FPVGogglesDown,
+        ClothingItemExtraOption = FPVGogglesDown,
+        ClothingExtraSubmenu = FPVGogglesUp,
+        DisplayCategory = Electronics,
+        ItemType = base:clothing,
+        Weight = 0.4,
+        Icon = SafetyGoggles,
+        BloodLocation = Head,
+        BodyLocation = base:maskeyes,
+        CanHaveHoles = false,
+        Cosmetic = true,
+    }
+
+    item FPVGogglesDown
+    {
+        DisplayName = FPV Goggles (down),
+        ClothingItem = FPV_Goggles_Down,
+        WorldStaticModel = FPVGogglesDown,
+        ClothingItemExtra = Base.FPVGoggles,
+        ClothingItemExtraOption = FPVGogglesUp,
+        ClothingExtraSubmenu = FPVGogglesDown,
+        DisplayCategory = Electronics,
+        ItemType = base:clothing,
+        Weight = 0.4,
+        Icon = SafetyGoggles,
+        BloodLocation = Head,
+        BodyLocation = base:maskeyes,
+        CanHaveHoles = false,
+        Cosmetic = true,
+    }
+
+    item FPVRadio
+    {
+        DisplayName = FPV Transmitter,
+        ClothingItem = FPV_Radio_Strap,
+        DisplayCategory = Electronics,
+        ItemType = base:clothing,
+        Weight = 0.7,
+        Icon = WalkieTalkieBudget,
+        BodyLocation = fpvdrone:strap,
+        CanHaveHoles = false,
+        Cosmetic = true,
+        WorldStaticModel = FPVRadio,
+        StaticModel = FPVRadio,
+    }
+
+    item FPVRadioHeld
+    {
+        DisplayName = FPV Transmitter,
+        ClothingItem = FPV_Radio_Held,
+        DisplayCategory = Electronics,
+        ItemType = base:clothing,
+        Weight = 0.7,
+        Icon = WalkieTalkieBudget,
+        BodyLocation = fpvdrone:strap,
+        CanHaveHoles = false,
+        Cosmetic = true,
+        WorldStaticModel = FPVRadio,
+        StaticModel = FPVRadio,
+    }
+
+    item FPVWhoop
+    {
+        DisplayCategory = Electronics,
+        ItemType = base:normal,
+        DisplayName = FPV Whoop,
+        Weight = 0.05,
+        Icon = FPVDrone,
+        StaticModel = FPVWhoopParked,
+        WorldStaticModel = FPVWhoopParked,
+        AttachmentType = FPVWhoop,
+    }
+
+    item FPVWhoopOrange
+    {
+        DisplayCategory = Electronics,
+        ItemType = base:normal,
+        DisplayName = FPV Whoop (orange),
+        Weight = 0.05,
+        Icon = FPVDrone,
+        StaticModel = FPVWhoopOrangeParked,
+        WorldStaticModel = FPVWhoopOrangeParked,
+        AttachmentType = FPVWhoopOrange,
+    }
+
+    item FPVModuleGreen
+    {
+        DisplayCategory = Electronics,
+        ItemType = base:normal,
+        DisplayName = FPV Module (green),
+        Weight = 0.02,
+        Icon = Receiver,
+        WorldStaticModel = FPVModuleGreen,
+    }
+
+    item FPVModuleYellow
+    {
+        DisplayCategory = Electronics,
+        ItemType = base:normal,
+        DisplayName = FPV Module (yellow),
+        Weight = 0.02,
+        Icon = Receiver,
+        WorldStaticModel = FPVModuleYellow,
+    }
+
+    item FPVModuleRed
+    {
+        DisplayCategory = Electronics,
+        ItemType = base:normal,
+        DisplayName = FPV Module (red),
+        Weight = 0.02,
+        Icon = Receiver,
+        WorldStaticModel = FPVModuleRed,
+    }
+
+    item FPVModuleBlue
+    {
+        DisplayCategory = Electronics,
+        ItemType = base:normal,
+        DisplayName = FPV Module (blue),
+        Weight = 0.02,
+        Icon = Receiver,
+        WorldStaticModel = FPVModuleBlue,
+    }
+
+}

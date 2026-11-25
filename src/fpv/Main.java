@@ -34,10 +34,10 @@ public final class Main {
      * and a version that lies is worse than no version at all.
      */
     /** Series and build count, written here by build.ps1. Do not edit by hand. */
-    public static final String VERSION = "0.5.167";
+    public static final String VERSION = "0.5.169";
 
     /** The commit it was built from, with a + if the working copy had changes. */
-    public static final String BUILD = "e653b5a+";
+    public static final String BUILD = "c3d0751+";
     private static boolean attached;
 
     public static void main(String[] args) {
@@ -214,6 +214,11 @@ public final class Main {
     /** "x,y;" for every square of snow the drone has come down in since this was last asked. */
     public static String snowTracks() {
         try { return Drone.takeTracks(); } catch (Throwable t) { error("snowTracks", t); return ""; }
+    }
+
+    /** Whether the switch on the transmitter has asked for the drone, once for each time it has. */
+    public static boolean takeAsked() {
+        try { return Drone.takeAsked(); } catch (Throwable t) { error("takeAsked", t); return false; }
     }
 
     /** Make the drone that is lying somewhere beep. */
