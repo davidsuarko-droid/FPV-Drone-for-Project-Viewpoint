@@ -248,6 +248,25 @@ public final class LuaSmokeTest {
         check("on, flying, off, and it ends: " + rawget.invoke(env, "__anims"),
                 "FPV_Start FPV_PilotActive FPV_Stop ".equals(rawget.invoke(env, "__anims")) && is("__completed", 1));
 
+        // The motors: a Whoop has its own, anyone else's over the wire too, and the rest are the five inch.
+        run("local world, send, client = getWorld, sendClientCommand, isClient local song, off "
+                + "local e = { setPos = function() end, setPitch = function() end, setVolume = function() end, "
+                + "  playSoundLooped = function(_, name) song = name return 1 end, stopSound = function() off = (off or 0) + 1 end } "
+                + "getWorld = function() return { getFreeEmitter = function() return e end } end "
+                + "local function hear(kind) song = nil FPVSound.seen('x', { x = 5, y = 5, z = 0, throttle = 50, armed = true, kind = kind }) return song end "
+                + "local a = hear('FPVBleatley') == 'FPVDroneMotor' local same = hear('FPVBleatley') == nil and not off "
+                + "local b = hear('FPVTablas') == 'FPVDroneMotorWhoop' and off == 1 local c = hear('FPVPillBody') == nil "
+                + "local d = hear(nil) == 'FPVDroneMotor' FPVSound.gone('x') "
+                + "local sent sendClientCommand = function(_, _, args) sent = args end isClient = function() return true end "
+                + "FPVNet.mine({ x = 1, y = 1, z = 0, throttle = 1, armed = true, kind = 'FPVTablas' }) "
+                + "song = nil local args = sent args.owner = 'other' "
+                + "for _, h in ipairs(__handlers) do if h.name == 'OnServerCommand' then h.fn('FPVDrone', 'state', args) end end "
+                + "FPVSound.gone('other') local far = song == 'FPVDroneMotorWhoop' "
+                + "getWorld, sendClientCommand, isClient = world, send, client "
+                + "__motors = (a and same and b and c and d) and 1 or 0 __wire = far and 1 or 0", "motors");
+        check("each drone has its own motors, and changes them when it is another drone", is("__motors", 1));
+        check("and over the wire too", is("__wire", 1));
+
         run("local n = FPVDrone.nextPayload "
                 + "__load = (n(0, false) == 1 and n(1, false) == 0 and n(2, false) == 0 "
                 + "and n(0, true) == 0 and n(1, true) == 2 and n(2, true) == 1) and 1 or 0", "F6");

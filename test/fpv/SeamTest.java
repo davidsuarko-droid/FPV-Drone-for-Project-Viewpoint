@@ -216,6 +216,12 @@ public final class SeamTest {
         Set<String> lua = new LinkedHashSet<>();
         add(lua, read(Path.of("mod", "42", "media", "lua")), "Base\\.(FPV\\w+)");
         for (String n : lua) { seen++; if (!items.contains(n) && !n.startsWith("FPVBack") ) missing.add("item " + n); }
+        Set<String> sounds = new LinkedHashSet<>(), clips = new LinkedHashSet<>(), played = new LinkedHashSet<>();
+        add(sounds, scripts, "\\bsound (\\w+)");
+        add(clips, scripts, "file = media/([^,\\s]+),");
+        for (String n : clips) { seen++; if (!have.contains(n.toLowerCase())) missing.add(n); }
+        add(played, Files.readString(media.resolve(Path.of("lua", "client", "FPV_Sound.lua"))), "\"(FPVDrone\\w+)\"");
+        for (String n : played) { seen++; if (!sounds.contains(n)) missing.add("sound " + n); }
         // The game loads no animation without a mesh, a material and bones: tools/anim_mesh.py.
         List<String> bare = new ArrayList<>();
         int anims = 0;

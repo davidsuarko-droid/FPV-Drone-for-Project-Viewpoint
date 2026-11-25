@@ -25,10 +25,7 @@ import java.util.Random;
 /**
  * Makes the mod's sounds, so nothing has to be shipped from anywhere else.
  *
- * A quadcopter is four small propellers, and what you hear is the blades passing: a tone at the
- * blade-pass frequency with its harmonics, over the broadband rush of the air they throw down.
- * That is what this writes - a few seconds of it, an exact number of cycles long so it loops with
- * no click, and the game shifts its pitch with the throttle at runtime.
+ * Not the motors: those are tools/make_motor.py.
  *
  *   javac -d out tools/MakeSounds.java && java -cp out MakeSounds mod/42/media/sound
  */
@@ -38,72 +35,9 @@ public final class MakeSounds {
     public static void main(String[] args) throws IOException {
         Path dir = Paths.get(args.length > 0 ? args[0] : "mod/42/media/sound");
         Files.createDirectories(dir);
-        Files.write(dir.resolve("fpv_motor.wav"), wav(motor()));
         Files.write(dir.resolve("fpv_crash.wav"), wav(crash()));
         Files.write(dir.resolve("fpv_static.wav"), wav(staticBurst()));
         System.out.println("written to " + dir.toAbsolutePath());
-    }
-
-    /** Three seconds of four motors, loopable. */
-    private static double[] motor() {
-        // Four motors, but not four equal voices.
-        //
-        // Summing four copies of the same harmonic series a few hertz apart is what a quad
-        // really is, and it is also a tremolo: the copies drift in and out of step and the
-        // loudness swings between nothing and four times. Measured, the old mix pulsed by 160%
-        // of its own level about twelve times a second - which is heard as the sound stuttering,
-        // and no amount of work on the 3D side could have fixed it.
-        //
-        // So one motor carries the note, with its whole series, and the other three add only
-        // their upper harmonics, quietly. The loudest part of the sound no longer beats at all;
-        // what is left shimmers at around twenty hertz, which the ear takes as grain rather than
-        // as stutter. Measured: 36%, and up where it belongs.
-        double lead = 317.0;                        // 5 inch two blade prop, about 9500 rpm
-        double[] others = { 323.5, 311.0, 329.0 };
-        double[] leadHarmonics = { 1.0, 0.55, 0.32, 0.22, 0.14, 0.09 };
-        double[] otherHarmonics = { 0, 0.14, 0.10, 0.07, 0.05 };   // no fundamental: that is the
-                                                                   // part that must stay steady
-        double seconds = 3;
-        int n = (int) (RATE * seconds);
-        double[] out = new double[n];
-        Random rnd = new Random(11);
-
-        // Partials, each with a phase of its own: starting them all at zero piles every crest on
-        // the same instant and makes the clip louder at the seam than anywhere else.
-        java.util.List<double[]> parts = new java.util.ArrayList<>();   // {frequency, level, phase}
-        for (int h = 0; h < leadHarmonics.length; h++) {
-            // A whole number of cycles over the whole buffer, so the loop joins with no click;
-            // over three seconds that still leaves a third of a hertz of room.
-            parts.add(new double[]{ Math.round(lead * (h + 1) * seconds) / seconds,
-                                    leadHarmonics[h], rnd.nextDouble() * 2 * Math.PI });
-        }
-        for (double f0 : others) {
-            for (int h = 1; h < otherHarmonics.length; h++) {
-                parts.add(new double[]{ Math.round(f0 * (h + 1) * seconds) / seconds,
-                                        otherHarmonics[h], rnd.nextDouble() * 2 * Math.PI });
-            }
-        }
-
-        double hiss = 0, rumble = 0;
-        for (int i = 0; i < n; i++) {
-            double t = (double) i / RATE;
-            double v = 0;
-            for (double[] part : parts) {
-                v += part[1] * Math.sin(2 * Math.PI * part[0] * t + part[2]);
-            }
-            v /= 2.6;
-
-            // The air they throw down - a trace of it, no more. This used to carry a rumble at
-            // half the weight of the motors themselves, which was the dirt heard inside the note.
-            double white = rnd.nextDouble() * 2 - 1;
-            hiss += (white - hiss) * 0.45;
-            rumble += (white - rumble) * 0.04;
-            v += hiss * 0.03 + rumble * 0.06;
-            out[i] = v;
-        }
-        crossfadeSeam(out, 1800);
-        normalise(out, 0.82);
-        return out;
     }
 
     /** A short crack and tumble for hitting something. */
@@ -191,15 +125,6 @@ public final class MakeSounds {
         }
         normalise(out, 0.92);
         return out;
-    }
-
-    /** Fade the end of the buffer into its own start, so a loop has no click at the join. */
-    private static void crossfadeSeam(double[] buf, int fade) {
-        for (int i = 0; i < fade; i++) {
-            double k = (double) i / fade;
-            int tail = buf.length - fade + i;
-            buf[tail] = buf[tail] * (1 - k) + buf[i] * k;
-        }
     }
 
     private static void normalise(double[] buf, double peak) {

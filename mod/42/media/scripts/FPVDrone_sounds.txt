@@ -1,8 +1,9 @@
 module Base
 {
-    /* The motors. Three seconds of blade pass, looped and pitched at runtime by the throttle:
+    /* The motors. Four seconds of blade pass, looped and pitched at runtime by the throttle:
        a quad's note climbs with the revs, so the clip is a lazy idle and the game stretches it.
-       Written by tools/MakeSounds.java - nothing here is shipped from anywhere else. */
+       Written by tools/make_motor.py - nothing here is shipped from anywhere else. Which drone
+       plays which: FPV_Sound.lua. */
     sound FPVDroneMotor
     {
         category = Item,
@@ -10,6 +11,18 @@ module Base
         clip
         {
             file = media/sound/fpv_motor.wav,
+            distanceMax = 55,
+            volume = 0.5,
+        }
+    }
+
+    sound FPVDroneMotorWhoop
+    {
+        category = Item,
+        loop = true,
+        clip
+        {
+            file = media/sound/fpv_motor_whoop.wav,
             distanceMax = 55,
             volume = 0.5,
         }

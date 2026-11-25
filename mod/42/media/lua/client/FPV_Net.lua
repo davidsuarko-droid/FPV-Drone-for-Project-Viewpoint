@@ -41,7 +41,7 @@ function FPVNet.mine(s)
     lastSent = now
     sendClientCommand(MODULE, "state", {
         x = s.x, y = s.y, z = s.z, throttle = s.throttle,
-        armed = s.armed and 1 or 0,
+        armed = s.armed and 1 or 0, kind = s.kind,
     })
 end
 
@@ -54,7 +54,7 @@ Events.OnServerCommand.Add(function(module, command, args)
     if command == "state" then
         FPVSound.seen(owner, {
             x = args.x or 0, y = args.y or 0, z = args.z or 0,
-            throttle = args.throttle or 0, armed = args.armed == 1,
+            throttle = args.throttle or 0, armed = args.armed == 1, kind = args.kind,
         })
     elseif command == "gone" then
         FPVSound.gone(owner)

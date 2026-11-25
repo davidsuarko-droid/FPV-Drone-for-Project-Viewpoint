@@ -1380,6 +1380,7 @@ local function soundTick(flying)
     local s = {
         x = T.wx or 0, y = T.wy or 0, z = T.wlevel or 0,
         throttle = T.thr or 0, armed = T.armed == 1,
+        kind = "FPVBleatley",           -- the only one that flies
     }
     FPVSound.seen(owner, s)
     FPVNet.mine(s)

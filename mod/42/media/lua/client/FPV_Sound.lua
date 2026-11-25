@@ -35,6 +35,9 @@ local QUIET = 0.08              -- the floor, so your own drone is always just a
 local LOUDEST = 0.55            -- how loud it gets at full throttle right next to you
 local FORGET_AFTER = 2000       -- ms without word of a drone before its sound is dropped
 
+--- The motors of each drone, by the type of its item. Anything else sounds like the five inch.
+local MOTORS = { FPVTablas = "FPVDroneMotorWhoop", FPVPillBody = "FPVDroneMotorWhoop" }
+
 local heard = {}                -- [owner] = { emitter, sound, revs, seen, pos }
 
 --- Seconds since this drone was last heard about, so the easings below mean the same at any
@@ -108,7 +111,7 @@ end
 --- Tell the layer about one drone. Call it every frame for your own; call it whenever word
 --- arrives for someone else's. owner is any stable key - a username will do.
 --- @param owner string
---- @param s table { x, y, z, throttle 0..100, armed boolean, crashed boolean }
+--- @param s table { x, y, z, throttle 0..100, armed boolean, crashed boolean, kind item type }
 function FPVSound.seen(owner, s)
     local one = heard[owner]
     if not one then
@@ -124,6 +127,10 @@ function FPVSound.seen(owner, s)
         return
     end
 
+    local motor = MOTORS[s.kind] or "FPVDroneMotor"
+    if one.sound and one.motor ~= motor then stop(one) end
+    one.motor = motor
+
     local dt = since(one)
     local sx, sy, sz, far = placeFor(one, s.x, s.y, s.z, dt)
 
@@ -138,9 +145,9 @@ function FPVSound.seen(owner, s)
     pcall(function() one.emitter:setPos(sx, sy, sz) end)
 
     if not one.sound then
-        local ok, h = pcall(function() return one.emitter:playSoundLooped("FPVDroneMotor") end)
+        local ok, h = pcall(function() return one.emitter:playSoundLooped(motor) end)
         if not (ok and h) then
-            ok, h = pcall(function() return one.emitter:playSound("FPVDroneMotor") end)
+            ok, h = pcall(function() return one.emitter:playSound(motor) end)
         end
         one.sound = (ok and h) or nil
         if not one.sound then
