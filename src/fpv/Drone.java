@@ -1875,18 +1875,15 @@ public final class Drone {
     private static Boolean oneWas;
 
     /**
-     * Up lets it go. What has to be lit first is lit by up and let go by down. On the flick and
-     * not on the position: a switch left up at take-off would drop it the moment the ten seconds
-     * were over.
+     * One is off, three is let go, whatever hangs there: it is made live as it leaves, lit or
+     * switched on. On the flick and not on the position: a switch left up at take-off would drop
+     * it the moment the ten seconds were over.
      */
     static void oneSwitch(boolean up) {
         boolean moved = flying && oneWas != null && oneWas != up;
         oneWas = flying ? up : null;
         if (!moved || payload == 0) return;
-        int how = charge.what().how();
-        boolean burns = how == Payload.LIT || how == Payload.CLOCK;
-        if (up && payload == 1 && !payloadFromPilot(2).isEmpty()) return;
-        if (burns ? !up && charge.lit() : up) drop();
+        if (up && payloadFromPilot(2).isEmpty()) drop();
     }
 
     /**

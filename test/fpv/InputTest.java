@@ -396,7 +396,7 @@ public final class InputTest {
         java.lang.reflect.Field f = Drone.class.getDeclaredField("flightSeconds");
         f.setAccessible(true);
         Drone.armNear = 0;
-        for (int kind : new int[] { 1, 4, 8 }) {
+        for (int kind : new int[] { 1, 4, 5, 8 }) {
             Drone.choose(kind);
             Drone.loose.clear();
             Drone.launch(100, 100, 0, 0);
@@ -414,11 +414,10 @@ public final class InputTest {
             Drone.oneSwitch(false);
             f.setDouble(null, 60);
             Drone.oneSwitch(true);
-            if (kind == 4) {
-                check("a Molotov is lit by up", Drone.payload() == 2 && Drone.charge.lit());
-                Drone.oneSwitch(false);
-            }
-            check(kind + ": and it is let go", Drone.payload() == 0 && Drone.loose.kind == kind);
+            check(kind + ": up lets it go", Drone.payload() == 0 && Drone.loose.kind == kind);
+            check(kind + ": and it leaves live", kind == 1 ? Drone.loose.knocked() : Drone.loose.fuse > 0);
+            Drone.oneSwitch(false);
+            check(kind + ": and down does nothing more", Drone.loose.kind == kind);
             Drone.loose.clear();
             Drone.land();
         }

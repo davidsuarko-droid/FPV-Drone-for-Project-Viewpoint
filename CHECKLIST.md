@@ -127,7 +127,7 @@
 | Г7 | Будильник и Siren: тумблер вверх — через 5 с звенит минуту, вниз — замолчал; Siren слышно издалека; уводят зомби | 🔧 | `Payload.java` «an alarm made live rings in five seconds» `FPV_Boom.lua#ring` «rings for a minute and does not go off» |
 | Г8 | С грузом тяжелее | ❔ | «with a pipe bomb on it climbs slower» |
 | Г9 | Клавиша Payload (по умолчанию не назначена): на земле вешает груз, в полёте взводит, не теряет | 🔧 | `FPV_OSD.lua#nextPayload` «F6 hangs it on the ground and makes it live in the air» |
-| Г10 | Один тумблер на всё: Kamikaze — взводит, взрыв от удара; Drop (Lifter) — сбрасывает; Molotov вверх поджёг, вниз сбросил | 🔧 | `Drone.java#oneSwitch` `Drone.java#oneControl` `Drone.java#payloadSwitch` «: a switch left up at take-off lets nothing go» «a Molotov is lit by up» |
+| Г10 | Один тумблер на всё: Kamikaze — взводит, взрыв от удара; Drop (Lifter) — сбрасывает, и груз уже активен (горит, звенит); положение 1 — выключено, 3 — включено | 🔧 | `Drone.java#oneSwitch` `Drone.java#oneControl` `Drone.java#payloadSwitch` «: a switch left up at take-off lets nothing go» «: and it leaves live» |
 
 ## Снаряжение
 
