@@ -87,7 +87,7 @@ public final class OverlayTest {
         int flash = 0, late = 0, under = 0;
         double far = 0;
         for (int i = 0; i < Blast.PIECES; i++) {
-            if (Blast.piece(i, 0.05) != null) flash++;
+            if (Blast.piece(i, 0.05) != null && (Blast.part(i) & Blast.ALL) != 0) flash++;
             if (Blast.piece(i, 6.0) != null) late++;
             for (double t = 0; t < 6; t += 0.05) {
                 double[] piece = Blast.piece(i, t);

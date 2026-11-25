@@ -720,8 +720,60 @@ public final class Drone {
         // black box that writes a row per frame is the one thing the brief forbids outright.
         // Cheaper to make that impossible here than to remember it at the call site.
         if (want == payload) return;
+        // A match cannot be taken back.
+        if (want == 1 && payload == 2 && charge.lit()) { status = "it is lit"; return; }
         payload = want;
-        Recorder.event(flightSeconds, "payload", String.valueOf(payload));
+        if (want == 0) charge.clear();
+        else if (charge.kind == 0) charge.hang(chosen);
+        if (want == 2) charge.live();
+        Recorder.event(flightSeconds, "payload", payload + " " + charge.what().name());
+    }
+
+    /** What is on the drone, and what has left it. Payload says what each of them is. */
+    static final Payload charge = new Payload(), loose = new Payload();
+    /** What F6 and the bench hang, until the pilot has a bag to choose from. */
+    private static int chosen = 1;
+    private static boolean lying;                 // the loose one has landed and has not gone off
+
+    static void choose(int kind) { if (kind > 0 && kind < Payload.KINDS.length) chosen = kind; }
+
+    /** Where the one aboard is: the drone, or where the drone lies. East, north, metres up. */
+    private static double[] aboard() {
+        if (flying) return new double[] { droneSquareX(), droneSquareY(), droneAltM() };
+        return new double[] { parkedX, parkedY, parkedLevel * LEVEL_M + parkedUpM };
+    }
+
+    /** The clocks, every frame there is, goggles on or off. */
+    private static void chargeStep(double dt) {
+        quad.loadKg = payload > 0 ? charge.kg() : 0;
+        if (payload > 0) {
+            int what = charge.step(dt);
+            double[] at = aboard();
+            if (what == Payload.RING) boom(at[0], at[1], at[2], charge.kind, "rings aboard");
+            if (what == Payload.GOES_OFF) goesOffAboard("its time was up");
+        }
+        if (loose.kind != 0) {
+            int what = loose.step(dt);
+            if (what == Payload.RING) boom(homeX + fallE, homeY - fallN, fallAlt, loose.kind, "rings");
+            if (what == Payload.GOES_OFF) {
+                boom(homeX + fallE, homeY - fallN, fallAlt, loose.kind, "its time was up");
+                falling = lying = false;
+                loose.clear();
+            }
+            if (loose.what().how() == Payload.ALARM && loose.fuse < 0 && loose.ringing <= 0) loose.clear();
+        }
+    }
+
+    private static void goesOffAboard(String why) {
+        double[] at = aboard();
+        int kind = charge.kind;
+        if (charge.what().wrecks()) {
+            if (flying) { blowUp(why); return; }
+            parked = false;                       // it lay there with it on
+        }
+        payload = 0;
+        charge.clear();
+        boom(at[0], at[1], at[2], kind, why);
     }
 
     public static int payload() { return payload; }
@@ -775,10 +827,13 @@ public final class Drone {
      * his own roof. Two decisions, and the second one is not a reflex.
      */
     public static void drop() {
-        if (!flying || payload < 2) {
+        // An alarm was set on the ground and has no safety to take off.
+        if (!flying || payload < 2 && !(payload == 1 && charge.what().how() == Payload.ALARM)) {
             if (flying && payload == 1) status = "the charge is still on its safety";
             return;
         }
+        loose.take(charge);
+        lying = false;
         fallE = quad.pos[0];
         fallN = quad.pos[1];
         fallAlt = droneAltM();
@@ -814,6 +869,7 @@ public final class Drone {
     /** One frame of whatever is in the air that is not the drone. */
     private static void fallStep(double dt) {
         if (impactAge < 999) impactAge += dt;
+        chargeStep(dt);
         if (!falling) return;
         double ground = groundAlt();
         if (Double.isNaN(ground)) ground = fallAlt - 200;    // nothing known: let it go on falling
@@ -835,7 +891,13 @@ public final class Drone {
             impactN = hit != null ? hit[1] : fallN;
             impactAlt = ground;
             impactAge = 0;
-            boom(homeX + impactE, homeY - impactN, impactAlt, "the Payload landed");
+            fallE = impactE; fallN = impactN; fallAlt = impactAlt;
+            if (loose.knocked()) {
+                boom(homeX + impactE, homeY - impactN, impactAlt, loose.kind, "it landed");
+                loose.clear();
+            } else {
+                lying = true;
+            }
             if (hasTarget) {
                 missM = Math.hypot(impactE - targetE, impactN - targetN);
             }
@@ -1524,7 +1586,7 @@ public final class Drone {
         // away from dropping, and start the next flight the same way. This is not a balance
         // decision; it is the only way round that makes sense, which is why it needed no
         // argument once we understood what the switch actually guards.
-        if (payload == 2) payload(1);
+        if (payload == 2) payload(1);        // a lit one stays lit: payload() says so
         setArmed(false, "the drone was put away");
         releaseCamera();
         GamePad.mute(false);
@@ -1693,7 +1755,7 @@ public final class Drone {
                 GamePad.mute(false);
                 // A charge let go goes on falling when the goggles are off.
                 long at = System.nanoTime();
-                if (falling && lastNs != 0) fallStep(Math.min(0.1, (at - lastNs) / 1e9));
+                if (lastNs != 0) fallStep(Math.min(0.1, (at - lastNs) / 1e9));
                 lastNs = at;
                 return;
             }
@@ -1718,7 +1780,7 @@ public final class Drone {
                 if (flightSeconds - wreckedAt > DEAD_PICTURE) land();
                 return;
             }
-            if (selfArming && payload == 1) payloadFromPilot(2);
+            if (selfArming && payload == 1 && charge.what().how() == Payload.IMPACT) payloadFromPilot(2);
 
             sticks();
             applyWind(dt);
@@ -1797,7 +1859,14 @@ public final class Drone {
         // in the same flick. Refused, and the checks page says why.
         if (!selfArming
                 && Radio.sameSource(radio.dropButton, radio.chDrop, radio.payloadButton, radio.chPayload)) return;
-        if (on && flying) drop();
+        if (on && flying) dropOrLight();
+    }
+
+    /** The bench has one control for both: what has to be lit is lit first, and let go second. */
+    static void dropOrLight() {
+        int how = charge.what().how();
+        if (selfArming && payload == 1 && (how == Payload.LIT || how == Payload.CLOCK)) payload(2);
+        else drop();
     }
 
     /**
@@ -2201,18 +2270,20 @@ public final class Drone {
     private static final java.util.ArrayDeque<String> booms = new java.util.ArrayDeque<>();
 
     /** An explosion, in squares, squares and metres over the world. Lua makes it happen. */
-    private static void boom(double x, double y, double altM, String why) {
+    private static void boom(double x, double y, double altM, int kind, String why) {
         synchronized (booms) {
-            booms.add(String.format(java.util.Locale.ROOT, "%.3f,%.3f,%.3f", x, y, altM / LEVEL_M));
+            booms.add(String.format(java.util.Locale.ROOT, "%.3f,%.3f,%.3f,%d", x, y, altM / LEVEL_M, kind));
+            while (booms.size() > 16) booms.poll();
         }
+        if (Payload.of(kind).how() == Payload.ALARM) return;
         double near = Math.sqrt(Math.pow(x - droneSquareX(), 2) + Math.pow(y - droneSquareY(), 2)
                 + Math.pow(altM - droneAltM(), 2));
         if (flying && near < 20) shake = Math.max(shake, 1 - near / 20);
         Recorder.event(flightSeconds, "boom", String.format(java.util.Locale.ROOT,
-                "at %.1f %.1f %.1f m: %s", x, y, altM, why));
+                "at %.1f %.1f %.1f m: %s, %s", x, y, altM, Payload.of(kind).name(), why));
     }
 
-    /** "x,y,storeys;" for every explosion since Lua last asked. */
+    /** "x,y,storeys,kind;" for everything that went off or rang since Lua last asked. */
     static String takeBooms() {
         synchronized (booms) {
             if (booms.isEmpty()) return "";
@@ -2232,14 +2303,16 @@ public final class Drone {
      * and nothing can be flown from there.
      */
     private static void blowUp(String why) {
+        int kind = charge.kind;
         payload = 0;
+        charge.clear();
         wrecked = true;
         wreckedAt = flightSeconds;
         setArmed(false, "it blew up");
         quad.vel[0] = quad.vel[1] = quad.vel[2] = 0;
         signal = 0;
         status = "no signal";
-        boom(droneSquareX(), droneSquareY(), droneAltM(), "the drone, " + why);
+        boom(droneSquareX(), droneSquareY(), droneAltM(), kind, "the drone, " + why);
         Main.info("the drone blew up: " + why);
     }
 
@@ -2251,13 +2324,18 @@ public final class Drone {
         carried = false;
         fresh(pilotX, pilotY, pilotLevel, pilotYaw);
         freshPack();
+        payload = 0;
+        charge.clear();
         payload(1);
         selfArming = true;
         Main.info("bench: out with a Payload");
     }
 
     private static void crash(String why) {
-        if (payload == 2 && flying && !wrecked) { blowUp(why); return; }
+        if (payload == 2 && flying && !wrecked && charge.knocked()) {
+            goesOffAboard(why);
+            if (wrecked) return;
+        }
         Recorder.event(flightSeconds, noCrash ? "bump" : "crash", why + " at "
                 + Math.round(quad.groundSpeed() * 3.6) + " km/h");
         // Stopping the drone is the caller's business - hitSolid pushes it out and takes away
@@ -2267,6 +2345,7 @@ public final class Drone {
         if (crashed) return;
         crashed = true;
         payload = 0;                                // whatever was hanging under it is down there now
+        charge.clear();
         setArmed(false, "the drone was put away");
         status = "crashed: " + why;
         Main.info(status);
@@ -2415,6 +2494,9 @@ public final class Drone {
         add(b, "payload", payload);                 // 0 nothing, 1 a charge, 2 live
         add(b, "armWait", armWait());               // seconds until a charge may be made live
         add(b, "armNear", armNear());               // metres of the pilot's safety circle left
+        add(b, "kind", payload > 0 ? charge.kind : 0);      // what hangs there, Payload.KINDS
+        add(b, "fuse", payload > 0 ? charge.fuse : -1);     // seconds it has left, or -1
+        add(b, "lit", payload > 0 && charge.lit() ? 1 : 0);
         b.append(',').append(status.replace(',', ' '));   // the status has no name: it is the rest
         namesTaken = true;
         return b.toString();

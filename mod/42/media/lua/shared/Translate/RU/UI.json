@@ -160,6 +160,6 @@
     "UI_FPV_DebugInside": "вернуться в очки",
     "UI_FPV_DebugEndlessOn": "бесконечная банка: включена",
     "UI_FPV_DebugEndlessOff": "бесконечная банка: выключена",
-    "UI_FPV_DebugBomber": "новый дрон с бомбой",
+    "UI_FPV_DebugBomber": "новый дрон с грузом",
     "UI_FPV_DebugBomberFlying": "сначала выйди из очков"
 }

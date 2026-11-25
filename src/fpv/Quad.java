@@ -30,6 +30,8 @@ public final class Quad {
 
     // ---- airframe (5 inch freestyle quad, all settable from the settings page)
     public double mass = 0.65;          // kg
+    /** What hangs under it. The motors are the airframe's and do not grow with it. */
+    public double loadKg = 0;
     // Four, not nine, and the settings file says four too - see the note in FPV_Debug.lua.
     // A quad built out of a scrapyard does not lift nine times its own weight; nine to one is a
     // machine from before all this. This number is also the fallback when the settings cannot
@@ -309,7 +311,7 @@ public final class Quad {
     public void touch(double dt) {
         double speed = groundSpeed();
         if (speed < 0.05) return;
-        double weight = Math.max(0, G - thrustNow * bodyAxis(2)[2] / mass);
+        double weight = Math.max(0, G - thrustNow * bodyAxis(2)[2] / (mass + loadKg));
         double keep = 1 - Math.min(speed, 0.6 * weight * dt) / speed;
         vel[0] *= keep; vel[1] *= keep;
     }
@@ -558,7 +560,7 @@ public final class Quad {
         double churn = (sink > 4.0 && thr > 0.2) ? Math.min(1, (sink - 4.0) / 8) : 0;
         wash += (churn - wash) * Math.min(1, dt / 0.25);
         double[] up = bodyAxis(2);
-        double ax = up[0] * force, ay = up[1] * force, az = up[2] * force - mass * G;
+        double ax = up[0] * force, ay = up[1] * force, az = up[2] * force - (mass + loadKg) * G;
 
         // ---- what the air is doing right now
         double meanSpeed = Math.sqrt(windMean[0] * windMean[0] + windMean[1] * windMean[1]);
@@ -601,7 +603,8 @@ public final class Quad {
         ay += (bx[1] * fbx + by[1] * fby + up[1] * fbz);
         az += (bx[2] * fbx + by[2] * fby + up[2] * fbz);
 
-        vel[0] += ax / mass * dt; vel[1] += ay / mass * dt; vel[2] += az / mass * dt;
+        double heavy = mass + loadKg;
+        vel[0] += ax / heavy * dt; vel[1] += ay / heavy * dt; vel[2] += az / heavy * dt;
         pos[0] += vel[0] * dt; pos[1] += vel[1] * dt; pos[2] += vel[2] * dt;
 
         // ---- battery: the current rises faster than the thrust, the sag follows the draw

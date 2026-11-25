@@ -103,7 +103,7 @@ local FIELDS = {
     "sig", "time", "dist", "wind", "wx", "wy", "wlevel",
     "clear", "hit", "hitX", "hitY", "hitKph", "m1", "m2", "m3", "m4", "motorC",
     "drift", "sRoll", "sPitch", "sYaw", "homeDeg", "smashed", "radio", "windDeg",
-    "payload", "armWait", "armNear",
+    "payload", "armWait", "armNear", "kind", "fuse", "lit",
 }
 
 --- Split on commas. The pattern always eats the comma, so every step moves forward: a pattern
@@ -678,6 +678,13 @@ function FPVOsd:render()
     -- tearing along with it, the way an analogue picture does when the airframe rings. It
     -- lasts a third of a second and it is drawn under the readings, because the glass is in
     -- front of the lens and the instruments are not.
+    -- Fire under the camera. The whole picture, and it beats faster the less time there is.
+    if (T.lit or 0) == 1 and (T.fuse or -1) >= 0 then
+        local left = math.max(0.1, T.fuse)
+        local beat = 0.5 + 0.5 * math.sin(getTimestampMs() / 1000 * (4 + 40 / (left + 1.5)))
+        self:drawRect(0, 0, w, h, 0.06 + 0.12 * beat, 1.0, 0.16, 0.02)
+    end
+
     if (T.smashed or 0) == 1 then smashFlash = 1 end
     if smashFlash > 0 then
         smashFlash = math.max(0, smashFlash - frameSeconds * 3)
@@ -847,7 +854,7 @@ function FPVOsd:render()
         -- one colour, so that red can mean something.
         local carrying = T.payload or 0
         if carrying >= 1 then
-            put("BOMB", x0, by - step * 3 - r * 0.4, big, carrying >= 2)
+            put(FPVDroneJ.payloadName(T.kind or 1), x0, by - step * 3 - r * 0.4, big, carrying >= 2)
             -- And why it cannot be made live yet.
             --
             -- Two guards, two different faults: seconds, because the moment control is taken is
@@ -855,7 +862,12 @@ function FPVOsd:render()
             -- lives in the world can be standing right next to the pilot when he connects to it.
             -- A switch that does nothing has to say why, or it reads as broken.
             local wait, near = T.armWait or 0, T.armNear or 0
-            if carrying == 1 and (wait > 0 or near > 0) then
+            -- What its own clock says, which is the one number here that kills.
+            local fuse = T.fuse or -1
+            if fuse >= 0 then
+                put(string.format((T.lit or 0) == 1 and "BURNS %.1fS" or "RINGS IN %.0fS", fuse),
+                        x0, by - step * 3 + r * 0.5, big, (T.lit or 0) == 1)
+            elseif carrying == 1 and (wait > 0 or near > 0) then
                 local why = wait > 0 and string.format("SAFE %.0fS", wait)
                         or string.format("SAFE %.0fM", near)
                 put(why, x0, by - step * 3 + r * 0.5, r, false)

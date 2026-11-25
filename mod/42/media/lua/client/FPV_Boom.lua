@@ -14,8 +14,24 @@
 
 FPVBoom = FPVBoom or {}
 
---- What is on the drone until there is a choice of it.
-FPVBoom.ITEM = "Base.PipeBomb"
+--- What each kind is in the world, by the number Payload.java knows it by. The item is set down
+--- as the game's own trap and set off, so what it does is what it does in the game.
+---   size, look   how big it is to look at and what of it: dust 1, smoke 2, fire 4, sparks 8, flash 16
+---   breach       it opens walls
+---   glow         how far it lights the place up, in squares
+---   ring, reach  it does not go off, it rings: the sound, and how far it is heard
+FPVBoom.KINDS = {
+    { item = "Base.PipeBomb",    size = 1.0,  look = 31, breach = true, glow = 14 },
+    { item = "Base.Aerosolbomb", size = 0.9,  look = 31, breach = true, glow = 14 },
+    { item = "Base.FlameTrap",   size = 0.8,  look = 14, glow = 12 },
+    { item = "Base.Molotov",     size = 0.6,  look = 14, glow = 10 },
+    { item = "Base.Firecracker", size = 0.15, look = 26, glow = 4 },
+    { item = "Base.SmokeBomb",   size = 1.3,  look = 2 },
+    { item = "Base.NoiseTrap",   size = 0 },
+    { ring = "AlarmClockLoop",   reach = 40 },
+    -- The watch is a small sound and the speaker is what makes it a big one.
+    { ring = "WatchAlarmLoop",   reach = 100 },
+}
 
 --- How far a blast opens a wall, and how far it takes doors and glass, in squares.
 FPVBoom.WALLS = 1.3
@@ -76,41 +92,66 @@ function FPVBoom.breach(cell, x, y, z)
     return opened
 end
 
---- An explosion, at squares, squares, storeys.
-function FPVBoom.at(x, y, z)
+--- A ring of an alarm, once a second for as long as it rings. The sound is a loop, so it is the
+--- same one kept going from where the thing now is.
+local ringer, ringerEnds
+function FPVBoom.ring(kind, x, y, z)
+    addSound(getPlayer(), math.floor(x), math.floor(y), math.floor(z), kind.reach, kind.reach)
+    pcall(function()
+        if not ringer then
+            ringer = getWorld():getFreeEmitter(x, y, z)
+            ringer:playSound(kind.ring)
+        else
+            ringer:setPos(x, y, z)
+        end
+        ringerEnds = getTimestampMs() + 1500
+    end)
+end
+
+function FPVBoom.quiet()
+    if not ringer or getTimestampMs() < ringerEnds then return end
+    pcall(function() ringer:stopAll() end)
+    ringer = nil
+end
+
+--- Something went off, at squares, squares, storeys.
+function FPVBoom.at(x, y, z, number)
     local cell = getCell()
-    if not cell then return end
+    local kind = FPVBoom.KINDS[number or 1]
+    if not cell or not kind then return end
+    if kind.ring then FPVBoom.ring(kind, x, y, z) return end
     local l = math.floor(z + 0.02)
     local sq = cell:getGridSquare(math.floor(x), math.floor(y), l)
     while not sq and l > 0 do
         l = l - 1
         sq = cell:getGridSquare(math.floor(x), math.floor(y), l)
     end
-    FPVDroneJ.blast(x, y, z)
+    if kind.size > 0 then FPVDroneJ.blast(x, y, z, kind.size, kind.look) end
     if not sq then
         print("[FPVDrone] boom: no square at " .. x .. "," .. y .. "," .. z)
         return
     end
     local ok, err = pcall(function()
-        local trap = IsoTrap.new(getPlayer(), instanceItem(FPVBoom.ITEM), cell, sq)
+        local trap = IsoTrap.new(getPlayer(), instanceItem(kind.item), cell, sq)
         trap:place()
         trap:triggerExplosion()
     end)
     -- A flash the game's own lighting knows about. Short: it is counted in ticks.
-    pcall(function()
-        cell:addLamppost(IsoLightSource.new(sq:getX(), sq:getY(), l, 1.0, 0.65, 0.3, 14, 25))
-    end)
+    if kind.glow then pcall(function()
+        cell:addLamppost(IsoLightSource.new(sq:getX(), sq:getY(), l, 1.0, 0.65, 0.3, kind.glow, 25))
+    end) end
     -- Walls are the server's on a server, and it would put back what a client took.
-    local opened = isClient() and 0 or FPVBoom.breach(cell, x, y, l)
-    print(string.format("[FPVDrone] boom at %.2f,%.2f on %d: %s, %d walls opened", x, y, l,
+    local opened = kind.breach and not isClient() and FPVBoom.breach(cell, x, y, l) or 0
+    print(string.format("[FPVDrone] boom %s at %.2f,%.2f on %d: %s, %d walls opened", kind.item, x, y, l,
             ok and "exploded" or ("the game refused: " .. tostring(err)), opened))
 end
 
 --- Whatever has gone off since the last tick.
 function FPVBoom.tick()
-    for x, y, z in string.gmatch(FPVDroneJ.booms() or "", "([%d%.%-]+),([%d%.%-]+),([%d%.%-]+);") do
-        FPVBoom.at(tonumber(x), tonumber(y), tonumber(z))
+    for x, y, z, kind in string.gmatch(FPVDroneJ.booms() or "", "([%d%.%-]+),([%d%.%-]+),([%d%.%-]+),(%d+);") do
+        FPVBoom.at(tonumber(x), tonumber(y), tonumber(z), tonumber(kind))
     end
+    FPVBoom.quiet()
 end
 
 Events.OnTick.Add(function()

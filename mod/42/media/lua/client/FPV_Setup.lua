@@ -361,6 +361,7 @@ function FPVSetup:onWeather(w) FPVDebug.weather(w) end
 function FPVSetup:onFreshPack() FPVDebug.freshPack() end
 function FPVSetup:onUncrash() FPVDebug.uncrash() end
 function FPVSetup:onEndless() FPVDebug.endlessToggle() end
+function FPVSetup:onKind() FPVDebug.nextKind() end
 function FPVSetup:onBomber() FPVDebug.bomber() end
 function FPVSetup:onWatch() FPVDebug.watchToggle() end
 function FPVSetup:onPark() FPVDebug.park() end
@@ -864,7 +865,10 @@ function FPVSetup:debugPage()
     x = x + self:action("uncrash", x, y, getText("UI_FPV_DebugUncrash"), FPVSetup.onUncrash) + 8
     x = x + self:action("watch", x, y, getText(FPVDebug.watching and "UI_FPV_DebugInside" or "UI_FPV_DebugWatch"),
             FPVSetup.onWatch) + 8
-    self:action("bomber", x, y, getText("UI_FPV_DebugBomber"), FPVSetup.onBomber)
+    y = y + LINE + 4
+    x = CX
+    x = x + self:action("bomber", x, y, getText("UI_FPV_DebugBomber"), FPVSetup.onBomber) + 8
+    self:action("kind", x, y, FPVDroneJ.payloadName(FPVDebug.kind), FPVSetup.onKind)
     y = y + LINE + 4
     x = CX
     x = x + self:action("park", x, y, getText("UI_FPV_DebugPark"), FPVSetup.onPark) + 8

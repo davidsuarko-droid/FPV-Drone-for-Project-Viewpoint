@@ -36,7 +36,10 @@ import viewpoint.api.render.Primitive;
 final class Blast {
     private Blast() {}
 
-    private record Boom(double x, double y, double level, long born) { }
+    private record Boom(double x, double y, double level, double size, int what, long born) { }
+
+    /** Which pieces of it: a Molotov has no dust and no flash, smoke is only smoke. */
+    static final int DUSTY = 1, SMOKY = 2, FIERY = 4, SPARKY = 8, BRIGHT = 16, ALL = 31;
 
     private static final ConcurrentLinkedQueue<Boom> booms = new ConcurrentLinkedQueue<>();
     private static final double LIFE = 6;
@@ -67,8 +70,16 @@ final class Blast {
     }
 
     /** At a place in the game: squares, squares, storeys. */
-    static void at(double x, double y, double level) {
-        if (booms.size() < 8) booms.add(new Boom(x, y, level, System.nanoTime()));
+    static void at(double x, double y, double level, double size, int what) {
+        if (booms.size() < 8) booms.add(new Boom(x, y, level, size, what, System.nanoTime()));
+    }
+
+    /** Which of the five a piece belongs to. */
+    static int part(int i) {
+        if (i < DUST) return DUSTY;
+        if (i < DUST + SMOKE) return SMOKY;
+        if (i < DUST + SMOKE + FIRE) return FIERY;
+        return i < DUST + SMOKE + FIRE + SPARK ? SPARKY : BRIGHT;
     }
 
     static int count() { return booms.size(); }
@@ -168,8 +179,10 @@ final class Blast {
         double oy = (b.level - v.sceneOrigin().z()) * Drone.LEVEL_M;
         double oz = v.sceneOrigin().y() - b.y;
         for (int i = 0; i < PIECES; i++) {
+            if ((b.what & part(i)) == 0) continue;
             double[] p = piece(i, t);
             if (p == null) continue;
+            for (int k = 0; k < 4; k++) p[k] *= b.size;
             // East is the scene's minus x, north its plus z.
             program.set("uAt", (float) (ox - p[0]), (float) (oy + p[1]), (float) (oz + p[2]))
                    .set("uLook", (float) p[3], (float) p[4], (float) p[5], (float) p[6])

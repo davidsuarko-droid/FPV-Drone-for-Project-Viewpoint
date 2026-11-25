@@ -34,10 +34,10 @@ public final class Main {
      * and a version that lies is worse than no version at all.
      */
     /** Series and build count, written here by build.ps1. Do not edit by hand. */
-    public static final String VERSION = "0.5.160";
+    public static final String VERSION = "0.5.161";
 
     /** The commit it was built from, with a + if the working copy had changes. */
-    public static final String BUILD = "2eb3b0b";
+    public static final String BUILD = "011d621+";
     private static boolean attached;
 
     public static void main(String[] args) {
@@ -203,14 +203,24 @@ public final class Main {
         try { return Drone.takeSmashed(); } catch (Throwable t) { error("smashedPanes", t); return ""; }
     }
 
-    /** "x,y,storeys;" for every explosion since the last time this was asked. */
+    /** "x,y,storeys,kind;" for everything that went off or rang since the last time this was asked. */
     public static String booms() {
         try { return Drone.takeBooms(); } catch (Throwable t) { error("booms", t); return ""; }
     }
 
-    /** Show one, at squares, squares, storeys. */
-    public static void blast(Object x, Object y, Object level) {
-        try { Blast.at(num(x), num(y), num(level)); } catch (Throwable t) { error("blast", t); }
+    /** Show one, at squares, squares, storeys: how big, and what of it (Blast.ALL and the rest). */
+    public static void blast(Object x, Object y, Object level, Object size, Object what) {
+        try { Blast.at(num(x), num(y), num(level), num(size), (int) num(what)); } catch (Throwable t) { error("blast", t); }
+    }
+
+    /** What the next Payload is: a number in Payload.KINDS. */
+    public static void choosePayload(Object kind) {
+        try { Drone.choose((int) num(kind)); } catch (Throwable t) { error("choosePayload", t); }
+    }
+
+    /** A name for it, or "" past the last. */
+    public static String payloadName(Object kind) {
+        try { return Payload.of((int) num(kind)).name(); } catch (Throwable t) { return ""; }
     }
 
     /** The bench: a fresh drone with a Payload on it. */
@@ -232,7 +242,7 @@ public final class Main {
 
     /** Let the Payload go. */
     public static void drop() {
-        try { if (attached) Drone.drop(); } catch (Throwable t) { error("drop", t); }
+        try { if (attached) Drone.dropOrLight(); } catch (Throwable t) { error("drop", t); }
     }
 
     /** Put the Target under the mark, or take it away. */

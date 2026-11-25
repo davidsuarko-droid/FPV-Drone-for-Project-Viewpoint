@@ -169,7 +169,7 @@ public final class LuaSmokeTest {
         check("F6 hangs it on the ground and makes it live in the air, and never loses it", is("__load", 1));
 
         run("__walls, __traps, __lights, __blasts = 0, 0, 0, 0 "
-                + "__booms = '10.500,20.100,2.010;-3.200,-4.900,0.000;' FPVBoom.tick() FPVBoom.tick() "
+                + "__booms = '10.500,20.100,2.010,1;-3.200,-4.900,0.000,4;1.0,1.0,0.0,8;' FPVBoom.tick() FPVBoom.tick() "
                 // Against the wall on the line y = 20, from x = 10.5: that one and the ones a step
                 // along it, and not the next row of the street.
                 + "__walls = 0 __opened = FPVBoom.breach(getCell(), 10.5, 20.1, 2)", "a boom");
@@ -238,7 +238,7 @@ public final class LuaSmokeTest {
                 "for i = 1, #FPVDebug.builds do hit('build' .. i) end",
                 "for i = 1, 4 do hit('mark' .. i); hit('go' .. i) end",
                 "for i = 1, 4 do hit('wx' .. i) end",
-                "hit('pack'); hit('uncrash'); hit('park'); hit('unpark'); hit('watch'); hit('watch'); hit('endless'); hit('endless'); hit('bomber')",
+                "hit('pack'); hit('uncrash'); hit('park'); hit('unpark'); hit('watch'); hit('watch'); hit('endless'); hit('endless'); hit('bomber'); for i = 1, 9 do hit('kind') end",
                 "w:render(); hit('hit')",
                 "w.page = 1",
                 "w:render()",
@@ -365,6 +365,7 @@ public final class LuaSmokeTest {
              + "  smashedPanes = function() if __asked then return '' end __asked = true "
              + "return '10,20,0,2;-11,20,1,0;' end,\n"
              + "  booms = function() local b = __booms or '' __booms = '' return b end,\n"
+             + "  payloadName = function() return 'PIPE BOMB' end,\n"
              + "  blast = function() __blasts = (__blasts or 0) + 1 end,\n"
              + "  worldFacts = function(_, _, _, _, e) __edges = e end,\n"
              + "  radioStatus = function() return 'no radio' end,\n"

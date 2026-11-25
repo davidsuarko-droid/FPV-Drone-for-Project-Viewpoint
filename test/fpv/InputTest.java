@@ -131,6 +131,69 @@ public final class InputTest {
         check("asked again, they come off", !Drone.flying());
         theItemLiesAsTheDroneLay();
         aLiveOneFlownIntoAWallIsGone();
+        everyKindDoesItsOwn();
+    }
+
+    /** A charge's clock run for so many seconds: how often it went off, and how often it rang. */
+    private static int[] run(Payload p, double seconds) {
+        int off = 0, rang = 0;
+        for (double t = 0; t < seconds; t += 0.05) {
+            int what = p.step(0.05);
+            if (what == Payload.GOES_OFF) off++;
+            if (what == Payload.RING) rang++;
+        }
+        return new int[] { off, rang };
+    }
+
+    private static void everyKindDoesItsOwn() {
+        Payload p = new Payload();
+        p.hang(1);
+        p.live();
+        check("a pipe bomb has no clock and waits for a knock", run(p, 60)[0] == 0 && p.knocked());
+        p.hang(4);
+        check("a Molotov nobody lit does nothing, knocked or not", run(p, 60)[0] == 0 && !p.knocked());
+        p.live();
+        check("lit, a knock breaks it", p.lit() && p.knocked());
+        check("and it goes off by itself in fifteen seconds, once", run(p, 14)[0] == 0 && run(p, 60)[0] == 1);
+        p.hang(5);
+        p.live();
+        check("a firecracker cares for its fuse and not for knocks", !p.knocked() && run(p, 10)[0] == 1);
+        p.hang(8);
+        check("an alarm is set when it is hung", p.fuse == 30 && !p.lit() && !p.knocked());
+        int[] rang = run(p, 120);
+        check("rings for a minute and does not go off, " + rang[1] + " rings", rang[0] == 0 && rang[1] > 55 && rang[1] < 65);
+
+        // The clock goes with it.
+        Payload away = new Payload();
+        p.hang(4);
+        p.live();
+        run(p, 5);
+        away.take(p);
+        check("let go, it burns on where it goes: " + away.fuse, p.kind == 0 && away.kind == 4 && Math.abs(away.fuse - 10) < 0.2);
+
+        // Lit aboard and not let go.
+        Drone.takeBooms();
+        Drone.pilot(50, 60, 0, 0);
+        Drone.choose(4);
+        Drone.bomber();
+        Drone.dropOrLight();
+        check("the bench's one control lights it first", Drone.payload() == 2 && Drone.charge.lit());
+        Drone.payload(1);
+        check("and it cannot be put out", Drone.payload() == 2);
+        Drone.dropOrLight();
+        check("and lets it go second", Drone.payload() == 0 && Drone.loose.kind == 4 && Drone.charge.kind == 0);
+        Drone.land();
+        Drone.pickedUp();
+        Drone.loose.clear();
+        Drone.choose(1);
+
+        // What it weighs is what the motors have left over.
+        Quad light = new Quad(), laden = new Quad();
+        for (Quad q : new Quad[] { light, laden }) { q.reset(0, 0, 50, 0); q.armed = true; q.throttle = 0.8; }
+        laden.loadKg = Payload.of(1).weight() * Payload.KG;
+        for (int i = 0; i < 60; i++) { light.step(1 / 60.0); laden.step(1 / 60.0); }
+        check("with a pipe bomb on it climbs slower and still climbs: " + light.vel[2] + " against " + laden.vel[2],
+                laden.vel[2] > 0.5 && light.vel[2] > laden.vel[2] + 2);
     }
 
     private static void aLiveOneFlownIntoAWallIsGone() {

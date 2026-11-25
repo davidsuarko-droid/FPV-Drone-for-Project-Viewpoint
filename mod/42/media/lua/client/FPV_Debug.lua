@@ -231,6 +231,13 @@ function FPVDebug.watchToggle()
     FPVDroneJ.watch(FPVDebug.watching)
 end
 
+--- Which one, going round them all.
+FPVDebug.kind = 1
+function FPVDebug.nextKind()
+    FPVDebug.kind = FPVDebug.kind % 9 + 1
+    FPVDroneJ.choosePayload(FPVDebug.kind)
+end
+
 --- A new drone with a bomb on it, as often as it is asked for. Not the pilot's own: the one in
 --- the bag stays there.
 function FPVDebug.bomber()
@@ -239,6 +246,7 @@ function FPVDebug.bomber()
         return
     end
     FPVDebug.bombing = true
+    FPVDroneJ.choosePayload(FPVDebug.kind)
     FPVDroneJ.bomber()
     if FPVSetup and FPVSetup.instance and FPVDroneJ.flying() then FPVSetup.toggle() end
 end
