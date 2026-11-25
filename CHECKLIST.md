@@ -83,6 +83,7 @@
 | О8 | Мышь не двигает дрон и не показывает курсор | 🔧 | `Drone.java#pose` `FPV_OSD.lua#isMouseOver` |
 | О9 | Наклон камеры колесом или клавишами | ❔ | `Drone.java#tiltFromKnob` `FPV_OSD.lua#cameraKeys` «a 25 degree camera looks 25 degrees up» |
 | О10 | Своё меню игры и OSD не мешают друг другу, ошибок нет | 🔧 | `FPV_OSD.lua#onTick` «nothing the mod guarded with pcall actually failed» |
+| О11 | Над режимом BOMB: белая, когда висит, красная, когда взведена; других строк не задевает | 🔧 | `FPV_OSD.lua#render` «BOMB over the mode, white hung and red live» «and none of it is written across the line below» |
 
 ## Звук
 
@@ -151,6 +152,8 @@
 | У7 | Калибровка: центр и края, сохраняется | ❔ | `Radio.java#finishEnds` «saved and loaded again gives the same map» |
 | У8 | Клавиши F3–F10 меняются в настройках игры, снятая не возвращается | 🔧 | `FPV_OSD.lua#declareKeys` `FPV_OSD.lua#keyFor` |
 | У9 | Пульт не водит персонажа в полёте | ❔ | `GamePad.java` |
+| У10 | Кабель вынул и вставил: мод ждёт свой пульт, сам находит, дрон не запускается и не дёргается | 🔧 | `Radio.java#choose` `Radio.java#poll` `Drone.java#newRadio` «with its cable out nothing else flies the drone» «a switch that is up when the radio comes back» |
+| У11 | vJoy не берётся вместо пульта | 🔧 | `Radio.java#choose` «the calibrated radio is picked over vJoy» |
 
 ## Отладка
 

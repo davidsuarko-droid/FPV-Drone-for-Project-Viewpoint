@@ -50,6 +50,7 @@ public final class InputTest {
         theReleaseNeedsTheSafetyOff();
         theLatchIsDeadOnTheGround();
         oneFlickIsOneCommand();
+        theRadioThatCameBack();
         twoFunctionsOnOneSwitch();
         aFunctionCanBeTakenOff();
         comingBackDoesNotMoveIt();
@@ -344,6 +345,36 @@ public final class InputTest {
         if (Drone.flick(false, 200)) n++;
         if (Drone.flick(true, 260)) n++;
         check("and a latch acts on each flick, got " + n, n == 2);
+    }
+
+    /** The cable out and in: the pilot's radio is waited for, and its switches are not flicks. */
+    private static void theRadioThatCameBack() {
+        String[] both = {"vJoy Device", "RADIOMASTER SIM"}, vjoy = {"vJoy Device", null}, pad = {"Xbox pad", "EdgeTX"};
+        int[] eight = {8, 8}, six = {16, 8};
+        check("the calibrated radio is picked over vJoy", Radio.choose(both, eight, "RADIOMASTER SIM", "") == 1);
+        check("and so it is before anything was calibrated", Radio.choose(both, eight, "", "") == 1);
+        check("with its cable out nothing else flies the drone",
+                Radio.choose(vjoy, eight, "RADIOMASTER SIM", "RADIOMASTER SIM") == -1);
+        check("and back in, it is the one again",
+                Radio.choose(both, eight, "RADIOMASTER SIM", "RADIOMASTER SIM") == 1);
+        check("somebody who flies through vJoy alone still can", Radio.choose(vjoy, eight, "", "") == 0);
+        check("a radio beats a gamepad with more axes", Radio.choose(pad, six, "", "") == 1);
+
+        Radio r = Drone.radio;
+        int wasJid = r.jid, wasToggle = r.chToggle, wasButton = r.toggleButton;
+        boolean was = r.buttons[0];
+        Drone.flick(false, 1e5);
+        r.jid = 0;
+        r.toggleButton = 1;
+        r.buttons[0] = true;
+        r.fresh = true;
+        Drone.newRadio();
+        check("a switch that is up when the radio comes back is not a flick", !Drone.flick(true, 1e6));
+        check("and is one when the pilot moves it", Drone.flick(false, 1e6 + 10));
+        r.buttons[0] = was;
+        r.jid = wasJid;
+        r.chToggle = wasToggle;
+        r.toggleButton = wasButton;
     }
 
     /**

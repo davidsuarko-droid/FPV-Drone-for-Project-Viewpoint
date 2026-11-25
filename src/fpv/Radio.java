@@ -282,6 +282,10 @@ public final class Radio {
     public String wantDevice = "";
     private long nextSearch;
     private boolean listed;
+    /** The pilot's own radio, once it has answered: gone, it is waited for and not replaced. */
+    private String held = "";
+    /** Set when a device is picked up: where its switches stand is where they stand, not a flick. */
+    boolean fresh;
 
     /** Called once per frame. Finds the radio, reads its channels, keeps the calibration going. */
     public void poll() {
@@ -295,6 +299,11 @@ public final class Radio {
                 if (now < nextSearch) { usable = true; return; }
                 nextSearch = now + 1000;
                 find();
+            } else if (forceJid < 0 && !wantDevice.isEmpty() && !wantDevice.equals(name)
+                    && System.currentTimeMillis() >= nextSearch) {
+                // On something else because the calibrated one was not there. It may be now.
+                nextSearch = System.currentTimeMillis() + 1000;
+                for (int j = 0; j < MAX_JOY; j++) if (present(j) && wantDevice.equals(nameOf(j))) { find(); break; }
             }
             if (jid < 0) { usable = true; return; }
             FloatBuffer axes = axesOf(jid);
@@ -381,7 +390,8 @@ public final class Radio {
             Main.warn("radio: joystick " + forceJid + " asked for in the settings is not there");
             return;
         }
-        int best = -1, bestScore = Integer.MIN_VALUE, bestAxes = 0;
+        String[] names = new String[MAX_JOY];
+        int[] axesOn = new int[MAX_JOY];
         boolean list = !listed;                  // once per session, so the log shows the choice
         listed = true;
         for (int j = 0; j < MAX_JOY; j++) {
@@ -390,17 +400,34 @@ public final class Radio {
             if (axes == null || axes.remaining() < 4) continue;      // not a radio: 4 sticks minimum
             String n = nameOf(j);
             if (list) Main.info("joystick " + j + ": '" + n + "', " + axes.remaining() + " axes");
-            int score = axes.remaining() - (looksLikeGamepad(n) ? 100 : 0);
-            // The device the calibration was made on wins over everything else.
-            if (!wantDevice.isEmpty() && wantDevice.equals(n)) score += 1000;
-            if (score > bestScore) { bestScore = score; best = j; bestAxes = axes.remaining(); }
+            names[j] = n;
+            axesOn[j] = axes.remaining();
         }
-        if (best >= 0) take(best, bestAxes);
+        int best = choose(names, axesOn, wantDevice, held);
+        if (best >= 0) take(best, axesOn[best]);
     }
+
+    /** Which of these is the transmitter, or -1. Null is nothing there. */
+    static int choose(String[] names, int[] axes, String want, String held) {
+        int best = -1, bestScore = Integer.MIN_VALUE;
+        for (int j = 0; j < names.length; j++) {
+            if (names[j] == null || (!held.isEmpty() && !held.equals(names[j]))) continue;
+            // vJoy answers with eight axes and nobody's hands on them.
+            int score = axes[j] - (looksLikeGamepad(names[j]) ? 100 : 0) - (isVirtual(names[j]) ? 200 : 0);
+            // The device the calibration was made on wins over everything else.
+            if (!want.isEmpty() && want.equals(names[j])) score += 1000;
+            if (score > bestScore) { bestScore = score; best = j; }
+        }
+        return best;
+    }
+
+    private static boolean isVirtual(String n) { return n.toLowerCase(Locale.ROOT).contains("vjoy"); }
 
     private void take(int j, int axes) {
         jid = j;
         name = nameOf(j);
+        fresh = true;
+        if (wantDevice.isEmpty() ? !isVirtual(name) : wantDevice.equals(name)) held = name;
         Main.info("radio: " + name + " on joystick " + j + ", " + axes + " channels");
         // The black box gets the device too: half the reports that read as "the sticks stopped
         // working" are a radio that was found a second time as a different device.

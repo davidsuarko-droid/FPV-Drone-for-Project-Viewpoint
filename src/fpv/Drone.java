@@ -1772,6 +1772,7 @@ public final class Drone {
     private static void onFrame(ViewState state) {
         try {
             radio.poll();
+            newRadio();
             toggleSwitch();
             payloadSwitch();
             dropSwitch();
@@ -1941,6 +1942,15 @@ public final class Drone {
         boolean a = askedOut;
         askedOut = false;
         return a;
+    }
+
+    /** A radio found again says where its switches are, and nobody has moved them. */
+    static void newRadio() {
+        if (!radio.fresh) return;
+        radio.fresh = false;
+        toggleWasOn = radio.toggleOn();
+        dropWasOn = radio.dropOn();
+        armSwitchWas = null;
     }
 
     private static void toggleSwitch() {

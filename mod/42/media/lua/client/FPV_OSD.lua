@@ -855,7 +855,11 @@ function FPVOsd:render()
         -- one colour, so that red can mean something.
         local carrying = T.payload or 0
         if carrying >= 1 then
-            put(FPVDroneJ.payloadName(T.kind or 1), x0, by - step * 3 - r * 0.4, big, carrying >= 2)
+            -- A row of its own over the mode, and what there is to say about it over that.
+            local row = by - step * 2 - r * 0.4 - big * 1.1
+            -- The two that blow up are a bomb, in the one word that can be read at speed.
+            local bomb = T.kind == 1 or T.kind == 2
+            put(bomb and "BOMB" or FPVDroneJ.payloadName(T.kind or 1), x0, row, big, carrying >= 2)
             -- And why it cannot be made live yet.
             --
             -- Two guards, two different faults: seconds, because the moment control is taken is
@@ -867,11 +871,11 @@ function FPVOsd:render()
             local fuse = T.fuse or -1
             if fuse >= 0 then
                 put(string.format((T.lit or 0) == 1 and "BURNS %.1fS" or "RINGS IN %.0fS", fuse),
-                        x0, by - step * 3 + r * 0.5, big, (T.lit or 0) == 1)
+                        x0, row - big * 1.1, big, (T.lit or 0) == 1)
             elseif carrying == 1 and (wait > 0 or near > 0) then
                 local why = wait > 0 and string.format("SAFE %.0fS", wait)
                         or string.format("SAFE %.0fM", near)
-                put(why, x0, by - step * 3 + r * 0.5, r, false)
+                put(why, x0, row - r * 1.2, r, false)
             end
         end
 
