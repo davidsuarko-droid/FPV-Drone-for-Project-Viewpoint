@@ -502,6 +502,33 @@ public final class QuadTest {
         check("a wall beside a window is a wall from end to end", brick);
         check("and a window beside a wall is glass from end to end", glass);
 
+        // A chair facing south: a seat with room under it and a back on its north side.
+        String chair = "00".repeat(12) + String.format("%02x", WorldRules.TRANS + WorldRules.CHAIR + 2 * WorldRules.FACING)
+                + "00".repeat(12);
+        double[] into = new double[7];
+        Drone.worldFacts(10, 20, chair, flatTops(), noEdges());
+        Drone.ruleOnWhatWasSeen(0.1, 0.1);
+        check("under a chair there is room", !Drone.solidPush(10.5, 20.5, 10.5, 20.5, into));
+        Drone.ruleOnWhatWasSeen(0.38, 0.38);
+        check("its seat is hit on the edge", Drone.solidPush(10.5, 19.9, 10.5, 20.12, into) && into[1] < -0.9);
+        check("and not a whole square away from it", !Drone.solidPush(10.05, 20.5, 10.05, 20.5, into));
+        Drone.ruleOnWhatWasSeen(0.7, 0.7);
+        check("its back is hit from the north", Drone.solidPush(10.5, 20.0, 10.5, 20.1, into));
+        check("and over the seat there is room", !Drone.solidPush(10.5, 20.6, 10.5, 20.6, into));
+        Drone.ruleOnWhatWasSeen(1.1, 1.1);
+        check("and over the back", !Drone.solidPush(10.5, 20.25, 10.5, 20.25, into));
+
+        // A table, and what the drone does on it: nothing pushes it off.
+        String table = "00".repeat(12) + "04" + "00".repeat(12);
+        String tops = "0,".repeat(12) + "75," + "0,".repeat(11) + "0";
+        Drone.worldFacts(10, 20, table, tops, noEdges());
+        Drone.ruleOnWhatWasSeen(0.04, 0.79);
+        check("standing on a table it is not pushed off it", !Drone.solidPush(10.5, 20.5, 10.5, 20.5, into));
+        Drone.ruleOnWhatWasSeen(0.66, 0.66);
+        check("flown at its edge it is stopped", Drone.solidPush(10.5, 19.7, 10.5, 19.95, into));
+        Drone.ruleOnWhatWasSeen(0.4, 0.4);
+        check("and under it there is room", !Drone.solidPush(10.5, 20.5, 10.5, 20.5, into));
+
         // Away from a wall it was touching, fast: nothing to do with the wall any more.
         Drone.launch(10.5, 20.05, 0, 0);
         world(10, 20, "000000000", oneEdge(0, 0, 0, WorldRules.BLOCKED));

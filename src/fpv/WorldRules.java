@@ -59,6 +59,30 @@ public final class WorldRules {
     public static final int SQUARE_WINDOW = 8;  // a window stands on this square
     public static final int RAMP = 16;          // a staircase or a slope, and tops[] is its height
 
+    public static final int CHAIR = 32;         // and which way it faces in the two bits above
+    public static final int FACING = 64;        // times 0 north, 1 east, 2 south, 3 west
+
+    /** A seat, and the top of the back behind it. A chair is no surface to the game, so no height. */
+    public static final double SEAT = 0.45, BACK = 1.0;
+
+    /** Under a top by less than this is on it. */
+    public static final double SKIN = 0.02;
+
+    /**
+     * A chair at a height, as boxes inside its square: x from, y from, x to, y to. Under the seat
+     * there is nothing, and over it there is a back, on the side it does not face.
+     */
+    public static double[][] chair(int saw, double high) {
+        if (high > SEAT - REACH && high < SEAT - SKIN) return new double[][] { { 0.22, 0.22, 0.78, 0.78 } };
+        if (high < SEAT - SKIN || high >= BACK) return new double[0][];
+        switch ((saw / FACING) & 3) {
+            case 0: return new double[][] { { 0.22, 0.70, 0.78, 0.80 } };
+            case 1: return new double[][] { { 0.20, 0.22, 0.30, 0.78 } };
+            case 2: return new double[][] { { 0.22, 0.20, 0.78, 0.30 } };
+            default: return new double[][] { { 0.70, 0.22, 0.80, 0.78 } };
+        }
+    }
+
     // What Lua saw on the line between two squares.
     public static final int WINDOW = 1;
     public static final int GONE = 2;           // smashed, destroyed or swung open
@@ -115,13 +139,16 @@ public final class WorldRules {
         if ((saw & SQUARE_WINDOW) != 0) return false;
 
         if ((saw & TRANS) == 0) return false;
+        if ((saw & CHAIR) != 0) return false;       // it has a shape of its own: chair()
         double top = topM > 0 ? topM : ASSUMED;
         if (top <= ON_LEGS) {
             // A table, a chair, a bench: only the top is in the way, and under it is air.
-            return high > top - REACH && high < top + REACH;
+            // The edge of it, that is. Over the edge it is a floor, and Lua says so: told it was in
+            // the way there too, a drone coming down onto a table was pushed off it sideways.
+            return high > top - REACH && high < top - SKIN;
         }
         // Taller than that and it is a counter or a cabinet: solid from the floor up.
-        return high < top + 0.12;
+        return high < top - SKIN;
     }
 
     /**

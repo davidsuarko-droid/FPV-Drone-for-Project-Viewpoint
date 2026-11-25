@@ -1560,12 +1560,52 @@ local STEP_UP = 0.35
 ---
 --- ax, ay are where inside the square to measure, from 0 to 1 - the point nearest the drone.
 --- It only matters on a staircase, where the height is different at the two ends of the square.
+--- A chair on this square, and which way somebody sitting on it looks: 0 north, 1 east, 2 south,
+--- 3 west. Nil when there is none. By the name the game gives the sprite, which is what its own
+--- menus go by; a chair with no facing is one with its back to the north.
+local FACES = { N = 0, E = 1, S = 2, W = 3 }
+local function chairOn(sq)
+    local found = nil
+    pcall(function()
+        local objects = sq:getObjects()
+        for i = 0, objects:size() - 1 do
+            local props = objects:get(i):getProperties()
+            local name = props and props:get("CustomName")
+            if name and (string.find(name, "Chair") or string.find(name, "Stool")) then
+                found = FACES[props:get("Facing") or "S"] or 2
+            end
+        end
+    end)
+    return found
+end
+
+--- What stands on a square to be landed on or flown under: how high, and whether there is room
+--- beneath. Nil when there is nothing. Metres over the storey; ax, ay where in the square.
+---
+--- A table's top is floor from above and a low ceiling from under, and only its edge is a wall.
+--- All of it used to be wall, for a hand over the top and a hand under it, so coming down on a
+--- table was being pushed off it.
+function FPVDrone.furnitureAt(sq, ax, ay)
+    if not sq or tryNum(function() return sq:isSolidTrans() and 1 or 0 end, 0) ~= 1 then return nil end
+    if chairOn(sq) then
+        if ax > 0.2 and ax < 0.8 and ay > 0.2 and ay < 0.8 then return 0.45, true end
+        return nil
+    end
+    local top = furnitureTop(sq)
+    if top <= 0 then top = 0.95 end
+    return top, top <= 0.85
+end
+
 local function squareFacts(sq, hasWindow, ax, ay)
     if not sq then return 0, 0 end
     local f = 0
     if tryNum(function() return sq:HasTree() and 1 or 0 end, 0) == 1 then f = f + 1 end
     if tryNum(function() return sq:isSolid() and 1 or 0 end, 0) == 1 then f = f + 2 end
     if tryNum(function() return sq:isSolidTrans() and 1 or 0 end, 0) == 1 then f = f + 4 end
+    if f >= 4 then
+        local faces = chairOn(sq)
+        if faces then f = f + 32 + 64 * faces end
+    end
     -- Whether a window stands on this square is asked of its neighbours, not of it.
     --
     -- sq:getWindow() with no argument answers nothing in this build: two thousand squares went
@@ -1621,7 +1661,7 @@ local function squareFacts(sq, hasWindow, ax, ay)
     -- out, and a staircase whose height never arrives is exactly the fault worth seeing.
     local top = 0
     if rampM then top = rampM
-    elseif f >= 4 then top = furnitureTop(sq) end
+    elseif f % 8 >= 4 then top = furnitureTop(sq) end
     return f, top
 end
 
@@ -1775,13 +1815,28 @@ local function pushLevels()
     local me = droneHeightM()
     local slab = (lvl + 1) * STOREY
     local landing = roofed and FPVDrone.isLanding(me, slab, getTimestampMs() - offStairs)
-    FPVDroneJ.ceiling(roofed and not landing and slab or 9999)
+    -- Furniture under the drone or over it. A frame with a window in it is see-through and solid
+    -- too, and is nothing to land on.
+    local tx, ty = math.max(0, math.min(0.999, T.wx - ix)), math.max(0, math.min(0.999, T.wy - iy))
+    local top, room
+    if not (hasWindowBetween(under, cell:getGridSquare(ix, iy - 1, lvl))
+            or hasWindowBetween(under, cell:getGridSquare(ix, iy + 1, lvl))
+            or hasWindowBetween(under, cell:getGridSquare(ix - 1, iy, lvl))
+            or hasWindowBetween(under, cell:getGridSquare(ix + 1, iy, lvl))) then
+        top, room = FPVDrone.furnitureAt(under, tx, ty)
+    end
+    local ceilingM = roofed and not landing and slab or 9999
+    if top and room and me < lvl * STOREY + top - 0.12 then
+        ceilingM = math.min(ceilingM, lvl * STOREY + top - 0.06)
+    end
+    FPVDroneJ.ceiling(ceilingM)
 
     local floored = under ~= nil
             and tryNum(function() return under:hasFloor() and 1 or 0 end, 0) == 1
     -- Standing on a roof is the same line, one storey lower: open where we are, covered below.
     if not floored then floored = outside(under) and not outside(below) end
     local floorM = landing and slab or floored and lvl * STOREY or -9999
+    if top and me >= lvl * STOREY + top - 0.12 then floorM = math.max(floorM, lvl * STOREY + top) end
 
     -- A staircase is a sloped floor, so its surface belongs here, with the rest of the floor.
     --

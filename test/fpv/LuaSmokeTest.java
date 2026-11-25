@@ -175,6 +175,19 @@ public final class LuaSmokeTest {
                 && Math.abs((Double) rawget.invoke(env, "__plain") - 0.3) < 1e-9);
         check("one press is one beep a second and not one a tick", is("__rings", 1));
 
+        run("local function thing(name, faces, off) return { "
+                + "getProperties = function() return { get = function(_, k) if k == 'CustomName' then return name end return faces end } end, "
+                + "getSurfaceOffsetNoTable = function() return off end } end "
+                + "local function sq(t) return { isSolidTrans = function() return true end, "
+                + "getObjects = function() return { size = function() return 1 end, get = function() return t end } end } end "
+                + "local a, ar = FPVDrone.furnitureAt(sq(thing('Table', 'S', 29.4)), 0.1, 0.1) "
+                + "local b, br = FPVDrone.furnitureAt(sq(thing('Office Chair', 'W', 0)), 0.5, 0.5) "
+                + "local c = FPVDrone.furnitureAt(sq(thing('Office Chair', 'W', 0)), 0.05, 0.5) "
+                + "local d, dr = FPVDrone.furnitureAt(sq(thing('Fridge', 'S', 0)), 0.5, 0.5) "
+                + "__stands = (math.abs(a - 0.75) < 0.01 and ar and b == 0.45 and br and c == nil and d == 0.95 and not dr) and 1 or 0",
+                "furniture");
+        check("a table, a chair, the floor beside the chair, and a fridge", is("__stands", 1));
+
         run("local n = FPVDrone.nextPayload "
                 + "__load = (n(0, false) == 1 and n(1, false) == 0 and n(2, false) == 0 "
                 + "and n(0, true) == 0 and n(1, true) == 2 and n(2, true) == 1) and 1 or 0", "F6");

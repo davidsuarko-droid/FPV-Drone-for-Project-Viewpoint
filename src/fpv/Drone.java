@@ -196,9 +196,9 @@ public final class Drone {
     static final int EDGES = SQUARES * 2;       // 50: a north line and a west line each
 
     private record Obstacles(int squareX, int squareY, int squares,
-                             int edgeX, int edgeY, long edges, long panes) { }
+                             int edgeX, int edgeY, long edges, long panes, double[][] boxes) { }
 
-    private static final Obstacles NOTHING = new Obstacles(0, 0, 0, 0, 0, 0L, 0L);
+    private static final Obstacles NOTHING = new Obstacles(0, 0, 0, 0, 0, 0L, 0L, new double[0][]);
     private static volatile Obstacles around = NOTHING;
 
     /**
@@ -1129,10 +1129,19 @@ public final class Drone {
      */
     static void ruleOnWhatWasSeen(double overFloor, double overStorey) {
         Facts f = seen;
-        double high = overFloor;
+        // Furniture stands on its storey's floor. Over the drone's clearance instead, a table top it
+        // had landed on became the floor everything beside it was measured from.
+        double high = overStorey;
         int squares = 0;
+        java.util.ArrayList<double[]> boxes = new java.util.ArrayList<>();
         for (int i = 0; i < SQUARES; i++) {
-            if (WorldRules.squareBlocks(f.squares()[i], f.tops()[i], high)) squares |= 1 << i;
+            int saw = f.squares()[i];
+            if (WorldRules.squareBlocks(saw, f.tops()[i], high)) squares |= 1 << i;
+            if ((saw & WorldRules.CHAIR) == 0 || (saw & WorldRules.SQUARE_WINDOW) != 0) continue;
+            double tx = f.ix() + i % BLOCK - REACH, ty = f.iy() + i / BLOCK - REACH;
+            for (double[] b : WorldRules.chair(saw, high)) {
+                boxes.add(new double[] { tx + b[0], ty + b[1], tx + b[2], ty + b[3] });
+            }
         }
         long edges = 0, panes = 0;
         for (int i = 0; i < EDGES; i++) {
@@ -1140,7 +1149,8 @@ public final class Drone {
             if (what != WorldRules.OPEN) edges |= 1L << i;
             if (what == WorldRules.GLASS) panes |= 1L << i;
         }
-        around = new Obstacles(f.ix(), f.iy(), squares, f.ix(), f.iy(), edges, panes);
+        around = new Obstacles(f.ix(), f.iy(), squares, f.ix(), f.iy(), edges, panes,
+                boxes.toArray(new double[0][]));
     }
 
     /**
@@ -1268,7 +1278,7 @@ public final class Drone {
         Obstacles map = around;                 // one read: everything below agrees with itself
         int bits = map.squares();
         long walls = map.edges();
-        if (bits == 0 && walls == 0) return false;
+        if (bits == 0 && walls == 0 && map.boxes().length == 0) return false;
         double best = -1, bx = 0, by = 0;
         boolean glass = false, bestSquarely = false;
         int edgeX = 0, edgeY = 0, edgeSide = -1;
@@ -1355,6 +1365,21 @@ public final class Drone {
                     double m = Math.sqrt(mx * mx + my * my);
                     if (m > 1e-6) { bx = mx / m; by = my / m; } else { bx = 0; by = -1; }
                 }
+            }
+        }
+        for (double[] b : map.boxes()) {
+            double ex = gx - Math.max(b[0], Math.min(b[2], gx));
+            double ey = gy - Math.max(b[1], Math.min(b[3], gy));
+            double d = Math.sqrt(ex * ex + ey * ey);
+            if (d >= hitRadius || hitRadius - d <= best) continue;
+            best = hitRadius - d;
+            glass = false;
+            edgeSide = -1;
+            if (d > 1e-6) { bx = ex / d; by = ey / d; }
+            else {
+                double mx = gx - (b[0] + b[2]) / 2, my = gy - (b[1] + b[3]) / 2;
+                double m = Math.sqrt(mx * mx + my * my);
+                if (m > 1e-6) { bx = mx / m; by = my / m; } else { bx = 0; by = -1; }
             }
         }
         if (best < 0) return false;

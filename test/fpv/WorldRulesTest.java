@@ -115,7 +115,8 @@ public final class WorldRulesTest {
 
         // A dining table, 75 cm to the top.
         check("under a table there is room", !WorldRules.squareBlocks(TRANS, 0.75, 0.4));
-        check("at table height there is not", WorldRules.squareBlocks(TRANS, 0.75, 0.75));
+        check("at the edge of its top there is not", WorldRules.squareBlocks(TRANS, 0.75, 0.70));
+        check("and on it there is", !WorldRules.squareBlocks(TRANS, 0.75, 0.79));
         check("over a table there is room again", !WorldRules.squareBlocks(TRANS, 0.75, 1.1));
 
         // A kitchen counter, 95 cm, with no legs to speak of.
@@ -268,8 +269,8 @@ check("the side of a staircase is a wall at any height",
         java.util.Arrays.fill(edges, '0');
         Drone.worldFacts(10, 20, oneSquare(mine, WorldRules.TRANS), oneTop(mine, 75),
                 new String(edges));
-        Drone.ruleOnWhatWasSeen(0.75);
-        check("a table reported for the drone's own square is in the way at table height",
+        Drone.ruleOnWhatWasSeen(0.70);
+        check("a table reported for the drone's own square is in the way at the edge of its top",
                 Drone.touchesSolid(10.5, 20.5));
         Drone.ruleOnWhatWasSeen(0.3);
         check("and not under it", !Drone.touchesSolid(10.5, 20.5));
