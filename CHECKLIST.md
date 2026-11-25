@@ -1,0 +1,194 @@
+# Чеклист функций
+
+Что в моде есть, что из этого DVD видел в игре и что осталось сделать.
+
+**В игре:** ✅ работает, DVD подтвердил (дата и сборка) · ⚠️ работает, но не нравится ·
+🔧 было сломано, починено, в игре не проверено · ❔ в игре не проверено ни разу · ❌ сломано.
+✅ ставится только со слов DVD. Тест в сборке его не заменяет.
+
+**Как этим пользоваться.** DVD пишет номер: «С3 ок» или «С3 ломается, дрон падает сквозь пол».
+Сборка читает этот файл (`tools/checklist.py`): падает, если пропал тест или код, который здесь
+назван, и пишет, какие строки затронуты правкой и какие ✅ пора перепроверить, потому что их код
+с тех пор изменился. Новая функция — новая строка в том же коммите.
+
+В последней колонке: `Файл#функция` — за чем следит сборка, «кавычки» — проверка в тестах.
+
+## Полёт
+
+| № | Что должно быть | В игре | Следит |
+|---|---|---|---|
+| П1 | Летает приятно: вес, отклик, инерция, как 5" | ✅ 23.11 `cf39ffd` | `Quad.java#sub` «holds height within 1.5 m» «full tilt still reaches» |
+| П2 | Стики: вправо — правый бок вниз, от себя — нос вниз; полный стик даёт свой rate | ✅ 23.11 `cf39ffd` | `Quad.java#rateFor` `Radio.java#axis` «right roll stick puts the right side down» «roll rate reaches the setting» |
+| П3 | Сальто и бочка доводятся, картинка у вертикали не рвётся | ✅ 23.11 `cf39ffd` | `Quad.java#updatePose` «crossing it, the view creeps round» |
+| П4 | Arm тумблером, один щелчок — одно включение; выключил — моторы стоят сразу | ✅ 25.11 `d79115b` | `Drone.java#arm` `Drone.java#setArmed` `Drone.java#sticks` «no current the frame after a disarm» |
+| П5 | Arm газом вниз, полсекунды, если тумблера нет | 🔧 | `Drone.java#armOnThrottleDown` |
+| П6 | Режимы acro, angle, 3D тумблером; angle сам выравнивается | ❔ | `Drone.java#modeSwitch` «and levels off when the stick is let go» «a button never asks for 3D» |
+| П7 | Моторы по отдельности: при roll вправо работает левая пара | ✅ 25.11 `d79115b` | `Quad.java#sub` «rolling right, the left pair works harder» |
+| П8 | Ветер сносит, направление из игры; в помещении ветра нет | 🔧 | `Drone.java#applyWind` `FPV_OSD.lua#pushWind` «a drone left alone drifts with the wind» |
+| П9 | У земли подпирает, при быстром снижении трясёт | ❔ | «ground effect holds it up near the floor» «propwash shakes it on a fast drop» |
+| П10 | Кувырок о землю: один за касание, потом можно взлететь | 🔧 | `Quad.java#strike` `Quad.java#touch` `Quad.java#settle` «and half a second later the sticks have it again» |
+| П11 | Без пульта летит с клавиатуры | ❔ | `FPV_OSD.lua#keyAxis` |
+
+## Столкновения
+
+| № | Что должно быть | В игре | Следит |
+|---|---|---|---|
+| С1 | Сквозь стену не пройти, ни носом, ни боком, ни спиной | 🔧 | `Drone.java#walls` `Drone.java#pushAt` `FPV_OSD.lua#edgeFacts` `WorldRules.java#edge` «two squares west is caught when it is crossed» |
+| С2 | Открытое и выбитое окно — проём, на любом этаже | 🔧 | `FPV_OSD.lua#edgeFacts` `WorldRules.java#edge` «broken glass opens the hole» «a smashed window is an opening» |
+| С3 | Стекло на скорости бьётся с первого раза, и именно то, в которое влетел | 🔧 | `Drone.java#hitSolid` `Drone.java#smash` `Drone.java#takeSmashed` «two panes flown through in one frame» «a pane taken tail first counts the same» |
+| С4 | Медленно в стекло — обычный удар | ✅ 21.11 `4d66182` | `Drone.java#intoSpeed` «a pane stops the drone like a wall does» |
+| С5 | Под подоконником и над окном — стена | ✅ 22.11 `4900340` | `WorldRules.java#edge` «but not the wall under it - that was the bug» |
+| С6 | Пол держит: не падает сквозь этаж | 🔧 | `FPV_OSD.lua#pushLevels` `Drone.java#floorUnder` `Drone.java#world` «a slab that appears under the drone is there at once» |
+| С7 | Потолок и крыша держат снизу | 🔧 | `Drone.java#world` `FPV_OSD.lua#pushLevels` |
+| С8 | Лестница вверх: пролёт за пролётом, без зависания, толчка и невидимой стены | 🔧 | `FPV_OSD.lua#rampSurface` `FPV_OSD.lua#isLanding` `FPV_OSD.lua#pushLevels` «the top of a flight is not a wall» |
+| С9 | Лестница вниз и место под лестницей | 🔧 | `FPV_OSD.lua#rampSurface` «the side of a staircase is a wall at any height» |
+| С10 | Проём между этажами и балкон: можно упасть вниз | 🔧 | `FPV_OSD.lua#pushLevels` `Drone.java#floorUnder` |
+| С11 | Под столом и стулом пролететь, на них сесть, о край и спинку удариться | 🔧 | `FPV_OSD.lua#furnitureAt` `WorldRules.java#chair` `WorldRules.java#squareBlocks` «standing on a table it is not pushed off it» «under a chair there is room» |
+| С12 | Забор перелетается сверху, дерево и шкаф — нет | ❔ | `WorldRules.java#squareBlocks` «and not one flying over it» «a tree is solid all the way up» |
+| С13 | Закрытая дверь — стена, открытая — проход | ❔ | `WorldRules.java#edge` «a shut door is a wall» |
+| С14 | Лёжа на полу, камера не видит под текстурами | ❌ | `Drone.java#pose` |
+| С15 | Снег мягкий: проваливается, не разбивается; с Deep Snow — по его глубине, со следом | ❔ | `Snow.java` `FPV_OSD.lua#pushSnow` `FPV_OSD.lua#snowAt` «dropped from a height it goes in» «Deep Snow says how deep» |
+
+## Батарея и погода
+
+| № | Что должно быть | В игре | Следит |
+|---|---|---|---|
+| Б1 | Садится по-честному, под газом проседает и отходит | ✅ 23.11 `8b06715` | `Quad.java#restingCell` `Quad.java#sub` «a punch pulls the pack down» «so the pack lasts 2.5..5 minutes» |
+| Б2 | Осталось лететь: время не копится, когда дрон стоит | 🔧 | `FPV_OSD.lua#minutesLeft` |
+| Б3 | Пустая не даёт лететь | ❔ | «at nought per cent, full throttle will not hold it up» |
+| Б4 | Мороз виден: меньше ёмкость, сильнее просадка | 🔧 | `Quad.java#sub` «a frozen pack holds far less» |
+| Б5 | Дождь мочит моторы, мокрый мотор иногда встаёт | 🔧 | `Quad.java#sub` `FPV_OSD.lua#pushWind` «soaked, a motor stops now and then» |
+| Б6 | Под крышей не мокнет, в полёте сохнет за полторы минуты | 🔧 | `Quad.java#sub` `FPV_OSD.lua#pushWind` «flown under a roof it blows itself dry» |
+| Б7 | Моторы греются, на пределе теряют тягу | ❔ | `Quad.java#hottestMotor` «the motors do not run away in temperature» |
+
+## Связь
+
+| № | Что должно быть | В игре | Следит |
+|---|---|---|---|
+| Р1 | Считается от персонажа, падает с расстоянием и стенами | ✅ 21.11 `bbb0047` | `Drone.java#world` `FPV_OSD.lua#pushLinkPath` |
+| Р2 | В доме можно летать: помехи есть, связь держится | 🔧 | `Drone.java#world` `FPV_OSD.lua#pushLinkPath` |
+| Р3 | Связь кончается раньше, чем мир | ❔ | `Drone.java#worldLeft` |
+
+## Экран очков
+
+| № | Что должно быть | В игре | Следит |
+|---|---|---|---|
+| О1 | Раскладка: углы 4:3, знаки угла, FOV, градусы, ветер | ✅ 23.11 `a55aadf` | `FPV_OSD.lua#render` `FPV_OSD.lua#aiming` «the goggles draw a frame outside the game» |
+| О2 | Кружки моторов, проценты внутри | ✅ 25.11 `d79115b` | `FPV_OSD.lua#motors` `FPV_OSD.lua#dial` |
+| О3 | Батарея: заполняется зарядом, мигает пустая | ❔ | `FPV_OSD.lua#battery` `FPV_OSD.lua#bar` |
+| О4 | Стрелка домой показывает на пилота | 🔧 | `FPV_OSD.lua#homeArrow` `Quad.java#screenBearing` «straight below is down» |
+| О5 | Ветер: стрелка одна, сила числом | 🔧 | `FPV_OSD.lua#pushWind` |
+| О6 | Аналоговый шум: не режет глаз, растёт со слабой связью | ⚠️ 21.11 `d5fad2e` | `Film.java` |
+| О7 | Fisheye слабый, настраивается | 🔧 | `Fisheye.java` «without a fisheye 90 across is 59 high» |
+| О8 | Мышь не двигает дрон и не показывает курсор | 🔧 | `Drone.java#pose` `FPV_OSD.lua#isMouseOver` |
+| О9 | Наклон камеры колесом или клавишами | ❔ | `Drone.java#tiltFromKnob` `FPV_OSD.lua#cameraKeys` «a 25 degree camera looks 25 degrees up» |
+| О10 | Своё меню игры и OSD не мешают друг другу, ошибок нет | 🔧 | `FPV_OSD.lua#onTick` «nothing the mod guarded with pcall actually failed» |
+
+## Звук
+
+| № | Что должно быть | В игре | Следит |
+|---|---|---|---|
+| З1 | Моторы 5": не заикается, тон за оборотами, идёт от дрона | ❔ | `FPV_Sound.lua#seen` `fpv_motor.wav` «each drone has its own motors» |
+| З2 | Стекло звучит всегда | 🔧 | `FPV_Sound.lua#glass` |
+| З3 | Удар — треск помех в очках, звук самой игры | 🔧 | `FPV_Sound.lua#bang` |
+| З4 | Зомби слышат моторы, громче газ — дальше | ❔ | `FPV_OSD.lua#soundTick` |
+| З5 | Чужой дрон слышен на сервере | ❔ | `FPV_Net.lua#mine` `FPV_Net_Server.lua` «and over the wire too» |
+
+## Модель
+
+| № | Что должно быть | В игре | Следит |
+|---|---|---|---|
+| М1 | Со стороны красиво, детали на местах | ✅ 25.11 `d79115b` | `Airframe.java#draw` `airframe.mesh` «the mesh in the jar is nine whole parts» |
+| М2 | Наклон модели совпадает с видом из очков | 🔧 | `Airframe.java#matrix` `Drone.java#pose` «flown upside down, it is drawn upside down» |
+| М3 | Каждый винт крутит свой мотор | 🔧 | `Airframe.java#frame` `Airframe.java#hub` «the first propeller is front right» |
+| М4 | Из очков видно винты, камера на носу | 🔧 | `Airframe.java#fromLens` «its rim is in the picture» |
+
+## Дрон как вещь
+
+| № | Что должно быть | В игре | Следит |
+|---|---|---|---|
+| Д1 | Дрон на полу один: вылет не создаёт второго | 🔧 | `FPV_OSD.lua#showParked` `FPV_OSD.lua#takeParked` `FPV_OSD.lua#clearParked` «a drone left on the floor lies there once» «flown from the floor, it is not left on the floor as well» |
+| Д2 | Лежит, как упал; подобранный взлетает от пилота | 🔧 | `Drone.java#itemTurn` `Drone.java#parkedAt` «the item on the floor lies as the drone lay» |
+| Д3 | Вылет из сумки забирает дрон из сумки | 🔧 | `FPV_OSD.lua#takeFromBag` «sent up, it leaves the bag, and only then» |
+| Д4 | F8 входит и выходит; из очков в воздухе — моторы глохнут | 🔧 | `FPV_OSD.lua#goOut` `Drone.java#leave` `Drone.java#land` «in the air the motors stop and the goggles stay» |
+| Д5 | Beeper: Drop без очков — пищит, зомби слышат | ❔ | `FPV_Boom.lua#beeper` «one press is one beep a second» |
+
+## Payload
+
+| № | Что должно быть | В игре | Следит |
+|---|---|---|---|
+| Г1 | Тумблер Payload — предохранитель, Drop без него не бросает | ❔ | `Drone.java#payloadSwitch` `Drone.java#dropSwitch` «a charge on its safety does not fall» |
+| Г2 | Сброс падает туда, где метка | ❔ | `Drop.java#impact` `Drone.java#dropAim` «standing still it lands underneath» |
+| Г3 | Pipe Bomb, Aerosol: взрыв, видно, ломает стены | ❔ | `FPV_Boom.lua#at` `FPV_Boom.lua#breach` `Blast.java` «two booms are two explosions» «a blast against a wall opens it» |
+| Г4 | Камикадзе: взрыв там, где ударился, дрона больше нет | ❔ | `Drone.java#blowUp` «live, it goes off where it hit» |
+| Г5 | Molotov: поджёг — 15 с, красная камера, таймер | ❔ | `Payload.java` `Drone.java#dropOrLight` «lit, a knock breaks it» |
+| Г6 | Петарда, дым, Flame Trap, Noise Maker | ❔ | `Payload.java` `FPV_Boom.lua#at` «a firecracker cares for its fuse» |
+| Г7 | Будильник и Siren звенят минуту, уводят зомби | ❔ | `Payload.java` `FPV_Boom.lua#ring` «rings for a minute and does not go off» |
+| Г8 | С грузом тяжелее | ❔ | «with a pipe bomb on it climbs slower» |
+| Г9 | F6 вешает груз на земле, не теряет в полёте | 🔧 | `FPV_OSD.lua#nextPayload` «F6 hangs it on the ground and makes it live in the air» |
+
+## Снаряжение
+
+| № | Что должно быть | В игре | Следит |
+|---|---|---|---|
+| Н1 | Очки надеваются, ПКМ поднимает и опускает | ❔ | `FPV_Wear.lua#swap` `FPVDrone_gear.txt` «models, textures, worn things and items are named» |
+| Н2 | Controller на шее и в руках, сидит на куртке и разгрузке | ❔ | `FPV_Wear.lua#swap` `FPVDrone_gear.txt` |
+| Н3 | Вылет ждёт, пока очки опустятся; без снаряжения не ждёт | ❔ | `FPV_Wear.lua#out` «with goggles on, the drone waits for them» |
+| Н4 | Анимации пилота: стоя, сидя, в кресле, лёжа | 🔧 | `FPV_Wear.lua#animEvent` `FPV_Wear.lua#update` «animations have the mesh the game asks for» «on, flying, off, and it ends» |
+| Н5 | Дроны на рюкзаке: место подогнано под каждую сумку | ❔ | `FPV_Gear.lua` `FPV_BackData.lua` «every place on every bag has an attachment» |
+| Н6 | «Прицепить» без рюкзака говорит, что нужен рюкзак | ❔ | `FPV_Wear.lua` «with nowhere to hang it the menu says» |
+
+## Пульт и F10
+
+| № | Что должно быть | В игре | Следит |
+|---|---|---|---|
+| У1 | F10 открывается сразу, без зависания и калибровки | ✅ 24.11 `2e0e545` | `FPV_Setup.lua#toggle` `FPV_Setup.lua#isKeyConsumed` «the setup window drew all five of its pages» |
+| У2 | Окно ровное, шрифт читается, кривые rates видны | 🔧 | `FPV_Setup.lua#frame` `FPV_Setup.lua#curve` `FPV_Setup.lua#ratesPage` |
+| У3 | Стики в F10 двигаются | 🔧 | `FPV_Setup.lua#sticks` `FPV_Setup.lua#stickBox` |
+| У4 | Привязка: нажал строку, двинул орган, назначилось; Esc отменяет | 🔧 | `FPV_Setup.lua#onBind` `Radio.java#catchBinding` `Radio.java#cancelBinding` «arm binding finished» |
+| У5 | Снятая привязка остаётся снятой после перезапуска | 🔧 | `Radio.java#unbind` `Radio.java#save` «a function taken off stays off after a restart» |
+| У6 | Один тумблер на две функции — предупреждение | ❔ | `Radio.java#sameSource` `Diag.java#checks` «one channel twice is one source» |
+| У7 | Калибровка: центр и края, сохраняется | ❔ | `Radio.java#finishEnds` «saved and loaded again gives the same map» |
+| У8 | Клавиши F6–F10 меняются в настройках игры | 🔧 | `FPV_OSD.lua#declareKeys` `FPV_OSD.lua#keyFor` |
+| У9 | Пульт не водит персонажа в полёте | ❔ | `GamePad.java` |
+
+## Отладка
+
+| № | Что должно быть | В игре | Следит |
+|---|---|---|---|
+| Т1 | Сборки дронов переключаются | ✅ 24.11 `2e0e545` | `FPV_Debug.lua#build` `Drone.java#applySpec` |
+| Т2 | Погода переключается | 🔧 | `FPV_Debug.lua#weather` |
+| Т3 | Зоны столкновений видно | 🔧 | `FPV_Debug.lua#draw` `Overlay.java` «a point straight ahead lands in the middle» |
+| Т4 | Вид со стороны, бесконечная батарея, дрон с бомбой | ❔ | `FPV_Debug.lua#watchToggle` `FPV_Debug.lua#endlessToggle` `FPV_Debug.lua#bomber` |
+| Т5 | Всё снаряжение в инвентарь одной кнопкой | ❔ | `FPV_Wear.lua#giveAll` |
+| Т6 | Чёрный ящик пишет полёт и не тормозит игру | 🔧 | `Recorder.java` «the black box wrote a file» |
+
+## Поставка
+
+| № | Что должно быть | В игре | Следит |
+|---|---|---|---|
+| В1 | Подписался и летаешь: ванильный Viewpoint, ничего настраивать не надо | ❔ | `Entry.java` `settings.properties` «Viewpoint accepts the settings file» |
+| В2 | Настройки в Viewpoint совпадают с теми, что в моде | ❔ | `settings.properties` «settings read with a fallback» |
+| В3 | Вместе с модом DLSS | ✅ 23.11 `8b06715` | `Entry.java` |
+
+## Надо сделать
+
+Подробности — в [ROADMAP.md](ROADMAP.md).
+
+- [ ] Дрон — одна и та же вещь: в сумке, в полёте, на полу и после перезахода
+- [ ] Запрет класть 5" в сумку (вместе с первым пунктом)
+- [ ] Привязка Controller к дрону по ПКМ, перепривязка чужого упавшего — дольше
+- [ ] Сервер: кто управляет, решает сервер; чужой дрон видно
+- [ ] Радио: две связи, глушилки, треск в приёмниках рядом
+- [ ] Дрон в руке (модель в ладони) — моделер
+- [ ] Вылет: Whoop с ладони, 5" с пола — моделер
+- [ ] Whoop летают: Tablas и PillBody
+- [ ] Delivery: вещь и полёт
+- [ ] Payload: свой груз из сумки, активатор поджига, время будильника, Siren крафтом, груз видно на дроне
+- [ ] Buzzer крафтом, Lost Model Beacon
+- [ ] Крафт и поломка на части, навык даёт описания деталей
+- [ ] Износ и цвет снаряжения и дрона на рюкзаке
+- [ ] Винты моделера в виде из очков (с прозрачностью)
+- [ ] Покачивание дрона на рюкзаке
+- [ ] Свои иконки вещей
+- [ ] Из списка перед публикацией: [docs/before-publishing.md](docs/before-publishing.md)

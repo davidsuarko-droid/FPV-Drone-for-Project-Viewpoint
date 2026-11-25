@@ -144,6 +144,12 @@ Push-Location $root
 Pop-Location
 if ($LASTEXITCODE) { throw "the self-check failed" }
 
+# ---- 3b. the checklist: what is named there is still there, and what this edit touches
+if (Get-Command python -ErrorAction SilentlyContinue) {
+    & python "$root/tools/checklist.py"
+    if ($LASTEXITCODE) { throw "CHECKLIST.md names something that is gone, or a file it does not know" }
+}
+
 # ---- 4. optional install
 if ($Install) {
     $dest = Join-Path $env:USERPROFILE "Zomboid\mods\ViewpointFPVDrone"
