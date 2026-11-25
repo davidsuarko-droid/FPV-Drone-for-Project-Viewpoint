@@ -216,6 +216,17 @@ public final class SeamTest {
         Set<String> lua = new LinkedHashSet<>();
         add(lua, read(Path.of("mod", "42", "media", "lua")), "Base\\.(FPV\\w+)");
         for (String n : lua) { seen++; if (!items.contains(n) && !n.startsWith("FPVBack") ) missing.add("item " + n); }
+        // The game loads no animation without a mesh, a material and bones: tools/anim_mesh.py.
+        List<String> bare = new ArrayList<>();
+        int anims = 0;
+        try (var all = Files.list(media.resolve(Path.of("anims_X", "Bob", "FPV")))) {
+            for (Path p : all.toList()) {
+                String x = Files.readString(p);
+                anims++;
+                if (!x.contains("Material ") || !x.contains("SkinWeights {")) bare.add(p.getFileName().toString());
+            }
+        }
+        check(anims + " animations have the mesh the game asks for" + (bare.isEmpty() ? "" : " - BARE " + bare), bare.isEmpty() && anims >= 40);
         check(seen + " models, textures, worn things and items are named and all there"
                 + (missing.isEmpty() ? "" : " - MISSING " + missing), missing.isEmpty() && seen > 60);
     }

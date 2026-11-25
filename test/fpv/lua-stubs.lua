@@ -363,3 +363,6 @@ end }
 BodyLocations = { getGroup = function() return { getOrCreateLocation = nothing } end }
 ItemBodyLocation = { get = function() return "strap" end, register = nothing }
 ResourceLocation = { of = function(id) return id end }
+
+__menus = 0
+ISHotbar = { doMenuFromInventory = function() __menus = __menus + 1 end }

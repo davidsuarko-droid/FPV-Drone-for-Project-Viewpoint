@@ -64,7 +64,7 @@ function ISFPVPilot:waitToStart() return false end
 
 --- Three parts: on, flying for as long as it lasts, and off. Each is a name in AnimSets/player/actions.
 function ISFPVPilot:start()
-    self.part, self.until_ = "on", getTimestampMs() + 2900
+    self.part, self.until_ = "on", getTimestampMs() + 2300
     self:setActionAnim("FPV_Start")
 end
 
@@ -84,7 +84,7 @@ function ISFPVPilot:update()
         self.part = "flying"
         self:setActionAnim("FPV_PilotActive")
     elseif self.part == "flying" and not flying then
-        self.part, self.until_ = "off", now + 2600
+        self.part, self.until_ = "off", now + 2150
         self:setActionAnim("FPV_Stop")
     elseif self.part == "off" and now >= self.until_ then
         self:forceComplete()
@@ -137,6 +137,21 @@ for bag in pairs(FPVBackData) do
     for place, p in pairs(FPVGear.PLACES) do
         local id = FPVGear.slot(place, bag)
         table.insert(ISHotbarAttachDefinition, { type = id, name = p.name, animset = "back", attachments = { [p.type] = id } })
+    end
+end
+
+-- With no bag worn the game lists every slot a drone could go to by its inner name, eighty of them.
+local menu = ISHotbar and ISHotbar.doMenuFromInventory
+if menu then
+    function ISHotbar.doMenuFromInventory(playerNum, item, context)
+        local ours
+        for _, p in pairs(FPVGear.PLACES) do ours = ours or (p.type == item:getAttachmentType() and p.type) end
+        local hotbar = ours and item:getAttachedSlot() == -1 and getPlayerHotbar(playerNum)
+        for _, slot in pairs(hotbar and hotbar.availableSlot or {}) do
+            if slot.def.attachments[ours] then hotbar = nil end
+        end
+        if not hotbar then return menu(playerNum, item, context) end
+        context:addOption(getText("UI_FPV_NeedsBackpack"), nil).notAvailable = true
     end
 end
 

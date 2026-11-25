@@ -164,5 +164,6 @@
     "UI_FPV_DebugBomberFlying": "leave the goggles first",
     "UI_optionscreen_binding_FPV Beeper": "FPV Beeper: make the drone beep",
     "UI_FPV_DebugGive": "all the gear into the inventory",
-    "UI_FPV_DebugGiven": "items given: %1"
+    "UI_FPV_DebugGiven": "items given: %1",
+    "UI_FPV_NeedsBackpack": "Attach: a backpack has to be worn"
 }

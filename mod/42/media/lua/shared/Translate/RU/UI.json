@@ -164,5 +164,6 @@
     "UI_FPV_DebugBomberFlying": "сначала выйди из очков",
     "UI_optionscreen_binding_FPV Beeper": "FPV Beeper: пищалка дрона",
     "UI_FPV_DebugGive": "всё снаряжение в инвентарь",
-    "UI_FPV_DebugGiven": "в инвентаре вещей: %1"
+    "UI_FPV_DebugGiven": "в инвентаре вещей: %1",
+    "UI_FPV_NeedsBackpack": "Прицепить: нужен надетый рюкзак"
 }

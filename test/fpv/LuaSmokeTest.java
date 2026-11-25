@@ -209,6 +209,20 @@ public final class LuaSmokeTest {
                 is("__unhung", 0) && (Double) rawget.invoke(env, "__hung") > 60);
         check("a bag is known by its model, and a stranger is the default", is("__kinds", 1));
 
+        // The menu: the game's own when there is a slot or the thing is not ours, a word when there is none.
+        run("local hot, got = getPlayerHotbar, nil local bar = { availableSlot = {} } "
+                + "getPlayerHotbar = function() return bar end "
+                + "local ctx = { addOption = function() got = {} return got end } "
+                + "local function item(t, at) return { getAttachmentType = function() return t end, getAttachedSlot = function() return at end } end "
+                + "local function ask(t, at) __menus, got = 0, nil ISHotbar.doMenuFromInventory(0, item(t, at), ctx) return __menus, got end "
+                + "local n, o = ask('FPVTablas', -1) local bare = n == 0 and o and o.notAvailable "
+                + "local other = ask('Knife', -1) == 1 and ask(nil, -1) == 1 "
+                + "local hung = ask('FPVTablas', 2) == 1 "
+                + "bar.availableSlot = { { def = { attachments = { FPVBleatley = 'x' } } } } "
+                + "local wrong = ask('FPVTablas', -1) == 0 local right = ask('FPVBleatley', -1) == 1 "
+                + "getPlayerHotbar = hot __menu = (bare and other and hung and wrong and right) and 1 or 0", "menu");
+        check("with nowhere to hang it the menu says a backpack is needed, and only then", is("__menu", 1));
+
         // The goggles: on the pilot the drone waits for them, without them it does not.
         run("local p = { items = {} } "
                 + "local function thing(full) return { getFullType = function() return full end, getBodyLocation = function() return full end } end "
