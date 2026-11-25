@@ -125,7 +125,7 @@
 | Г6 | Петарда, дым, Flame Trap, Noise Maker | ❔ | `Payload.java` `FPV_Boom.lua#at` «a firecracker cares for its fuse» |
 | Г7 | Будильник и Siren звенят минуту, уводят зомби | ❔ | `Payload.java` `FPV_Boom.lua#ring` «rings for a minute and does not go off» |
 | Г8 | С грузом тяжелее | ❔ | «with a pipe bomb on it climbs slower» |
-| Г9 | F6 вешает груз на земле, не теряет в полёте | 🔧 | `FPV_OSD.lua#nextPayload` «F6 hangs it on the ground and makes it live in the air» |
+| Г9 | Клавиша Payload (по умолчанию не назначена): на земле вешает груз, в полёте взводит, не теряет | 🔧 | `FPV_OSD.lua#nextPayload` «F6 hangs it on the ground and makes it live in the air» |
 
 ## Снаряжение
 
@@ -149,7 +149,7 @@
 | У5 | Снятая привязка остаётся снятой после перезапуска | 🔧 | `Radio.java#unbind` `Radio.java#save` «a function taken off stays off after a restart» |
 | У6 | Один тумблер на две функции — предупреждение | ❔ | `Radio.java#sameSource` `Diag.java#checks` «one channel twice is one source» |
 | У7 | Калибровка: центр и края, сохраняется | ❔ | `Radio.java#finishEnds` «saved and loaded again gives the same map» |
-| У8 | Клавиши F6–F10 меняются в настройках игры | 🔧 | `FPV_OSD.lua#declareKeys` `FPV_OSD.lua#keyFor` |
+| У8 | Клавиши F3–F10 меняются в настройках игры, снятая не возвращается | 🔧 | `FPV_OSD.lua#declareKeys` `FPV_OSD.lua#keyFor` |
 | У9 | Пульт не водит персонажа в полёте | ❔ | `GamePad.java` |
 
 ## Отладка
