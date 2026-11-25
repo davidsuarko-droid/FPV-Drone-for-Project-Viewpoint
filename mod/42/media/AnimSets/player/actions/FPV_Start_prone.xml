@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<animNode>
+	<m_Name>FPV_Start_prone</m_Name>
+	<m_ConditionPriority>100</m_ConditionPriority>
+	<m_AnimName>FPV_Start_prone</m_AnimName>
+	<m_Looped>false</m_Looped>
+	<m_BlendTime>0.20</m_BlendTime>
+	<m_BlendOutTime>0.25</m_BlendOutTime>
+	<m_SyncTrackingEnabled>false</m_SyncTrackingEnabled>
+	<m_Conditions x_name="c07de000-939c-5949-af8b-fca4d6cf32c1">
+		<m_Name>PerformingAction</m_Name>
+		<m_Type>STRING</m_Type>
+		<m_Value>FPV_Start</m_Value>
+	</m_Conditions>
+	<m_Conditions x_name="4bdb2643-e68e-5f4e-ab2c-d497215abe9f">
+		<m_Name>VPAM_Prone</m_Name>
+		<m_Type>BOOL</m_Type>
+		<m_Value>true</m_Value>
+	</m_Conditions>
+	<m_Conditions x_name="1e69a28a-dd84-55ab-9e12-4634e328e92d">
+		<m_Name>VPAM_ProneBack</m_Name>
+		<m_Type>BOOL</m_Type>
+		<m_Value>false</m_Value>
+	</m_Conditions>
+	<m_Events x_name="cecf926c-cd31-5fda-890d-e4e1e9d72edc">
+		<m_EventName>FPV_goggles_closed</m_EventName>
+		<m_TimePc>0.259</m_TimePc>
+		<m_ParameterValue></m_ParameterValue>
+	</m_Events>
+	<m_Events x_name="e292ca9f-c441-5c58-b01b-f81e1ec8eabd">
+		<m_EventName>FPV_radio_in_hands</m_EventName>
+		<m_TimePc>0.634</m_TimePc>
+		<m_ParameterValue></m_ParameterValue>
+	</m_Events>
+	<m_SubStateBoneWeights>
+		<boneName>Bip01_Spine</boneName>
+		<weight>0.50</weight>
+		<includeDescendants>false</includeDescendants>
+	</m_SubStateBoneWeights>
+	<m_SubStateBoneWeights>
+		<boneName>Bip01_Spine1</boneName>
+	</m_SubStateBoneWeights>
+	<m_SubStateBoneWeights>
+		<boneName>Bip01_Prop1</boneName>
+	</m_SubStateBoneWeights>
+	<m_SubStateBoneWeights>
+		<boneName>Bip01_Prop2</boneName>
+	</m_SubStateBoneWeights>
+</animNode>
