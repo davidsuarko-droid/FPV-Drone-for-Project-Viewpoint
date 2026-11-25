@@ -195,7 +195,8 @@ public final class InputTest {
         p.live();
         check("a firecracker cares for its fuse and not for knocks", !p.knocked() && run(p, 10)[0] == 1);
         p.hang(8);
-        check("an alarm is set when it is hung", p.fuse == 30 && !p.lit() && !p.knocked());
+        check("an alarm nobody switched on is quiet", run(p, 120)[1] == 0 && !p.lit() && !p.knocked());
+        p.live();
         int[] rang = run(p, 120);
         check("rings for a minute and does not go off, " + rang[1] + " rings", rang[0] == 0 && rang[1] > 55 && rang[1] < 65);
 
@@ -425,7 +426,12 @@ public final class InputTest {
         Drone.launch(100, 100, 0, 0);
         Drone.payload(1);
         Drone.payload(2);
-        check("an alarm made live rings at once", Drone.charge.step(0.1) == Payload.RING);
+        check("an alarm made live rings in five seconds",
+                Drone.charge.step(4.9) == Payload.NOTHING && Drone.charge.step(0.2) == Payload.RING);
+        Drone.payload(1);
+        check("made safe it stops", Drone.charge.step(30) == Payload.NOTHING && Drone.charge.ringing <= 0);
+        Drone.payload(2);
+        check("and it can be switched on again", Drone.charge.step(5.1) == Payload.RING);
         Drone.payload(0);
         Drone.land();
         Drone.choose(1);

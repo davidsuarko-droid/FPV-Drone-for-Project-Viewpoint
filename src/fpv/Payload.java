@@ -26,7 +26,7 @@ final class Payload {
     static final int LIT = 1;
     /** Lit, and only the clock sets it off: it goes off where it has got to. */
     static final int CLOCK = 2;
-    /** Set to a time, and then it rings, on the drone or off it. */
+    /** Switched on it rings in a moment, on the drone or off it, and can be switched off. */
     static final int ALARM = 3;
 
     /**
@@ -45,8 +45,8 @@ final class Payload {
         new Kind("FIRECRACKER", 0.1, 5, CLOCK, false),
         new Kind("SMOKE BOMB", 1.5, 0, IMPACT, false),
         new Kind("NOISE MAKER", 1.5, 0, IMPACT, false),
-        new Kind("ALARM CLOCK", 1.0, 30, ALARM, false),
-        new Kind("SIREN", 1.8, 30, ALARM, false),          // a digital watch on a Speaker
+        new Kind("ALARM CLOCK", 1.0, 5, ALARM, false),
+        new Kind("SIREN", 1.8, 5, ALARM, false),          // a digital watch on a Speaker
     };
 
     /**
@@ -76,16 +76,20 @@ final class Payload {
         kind = k > 0 && k < KINDS.length ? k : 1;
         fuse = -1;
         ringing = 0;
-        // An alarm is set before it is hung: there is nobody up there to turn the key.
-        if (what().how == ALARM) fuse = what().fuse;
     }
 
     void clear() { kind = 0; fuse = -1; ringing = 0; }
 
-    /** Its safety off, or a match to it. An alarm that was to wait for its time does not. */
+    /** Its safety off, a match to it, or an alarm switched on. */
     void live() {
-        if (what().how == ALARM && fuse > 0) fuse = 0.01;
-        if (fuse < 0 && what().how != IMPACT) fuse = what().fuse;
+        if (fuse < 0 && ringing <= 0 && what().how != IMPACT) fuse = what().fuse;
+    }
+
+    /** Back on its safety. An alarm is switched off, to be switched on again. */
+    void safe() {
+        if (what().how != ALARM) return;
+        fuse = -1;
+        ringing = 0;
     }
 
     /** It has changed hands: off the drone and into the air. */

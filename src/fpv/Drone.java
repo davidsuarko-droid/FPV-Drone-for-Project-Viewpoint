@@ -727,6 +727,7 @@ public final class Drone {
         if (want == 0) charge.clear();
         else if (charge.kind == 0) charge.hang(chosen);
         if (want == 2) charge.live();
+        if (want == 1) charge.safe();
         Recorder.event(flightSeconds, "payload", payload + " " + charge.what().name());
     }
 
@@ -828,8 +829,7 @@ public final class Drone {
      * his own roof. Two decisions, and the second one is not a reflex.
      */
     public static void drop() {
-        // An alarm was set on the ground and has no safety to take off.
-        if (!flying || payload < 2 && !(payload == 1 && charge.what().how() == Payload.ALARM)) {
+        if (!flying || payload < 2) {
             if (flying && payload == 1) status = "the charge is still on its safety";
             return;
         }

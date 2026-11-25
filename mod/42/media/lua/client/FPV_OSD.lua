@@ -855,27 +855,13 @@ function FPVOsd:render()
         -- one colour, so that red can mean something.
         local carrying = T.payload or 0
         if carrying >= 1 then
-            -- A row of its own over the mode, and what there is to say about it over that.
+            -- A row of its own over the mode: white it hangs there, red it is live, and no more
+            -- said about it than that. DVD: no seconds under it.
             local row = by - step * 2 - r * 0.4 - big * 1.1
-            -- The two that blow up are a bomb, in the one word that can be read at speed.
-            local bomb = T.kind == 1 or T.kind == 2
-            put(bomb and "BOMB" or FPVDroneJ.payloadName(T.kind or 1), x0, row, big, carrying >= 2)
-            -- And why it cannot be made live yet.
-            --
-            -- Two guards, two different faults: seconds, because the moment control is taken is
-            -- where the game hitches and where our own faults land; metres, because a drone that
-            -- lives in the world can be standing right next to the pilot when he connects to it.
-            -- A switch that does nothing has to say why, or it reads as broken.
-            local wait, near = T.armWait or 0, T.armNear or 0
-            -- What its own clock says, which is the one number here that kills.
-            local fuse = T.fuse or -1
-            if fuse >= 0 then
-                put(string.format((T.lit or 0) == 1 and "BURNS %.1fS" or "RINGS IN %.0fS", fuse),
-                        x0, row - big * 1.1, big, (T.lit or 0) == 1)
-            elseif carrying == 1 and (wait > 0 or near > 0) then
-                local why = wait > 0 and string.format("SAFE %.0fS", wait)
-                        or string.format("SAFE %.0fM", near)
-                put(why, x0, row - r * 1.2, r, false)
+            put(FPVDroneJ.payloadName(T.kind or 1), x0, row, big, carrying >= 2)
+            -- The one clock there is: a wick, and it takes the drone with it.
+            if (T.lit or 0) == 1 and (T.fuse or -1) >= 0 then
+                put(string.format("BURNS %.1fS", T.fuse), x0, row - big * 1.1, big, true)
             end
         end
 

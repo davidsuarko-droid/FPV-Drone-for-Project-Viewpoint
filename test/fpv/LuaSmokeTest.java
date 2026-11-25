@@ -420,7 +420,8 @@ public final class LuaSmokeTest {
                 "__osdDrawn = true"),
             "the goggles: three frames, with the collision view and the aiming marks");
 
-        // BOMB over the mode: not there without one, white hung, red live, and on nobody's line.
+        // What hangs there over the mode: absent, white hung, red live, on nobody's line, and no seconds
+        // but a wick's.
         run(String.join("\n",
                 "local was, ready, draw = FPVDroneJ.telemetry, FPVGlyph.ready, FPVGlyph.draw",
                 "local names, vals = {'" + String.join("','", Drone.fieldNames()) + "'}, {}",
@@ -439,16 +440,18 @@ public final class LuaSmokeTest {
                 "local fly = { flying = 1, armed = 1, angle = 0, crashed = 0, armWait = 0, armNear = 0, fuse = -1, lit = 0 }",
                 "local function with(t) local c = {} for k, v in pairs(fly) do c[k] = v end for k, v in pairs(t) do c[k] = v end return frame(c) end",
                 "local bare = with({ payload = 0, kind = 0 })",
-                "local hung = with({ payload = 1, kind = 1, armWait = 3 })",
-                "local live = with({ payload = 2, kind = 2 })",
+                "local hung = with({ payload = 1, kind = 1, armWait = 3, armNear = 2 })",
+                "local live = with({ payload = 2, kind = 8, fuse = 3 })",
                 "local wick = with({ payload = 2, kind = 4, fuse = 9, lit = 1 })",
                 "local function over(s, a, b) return s[a] and s[b] and s[a].y + s[a].size <= s[b].y end",
-                "__bomb = (bare.ACRO and not bare.BOMB and hung.BOMB and live.BOMB and not wick.BOMB",
-                "  and hung.BOMB.g > 0.9 and live.BOMB.g < 0.6) and 1 or 0",
-                "__rows = (over(hung, 'BOMB', 'ACRO') and over(hung, 'SAFE 3S', 'BOMB')",
-                "  and over(wick, 'BURNS 9.0S', 'PIPE BOMB')) and 1 or 0",
+                "local it = 'PIPE BOMB'",
+                "local said = 0 for text in pairs(hung) do if not bare[text] then said = said + 1 end end",
+                "for text in pairs(live) do if not bare[text] then said = said + 1 end end",
+                "__bomb = (bare.ACRO and not bare[it] and hung[it] and live[it] and said == 2",
+                "  and hung[it].g > 0.9 and live[it].g < 0.6) and 1 or 0",
+                "__rows = (over(hung, it, 'ACRO') and over(wick, 'BURNS 9.0S', it)) and 1 or 0",
                 "FPVDroneJ.telemetry, FPVGlyph.ready, FPVGlyph.draw = was, ready, draw"), "bomb");
-        check("BOMB over the mode, white hung and red live", is("__bomb", 1));
+        check("the Payload over the mode, white hung and red live, and no seconds", is("__bomb", 1));
         check("and none of it is written across the line below", is("__rows", 1));
         check("the goggles draw a frame outside the game",
                 Boolean.TRUE.equals(rawget.invoke(env, "__osdDrawn")));

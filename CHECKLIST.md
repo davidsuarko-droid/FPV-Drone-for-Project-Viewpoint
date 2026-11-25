@@ -83,7 +83,7 @@
 | О8 | Мышь не двигает дрон и не показывает курсор | 🔧 | `Drone.java#pose` `FPV_OSD.lua#isMouseOver` |
 | О9 | Наклон камеры колесом или клавишами | ❔ | `Drone.java#tiltFromKnob` `FPV_OSD.lua#cameraKeys` «a 25 degree camera looks 25 degrees up» |
 | О10 | Своё меню игры и OSD не мешают друг другу, ошибок нет | 🔧 | `FPV_OSD.lua#onTick` «nothing the mod guarded with pcall actually failed» |
-| О11 | Над режимом BOMB: белая, когда висит, красная, когда взведена; других строк не задевает | 🔧 | `FPV_OSD.lua#render` «BOMB over the mode, white hung and red live» «and none of it is written across the line below» |
+| О11 | Над режимом название груза: белое, когда висит, красное, когда активно; без секунд (только BURNS у горящего) | 🔧 | `FPV_OSD.lua#render` «the Payload over the mode, white hung and red live, and no seconds» «and none of it is written across the line below» |
 
 ## Звук
 
@@ -123,8 +123,8 @@
 | Г3 | Pipe Bomb, Aerosol: взрыв, видно, ломает стены, убивает, в том числе у земли в яме | 🔧 | `FPV_Boom.lua#at` `FPV_Boom.lua#breach` `Blast.java` «two booms are two explosions» «a blast against a wall opens it» «a drone in a dip, a hand under nought» |
 | Г4 | Камикадзе: взрыв там, где ударился, дрона больше нет | ❔ | `Drone.java#blowUp` «live, it goes off where it hit» |
 | Г5 | Molotov: поджёг — 15 с, красная камера, таймер | 🔧 | `Payload.java` `Drone.java#dropOrLight` «lit, a knock breaks it» |
-| Г6 | Петарда, дым, Flame Trap, Noise Maker | ❔ | `Payload.java` `FPV_Boom.lua#at` «a firecracker cares for its fuse» |
-| Г7 | Будильник и Siren: 30 с после подвески или сразу тумблером, звенят минуту, уводят зомби | 🔧 | `Payload.java` «an alarm made live rings at once» `FPV_Boom.lua#ring` «rings for a minute and does not go off» |
+| Г6 | Петарда, дым, Flame Trap, Noise Maker (у земли не терялся) | 🔧 | `Payload.java` `FPV_Boom.lua#at` «a firecracker cares for its fuse» |
+| Г7 | Будильник и Siren: тумблер вверх — через 5 с звенит минуту, вниз — замолчал; Siren слышно издалека; уводят зомби | 🔧 | `Payload.java` «an alarm made live rings in five seconds» `FPV_Boom.lua#ring` «rings for a minute and does not go off» |
 | Г8 | С грузом тяжелее | ❔ | «with a pipe bomb on it climbs slower» |
 | Г9 | Клавиша Payload (по умолчанию не назначена): на земле вешает груз, в полёте взводит, не теряет | 🔧 | `FPV_OSD.lua#nextPayload` «F6 hangs it on the ground and makes it live in the air» |
 | Г10 | Один тумблер на всё: Kamikaze — взводит, взрыв от удара; Drop (Lifter) — сбрасывает; Molotov вверх поджёг, вниз сбросил | 🔧 | `Drone.java#oneSwitch` `Drone.java#oneControl` `Drone.java#payloadSwitch` «: a switch left up at take-off lets nothing go» «a Molotov is lit by up» |

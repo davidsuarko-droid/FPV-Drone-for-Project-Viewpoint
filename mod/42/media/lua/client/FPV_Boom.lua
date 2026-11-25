@@ -28,9 +28,9 @@ FPVBoom.KINDS = {
     { item = "Base.Firecracker", size = 0.15, look = 26, glow = 4 },
     { item = "Base.SmokeBomb",   size = 1.3,  look = 2 },
     { item = "Base.NoiseTrap",   size = 0 },
-    { ring = "AlarmClockRingingLoop", reach = 40 },
-    -- The watch is a small sound and the speaker is what makes it a big one.
-    { ring = "WatchAlarmLoop",   reach = 100 },
+    { ring = "AlarmClockRingingLoop", reach = 60 },
+    -- A watch on a speaker would be heard across a room. This is a police car's, across a district.
+    { ring = "VehicleSirenYelp", reach = 200 },
 }
 
 --- How far a blast opens a wall, and how far it takes doors and glass, in squares.
