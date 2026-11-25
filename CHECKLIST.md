@@ -144,7 +144,7 @@
 
 | № | Что должно быть | В игре | Следит |
 |---|---|---|---|
-| У1 | F10 открывается сразу, без зависания и калибровки | ✅ 24.11 `2e0e545` | `FPV_Setup.lua#toggle` `FPV_Setup.lua#isKeyConsumed` «the setup window drew all five of its pages» |
+| У1 | F10 открывается сразу, без зависания и калибровки | ✅ 24.11 `2e0e545` | `FPV_Setup.lua#toggle` `FPV_Setup.lua#isKeyConsumed` «the setup window drew all six of its pages» |
 | У2 | Окно ровное, шрифт читается, кривые rates видны | 🔧 | `FPV_Setup.lua#frame` `FPV_Setup.lua#curve` `FPV_Setup.lua#ratesPage` |
 | У3 | Стики в F10 двигаются | 🔧 | `FPV_Setup.lua#sticks` `FPV_Setup.lua#stickBox` |
 | У4 | Привязка: нажал строку, двинул орган, назначилось; Esc отменяет | 🔧 | `FPV_Setup.lua#onBind` `Radio.java#catchBinding` `Radio.java#cancelBinding` «arm binding finished» |
@@ -155,6 +155,8 @@
 | У9 | Пульт не водит персонажа в полёте | ❔ | `GamePad.java` |
 | У10 | Кабель вынул и вставил: мод ждёт свой пульт, сам находит, дрон не запускается и не дёргается | 🔧 | `Radio.java#choose` `Radio.java#poll` `Drone.java#newRadio` «with its cable out nothing else flies the drone» «a switch that is up when the radio comes back» |
 | У11 | vJoy не берётся вместо пульта | 🔧 | `Radio.java#choose` «the calibrated radio is picked over vJoy» |
+| У12 | Мастер (F10): щёлкнул всем, предложена раскладка по тому, что пришло с любого пульта; принял — работает и сохранено | ❔ | `Survey.java` `Radio.java#applySurvey` `FPV_Setup.lua#wizardPage` «a T8L: » «a button is never the Arm» «the wizard is used only when it has found something» |
+| У13 | Пока назначаешь тумблер или идёт мастер, дрон на него не отвечает | 🔧 | `Drone.java#onFrame` `Radio.java#endSurvey` «and nobody has flicked anything» |
 
 ## Отладка
 

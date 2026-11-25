@@ -36,12 +36,13 @@
      so Russian written here directly would come out as rubbish.
 ]]
 
-local PAGE_CONTROL, PAGE_RATES, PAGE_CHECKS, PAGE_STATE, PAGE_DEBUG = 1, 2, 3, 4, 5
+local PAGE_CONTROL, PAGE_RATES, PAGE_CHECKS, PAGE_STATE, PAGE_DEBUG, PAGE_WIZARD = 1, 2, 3, 4, 5, 6
 
 --- The sections, in two groups. The group is the rule: lose the drone and only the lower group
 --- goes with it.
 local SECTIONS = {
     { page = PAGE_CONTROL, key = "UI_FPV_PageControl", group = "UI_FPV_GroupRadio" },
+    { page = PAGE_WIZARD,  key = "UI_FPV_PageWizard" },
     { page = PAGE_RATES,   key = "UI_FPV_PageRates" },
     { page = PAGE_CHECKS,  key = "UI_FPV_PageChecks" },
     { page = PAGE_STATE,   key = "UI_FPV_PageState",  group = "UI_FPV_GroupDrone" },
@@ -301,6 +302,15 @@ end
 function FPVSetup:onSection(page)
     self.page = page
     FPVDroneJ.bindCancel()
+    FPVDroneJ.surveyEnd()
+end
+
+function FPVSetup:onSurvey() FPVDroneJ.surveyStart() end
+function FPVSetup:onSurveyEnd() FPVDroneJ.surveyEnd() end
+function FPVSetup:onSurveyApply()
+    FPVDroneJ.surveyApply()
+    self.note = getText("UI_FPV_WizardDone")
+    self:onSection(PAGE_CONTROL)
 end
 
 function FPVSetup:onBind(id)
@@ -348,6 +358,7 @@ end
 
 function FPVSetup:onClose()
     FPVDroneJ.bindCancel()
+    FPVDroneJ.surveyEnd()
     self:setVisible(false)
     self:removeFromUIManager()
     FPVSetup.instance = nil
@@ -579,6 +590,77 @@ function FPVSetup:controlPage(diag)
     self:say(hint, CX, y, true)
 
     self:sticks(diag, parts)
+end
+
+--- What the wizard can hand out, by what matters, and what does it when the radio has nothing left.
+local WIZARD = {
+    { id = 7, key = "UI_FPV_Arm",     without = "UI_FPV_WizardArm" },
+    { id = 9, key = "UI_FPV_Payload", without = "UI_FPV_WizardKey" },
+    { id = 4, key = "UI_FPV_Mode",    without = "UI_FPV_WizardKey" },
+    { id = 5, key = "UI_FPV_Goggles", without = "UI_FPV_WizardKey" },
+    { id = 8, key = "UI_FPV_Drop",    without = "UI_FPV_WizardDrop" },
+}
+
+--- Everything on the radio flicked once, and what each of them is for proposed. For any radio: it
+--- goes by what arrives and by nothing else.
+function FPVSetup:wizardPage()
+    local y = TOP + 16
+    local function line(key, bright)
+        self:say(getText(key), CX, y, bright, 0.9)
+        y = y + LINE
+    end
+    local rows = splitOn(FPVDroneJ.survey(), ";")
+    if rows[1] ~= "on" then
+        line("UI_FPV_Wizard1")
+        line("UI_FPV_Wizard2")
+        line("UI_FPV_Wizard3")
+        y = y + 8
+        self:action("survey", CX, y, getText("UI_FPV_WizardStart"), FPVSetup.onSurvey, nil, true)
+        return
+    end
+    line("UI_FPV_Wizard4", true)
+    line("UI_FPV_Wizard5", true)
+    y = y + 8
+    self:rule(CX, CW, y, getText("UI_FPV_WizardFound"))
+    y = y + LINE + 4
+    local has, count = {}, 0
+    for i = 2, #rows do
+        local f = splitOn(rows[i], ",")
+        if f[5] then
+            count = count + 1
+            local name = getText(f[1] == "b" and "UI_FPV_Button" or "UI_FPV_Axis", tonumber(f[2]) or 0)
+                    .. ", " .. getText("UI_FPV_WizardKind" .. f[3])
+            local role = "-"
+            for _, w in ipairs(WIZARD) do
+                if w.id == tonumber(f[5]) then role = getText(w.key) has[w.id] = true end
+            end
+            self:field(CX, CW, y, name, role, f[4] == "1")
+            y = y + LINE
+        end
+    end
+    if count == 0 then line("UI_FPV_WizardNothing") end
+    y = y + 8
+    self:rule(CX, CW, y, getText("UI_FPV_WizardRest"))
+    y = y + LINE + 4
+    for _, w in ipairs(WIZARD) do
+        if not has[w.id] then
+            local key = w.without
+            -- With no Payload on the radio either there is no switch for it to share.
+            if w.id == 8 and not has[9] then key = "UI_FPV_WizardKey" end
+            self:field(CX, CW, y, getText(w.key), getText(key))
+            y = y + LINE
+        end
+    end
+    y = y + 8
+    line("UI_FPV_Wizard6")
+    line("UI_FPV_Wizard7")
+    y = y + 8
+    local x = CX
+    if count > 0 then
+        x = x + self:action("surveyApply", x, y, getText("UI_FPV_WizardApply"), FPVSetup.onSurveyApply, nil, true) + 8
+    end
+    x = x + self:action("survey", x, y, getText("UI_FPV_WizardAgain"), FPVSetup.onSurvey) + 8
+    self:action("surveyEnd", x, y, getText("UI_FPV_WizardCancel"), FPVSetup.onSurveyEnd)
 end
 
 --- The right panel: the transmitter itself, as it arrives, before anything of ours touches it.
@@ -922,6 +1004,9 @@ function FPVSetup:render()
         self:controlPage(diag)
     elseif self.page == PAGE_RATES then
         self:ratesPage(diag)
+    elseif self.page == PAGE_WIZARD then
+        self:wizardPage()
+        self:sticks(diag, (splitOn(FPVDroneJ.channels(), ",")))
     elseif self.page == PAGE_CHECKS then
         self:checksPage()
     elseif self.page == PAGE_DEBUG then

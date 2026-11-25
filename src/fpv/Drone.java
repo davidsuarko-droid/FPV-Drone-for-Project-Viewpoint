@@ -1773,10 +1773,15 @@ public final class Drone {
         try {
             radio.poll();
             newRadio();
-            toggleSwitch();
-            payloadSwitch();
-            dropSwitch();
-            tiltFromKnob();
+            // While a switch is being told what it is for, it is for nothing.
+            if (radio.survey == null && radio.binding < 0) {
+                toggleSwitch();
+                payloadSwitch();
+                dropSwitch();
+                tiltFromKnob();
+            } else if (radio.survey == null) {
+                radio.fresh = true;
+            }
             if (!flying) {
                 releaseCamera();
                 finishRestore(state);

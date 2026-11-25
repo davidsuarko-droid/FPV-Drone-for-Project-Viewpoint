@@ -34,10 +34,10 @@ public final class Main {
      * and a version that lies is worse than no version at all.
      */
     /** Series and build count, written here by build.ps1. Do not edit by hand. */
-    public static final String VERSION = "0.5.190";
+    public static final String VERSION = "0.5.191";
 
     /** The commit it was built from, with a + if the working copy had changes. */
-    public static final String BUILD = "d90560b";
+    public static final String BUILD = "0bb0dbc+";
     private static boolean attached;
 
     public static void main(String[] args) {
@@ -353,6 +353,24 @@ public final class Main {
 
     public static void unbind(Object function) {
         try { Drone.radio.unbind((int) num(function)); } catch (Throwable t) { error("unbind", t); }
+    }
+
+    /** The wizard: watch everything on the radio being flicked. Not in the air. */
+    public static void surveyStart() {
+        try { if (!Drone.flying()) Drone.radio.startSurvey(); } catch (Throwable t) { error("surveyStart", t); }
+    }
+
+    public static void surveyEnd() {
+        try { Drone.radio.endSurvey(); } catch (Throwable t) { error("surveyEnd", t); }
+    }
+
+    public static void surveyApply() {
+        try { Drone.radio.applySurvey(); } catch (Throwable t) { error("surveyApply", t); }
+    }
+
+    /** See Radio.surveyText. */
+    public static String survey() {
+        try { return Drone.radio.surveyText(); } catch (Throwable t) { return ""; }
     }
 
     public static void bindCancel() {

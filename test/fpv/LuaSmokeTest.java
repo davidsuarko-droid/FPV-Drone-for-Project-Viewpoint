@@ -323,7 +323,7 @@ public final class LuaSmokeTest {
                 "FPVSetup.toggle()",
                 "local w = FPVSetup.instance",
                 "if not w then error('the setup window did not open') end",
-                "for page = 1, 5 do",
+                "for page = 1, 6 do",
                 "  w.page = page",
                 "  w:render()",
                 "  w:render()",
@@ -355,6 +355,23 @@ public final class LuaSmokeTest {
                 "w:render()",
                 // Escape only reaches a window that asked the game for key events.
                 "if not w.wantKeyEvents then error('the window never asked for keys') end",
+                // The wizard: not started, started with nothing, and with one of each.
+                "w.page = 6",
+                "local answer, said = '', {}",
+                "local survey, apply, say = FPVDroneJ.survey, FPVDroneJ.surveyApply, w.sayRight",
+                "FPVDroneJ.survey = function() return answer end",
+                "FPVDroneJ.surveyApply = function() __applied = true end",
+                "w.sayRight = function(self, text, ...) said[text] = true return say(self, text, ...) end",
+                "w:render() hit('survey')",
+                "if w:press('surveyApply') then error('nothing found and it can be used') end",
+                "answer = 'on;' w:render() hit('survey') hit('surveyEnd')",
+                "if w:press('surveyApply') then error('nothing found and it can be used') end",
+                "answer = 'on;c,5,1,0,7;c,7,1,1,9;b,2,3,0,-1;' said = {} w:render()",
+                "__rest = (said[getText('UI_FPV_WizardDrop')] and said[getText('UI_FPV_WizardKey')]) and 1 or 0",
+                "hit('surveyApply')",
+                "__wizard = (__applied and w.page == 1) and 1 or 0",
+                "FPVDroneJ.survey, FPVDroneJ.surveyApply, w.sayRight = survey, apply, nil",
+                "w:render()",
                 "w:onKeyRelease(Keyboard.KEY_DELETE)",
                 "for id = 0, 9 do hit('bind' .. id) end",
                 "for id = 0, 3 do hit('flip' .. id) end",
@@ -376,7 +393,7 @@ public final class LuaSmokeTest {
                 "FPVSetup.toggle()",
                 "local cold = FPVSetup.instance",
                 "if not cold then error('the window refused to open with no addon') end",
-                "for page = 1, 5 do cold.page = page; cold:render(); cold:render() end",
+                "for page = 1, 6 do cold.page = page; cold:render(); cold:render() end",
                 "cold.page = 1",
                 "cold:render()",
                 "if not cold:press('bind0') then error('no bind row with no addon') end",
@@ -385,14 +402,15 @@ public final class LuaSmokeTest {
                 "cold:onClose()",
                 "FPVDroneJ = warm",
                 "__coldOpened = true",
-                "__setupPages = 5",
+                "__setupPages = 6",
                 "__setupClosed = FPVSetup.instance == nil"),
             "the setup window: open, draw every page, press every target, close");
         Object pages = rawget.invoke(env, "__setupPages");
-        check("the setup window drew all five of its pages twice over",
-                pages instanceof Double && ((Double) pages) == 5);
+        check("the setup window drew all six of its pages twice over",
+                pages instanceof Double && ((Double) pages) == 6);
         check("it opens and draws in a game with no addon attached, and closes again",
                 Boolean.TRUE.equals(rawget.invoke(env, "__coldOpened")));
+        check("the wizard is used only when it has found something, and says what is left without", is("__wizard", 1) && is("__rest", 1));
         check("and closing it let go of the instance",
                 Boolean.TRUE.equals(rawget.invoke(env, "__setupClosed")));
 

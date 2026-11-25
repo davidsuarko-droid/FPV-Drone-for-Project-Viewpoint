@@ -189,6 +189,59 @@ public final class Radio {
         Main.calibrationDone();                 // written down at once, not when "save" is found
     }
 
+    /** Everything on the radio being flicked, for the setup screen's wizard; null when it is not. */
+    Survey survey;
+
+    void startSurvey() {
+        cancelBinding();
+        cancelCalibration();
+        survey = jid < 0 ? null : new Survey(raw, count, buttons, buttonCount, System.nanoTime() / 1e9);
+    }
+
+    /** Over, and where the switches now stand is nobody's flick. */
+    void endSurvey() {
+        if (survey != null) fresh = true;
+        survey = null;
+    }
+
+    /** What was found goes where it suits; a function nothing is left for is taken off. */
+    void applySurvey() {
+        if (survey == null) return;
+        Survey.Organ[] got = Survey.propose(survey.organs());
+        endSurvey();
+        // Off first: a thing that moves from one function to another must not be left on both.
+        for (int f : Survey.FUNCTIONS) unbind(f);
+        for (int i = 0; i < got.length; i++) {
+            Survey.Organ o = got[i];
+            if (o == null) continue;
+            if (!o.button()) {
+                min[o.index()] = o.lo();
+                mid[o.index()] = (o.lo() + o.hi()) / 2;
+                max[o.index()] = o.hi();
+            }
+            assign(Survey.FUNCTIONS[i], o.button() ? -1 : o.index(), o.button() ? o.index() + 1 : 0, o.restHigh() ? -1 : 1);
+        }
+        Main.calibrationDone();
+    }
+
+    /** "c|b,number,kind,on now,function or -1;..." for the setup screen; nothing when there is none. */
+    String surveyText() {
+        Survey s = survey;
+        if (s == null) return "";
+        java.util.List<Survey.Organ> all = s.organs();
+        Survey.Organ[] got = Survey.propose(all);
+        StringBuilder b = new StringBuilder("on;");
+        for (Survey.Organ o : all) {
+            int f = -1;
+            for (int i = 0; i < got.length; i++) if (o.equals(got[i])) f = Survey.FUNCTIONS[i];
+            double at = o.button() ? (buttons[o.index()] ? 1 : -1) : raw[o.index()];
+            double rest = o.button() ? -1 : o.restHigh() ? o.hi() : o.lo();
+            b.append(o.button() ? 'b' : 'c').append(',').append(o.index() + 1).append(',').append(o.kind())
+             .append(',').append(Math.abs(at - rest) > 0.2 ? 1 : 0).append(',').append(f).append(';');
+        }
+        return b.toString();
+    }
+
     /** Take a function off whatever it sits on. The four sticks always sit on something. */
     public void unbind(int function) {
         binding = -1;
@@ -335,6 +388,7 @@ public final class Radio {
             jid = -1;
         }
         calibrate();
+        if (survey != null) survey.look(raw, buttons, System.nanoTime() / 1e9);
         catchBinding();
     }
 
@@ -441,6 +495,7 @@ public final class Radio {
 
     /** The device went away. Said once, with the reason, not once per frame. */
     private void lost(String why) {
+        endSurvey();
         if (lastDevice.isEmpty()) return;
         Main.warn("radio: " + lastDevice + " gone (" + why + "); keyboard until it is back");
         Recorder.event(0, "DEVICE/lost", lastDevice + ", " + why);

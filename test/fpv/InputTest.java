@@ -52,6 +52,7 @@ public final class InputTest {
         oneSwitchForAllOfIt();
         oneFlickIsOneCommand();
         theRadioThatCameBack();
+        anyRadioIsLaidOut();
         twoFunctionsOnOneSwitch();
         aFunctionCanBeTakenOff();
         comingBackDoesNotMoveIt();
@@ -347,6 +348,80 @@ public final class InputTest {
         if (Drone.flick(false, 200)) n++;
         if (Drone.flick(true, 260)) n++;
         check("and a latch acts on each flick, got " + n, n == 2);
+    }
+
+    /** One go at a radio: each thing is "at, value, seconds" in a row, the rest staying where it was. */
+    private static Survey flicked(int channels, int pressable, double[]... moves) {
+        float[] raw = new float[channels];
+        boolean[] pressed = new boolean[pressable];
+        java.util.Arrays.fill(raw, -1);
+        for (int i = 0; i < 4; i++) raw[i] = 0;
+        double[] now = { 0 };
+        Survey s = new Survey(raw, channels, pressed, pressable, 0);
+        for (double[] m : moves) {
+            int at = (int) m[0];
+            if (at >= 100) pressed[at - 100] = m[1] > 0; else raw[at] = (float) m[1];
+            for (double t = 0; t < m[2]; t += 0.016) s.look(raw, pressed, now[0] += 0.016);
+        }
+        return s;
+    }
+
+    private static String laidOut(Survey s) {
+        StringBuilder b = new StringBuilder();
+        for (Survey.Organ o : Survey.propose(s.organs())) b.append(o == null ? "-" : (o.button() ? "b" : "c") + (o.index() + 1)).append(' ');
+        return b.toString().trim();
+    }
+
+    /** Whatever the radio sends is what it is laid out from. Arm, Payload, Mode, goggles, Drop. */
+    private static void anyRadioIsLaidOut() {
+        java.util.List<double[]> t8l = new java.util.ArrayList<>();
+        // DVD's: two latches, a button, three positions, and sticks all over the place.
+        for (double v = -1; v <= 1; v += 0.05) t8l.add(new double[] { 0, v, 0.016 });
+        t8l.add(new double[] { 0, 0, 0.5 });
+        for (double[] m : new double[][] { {4, 1, 1}, {4, -1, 1}, {5, 1, 0.2}, {5, -1, 0.5}, {5, 1, 0.2}, {5, -1, 0.5},
+                {6, 1, 1}, {6, -1, 1}, {7, 0, 1}, {7, 1, 1}, {7, 0, 1}, {7, -1, 1} }) t8l.add(m);
+        Survey s = flicked(8, 8, t8l.toArray(new double[0][]));
+        check("a T8L: " + laidOut(s), laidOut(s).equals("c5 c7 c8 c6 -"));
+
+        // A flick through the middle of a three position switch is not its middle position.
+        s = flicked(8, 0, new double[][] { {4, 0, 0.03}, {4, 1, 1}, {4, 0, 0.03}, {4, -1, 1} });
+        check("passed through is not a position", s.organs().size() == 1 && s.organs().get(0).kind() == Survey.TWO);
+
+        // EdgeTX: over CH8 everything is a button, held for as long as the switch is.
+        s = flicked(4, 24, new double[][] { {100, 1, 1}, {100, 0, 1}, {101, 1, 1}, {101, 0, 1}, {102, 1, 0.2}, {102, 0, 0.5} });
+        check("switches that are buttons: " + laidOut(s), laidOut(s).equals("b1 b2 - b3 -"));
+
+        s = flicked(5, 0, new double[][] { {4, 1, 1}, {4, -1, 1} });
+        check("one switch is the Arm: " + laidOut(s), laidOut(s).equals("c5 - - - -"));
+        s = flicked(5, 0, new double[][] { {4, 1, 0.2}, {4, -1, 1} });
+        check("a button is never the Arm: " + laidOut(s), laidOut(s).equals("- - - c5 -"));
+        check("four sticks and nothing else is nothing", laidOut(flicked(4, 0, new double[0][])).equals("- - - - -"));
+
+        // And onto the radio itself: what rested up is off when it is up.
+        Radio r = Drone.radio;
+        String was = r.save();
+        int jid = r.jid, count = r.count;
+        r.jid = 0; r.count = 8;
+        java.util.Arrays.fill(r.raw, -1);
+        r.raw[4] = 1;
+        r.startSurvey();
+        r.raw[4] = -1;
+        double t = System.nanoTime() / 1e9;
+        for (int i = 0; i < 100; i++) r.survey.look(r.raw, r.buttons, t += 0.016);
+        r.raw[4] = 1;
+        r.survey.look(r.raw, r.buttons, t += 0.016);
+        check("it is said while it goes on", r.surveyText().startsWith("on;c,5,1,0," + Radio.F_ARM));
+        r.chDrop = 6;
+        r.applySurvey();
+        check("used, it is on the radio and over", r.chArm == 4 && r.survey == null && r.surveyText().isEmpty());
+        check("what there was nothing left for is taken off", r.chDrop == -1 && r.chMode == -1);
+        check("where it rested is off", !r.armOn());
+        r.raw[4] = -1;
+        check("and the other way is on", r.armOn());
+        check("and nobody has flicked anything", r.fresh);
+        r.fresh = false;
+        r.jid = jid; r.count = count;
+        r.load(was);
     }
 
     /** The cable out and in: the pilot's radio is waited for, and its switches are not flicks. */
