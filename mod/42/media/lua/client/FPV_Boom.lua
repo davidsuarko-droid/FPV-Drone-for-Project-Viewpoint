@@ -146,11 +146,31 @@ function FPVBoom.at(x, y, z, number)
             ok and "exploded" or ("the game refused: " .. tostring(err)), opened))
 end
 
+--- The Beeper, for a few seconds from where the drone lies. The sound of a digital watch, which is
+--- what it will be made out of; and like any noise, it is not only the pilot who hears it.
+local BEEPS_FOR, BEEP = 6000, { ring = "WatchAlarmLoop", reach = 15 }
+local beepAt, beepEnds, beepNext
+function FPVBoom.beeper()
+    local x, y, z = string.match(FPVDroneJ.takeBeep() or "", "([%d%.%-]+),([%d%.%-]+),([%d%.%-]+)")
+    local now = getTimestampMs()
+    if x then
+        beepAt = { tonumber(x), tonumber(y), tonumber(z) }
+        beepEnds, beepNext = now + BEEPS_FOR, now
+        print(string.format("[FPVDrone] beeper at %s,%s on %s", x, y, z))
+    end
+    if beepAt and now >= beepEnds then beepAt = nil end
+    if beepAt and now >= beepNext then
+        beepNext = now + 1000
+        FPVBoom.ring(BEEP, beepAt[1], beepAt[2], beepAt[3])
+    end
+end
+
 --- Whatever has gone off since the last tick.
 function FPVBoom.tick()
     for x, y, z, kind in string.gmatch(FPVDroneJ.booms() or "", "([%d%.%-]+),([%d%.%-]+),([%d%.%-]+),(%d+);") do
         FPVBoom.at(tonumber(x), tonumber(y), tonumber(z), tonumber(kind))
     end
+    FPVBoom.beeper()
     FPVBoom.quiet()
 end
 

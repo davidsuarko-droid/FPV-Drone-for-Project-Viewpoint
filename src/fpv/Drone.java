@@ -1508,6 +1508,7 @@ public final class Drone {
         missM = -1;
         holes.clear();
         takeSmashed();
+        snow.forget();
         shake = 0;
         prevGx = x; prevGy = y;
         crashed = false;
@@ -1855,11 +1856,31 @@ public final class Drone {
         boolean on = radio.dropOn();
         if (on == dropWasOn) return;
         dropWasOn = on;
+        // On the pilot's feet there is nothing to let go of, and a drone to be found.
+        if (!flying) {
+            if (on && parked) beep();
+            return;
+        }
         // One switch for the safety and the release is no safety at all: it would arm and drop
         // in the same flick. Refused, and the checks page says why.
         if (!selfArming
                 && Radio.sameSource(radio.dropButton, radio.chDrop, radio.payloadButton, radio.chPayload)) return;
-        if (on && flying) dropOrLight();
+        if (on) dropOrLight();
+    }
+
+    /**
+     * The Beeper: the drone that is lying somewhere says where. On a control that is already
+     * there, because out of the goggles the ones that fly it do nothing.
+     */
+    private static volatile boolean beeping;
+    static void beep() { if (parked && !flying) beeping = true; }
+
+    /** Where to beep, "x,y,storeys", once for each time it was asked. */
+    static String takeBeep() {
+        if (!beeping) return "";
+        beeping = false;
+        return parked ? String.format(java.util.Locale.ROOT, "%.3f,%.3f,%.3f", parkedX, parkedY,
+                parkedLevel + parkedUpM / LEVEL_M) : "";
     }
 
     /** The bench has one control for both: what has to be lit is lit first, and let go second. */
@@ -2078,11 +2099,23 @@ public final class Drone {
             walls();
             return;
         }
-        double floorM = underneath;
-        quad.clearance = altM - floorM;        // the flight model floats it near the ground
         double belly = quad.belly();
+        boolean wasInSnow = snow.in();
+        double floorM = snow.holds(underneath, altM - belly,
+                Math.sqrt(quad.vel[0] * quad.vel[0] + quad.vel[1] * quad.vel[1] + quad.vel[2] * quad.vel[2]));
+        if (snow.in()) {
+            double keep = snow.keeps(frameDt);
+            quad.vel[0] *= keep; quad.vel[1] *= keep;
+            if (quad.vel[2] < 0) quad.vel[2] *= keep;
+            // Propellers in it throw it about, and what they throw melts on the motors.
+            if (quad.armed) quad.wet = Math.min(1, quad.wet + frameDt * 0.012);
+            if (!wasInSnow) tracks.add(String.format(java.util.Locale.ROOT, "%d,%d",
+                    (int) Math.floor(gx), (int) Math.floor(gy)));
+        }
+        quad.clearance = altM - floorM;        // the flight model floats it near the ground
         if (altM <= floorM + belly) {
-            boolean hard = quad.vel[2] < -3.0 || quad.groundSpeed() > 6.0;
+            // Snow is the softest thing there is to come down in.
+            boolean hard = !snow.in() && (quad.vel[2] < -3.0 || quad.groundSpeed() > 6.0);
             if (hard && quad.armed) crash("hit the ground");
 
             // A floor can be stood on. It cannot pick the drone up and carry it.
@@ -2124,7 +2157,7 @@ public final class Drone {
             // frames and calls them touches is a document that lies.
             if (!onGround) {
                 groundings++;
-                if (quad.armed) quad.strike();
+                if (quad.armed && !snow.in()) quad.strike();
             }
             onGround = true;
             // Skimming is not landing.
@@ -2329,6 +2362,17 @@ public final class Drone {
         payload(1);
         selfArming = true;
         Main.info("bench: out with a Payload");
+    }
+
+    static final Snow snow = new Snow();
+    private static final java.util.concurrent.ConcurrentLinkedQueue<String> tracks =
+            new java.util.concurrent.ConcurrentLinkedQueue<>();
+
+    /** "x,y;" for every square it has come down into the snow of, since Lua last asked. */
+    static String takeTracks() {
+        StringBuilder b = new StringBuilder();
+        for (String t; (t = tracks.poll()) != null; ) b.append(t).append(';');
+        return b.toString();
     }
 
     private static void crash(String why) {

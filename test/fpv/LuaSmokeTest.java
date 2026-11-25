@@ -163,6 +163,18 @@ public final class LuaSmokeTest {
         check("the top of a flight is not a wall", is("__open", 1));
         check("and the slab it leads to is a floor, for half a second and within a step", is("__landing", 1));
 
+        run("local sq = getCell():getGridSquare(0, 0, 0) "
+                + "getClimateManager = function() return { getSnowStrength = function() return 7.5 end } end "
+                + "__plain = FPVDrone.snowAt(sq, 1, 2) "
+                + "DeepSnowJ = { groundDepth = function() return 0.8 end, trailMult = function() return 0.5 end } "
+                + "__deep = FPVDrone.snowAt(sq, 1, 2) DeepSnowJ = nil "
+                + "__rings = 0 local add = addSound addSound = function() __rings = __rings + 1 end "
+                + "__beep = '10.5,20.5,1.0' FPVBoom.beeper() FPVBoom.beeper() addSound = add", "snow and the beeper");
+        check("Deep Snow says how deep, and without it the weather does: " + rawget.invoke(env, "__deep") + " "
+                + rawget.invoke(env, "__plain"), is("__deep", 0.4)
+                && Math.abs((Double) rawget.invoke(env, "__plain") - 0.3) < 1e-9);
+        check("one press is one beep a second and not one a tick", is("__rings", 1));
+
         run("local n = FPVDrone.nextPayload "
                 + "__load = (n(0, false) == 1 and n(1, false) == 0 and n(2, false) == 0 "
                 + "and n(0, true) == 0 and n(1, true) == 2 and n(2, true) == 1) and 1 or 0", "F6");
@@ -366,6 +378,9 @@ public final class LuaSmokeTest {
              + "return '10,20,0,2;-11,20,1,0;' end,\n"
              + "  booms = function() local b = __booms or '' __booms = '' return b end,\n"
              + "  payloadName = function() return 'PIPE BOMB' end,\n"
+             + "  takeBeep = function() local b = __beep or '' __beep = '' return b end,\n"
+             + "  snow = function(d) __snow = d end,\n"
+             + "  snowTracks = function() local t = __tracks or '' __tracks = '' return t end,\n"
              + "  blast = function() __blasts = (__blasts or 0) + 1 end,\n"
              + "  worldFacts = function(_, _, _, _, e) __edges = e end,\n"
              + "  radioStatus = function() return 'no radio' end,\n"

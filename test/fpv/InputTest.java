@@ -132,6 +132,40 @@ public final class InputTest {
         theItemLiesAsTheDroneLay();
         aLiveOneFlownIntoAWallIsGone();
         everyKindDoesItsOwn();
+        snowIsSoft();
+    }
+
+    private static void snowIsSoft() {
+        Snow s = new Snow();
+        s.depth = 0.8;
+        check("over it there is only the ground", s.holds(0, 1.0, 5) == 0 && !s.in());
+        double gently = s.holds(0, 0.75, 0.3);
+        check("set down gently it lies near the top, " + gently, gently > 0.6 && gently < 0.75 && s.in());
+        check("and stays there, not deeper every frame", s.holds(0, 0.70, 0) == gently);
+        check("taken off it starts again", s.holds(0, 0.9, 4) == 0 && !s.in());
+        double hard = s.holds(0, 0.75, 8);
+        check("dropped from a height it goes in, " + hard, hard < gently - 0.3 && hard >= 0);
+        s.forget();
+        check("and never through the ground", s.holds(0, 0.1, 90) == 0);
+        s.depth = 0.01;
+        check("a dusting is ground", s.holds(0, 0.005, 1) == 0 && !s.in());
+        check("in it, it does not slide", s.keeps(0.1) == 1);
+        s.depth = 0.5;
+        s.holds(0, 0.2, 1);
+        check("or slides very little, " + s.keeps(0.5), s.keeps(0.5) < 0.1);
+
+        Drone.launch(50, 60, 0, 0);
+        Drone.beep();
+        check("in the air there is nothing to find", Drone.takeBeep().isEmpty());
+        Drone.land();
+        Drone.beep();
+        check("lying, it says where, once: ", Drone.takeBeep().startsWith("50.000,60.000,") && Drone.takeBeep().isEmpty());
+        Drone.pickedUp();
+        Drone.beep();
+        check("in the bag, it does not", Drone.takeBeep().isEmpty());
+        Drone.launch(50, 60, 0, 0);
+        Drone.land();
+        Drone.pickedUp();
     }
 
     /** A charge's clock run for so many seconds: how often it went off, and how often it rang. */

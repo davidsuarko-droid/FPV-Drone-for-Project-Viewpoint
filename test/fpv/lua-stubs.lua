@@ -296,7 +296,8 @@ getClimateManager = function()
              getWindAngleIntensity = function() return 0.25 end,
              getAirTemperatureForCharacter = function() return 14 end,
              getTemperature = function() return 14 end,
-             getPrecipitationIntensity = zero,
+             getSnowStrength = zero, getPrecipitationIsSnow = no,
+        getPrecipitationIntensity = zero,
              -- What the bench asks for: snow, a blizzard now, and the storm the game keeps for
              -- the first winter. All of them answer nothing, which is all the caller wants.
              setPrecipitationIsSnow = nothing,

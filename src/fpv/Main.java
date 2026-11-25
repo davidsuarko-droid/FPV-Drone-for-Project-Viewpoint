@@ -34,10 +34,10 @@ public final class Main {
      * and a version that lies is worse than no version at all.
      */
     /** Series and build count, written here by build.ps1. Do not edit by hand. */
-    public static final String VERSION = "0.5.164";
+    public static final String VERSION = "0.5.165";
 
     /** The commit it was built from, with a + if the working copy had changes. */
-    public static final String BUILD = "22991e9+";
+    public static final String BUILD = "c6b5665+";
     private static boolean attached;
 
     public static void main(String[] args) {
@@ -201,6 +201,29 @@ public final class Main {
     /** "x,y,side,storey;" for every pane flown through since the last time this was asked. */
     public static String smashedPanes() {
         try { return Drone.takeSmashed(); } catch (Throwable t) { error("smashedPanes", t); return ""; }
+    }
+
+    /** How deep the snow is on the drone's square, metres; nought where there is a roof or a floor. */
+    public static void snow(Object depth) {
+        try {
+            double d = num(depth);
+            Drone.snow.depth = Double.isFinite(d) ? Math.max(0, Math.min(3, d)) : 0;
+        } catch (Throwable t) { error("snow", t); }
+    }
+
+    /** "x,y;" for every square of snow the drone has come down in since this was last asked. */
+    public static String snowTracks() {
+        try { return Drone.takeTracks(); } catch (Throwable t) { error("snowTracks", t); return ""; }
+    }
+
+    /** Make the drone that is lying somewhere beep. */
+    public static void beep() {
+        try { Drone.beep(); } catch (Throwable t) { error("beep", t); }
+    }
+
+    /** "x,y,storeys" of a beep that was asked for, or "". */
+    public static String takeBeep() {
+        try { return Drone.takeBeep(); } catch (Throwable t) { error("takeBeep", t); return ""; }
     }
 
     /** "x,y,storeys,kind;" for everything that went off or rang since the last time this was asked. */

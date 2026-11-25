@@ -44,6 +44,7 @@ local BINDS = {
     { id = "FPV Drop",         key = Keyboard.KEY_F5 },
     { id = "FPV Target",       key = Keyboard.KEY_F4 },
     { id = "FPV Collisions",   key = Keyboard.KEY_F3 },
+    { id = "FPV Beeper",       key = 0 },
     { id = "FPV Setup",        key = Keyboard.KEY_F10 },
 }
 
@@ -1333,6 +1334,8 @@ local function onKey(key)
         FPVDroneJ.target()
     elseif key == keyFor("FPV Drop", Keyboard.KEY_F5) then
         FPVDroneJ.drop()
+    elseif key == keyFor("FPV Beeper", 0) then
+        FPVDroneJ.beep()
     elseif key == keyFor("FPV Payload", 0) then
         FPVDroneJ.payload(FPVDrone.nextPayload(T.payload or 0, FPVDroneJ.flying()))
     elseif key == keyFor("FPV Flight Mode", Keyboard.KEY_F7) then
@@ -1823,6 +1826,35 @@ local function pushLevels()
     FPVDroneJ.floorAt(floorM)
 end
 
+--- How deep the snow lies on a square, in metres, as it is drawn.
+---
+--- Deep Snow knows, when it is there: it stretches what Viewpoint draws and remembers where it has
+--- been trodden. Without it the game says how much has fallen and Viewpoint draws half a metre of
+--- it at the most, by this same curve (DS_Math.lua, which has it from Viewpoint).
+function FPVDrone.snowAt(sq, x, y)
+    if not sq or sq:getZ() ~= 0 or not sq:isOutside() then return 0 end
+    if DeepSnowJ and DeepSnowJ.groundDepth then
+        local share = DeepSnowJ.trailMult and DeepSnowJ.trailMult(x, y) or 1
+        return (DeepSnowJ.groundDepth() or 0) * share
+    end
+    local s = math.max(0, math.min(10, getClimateManager():getSnowStrength() or 0))
+    if s <= 0.5 then return 0.02 * s end
+    if s <= 7.5 then return 0.01 + 0.29 * (s - 0.5) / 7 end
+    return 0.3 + 0.2 * (s - 7.5) / 2.5
+end
+
+local function pushSnow()
+    local x, y = math.floor(T.wx), math.floor(T.wy)
+    local sq = getCell():getGridSquare(x, y, math.floor(T.wlevel))
+    FPVDroneJ.snow(tryNum(function() return FPVDrone.snowAt(sq, x, y) end, 0))
+    -- And what it leaves behind: the mark of something that fell there, in Deep Snow's own paths.
+    for tx, ty in string.gmatch(FPVDroneJ.snowTracks() or "", "(-?%d+),(-?%d+);") do
+        if DeepSnowTrails and DeepSnowTrails.pack then
+            DeepSnowTrails.pack(tonumber(tx), tonumber(ty), 1)
+        end
+    end
+end
+
 local function pushSolidMap()
     local cell = getCell()
     if not cell or not T.wx then return end
@@ -2005,6 +2037,7 @@ local function onTick()
     end
     pcall(pushSolidMap)
     pcall(pushLevels)
+    if T.wx then pcall(pushSnow) end
 
     if FPVDroneJ.keyboardMode() then
         local up = keyAxis(Keyboard.KEY_S, Keyboard.KEY_W)
