@@ -207,10 +207,6 @@ function FPVDebug.park()
     local sq = p:getCurrentSquare()
     if sq then
         sq:AddWorldInventoryItem(item, 0.5, 0.5, 0.0)
-        -- The item knows its world object; what AddWorldInventoryItem returns is a ComboItem,
-        -- which removeWorldObject refuses.
-        local obj = item.getWorldItem and item:getWorldItem() or nil
-        if FPVDrone and FPVDrone.remember then FPVDrone.remember(sq, obj) end
     else
         p:getInventory():AddItem(item)
     end
@@ -220,9 +216,7 @@ end
 --- Sweep up the models. The bench can put one down as often as it is pressed, and a landing puts
 --- one down too, so there is no "the" model to remove - there is however many are lying there.
 function FPVDebug.unpark()
-    local n = (FPVDrone and FPVDrone.clearParked and FPVDrone.clearParked()) or 0
-    -- And whatever an earlier session left lying about, which our list cannot know of.
-    n = n + ((FPVDrone and FPVDrone.sweepParked and FPVDrone.sweepParked(12)) or 0)
+    local n = FPVDrone.sweep(12)
     FPVDebug.note = getText("UI_FPV_DebugUnparked", n)
 end
 

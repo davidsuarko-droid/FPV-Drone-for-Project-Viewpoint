@@ -55,6 +55,7 @@
     "UI_FPV_WizardAgain": "заново",
     "UI_FPV_WizardCancel": "отмена",
     "UI_FPV_WizardDone": "Раскладка принята и сохранена.",
+    "UI_FPV_NoDrone": "Нет дрона: ни в сумке, ни рядом",
     "UI_FPV_PageControl": "УПРАВЛЕНИЕ",
     "UI_FPV_PageRates": "Rates",
     "UI_FPV_PageChecks": "ПРОВЕРКИ",

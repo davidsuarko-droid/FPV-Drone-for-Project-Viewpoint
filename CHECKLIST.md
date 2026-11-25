@@ -109,11 +109,13 @@
 
 | № | Что должно быть | В игре | Следит |
 |---|---|---|---|
-| Д1 | Дрон на полу один: вылет не создаёт второго | 🔧 | `FPV_OSD.lua#showParked` `FPV_OSD.lua#takeParked` `FPV_OSD.lua#clearParked` «a drone left on the floor lies there once» «flown from the floor, it is not left on the floor as well» |
+| Д1 | Дрон один и тот же: сумка, воздух, пол. Вылет не создаёт второго, посадка кладёт тот же | 🔧 | `FPV_Thing.lua#syncParked` `FPV_Thing.lua#putDown` `FPV_Thing.lua#lift` «one drone and the same one everywhere» |
 | Д2 | Лежит, как упал; подобранный взлетает от пилота | 🔧 | `Drone.java#itemTurn` `Drone.java#parkedAt` «the item on the floor lies as the drone lay» |
-| Д3 | Вылет из сумки забирает дрон из сумки | 🔧 | `FPV_OSD.lua#takeFromBag` «sent up, it leaves the bag, and only then» |
+| Д3 | Вылет забирает дрон из сумки, рук, с рюкзака или лежащий рядом; нет дрона — так и пишет | 🔧 | `FPV_Thing.lua#sendUp` `FPV_Thing.lua#mine` «one drone and the same one everywhere» |
 | Д4 | F8 входит и выходит; из очков в воздухе — моторы глохнут | 🔧 | `FPV_OSD.lua#goOut` `Drone.java#leave` `Drone.java#land` «in the air the motors stop and the goggles stay» |
 | Д5 | Beeper: Drop без очков — пищит, зомби слышат | ❔ | `FPV_Boom.lua#beeper` «one press is one beep a second» |
+| Д6 | Заряд, вода и груз остаются при дроне, когда его подобрали, положили и перезашли в игру | ❔ | `Drone.java#state` `Drone.java#recall` `Drone.java#lieAt` «with the pack and the water it had» |
+| Д7 | Перезашёл: дрон лежит, где оставил; вышел из игры в полёте — он в сумке | ❔ | `FPV_Thing.lua#wake` `Drone.java#forget` «another world: nothing lies there» |
 
 ## Payload
 
@@ -184,8 +186,8 @@
 
 Подробности — в [ROADMAP.md](ROADMAP.md).
 
-- [ ] Дрон — одна и та же вещь: в сумке, в полёте, на полу и после перезахода
-- [ ] Запрет класть 5" в сумку (вместе с первым пунктом)
+- [x] Дрон — одна и та же вещь: в сумке, в полёте, на полу и после перезахода (Д1, Д3, Д6, Д7)
+- [ ] Запрет класть 5" в сумку 
 - [ ] Привязка Controller к дрону по ПКМ, перепривязка чужого упавшего — дольше
 - [ ] Сервер: кто управляет, решает сервер; чужой дрон видно
 - [ ] Радио: две связи, глушилки, треск в приёмниках рядом

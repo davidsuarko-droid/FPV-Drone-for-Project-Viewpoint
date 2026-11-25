@@ -34,10 +34,10 @@ public final class Main {
      * and a version that lies is worse than no version at all.
      */
     /** Series and build count, written here by build.ps1. Do not edit by hand. */
-    public static final String VERSION = "0.5.194";
+    public static final String VERSION = "0.5.195";
 
     /** The commit it was built from, with a + if the working copy had changes. */
-    public static final String BUILD = "de8bb73";
+    public static final String BUILD = "fc02bcf+";
     private static boolean attached;
 
     public static void main(String[] args) {
@@ -151,7 +151,7 @@ public final class Main {
 
     /** "x,y,level,yaw" of the drone lying in the world, or "" when there is none. */
     public static String parkedAt() {
-        try { return attached ? Drone.parkedAt() : ""; } catch (Throwable t) { return ""; }
+        try { return Drone.parkedAt(); } catch (Throwable t) { return ""; }
     }
 
     /** Take control of the drone lying in the world, from where it lies and as it is. */
@@ -164,6 +164,30 @@ public final class Main {
     }
 
     /** The drone's item is gone from the floor it was left on. */
+    /** What of the drone goes with the item. See Drone.state. */
+    public static String state() {
+        try { return Drone.state(); } catch (Throwable t) { error("state", t); return ""; }
+    }
+
+    public static void carry(Object state) {
+        try { Drone.carry(String.valueOf(state)); } catch (Throwable t) { error("carry", t); }
+    }
+
+    /** It lies where it was left. */
+    public static void lieAt(Object state) {
+        try { Drone.lieAt(String.valueOf(state)); } catch (Throwable t) { error("lieAt", t); }
+    }
+
+    /** It lies on this square. */
+    public static void lieHere(Object state, Object x, Object y, Object level) {
+        try { Drone.lieAt(String.valueOf(state), num(x), num(y), num(level)); }
+        catch (Throwable t) { error("lieHere", t); }
+    }
+
+    public static void forget() {
+        try { Drone.forget(); } catch (Throwable t) { error("forget", t); }
+    }
+
     public static void pickedUp() {
         try { Drone.pickedUp(); } catch (Throwable t) { error("pickedUp", t); }
     }

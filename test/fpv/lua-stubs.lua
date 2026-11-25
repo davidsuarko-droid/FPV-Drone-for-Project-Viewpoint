@@ -249,8 +249,9 @@ local player = {
     setLx = nothing, setLy = nothing, setLz = nothing,
     getCurrentSquare = function() return nil end,
     getInventory = function()
-        return { AddItem = nothing, getFirstTypeRecurse = function() return __bag end }
+        return { AddItem = nothing, getAllTypeRecurse = function() return { size = zero } end }
     end,
+    getModData = function() return {} end, setHaloNote = nothing,
     removeFromHands = nothing,
     getEmitter = function() return nil end,
     getUsername = function() return "tester" end,
@@ -258,6 +259,7 @@ local player = {
 }
 
 getPlayer = function() return player end
+getRandomUUID = function() return "uuid" end
 
 -- One item, enough to be put on a square and carried. The bench creates these.
 instanceItem = function(name)
@@ -266,7 +268,7 @@ instanceItem = function(name)
     -- handing one of those to removeWorldObject throws.
     local item
     item = { getFullType = function() return name end,
-             getModData = function() return {} end,
+             getModData = function() item.md = item.md or {} return item.md end,
              getName = function() return name end,
              setWorldXRotation = function(_, deg) item.rx = deg end,
              setWorldYRotation = function(_, deg) item.ry = deg end,

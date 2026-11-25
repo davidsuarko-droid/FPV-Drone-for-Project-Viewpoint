@@ -1461,6 +1461,77 @@ public final class Drone {
         return Math.max(0, (parkedUpM - parkedBelly - low * ITEM_SCALE) / LEVEL_M);
     }
 
+    /**
+     * What of this drone has to go with the item: what is left of the pack, the water and the warmth
+     * in it, what hangs under it, and the way it lies and where.
+     */
+    public static synchronized String state() {
+        return String.format(java.util.Locale.ROOT,
+                "%.1f;%.3f;%.2f;%.3f;%d;%.6f;%.6f;%.6f;%.6f;%.4f;%.4f;%.4f;%.0f;%.2f;%.4f",
+                quad.mah, quad.volts, quad.packC, quad.wet, payload > 0 ? charge.kind : 0,
+                parkedQ[0], parkedQ[1], parkedQ[2], parkedQ[3], parkedBelly,
+                parkedX, parkedY, parkedLevel, parkedYaw, parkedUpM);
+    }
+
+    /** Back out of the item. False for one that has never flown, or for rubbish. */
+    private static boolean recall(String state) {
+        String[] p = state == null ? new String[0] : state.trim().split(";");
+        if (p.length != 15) return false;
+        double[] v = new double[15];
+        try {
+            for (int i = 0; i < 15; i++) v[i] = Double.parseDouble(p[i]);
+        } catch (NumberFormatException e) { return false; }
+        for (int i = 0; i < 15; i++) if (i != 2 && !Double.isFinite(v[i])) return false;
+        double turn = Math.sqrt(v[5] * v[5] + v[6] * v[6] + v[7] * v[7] + v[8] * v[8]);
+        if (turn < 0.5) return false;
+        quad.mah = Math.max(0, v[0]);
+        quad.volts = v[1];
+        quad.packC = v[2];
+        quad.wet = Math.max(0, Math.min(1, v[3]));
+        payload = 0;
+        charge.clear();
+        if (v[4] > 0) { payload = 1; charge.hang((int) v[4]); }
+        parkedQ = new double[] { v[5] / turn, v[6] / turn, v[7] / turn, v[8] / turn };
+        parkedBelly = v[9];
+        parkedX = v[10]; parkedY = v[11]; parkedLevel = v[12]; parkedYaw = v[13]; parkedUpM = v[14];
+        return true;
+    }
+
+    /** The pilot has this one, and it is the one that goes up next. */
+    public static synchronized void carry(String state) {
+        if (flying) return;
+        parked = false;
+        carried = recall(state);
+    }
+
+    /** It lies where it was left. */
+    public static synchronized void lieAt(String state) {
+        if (!flying && recall(state)) parked = true;
+    }
+
+    /** It lies here, and where it was left is not asked: somebody may have put it down since. */
+    public static synchronized void lieAt(String state, double x, double y, double level) {
+        if (flying) return;
+        boolean flown = recall(state);
+        if (!flown) quad.reset(0, 0, 0, 0);
+        if (!flown || level != parkedLevel || Math.hypot(x - parkedX, y - parkedY) > 0.15) {
+            parkedX = x; parkedY = y; parkedLevel = level; parkedYaw = 0;
+            parkedQ = new double[] { 1, 0, 0, 0 };
+            parkedBelly = parkedUpM = 0.04;
+        }
+        parked = true;
+    }
+
+    /** Another world has been loaded, and everything remembered is of the last one. */
+    public static synchronized void forget() {
+        if (flying) land();
+        parked = carried = false;
+        payload = 0;
+        charge.clear();
+        loose.clear();
+        falling = lying = false;
+    }
+
     /** The item is no longer on the floor where it was left: somebody has it. */
     public static synchronized void pickedUp() {
         if (!parked) return;

@@ -58,6 +58,7 @@ public final class LuaSmokeTest {
         "mod/42/media/lua/client/FPV_Boom.lua",
         "mod/42/media/lua/shared/FPV_BackData.lua",
         "mod/42/media/lua/shared/FPV_Gear.lua",
+        "mod/42/media/lua/client/FPV_Thing.lua",
         "mod/42/media/lua/client/FPV_Wear.lua",
     };
 
@@ -117,6 +118,12 @@ public final class LuaSmokeTest {
             run(Files.readString(root.resolve(file), StandardCharsets.UTF_8), file);
             check("loads and runs: " + file, true);
         }
+
+        java.util.List<String> unread = new java.util.ArrayList<>();
+        try (var all = java.nio.file.Files.list(root.resolve("mod/42/media/lua/client"))) {
+            for (java.nio.file.Path p : all.toList()) if (!String.join(";", FILES).contains("/" + p.getFileName())) unread.add(p.getFileName().toString());
+        }
+        check("no client file is left out of this" + unread, unread.isEmpty());
 
         // The entry points the game calls. Everything that has gone wrong went wrong in one of
         // these, on the first frame, because something they reach for was not there.
@@ -306,30 +313,88 @@ public final class LuaSmokeTest {
                 + "__fire = (inIt > 0.95 and by > 0.4 and by < 0.6 and off == 0 and over < 0.05) and 1 or 0", "fire");
         check("fire is felt in it, less beside it, and not two squares or a storey away", is("__fire", 1));
 
-        // One drone: lying, picked up, sent up again.
+        // One drone, and the same one: in the bag, in the air, on the floor, in the next session.
         run(String.join("\n",
-                "__flying = false __lying = {} __picked = 0",
-                "__parked = '0.5,0.5,0,90,10.0,20.0,30.0,0.010'",
-                "FPVDrone.syncParked() FPVDrone.syncParked()",
-                "__one = #__lying",
-                "local it = __lying[1]:getItem()",
-                "__turned = (it.rx == 10 and it.turn == 20 and it.ry == 30) and 1 or 0",
-                "__lying = {}",                                   // a hand takes it
-                "FPVDrone.syncParked() FPVDrone.syncParked()",
-                "__after = #__lying",
-                "__gone = 0",
-                "__bag = { getContainer = function() return { Remove = function() __gone = __gone + 1 end } end }",
-                "__flying = true FPVDrone.syncParked() FPVDrone.syncParked()",
-                // Down again, and up again from where it lies: nothing leaves the bag for that.
-                "__flying = false __parked = '0.5,0.5,0,0,0,0,0,0' FPVDrone.syncParked() FPVDrone.syncParked()",
-                "__flying = true __parked = '' FPVDrone.syncParked()",
-                "__left = #__lying",
-                "__bag = nil __parked = '1234.500,5678.250,0,90,10.0,20.0,30.0,0.010'"),
-            "the one drone, from the floor to the bag to the air");
-        check("a drone left on the floor lies there once, the way it lay", is("__one", 1) && is("__turned", 1));
-        check("picked up, it is said once and not put down again", is("__picked", 1) && is("__after", 0));
-        check("sent up, it leaves the bag, and only then", is("__gone", 1));
-        check("flown from the floor, it is not left on the floor as well", is("__left", 0));
+                "local cellWas, playerWas, instWas, uuid = getCell, getPlayer, instanceItem, getRandomUUID",
+                "local made, ids, squares, bag, kept = 0, 0, {}, {}, {}",
+                "getRandomUUID = function() ids = ids + 1 return 'id' .. ids end",
+                "local function list(t) return { size = function() return #t end, get = function(_, i) return t[i + 1] end } end",
+                "local function without(t, x) for i, v in ipairs(t) do if v == x then table.remove(t, i) return end end end",
+                "local function newItem() made = made + 1 local it, md = {}, {}",
+                "  it.getFullType = function() return 'Base.FPVBleatley' end it.getModData = function() return md end",
+                "  it.setWorldXRotation = function(_, d) it.rx = d end it.setWorldYRotation = function(_, d) it.ry = d end it.setWorldZRotation = function(_, d) it.turn = d end",
+                "  it.setWorldItem = function() end it.getAttachedSlot = function() return -1 end",
+                "  it.getContainer = function() for _, v in ipairs(bag) do if v == it then return { DoRemoveItem = function(_, x) without(bag, x) end } end end end",
+                "  return it end",
+                "instanceItem = function() return newItem() end",
+                "local function square(x, y, z) local k = x .. ',' .. y .. ',' .. z squares[k] = squares[k] or { on = {},",
+                "  getX = function() return x end, getY = function() return y end, getZ = function() return z end,",
+                "  getWorldObjects = function(s) return list(s.on) end, removeWorldObject = function(s, o) without(s.on, o) end, transmitRemoveItemFromSquare = function() end,",
+                "  AddWorldInventoryItem = function(s, item, dx, dy) s.on[#s.on + 1] = { getItem = function() return item end, getWorldPosX = function() return x + dx end, getWorldPosY = function() return y + dy end } end }",
+                "  return squares[k] end",
+                "local gone = {}",
+                "getCell = function() return { getGridSquare = function(_, x, y, z) if gone[x .. ',' .. y] then return nil end return square(x, y, z) end } end",
+                "local p = { getModData = function() return kept end, getX = function() return 10.5 end, getY = function() return 10.5 end, getZ = function() return 0 end, getPlayerNum = function() return 0 end,",
+                "  isPrimaryHandItem = function() return false end, isSecondaryHandItem = function() return false end, removeFromHands = function() end, setHaloNote = function(_, t) __halo = t end,",
+                "  getInventory = function() return { getAllTypeRecurse = function() return list(bag) end, AddItem = function(_, i) bag[#bag + 1] = i end } end }",
+                "getPlayer = function() return p end",
+                "local J, wasJ = setmetatable({}, { __index = FPVDroneJ }), FPVDroneJ",
+                "local fly, at, picked, carried, where = false, '', 0, nil, nil",
+                "J.flying = function() return fly end J.parkedAt = function() return at end J.state = function() return 'S' .. at end",
+                "J.pickedUp = function() picked = picked + 1 at = '' end J.carry = function(s) carried = s at = '' end",
+                "J.launch = function() fly = true end J.resume = function() fly = true at = '' end J.forget = function() fly = false at = '' end",
+                "J.lieAt = function(s) at = string.sub(s, 2) end J.lieHere = function(s, x, y, z) where = x .. ',' .. y .. ',' .. z at = where .. ',0,0,0,0,0' end",
+                "FPVDroneJ = J",
+                "local function tick() FPVDrone.syncParked() FPVDrone.syncParked() end",
+                "local function onFloor() local n = 0 for _, s in pairs(squares) do n = n + #s.on end return n end",
+                "local R = {} local function ok(name, v) if not v then R[#R + 1] = name end end",
+                // nothing at all
+                "FPVDrone.wake() FPVDrone.sendUp(p, 0) tick() ok('nothing to fly', not fly and __halo == 'UI_FPV_NoDrone')",
+                // the bag, the air, the floor
+                "local mine, other = newItem(), newItem() bag = { mine, other } made = 0",
+                "mine:getModData().fpvState = 'old'",
+                "FPVDrone.sendUp(p, 0) tick()",
+                "ok('out of the bag', fly and #bag == 1 and bag[1] == other and carried == 'old' and onFloor() == 0)",
+                "ok('kept for a crash', kept.fpvAir and kept.fpvAir.fpvId == 'id1')",
+                "fly = false at = '12.5,13.5,0,90,10.0,20.0,30.0,0.010' tick()",
+                "local s = square(12, 13, 0)",
+                "ok('the same one lies there', made == 0 and #s.on == 1 and s.on[1]:getItem() == mine and mine.turn == 20 and mine.rx == 10 and mine.ry == 30)",
+                "ok('with what it is', mine:getModData().fpvState == 'S' .. at and not kept.fpvAir and kept.fpvLies.id == 'id1')",
+                // up again from there, and down elsewhere
+                "FPVDrone.sendUp(p, 0) tick() ok('up from the floor', fly and onFloor() == 0 and #bag == 1)",
+                "fly = false at = '14.5,13.5,0,0,0,0,0,0' tick() ok('still the same', made == 0 and square(14, 13, 0).on[1]:getItem() == mine and onFloor() == 1)",
+                // somebody else's drone dropped on the same square is not ours
+                "square(14, 13, 0).on[2] = { getItem = function() return other end }",
+                "without(square(14, 13, 0).on, square(14, 13, 0).on[1]) bag = { other, mine } tick()",
+                "ok('picked up', picked == 1 and at == '' and not kept.fpvLies)",
+                "square(14, 13, 0).on = {}",
+                "FPVDrone.sendUp(p, 0) tick() ok('the one flown last', #bag == 1 and bag[1] == other)",
+                // the game is left in the air
+                "FPVDrone.wake() ok('it is in the bag', #bag == 2 and bag[2]:getModData().fpvId == 'id1' and not kept.fpvAir) mine = bag[2] made = 0",
+                // and on the floor
+                "FPVDrone.sendUp(p, 0) tick() fly = false at = '12.5,13.5,0,90,10.0,20.0,30.0,0.010' tick()",
+                "local lay = at FPVDrone.wake() ok('it lies there after the restart', at == lay) tick() tick()",
+                "ok('and once', onFloor() == 1 and made == 0)",
+                "FPVDrone.sendUp(p, 0) tick() ok('and is flown from there', fly and onFloor() == 0 and made == 0)",
+                // taken while the game was closed
+                "fly = false at = lay tick() square(12, 13, 0).on = {} FPVDrone.wake() picked = 0 tick() ok('taken meanwhile', picked == 1 and onFloor() == 0 and made == 0)",
+                // blown up
+                "FPVDrone.sendUp(p, 0) tick() fly = false at = '' tick() ok('blown up it is gone', not kept.fpvAir and onFloor() == 0 and #bag == 0)",
+                // lying about, put there by hand
+                "local found = newItem() made = 0 square(11, 12, 0):AddWorldInventoryItem(found, 0.25, 0.5) ",
+                "FPVDrone.sendUp(p, 0) tick() ok('the one lying about', fly and where == '11.25,12.5,0' and onFloor() == 0)",
+                "fly = false at = '11.5,12.5,0,0,0,0,0,0' tick() ok('is the one', square(11, 12, 0).on[1]:getItem() == found and made == 0)",
+                // connected to where there are no squares
+                "gone['11,12'] = true FPVDrone.sendUp(p, 0) tick() fly = false at = '20.5,20.5,0,0,0,0,0,0' tick()",
+                "ok('far off it lands under its own number', #square(20, 20, 0).on == 1 and square(20, 20, 0).on[1]:getItem():getModData().fpvId == found:getModData().fpvId)",
+                "gone = {} tick() ok('and is not left behind as well', onFloor() == 1)",
+                // the bench
+                "made = 0 fly = true at = '' FPVDebug.bombing = true tick() ok('the bench leaves mine alone', onFloor() == 1)",
+                "fly = false at = '30.5,30.5,0,0,0,0,0,0' tick() ok('and puts its own down', onFloor() == 2 and made == 1)",
+                "__one = table.concat(R, ', ')",
+                "FPVDroneJ, getCell, getPlayer, instanceItem, getRandomUUID = wasJ, cellWas, playerWas, instWas, uuid"),
+            "the one drone, from the bag to the air to the floor to the next session");
+        check("one drone and the same one everywhere: " + rawget.invoke(env, "__one"), "".equals(rawget.invoke(env, "__one")));
 
         // The setup window, opened and drawn.
         //
@@ -449,9 +514,6 @@ public final class LuaSmokeTest {
                 "o:render()",
                 "FPVDebug.setHitboxes(false)",
                 "o:render()",
-                // One path now: Java says where the drone is lying and the model follows.
-                "FPVDrone.syncParked()",
-                "if not FPVDrone.takeParked() then error('a parked drone was not seen') end",
                 "FPVDrone.syncParked(); FPVDrone.syncParked()",
                 "__osdDrawn = true"),
             "the goggles: three frames, with the collision view and the aiming marks");

@@ -126,6 +126,42 @@ public final class InputTest {
         Drone.pickedUp();
         Drone.launch(50, 60, 0, 0);
 
+        Drone.land();
+
+        // What goes with the item is the whole drone, and another world knows nothing of it.
+        Drone.choose(4);
+        Drone.payload(1);
+        Drone.quad.wet = 0.25;
+        String kept = Drone.state(), at = Drone.parkedAt();
+        Drone.forget();
+        check("another world: nothing lies there and nothing hangs", Drone.parkedAt().isEmpty() && Drone.payload() == 0);
+        Drone.quad.reset(0, 0, 0, 0);
+        Drone.lieAt(kept);
+        check("out of the item it lies where it lay: " + at + " and " + Drone.parkedAt(), Drone.parkedAt().equals(at));
+        check("with the pack and the water it had, and what hung there", near(Drone.quad.mah, 321)
+                && near(Drone.quad.wet, 0.25) && Drone.payload() == 1 && Drone.charge.kind == 4);
+        Drone.carry("");
+        Drone.launch(50, 60, 0, 0);
+        check("one that has never flown starts with a full pack", near(Drone.quad.mah, 0));
+        Drone.land();
+        Drone.carry(kept);
+        Drone.launch(50, 60, 0, 0);
+        check("and one that has, with its own", near(Drone.quad.mah, 321));
+        Drone.land();
+        Drone.lieAt(kept, 500.5, 600.5, 2);
+        check("somebody put it down elsewhere: " + Drone.parkedAt(), Drone.parkedAt().startsWith("500.500,600.500,2,"));
+        check("and it is still itself", near(Drone.quad.mah, 321));
+        for (String bad : new String[] { "", "null", "1;2;3", kept.replace(';', ','), kept.replaceFirst("[^;]*;", "x;"), kept.replaceFirst("[^;]*;", "NaN;") }) {
+            Drone.carry(bad);
+            Drone.lieAt(bad);
+            check("rubbish in the item is a drone that has never flown: " + bad, Drone.parkedAt().isEmpty());
+        }
+        Drone.payload(0);
+        Drone.choose(1);
+        Drone.carry(kept);
+        Drone.payload(0);
+        Drone.launch(50, 60, 0, 0);
+
         // Out of the goggles in the air: not yet, motors off. Asked twice: now.
         Drone.quad.armed = true;
         Drone.leave();
