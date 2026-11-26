@@ -56,6 +56,7 @@ public final class QuadTest {
         anEmptyPackCannotFly();
         winterCutsThePackDown();
         rainSoaksItThrough();
+        easyFlight();
         System.out.println("QuadTest: " + checks + " checks passed");
     }
 
@@ -1379,6 +1380,44 @@ public final class QuadTest {
     }
 
     // ---- helpers
+
+    /** The keyboard's easy flight: keys are where to go, and let go it stops and hangs. */
+    private static void easyFlight() {
+        Quad q = fresh();
+        Assist a = new Assist();
+        double most = 0;
+        for (double t = 0; t < 4; t += 1 / 60.0) {
+            a.fly(q, 1, 0, 0, 1 / 60.0);
+            q.step(1 / 60.0);
+            double[] e = q.euler();
+            most = Math.max(most, Math.max(Math.abs(Math.toDegrees(e[0])), Math.abs(Math.toDegrees(e[1]))));
+        }
+        check("W held four seconds is " + Assist.SPEED + " m/s east, the way it faces: " + r(q.vel[0])
+                + " east, " + r(q.vel[1]) + " north", Math.abs(q.vel[0] - Assist.SPEED) < 0.7 && Math.abs(q.vel[1]) < 0.5);
+        check("and it keeps its height doing it: " + r(q.pos[2]), Math.abs(q.pos[2] - 10) < 1);
+        check("never leaning past " + Assist.LEAN + " degrees, " + r(most), most < Assist.LEAN + 3);
+
+        for (double t = 0; t < 3; t += 1 / 60.0) { a.fly(q, 0, 0, 0, 1 / 60.0); q.step(1 / 60.0); }
+        check("let go, and in three seconds it has stopped: " + r(q.groundSpeed()) + " m/s", q.groundSpeed() < 0.4);
+        double h = q.pos[2];
+        for (double t = 0; t < 3; t += 1 / 60.0) { a.fly(q, 0, 0, 0, 1 / 60.0); q.step(1 / 60.0); }
+        check("and it hangs there: " + r(q.pos[2] - h) + " m in three seconds", Math.abs(q.pos[2] - h) < 0.3);
+
+        Quad side = fresh();
+        Assist b = new Assist();
+        for (double t = 0; t < 3; t += 1 / 60.0) { b.fly(side, 0, 1, 0, 1 / 60.0); side.step(1 / 60.0); }
+        check("D goes to the right of the nose, which facing east is south, at " + Assist.SPEED + " m/s: "
+                + r(side.vel[1]), Math.abs(side.vel[1] + Assist.SPEED) < 0.7 && Math.abs(side.vel[0]) < 0.5);
+        for (double t = 0; t < 3; t += 1 / 60.0) { b.fly(side, 0, 0, 0, 1 / 60.0); side.step(1 / 60.0); }
+        check("and let go it stops sideways too: " + r(side.groundSpeed()), side.groundSpeed() < 0.4);
+
+        Quad climb = fresh();
+        Assist c = new Assist();
+        for (double t = 0; t < 3; t += 1 / 60.0) { c.fly(climb, 0, 0, 1, 1 / 60.0); climb.step(1 / 60.0); }
+        check("Space climbs at " + Assist.CLIMB + " m/s: " + r(climb.vel[2]), Math.abs(climb.vel[2] - Assist.CLIMB) < 0.5);
+        for (double t = 0; t < 3; t += 1 / 60.0) { c.fly(climb, 0, 0, -1, 1 / 60.0); climb.step(1 / 60.0); }
+        check("and C comes down as fast: " + r(climb.vel[2]), Math.abs(climb.vel[2] + Assist.CLIMB) < 0.5);
+    }
 
     private static Quad fresh() {
         Quad q = new Quad();

@@ -75,10 +75,8 @@ local function keyFor(id, fallback)
     return fallback
 end
 
-local THROTTLE_RATE = 1.6                 -- per second, when flying on the keyboard
 
 local osd
-local kbThrottle = 0
 local noiseTimer = 0
 
 --- Whether the last frame was already going through this pane.
@@ -1064,7 +1062,6 @@ FPVDrone = FPVDrone or {}
 ---
 --- Which drone that is, is FPV_Thing.lua's to say.
 function FPVDrone.goOut()
-    kbThrottle = 0
     local function go()
         local p = getPlayer()
         if not p or FPVDroneJ.flying() then return end
@@ -1142,6 +1139,29 @@ local function keyAxis(negative, positive)
     if isKeyDown(negative) then v = v - 1 end
     if isKeyDown(positive) then v = v + 1 end
     return v
+end
+
+-- The mouse turns the drone on the keyboard: how far it moved since the last tick, and back to the
+-- middle so that it never runs into the edge of the screen. The first look only finds the middle.
+local MOUSE_YAW = 1 / 30                  -- of full yaw stick, per pixel a tick
+local mouseSeen = false
+local function mouseYaw()
+    local cx = math.floor(getCore():getScreenWidth() / 2)
+    local cy = math.floor(getCore():getScreenHeight() / 2)
+    local dx = getMouseX() - cx
+    setMouseXY(cx, cy)
+    if not mouseSeen then mouseSeen = true return 0 end
+    return math.max(-1, math.min(1, dx * MOUSE_YAW))
+end
+
+--- Keys for the easy flight: W S ahead and back, A D aside, Space up, C down; the mouse or the
+--- arrows turn. The character hears none of them while it flies (fpvaddon.Hands).
+function FPVDrone.keyboardSticks()
+    local yaw = keyAxis(Keyboard.KEY_LEFT, Keyboard.KEY_RIGHT)
+    local ok, m = pcall(mouseYaw)
+    if ok then yaw = math.max(-1, math.min(1, yaw + m)) end
+    FPVDroneJ.keys(keyAxis(Keyboard.KEY_C, Keyboard.KEY_SPACE), keyAxis(Keyboard.KEY_A, Keyboard.KEY_D),
+                   keyAxis(Keyboard.KEY_S, Keyboard.KEY_W), yaw)
 end
 
 -- ---------------------------------------------------------------- звук
@@ -1913,13 +1933,9 @@ local function onTick()
     if T.wx then pcall(pushSnow) end
 
     if FPVDroneJ.keyboardMode() then
-        local up = keyAxis(Keyboard.KEY_S, Keyboard.KEY_W)
-        kbThrottle = math.max(0, math.min(1, kbThrottle + up * THROTTLE_RATE / 60))
-        FPVDroneJ.keys(kbThrottle,
-                keyAxis(Keyboard.KEY_LEFT, Keyboard.KEY_RIGHT),
-                keyAxis(Keyboard.KEY_DOWN, Keyboard.KEY_UP),
-                keyAxis(Keyboard.KEY_A, Keyboard.KEY_D))
+        FPVDrone.keyboardSticks()
     else
+        mouseSeen = false
         cameraKeys()
     end
 

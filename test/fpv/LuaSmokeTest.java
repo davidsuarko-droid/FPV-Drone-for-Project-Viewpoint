@@ -193,6 +193,23 @@ public final class LuaSmokeTest {
                 + "FPVDrone.motorNoise(0, 0, 0, 50) addSound = add", "motor noise");
         check("full throttle is heard 46 squares off, and animals are told", is("__noise", 1));
         check("without the game's sound manager zombies still hear it", is("__plainNoise", 1));
+        run("local kb, isk, keys = Keyboard, isKeyDown, FPVDroneJ.keys "
+                + "Keyboard = { KEY_W = 17, KEY_S = 31, KEY_A = 30, KEY_D = 32, KEY_SPACE = 57, KEY_C = 46, "
+                + "KEY_LEFT = 203, KEY_RIGHT = 205 } "
+                + "isKeyDown = function(k) return k == 17 or k == 57 end "
+                + "FPVDroneJ.keys = function(u, a, h, y) __kb = { u, a, h, y } end "
+                + "FPVDrone.keyboardSticks() __mouseX = 815 FPVDrone.keyboardSticks() "
+                + "__keyb = (__kb[1] == 1 and __kb[2] == 0 and __kb[3] == 1 and math.abs(__kb[4] - 0.5) < 1e-9 "
+                + "and __mouseX == 800) and 1 or 0 "
+                + "Keyboard, isKeyDown, FPVDroneJ.keys = kb, isk, keys", "keyboard");
+        check("W is ahead, Space is up, the mouse turns and goes back to the middle", is("__keyb", 1));
+        // fpvaddon.Hands answers this one with NONE while the drone flies from the keyboard.
+        java.lang.reflect.Method mode = Class.forName("zombie.characters.component.CharacterInputComponent")
+                .getMethod("getInputMode");
+        boolean none = false;
+        for (Object c : mode.getReturnType().getEnumConstants()) none |= String.valueOf(c).equals("NONE");
+        check("the character still asks getInputMode which keys are its own, and NONE is an answer",
+                mode.getReturnType().getName().equals("zombie.characters.CharacterInputMode") && none);
         run("local was = FPVDebug.ghost() FPVDebug.ghostToggle() "
                 + "__ghost = (FPVDebug.ghost() ~= was and getPlayer():isGhostMode() == FPVDebug.ghost()) and 1 or 0 "
                 + "FPVDebug.ghostToggle()", "ghost");

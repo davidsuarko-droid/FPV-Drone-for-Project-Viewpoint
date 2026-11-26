@@ -27,7 +27,7 @@
 | П8 | Ветер сносит, направление из игры; в помещении ветра нет | 🔧 | `Drone.java#applyWind` `FPV_OSD.lua#pushWind` «a drone left alone drifts with the wind» |
 | П9 | У земли подпирает, при быстром снижении трясёт | ❔ | «ground effect holds it up near the floor» «propwash shakes it on a fast drop» |
 | П10 | Кувырок о землю: один за касание, потом можно взлететь | 🔧 | `Quad.java#strike` `Quad.java#touch` `Quad.java#settle` «and half a second later the sticks have it again» |
-| П11 | Без пульта летит с клавиатуры | ❔ | `FPV_OSD.lua#keyAxis` |
+| П11 | Без пульта — лёгкий полёт: W S вперёд-назад, A D вбок, Space вверх, C вниз, мышь или стрелки поворачивают; отпустил всё — тормозит и висит; на земле стоит и не подпрыгивает | ❔ | `Assist.java#fly` `FPV_OSD.lua#keyboardSticks` `FPV_OSD.lua#mouseYaw` «W held four seconds» «let go it stops sideways too» «W is ahead, Space is up» |
 
 ## Столкновения
 
@@ -159,6 +159,7 @@
 | У7 | Калибровка: центр и края, сохраняется | ❔ | `Radio.java#finishEnds` «saved and loaded again gives the same map» |
 | У8 | Клавиши F3–F10 меняются в настройках игры, снятая не возвращается | 🔧 | `FPV_OSD.lua#declareKeys` `FPV_OSD.lua#keyFor` |
 | У9 | Пульт не водит персонажа в полёте | ❔ | `GamePad.java` |
+| У14 | Летишь с клавиатуры — персонаж стоит: не ходит, не бьёт на Space, не приседает на C; сел — снова свой | ❔ | `Hands.java#inputMode` `Drone.java#handsBusy` «getInputMode which keys are its own» |
 | У10 | Кабель вынул и вставил: мод ждёт свой пульт, сам находит, дрон не запускается и не дёргается | 🔧 | `Radio.java#choose` `Radio.java#poll` `Drone.java#newRadio` «with its cable out nothing else flies the drone» «a switch that is up when the radio comes back» |
 | У11 | vJoy не берётся вместо пульта | 🔧 | `Radio.java#choose` «the calibrated radio is picked over vJoy» |
 | У12 | Мастер (F10): щёлкнул всем, предложена раскладка по тому, что пришло с любого пульта; принял — работает и сохранено | ❌ 26.11: Mode (ch8) щёлкал, мастер его не увидел; в логе теперь пишется, что он видел | `Survey.java` `Radio.java#applySurvey` `FPV_Setup.lua#wizardPage` «a T8L: » «a button is never the Arm» «the wizard is used only when it has found something» |

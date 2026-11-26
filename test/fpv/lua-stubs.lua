@@ -322,6 +322,8 @@ getText = function(key) return key end
 getTimestampMs = function() return 1000 end
 isClient = no
 isKeyDown = no
+getMouseX = function() return __mouseX or 800 end
+setMouseXY = function(x) __mouseX = x end
 sendClientCommand = nothing
 addSound = nothing
 getFileWriter = function() return nil end

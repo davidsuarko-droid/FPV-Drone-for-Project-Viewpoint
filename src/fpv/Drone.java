@@ -409,7 +409,12 @@ public final class Drone {
     private static double hitRadius = 0.15;
 
     // Keyboard flying, so it can be tested with no transmitter plugged in.
+    /** From the keyboard: up, aside and ahead for the easy flight, and the yaw stick. */
     public static volatile double kbThrottle, kbRoll, kbPitch, kbYaw;
+    private static final Assist easy = new Assist();
+
+    /** Flying from the keyboard, so the keys are not the character's. See fpvaddon.Hands. */
+    public static boolean handsBusy() { return flying && keyboard; }
     public static volatile boolean keyboard;
 
     /** Every key in settings.properties; each one gets a change notice. */
@@ -1587,6 +1592,7 @@ public final class Drone {
         homeX = x; homeY = y; homeZ = level; homeYaw = yawDeg;
         pilotX = x; pilotY = y; pilotLevel = level;
         quad.reset(0, 0, 0.3, yawDeg);        // 30 cm off the ground, where you set it down
+        easy.reset();
         setArmed(false, "the drone was put away");
         quad.angleMode = false;
         // Both of these used to live through a landing. A single deliberate disarm left
@@ -2126,10 +2132,8 @@ public final class Drone {
             if (radio.hasModeSource()) modeSwitch(radio.modePos());
         } else {
             keyboard = true;
-            quad.stickRoll = kbRoll;
-            quad.stickPitch = kbPitch;
+            easy.fly(quad, kbPitch, kbRoll, kbThrottle, frameDt);
             quad.stickYaw = kbYaw;
-            quad.throttle = kbThrottle;
         }
         if (crashed || signal <= 0) {
             setArmed(false, crashed ? "crashed" : "no signal");
