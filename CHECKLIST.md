@@ -93,8 +93,9 @@
 | З1 | Моторы 5": не заикается, тон за оборотами, идёт от дрона | ❔ | `FPV_Sound.lua#seen` `fpv_motor.wav` «each drone has its own motors» |
 | З2 | Стекло звучит всегда | 🔧 | `FPV_Sound.lua#glass` |
 | З3 | Удар — треск помех в очках, звук самой игры | 🔧 | `FPV_Sound.lua#bang` |
-| З4 | Зомби слышат моторы, громче газ — дальше | ❔ | `FPV_OSD.lua#soundTick` |
+| З4 | Зомби слышат моторы, громче газ — дальше | ❔ | `FPV_OSD.lua#motorNoise` «full throttle is heard 46 squares off» |
 | З5 | Чужой дрон слышен на сервере | ❔ | `FPV_Net.lua#mine` `FPV_Net_Server.lua` «and over the wire too» |
+| З6 | Животные убегают от моторов; дикие слышат втрое дальше, домашние тоже пугаются | ❔ | `FPV_OSD.lua#motorNoise` «and animals are told» «that tells animals is still the one» |
 
 ## Модель
 

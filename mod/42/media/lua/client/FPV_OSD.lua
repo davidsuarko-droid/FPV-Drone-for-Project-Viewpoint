@@ -1931,10 +1931,21 @@ local function onTick()
         -- well past a hundred. Four to twenty eight squares was far too polite: a drone
         -- thrashing overhead has to pull a street towards it, and going quiet has to be worth
         -- something. Idling is still nearly silent, which is the whole trade.
-        local radius = math.floor(6 + 40 * T.thr / 100)
-        pcall(addSound, getPlayer(), math.floor(T.wx or 0), math.floor(T.wy or 0),
-              math.floor(T.wlevel or 0), radius, radius)
+        FPVDrone.motorNoise(T.wx or 0, T.wy or 0, T.wlevel or 0, T.thr)
     end
+end
+
+--- Five motors' worth of noise, as far as the throttle says: zombies come to it, animals run from it.
+--- The plain addSound is heard by zombies only. The game's longest one has "it stresses animals" as
+--- its last word; the rest of it is what addSound itself passes. Wild ones hear it three times as far.
+function FPVDrone.motorNoise(x, y, level, thr)
+    local radius = math.floor(6 + 40 * thr / 100)
+    x, y, level = math.floor(x), math.floor(y), math.floor(level)
+    local ok = pcall(function()
+        getWorldSoundManager():addSound(getPlayer(), x, y, level, radius, radius,
+                                        false, 0, 1, false, true, false, false, true)
+    end)
+    if not ok then pcall(addSound, getPlayer(), x, y, level, radius, radius) end
 end
 
 local function onStart()

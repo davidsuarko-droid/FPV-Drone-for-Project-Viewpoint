@@ -185,6 +185,22 @@ public final class LuaSmokeTest {
                 && Math.abs((Double) rawget.invoke(env, "__plain") - 0.3) < 1e-9);
         check("one press is one beep a second and not one a tick", is("__rings", 1));
 
+        run("local got getWorldSoundManager = function() return { addSound = function(_, ...) got = { ... } end } end "
+                + "FPVDrone.motorNoise(10.7, 20.2, 1.4, 100) getWorldSoundManager = nil "
+                + "__noise = (got and #got == 14 and got[2] == 10 and got[3] == 20 and got[4] == 1 and got[5] == 46 "
+                + "and got[7] == false and got[14] == true) and 1 or 0 "
+                + "__plainNoise = 0 local add = addSound addSound = function() __plainNoise = __plainNoise + 1 end "
+                + "FPVDrone.motorNoise(0, 0, 0, 50) addSound = add", "motor noise");
+        check("full throttle is heard 46 squares off, and animals are told", is("__noise", 1));
+        check("without the game's sound manager zombies still hear it", is("__plainNoise", 1));
+        boolean longest = false;
+        for (java.lang.reflect.Method m : Class.forName("zombie.WorldSoundManager").getMethods()) {
+            Class<?>[] p = m.getParameterTypes();
+            longest |= m.getName().equals("addSound") && p.length == 14 && p[6] == boolean.class
+                    && p[7] == float.class && p[13] == boolean.class;
+        }
+        check("the game's addSound that tells animals is still the one the mod calls", longest);
+
         run("local function thing(name, faces, off) return { "
                 + "getProperties = function() return { get = function(_, k) if k == 'CustomName' then return name end return faces end } end, "
                 + "getSurfaceOffsetNoTable = function() return off end } end "
