@@ -103,6 +103,24 @@ final class Survey {
         return out;
     }
 
+    /**
+     * What it made of every channel and button, for the log: a switch the pilot flicked and the
+     * wizard did not offer is otherwise a guess afterwards.
+     */
+    String report() {
+        StringBuilder b = new StringBuilder();
+        for (int k = 0; k < 2; k++) {
+            Track[] all = k == 0 ? channels : buttons;
+            for (int i = 0; i < all.length; i++) {
+                Track t = all[i];
+                b.append(k == 0 ? " ch" : " b").append(i + 1).append('=')
+                 .append(!t.moved ? "still" : new String[] { "stick", "two", "three", "press" }[t.kind()])
+                 .append(String.format(java.util.Locale.ROOT, "[%.2f..%.2f held %.1fs]", t.lo, t.hi, t.longest));
+            }
+        }
+        return b.toString();
+    }
+
     /** The functions by what they matter, and how well each kind of thing suits: two, three, press. */
     static final int[] FUNCTIONS = { Radio.F_ARM, Radio.F_PAYLOAD, Radio.F_MODE, Radio.F_GOGGLES, Radio.F_DROP };
     private static final int[][] SUITS = {

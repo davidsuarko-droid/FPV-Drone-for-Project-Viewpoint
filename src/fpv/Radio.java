@@ -208,6 +208,7 @@ public final class Radio {
     void applySurvey() {
         if (survey == null) return;
         Survey.Organ[] got = Survey.propose(survey.organs());
+        Main.info("wizard saw:" + survey.report());
         endSurvey();
         // Off first: a thing that moves from one function to another must not be left on both.
         for (int f : Survey.FUNCTIONS) unbind(f);
