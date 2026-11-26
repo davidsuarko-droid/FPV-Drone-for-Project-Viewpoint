@@ -372,6 +372,7 @@ function FPVSetup:onWeather(w) FPVDebug.weather(w) end
 function FPVSetup:onFreshPack() FPVDebug.freshPack() end
 function FPVSetup:onUncrash() FPVDebug.uncrash() end
 function FPVSetup:onEndless() FPVDebug.endlessToggle() end
+function FPVSetup:onGhost() FPVDebug.ghostToggle() end
 function FPVSetup:onGive()
     FPVDebug.note = getText("UI_FPV_DebugGiven", FPVWear.giveAll())
 end
@@ -940,6 +941,9 @@ function FPVSetup:debugPage()
     for i, wx in ipairs(weather) do
         x = x + self:action("wx" .. i, x, y, getText(wx[1]), FPVSetup.onWeather, wx[2]) + 8
     end
+    y = y + LINE + 4
+    self:action("ghost", CX, y, getText(FPVDebug.ghost() and "UI_FPV_DebugGhostOn" or "UI_FPV_DebugGhostOff"),
+            FPVSetup.onGhost, nil, FPVDebug.ghost())
     y = y + LINE + 4
     self:say(getText("UI_FPV_DebugServerNote"), CX, y, false, 0.7)
     y = y + LINE + 10

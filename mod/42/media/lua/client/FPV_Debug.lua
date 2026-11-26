@@ -258,6 +258,18 @@ function FPVDebug.endlessToggle()
     FPVDroneJ.endlessPack(FPVDebug.endless)
 end
 
+--- The game's own ghost: zombies do not see the pilot and do not bite, but they still go to a
+--- sound. A cheat menu's invisibility makes them useless instead, and useless ones hear nothing.
+function FPVDebug.ghost()
+    local p = getPlayer()
+    return p and p:isGhostMode() or false
+end
+
+function FPVDebug.ghostToggle()
+    local p = getPlayer()
+    if p then p:setGhostMode(not p:isGhostMode()) end
+end
+
 function FPVDebug.freshPack()
     if FPVDroneJ and FPVDroneJ.freshPack then FPVDroneJ.freshPack() end
     FPVDebug.note = getText("UI_FPV_DebugPackDone")

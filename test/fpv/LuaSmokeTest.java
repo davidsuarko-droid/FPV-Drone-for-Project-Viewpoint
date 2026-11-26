@@ -193,6 +193,10 @@ public final class LuaSmokeTest {
                 + "FPVDrone.motorNoise(0, 0, 0, 50) addSound = add", "motor noise");
         check("full throttle is heard 46 squares off, and animals are told", is("__noise", 1));
         check("without the game's sound manager zombies still hear it", is("__plainNoise", 1));
+        run("local was = FPVDebug.ghost() FPVDebug.ghostToggle() "
+                + "__ghost = (FPVDebug.ghost() ~= was and getPlayer():isGhostMode() == FPVDebug.ghost()) and 1 or 0 "
+                + "FPVDebug.ghostToggle()", "ghost");
+        check("the bench's ghost is the game's own, on and off", is("__ghost", 1));
         boolean longest = false;
         for (java.lang.reflect.Method m : Class.forName("zombie.WorldSoundManager").getMethods()) {
             Class<?>[] p = m.getParameterTypes();

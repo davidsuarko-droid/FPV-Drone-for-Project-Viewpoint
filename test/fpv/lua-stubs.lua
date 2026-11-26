@@ -253,6 +253,8 @@ local player = {
     end,
     getModData = function() return {} end, setHaloNote = nothing,
     removeFromHands = nothing,
+    isGhostMode = function(self) return self.ghost == true end,
+    setGhostMode = function(self, on) self.ghost = on end,
     getEmitter = function() return nil end,
     getUsername = function() return "tester" end,
     getForwardDirection = function() return { getX = zero, getY = function() return 1 end } end,

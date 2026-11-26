@@ -174,6 +174,7 @@
 | Т4 | Вид со стороны, бесконечная батарея, дрон с бомбой | ❔ | `FPV_Debug.lua#watchToggle` `FPV_Debug.lua#endlessToggle` `FPV_Debug.lua#bomber` |
 | Т5 | Всё снаряжение в инвентарь одной кнопкой | ❔ | `FPV_Wear.lua#giveAll` |
 | Т6 | Чёрный ящик пишет полёт и не тормозит игру | 🔧 | `Recorder.java` «the black box wrote a file» |
+| Т7 | Кнопка «зомби слышат, но не видят меня»: Ghost самой игры, зомби идут на звук дрона и не трогают пилота | ❔ | `FPV_Debug.lua#ghostToggle` `FPV_Debug.lua#ghost` «the bench's ghost is the game's own» |
 
 ## Поставка
 
