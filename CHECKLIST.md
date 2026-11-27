@@ -64,6 +64,7 @@
 | Б7 | Моторы греются, на пределе теряют тягу | ❔ | `Quad.java#hottestMotor` «the motors do not run away in temperature» |
 | Б8 | Огонь рядом быстро греет моторы и батарею, тяга падает; отлетел — остыл | ❔ | `FPV_OSD.lua#fireAt` `Quad.java#sub` «eight seconds in a fire» «fire is felt in it» |
 | Б9 | Тяга держится до конца пака (компенсация просадки), падает около 3 В на банку | ❔ | `Quad.java#compensated` «a quarter left, the full pack's hover still holds height» «on a good pack the hover holds to the end» |
+| Б10 | Tinywhoop (Tablas, PillBody) на 1S 300 мА·ч, 30 г: около 30 км/ч в Angle, 4–5 минут; на полном газу банка проседает до ~3,4 В, но моторы не отключаются | ❔ | `FPV_Debug.lua` «a 1S punch sags it under 3.8 V» «but not into the cut at 3.1» |
 
 ## Связь
 

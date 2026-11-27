@@ -52,6 +52,7 @@ public final class QuadTest {
         loopsAndFliesInverted();
         disarmedFalls();
         packRunsDown();
+        aWhoopOnOneCell();
         thePackBehavesLikeAPack();
         anEmptyPackCannotFly();
         winterCutsThePackDown();
@@ -1390,6 +1391,26 @@ public final class QuadTest {
         double minutes = q.capacityMah / q.mah;
         check("so the pack lasts 2.5..5 minutes at half throttle, got " + r(minutes) + " min",
                 minutes > 2.5 && minutes < 5);
+    }
+
+    /**
+     * A Tinywhoop on one cell (DVD 27.11.2026): a punch on a fresh pack sags it hard, as a 1S
+     * whoop does, but not into the ESC cut - and it still climbs. The spec is FPV_Debug.lua's.
+     */
+    private static void aWhoopOnOneCell() {
+        Quad q = new Quad();
+        Predict.applySpec(q, Predict.parse(
+                "mass=0.03;twr=4;drag=0.35;cells=1;capacity=300;maxAmps=12;packR=55;maxLean=50;"),
+                new StringBuilder());
+        q.camAngle = 0;
+        q.reset(0, 0, 10, 0);
+        q.armed = true;
+        q.throttle = 1;
+        double low = 9;
+        for (double t = 0; t < 2; t += 1 / 60.0) { q.step(1 / 60.0); low = Math.min(low, q.volts); }
+        check("a 1S punch sags it under 3.8 V, to " + r(low), low < 3.8);
+        check("but not into the cut at 3.1, lowest " + r(low), low > 3.1);
+        check("and it climbs, " + r(q.vel[2]) + " m/s", q.vel[2] > 3);
     }
 
     // ---- helpers

@@ -111,14 +111,14 @@ final class Predict {
         for (java.util.Map.Entry<String, Double> e : spec.entrySet()) {
             double v = e.getValue();
             switch (e.getKey()) {
-                case "mass":     q.mass = lim("mass", v, 0.1, 5, bad); break;
+                case "mass":     q.mass = lim("mass", v, 0.02, 5, bad); break;
                 case "twr":      q.twr = lim("twr", v, 1.5, 12, bad); break;
                 case "drag":     q.dragScale = lim("drag", v, 0.3, 2.5, bad); break;
                 case "capacity": q.capacityMah = lim("capacity", v, 100, 10000, bad); break;
                 case "maxAmps":  q.maxAmps = lim("maxAmps", v, 5, 300, bad); break;
                 case "maxLean":  q.maxLean = lim("maxLean", v, 5, 80, bad); break;
                 // Milliohms in the settings file, ohms in the model, exactly as Drone reads it.
-                case "packR":    q.resistance = lim("packR", v, 4, 60, bad) / 1000.0; break;
+                case "packR":    q.resistance = lim("packR", v, 4, 150, bad) / 1000.0; break;
                 case "cells":
                     q.cells = (int) lim("cells", v, 1, 8, bad);
                     // The thrust figure is rated at the nominal pack voltage, so a pack with

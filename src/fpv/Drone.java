@@ -479,7 +479,7 @@ public final class Drone {
         try {
             viewpoint.api.AddonSettings s = ctx.settings();
             quad.twr = clamp(s.number("twr"), 1.5, 12, quad.twr);
-            quad.mass = clamp(s.number("mass"), 0.1, 5, quad.mass);
+            quad.mass = clamp(s.number("mass"), 0.02, 5, quad.mass);
             quad.dragScale = clamp(s.number("drag"), 0.3, 2.5, quad.dragScale);
             quad.rateRoll = clamp(s.number("rateRoll"), 50, 1600, quad.rateRoll);
             quad.ratePitch = clamp(s.number("ratePitch"), 50, 1600, quad.ratePitch);
@@ -492,7 +492,7 @@ public final class Drone {
             quad.cells = (int) clamp(s.number("cells"), 1, 8, quad.cells);
             quad.maxAmps = clamp(s.number("maxAmps"), 10, 250, quad.maxAmps);
             // Milliohms on the page, ohms in the model: nobody writes 0.014 on a battery.
-            quad.resistance = clamp(s.number("packR"), 4, 60, quad.resistance * 1000) / 1000.0;
+            quad.resistance = clamp(s.number("packR"), 4, 150, quad.resistance * 1000) / 1000.0;
             quad.hoverVolts = quad.cells * 3.7;
             quad.mirrorRoll = s.toggle("mirrorRoll");
             fov = clamp(s.number("lensFov"), 60, 155, fov);

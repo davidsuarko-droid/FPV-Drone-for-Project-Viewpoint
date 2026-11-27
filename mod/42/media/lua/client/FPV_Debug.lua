@@ -94,8 +94,12 @@ FPVDebug.builds = {
       spec = "mass=0.65;twr=4;drag=1.0;cells=4;capacity=1300;maxAmps=85;packR=14;maxLean=55;hitRadius=0.15;" },
     { key = "UI_FPV_BuildJunk",
       spec = "mass=0.55;twr=2.6;drag=1.4;cells=3;capacity=1100;maxAmps=40;packR=42;maxLean=45;hitRadius=0.15;" },
+    -- Tinywhoop on one cell, as the real 65 mm ones fly (DVD 27.11.2026): 30 g with a 300 mAh
+    -- 1S pack, about 12 A on a punch and 55 mOhm in the pack and its plug, so a punch sags it to
+    -- about 3.5 V. Predict: 30 km/h in angle, 41 at most, four and a half minutes. Drag 0.35
+    -- because the body is a fraction of a 5"'s and body drag does not shrink with the mass.
     { key = "UI_FPV_BuildWhoop",
-      spec = "mass=0.10;twr=4.5;drag=0.8;cells=2;capacity=450;maxAmps=18;packR=30;maxLean=50;hitRadius=0.08;" },
+      spec = "mass=0.03;twr=4;drag=0.35;cells=1;capacity=300;maxAmps=12;packR=55;maxLean=50;hitRadius=0.08;" },
     -- Lifter: drag 2.4 and a lean of 25 degrees, not 1.3 and 40.
     --
     -- At 1.3 it did 112 km/h in a lean, which the pilot called out at once: a 1.4 kg machine on
