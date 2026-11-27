@@ -10,6 +10,11 @@
 		<m_Type>STRING</m_Type>
 		<m_Value>fpvhold7</m_Value>
 	</m_Conditions>
+	<m_Conditions x_name="3a6344a2-b4a9-5780-af26-0933c4a8a773">
+		<m_Name>sneaking</m_Name>
+		<m_Type>BOOL</m_Type>
+		<m_Value>false</m_Value>
+	</m_Conditions>
 	<m_SubStateBoneWeights>
 		<boneName>Bip01</boneName>
 		<weight>0.00</weight>

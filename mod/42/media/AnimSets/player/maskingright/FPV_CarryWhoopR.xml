@@ -10,6 +10,11 @@
 		<m_Type>STRING</m_Type>
 		<m_Value>fpvcarrywhoop</m_Value>
 	</m_Conditions>
+	<m_Conditions x_name="7fcc5d53-d70e-5154-a1a8-9ea7bfa8d489">
+		<m_Name>sneaking</m_Name>
+		<m_Type>BOOL</m_Type>
+		<m_Value>false</m_Value>
+	</m_Conditions>
 	<m_SubStateBoneWeights>
 		<boneName>Bip01</boneName>
 		<weight>0.00</weight>
