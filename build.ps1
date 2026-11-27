@@ -1,7 +1,8 @@
 # Builds both jars into mod\42 and runs the flight model self-check.
 #   .\build.ps1            build and test
 #   .\build.ps1 -Install   also copy the mod into Zomboid\mods (the game reads it next start)
-param([switch]$Install, [switch]$Run)
+#   .\build.ps1 -Hot       swap the code into the running game, no restart (debug port 5005)
+param([switch]$Install, [switch]$Run, [switch]$Hot)
 
 $ErrorActionPreference = "Stop"
 $root = $PSScriptRoot
@@ -32,6 +33,38 @@ if (-not (Test-Path $vpJar)) {
 }
 foreach ($p in @($zbJar, $vpJar)) {
     if (-not $p -or -not (Test-Path $p)) { throw "Cannot find $p - are Project Zomboid, ZombieBuddy and Viewpoint installed?" }
+}
+
+# ---- -Hot: into the running game, no restart (DVD 27.11.2026)
+#
+# The Java goes in through the debug port (tools/HotSwap.java), the Lua is copied over the
+# installed files for the bench's "reload Lua" button to read. No tests and no version stamp:
+# this is for trying a change in a second, and the full build is still what is committed.
+# If the JVM refuses (a new field or method), nothing of the Lua is copied either - new Lua
+# calling into old Java is the one thing worse than no change at all.
+if ($Hot) {
+    $hotDir = Join-Path $root "out\hot"
+    Remove-Item $hotDir -Recurse -Force -ErrorAction SilentlyContinue
+    New-Item -ItemType Directory -Path "$hotDir\zb", "$hotDir\addon" -Force | Out-Null
+    & $javac --release 21 -Xlint:-options -nowarn -cp "$zbJar;$vpJar" -d "$hotDir\zb" (Get-ChildItem "$root\src\fpv\*.java").FullName
+    if ($LASTEXITCODE) { throw "compile failed" }
+    & $javac --release 21 -Xlint:-options -nowarn -cp "$vpJar;$hotDir\zb" -d "$hotDir\addon" (Get-ChildItem "$root\src\fpvaddon\*.java").FullName
+    if ($LASTEXITCODE) { throw "compile failed" }
+    & $java --add-modules jdk.jdi "$root\tools\HotSwap.java" 5005 "$hotDir\zb" "$hotDir\addon"
+    if ($LASTEXITCODE) { exit $LASTEXITCODE }
+    $dest = Join-Path $env:USERPROFILE "Zomboid\mods\ViewpointFPVDrone\42\media\lua"
+    $from = Join-Path $root "mod\42\media\lua"
+    $n = 0
+    foreach ($f in Get-ChildItem $from -Recurse -File) {
+        $to = Join-Path $dest $f.FullName.Substring($from.Length).TrimStart('\')
+        if ((Test-Path $to) -and ((Get-FileHash $to).Hash -eq (Get-FileHash $f.FullName).Hash)) { continue }
+        New-Item -ItemType Directory -Path (Split-Path $to) -Force | Out-Null
+        Copy-Item $f.FullName "$to.new" -Force
+        Move-Item "$to.new" $to -Force
+        $n++
+    }
+    Write-Host "Lua files changed and copied: $n - press 'reload Lua' on the F10 bench to read them"
+    exit 0
 }
 
 # ---- the version, stamped rather than checked

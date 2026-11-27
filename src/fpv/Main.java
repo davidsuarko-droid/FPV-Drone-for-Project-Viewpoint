@@ -34,10 +34,10 @@ public final class Main {
      * and a version that lies is worse than no version at all.
      */
     /** Series and build count, written here by build.ps1. Do not edit by hand. */
-    public static final String VERSION = "0.5.240";
+    public static final String VERSION = "0.5.242";
 
     /** The commit it was built from, with a + if the working copy had changes. */
-    public static final String BUILD = "0de9c76+";
+    public static final String BUILD = "e9aba09+";
     private static boolean attached;
 
     public static void main(String[] args) {
@@ -236,6 +236,18 @@ public final class Main {
     /** How near a fire the drone is, 0 to 1. */
     public static void fire(Object near) {
         try { Drone.fire(num(near)); } catch (Throwable t) { error("fire", t); }
+    }
+
+    /**
+     * Where the game reads one of the mod's files from, as a full path: the bench hands it to the
+     * game's reloadLuaFile, which wants the path it loaded the file by.
+     */
+    public static String luaPath(Object rel) {
+        try {
+            Object fs = Class.forName("zombie.ZomboidFileSystem").getField("instance").get(null);
+            Object got = fs.getClass().getMethod("getString", String.class).invoke(fs, rel.toString());
+            return got == null ? rel.toString() : got.toString().replace('\\', '/');
+        } catch (Throwable t) { error("luaPath", t); return String.valueOf(rel); }
     }
 
     /** What is taped to the drone that goes up next, by Payload.KINDS; 0 for nothing. */

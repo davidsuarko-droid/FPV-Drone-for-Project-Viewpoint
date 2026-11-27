@@ -225,6 +225,12 @@
     "UI_FPV_DebugBomber": "новый дрон с грузом",
     "UI_FPV_DebugBomberFlying": "сначала выйди из очков",
     "UI_optionscreen_binding_FPV Beeper": "FPV Beeper: пищалка дрона",
+    "UI_FPV_DebugReload": "перечитать Lua",
+    "UI_FPV_DebugReloadFlying": "сначала сядь: в воздухе Lua не перечитывается",
+    "UI_FPV_DebugReloaded": "Lua перечитан: %1 из %2 файлов",
+    "UI_FPV_DebugGroundKey": "полигон здесь",
+    "UI_FPV_DebugGround": "разложено вокруг: %1 вещей, машина севернее",
+    "UI_FPV_DebugNoCar": "машина не создалась",
     "UI_FPV_DebugGive": "всё снаряжение в инвентарь",
     "UI_FPV_DebugGiven": "в инвентаре вещей: %1",
     "UI_FPV_NeedsBackpack": "Прицепить: нужен надетый рюкзак"

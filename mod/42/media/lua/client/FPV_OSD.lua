@@ -69,7 +69,7 @@ local function declareKeys()
         table.insert(keyBinding, { value = b.id, key = b.key })
     end
 end
-Events.OnGameBoot.Add(declareKeys)
+FPVHook.on("OnGameBoot", "FPV_OSD.OnGameBoot", declareKeys)
 
 --- What a binding is set to right now, or its default if the game has not got it yet.
 ---
@@ -2082,6 +2082,6 @@ if ISButtonPrompt then
     end
 end
 
-Events.OnGameStart.Add(onStart)
-Events.OnKeyPressed.Add(onKey)
-Events.OnTick.Add(onTick)
+FPVHook.on("OnGameStart", "FPV_OSD.OnGameStart", onStart)
+FPVHook.on("OnKeyPressed", "FPV_OSD.OnKeyPressed", onKey)
+FPVHook.on("OnTick", "FPV_OSD.OnTick", onTick)

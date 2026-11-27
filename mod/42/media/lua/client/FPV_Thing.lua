@@ -368,8 +368,8 @@ function FPVDrone.inventoryMenu(playerNum, context, items)
     end
 end
 
-Events.OnFillWorldObjectContextMenu.Add(function(...) pcall(FPVDrone.worldMenu, ...) end)
-Events.OnFillInventoryObjectContextMenu.Add(function(...) pcall(FPVDrone.inventoryMenu, ...) end)
+FPVHook.on("OnFillWorldObjectContextMenu", "FPV_Thing.OnFillWorldObjectContextMenu", function(...) pcall(FPVDrone.worldMenu, ...) end)
+FPVHook.on("OnFillInventoryObjectContextMenu", "FPV_Thing.OnFillInventoryObjectContextMenu", function(...) pcall(FPVDrone.inventoryMenu, ...) end)
 
 --- A world has been loaded. What Java remembers is another one's.
 function FPVDrone.wake()
@@ -416,6 +416,6 @@ function FPVDrone.sweep(radius)
     return n
 end
 
-Events.OnGameStart.Add(function()
+FPVHook.on("OnGameStart", "FPV_Thing.OnGameStart", function()
     if FPVDroneJ then pcall(FPVDrone.wake) end
 end)

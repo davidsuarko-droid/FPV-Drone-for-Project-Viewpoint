@@ -224,7 +224,7 @@ function FPVWear.backpack(p)
 end
 
 local slow = 0
-Events.OnTick.Add(function()
+FPVHook.on("OnTick", "FPV_Wear.OnTick", function()
     local p = getPlayer()
     if not p then return end
     if outAt and getTimestampMs() >= outAt.at then

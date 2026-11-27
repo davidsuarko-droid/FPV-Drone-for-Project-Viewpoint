@@ -56,7 +56,7 @@ def rows(text):
 
 def main():
     bad, files = [], {}
-    for p in git('ls-files', '--cached', '--others', '--exclude-standard', 'src', 'mod/42').decode('utf-8').split('\n'):
+    for p in git('ls-files', '--cached', '--others', '--exclude-standard', 'src', 'mod/42', 'tools/HotSwap.java').decode('utf-8').split('\n'):
         files.setdefault(os.path.basename(p), p)
     tests = ''.join(read(os.path.relpath(p, ROOT)) for p in glob.glob(os.path.join(ROOT, 'test/fpv/*.java')))
     table = rows(read('CHECKLIST.md'))

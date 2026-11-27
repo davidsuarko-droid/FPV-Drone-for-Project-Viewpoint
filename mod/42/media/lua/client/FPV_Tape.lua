@@ -227,5 +227,5 @@ function FPVTape.worldMenu(playerNum, context, worldobjects, test)
     end)
 end
 
-Events.OnFillInventoryObjectContextMenu.Add(function(...) pcall(FPVTape.inventoryMenu, ...) end)
-Events.OnFillWorldObjectContextMenu.Add(function(...) pcall(FPVTape.worldMenu, ...) end)
+FPVHook.on("OnFillInventoryObjectContextMenu", "FPV_Tape.OnFillInventoryObjectContextMenu", function(...) pcall(FPVTape.inventoryMenu, ...) end)
+FPVHook.on("OnFillWorldObjectContextMenu", "FPV_Tape.OnFillWorldObjectContextMenu", function(...) pcall(FPVTape.worldMenu, ...) end)

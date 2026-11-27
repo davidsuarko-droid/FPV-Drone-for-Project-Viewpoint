@@ -403,6 +403,8 @@ function FPVSetup:onGive()
     FPVDebug.note = getText("UI_FPV_DebugGiven", FPVWear.giveAll())
 end
 function FPVSetup:onKind() FPVDebug.nextKind() end
+function FPVSetup:onGround() FPVDebug.provingGround() end
+function FPVSetup:onReload() FPVDebug.reloadLua() end
 function FPVSetup:onBomber() FPVDebug.bomber() end
 function FPVSetup:onDropper() FPVDebug.setDropper(not FPVDebug.dropper) end
 function FPVSetup:onWatch() FPVDebug.watchToggle() end
@@ -970,7 +972,9 @@ function FPVSetup:debugPage()
     y = row(L, y, { { "kind", FPVDroneJ.payloadName(FPVDebug.kind), FPVSetup.onKind },
                     { "dropper", getText(FPVDebug.dropper and "UI_FPV_DebugDropper" or "UI_FPV_DebugKamikaze"),
                       FPVSetup.onDropper, nil, FPVDebug.dropper } })
-    local left = row(L, y, { { "give", getText("UI_FPV_DebugGive"), FPVSetup.onGive } })
+    y = row(L, y, { { "give", getText("UI_FPV_DebugGive"), FPVSetup.onGive } })
+    local left = row(L, y, { { "ground", getText("UI_FPV_DebugGroundKey"), FPVSetup.onGround },
+                             { "reload", getText("UI_FPV_DebugReload"), FPVSetup.onReload } })
 
     -- ---- right: the world
     y = head(R, TOP + 16, "UI_FPV_BenchZombies")

@@ -201,6 +201,6 @@ function FPVBoom.tick()
     FPVBoom.quiet()
 end
 
-Events.OnTick.Add(function()
+FPVHook.on("OnTick", "FPV_Boom.OnTick", function()
     if FPVDroneJ and FPVDroneJ.ready and FPVDroneJ.ready() then FPVBoom.tick() end
 end)

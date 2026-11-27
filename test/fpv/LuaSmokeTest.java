@@ -49,6 +49,7 @@ public final class LuaSmokeTest {
     private static int checks;
 
     private static final String[] FILES = {
+        "mod/42/media/lua/shared/FPV_Hook.lua",       // shared is read first, as in the game
         "mod/42/media/lua/client/FPV_Glyphs.lua",
         "mod/42/media/lua/client/FPV_Net.lua",
         "mod/42/media/lua/client/FPV_Sound.lua",
@@ -414,6 +415,14 @@ public final class LuaSmokeTest {
                 + "__tape = (offered and can and has == 3 and on and offOffered and off) and 1 or 0 "
                 + "if __tape == 0 then print('tape: ', offered, can, has, on, offOffered, off) end", "tape");
         check("a pipe bomb is taped on with two goes of tape, and comes off back into the bag", is("__tape", 1));
+        // The bench reads a file again while the game runs (DVD 27.11.2026): its hooks are not doubled,
+        // and the game's event calls the code that was read last.
+        run("__before = #__handlers", "count");
+        run(Files.readString(root.resolve("mod/42/media/lua/client/FPV_Tape.lua"), StandardCharsets.UTF_8), "FPV_Tape again");
+        run("local was = FPVTape.inventoryMenu local got FPVTape.inventoryMenu = function() got = true end "
+                + "for _, h in ipairs(__handlers) do if h.name == 'OnFillInventoryObjectContextMenu' then h.fn(0, {}, {}) end end "
+                + "FPVTape.inventoryMenu = was __reread = (#__handlers == __before and got) and 1 or 0", "reread");
+        check("a file read again is not hooked in twice, and the newest code answers", is("__reread", 1));
 
         // One drone, and the same one: in the bag, in the air, on the floor, in the next session.
         run(String.join("\n",

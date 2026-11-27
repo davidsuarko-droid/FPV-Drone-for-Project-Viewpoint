@@ -221,6 +221,52 @@ function FPVDebug.park()
     FPVDebug.note = getText("UI_FPV_DebugParked")
 end
 
+--- The mod's Lua read again, while the game runs (DVD 27.11.2026: no restart for every change).
+--- `build.ps1 -Hot` copies the changed files into the installed mod and swaps the Java in; this
+--- reads the Lua. Not in the air, and not FPV_Thing: it keeps which item is the drone in the air
+--- and which one lies connected, and read again it would forget both. FPV_Hook is what keeps the
+--- game's events from being hooked in twice.
+FPVDebug.RELOAD = { "FPV_Glyphs", "FPV_Net", "FPV_Sound", "FPV_Debug", "FPV_Setup", "FPV_OSD", "FPV_Boom",
+                    "FPV_Wear", "FPV_Tape" }
+function FPVDebug.reloadLua()
+    if FPVDroneJ.flying() then FPVDebug.note = getText("UI_FPV_DebugReloadFlying") return end
+    local done, bad = 0, {}
+    for _, name in ipairs(FPVDebug.RELOAD) do
+        local rel = "media/lua/client/" .. name .. ".lua"
+        local ok, err = pcall(function() reloadLuaFile(FPVDroneJ.luaPath(rel)) end)
+        if ok then done = done + 1 else bad[#bad + 1] = name .. ": " .. tostring(err) end
+    end
+    FPVDebug.note = getText("UI_FPV_DebugReloaded", done, #FPVDebug.RELOAD)
+    print("[FPVDrone] Lua read again: " .. done .. " of " .. #FPVDebug.RELOAD
+          .. (#bad > 0 and (" - " .. table.concat(bad, "; ")) or ""))
+end
+
+--- A proving ground where the character stands (DVD 27.11.2026): every drone on the floor in a
+--- row, every charge and tape beside them, the gear in the bag, and a car a few squares off -
+--- everything there is to try, in one press, instead of an hour of looting.
+FPVDebug.GROUND = { "Base.FPVBleatley", "Base.FPVTablas", "Base.FPVPillBody", "Base.FPVDelivery7" }
+function FPVDebug.provingGround()
+    local p = getPlayer()
+    local here = p and p:getCurrentSquare()
+    if not here then return end
+    local x, y, z = here:getX(), here:getY(), here:getZ()
+    local put = 0
+    local function lay(t, dx, dy)
+        local sq = getCell():getGridSquare(x + dx, y + dy, z)
+        local it = sq and instanceItem(t)
+        if it then sq:AddWorldInventoryItem(it, 0.5, 0.5, 0) put = put + 1 end
+    end
+    for i, t in ipairs(FPVDebug.GROUND) do lay(t, i, 0) end
+    for i, t in ipairs(FPVTape and FPVTape.KINDS or {}) do lay(t, i, 1) end
+    lay("Base.DuctTape", 1, 2)
+    lay("Base.DuctTape", 2, 2)
+    FPVWear.giveAll()
+    local car = pcall(function()
+        addVehicleDebug("Base.CarNormal", IsoDirections.E, nil, getCell():getGridSquare(x + 2, y - 5, z))
+    end)
+    FPVDebug.note = getText("UI_FPV_DebugGround", put) .. (car and "" or " (" .. getText("UI_FPV_DebugNoCar") .. ")")
+end
+
 --- Sweep up the models. The bench can put one down as often as it is pressed, and a landing puts
 --- one down too, so there is no "the" model to remove - there is however many are lying there.
 function FPVDebug.unpark()

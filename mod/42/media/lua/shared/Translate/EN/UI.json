@@ -225,6 +225,12 @@
     "UI_FPV_DebugBomber": "new drone with a Payload",
     "UI_FPV_DebugBomberFlying": "leave the goggles first",
     "UI_optionscreen_binding_FPV Beeper": "FPV Beeper: make the drone beep",
+    "UI_FPV_DebugReload": "reload Lua",
+    "UI_FPV_DebugReloadFlying": "land first: Lua is not read again in the air",
+    "UI_FPV_DebugReloaded": "Lua read again: %1 of %2 files",
+    "UI_FPV_DebugGroundKey": "proving ground here",
+    "UI_FPV_DebugGround": "laid out around you: %1 things, a car to the north",
+    "UI_FPV_DebugNoCar": "the car could not be made",
     "UI_FPV_DebugGive": "all the gear into the inventory",
     "UI_FPV_DebugGiven": "items given: %1",
     "UI_FPV_NeedsBackpack": "Attach: a backpack has to be worn"
