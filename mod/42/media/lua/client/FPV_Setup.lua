@@ -926,87 +926,83 @@ function FPVSetup:statePage(diag)
     if status ~= "" then self:say(status, CX, y + LINE + 4, false, 0.85) end
 end
 
+--- The bench in two columns: the drone on the left, the world on the right. One page and no
+--- scrolling, every switch says whether it is on, and no paragraph to read past to reach one
+--- (DVD 27.11.2026: one long column with the sections mixed up was awkward to use).
 function FPVSetup:debugPage()
-    local y = TOP + 16
-    self:say(getText("UI_FPV_DebugWhy"), CX, y, false, 0.9)
-    y = y + LINE + 8
+    local GAP = LINE + 4
+    -- The left is wider: an airframe's name is the longest thing on the page.
+    local L, R = CX, CX + 380
+    local LW, RW = 370, BOX_X + BOX_W - 10 - R
 
-    self:rule(CX, CW, y, getText("UI_FPV_NameHitboxes"))
-    y = y + LINE + 4
-    self:action("hit", CX, y, getText(FPVDebug.hitboxes and "UI_FPV_DebugOn" or "UI_FPV_DebugOff"),
-            FPVSetup.onHitboxes)
-    self:say(getText("UI_FPV_DebugHitKey"), CX + 120, y, false, 0.8)
-    y = y + LINE + 4
-    self:say(getText("UI_FPV_DebugLegend"), CX, y, false, 0.8)
-    y = y + LINE
-    self:say(getText("UI_FPV_DebugHitNote"), CX, y, false, 0.7)
-    y = y + LINE + 10
-
-    self:rule(CX, CW, y, getText("UI_FPV_DebugBuilds"))
-    y = y + LINE + 4
-    self:say(getText("UI_FPV_DebugBuildsNote"), CX, y, false, 0.7)
-    y = y + LINE + 2
-    for i, b in ipairs(FPVDebug.builds) do
-        local col = (i - 1) % 2
-        local line = math.floor((i - 1) / 2)
-        self:action("build" .. i, CX + col * 240, y + line * (LINE + 4), getText(b.key),
-                FPVSetup.onBuild, i)
+    local function head(x, y, key)
+        self:rule(x, x == L and LW or RW, y, getText(key))
+        return y + GAP
     end
-    y = y + math.ceil(#FPVDebug.builds / 2) * (LINE + 4) + 10
-
-    self:rule(CX, CW, y, getText("UI_FPV_DebugMarks"))
-    y = y + LINE + 4
-    for i = 1, 4 do
-        local w = self:action("mark" .. i, CX, y, getText("UI_FPV_DebugMark", i), FPVSetup.onMark, i)
-        self:action("go" .. i, CX + w + 8, y, getText("UI_FPV_DebugGo", i), FPVSetup.onGoMark, i)
-        local m = FPVDebug.marks[i]
-        if m then
-            self:say(string.format("%.0f, %.0f, %.0f", m.x, m.y, m.z), CX + 280, y, false, 0.8)
+    -- A row of actions, each after the last, starting at x.
+    local function row(x, y, items)
+        for _, it in ipairs(items) do
+            x = x + self:action(it[1], x, y, it[2], it[3], it[4], it[5]) + 8
         end
-        y = y + LINE + 4
+        return y + GAP
     end
-    y = y + 8
 
-    self:rule(CX, CW, y, getText("UI_FPV_DebugWeather"))
-    y = y + LINE + 4
-    local weather = { { "UI_FPV_DebugWinter", "winter" }, { "UI_FPV_DebugSummer", "summer" },
-                      { "UI_FPV_DebugSnow", "snow" }, { "UI_FPV_DebugStorm", "storm" } }
-    local x = CX
-    for i, wx in ipairs(weather) do
-        x = x + self:action("wx" .. i, x, y, getText(wx[1]), FPVSetup.onWeather, wx[2]) + 8
+    -- ---- left: the drone
+    local y = head(L, TOP + 16, "UI_FPV_BenchFlight")
+    y = row(L, y, { { "pack", getText("UI_FPV_DebugPack"), FPVSetup.onFreshPack },
+                    { "uncrash", getText("UI_FPV_DebugUncrash"), FPVSetup.onUncrash } })
+    y = row(L, y, { { "endless", getText(FPVDebug.endless and "UI_FPV_DebugEndlessOn" or "UI_FPV_DebugEndlessOff"),
+                      FPVSetup.onEndless, nil, FPVDebug.endless } })
+    y = row(L, y, { { "watch", getText(FPVDebug.watching and "UI_FPV_DebugInside" or "UI_FPV_DebugWatch"),
+                      FPVSetup.onWatch } })
+    y = row(L, y, { { "hit", getText("UI_FPV_DebugHitboxes", getText(FPVDebug.hitboxes and "UI_FPV_DebugOn" or "UI_FPV_DebugOff")),
+                      FPVSetup.onHitboxes, nil, FPVDebug.hitboxes } })
+    y = y + 10
+
+    y = head(L, y, "UI_FPV_DebugBuilds")
+    for i, b in ipairs(FPVDebug.builds) do
+        y = row(L, y, { { "build" .. i, getText(b.key), FPVSetup.onBuild, i } })
     end
-    y = y + LINE + 4
-    self:action("ghost", CX, y, getText(FPVDebug.ghost() and "UI_FPV_DebugGhostOn" or "UI_FPV_DebugGhostOff"),
-            FPVSetup.onGhost, nil, FPVDebug.ghost())
-    y = y + LINE + 4
-    self:say(getText("UI_FPV_DebugServerNote"), CX, y, false, 0.7)
-    y = y + LINE + 10
+    y = y + 10
 
-    self:rule(CX, CW, y, getText("UI_FPV_GroupDrone"))
-    y = y + LINE + 4
-    x = CX
-    x = x + self:action("pack", x, y, getText("UI_FPV_DebugPack"), FPVSetup.onFreshPack) + 8
-    x = x + self:action("uncrash", x, y, getText("UI_FPV_DebugUncrash"), FPVSetup.onUncrash) + 8
-    x = x + self:action("watch", x, y, getText(FPVDebug.watching and "UI_FPV_DebugInside" or "UI_FPV_DebugWatch"),
-            FPVSetup.onWatch) + 8
-    y = y + LINE + 4
-    x = CX
-    x = x + self:action("bomber", x, y, getText("UI_FPV_DebugBomber"), FPVSetup.onBomber) + 8
-    x = x + self:action("kind", x, y, FPVDroneJ.payloadName(FPVDebug.kind), FPVSetup.onKind) + 8
-    x = x + self:action("dropper", x, y, getText(FPVDebug.dropper and "UI_FPV_DebugDropper" or "UI_FPV_DebugKamikaze"),
-            FPVSetup.onDropper, nil, FPVDebug.dropper) + 8
-    self:action("give", x, y, getText("UI_FPV_DebugGive"), FPVSetup.onGive)
-    y = y + LINE + 4
-    x = CX
-    x = x + self:action("park", x, y, getText("UI_FPV_DebugPark"), FPVSetup.onPark) + 8
-    x = x + self:action("unpark", x, y, getText("UI_FPV_DebugUnpark"), FPVSetup.onUnpark) + 8
-    self:action("endless", x, y, getText(FPVDebug.endless and "UI_FPV_DebugEndlessOn" or "UI_FPV_DebugEndlessOff"),
-            FPVSetup.onEndless, nil, FPVDebug.endless)
-    y = y + LINE + 8
+    y = head(L, y, "UI_FPV_BenchLoad")
+    y = row(L, y, { { "bomber", getText("UI_FPV_DebugBomber"), FPVSetup.onBomber } })
+    y = row(L, y, { { "kind", FPVDroneJ.payloadName(FPVDebug.kind), FPVSetup.onKind },
+                    { "dropper", getText(FPVDebug.dropper and "UI_FPV_DebugDropper" or "UI_FPV_DebugKamikaze"),
+                      FPVSetup.onDropper, nil, FPVDebug.dropper } })
+    local left = row(L, y, { { "give", getText("UI_FPV_DebugGive"), FPVSetup.onGive } })
 
-    -- Whatever the bench last did, in its own words.
+    -- ---- right: the world
+    y = head(R, TOP + 16, "UI_FPV_BenchZombies")
+    y = row(R, y, { { "ghost", getText(FPVDebug.ghost() and "UI_FPV_DebugGhostOn" or "UI_FPV_DebugGhostOff"),
+                      FPVSetup.onGhost, nil, FPVDebug.ghost() } })
+    y = y + 10
+
+    y = head(R, y, "UI_FPV_DebugWeather")
+    y = row(R, y, { { "wx1", getText("UI_FPV_DebugWinter"), FPVSetup.onWeather, "winter" },
+                    { "wx2", getText("UI_FPV_DebugSummer"), FPVSetup.onWeather, "summer" } })
+    y = row(R, y, { { "wx3", getText("UI_FPV_DebugSnow"), FPVSetup.onWeather, "snow" },
+                    { "wx4", getText("UI_FPV_DebugStorm"), FPVSetup.onWeather, "storm" } })
+    self:say(getText("UI_FPV_DebugServerNote"), R, y, false, 0.7)
+    y = y + GAP + 10
+
+    y = head(R, y, "UI_FPV_DebugMarks")
+    for i = 1, 4 do
+        local w = self:action("mark" .. i, R, y, getText("UI_FPV_DebugMark", i), FPVSetup.onMark, i)
+        self:action("go" .. i, R + w + 8, y, getText("UI_FPV_DebugGo", i), FPVSetup.onGoMark, i, FPVDebug.marks[i] ~= nil)
+        y = y + GAP
+    end
+    y = y + 10
+
+    y = head(R, y, "UI_FPV_BenchModel")
+    y = row(R, y, { { "park", getText("UI_FPV_DebugPark"), FPVSetup.onPark } })
+    y = row(R, y, { { "unpark", getText("UI_FPV_DebugUnpark"), FPVSetup.onUnpark } })
+
+    -- ---- under both: what the bench last did, and what the collision colours mean
+    y = math.max(left, y) + 8
     local note = FPVDebug.note or ""
-    if note ~= "" then self:say(note, CX, y, true) end
+    if note ~= "" then self:say(note, L, y, true) end
+    if FPVDebug.hitboxes then self:say(getText("UI_FPV_DebugLegend"), L, BOT - LINE - 8, false, 0.8) end
 end
 
 -- ---------------------------------------------------------------- the frame of it
