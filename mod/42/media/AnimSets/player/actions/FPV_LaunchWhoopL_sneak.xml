@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<animNode>
+	<m_Name>FPV_LaunchWhoopL_sneak</m_Name>
+	<m_ConditionPriority>10</m_ConditionPriority>
+	<m_AnimName>FPV_LaunchWhoopL_sneak</m_AnimName>
+	<m_Looped>false</m_Looped>
+	<m_BlendTime>0.20</m_BlendTime>
+	<m_BlendOutTime>0.25</m_BlendOutTime>
+	<m_SyncTrackingEnabled>false</m_SyncTrackingEnabled>
+	<m_Conditions x_name="639b552a-c1f4-5b8d-bb3e-7c6d762e5532">
+		<m_Name>PerformingAction</m_Name>
+		<m_Type>STRING</m_Type>
+		<m_Value>FPV_LaunchWhoopL</m_Value>
+	</m_Conditions>
+	<m_Conditions x_name="2a92ce44-fa04-5be3-a73c-3a9073de4016">
+		<m_Name>sneaking</m_Name>
+		<m_Type>BOOL</m_Type>
+		<m_Value>true</m_Value>
+	</m_Conditions>
+	<m_Events x_name="90d4e0a4-d2e4-5fd3-a740-c4cc27481575">
+		<m_EventName>FPV_whoop_released</m_EventName>
+		<m_TimePc>0.397</m_TimePc>
+		<m_ParameterValue></m_ParameterValue>
+	</m_Events>
+	<m_SubStateBoneWeights>
+		<boneName>Bip01_Neck</boneName>
+	</m_SubStateBoneWeights>
+	<m_SubStateBoneWeights>
+		<boneName>Bip01_Prop1</boneName>
+	</m_SubStateBoneWeights>
+	<m_SubStateBoneWeights>
+		<boneName>Bip01_Prop2</boneName>
+	</m_SubStateBoneWeights>
+</animNode>

@@ -565,6 +565,8 @@ public final class LuaSmokeTest {
                 "local palm, up = newItem('Base.FPVPillBody'), nil bag = { palm } p.isPrimaryHandItem = function(_, i) return i == palm end",
                 "J.launchFromHand = function(x, y, z, yaw, u) fly = true up = { x, y, u } end",
                 "FPVDrone.sendUp(p, 0) tick() ok('the whoop in the hand goes up off the palm, ahead of the chest', up and math.abs(up[1] - 10.948) < 1e-9 and up[2] == 10.5 and up[3] == 1.418)",
+                "fly = false at = '' tick() up = nil bag = { palm } p.isSneaking = function() return true end FPVDrone.sendUp(p, 0, { kind = 'whoop', side = 'L' }) tick() p.isSneaking = nil",
+                "ok('crouched, thrown with the left hand, from where that hand is', up and math.abs(up[1] - 11.016) < 1e-9 and math.abs(up[2] - 10.516) < 1e-9 and up[3] == 0.978)",
                 "fly = false at = '' tick() up = nil local held = newItem() bag = { held } p.isPrimaryHandItem = function(_, i) return i == held end",
                 "local how = FPVDrone.nextLaunch(p) local onWas = J.launchOn ok('a 5\" in the hand is put down with the right hand', how and how.kind == 'place5' and how.side == 'R')",
                 "FPVDrone.sendUp(p, 0) tick() ok('a 5\" in the hand goes from the floor', fly and up == nil)",

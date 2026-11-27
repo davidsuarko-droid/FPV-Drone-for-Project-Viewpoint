@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<animNode>
+	<m_Name>FPV_RadioPut_sneak</m_Name>
+	<m_ConditionPriority>10</m_ConditionPriority>
+	<m_AnimName>FPV_RadioPut_sneak</m_AnimName>
+	<m_Looped>false</m_Looped>
+	<m_BlendTime>0.20</m_BlendTime>
+	<m_BlendOutTime>0.25</m_BlendOutTime>
+	<m_SyncTrackingEnabled>false</m_SyncTrackingEnabled>
+	<m_Conditions x_name="42eac891-a374-50dd-b891-9ec4abf8fd68">
+		<m_Name>PerformingAction</m_Name>
+		<m_Type>STRING</m_Type>
+		<m_Value>FPV_RadioPut</m_Value>
+	</m_Conditions>
+	<m_Conditions x_name="dd7d1ce3-aab2-526a-9a56-cc9f81ed3670">
+		<m_Name>sneaking</m_Name>
+		<m_Type>BOOL</m_Type>
+		<m_Value>true</m_Value>
+	</m_Conditions>
+	<m_Events x_name="ed88dec8-e190-5b6c-b6c0-600d03950bfd">
+		<m_EventName>FPV_radio_on_strap</m_EventName>
+		<m_TimePc>0.287</m_TimePc>
+		<m_ParameterValue></m_ParameterValue>
+	</m_Events>
+	<m_SubStateBoneWeights>
+		<boneName>Bip01_Neck</boneName>
+	</m_SubStateBoneWeights>
+	<m_SubStateBoneWeights>
+		<boneName>Bip01_Prop1</boneName>
+	</m_SubStateBoneWeights>
+	<m_SubStateBoneWeights>
+		<boneName>Bip01_Prop2</boneName>
+	</m_SubStateBoneWeights>
+</animNode>

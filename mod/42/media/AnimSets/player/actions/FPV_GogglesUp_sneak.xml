@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<animNode>
+	<m_Name>FPV_GogglesUp_sneak</m_Name>
+	<m_ConditionPriority>10</m_ConditionPriority>
+	<m_AnimName>FPV_GogglesUp_sneak</m_AnimName>
+	<m_Looped>false</m_Looped>
+	<m_BlendTime>0.20</m_BlendTime>
+	<m_BlendOutTime>0.25</m_BlendOutTime>
+	<m_SyncTrackingEnabled>false</m_SyncTrackingEnabled>
+	<m_Conditions x_name="b4eb05d0-00ed-5d8b-a2c7-89b174313a5c">
+		<m_Name>PerformingAction</m_Name>
+		<m_Type>STRING</m_Type>
+		<m_Value>FPV_GogglesUp</m_Value>
+	</m_Conditions>
+	<m_Conditions x_name="e5fbb02e-3cd2-54f1-b6dc-b901c32e7c77">
+		<m_Name>sneaking</m_Name>
+		<m_Type>BOOL</m_Type>
+		<m_Value>true</m_Value>
+	</m_Conditions>
+	<m_Events x_name="4bca7d8c-be7c-5dcb-a3b3-2ee1c91a5b82">
+		<m_EventName>FPV_goggles_open</m_EventName>
+		<m_TimePc>0.434</m_TimePc>
+		<m_ParameterValue></m_ParameterValue>
+	</m_Events>
+	<m_SubStateBoneWeights>
+		<boneName>Bip01_Neck</boneName>
+	</m_SubStateBoneWeights>
+	<m_SubStateBoneWeights>
+		<boneName>Bip01_Prop1</boneName>
+	</m_SubStateBoneWeights>
+	<m_SubStateBoneWeights>
+		<boneName>Bip01_Prop2</boneName>
+	</m_SubStateBoneWeights>
+</animNode>

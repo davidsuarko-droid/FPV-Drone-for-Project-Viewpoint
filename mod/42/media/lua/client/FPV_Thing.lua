@@ -220,9 +220,23 @@ function FPVDrone.mine(p)
     return hand or last or first
 end
 
---- Where the whoop is when FPV_LaunchWhoop lets go of it (the modeller's numbers, 27.11.2026):
---- ahead, to the side of the hand that throws it, and up from the feet.
-local PALM_AHEAD, PALM_SIDE, PALM_UP = 0.448, 0.169, 1.418
+--- Where the whoop is when FPV_LaunchWhoop lets go of it (the modeller's numbers, 27.11.2026),
+--- by the pose it is thrown from and the hand: ahead, to the side (+ right), up from the feet.
+--- A crouch is turned in the game's own pose, so its two hands are not mirror images.
+local RELEASE = {
+    stand = { R = { 0.448, 0.169, 1.418 }, L = { 0.448, -0.169, 1.418 } },
+    ground = { R = { 0.417, 0.226, 0.487 }, L = { 0.417, -0.111, 0.487 } },
+    chair = { R = { 0.494, 0.174, 1.000 }, L = { 0.494, -0.163, 1.000 } },
+    sneak = { R = { 0.391, 0.326, 1.030 }, L = { 0.516, 0.016, 0.978 } },
+}
+
+local function pose(p)
+    local function is(f) local ok, v = pcall(f) return ok and v end
+    if is(function() return p:isSitOnGround() end) then return "ground" end
+    if is(function() return p:isSittingOnFurniture() end) then return "chair" end
+    if is(function() return p:isSneaking() end) then return "sneak" end
+    return "stand"
+end
 
 --- A Tinywhoop in the hand goes up from the palm; anything else from the floor.
 local function fromPalm(p, item)
@@ -339,10 +353,10 @@ function FPVDrone.sendUp(p, yaw, how)
         hangFrom(item)
         if fromPalm(p, item) and FPVDroneJ.launchFromHand then
             local rad = math.rad(yaw or 0)
-            local side = (how and how.side == "L") and -PALM_SIDE or PALM_SIDE
-            if not how then side = 0 end
-            FPVDroneJ.launchFromHand(p:getX() + math.cos(rad) * PALM_AHEAD - math.sin(rad) * side,
-                                     p:getY() + math.sin(rad) * PALM_AHEAD + math.cos(rad) * side, p:getZ(), yaw, PALM_UP)
+            local at = RELEASE[pose(p)][(how and how.side == "L") and "L" or "R"]
+            local side = how and at[2] or 0
+            FPVDroneJ.launchFromHand(p:getX() + math.cos(rad) * at[1] - math.sin(rad) * side,
+                                     p:getY() + math.sin(rad) * at[1] + math.cos(rad) * side, p:getZ(), yaw, at[3])
         elseif how and how.kind == "place5" and FPVDroneJ.launchOn then
             -- Ahead along the facing, and to the side of the hand that put it down: right of the
             -- facing is (-sin, cos) on a map whose y runs south.
