@@ -112,6 +112,9 @@ function ISFPVPilot:new(p)
     local o = ISBaseTimedAction.new(self, p)
     o.stopOnWalk, o.stopOnRun, o.stopOnAim = false, false, false
     o.maxTime = -1
+    -- A flight has no end to fill a bar towards, and Viewpoint draws the bar mid-screen, under the
+    -- crosshair of the goggles: an empty box in the picture (DVD 27.11.2026).
+    o.useProgressBar = false
     return o
 end
 

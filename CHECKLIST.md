@@ -86,6 +86,7 @@
 | О9 | Наклон камеры колесом или клавишами | ❔ | `Drone.java#tiltFromKnob` `FPV_OSD.lua#cameraKeys` «a 25 degree camera looks 25 degrees up» |
 | О10 | Своё меню игры и OSD не мешают друг другу, ошибок нет | 🔧 | `FPV_OSD.lua#onTick` «nothing the mod guarded with pcall actually failed» |
 | О11 | Над режимом название груза: белое, когда висит, красное, когда активно; без секунд (только BURNS у горящего) | 🔧 | `FPV_OSD.lua#render` «the Payload over the mode, white hung and red live, and no seconds» «and none of it is written across the line below» |
+| О12 | Посередине экрана, под перекрестием, нет пустой полоски | 🔧 27.11: это была шкала действия «пилотирую» — у бесконечного действия она пустая | `FPV_Wear.lua#new` |
 
 ## Звук
 
@@ -107,7 +108,7 @@
 | М2 | Наклон модели совпадает с видом из очков | 🔧 | `Airframe.java#matrix` `Drone.java#pose` «flown upside down, it is drawn upside down» |
 | М3 | Каждый винт крутит свой мотор | 🔧 | `Airframe.java#frame` `Airframe.java#hub` «the first propeller is front right» |
 | М4 | Из очков видно винты, камера на носу | 🔧 | `Airframe.java#fromLens` «its rim is in the picture» |
-| М5 | Пока дрон летит, персонаж стоит на месте видимый (в очках, с пультом), его тело не рисуется внутри дрона | ❌ 27.11: персонаж невидим, а его анимация крутится внутри дрона — дрон включает в Viewpoint вид от первого лица, а там тело рисуется у камеры | `Drone.java#pose` |
+| М5 | Пока дрон летит, персонаж стоит на месте видимый (в очках, с пультом), его тело не рисуется внутри дрона | ✅ 27.11 `62fe9e3` | `Drone.java#pose` |
 
 ## Дрон как вещь
 
