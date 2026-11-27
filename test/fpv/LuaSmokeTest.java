@@ -196,13 +196,21 @@ public final class LuaSmokeTest {
         run("local kb, isk, keys = Keyboard, isKeyDown, FPVDroneJ.keys "
                 + "Keyboard = { KEY_W = 17, KEY_S = 31, KEY_A = 30, KEY_D = 32, KEY_SPACE = 57, KEY_C = 46, "
                 + "KEY_LEFT = 203, KEY_RIGHT = 205 } "
+                + "local codes = { ['FPV Forward'] = 17, ['FPV Back'] = 31, ['FPV Left'] = 30, ['FPV Right'] = 32, "
+                + "['FPV Up'] = 57, ['FPV Down'] = 46 } local bound = {} "
+                + "for _, row in ipairs(keyBinding) do if codes[row.value] then bound[row] = row.key row.key = codes[row.value] end end "
                 + "isKeyDown = function(k) return k == 17 or k == 57 end "
                 + "FPVDroneJ.keys = function(u, a, h, y) __kb = { u, a, h, y } end "
                 + "FPVDrone.keyboardSticks() __mouseX = 815 FPVDrone.keyboardSticks() "
                 + "__keyb = (__kb[1] == 1 and __kb[2] == 0 and __kb[3] == 1 and math.abs(__kb[4] - 0.5) < 1e-9 "
                 + "and __mouseX == 800) and 1 or 0 "
+                + "local fire = FPVDroneJ.fire __shots = 0 FPVDroneJ.fire = function() __shots = __shots + 1 end "
+                + "__click = 0 FPVDrone.keyboardSticks() FPVDrone.keyboardSticks() __click = nil FPVDrone.keyboardSticks() "
+                + "__click = 0 FPVDrone.keyboardSticks() __click = nil FPVDroneJ.fire = fire "
+                + "for row, k in pairs(bound) do row.key = k end "
                 + "Keyboard, isKeyDown, FPVDroneJ.keys = kb, isk, keys", "keyboard");
         check("W is ahead, Space is up, the mouse turns and goes back to the middle", is("__keyb", 1));
+        check("a click fires once, held is not a second shot: " + rawget.invoke(env, "__shots"), is("__shots", 2));
         // fpvaddon.Hands answers this one with NONE while the drone flies from the keyboard.
         java.lang.reflect.Method mode = Class.forName("zombie.characters.component.CharacterInputComponent")
                 .getMethod("getInputMode");

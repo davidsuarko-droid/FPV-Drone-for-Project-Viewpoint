@@ -716,6 +716,20 @@ public final class Radio {
     public boolean connected() { return jid >= 0; }
 
     /**
+     * Whether it flies the drone, or the keys do. The one chosen by name or calibrated on flies at
+     * once; anything else has to be touched first. vJoy answers with eight centred axes and nobody's
+     * hands on them, and took the drone off the keyboard with the throttle stuck at half, so it
+     * never armed (DVD 27.11.2026).
+     */
+    public boolean flies() {
+        if (jid < 0) return false;
+        if (!pick.isEmpty() || (!wantDevice.isEmpty() && wantDevice.equals(name))) return true;
+        for (int i = 0; i < count; i++) if (moved[i]) return true;
+        for (int i = 0; i < buttonCount; i++) if (everPressed[i]) return true;
+        return false;
+    }
+
+    /**
      * Is there anywhere to read arming from? A radio in USB joystick mode often sends only the
      * four sticks as axes and its switches as buttons, so a channel that does not exist must not
      * be allowed to hold the drone disarmed forever.
@@ -791,7 +805,15 @@ public final class Radio {
 
     static String fmt(double v) { return String.format(Locale.ROOT, "%.3f", v); }
 
+    /**
+     * The channels came from F10 or its file, and the settings page's numbers no longer move them.
+     * The page's Mode stayed on 6 from long ago and took the Mode off channel 8 at every start, so
+     * it had to be bound again in F10 each time (DVD 27.11.2026).
+     */
+    public boolean fromFile;
+
     public String save() {
+        fromFile = true;
         StringBuilder b = new StringBuilder("# FPV drone radio calibration\n");
         b.append("device=").append(connected() ? name : wantDevice).append('\n');
         b.append("map=").append(chRoll).append(',').append(chPitch).append(',').append(chThrottle)
@@ -822,6 +844,7 @@ public final class Radio {
             String[] p = val.split(",");
             try {
                 if (key.equals("map") && p.length >= 6) {
+                    fromFile = true;
                     chRoll = sane(Integer.parseInt(p[0].trim()));
                     chPitch = sane(Integer.parseInt(p[1].trim()));
                     chThrottle = sane(Integer.parseInt(p[2].trim()));

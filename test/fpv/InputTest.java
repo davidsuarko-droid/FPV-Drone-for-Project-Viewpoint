@@ -53,6 +53,9 @@ public final class InputTest {
         oneFlickIsOneCommand();
         theRadioThatCameBack();
         theDeviceChosen();
+        anUntouchedDeviceDoesNotFly();
+        theFileBeatsThePage();
+        theKeyboardTrigger();
         anyRadioIsLaidOut();
         twoFunctionsOnOneSwitch();
         aFunctionCanBeTakenOff();
@@ -459,6 +462,75 @@ public final class InputTest {
         r.fresh = false;
         r.jid = jid; r.count = count;
         r.load(was);
+    }
+
+    /** Mode on channel 8 from F10, and the settings page still saying 6 from long ago. */
+    private static void theFileBeatsThePage() {
+        Radio r = Drone.radio;
+        boolean was = r.fromFile;
+        r.fromFile = false;
+        check("with no calibration the page picks the channel", Drone.pageChannel(6, 7) == 5);
+        Radio f = new Radio();
+        f.load("map=0,1,2,3,4,7");
+        r.fromFile = f.fromFile;
+        check("once F10 or its file has, the page does not move it", Drone.pageChannel(6, 7) == 7);
+        r.fromFile = was;
+    }
+
+    /** vJoy took the drone off the keyboard with its axes at half and nobody's hands on them. */
+    private static void anUntouchedDeviceDoesNotFly() {
+        Radio r = Drone.radio;
+        int wasJid = r.jid, wasCount = r.count, wasButtons = r.buttonCount;
+        String wasName = r.name, wasWant = r.wantDevice;
+        boolean[] wasMoved = r.moved.clone(), wasPressed = r.everPressed.clone();
+        r.pick("");
+        r.jid = 0; r.name = "vJoy Device"; r.wantDevice = "RadioMaster"; r.count = 8; r.buttonCount = 8;
+        java.util.Arrays.fill(r.moved, false);
+        java.util.Arrays.fill(r.everPressed, false);
+        check("a device nobody has touched leaves the drone to the keys", !r.flies());
+        r.moved[3] = true;
+        check("touched, it flies", r.flies());
+        r.moved[3] = false;
+        r.everPressed[2] = true;
+        check("a button pressed counts as touched", r.flies());
+        r.everPressed[2] = false;
+        r.name = "RadioMaster";
+        check("the one calibrated on flies at once", r.flies());
+        System.arraycopy(wasMoved, 0, r.moved, 0, wasMoved.length);
+        System.arraycopy(wasPressed, 0, r.everPressed, 0, wasPressed.length);
+        r.jid = wasJid; r.name = wasName; r.wantDevice = wasWant; r.count = wasCount; r.buttonCount = wasButtons;
+    }
+
+    /** The mouse button or F: a Drop lets go in one press, a Kamikaze goes live and safe again. */
+    private static void theKeyboardTrigger() throws Exception {
+        java.lang.reflect.Field f = Drone.class.getDeclaredField("flightSeconds");
+        f.setAccessible(true);
+        Drone.armNear = 0;
+        boolean was = Drone.dropper;
+        Drone.dropper = true;
+        Drone.choose(1);
+        Drone.loose.clear();
+        Drone.launch(100, 100, 0, 0);
+        Drone.payload(1);
+        f.setDouble(null, 1);
+        Drone.fire();
+        check("in the first seconds the trigger lets nothing go", Drone.payload() == 1 && Drone.loose.kind == 0);
+        f.setDouble(null, 60);
+        Drone.fire();
+        check("a Drop: one press lets it go", Drone.payload() == 0 && Drone.loose.kind == 1);
+        Drone.loose.clear();
+        Drone.land();
+        Drone.dropper = false;
+        Drone.launch(100, 100, 0, 0);
+        Drone.payload(1);
+        f.setDouble(null, 60);
+        Drone.fire();
+        check("a Kamikaze: one press makes it live and it stays on", Drone.payload() == 2 && Drone.loose.kind == 0);
+        Drone.fire();
+        check("and another makes it safe", Drone.payload() == 1);
+        Drone.payload(0);
+        Drone.land();
+        Drone.dropper = was;
     }
 
     /** Both plugged in, and the pilot says which: the other one does not fly it. */

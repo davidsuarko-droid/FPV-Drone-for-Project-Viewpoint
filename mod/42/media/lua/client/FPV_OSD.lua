@@ -46,6 +46,15 @@ local BINDS = {
     { id = "FPV Collisions",   key = Keyboard.KEY_F3 },
     { id = "FPV Beeper",       key = 0 },
     { id = "FPV Setup",        key = Keyboard.KEY_F10 },
+    -- Flying on the keyboard, the way a shooter is played: the character hears none of these
+    -- while it flies (fpvaddon.Hands). The left mouse button fires as well as this key.
+    { id = "FPV Forward",      key = Keyboard.KEY_W },
+    { id = "FPV Back",         key = Keyboard.KEY_S },
+    { id = "FPV Left",         key = Keyboard.KEY_A },
+    { id = "FPV Right",        key = Keyboard.KEY_D },
+    { id = "FPV Up",           key = Keyboard.KEY_SPACE },
+    { id = "FPV Down",         key = Keyboard.KEY_C },
+    { id = "FPV Fire",         key = Keyboard.KEY_F },
 }
 
 --- Declare them. The game reads this table when the options screen is built, and the label for
@@ -1028,11 +1037,22 @@ function FPVOsd:render()
     end
     -- The way back out, always on screen: F8 is the only key that puts the drone away.
     local modeName = T.angle == 2 and "3D" or (T.angle == 1 and "ANGLE" or "ACRO")
-    self:text("F8 land and leave   F7 mode (" .. modeName .. ")", 40, h - 20)
     local line = h - 38
     if FPVDroneJ.keyboardMode() then
-        self:text("no transmitter: W/S throttle, arrows roll+pitch, A/D yaw", 40, line)
+        -- The keys as they are bound now, not as they were when this was written.
+        local function k(id, fallback)
+            local n = fallback
+            pcall(function() n = Keyboard.getKeyName(keyFor(id, fallback)) end)
+            return tostring(n)
+        end
+        local move = k("FPV Forward", Keyboard.KEY_W) .. k("FPV Left", Keyboard.KEY_A)
+                .. k("FPV Back", Keyboard.KEY_S) .. k("FPV Right", Keyboard.KEY_D)
+        self:text(k("FPV Drone Out", Keyboard.KEY_F8) .. " land and leave", 40, h - 20)
+        self:text(move .. " move   " .. k("FPV Up", Keyboard.KEY_SPACE) .. "/" .. k("FPV Down", Keyboard.KEY_C)
+                .. " up/down   mouse turns   click or " .. k("FPV Fire", Keyboard.KEY_F) .. " fires", 40, line)
         line = line - 18
+    else
+        self:text("F8 land and leave   F7 mode (" .. modeName .. ")", 40, h - 20)
     end
     -- Which build this is, on the screen rather than in a log.
     --
@@ -1123,6 +1143,8 @@ local function onKey(key)
         print("[FPVDrone] collision view: " .. tostring(FPVDebug.toggleHitboxes()))
     elseif key == keyFor("FPV Target", Keyboard.KEY_F4) then
         FPVDroneJ.target()
+    elseif key == keyFor("FPV Fire", Keyboard.KEY_F) and FPVDroneJ.keyboardMode() then
+        FPVDroneJ.fire()
     elseif key == keyFor("FPV Drop", Keyboard.KEY_F5) then
         FPVDroneJ.drop()
     elseif key == keyFor("FPV Beeper", 0) then
@@ -1156,12 +1178,19 @@ end
 
 --- Keys for the easy flight: W S ahead and back, A D aside, Space up, C down; the mouse or the
 --- arrows turn. The character hears none of them while it flies (fpvaddon.Hands).
+local clickWas = false
 function FPVDrone.keyboardSticks()
     local yaw = keyAxis(Keyboard.KEY_LEFT, Keyboard.KEY_RIGHT)
     local ok, m = pcall(mouseYaw)
     if ok then yaw = math.max(-1, math.min(1, yaw + m)) end
-    FPVDroneJ.keys(keyAxis(Keyboard.KEY_C, Keyboard.KEY_SPACE), keyAxis(Keyboard.KEY_A, Keyboard.KEY_D),
-                   keyAxis(Keyboard.KEY_S, Keyboard.KEY_W), yaw)
+    FPVDroneJ.keys(keyAxis(keyFor("FPV Down", Keyboard.KEY_C), keyFor("FPV Up", Keyboard.KEY_SPACE)),
+                   keyAxis(keyFor("FPV Left", Keyboard.KEY_A), keyFor("FPV Right", Keyboard.KEY_D)),
+                   keyAxis(keyFor("FPV Back", Keyboard.KEY_S), keyFor("FPV Forward", Keyboard.KEY_W)), yaw)
+    -- The left button fires, on the press. Not with the setup window open: that click is for it.
+    local click = false
+    pcall(function() click = isMouseButtonDown(0) end)
+    if click and not clickWas and not (FPVSetup and FPVSetup.instance) then FPVDroneJ.fire() end
+    clickWas = click
 end
 
 -- ---------------------------------------------------------------- звук

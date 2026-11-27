@@ -27,7 +27,8 @@
 | П8 | Ветер сносит, направление из игры; в помещении ветра нет | 🔧 | `Drone.java#applyWind` `FPV_OSD.lua#pushWind` «a drone left alone drifts with the wind» |
 | П9 | У земли подпирает, при быстром снижении трясёт | ❔ | «ground effect holds it up near the floor» «propwash shakes it on a fast drop» |
 | П10 | Кувырок о землю: один за касание, потом можно взлететь | 🔧 | `Quad.java#strike` `Quad.java#touch` `Quad.java#settle` «and half a second later the sticks have it again» |
-| П11 | Без пульта — лёгкий полёт: W S вперёд-назад, A D вбок, Space вверх, C вниз, мышь или стрелки поворачивают; отпустил всё — тормозит и висит; на земле стоит и не подпрыгивает | ❔ | `Assist.java#fly` `FPV_OSD.lua#keyboardSticks` `FPV_OSD.lua#mouseYaw` «W held four seconds» «let go it stops sideways too» «W is ahead, Space is up» |
+| П11 | Без пульта — лёгкий полёт: W S вперёд-назад, A D вбок, Space вверх, C вниз, мышь или стрелки поворачивают; отпустил всё — тормозит и висит; на земле стоит и не подпрыгивает; Arm сам, без F9; клавиши переназначаются в настройках игры (FPV Forward…), внизу экрана подсказка с ними | ❔ | `Assist.java#fly` `FPV_OSD.lua#keyboardSticks` `FPV_OSD.lua#mouseYaw` «W held four seconds» «let go it stops sideways too» «W is ahead, Space is up» |
+| П12 | Огонь с клавиатуры: левая кнопка мыши или F — Drop отпускает груз одним нажатием, у Kamikaze взводит и снимает обратно; персонаж при этом не бьёт и не включает фонарик | ❔ | `Drone.java#fire` `FPV_OSD.lua#keyboardSticks` «a click fires once» «a Drop: one press lets it go» «a Kamikaze: one press makes it live» |
 
 ## Столкновения
 
@@ -162,8 +163,9 @@
 | У14 | Летишь с клавиатуры — персонаж стоит: не ходит, не бьёт на Space, не приседает на C; сел — снова свой | 🔧 27.11: в 0.5.204 Viewpoint отказал всему аддону (Refused) — не было hooks.targets; добавлено | `Hands.java#inputMode` `Drone.java#handsBusy` «getInputMode which keys are its own» «hooks.targets in addon.properties lists» |
 | У15 | Выбор, на чём лететь (F10, под строкой пульта): любом → каждое подключённое → клавиатура; помнится после перезапуска; выбранное отключили — другое не подхватывается | ❔ | `Radio.java#pick` `Radio.java#devices` `Drone.java#pickDevice` `FPV_Setup.lua#nextDevice` «the device button goes round» «choosing the gamepad lets go of the radio» «the keyboard chosen, nothing plugged in is taken» |
 | У10 | Кабель вынул и вставил: мод ждёт свой пульт, сам находит, дрон не запускается и не дёргается | 🔧 | `Radio.java#choose` `Radio.java#poll` `Drone.java#newRadio` «with its cable out nothing else flies the drone» «a switch that is up when the radio comes back» |
-| У11 | vJoy не берётся вместо пульта | 🔧 | `Radio.java#choose` «the calibrated radio is picked over vJoy» |
+| У11 | vJoy не берётся вместо пульта; vJoy или пульт, которых не трогали, не отнимают дрон у клавиатуры | 🔧 27.11: пульта не было, взялся vJoy с газом посередине — Arm не включался; теперь устройство летает, только когда его тронули (или оно выбрано / откалибровано) | `Radio.java#flies` «a device nobody has touched leaves the drone to the keys» `Radio.java#choose` «the calibrated radio is picked over vJoy» |
 | У12 | Мастер (F10): щёлкнул всем, предложена раскладка по тому, что пришло с любого пульта; принял — работает и сохранено | ❌ 26.11: Mode (ch8) щёлкал, мастер его не увидел; в логе теперь пишется, что он видел | `Survey.java` `Radio.java#applySurvey` `FPV_Setup.lua#wizardPage` «a T8L: » «a button is never the Arm» «the wizard is used only when it has found something» |
+| У16 | Каналы из F10 остаются после перезапуска: Mode на 8-й оси не возвращается на 6 со страницы настроек Viewpoint | ❔ | `Drone.java#pageChannel` `Radio.java#fromFile` «once F10 or its file has, the page does not move it» |
 | У13 | Пока назначаешь тумблер или идёт мастер, дрон на него не отвечает | 🔧 | `Drone.java#onFrame` `Radio.java#endSurvey` «and nobody has flicked anything» |
 
 ## Отладка

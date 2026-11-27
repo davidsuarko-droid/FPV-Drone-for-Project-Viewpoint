@@ -505,15 +505,15 @@ public final class Drone {
             radio.deadband = clamp(s.number("deadband"), 0.005, 0.2, radio.deadband);
             // Channels and switches come from the calibration file; a setting left at 0 means
             // "as calibrated", so changing something else here cannot wipe the wizard's work.
-            radio.chRoll = channel(s.number("chRoll"), radio.chRoll);
-            radio.chPitch = channel(s.number("chPitch"), radio.chPitch);
-            radio.chThrottle = channel(s.number("chThrottle"), radio.chThrottle);
-            radio.chYaw = channel(s.number("chYaw"), radio.chYaw);
-            radio.chArm = channel(s.number("chArm"), radio.chArm);
-            radio.chDrop = channel(s.number("chDrop"), radio.chDrop);
-            radio.chPayload = channel(s.number("chPayload"), radio.chPayload);
-            radio.chMode = channel(s.number("chMode"), radio.chMode);
-            radio.chToggle = channel(s.number("chToggle"), radio.chToggle);
+            radio.chRoll = pageChannel(s.number("chRoll"), radio.chRoll);
+            radio.chPitch = pageChannel(s.number("chPitch"), radio.chPitch);
+            radio.chThrottle = pageChannel(s.number("chThrottle"), radio.chThrottle);
+            radio.chYaw = pageChannel(s.number("chYaw"), radio.chYaw);
+            radio.chArm = pageChannel(s.number("chArm"), radio.chArm);
+            radio.chDrop = pageChannel(s.number("chDrop"), radio.chDrop);
+            radio.chPayload = pageChannel(s.number("chPayload"), radio.chPayload);
+            radio.chMode = pageChannel(s.number("chMode"), radio.chMode);
+            radio.chToggle = pageChannel(s.number("chToggle"), radio.chToggle);
             int toggleBtn = button(s.number("toggleButton"));
             radio.toggleButton = toggleBtn > 0 ? toggleBtn : radio.fileToggleButton;
             int forced = (int) Math.round(s.number("joystick"));
@@ -557,6 +557,11 @@ public final class Drone {
     }
 
     /** 1..16 picks that channel; anything else (0 = the default) keeps what calibration found. */
+    /** The page's channel, unless F10 or its file has set them: then they stay as set there. */
+    static int pageChannel(double oneBased, int current) {
+        return radio.fromFile ? current : channel(oneBased, current);
+    }
+
     private static int channel(double oneBased, int current) {
         int ch = (int) Math.round(oneBased);
         return (ch >= 1 && ch <= Radio.CHANNELS) ? ch - 1 : current;
@@ -2050,6 +2055,17 @@ public final class Drone {
     }
 
     /** The bench has one control for both: what has to be lit is lit first, and let go second. */
+    /**
+     * The keyboard's one trigger, the mouse button or F: a charge to let go is made live as it
+     * leaves, as with the one-switch radio; a Kamikaze's goes live, and safe again. The ten seconds
+     * and the three metres still hold - they are in payloadFromPilot.
+     */
+    static void fire() {
+        if (!flying || payload == 0) return;
+        if (!dropper) payloadFromPilot(payload == 2 ? 1 : 2);
+        else if (payloadFromPilot(2).isEmpty()) drop();
+    }
+
     static void dropOrLight() {
         int how = charge.what().how();
         if (selfArming && payload == 1 && (how == Payload.LIT || how == Payload.CLOCK)) payload(2);
@@ -2133,7 +2149,7 @@ public final class Drone {
     }
 
     private static void sticks() {
-        if (radio.connected()) {
+        if (radio.flies()) {
             keyboard = false;
             quad.stickRoll = radio.axis(radio.chRoll);
             quad.stickPitch = radio.axis(radio.chPitch);

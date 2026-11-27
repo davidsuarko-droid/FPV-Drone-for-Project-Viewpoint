@@ -288,10 +288,13 @@ getWorld = function() return { getFreeEmitter = function() return nil end } end
 getCore = function()
     return { getScreenWidth = function() return 1600 end,
              getScreenHeight = function() return 900 end,
-             -- Answers nothing, on purpose: a binding the game has never heard of comes back
-             -- as zero, and the mod has to fall back to its own default rather than compare
-             -- every key press against nil.
-             getKey = function() return 0 end }
+             -- A binding the game has never heard of comes back as zero, and the mod has to
+             -- fall back to its own default rather than compare every key press against nil.
+             -- One declared in keyBinding comes back as its key, as in the game.
+             getKey = function(_, id)
+                 for _, row in ipairs(keyBinding) do if row.value == id then return row.key or 0 end end
+                 return 0
+             end }
 end
 getClimateManager = function()
     return { getWindspeedKph = function() return 8 end,
@@ -323,6 +326,7 @@ getTimestampMs = function() return 1000 end
 isClient = no
 isKeyDown = no
 getMouseX = function() return __mouseX or 800 end
+isMouseButtonDown = function(b) return __click == b end
 setMouseXY = function(x) __mouseX = x end
 sendClientCommand = nothing
 addSound = nothing
