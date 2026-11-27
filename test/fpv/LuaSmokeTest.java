@@ -310,6 +310,27 @@ public final class LuaSmokeTest {
         check("with goggles on, the drone waits for them; with none it does not go at all, and says so",
                 is("__before", 0) && is("__bare", 0) && "UI_FPV_NeedGoggles".equals(rawget.invoke(env, "__note")));
         check("down they go, and up again with the transmitter on its strap", is("__down", 1) && is("__up", 1));
+        // How it leaves the pilot (DVD 27.11.2026): the clip first, and up on its event, once.
+        run("local p = { getModData = function() return {} end, getWornItems = function() return { size = function() return 0 end } end } "
+                + "local was, player = FPVWear.missing, getPlayer FPVWear.missing = function() return nil end getPlayer = function() return p end "
+                + "local now = 1000 local clock = getTimestampMs getTimestampMs = function() return now end "
+                + "local animsWas = __anims FPVWear.action = nil __anims = '' local went = 0 "
+                + "FPVWear.out(function() went = went + 1 end, { kind = 'whoop', side = 'L' }) local a = __queued a:start() "
+                + "now = 2600 a:update() local thrown = __anims:find('FPV_GogglesDown FPV_LaunchWhoopL') ~= nil and went == 0 "
+                + "a:animEvent('FPV_whoop_released') local once = went == 1 now = 3800 a:update() "
+                + "local flying = went == 1 and __anims:find('FPV_PilotActive') ~= nil and __anims:find('FPV_Start') == nil "
+                + "a:perform() FPVWear.action = nil __anims = '' went = 0 now = 10000 "
+                + "FPVWear.out(function() went = went + 1 end, { kind = 'place5', side = 'R' }) a = __queued a:start() "
+                + "now = 11600 a:update() local placed = went == 1 and __anims:find('FPV_Place5R FPV_Start') ~= nil "
+                + "a:perform() FPVWear.action = nil went = 0 now = 20000 "
+                + "FPVWear.out(function() went = went + 1 end, { kind = 'place5', side = 'R' }) a = __queued a:start() a:stop() "
+                + "now = 30000 for _, h in ipairs(__handlers) do if h.name == 'OnTick' then pcall(h.fn) end end "
+                + "local stopped = went == 0 "
+                + "local after = __anims FPVWear.action = nil FPVWear.missing, getPlayer, getTimestampMs = was, player, clock __anims = animsWas "
+                + "__launch = (thrown and once and flying and placed and stopped) and 1 or 0 "
+                + "if __launch == 0 then print('launch:', thrown, once, flying, placed, stopped, after) end", "launch");
+        check("a whoop is thrown up off the hand and a 5\" put down first, up once on the clip's event, not at all if stopped",
+                is("__launch", 1));
         check("on, flying, off, and it ends: " + rawget.invoke(env, "__anims"),
                 "FPV_Start FPV_PilotActive FPV_Stop ".equals(rawget.invoke(env, "__anims")) && is("__completed", 1));
 
@@ -455,7 +476,7 @@ public final class LuaSmokeTest {
                 "local fly, at, picked, carried, where = false, '', 0, nil, nil",
                 "J.flying = function() return fly end J.parkedAt = function() return at end J.state = function() return 'S' .. at end",
                 "J.pickedUp = function() picked = picked + 1 at = '' end J.carry = function(s) carried = s at = '' end",
-                "J.launch = function() fly = true end J.resume = function() fly = true at = '' end J.forget = function() fly = false at = '' end",
+                "J.launch = function() fly = true end J.launchOn = function() fly = true end J.resume = function() fly = true at = '' end J.forget = function() fly = false at = '' end",
                 "J.lieAt = function(s) at = string.sub(s, 2) end J.lieHere = function(s, x, y, z) where = x .. ',' .. y .. ',' .. z at = where .. ',0,0,0,0,0' end",
                 "FPVDroneJ = J",
                 "local function tick() FPVDrone.syncParked() FPVDrone.syncParked() end",
@@ -530,8 +551,11 @@ public final class LuaSmokeTest {
                 "J.launchFromHand = function(x, y, z, yaw, u) fly = true up = { x, y, u } end",
                 "FPVDrone.sendUp(p, 0) tick() ok('the whoop in the hand goes up off the palm, ahead of the chest', up and math.abs(up[1] - 10.85) < 1e-9 and up[2] == 10.5 and up[3] == 1.15)",
                 "fly = false at = '' tick() up = nil local held = newItem() bag = { held } p.isPrimaryHandItem = function(_, i) return i == held end",
+                "local how = FPVDrone.nextLaunch(p) local onWas = J.launchOn ok('a 5\" in the hand is put down with the right hand', how and how.kind == 'place5' and how.side == 'R')",
                 "FPVDrone.sendUp(p, 0) tick() ok('a 5\" in the hand goes from the floor', fly and up == nil)",
-                "fly = false at = '' tick() p.isPrimaryHandItem = function() return false end J.launchFromHand = nil",
+                "fly = false at = '' tick() bag = { held } local on J.launchOn = function(x, y, z, yaw) fly = true on = { x, y } end",
+                "FPVDrone.sendUp(p, 0, how) tick() ok('and goes up where it was put, ahead of the feet', on and math.abs(on[1] - 10.8) < 1e-9 and math.abs(on[2] - 10.6) < 1e-9)",
+                "fly = false at = '' tick() p.isPrimaryHandItem = function() return false end J.launchFromHand = nil J.launchOn = onWas",
                 "FPVDebug.build, FPVWear.out = build, wear",
                 "__one = table.concat(R, ', ')",
                 "FPVDroneJ, getCell, getPlayer, instanceItem, getRandomUUID = wasJ, cellWas, playerWas, instWas, uuid"),

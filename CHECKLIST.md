@@ -134,6 +134,7 @@
 | Д9 | Tinywhoop (Tablas, PillBody) с пола кладётся в инвентарь; «убрать модели» на стенде убирает и их | ❌ 27.11: не кладутся (причина не найдена — как именно пробовал?); убирание исправлено — стенд не знал их как дронов | `FPV_Thing.lua#sweep` |
 | Д10 | Названия по-русски: «5\" дрон Bleatley», «Tinywhoop Tablas», «Очки FPV», «Пульт FPV»; сел с грузом — «5\" дрон с коктейлем Молотова» и т. п., без груза — снова просто дрон | ❔ | `FPV_Thing.lua#rename` `Drone.java#loadKind` «landed with a Molotov it is named for it» |
 | Д11 | Tinywhoop в руке: опустил очки — он поднимается с ладони и висит перед лицом, ровно, сам; на пульте управление переходит, когда дал газ; 5" в руке взлетает с пола | ❔ | `Drone.java#launchFromHand` `Drone.java#sticks` `FPV_Thing.lua#fromPalm` «off the hand it is armed» «with the throttle down it holds itself up» «the whoop in the hand goes up off the palm» |
+| Д12 | Запуск с анимацией: Tinywhoop в руке — опустил очки, подкинул с ладони (взлёт в момент отпускания), руки на пульт; 5" из руки или сумки — присел, поставил перед ногами, взлёт с того места, потом очки и пульт; пошёл посреди анимации — не взлетает | ❔ | `FPV_Wear.lua#launchClip` `FPV_Thing.lua#nextLaunch` `Drone.java#launchOn` «a whoop is thrown up off the hand and a 5\" put down first» «goes up where it was put, ahead of the feet» «a 5\" put down stands on the floor» |
 
 ## Payload
 

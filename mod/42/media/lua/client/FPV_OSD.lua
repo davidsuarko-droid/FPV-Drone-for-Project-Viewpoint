@@ -1083,12 +1083,15 @@ FPVDrone = FPVDrone or {}
 ---
 --- Which drone that is, is FPV_Thing.lua's to say.
 function FPVDrone.goOut()
+    local p = getPlayer()
+    local ok, how = pcall(function() return p and FPVDrone.nextLaunch and FPVDrone.nextLaunch(p) end)
+    if not ok then how = nil end
     local function go()
-        local p = getPlayer()
-        if not p or FPVDroneJ.flying() then return end
-        FPVDrone.sendUp(p, playerYawDegrees(p))
+        local me = getPlayer()
+        if not me or FPVDroneJ.flying() then return end
+        FPVDrone.sendUp(me, playerYawDegrees(me), how)
     end
-    if FPVWear and FPVWear.out then FPVWear.out(go) else go() end
+    if FPVWear and FPVWear.out then FPVWear.out(go, how) else go() end
 end
 
 --- What the key makes of the Payload. On the ground it is hung and taken off, and is never live; in

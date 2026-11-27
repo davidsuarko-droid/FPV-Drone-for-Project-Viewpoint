@@ -34,10 +34,10 @@ public final class Main {
      * and a version that lies is worse than no version at all.
      */
     /** Series and build count, written here by build.ps1. Do not edit by hand. */
-    public static final String VERSION = "0.5.246";
+    public static final String VERSION = "0.5.248";
 
     /** The commit it was built from, with a + if the working copy had changes. */
-    public static final String BUILD = "eaa3d22+";
+    public static final String BUILD = "b6c866a+";
     private static boolean attached;
 
     public static void main(String[] args) {
@@ -248,6 +248,11 @@ public final class Main {
             Object got = fs.getClass().getMethod("getString", String.class).invoke(fs, rel.toString());
             return got == null ? rel.toString() : got.toString().replace('\\', '/');
         } catch (Throwable t) { error("luaPath", t); return String.valueOf(rel); }
+    }
+
+    /** A 5" put down on the floor by the pilot, standing on it there: see Drone.launchOn. */
+    public static void launchOn(Object x, Object y, Object level, Object yaw) {
+        try { Drone.launchOn(num(x), num(y), num(level), num(yaw)); } catch (Throwable t) { error("launchOn", t); }
     }
 
     /** What is taped to the drone that goes up next, by Payload.KINDS; 0 for nothing. */

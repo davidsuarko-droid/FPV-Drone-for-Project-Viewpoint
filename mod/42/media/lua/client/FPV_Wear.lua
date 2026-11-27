@@ -59,21 +59,85 @@ function ISFPVPilot:isValid() return true end
 function ISFPVPilot:waitToStart() return false end
 
 --- Three parts: on, flying for as long as it lasts, and off. Each is a name in AnimSets/player/actions.
+---
+--- Before "on", how the drone leaves the pilot (DVD 27.11.2026, the modeller's FPV_LaunchWhoop and
+--- FPV_Place5): a Tinywhoop in a hand - goggles down, thrown up off the palm, the hands to the
+--- radio; a 5" - crouched down with and set on the floor, then goggles and radio as always. The
+--- drone goes up on the clip's own event, or at its end if the event never comes.
+local outAt          -- when the drone goes up, and how: see FPVWear.out
+local LAUNCH = {
+    whoop = { first = "FPV_GogglesDown", firstMs = 1500, clip = "FPV_LaunchWhoop", ms = 1133 },
+    place5 = { clip = "FPV_Place5", ms = 1500 },
+}
+
 function ISFPVPilot:start()
+    local l = self.launch and LAUNCH[self.launch.kind]
+    if l and l.first then
+        self.part, self.until_ = "first", getTimestampMs() + l.firstMs
+        self:setActionAnim(l.first)
+    elseif l then
+        self:launchClip()
+    else
+        self:onPart()
+    end
+end
+
+function ISFPVPilot:onPart()
     self.part, self.until_ = "on", getTimestampMs() + 2300
+    pcall(function() self:setOverrideHandModels(nil, nil) end)
     self:setActionAnim("FPV_Start")
+end
+
+function ISFPVPilot:launchClip()
+    local l = LAUNCH[self.launch.kind]
+    self.part, self.until_ = "launch", getTimestampMs() + l.ms
+    -- What is put down is drawn in the hand that puts it down, wherever it came from.
+    if self.launch.kind == "place5" then
+        pcall(function()
+            if self.launch.side == "L" then self:setOverrideHandModels(nil, self.launch.item)
+            else self:setOverrideHandModels(self.launch.item, nil) end
+        end)
+    end
+    self:setActionAnim(l.clip .. self.launch.side)
+end
+
+--- The drone leaves the hand: up it goes. Once only, whichever comes first, the event or the end.
+function ISFPVPilot:letGo()
+    if self.gone then return end
+    self.gone = true
+    pcall(function() self:setOverrideHandModels(nil, nil) end)
+    if outAt then
+        local go = outAt.go
+        outAt = nil
+        go()
+    end
 end
 
 function ISFPVPilot:animEvent(event)
     if event == "FPV_goggles_closed" then goggles(self.character, true)
     elseif event == "FPV_goggles_open" then goggles(self.character, false)
     elseif event == "FPV_radio_in_hands" then radio(self.character, true)
-    elseif event == "FPV_radio_on_strap" then radio(self.character, false) end
+    elseif event == "FPV_radio_on_strap" then radio(self.character, false)
+    elseif event == "FPV_whoop_released" or event == "FPV_drone_on_floor" then self:letGo() end
 end
 
 function ISFPVPilot:update()
     local now, flying = getTimestampMs(), FPVDroneJ.flying()
-    if self.part == "on" and now >= self.until_ then
+    if self.part == "first" and now >= self.until_ then
+        goggles(self.character, true)
+        self:launchClip()
+    elseif self.part == "launch" and now >= self.until_ then
+        self:letGo()
+        if self.launch.kind == "whoop" then
+            -- The throw ends with the hands on the radio and the goggles down: straight to flying.
+            goggles(self.character, true)
+            radio(self.character, true)
+            self.part = "flying"
+            self:setActionAnim("FPV_PilotActive")
+        else
+            self:onPart()
+        end
+    elseif self.part == "on" and now >= self.until_ then
         -- Whatever the events did or did not do, from here on it is worn down and held.
         goggles(self.character, true)
         radio(self.character, true)
@@ -93,6 +157,9 @@ local function undressed(p)
 end
 
 function ISFPVPilot:stop()
+    -- Walked off in the middle of putting it down or throwing it: it does not go up after all.
+    if self.launch and not self.gone then outAt = nil end
+    pcall(function() self:setOverrideHandModels(nil, nil) end)
     undressed(self.character)
     FPVWear.action = nil
     ISBaseTimedAction.stop(self)
@@ -104,8 +171,9 @@ function ISFPVPilot:perform()
     ISBaseTimedAction.perform(self)
 end
 
-function ISFPVPilot:new(p)
+function ISFPVPilot:new(p, launch)
     local o = ISBaseTimedAction.new(self, p)
+    o.launch = launch
     o.stopOnWalk, o.stopOnRun, o.stopOnAim = false, false, false
     o.maxTime = -1
     -- A flight has no end to fill a bar towards, and Viewpoint draws the bar mid-screen, under the
@@ -116,7 +184,6 @@ end
 
 --- Goggles on first, if there are any: the view goes to the drone when they are down.
 local GOGGLES_MS = 900
-local outAt
 
 --- What is missing to fly, as a UI key, or nil: goggles on and a controller on (DVD 27.11.2026).
 function FPVWear.missing(p)
@@ -125,7 +192,7 @@ function FPVWear.missing(p)
     return nil
 end
 
-function FPVWear.out(go)
+function FPVWear.out(go, how)
     local p = getPlayer()
     if not p then return end
     local missing = FPVWear.missing(p)
@@ -135,11 +202,14 @@ function FPVWear.out(go)
         return
     end
     if not FPVWear.action then
-        FPVWear.action = ISFPVPilot:new(p)
+        FPVWear.action = ISFPVPilot:new(p, how)
         ISTimedActionQueue.clear(p)
         ISTimedActionQueue.add(FPVWear.action)
     end
-    outAt = { at = getTimestampMs() + GOGGLES_MS, go = go }
+    -- With a launch to play first, the clip says when it goes (ISFPVPilot:letGo); a long way off,
+    -- so the timer below is only the last word if the action never got to run.
+    local wait = how and LAUNCH[how.kind] and ((LAUNCH[how.kind].firstMs or 0) + LAUNCH[how.kind].ms + 1500) or GOGGLES_MS
+    outAt = { at = getTimestampMs() + wait, go = go }
 end
 
 -- ---------------------------------------------------------------- on the backpack

@@ -1621,6 +1621,16 @@ public final class Drone {
     }
 
     /**
+     * Set down on the floor where the pilot put it (DVD 27.11.2026: the 5" is put down in front of
+     * the feet, FPV_Place5): standing on its belly there, not dropped from 30 cm.
+     */
+    public static synchronized void launchOn(double x, double y, double level, double yawDeg) {
+        launch(x, y, level, yawDeg);
+        quad.pos[2] = quad.belly();
+        quad.updatePose();
+    }
+
+    /**
      * Off the palm (DVD 27.11.2026): a Tinywhoop lifts from the hand and hangs in front of the face,
      * armed, holding itself level and at height until the pilot takes the throttle - nobody has the
      * sticks sorted the moment the goggles come down.

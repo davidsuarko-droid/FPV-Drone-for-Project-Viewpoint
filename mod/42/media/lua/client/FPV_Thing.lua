@@ -291,7 +291,27 @@ end
 
 --- Up: the one that lies connected to, the one in the bag, the one lying about. With none of them
 --- there is nothing to fly, and it is said.
-function FPVDrone.sendUp(p, yaw)
+--- Where FPV_Place5 sets a 5" down: ahead of the feet and a little to the side of the hand
+--- (the modeller's numbers, launch.json).
+local PLACE_AHEAD, PLACE_SIDE = 0.30, 0.10
+
+--- How the drone that goes up next leaves the pilot, for the animation to play first: a Tinywhoop
+--- in a hand is thrown up off it, a 5" from the hands or the bag is crouched down with and put on
+--- the floor. Nil when it is lying somewhere already, or a Tinywhoop comes out of the bag.
+function FPVDrone.nextLaunch(p)
+    if ((FPVDroneJ.parkedAt and FPVDroneJ.parkedAt()) or "") ~= "" then return nil end
+    local item = FPVDrone.mine(p)
+    if not item then return nil end
+    local obj = nearest(p)
+    if obj and FPVDrone.want and obj:getItem():getModData().fpvId == FPVDrone.want then return nil end
+    local left = p:isSecondaryHandItem(item) and not p:isPrimaryHandItem(item)
+    local side = left and "L" or "R"
+    if fromPalm(p, item) then return { kind = "whoop", side = side, item = item } end
+    if KINDS[item:getFullType()] ~= "UI_FPV_BuildWhoop" then return { kind = "place5", side = side, item = item } end
+    return nil
+end
+
+function FPVDrone.sendUp(p, yaw, how)
     if ((FPVDroneJ.parkedAt and FPVDroneJ.parkedAt()) or "") ~= "" then
         FPVDroneJ.resume()
         return
@@ -308,6 +328,13 @@ function FPVDrone.sendUp(p, yaw)
             local rad = math.rad(yaw or 0)
             FPVDroneJ.launchFromHand(p:getX() + math.cos(rad) * PALM_AHEAD, p:getY() + math.sin(rad) * PALM_AHEAD,
                                      p:getZ(), yaw, PALM_UP)
+        elseif how and how.kind == "place5" and FPVDroneJ.launchOn then
+            -- Ahead along the facing, and to the side of the hand that put it down: right of the
+            -- facing is (-sin, cos) on a map whose y runs south.
+            local rad = math.rad(yaw or 0)
+            local side = how.side == "L" and -PLACE_SIDE or PLACE_SIDE
+            FPVDroneJ.launchOn(p:getX() + math.cos(rad) * PLACE_AHEAD - math.sin(rad) * side,
+                               p:getY() + math.sin(rad) * PLACE_AHEAD + math.cos(rad) * side, p:getZ(), yaw)
         else
             FPVDroneJ.launch(p:getX(), p:getY(), p:getZ(), yaw)
         end

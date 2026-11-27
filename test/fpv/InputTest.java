@@ -553,6 +553,10 @@ public final class InputTest {
         Drone.land();
         Drone.hang(99);
         check("and a number that is no charge is nothing", Drone.payload() == 0);
+        Drone.launchOn(100, 100, 0, 0);
+        check("a 5\" put down stands on the floor rather than 30 cm up, " + Drone.droneUpM(),
+                Math.abs(Drone.droneUpM() - Drone.quad.belly()) < 1e-9 && Drone.droneUpM() < 0.1);
+        Drone.land();
     }
 
     /** A parked car is a wall with a roof, a driven one knocks the drone down (DVD 27.11.2026). */
