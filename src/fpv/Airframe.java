@@ -230,8 +230,18 @@ final class Airframe {
         }
         String f = mesh.containsKey(frame + ".body") ? frame : "bleatley";
         float[] cam = blocks.get(f + ".camera"), hubs = blocks.get(f + ".hubs");
-        float[] body = goggles ? fromLens(q.camAngle, cam[1], cam[2])
-                : matrix(q, x, y, z, blocks.get(f + ".scale")[0] / HONEST);
+        float scale = blocks.get(f + ".scale")[0] / HONEST;
+        float[] body = goggles ? fromLens(q.camAngle, cam[1], cam[2]) : matrix(q, x, y, z, scale);
+        if (!goggles) {
+            // Drawn bigger than it flies, so what hangs low - the Delivery's legs, a whoop's ducts -
+            // went into the floor the drone stands on at 4 cm (DVD 27.11.2026: "ножки в земле").
+            // Lifted along its own up by what reaches below that, so it stands on them.
+            float[] b = blocks.get(f + ".body");
+            float low = 0;
+            for (int i = 2; i < b.length; i += 8) low = Math.min(low, b[i]);
+            float lift = Math.max(0, -low * scale - 0.04f) / scale;
+            for (int r = 0; r < 3; r++) body[12 + r] += body[8 + r] * lift;
+        }
 
         program.setMatrix("uView", goggles ? IDENTITY : v.view()).setMatrix("uProj", v.projection())
                .set("uLight", light).set("uTime", (float) (v.seconds() % 60))
