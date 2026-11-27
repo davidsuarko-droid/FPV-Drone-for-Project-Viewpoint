@@ -1597,7 +1597,27 @@ public final class Drone {
         sameDrone(() -> fresh(x, y, level, yawDeg));
     }
 
+    /**
+     * Off the palm (DVD 27.11.2026): a Tinywhoop lifts from the hand and hangs in front of the face,
+     * armed, holding itself level and at height until the pilot takes the throttle - nobody has the
+     * sticks sorted the moment the goggles come down.
+     */
+    public static synchronized void launchFromHand(double x, double y, double level, double yawDeg, double upM) {
+        launch(x, y, level, yawDeg);
+        quad.pos[2] = upM;
+        quad.updatePose();
+        setArmed(true, "off the hand");
+        status = "armed";
+        handHold = true;
+    }
+
+    /** Hanging where it left the hand, until the pilot takes the throttle. See launchFromHand. */
+    static boolean handHold;
+    /** The throttle that takes it off the hold. */
+    static final double TAKE_THROTTLE = 0.3;
+
     private static void fresh(double x, double y, double level, double yawDeg) {
+        handHold = false;
         homeX = x; homeY = y; homeZ = level; homeYaw = yawDeg;
         pilotX = x; pilotY = y; pilotLevel = level;
         quad.reset(0, 0, 0.3, yawDeg);        // 30 cm off the ground, where you set it down
@@ -2162,7 +2182,16 @@ public final class Drone {
         quad.mode3D = allow3D && position == 2;
     }
 
-    private static void sticks() {
+    static void sticks() {
+        // Off the hand it holds itself until the radio's throttle comes up to take it; on the keys
+        // the easy flight below holds it anyway.
+        if (handHold && radio.flies() && radio.throttle() < TAKE_THROTTLE && !crashed && signal > 0) {
+            keyboard = false;
+            easy.fly(quad, 0, 0, 0, frameDt);
+            quad.stickYaw = 0;
+            return;
+        }
+        handHold = false;
         if (radio.flies()) {
             keyboard = false;
             quad.stickRoll = radio.axis(radio.chRoll);

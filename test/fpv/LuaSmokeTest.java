@@ -303,9 +303,10 @@ public final class LuaSmokeTest {
                 + "__down = FPVWear.worn(p, 'Base.FPVGogglesDown') and 1 or 0 "
                 + "__flying = true now = 5000 a:update() a:update() __flying = false a:update() now = 9000 a:update() "
                 + "a:perform() __up = (FPVWear.worn(p, 'Base.FPVGoggles') and FPVWear.worn(p, 'Base.FPVController')) and 1 or 0 "
-                + "worn = {} __bare = 0 FPVWear.out(function() __bare = __bare + 1 end) "
+                + "worn = {} __bare = 0 p.setHaloNote = function(_, t) __note = t end FPVWear.out(function() __bare = __bare + 1 end) "
                 + "instanceItem, getPlayer, getTimestampMs = made, player, clock", "goggles");
-        check("with goggles on, the drone waits for them; with none it does not", is("__before", 0) && is("__bare", 1));
+        check("with goggles on, the drone waits for them; with none it does not go at all, and says so",
+                is("__before", 0) && is("__bare", 0) && "UI_FPV_NeedGoggles".equals(rawget.invoke(env, "__note")));
         check("down they go, and up again with the transmitter on its strap", is("__down", 1) && is("__up", 1));
         check("on, flying, off, and it ends: " + rawget.invoke(env, "__anims"),
                 "FPV_Start FPV_PilotActive FPV_Stop ".equals(rawget.invoke(env, "__anims")) && is("__completed", 1));
@@ -469,6 +470,13 @@ public final class LuaSmokeTest {
                 "FPVDrone.sendUp(p, 0) tick() J.loadKind = function() return 0 end",
                 "fly = false at = '41.5,40.5,0,0,0,0,0,0' tick() ok('and plain again without', named.name == 'name of Base.FPVBleatley' and named.custom == false)",
                 "FPVDrone.sendUp(p, 0) tick() fly = false at = '' tick() J.loadKind = nil",
+                // a Tinywhoop in the hand goes up off the palm, a 5\" in the hand from the floor (DVD 27.11.2026)
+                "local palm, up = newItem('Base.FPVPillBody'), nil bag = { palm } p.isPrimaryHandItem = function(_, i) return i == palm end",
+                "J.launchFromHand = function(x, y, z, yaw, u) fly = true up = { x, y, u } end",
+                "FPVDrone.sendUp(p, 0) tick() ok('the whoop in the hand goes up off the palm, ahead of the chest', up and math.abs(up[1] - 10.85) < 1e-9 and up[2] == 10.5 and up[3] == 1.15)",
+                "fly = false at = '' tick() up = nil local held = newItem() bag = { held } p.isPrimaryHandItem = function(_, i) return i == held end",
+                "FPVDrone.sendUp(p, 0) tick() ok('a 5\" in the hand goes from the floor', fly and up == nil)",
+                "fly = false at = '' tick() p.isPrimaryHandItem = function() return false end J.launchFromHand = nil",
                 "FPVDebug.build, FPVWear.out = build, wear",
                 "__one = table.concat(R, ', ')",
                 "FPVDroneJ, getCell, getPlayer, instanceItem, getRandomUUID = wasJ, cellWas, playerWas, instWas, uuid"),

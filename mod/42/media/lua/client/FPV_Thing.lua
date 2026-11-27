@@ -196,7 +196,7 @@ FPVDrone.want = nil
 
 --- The drone the pilot has: the one picked, the one flown last, else the one in the hands, else the first.
 function FPVDrone.mine(p)
-    local first, last
+    local first, last, hand
     for kind in pairs(KINDS) do
         local list = p:getInventory():getAllTypeRecurse(kind)
         for i = 0, (list and list:size() or 0) - 1 do
@@ -204,12 +204,23 @@ function FPVDrone.mine(p)
             local id = item:getModData().fpvId
             if ours(item) then
                 if FPVDrone.want and id == FPVDrone.want then return item end
+                -- In the hand is the one meant: that is what holding it is for.
+                if p:isPrimaryHandItem(item) or p:isSecondaryHandItem(item) then hand = item end
                 if lastId and id == lastId then last = item end
-                if not first or p:isPrimaryHandItem(item) or p:isSecondaryHandItem(item) then first = item end
+                if not first then first = item end
             end
         end
     end
-    return last or first
+    return hand or last or first
+end
+
+--- Where the palm is in the hold pose: in front of the chest, as FPV_HoldWhoopR/L have it.
+local PALM_AHEAD, PALM_UP = 0.35, 1.15
+
+--- A Tinywhoop in the hand goes up from the palm; anything else from the floor.
+local function fromPalm(p, item)
+    if KINDS[item:getFullType()] ~= "UI_FPV_BuildWhoop" then return false end
+    return p:isPrimaryHandItem(item) or p:isSecondaryHandItem(item)
 end
 
 --- What the drone flies as now. A 5" until a Tinywhoop goes up: the settings page and the bench's
@@ -271,7 +282,13 @@ function FPVDrone.sendUp(p, yaw)
     if item and not wantFloor then
         become(item)
         FPVDroneJ.carry(item:getModData().fpvState or "")
-        FPVDroneJ.launch(p:getX(), p:getY(), p:getZ(), yaw)
+        if fromPalm(p, item) and FPVDroneJ.launchFromHand then
+            local rad = math.rad(yaw or 0)
+            FPVDroneJ.launchFromHand(p:getX() + math.cos(rad) * PALM_AHEAD, p:getY() + math.sin(rad) * PALM_AHEAD,
+                                     p:getZ(), yaw, PALM_UP)
+        else
+            FPVDroneJ.launch(p:getX(), p:getY(), p:getZ(), yaw)
+        end
         if not FPVDroneJ.flying() then return end
         lastId, FPVDrone.want = idOf(item), nil
         takeOut(p, item)

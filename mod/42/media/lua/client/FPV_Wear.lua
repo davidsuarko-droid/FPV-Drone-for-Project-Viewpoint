@@ -50,10 +50,6 @@ local function radio(p, held)
     else FPVWear.swap(p, "Base.FPVControllerHeld", "Base.FPVController") end
 end
 
-function FPVWear.equipped(p)
-    return (FPVWear.worn(p, "Base.FPVGoggles") or FPVWear.worn(p, "Base.FPVGogglesDown")
-            or FPVWear.worn(p, "Base.FPVController") or FPVWear.worn(p, "Base.FPVControllerHeld")) ~= nil
-end
 
 -- ---------------------------------------------------------------- the pilot's pose
 
@@ -122,9 +118,22 @@ end
 local GOGGLES_MS = 900
 local outAt
 
+--- What is missing to fly, as a UI key, or nil: goggles on and a controller on (DVD 27.11.2026).
+function FPVWear.missing(p)
+    if not (FPVWear.worn(p, "Base.FPVGoggles") or FPVWear.worn(p, "Base.FPVGogglesDown")) then return "UI_FPV_NeedGoggles" end
+    if not (FPVWear.worn(p, "Base.FPVController") or FPVWear.worn(p, "Base.FPVControllerHeld")) then return "UI_FPV_NeedController" end
+    return nil
+end
+
 function FPVWear.out(go)
     local p = getPlayer()
-    if not p or not FPVWear.equipped(p) then go() return end
+    if not p then return end
+    local missing = FPVWear.missing(p)
+    if missing then
+        pcall(function() p:setHaloNote(getText(missing), 255, 200, 120, 300) end)
+        print("[FPVDrone] not going up: " .. missing)
+        return
+    end
     if not FPVWear.action then
         FPVWear.action = ISFPVPilot:new(p)
         ISTimedActionQueue.clear(p)

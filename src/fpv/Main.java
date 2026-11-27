@@ -34,10 +34,10 @@ public final class Main {
      * and a version that lies is worse than no version at all.
      */
     /** Series and build count, written here by build.ps1. Do not edit by hand. */
-    public static final String VERSION = "0.5.222";
+    public static final String VERSION = "0.5.223";
 
     /** The commit it was built from, with a + if the working copy had changes. */
-    public static final String BUILD = "bbbd298+";
+    public static final String BUILD = "cb580a0+";
     private static boolean attached;
 
     public static void main(String[] args) {
@@ -142,6 +142,11 @@ public final class Main {
     /** "name,channelCount,calStage,secondsLeft,ch0,ch1,..." for the calibration screen. */
     public static String channels() {
         try { return attached ? Drone.radio.report() : ""; } catch (Throwable t) { return ""; }
+    }
+
+    public static void launchFromHand(Object x, Object y, Object level, Object yaw, Object upM) {
+        try { Drone.launchFromHand(num(x), num(y), num(level), num(yaw), num(upM)); }
+        catch (Throwable t) { error("launchFromHand", t); }
     }
 
     public static void launch(Object x, Object y, Object level, Object yaw) {

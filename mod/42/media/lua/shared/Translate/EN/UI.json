@@ -205,6 +205,8 @@
     "UI_FPV_With7": "with a noise maker",
     "UI_FPV_With8": "with an alarm clock",
     "UI_FPV_With9": "with a siren",
+    "UI_FPV_NeedGoggles": "Put the FPV goggles on first",
+    "UI_FPV_NeedController": "The FPV controller has to be on you",
     "UI_FPV_PickAuto": "fly on: any",
     "UI_FPV_PickKeyboard": "keyboard",
     "UI_FPV_PickGone": "chosen one not plugged in",

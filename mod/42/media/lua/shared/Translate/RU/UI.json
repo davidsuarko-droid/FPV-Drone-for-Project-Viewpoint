@@ -205,6 +205,8 @@
     "UI_FPV_With7": "с генератором шума",
     "UI_FPV_With8": "с будильником",
     "UI_FPV_With9": "с сиреной",
+    "UI_FPV_NeedGoggles": "Сначала надень очки FPV",
+    "UI_FPV_NeedController": "Нужен пульт FPV — надень его",
     "UI_FPV_PickAuto": "лететь на: любом",
     "UI_FPV_PickKeyboard": "клавиатура",
     "UI_FPV_PickGone": "выбранное не подключено",

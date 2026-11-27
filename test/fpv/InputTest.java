@@ -56,6 +56,7 @@ public final class InputTest {
         anUntouchedDeviceDoesNotFly();
         theFileBeatsThePage();
         whatTheDroneSees();
+        offTheHand();
         theKeyboardTrigger();
         anyRadioIsLaidOut();
         twoFunctionsOnOneSwitch();
@@ -463,6 +464,27 @@ public final class InputTest {
         r.fresh = false;
         r.jid = jid; r.count = count;
         r.load(was);
+    }
+
+    /** A Tinywhoop off the palm hangs there armed until the radio's throttle comes up to take it. */
+    private static void offTheHand() {
+        Radio r = Drone.radio;
+        int wasJid = r.jid, wasCount = r.count, wasThr = r.chThrottle;
+        String wasName = r.name, wasWant = r.wantDevice;
+        float wasRaw = r.raw[0], wasMin = r.min[0], wasMax = r.max[0];
+        boolean wasInv = r.invert[0];
+        r.jid = 0; r.name = "R"; r.wantDevice = "R"; r.count = 8; r.chThrottle = 0;
+        r.min[0] = -1; r.max[0] = 1; r.invert[0] = false; r.raw[0] = -1;
+        Drone.launchFromHand(100, 100, 0, 0, 1.15);
+        check("off the hand it is armed, at the height of the palm", Drone.quad.armed && Math.abs(Drone.quad.pos[2] - 1.15) < 1e-9);
+        Drone.sticks();
+        check("with the throttle down it holds itself up", Drone.handHold && Drone.quad.throttle > 0.1);
+        r.raw[0] = 0;
+        Drone.sticks();
+        check("the throttle taken, the radio has it", !Drone.handHold && Math.abs(Drone.quad.throttle - r.throttle()) < 1e-9);
+        Drone.land();
+        r.jid = wasJid; r.name = wasName; r.wantDevice = wasWant; r.count = wasCount; r.chThrottle = wasThr;
+        r.raw[0] = wasRaw; r.min[0] = wasMin; r.max[0] = wasMax; r.invert[0] = wasInv;
     }
 
     /** fpvaddon.Sight: thirty squares round the drone and two floors either way count as seen. */

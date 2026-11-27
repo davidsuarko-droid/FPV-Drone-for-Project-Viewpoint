@@ -124,6 +124,7 @@
 | Д8 | ПКМ по дрону на полу или в инвентаре — «Лететь на …»: взлетает этот, прежний остаётся лежать; Tablas и PillBody летают как Tinywhoop, Bleatley как 5" (сборка стенда сохраняется, пока тип не сменился) | 🔧 27.11: меню не было, летать умел только Bleatley | `FPV_Thing.lua#flyThis` `FPV_Thing.lua#become` `FPV_Thing.lua#worldMenu` «the menus offer the one on the floor» «picked on the floor, it goes before the bag» «a 5\" after a 5\" keeps its build» |
 | Д9 | Tinywhoop (Tablas, PillBody) с пола кладётся в инвентарь; «убрать модели» на стенде убирает и их | ❌ 27.11: не кладутся (причина не найдена — как именно пробовал?); убирание исправлено — стенд не знал их как дронов | `FPV_Thing.lua#sweep` |
 | Д10 | Названия по-русски: «5\" дрон Bleatley», «Tinywhoop Tablas», «Очки FPV», «Пульт FPV»; сел с грузом — «5\" дрон с коктейлем Молотова» и т. п., без груза — снова просто дрон | ❔ | `FPV_Thing.lua#rename` `Drone.java#loadKind` «landed with a Molotov it is named for it» |
+| Д11 | Tinywhoop в руке: опустил очки — он поднимается с ладони и висит перед лицом, ровно, сам; на пульте управление переходит, когда дал газ; 5" в руке взлетает с пола | ❔ | `Drone.java#launchFromHand` `Drone.java#sticks` `FPV_Thing.lua#fromPalm` «off the hand it is armed» «with the throttle down it holds itself up» «the whoop in the hand goes up off the palm» |
 
 ## Payload
 
@@ -148,7 +149,7 @@
 |---|---|---|---|
 | Н1 | Очки надеваются, ПКМ поднимает и опускает | ✅ 27.11 `62fe9e3` | `FPV_Wear.lua#swap` `FPVDrone_gear.txt` «models, textures, worn things and items are named» |
 | Н2 | Controller на шее и в руках, сидит на куртке и разгрузке | ❔ | `FPV_Wear.lua#swap` `FPVDrone_gear.txt` |
-| Н3 | Вылет ждёт, пока очки опустятся; без снаряжения не ждёт | ❔ | `FPV_Wear.lua#out` «with goggles on, the drone waits for them» |
+| Н3 | Вылет ждёт, пока очки опустятся; без очков или без пульта на себе не взлетает и пишет, чего не хватает | 🔧 27.11: раньше без снаряжения взлетал сразу | `FPV_Wear.lua#missing` «with none it does not go at all, and says so» |
 | Н4 | Анимации пилота: стоя, сидя, в кресле, лёжа | 🔧 | `FPV_Wear.lua#animEvent` `FPV_Wear.lua#update` «animations have the mesh the game asks for» «on, flying, off, and it ends» |
 | Н5 | Дроны на рюкзаке: место подогнано под каждую сумку | ❔ | `FPV_Gear.lua` `FPV_BackData.lua` «every place on every bag has an attachment» |
 | Н6 | «Прицепить» без рюкзака говорит, что нужен рюкзак | ❔ | `FPV_Wear.lua` «with nowhere to hang it the menu says» |
