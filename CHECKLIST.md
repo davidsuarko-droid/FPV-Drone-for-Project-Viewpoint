@@ -127,7 +127,7 @@
 | Д1 | Дрон один и тот же: сумка, воздух, пол. Вылет не создаёт второго, посадка кладёт тот же | 🔧 | `FPV_Thing.lua#syncParked` `FPV_Thing.lua#putDown` `FPV_Thing.lua#lift` «one drone and the same one everywhere» |
 | Д2 | Лежит, как упал; подобранный взлетает от пилота | 🔧 | `Drone.java#itemTurn` `Drone.java#parkedAt` «the item on the floor lies as the drone lay» |
 | Д3 | Вылет забирает дрон из сумки, рук, с рюкзака или лежащий рядом; нет дрона — так и пишет | 🔧 | `FPV_Thing.lua#sendUp` `FPV_Thing.lua#mine` «one drone and the same one everywhere» |
-| Д4 | F8 входит и выходит; из очков в воздухе — моторы глохнут | 🔧 | `FPV_OSD.lua#goOut` `Drone.java#leave` `Drone.java#land` «in the air the motors stop and the goggles stay» |
+| Д4 | X (было F8) входит и выходит; из очков в воздухе — моторы глохнут | 🔧 28.11: вызов перенесён с F8 на X | `FPV_OSD.lua#goOut` `Drone.java#leave` `Drone.java#land` «in the air the motors stop and the goggles stay» |
 | Д5 | Beeper: Drop без очков — пищит, зомби слышат | ❔ | `FPV_Boom.lua#beeper` «one press is one beep a second» |
 | Д6 | Заряд, вода и груз остаются при дроне, когда его подобрали, положили и перезашли в игру | ❔ | `Drone.java#state` `Drone.java#recall` `Drone.java#lieAt` «with the pack and the water it had» |
 | Д7 | Перезашёл: дрон лежит, где оставил; вышел из игры в полёте — он в сумке | ❔ | `FPV_Thing.lua#wake` `Drone.java#forget` «another world: nothing lies there» |

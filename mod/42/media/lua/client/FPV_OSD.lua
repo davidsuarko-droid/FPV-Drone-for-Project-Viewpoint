@@ -35,7 +35,9 @@
 --- flight, at the start and at the end, with your hands free and nothing chasing you. The
 --- switches are the scarce thing: the smaller radios have four.
 local BINDS = {
-    { id = "FPV Drone Out",    key = Keyboard.KEY_F8 },
+    -- X: it is what a quad looks like from above, and on foot the game has nothing on it (only
+    -- racking a gun that is in the hands). F8 was too far from WASD (DVD 28.11.2026).
+    { id = "FPV Drone Out",    key = Keyboard.KEY_X },
     { id = "FPV Arm",          key = Keyboard.KEY_F9 },
     { id = "FPV Flight Mode",  key = Keyboard.KEY_F7 },
     -- On nothing. F6 is the game's fastest speed and other mods' menus, and a charge hung by
@@ -1048,12 +1050,14 @@ function FPVOsd:render()
         end
         local move = k("FPV Forward", Keyboard.KEY_W) .. k("FPV Left", Keyboard.KEY_A)
                 .. k("FPV Back", Keyboard.KEY_S) .. k("FPV Right", Keyboard.KEY_D)
-        self:text(k("FPV Drone Out", Keyboard.KEY_F8) .. " land and leave", 40, h - 20)
+        self:text(k("FPV Drone Out", Keyboard.KEY_X) .. " land and leave", 40, h - 20)
         self:text(move .. " move   " .. k("FPV Up", Keyboard.KEY_SPACE) .. "/" .. k("FPV Down", Keyboard.KEY_C)
                 .. " up/down   mouse turns   click or " .. k("FPV Fire", Keyboard.KEY_F) .. " fires", 40, line)
         line = line - 18
     else
-        self:text("F8 land and leave   F7 mode (" .. modeName .. ")", 40, h - 20)
+        local out = "X"
+        pcall(function() out = Keyboard.getKeyName(keyFor("FPV Drone Out", Keyboard.KEY_X)) end)
+        self:text(tostring(out) .. " land and leave   F7 mode (" .. modeName .. ")", 40, h - 20)
     end
     -- Which build this is, on the screen rather than in a log.
     --
@@ -1146,7 +1150,7 @@ local function onKey(key)
         end
         return
     end
-    if key == keyFor("FPV Drone Out", Keyboard.KEY_F8) then
+    if key == keyFor("FPV Drone Out", Keyboard.KEY_X) then
         if FPVDroneJ.flying() then
             FPVDroneJ.land()
         else
