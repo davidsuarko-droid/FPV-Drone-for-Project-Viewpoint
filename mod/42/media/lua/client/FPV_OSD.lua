@@ -1296,7 +1296,7 @@ end
 --- number a drone needs, and it is the difference between a table being knee high and being
 --- a column up to the ceiling.
 --- How fast a drone has to be going to take a pane with it is the flight model's business now
---- (fpv.Drone.SMASH_KPH): it is the one that knows the speed into the glass rather than the
+--- (fpv.Drone.breaksGlass): it is the one that knows the speed into the glass rather than the
 --- speed over the ground, and it has to decide in the same breath whether to stop the drone.
 local STOREY = 2.4494895935058594          -- metres in one floor, as the flight model counts
 --- Where a window opening starts and stops, over the floor it is in: waist height to a little

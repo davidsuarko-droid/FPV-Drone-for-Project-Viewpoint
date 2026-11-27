@@ -76,18 +76,16 @@ public final class QuadTest {
         }
         double hover = (lo + hi) / 2;
 
-        // 1/sqrt(twr) is the hover point at the pack's NOMINAL voltage, and a fresh pack is not
-        // at its nominal voltage - it is at 4.2 a cell against 3.7, and thrust goes as the
-        // square of that. So the honest expectation carries the sag, the same way the model
-        // does (Quad: sagV = volts / hoverVolts, sag = sagV * sagV).
+        // 1/sqrt(twr) is the hover point at the pack's NOMINAL voltage, and the controller flies
+        // every stick as a full pack would - 4.2 a cell against 3.7, and thrust goes as the
+        // square of that. So the honest expectation carries that (Quad.compensated).
         //
         // Written without it, this check was quietly wrong and survived on a tolerance wide
         // enough to hide the error: at nine to one it was out by 0.04 and passed, and the day
         // the default became four to one it was out by 0.05 and failed. The number it was
         // testing had not changed - only how much of the error fitted inside the slack.
         Quad at = fresh();
-        double sagV = at.volts / at.hoverVolts;
-        double want = 1 / Math.sqrt(at.twr * sagV * sagV);
+        double want = 1 / Math.sqrt(at.twr * at.compensated());
         check("hover throttle with a full pack is " + r(want) + ", got " + r(hover),
                 Math.abs(hover - want) < 0.02);
 
@@ -96,6 +94,15 @@ public final class QuadTest {
         run(q, 3.0);
         check("holds height within 1.5 m at hover throttle, drifted " + r(q.pos[2] - 10),
                 Math.abs(q.pos[2] - 10) < 1.5);
+
+        // And three quarters into the pack the same stick still hangs it: the thrust holds to
+        // the end of the pack, as on a flight controller with sag compensation (DVD 27.11).
+        Quad tired = fresh();
+        tired.mah = tired.capacityMah * 0.75;
+        tired.throttle = hover;
+        run(tired, 3.0);
+        check("a quarter left, the full pack's hover still holds height, drifted " + r(tired.pos[2] - 10),
+                Math.abs(tired.pos[2] - 10) < 1.5);
     }
 
     /** The stick curve itself: full stick is the max rate, and it only ever gets steeper. */
@@ -482,6 +489,12 @@ public final class QuadTest {
                 Drone.solidPush(10.5, 20.2, 10.5, 19.8, hit) && Drone.hitGlass(hit)
                 && hit[4] == 10 && hit[5] == 20 && hit[6] == 0);
 
+        // The blow breaks it, not the speed: heavier goes through slower, a whoop never does.
+        check("a five inch at 30 km/h goes through", Drone.breaksGlass(0.65, 30 / 3.6));
+        check("but not at 25", !Drone.breaksGlass(0.65, 25 / 3.6));
+        check("the Lifter goes through at 15", Drone.breaksGlass(1.4, 15 / 3.6));
+        check("a Tinywhoop bounces off even at 100", !Drone.breaksGlass(0.10, 100 / 3.6));
+
         // Once through it is a hole, for as long as Lua may need to break it, and not for ever.
         Drone.smash(hit, 2.4);
         check("and tells Lua which: " + "10,20,0,2;", Drone.takeSmashed().equals("10,20,0,2;"));
@@ -657,7 +670,7 @@ public final class QuadTest {
      */
     private static void rotorDragSlowsDrift() {
         Quad q = fresh();
-        q.throttle = 1 / Math.sqrt(q.twr);              // hovering
+        q.throttle = 1 / Math.sqrt(q.twr * q.compensated());   // hovering
         q.vel = new double[]{8, 0, 0};                  // shoved sideways at 8 m/s
         double stopped = -1;
         for (int i = 0; i < 60 * 10; i++) {

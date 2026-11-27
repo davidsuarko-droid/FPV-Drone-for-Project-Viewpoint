@@ -41,8 +41,9 @@ public final class Quad {
     // the max rate, the centre sensitivity sets how sharp the stick is around the middle, and the
     // expo bends the travel in between - which is what makes a quad feel calm around centre and
     // fast at the ends instead of twitchy everywhere. Defaults are what people actually fly.
-    public double rateRoll = 700, ratePitch = 700, rateYaw = 700;   // deg/s at full stick
-    public double centreSens = 210;     // deg/s, the slope around centre stick
+    // Softer than a racer: a stock freestyle five inch, calm round the centre (DVD 27.11.2026).
+    public double rateRoll = 640, ratePitch = 640, rateYaw = 560;   // deg/s at full stick
+    public double centreSens = 150;     // deg/s, the slope around centre stick
     public double expo = 0.57;
     public double tauRate = 0.018;      // s, how fast the loop reaches the asked rate
     public double maxAngAcc = 180.0;    // rad/s^2, motor authority ceiling
@@ -236,6 +237,16 @@ public final class Quad {
     public double fullVolts() { return cells * 4.2; }
 
     /**
+     * The flight controller makes up for the sag, as Betaflight's sag compensation does: a stick
+     * gives what it gave on a full pack for as long as the pack has it to give. So the hover
+     * stays where it was through the flight and the thrust holds to about three volts a cell,
+     * then goes - instead of the drone going soft from the first minute (DVD 27.11.2026, from
+     * a simulator and from a real three inch). What a tired pack loses is the top of the
+     * stick, the punch, which is what a real one loses.
+     */
+    double compensated() { double f = fullVolts() / hoverVolts; return f * f; }
+
+    /**
      * What one cell sits at, with nothing drawn from it, against how much is left in it.
      *
      * This was a curve of two terms picked to look about right, and about right is not what a
@@ -420,7 +431,8 @@ public final class Quad {
         // costs is its square. Taking it straight cost far too little: an empty pack still left
         // nine tenths of the thrust, and the drone simply flew on at nought per cent.
         double sagV = Math.max(0.05, volts / hoverVolts);
-        double sag = sagV * sagV;
+        double volt2 = sagV * sagV;
+        double sag = 1;
 
         // The speed controllers give up before the pack does.
         //
@@ -464,10 +476,10 @@ public final class Quad {
             thr = 0;
         } else if (mode3D) {
             double t = (thr - 0.5) * 2;                 // centre stick is motors stopped
-            asked = twr * mass * G * sag * Math.signum(t) * t * t;
+            asked = twr * mass * G * sag * Math.signum(t) * Math.min(compensated() * t * t, volt2);
             thr = Math.abs(t);                          // the pack sees the same current either way
         } else {
-            asked = twr * mass * G * sag * thr * thr;
+            asked = twr * mass * G * sag * Math.min(compensated() * thr * thr, volt2);
         }
 
         // The four motors, at last, instead of one number.

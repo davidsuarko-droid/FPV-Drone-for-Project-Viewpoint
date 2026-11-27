@@ -48,11 +48,11 @@ final class Assist {
         q.stickPitch = lean(GAIN * offAlong + dragAlong, q);
         q.stickRoll = lean(GAIN * offAcross + dragAcross, q);
 
-        // Height: the throttle that hangs it, from the thrust to weight ratio and the pack as it is,
+        // Height: the throttle that hangs it, from the thrust to weight ratio - the sag compensation
+        // holds it there through the pack -
         // and then whatever the climb rate says that guess was off by.
         if (hover < 0) {
-            double sag = q.volts / q.hoverVolts;
-            hover = 1 / Math.sqrt(Math.max(1, q.twr * sag * sag));
+            hover = 1 / Math.sqrt(Math.max(1, q.twr * q.compensated()));
         }
         double wrong = clamp(up) * CLIMB - q.vel[2];
         if (q.armed) hover = Math.max(0.05, Math.min(0.95, hover + 0.12 * wrong * dt));

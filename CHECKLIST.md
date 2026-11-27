@@ -17,14 +17,14 @@
 
 | № | Что должно быть | В игре | Следит |
 |---|---|---|---|
-| П1 | Летает приятно: вес, отклик, инерция, как 5" | ✅ 23.11 `cf39ffd` | `Quad.java#sub` «holds height within 1.5 m» «full tilt still reaches» |
+| П1 | Летает приятно: вес, отклик, инерция, как 5" | 🔧 27.11: 5" мягче — рейты 640/640/560, центр 150 (на странице сохранённые значения остаются старыми) | `Quad.java#sub` «holds height within 1.5 m» «full tilt still reaches» |
 | П2 | Стики: вправо — правый бок вниз, от себя — нос вниз; полный стик даёт свой rate | ✅ 23.11 `cf39ffd` | `Quad.java#rateFor` `Radio.java#axis` «right roll stick puts the right side down» «roll rate reaches the setting» |
 | П3 | Сальто и бочка доводятся, картинка у вертикали не рвётся | ✅ 23.11 `cf39ffd` | `Quad.java#updatePose` «crossing it, the view creeps round» |
 | П4 | Arm тумблером, один щелчок — одно включение; выключил — моторы стоят сразу | ✅ 25.11 `d79115b` | `Drone.java#arm` `Drone.java#setArmed` `Drone.java#sticks` «no current the frame after a disarm» |
 | П5 | Arm газом вниз, полсекунды, если тумблера нет | 🔧 | `Drone.java#armOnThrottleDown` |
 | П6 | Режимы acro и angle тумблером (3D убран со страницы настроек); angle сам выравнивается | ❔ | `Drone.java#modeSwitch` «and levels off when the stick is let go» «a button never asks for 3D» |
 | П7 | Моторы по отдельности: при roll вправо работает левая пара | ✅ 25.11 `d79115b` | `Quad.java#sub` «rolling right, the left pair works harder» |
-| П8 | Ветер сносит, направление из игры; в помещении ветра нет | ✅ 27.11 `62fe9e3` | `Drone.java#applyWind` `FPV_OSD.lua#pushWind` «a drone left alone drifts with the wind» |
+| П8 | Ветер сносит, направление из игры; в помещении ветра нет | 🔧 27.11: вдвое слабее (0.4 от погоды, не больше 5 м/с) | `Drone.java#applyWind` `FPV_OSD.lua#pushWind` «a drone left alone drifts with the wind» |
 | П9 | У земли подпирает, при быстром снижении трясёт | ✅ 27.11 `62fe9e3` | «ground effect holds it up near the floor» «propwash shakes it on a fast drop» |
 | П10 | Кувырок о землю: один за касание, потом можно взлететь | ✅ 27.11 `62fe9e3` | `Quad.java#strike` `Quad.java#touch` `Quad.java#settle` «and half a second later the sticks have it again» |
 | П11 | Без пульта — лёгкий полёт: W S вперёд-назад, A D вбок, Space вверх, C вниз, мышь или стрелки поворачивают; отпустил всё — тормозит и висит; на земле стоит и не подпрыгивает; Arm сам, без F9; клавиши переназначаются в настройках игры (FPV Forward…), внизу экрана подсказка с ними | ❔ | `Assist.java#fly` `FPV_OSD.lua#keyboardSticks` `FPV_OSD.lua#mouseYaw` «W held four seconds» «let go it stops sideways too» «W is ahead, Space is up» |
@@ -49,6 +49,7 @@
 | С13 | Закрытая дверь — стена, открытая — проход | ✅ 27.11 `62fe9e3` | `WorldRules.java#edge` «a shut door is a wall» |
 | С14 | Лёжа на полу, камера не видит под текстурами | ❌ | `Drone.java#pose` |
 | С15 | Снег мягкий: проваливается, не разбивается; с Deep Snow — по его глубине, со следом | ❔ | `Snow.java` `FPV_OSD.lua#pushSnow` `FPV_OSD.lua#snowAt` «dropped from a height it goes in» «Deep Snow says how deep» |
+| С16 | Стекло бьёт удар, масса на скорость: 5" с 28 км/ч, Lifter легче, Tinywhoop отскакивает | ❔ | `Drone.java#breaksGlass` «a Tinywhoop bounces off even at 100» «the Lifter goes through at 15» |
 
 ## Батарея и погода
 
@@ -62,6 +63,7 @@
 | Б6 | Под крышей не мокнет, в полёте сохнет за полторы минуты | 🔧 | `Quad.java#sub` `FPV_OSD.lua#pushWind` «flown under a roof it blows itself dry» |
 | Б7 | Моторы греются, на пределе теряют тягу | ❔ | `Quad.java#hottestMotor` «the motors do not run away in temperature» |
 | Б8 | Огонь рядом быстро греет моторы и батарею, тяга падает; отлетел — остыл | ❔ | `FPV_OSD.lua#fireAt` `Quad.java#sub` «eight seconds in a fire» «fire is felt in it» |
+| Б9 | Тяга держится до конца пака (компенсация просадки), падает около 3 В на банку | ❔ | `Quad.java#compensated` «a quarter left, the full pack's hover still holds height» «on a good pack the hover holds to the end» |
 
 ## Связь
 

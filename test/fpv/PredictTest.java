@@ -40,9 +40,10 @@ public final class PredictTest {
         // a default, and it broke the day that default was corrected - a test about a formula
         // failing because of a number it was not testing.
         double twr = new Quad().twr;
-        check("hover throttle is 1/sqrt(twr) = " + r(1 / Math.sqrt(twr))
+        double hov = 1 / Math.sqrt(twr * new Quad().compensated());
+        check("hover throttle is 1/sqrt(twr), on a full pack's thrust = " + r(hov)
                         + ", got " + r(p.get("hoverThr")),
-                Math.abs(p.get("hoverThr") - 1 / Math.sqrt(twr)) < 0.01);
+                Math.abs(p.get("hoverThr") - hov) < 0.01);
 
         // The comments in Quad put a tilted five inch quad near 130 and the flat out figure near
         // 160. These bounds are wide on purpose: they are here to catch a prediction that has
@@ -76,10 +77,11 @@ public final class PredictTest {
         check("and it is reported as not hovering to the end, stick at "
                         + r(junk.get("hoverThrEnd")),
                 junk.get("canHover") == 0 && junk.get("hoverThrEnd") >= 0.999);
-        // The one number no formula on the screen could have produced.
-        check("holding a hover costs more stick at the end, " + r(p.get("hoverThrEnd"))
+        // A good pack under sag compensation: the hover stays where it was to the end, which is
+        // the whole point of it (DVD 27.11.2026). The weak build above is where it does not.
+        check("on a good pack the hover holds to the end, " + r(p.get("hoverThrEnd"))
                         + " against " + r(p.get("hoverThr")),
-                p.get("hoverThrEnd") > p.get("hoverThr") && p.get("hoverThrEnd") <= 1);
+                Math.abs(p.get("hoverThrEnd") - p.get("hoverThr")) < 0.03);
 
         check("the video range follows the link setting, got " + r(p.get("videoM")),
                 Math.abs(p.get("videoM") - 150 * 1.15) < 1);

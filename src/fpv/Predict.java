@@ -67,7 +67,7 @@ final class Predict {
         put(b, "massKg", shown.mass);
         put(b, "cells", shown.cells);
         put(b, "capacity", shown.capacityMah);
-        put(b, "hoverThr", 1 / Math.sqrt(Math.max(1.05, shown.twr)));
+        put(b, "hoverThr", 1 / Math.sqrt(Math.max(1.05, shown.twr * shown.compensated())));
         put(b, "tiltedKph", tilted);
         put(b, "topKph", top);
         // Not minMinutes and maxMinutes, which is what these were called until a weak build
@@ -83,9 +83,9 @@ final class Predict {
         // a different thing, and the screen should say so rather than print a smaller number.
         put(b, "canHover", hovered ? 1 : 0);
         // Where the stick sits to hold a hover on the last of the pack. A formula gives the
-        // first figure and nothing gives this one: the voltage is down, the ESC is taking its
-        // cut, the pack is warm and tired, so the same hover costs more stick than it did on
-        // takeoff. It is also the honest answer to "why does it feel heavy at the end".
+        // first figure and nothing gives this one. The sag compensation keeps it where it was
+        // for as long as the pack has the thrust; a build whose pack runs out of it first
+        // shows here, where the same hover costs more stick than it did on takeoff.
         put(b, "hoverThrEnd", endThrottle);
         put(b, "rangeM", rangeM);
         // Where the picture goes, in the open: the link has 15 per cent of headroom over its

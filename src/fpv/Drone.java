@@ -132,7 +132,9 @@ public final class Drone {
     private static boolean onGround;
     private static boolean modeSwitchPicksCamera = false;
     private static boolean noCrash = true;
-    private static double windScale = 0.8;
+    // Half what it was: raised when the wind was held steady by a cheat, and with the weather
+    // changing it blew even the big drone about at 5 m/s (DVD 27.11.2026).
+    private static double windScale = 0.4;
     private static boolean allow3D = false;
     // The view to come back to. Left null on purpose: naming an enum constant here would make
     // this class need Viewpoint's classes the moment it is touched, and the flight model's own
@@ -394,8 +396,17 @@ public final class Drone {
      * How fast a drone has to arrive at a pane to take it with it, in km/h, measured into the
      * glass rather than over the ground: coming at a window along the wall is not the same as
      * coming at it square, and it is the square hit that breaks it.
+     *
+     * This is for the 650 g five inch. What a pane feels is the blow, mass times speed, so a
+     * heavier drone takes it slower and a light one has to be faster: the 1.4 kg Lifter at about
+     * 13 km/h, a 100 g Tinywhoop not under 180 - which is never, so a whoop bounces off glass
+     * (DVD 27.11.2026).
      */
     public static final double SMASH_KPH = 28;
+    private static final double SMASH_BLOW = 0.65 * SMASH_KPH / 3.6;   // kg m/s
+
+    /** Whether a drone this heavy, arriving this fast into the pane (m/s), goes through it. */
+    static boolean breaksGlass(double massKg, double intoMs) { return massKg * intoMs >= SMASH_BLOW; }
     /**
      * How wide the drone collides, from its centre, in metres. A tile is about one metre, so
      * this is in tiles as well.
@@ -989,7 +1000,7 @@ public final class Drone {
      * push the drone sideways hard enough to look like a fault - so they are scaled and capped.
      */
     public static void wind(double kph, double towardsDeg) {
-        // Capped at 7 m/s: that is about 15 mph, the steady wind a five inch quad is flown in
+        // Capped at 5 m/s: about 11 mph, inside the steady wind a five inch quad is flown in
         // routinely. Anything the game's weather claims above that would shove the drone about
         // harder than the real thing ever does, and the flight model adds gusts on top anyway.
         // Guarded like its neighbour above. Everything else that crosses into the model is
@@ -997,7 +1008,7 @@ public final class Drone {
         // because a NaN here travels through the wind into the forces, the velocity and the
         // position, and comes out as a camera pose of NaN that only a new flight clears.
         double want = kph * windScale / 3.6;
-        windSpeed = Double.isFinite(want) ? Math.min(7.0, want) : 0;
+        windSpeed = Double.isFinite(want) ? Math.min(5.0, want) : 0;
         windTowards = towardsDeg;
     }
 
@@ -2492,7 +2503,7 @@ public final class Drone {
             // square the drone is in now and the one behind it", worked out after the crossing:
             // eleven panes in the pilot's log, eight of them looked for one square too far on.
             double into = intoSpeed(quad.vel, push);
-            if (hitGlass(push) && into * 3.6 >= SMASH_KPH) {
+            if (hitGlass(push) && breaksGlass(quad.mass, into)) {
                 hitKph = into * 3.6;
                 quad.vel[0] *= 0.68; quad.vel[1] *= 0.68; quad.vel[2] *= 0.68;
                 shake = 1;
