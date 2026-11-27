@@ -41,10 +41,11 @@ public final class Quad {
     // the max rate, the centre sensitivity sets how sharp the stick is around the middle, and the
     // expo bends the travel in between - which is what makes a quad feel calm around centre and
     // fast at the ends instead of twitchy everywhere. Defaults are what people actually fly.
-    // Softer than a racer: a stock freestyle five inch, calm round the centre (DVD 27.11.2026).
-    public double rateRoll = 640, ratePitch = 640, rateYaw = 560;   // deg/s at full stick
-    public double centreSens = 150;     // deg/s, the slope around centre stick
-    public double expo = 0.57;
+    // What DVD flies: 180 round the centre, 700 at full stick, expo 0.40 - a freestyle five
+    // inch, calmer than a racer, and a fair start for anyone (DVD 27.11.2026).
+    public double rateRoll = 700, ratePitch = 700, rateYaw = 600;   // deg/s at full stick
+    public double centreSens = 180;     // deg/s, the slope around centre stick
+    public double expo = 0.40;
     public double tauRate = 0.018;      // s, how fast the loop reaches the asked rate
     public double maxAngAcc = 180.0;    // rad/s^2, motor authority ceiling
     /** How much of roll's authority yaw gets: propeller drag against propeller thrust. */

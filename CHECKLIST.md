@@ -17,7 +17,7 @@
 
 | № | Что должно быть | В игре | Следит |
 |---|---|---|---|
-| П1 | Летает приятно: вес, отклик, инерция, как 5" | 🔧 27.11: 5" мягче — рейты 640/640/560, центр 150 (на странице сохранённые значения остаются старыми) | `Quad.java#sub` «holds height within 1.5 m» «full tilt still reaches» |
+| П1 | Летает приятно: вес, отклик, инерция, как 5" | 🔧 27.11: рейты по умолчанию как у DVD — 700/700/600, центр 180, expo 0.40 (на странице сохранённые значения остаются) | `Quad.java#sub` «holds height within 1.5 m» «full tilt still reaches» |
 | П2 | Стики: вправо — правый бок вниз, от себя — нос вниз; полный стик даёт свой rate | ✅ 23.11 `cf39ffd` | `Quad.java#rateFor` `Radio.java#axis` «right roll stick puts the right side down» «roll rate reaches the setting» |
 | П3 | Сальто и бочка доводятся, картинка у вертикали не рвётся | ✅ 23.11 `cf39ffd` | `Quad.java#updatePose` «crossing it, the view creeps round» |
 | П4 | Arm тумблером, один щелчок — одно включение; выключил — моторы стоят сразу | ✅ 25.11 `d79115b` | `Drone.java#arm` `Drone.java#setArmed` `Drone.java#sticks` «no current the frame after a disarm» |
