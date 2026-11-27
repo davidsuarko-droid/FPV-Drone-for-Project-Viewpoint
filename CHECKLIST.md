@@ -107,6 +107,7 @@
 | М2 | Наклон модели совпадает с видом из очков | 🔧 | `Airframe.java#matrix` `Drone.java#pose` «flown upside down, it is drawn upside down» |
 | М3 | Каждый винт крутит свой мотор | 🔧 | `Airframe.java#frame` `Airframe.java#hub` «the first propeller is front right» |
 | М4 | Из очков видно винты, камера на носу | 🔧 | `Airframe.java#fromLens` «its rim is in the picture» |
+| М5 | Пока дрон летит, персонаж стоит на месте видимый (в очках, с пультом), его тело не рисуется внутри дрона | ❌ 27.11: персонаж невидим, а его анимация крутится внутри дрона — дрон включает в Viewpoint вид от первого лица, а там тело рисуется у камеры | `Drone.java#pose` |
 
 ## Дрон как вещь
 
