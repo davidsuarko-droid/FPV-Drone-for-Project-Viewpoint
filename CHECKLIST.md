@@ -22,11 +22,11 @@
 | П3 | Сальто и бочка доводятся, картинка у вертикали не рвётся | ✅ 23.11 `cf39ffd` | `Quad.java#updatePose` «crossing it, the view creeps round» |
 | П4 | Arm тумблером, один щелчок — одно включение; выключил — моторы стоят сразу | ✅ 25.11 `d79115b` | `Drone.java#arm` `Drone.java#setArmed` `Drone.java#sticks` «no current the frame after a disarm» |
 | П5 | Arm газом вниз, полсекунды, если тумблера нет | 🔧 | `Drone.java#armOnThrottleDown` |
-| П6 | Режимы acro, angle, 3D тумблером; angle сам выравнивается | ❔ | `Drone.java#modeSwitch` «and levels off when the stick is let go» «a button never asks for 3D» |
+| П6 | Режимы acro и angle тумблером (3D убран со страницы настроек); angle сам выравнивается | ❔ | `Drone.java#modeSwitch` «and levels off when the stick is let go» «a button never asks for 3D» |
 | П7 | Моторы по отдельности: при roll вправо работает левая пара | ✅ 25.11 `d79115b` | `Quad.java#sub` «rolling right, the left pair works harder» |
-| П8 | Ветер сносит, направление из игры; в помещении ветра нет | 🔧 | `Drone.java#applyWind` `FPV_OSD.lua#pushWind` «a drone left alone drifts with the wind» |
-| П9 | У земли подпирает, при быстром снижении трясёт | ❔ | «ground effect holds it up near the floor» «propwash shakes it on a fast drop» |
-| П10 | Кувырок о землю: один за касание, потом можно взлететь | 🔧 | `Quad.java#strike` `Quad.java#touch` `Quad.java#settle` «and half a second later the sticks have it again» |
+| П8 | Ветер сносит, направление из игры; в помещении ветра нет | ✅ 27.11 `62fe9e3` | `Drone.java#applyWind` `FPV_OSD.lua#pushWind` «a drone left alone drifts with the wind» |
+| П9 | У земли подпирает, при быстром снижении трясёт | ✅ 27.11 `62fe9e3` | «ground effect holds it up near the floor» «propwash shakes it on a fast drop» |
+| П10 | Кувырок о землю: один за касание, потом можно взлететь | ✅ 27.11 `62fe9e3` | `Quad.java#strike` `Quad.java#touch` `Quad.java#settle` «and half a second later the sticks have it again» |
 | П11 | Без пульта — лёгкий полёт: W S вперёд-назад, A D вбок, Space вверх, C вниз, мышь или стрелки поворачивают; отпустил всё — тормозит и висит; на земле стоит и не подпрыгивает; Arm сам, без F9; клавиши переназначаются в настройках игры (FPV Forward…), внизу экрана подсказка с ними | ❔ | `Assist.java#fly` `FPV_OSD.lua#keyboardSticks` `FPV_OSD.lua#mouseYaw` «W held four seconds» «let go it stops sideways too» «W is ahead, Space is up» |
 | П12 | Огонь с клавиатуры: левая кнопка мыши или F — Drop отпускает груз одним нажатием, у Kamikaze взводит и снимает обратно; персонаж при этом не бьёт и не включает фонарик | ❔ | `Drone.java#fire` `FPV_OSD.lua#keyboardSticks` «a click fires once» «a Drop: one press lets it go» «a Kamikaze: one press makes it live» |
 
@@ -35,8 +35,8 @@
 | № | Что должно быть | В игре | Следит |
 |---|---|---|---|
 | С1 | Сквозь стену не пройти, ни носом, ни боком, ни спиной | 🔧 | `Drone.java#walls` `Drone.java#pushAt` `FPV_OSD.lua#edgeFacts` `WorldRules.java#edge` «two squares west is caught when it is crossed» |
-| С2 | Открытое и выбитое окно — проём, на любом этаже | 🔧 | `FPV_OSD.lua#edgeFacts` `WorldRules.java#edge` «broken glass opens the hole» «a smashed window is an opening» |
-| С3 | Стекло на скорости бьётся с первого раза, и именно то, в которое влетел | 🔧 | `Drone.java#hitSolid` `Drone.java#smash` `Drone.java#takeSmashed` «two panes flown through in one frame» «a pane taken tail first counts the same» |
+| С2 | Открытое и выбитое окно — проём, на любом этаже | ✅ 27.11 `62fe9e3` | `FPV_OSD.lua#edgeFacts` `WorldRules.java#edge` «broken glass opens the hole» «a smashed window is an opening» |
+| С3 | Стекло на скорости бьётся с первого раза, и именно то, в которое влетел | ✅ 27.11 `62fe9e3` | `Drone.java#hitSolid` `Drone.java#smash` `Drone.java#takeSmashed` «two panes flown through in one frame» «a pane taken tail first counts the same» |
 | С4 | Медленно в стекло — обычный удар | ✅ 21.11 `4d66182` | `Drone.java#intoSpeed` «a pane stops the drone like a wall does» |
 | С5 | Под подоконником и над окном — стена | ✅ 22.11 `4900340` | `WorldRules.java#edge` «but not the wall under it - that was the bug» |
 | С6 | Пол держит: не падает сквозь этаж | 🔧 | `FPV_OSD.lua#pushLevels` `Drone.java#floorUnder` `Drone.java#world` «a slab that appears under the drone is there at once» |
@@ -46,7 +46,7 @@
 | С10 | Проём между этажами и балкон: можно упасть вниз | 🔧 | `FPV_OSD.lua#pushLevels` `Drone.java#floorUnder` |
 | С11 | Под столом и стулом пролететь, на них сесть, о край и спинку удариться | 🔧 | `FPV_OSD.lua#furnitureAt` `WorldRules.java#chair` `WorldRules.java#squareBlocks` «standing on a table it is not pushed off it» «under a chair there is room» |
 | С12 | Забор перелетается сверху, дерево и шкаф — нет | ❔ | `WorldRules.java#squareBlocks` «and not one flying over it» «a tree is solid all the way up» |
-| С13 | Закрытая дверь — стена, открытая — проход | ❔ | `WorldRules.java#edge` «a shut door is a wall» |
+| С13 | Закрытая дверь — стена, открытая — проход | ✅ 27.11 `62fe9e3` | `WorldRules.java#edge` «a shut door is a wall» |
 | С14 | Лёжа на полу, камера не видит под текстурами | ❌ | `Drone.java#pose` |
 | С15 | Снег мягкий: проваливается, не разбивается; с Deep Snow — по его глубине, со следом | ❔ | `Snow.java` `FPV_OSD.lua#pushSnow` `FPV_OSD.lua#snowAt` «dropped from a height it goes in» «Deep Snow says how deep» |
 
@@ -77,7 +77,7 @@
 |---|---|---|---|
 | О1 | Раскладка: углы 4:3, знаки угла, FOV, градусы, ветер | ✅ 23.11 `a55aadf` | `FPV_OSD.lua#render` `FPV_OSD.lua#aiming` «the goggles draw a frame outside the game» |
 | О2 | Кружки моторов, проценты внутри | ✅ 25.11 `d79115b` | `FPV_OSD.lua#motors` `FPV_OSD.lua#dial` |
-| О3 | Батарея: заполняется зарядом, мигает пустая | ❔ | `FPV_OSD.lua#battery` `FPV_OSD.lua#bar` |
+| О3 | Батарея: заполняется зарядом, мигает пустая | 🔧 27.11: при 3.72 В и 9 с до конца не мигала; теперь мигает с 3.5 В на банку | `FPV_OSD.lua#battery` `FPV_OSD.lua#bar` |
 | О4 | Стрелка домой показывает на пилота | 🔧 | `FPV_OSD.lua#homeArrow` `Quad.java#screenBearing` «straight below is down» |
 | О5 | Ветер: стрелка одна, сила числом | 🔧 | `FPV_OSD.lua#pushWind` |
 | О6 | Аналоговый шум: не режет глаз, растёт со слабой связью | ⚠️ 21.11 `d5fad2e` | `Film.java` |
@@ -121,19 +121,21 @@
 | Д5 | Beeper: Drop без очков — пищит, зомби слышат | ❔ | `FPV_Boom.lua#beeper` «one press is one beep a second» |
 | Д6 | Заряд, вода и груз остаются при дроне, когда его подобрали, положили и перезашли в игру | ❔ | `Drone.java#state` `Drone.java#recall` `Drone.java#lieAt` «with the pack and the water it had» |
 | Д7 | Перезашёл: дрон лежит, где оставил; вышел из игры в полёте — он в сумке | ❔ | `FPV_Thing.lua#wake` `Drone.java#forget` «another world: nothing lies there» |
+| Д8 | Лежащий дрон: ПКМ даёт меню — подобрать, лететь на нём; можно выбрать, на каком из лежащих лететь | ❌ 27.11: ни меню игры, ни Viewpoint, перепривязать нельзя | `FPV_Thing.lua` |
+| Д9 | Tinywhoop (Tablas, PillBody) с пола кладётся в инвентарь; «убрать модели» на стенде убирает и PillBody | ❌ 27.11: не кладутся, PillBody остался | `FPV_Thing.lua` `FPV_Debug.lua#unpark` |
 
 ## Payload
 
 | № | Что должно быть | В игре | Следит |
 |---|---|---|---|
-| Г1 | Тумблер Payload — предохранитель, Drop без него не бросает | ❔ | `Drone.java#payloadSwitch` `Drone.java#dropSwitch` «a charge on its safety does not fall» |
+| Г1 | Тумблер Payload — предохранитель, Drop без него не бросает | ✅ 27.11 `62fe9e3` | `Drone.java#payloadSwitch` `Drone.java#dropSwitch` «a charge on its safety does not fall» |
 | Г2 | Метка, куда упадёт: видно и понятно | ✅ 25.11 `14aedc2` | `Drop.java#impact` `Drone.java#dropAim` «standing still it lands underneath» |
 | Г3 | Pipe Bomb, Aerosol: взрыв, видно, ломает стены, убивает, в том числе у земли в яме | 🔧 | `FPV_Boom.lua#at` `FPV_Boom.lua#breach` `Blast.java` «two booms are two explosions» «a blast against a wall opens it» «a drone in a dip, a hand under nought» |
-| Г4 | Камикадзе: взрыв там, где ударился, дрона больше нет | ❔ | `Drone.java#blowUp` «live, it goes off where it hit» |
+| Г4 | Камикадзе: взрыв там, где ударился, дрона больше нет | ✅ 27.11 `62fe9e3` | `Drone.java#blowUp` «live, it goes off where it hit» |
 | Г5 | Molotov: поджёг — 15 с, красная камера, таймер | 🔧 | `Payload.java` `Drone.java#dropOrLight` «lit, a knock breaks it» |
 | Г6 | Петарда, дым, Flame Trap | ❔ | `Payload.java` `FPV_Boom.lua#at` «a firecracker cares for its fuse» |
 | Г7 | Noise Maker, Alarm Clock, Siren: тумблер вверх — через 5 с звучит минуту прямо с дрона, вниз — замолчал; можно оставить и выйти; уводят зомби | 🔧 | `Payload.java` «an alarm made live rings in five seconds» `FPV_Boom.lua#ring` «rings for a minute and does not go off» |
-| Г8 | С грузом тяжелее | ❔ | «with a pipe bomb on it climbs slower» |
+| Г8 | С грузом тяжелее | ✅ 27.11 `62fe9e3` | «with a pipe bomb on it climbs slower» |
 | Г9 | Клавиша Payload (по умолчанию не назначена): на земле вешает груз, в полёте взводит, не теряет | 🔧 | `FPV_OSD.lua#nextPayload` «F6 hangs it on the ground and makes it live in the air» |
 | Г10 | Один тумблер на всё: Kamikaze — взводит, взрыв от удара; Drop (Lifter) — сбрасывает, и груз уже активен (горит, звенит); положение 1 — выключено, 3 — включено | ✅ 25.11 `7899f85` | `Drone.java#oneSwitch` `Drone.java#oneControl` `Drone.java#payloadSwitch` «: a switch left up at take-off lets nothing go» «: and it leaves live» |
 | Г11 | Взвод сразу, как щёлкнул: не раньше 2 с от вылета и не ближе 3 м, дальше без задержки | 🔧 | `Drone.java#payloadFromPilot` `Drone.java#armWait` «: and in the first two seconds it is refused» |
@@ -143,12 +145,13 @@
 
 | № | Что должно быть | В игре | Следит |
 |---|---|---|---|
-| Н1 | Очки надеваются, ПКМ поднимает и опускает | ❔ | `FPV_Wear.lua#swap` `FPVDrone_gear.txt` «models, textures, worn things and items are named» |
+| Н1 | Очки надеваются, ПКМ поднимает и опускает | ✅ 27.11 `62fe9e3` | `FPV_Wear.lua#swap` `FPVDrone_gear.txt` «models, textures, worn things and items are named» |
 | Н2 | Controller на шее и в руках, сидит на куртке и разгрузке | ❔ | `FPV_Wear.lua#swap` `FPVDrone_gear.txt` |
 | Н3 | Вылет ждёт, пока очки опустятся; без снаряжения не ждёт | ❔ | `FPV_Wear.lua#out` «with goggles on, the drone waits for them» |
 | Н4 | Анимации пилота: стоя, сидя, в кресле, лёжа | 🔧 | `FPV_Wear.lua#animEvent` `FPV_Wear.lua#update` «animations have the mesh the game asks for» «on, flying, off, and it ends» |
 | Н5 | Дроны на рюкзаке: место подогнано под каждую сумку | ❔ | `FPV_Gear.lua` `FPV_BackData.lua` «every place on every bag has an attachment» |
 | Н6 | «Прицепить» без рюкзака говорит, что нужен рюкзак | ❔ | `FPV_Wear.lua` «with nowhere to hang it the menu says» |
+| Н7 | Дрон виден в руке | ❌ 27.11: в руке модели нет (DVD может сделать позу в Blender) | `FPV_Wear.lua` |
 
 ## Пульт и F10
 
@@ -179,9 +182,9 @@
 | Т2 | Погода переключается | 🔧 | `FPV_Debug.lua#weather` |
 | Т3 | Зоны столкновений видно | 🔧 | `FPV_Debug.lua#draw` `Overlay.java` «a point straight ahead lands in the middle» |
 | Т4 | Вид со стороны, бесконечная батарея, дрон с бомбой | ❔ | `FPV_Debug.lua#watchToggle` `FPV_Debug.lua#endlessToggle` `FPV_Debug.lua#bomber` |
-| Т5 | Всё снаряжение в инвентарь одной кнопкой | ❔ | `FPV_Wear.lua#giveAll` |
+| Т5 | Всё снаряжение в инвентарь одной кнопкой | 🔧 27.11: не было рюкзака — теперь выдаётся школьный | `FPV_Wear.lua#giveAll` |
 | Т6 | Чёрный ящик пишет полёт и не тормозит игру | 🔧 | `Recorder.java` «the black box wrote a file» |
-| Т7 | Кнопка «зомби слышат, но не видят меня»: Ghost самой игры, зомби идут на звук дрона и не трогают пилота | ❔ | `FPV_Debug.lua#ghostToggle` `FPV_Debug.lua#ghost` «the bench's ghost is the game's own» |
+| Т7 | Кнопка «зомби слышат, но не видят меня»: Ghost самой игры, зомби идут на звук дрона и не трогают пилота | 🔧 27.11: в Ghost зомби не слышали дрон — звук был от персонажа; теперь ничей | `FPV_Debug.lua#ghostToggle` `FPV_Debug.lua#ghost` «the bench's ghost is the game's own» |
 
 ## Поставка
 

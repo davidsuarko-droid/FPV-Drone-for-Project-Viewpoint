@@ -241,5 +241,6 @@ FPVWear.ALL = { "FPVBleatley", "FPVTablas", "FPVPillBody", "FPVGoggles", "FPVCon
 function FPVWear.giveAll()
     local inv = getPlayer():getInventory()
     for _, name in ipairs(FPVWear.ALL) do inv:AddItem("Base." .. name) end
-    return #FPVWear.ALL
+    inv:AddItem("Base.Bag_Schoolbag")             -- something to hang them on
+    return #FPVWear.ALL + 1
 end

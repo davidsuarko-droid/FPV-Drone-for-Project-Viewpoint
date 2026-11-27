@@ -775,7 +775,8 @@ function FPVOsd:render()
     -- Blinking once the pack is spent. A gauge that only changes colour is a gauge you stop
     -- seeing; movement is what the eye catches without being asked to look.
     local sagging = T.volts / cells < 3.4
-    if not spent or (getTimestampMs() % 700) < 450 then
+    -- From low, not from spent: by spent the thrust had already gone, and nothing had blinked.
+    if not tired or (getTimestampMs() % 700) < 450 then
         self:battery(x0, by, bw, bh, charge, dip, tired, sagging)
     end
     -- And the same thing as a figure, over the gauge.
@@ -790,7 +791,7 @@ function FPVOsd:render()
     -- read; a number that flashes is noticed without being read.
     -- The number is the rested voltage, so it does not jump about under the throttle; it turns
     -- red while the pack is being dragged down, which is the honest way to show a hard pull.
-    if not spent or (getTimestampMs() % 700) < 450 then
+    if not tired or (getTimestampMs() % 700) < 450 then
         put(string.format("%.2fV", cell), x0 + bw + r * 0.5, by + bh * 0.1, r, tired or sagging)
     end
     -- The pack's own voltage is not drawn, on purpose. It is real and it is useful - four
@@ -1987,10 +1988,12 @@ function FPVDrone.motorNoise(x, y, level, thr)
     local radius = math.floor(6 + 40 * thr / 100)
     x, y, level = math.floor(x), math.floor(y), math.floor(level)
     local ok = pcall(function()
-        getWorldSoundManager():addSound(getPlayer(), x, y, level, radius, radius,
+        -- From nobody: the sound is the drone's, not the pilot's. Put on the pilot it went with
+        -- him into the game's Ghost, and the bench's "they hear the drone, not me" heard nothing.
+        getWorldSoundManager():addSound(nil, x, y, level, radius, radius,
                                         false, 0, 1, false, true, false, false, true)
     end)
-    if not ok then pcall(addSound, getPlayer(), x, y, level, radius, radius) end
+    if not ok then pcall(addSound, nil, x, y, level, radius, radius) end
 end
 
 local function onStart()

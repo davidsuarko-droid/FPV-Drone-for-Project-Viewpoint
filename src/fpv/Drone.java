@@ -933,7 +933,8 @@ public final class Drone {
     public static String dropAim() {
         StringBuilder b = new StringBuilder();
         if (!flying) return "";
-        if (payload >= 1) {
+        // Where it would fall only for a charge that is let go: a Kamikaze's goes where the drone goes.
+        if (payload >= 1 && dropper) {
             double[] aim = aimPoint();
             if (aim != null) {
                 place(b, "aim", aim[0], aim[1], aim[2]);

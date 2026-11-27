@@ -61,7 +61,9 @@ public final class Entry implements Addon {
            .section("Rates")
            .setting("rateRoll").setting("ratePitch").setting("rateYaw")
            .setting("centreSens").setting("expo").setting("deadband").setting("maxLean").setting("mirrorRoll")
-           .setting("modeSwitchCamera").setting("allow3D")
+           .setting("modeSwitchCamera")
+           // ponytail: 3D is in the code and off the page (DVD 27.11.2026: Angle and Acro first);
+           // whoever wants it puts allow3D=true in the settings file, or back on this page.
            .section("Pack and link")
            .setting("cells").setting("capacity").setting("packR").setting("maxAmps")
            .setting("range")
