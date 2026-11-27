@@ -52,6 +52,7 @@ public final class InputTest {
         oneSwitchForAllOfIt();
         oneFlickIsOneCommand();
         theRadioThatCameBack();
+        theDeviceChosen();
         anyRadioIsLaidOut();
         twoFunctionsOnOneSwitch();
         aFunctionCanBeTakenOff();
@@ -458,6 +459,29 @@ public final class InputTest {
         r.fresh = false;
         r.jid = jid; r.count = count;
         r.load(was);
+    }
+
+    /** Both plugged in, and the pilot says which: the other one does not fly it. */
+    private static void theDeviceChosen() {
+        Radio r = Drone.radio;
+        int wasJid = r.jid;
+        String wasName = r.name;
+        String[] pad = {"Xbox pad", "EdgeTX"};
+        int[] six = {16, 8};
+        check("a gamepad chosen by hand beats the radio", Radio.choose(pad, six, "", "Xbox pad") == 0);
+        r.jid = 1; r.name = "EdgeTX";
+        r.pick("Xbox pad");
+        check("choosing the gamepad lets go of the radio it was on", r.jid == -1 && "Xbox pad".equals(r.picked()));
+        r.jid = 0; r.name = "Xbox pad";
+        r.pick("Xbox pad");
+        check("and choosing the one it is on keeps it", r.jid == 0);
+        r.pick("keyboard");
+        r.jid = 0;
+        r.poll();
+        check("the keyboard chosen, nothing plugged in is taken", !r.connected());
+        r.pick("");
+        check("and back to any", "".equals(r.picked()));
+        r.jid = wasJid; r.name = wasName;
     }
 
     /** The cable out and in: the pilot's radio is waited for, and its switches are not flicks. */

@@ -433,6 +433,7 @@ public final class Drone {
     public static void attach(Object contextObject) {
         ctx = (AddonContext) contextObject;
         readSettings();
+        loadPick();
         // Every key needs its own notice: subscribing to one of them means the rest only take
         // effect after a restart, which is how the reverse switches looked broken.
         for (String key : SETTING_KEYS) {
@@ -1773,12 +1774,33 @@ public final class Drone {
      * the game is running, and this is what saves a restart after every change: run it, press
      * the button in the settings window, and the new channels and directions are live.
      */
+    private static java.nio.file.Path zomboidFile(String file) {
+        String home = System.getenv("ZOMBOID_FOLDER");
+        return home != null && !home.isEmpty()
+                ? java.nio.file.Paths.get(home, file)
+                : java.nio.file.Paths.get(System.getProperty("user.home"), "Zomboid", file);
+    }
+
+    /** The device the pilot chose, kept for the next session. See Radio.pick. */
+    public static void pickDevice(String pick) {
+        radio.pick(pick);
+        try {
+            java.nio.file.Files.write(zomboidFile("fpv-device.cfg"),
+                    radio.picked().getBytes(java.nio.charset.StandardCharsets.UTF_8));
+        } catch (Throwable t) { Main.warn("cannot keep the device choice (" + t + ")"); }
+    }
+
+    private static void loadPick() {
+        try {
+            java.nio.file.Path p = zomboidFile("fpv-device.cfg");
+            if (java.nio.file.Files.exists(p))
+                radio.pick(new String(java.nio.file.Files.readAllBytes(p), java.nio.charset.StandardCharsets.UTF_8));
+        } catch (Throwable t) { Main.warn("cannot read the device choice (" + t + ")"); }
+    }
+
     public static String reloadCalibration() {
         try {
-            String home = System.getenv("ZOMBOID_FOLDER");
-            java.nio.file.Path p = home != null && !home.isEmpty()
-                    ? java.nio.file.Paths.get(home, "fpv-radio.cfg")
-                    : java.nio.file.Paths.get(System.getProperty("user.home"), "Zomboid", "fpv-radio.cfg");
+            java.nio.file.Path p = zomboidFile("fpv-radio.cfg");
             if (!java.nio.file.Files.exists(p)) return "no file at " + p;
             radio.load(new String(java.nio.file.Files.readAllBytes(p),
                     java.nio.charset.StandardCharsets.UTF_8));

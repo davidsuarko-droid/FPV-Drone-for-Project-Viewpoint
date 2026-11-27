@@ -161,6 +161,14 @@ local function snapshot()
     return out
 end
 
+--- Cut to fit a width, with an ellipsis: a device name is whatever its maker typed.
+local function fit(s, w)
+    s = tostring(s or "")
+    if measure(s) <= w then return s end
+    while #s > 1 and measure(s .. "...") > w do s = string.sub(s, 1, -2) end
+    return s .. "..."
+end
+
 local function num(diag, key, fallback)
     return tonumber(diag[key] or "") or fallback
 end
@@ -373,6 +381,24 @@ function FPVSetup:onFreshPack() FPVDebug.freshPack() end
 function FPVSetup:onUncrash() FPVDebug.uncrash() end
 function FPVSetup:onEndless() FPVDebug.endlessToggle() end
 function FPVSetup:onGhost() FPVDebug.ghostToggle() end
+
+--- The next device to fly on: whatever is found, then each one plugged in, then the keyboard,
+--- and round again. One that was chosen and then unplugged starts the round over.
+function FPVSetup.nextDevice(pick, list)
+    local order = { "" }
+    for _, n in ipairs((splitOn(list or "", "|"))) do
+        if n ~= "" then order[#order + 1] = n end
+    end
+    order[#order + 1] = "keyboard"
+    for i, v in ipairs(order) do
+        if v == pick then return order[i % #order + 1] end
+    end
+    return ""
+end
+
+function FPVSetup:onDevice()
+    FPVDroneJ.pickDevice(FPVSetup.nextDevice(FPVDroneJ.pickedDevice() or "", FPVDroneJ.devices() or ""))
+end
 function FPVSetup:onGive()
     FPVDebug.note = getText("UI_FPV_DebugGiven", FPVWear.giveAll())
 end
@@ -472,13 +498,21 @@ function FPVSetup:nav(diag)
     y = y + 14
     self:rule(NAV_X + 6, NAV_W - 12, y, getText("UI_FPV_GroupRadio"))
     y = y + LINE + 4
+    local pick = tostring(FPVDroneJ.pickedDevice() or "")
     local dev = diag and diag["dev"] or ""
-    if dev == "" or dev == "none" then dev = getText("UI_FPV_NoRadio") end
-    self:say(dev, NAV_X + 8, y, dev ~= getText("UI_FPV_NoRadio"))
+    local found = not (dev == "" or dev == "none")
+    if pick == "keyboard" then dev = getText("UI_FPV_PickKeyboard")
+    elseif not found then dev = getText(pick == "" and "UI_FPV_NoRadio" or "UI_FPV_PickGone") end
+    self:say(fit(dev, NAV_W - 16), NAV_X + 8, y, found or pick == "keyboard")
     y = y + LINE
     self:say(getText("UI_FPV_Axes", math.floor(num(diag or {}, "axes", 0))), NAV_X + 8, y, false, 0.9)
     y = y + LINE
     self:say(getText("UI_FPV_Buttons", math.floor(num(diag or {}, "btns", 0))), NAV_X + 8, y, false, 0.9)
+    -- What to fly on, pressed round: any, each one plugged in, the keyboard.
+    y = y + LINE + 4
+    local label = pick == "" and getText("UI_FPV_PickAuto")
+            or pick == "keyboard" and getText("UI_FPV_PickKeyboard") or pick
+    self:action("device", NAV_X + 6, y, fit(label, NAV_W - 40), FPVSetup.onDevice)
 
     -- Said once, where it cannot be missed, rather than left to be guessed from empty pages.
     if not self.ready then

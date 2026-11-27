@@ -499,6 +499,11 @@ public final class LuaSmokeTest {
                 "for i = 1, 4 do w:render(); hit('key' .. i) end",
                 "w.page = 3",
                 "w:render(); hit('again'); w:render()",
+                // What to fly on, pressed round: any, each one plugged in, the keyboard, any.
+                "local seen = {}",
+                "for i = 1, 4 do w:render(); hit('device'); seen[i] = FPVDroneJ.pickedDevice() end",
+                "__devices = table.concat(seen, '>')",
+                "__gone = FPVSetup.nextDevice('Unplugged', 'EdgeTX|')",
                 "w:onClose()",
                 // And now the same window in a game with no addon attached: Viewpoint not
                 // running, nothing to fly, every call answering an empty string. This is the
@@ -525,6 +530,9 @@ public final class LuaSmokeTest {
                 "__setupPages = 6",
                 "__setupClosed = FPVSetup.instance == nil"),
             "the setup window: open, draw every page, press every target, close");
+        check("the device button goes round, any, the radio, the gamepad, the keyboard: " + rawget.invoke(env, "__devices"),
+                "RADIOMASTER SIM>Xbox Controller>keyboard>".equals(rawget.invoke(env, "__devices")));
+        check("and one chosen then unplugged starts the round over", "".equals(rawget.invoke(env, "__gone")));
         Object pages = rawget.invoke(env, "__setupPages");
         check("the setup window drew all six of its pages twice over",
                 pages instanceof Double && ((Double) pages) == 6);
@@ -654,6 +662,9 @@ public final class LuaSmokeTest {
              + "  worldFacts = function(_, _, _, _, e) __edges = e end,\n"
              + "  radioStatus = function() return 'no radio' end,\n"
              + "  keyboardMode = function() return true end,\n"
+             + "  devices = function() return 'RADIOMASTER SIM|Xbox Controller|' end,\n"
+             + "  pickedDevice = function() return __pick or '' end,\n"
+             + "  pickDevice = function(p) __pick = p end,\n"
              + "  takeCalibration = function() return '' end,\n"
              + "}, { __index = function() return function() return 0 end end })\n";
     }

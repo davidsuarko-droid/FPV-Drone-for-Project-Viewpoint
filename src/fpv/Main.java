@@ -34,10 +34,10 @@ public final class Main {
      * and a version that lies is worse than no version at all.
      */
     /** Series and build count, written here by build.ps1. Do not edit by hand. */
-    public static final String VERSION = "0.5.204";
+    public static final String VERSION = "0.5.206";
 
     /** The commit it was built from, with a + if the working copy had changes. */
-    public static final String BUILD = "6201eb2+";
+    public static final String BUILD = "1bf6ef4+";
     private static boolean attached;
 
     public static void main(String[] args) {
@@ -513,6 +513,19 @@ public final class Main {
     }
 
     /** The calibration as text when there is a fresh one to write, otherwise empty. Lua saves it. */
+    /** For the setup window: what is plugged in, what was chosen, and choosing. See Radio.pick. */
+    public static String devices() {
+        try { return Drone.radio.devices(); } catch (Throwable t) { error("devices", t); return ""; }
+    }
+
+    public static String pickedDevice() {
+        try { return Drone.radio.picked(); } catch (Throwable t) { return ""; }
+    }
+
+    public static void pickDevice(Object pick) {
+        try { Drone.pickDevice(pick == null ? "" : pick.toString()); } catch (Throwable t) { error("pickDevice", t); }
+    }
+
     public static String takeCalibration() {
         try {
             if (!calibrationToSave) return "";

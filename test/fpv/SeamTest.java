@@ -58,7 +58,32 @@ public final class SeamTest {
         everyFileNamedIsThere();
         if (args.length > 0) theGameHasWhatTheBoomsName(Path.of(args[0]), lua);
         everyDefaultMatchesTheCode();
+        everyHookTargetIsDeclared();
         System.out.println("SeamTest: " + checks + " checks passed");
+    }
+
+    /**
+     * A hook on a class that addon.properties does not list in hooks.targets is not a hook that
+     * fails: Viewpoint refuses the addon whole, and the pilot has no drone at all (0.5.204).
+     */
+    private static void everyHookTargetIsDeclared() throws Exception {
+        String props = Files.readString(Path.of("mod", "42", "media", "viewpoint", "addons", "fpv-drone", "addon.properties"));
+        java.util.regex.Matcher t = java.util.regex.Pattern.compile("(?m)^hooks\\.targets=(.*)$").matcher(props);
+        java.util.Set<String> listed = new java.util.HashSet<>();
+        if (t.find()) for (String c : t.group(1).split(",")) listed.add(c.trim());
+        int hooks = 0;
+        try (java.util.stream.Stream<Path> all = Files.list(Path.of("src", "fpvaddon"))) {
+            for (Path p : all.toList()) {
+                java.util.regex.Matcher m = java.util.regex.Pattern.compile("@Hook\\.\\w+\\(\\s*target\\s*=\\s*\"([^\"]+)\"")
+                        .matcher(Files.readString(p));
+                while (m.find()) {
+                    hooks++;
+                    check("hooks.targets in addon.properties lists " + m.group(1), listed.contains(m.group(1)));
+                }
+            }
+        }
+        check("and the hooks were found to be checked: " + hooks, hooks > 0);
+        check("and hooks is among the permissions", props.matches("(?s).*\\npermissions=[^\\n]*\\bhooks\\b.*"));
     }
 
     /**

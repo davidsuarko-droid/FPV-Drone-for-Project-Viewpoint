@@ -341,8 +341,55 @@ public final class Radio {
     /** Set when a device is picked up: where its switches stand is where they stand, not a flick. */
     boolean fresh;
 
+    /**
+     * What the pilot chose in the setup window: "" is whatever is found, as before; KEYBOARD is no
+     * device at all, with the radio still plugged in; anything else is a device by its name, and
+     * nothing else flies the drone while it is away (DVD 27.11.2026: a radio and a gamepad both
+     * plugged in, and pulling a cable out to choose is no way to choose).
+     */
+    static final String KEYBOARD = "keyboard";
+    private String pick = "";
+    private String devices = "";
+    private long devicesAt;
+
+    public String picked() { return pick; }
+
+    public void pick(String p) {
+        pick = p == null ? "" : p.trim();
+        held = KEYBOARD.equals(pick) ? "" : pick;
+        if (jid >= 0 && !pick.equals(name)) {
+            lost(pick.isEmpty() ? "chose any device" : "chose " + pick);
+            jid = -1;
+            name = "";
+        }
+        nextSearch = 0;
+        Main.info("device: " + (pick.isEmpty() ? "any" : pick));
+    }
+
+    /** What is plugged in that could fly it, "name|name|", asked of the system once a second. */
+    public String devices() {
+        long now = System.currentTimeMillis();
+        if (now < devicesAt) return devices;
+        devicesAt = now + 1000;
+        StringBuilder b = new StringBuilder();
+        try {
+            if (glfw()) {
+                for (int j = 0; j < MAX_JOY; j++) {
+                    if (!present(j)) continue;
+                    FloatBuffer axes = axesOf(j);
+                    if (axes == null || axes.remaining() < 4) continue;      // the same test as find()
+                    String n = nameOf(j).replace('|', ' ') + '|';
+                    if (b.indexOf(n) < 0) b.append(n);                       // two of a name are one choice
+                }
+            }
+        } catch (Throwable t) { /* nothing listed, the keyboard is still there */ }
+        devices = b.toString();
+        return devices;
+    }
+
     /** Called once per frame. Finds the radio, reads its channels, keeps the calibration going. */
     public void poll() {
+        if (KEYBOARD.equals(pick)) { usable = true; jid = -1; return; }
         if (!glfw()) { usable = false; jid = -1; return; }
         try {
             if (jid < 0 || !present(jid)) {
@@ -353,7 +400,7 @@ public final class Radio {
                 if (now < nextSearch) { usable = true; return; }
                 nextSearch = now + 1000;
                 find();
-            } else if (forceJid < 0 && !wantDevice.isEmpty() && !wantDevice.equals(name)
+            } else if (forceJid < 0 && pick.isEmpty() && !wantDevice.isEmpty() && !wantDevice.equals(name)
                     && System.currentTimeMillis() >= nextSearch) {
                 // On something else because the calibrated one was not there. It may be now.
                 nextSearch = System.currentTimeMillis() + 1000;
