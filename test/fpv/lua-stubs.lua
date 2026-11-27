@@ -331,6 +331,7 @@ end
 
 getTexture = function() return nil end
 getText = function(key) return key end
+getTextOrNull = function(key) return key end
 getTimestampMs = function() return 1000 end
 isClient = no
 isKeyDown = no

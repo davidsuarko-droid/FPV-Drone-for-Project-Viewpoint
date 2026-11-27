@@ -444,6 +444,11 @@ public final class LuaSmokeTest {
                 + "for _, h in ipairs(__handlers) do if h.name == 'OnFillInventoryObjectContextMenu' then h.fn(0, {}, {}) end end "
                 + "FPVTape.inventoryMenu = was __reread = (#__handlers == __before and got) and 1 or 0", "reread");
         check("a file read again is not hooked in twice, and the newest code answers", is("__reread", 1));
+        run("local n = 0 for _, d in ipairs(ISHotbarAttachDefinition) do if d.type:find('^FPV_') then n = n + 1 end end __slots = n", "slots");
+        run(Files.readString(root.resolve("mod/42/media/lua/client/FPV_Wear.lua"), StandardCharsets.UTF_8), "FPV_Wear again");
+        run("local n, named = 0, true for _, d in ipairs(ISHotbarAttachDefinition) do if d.type:find('^FPV_') then n = n + 1 "
+                + "named = named and d.name == 'UI_FPV_SlotOn' end end __slots2 = (n == __slots and n > 0 and named) and 1 or 0", "slots again");
+        check("the backpack's slots are named by the bag and what goes there, and not added twice", is("__slots2", 1));
 
         // One drone, and the same one: in the bag, in the air, on the floor, in the next session.
         run(String.join("\n",
@@ -536,7 +541,8 @@ public final class LuaSmokeTest {
                 "FPVDrone.flyThis(whoop) tick() ok('picked on the floor, it goes before the bag', fly and where == '9.5,9.5,0' and #bag == 1)",
                 "ok('and flies as a Tinywhoop', built == 'UI_FPV_BuildWhoop')",
                 "fly = false at = '9.5,9.5,0,0,0,0,0,0' tick() built = nil",
-                "FPVDrone.flyThis(five) tick() ok('the 5\" picked next leaves the whoop lying', fly and #bag == 0 and square(9, 9, 0).on[1]:getItem() == whoop)",
+                "p.getPrimaryHandItem = function() return five end p.getSecondaryHandItem = function() return nil end FPVDrone.goOut() tick() p.getPrimaryHandItem = function() return nil end",
+                "ok('the 5\" in the hand goes, and the whoop lying connected stays lying', fly and #bag == 0 and square(9, 9, 0).on[1]:getItem() == whoop)",
                 "ok('and is a 5\" again', built == 'UI_FPV_BuildStock')",
                 "fly = false at = '' tick() built = nil bag = { newItem() } FPVDrone.sendUp(p, 0) tick() ok('a 5\" after a 5\" keeps its build', built == nil)",
                 "fly = false at = '' tick()",

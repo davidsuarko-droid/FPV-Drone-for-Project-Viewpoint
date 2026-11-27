@@ -1084,6 +1084,17 @@ FPVDrone = FPVDrone or {}
 --- Which drone that is, is FPV_Thing.lua's to say.
 function FPVDrone.goOut()
     local p = getPlayer()
+    -- A drone in the hands is the one meant (DVD 27.11.2026: with one lying connected, F8 sent
+    -- that one up instead). flyThis lets go of the lying one and comes back here.
+    if p and not FPVDrone.want and ((FPVDroneJ.parkedAt and FPVDroneJ.parkedAt()) or "") ~= "" and FPVDrone.flyThis then
+        for _, h in ipairs({ p:getPrimaryHandItem(), p:getSecondaryHandItem() }) do
+            if h and FPVTape and (FPVTape.DRONES[h:getFullType()] or h:getFullType() == "Base.FPVTablas"
+                    or h:getFullType() == "Base.FPVPillBody") then
+                FPVDrone.flyThis(h)
+                return
+            end
+        end
+    end
     local ok, how = pcall(function() return p and FPVDrone.nextLaunch and FPVDrone.nextLaunch(p) end)
     if not ok then how = nil end
     local function go()

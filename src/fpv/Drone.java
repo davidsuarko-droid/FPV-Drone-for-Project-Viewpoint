@@ -1636,7 +1636,8 @@ public final class Drone {
      * sticks sorted the moment the goggles come down.
      */
     public static synchronized void launchFromHand(double x, double y, double level, double yawDeg, double upM) {
-        launch(x, y, level, yawDeg);
+        // Turned round, its camera on the pilot (DVD 27.11.2026): flying off, you see yourself.
+        launch(x, y, level, yawDeg + 180);
         quad.pos[2] = upM;
         quad.updatePose();
         setArmed(true, "off the hand");

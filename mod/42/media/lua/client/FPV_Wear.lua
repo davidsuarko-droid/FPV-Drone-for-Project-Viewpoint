@@ -80,6 +80,16 @@ function ISFPVPilot:start()
     else
         self:onPart()
     end
+    if self.launch and self.launch.kind == "whoop" then self:handHolds() end
+end
+
+--- What is thrown or put down is drawn in the hand that has it until it is let go: the action's
+--- own hands would otherwise be empty from the first frame (DVD 27.11.2026).
+function ISFPVPilot:handHolds()
+    pcall(function()
+        if self.launch.side == "L" then self:setOverrideHandModels(nil, self.launch.item)
+        else self:setOverrideHandModels(self.launch.item, nil) end
+    end)
 end
 
 function ISFPVPilot:onPart()
@@ -91,13 +101,7 @@ end
 function ISFPVPilot:launchClip()
     local l = LAUNCH[self.launch.kind]
     self.part, self.until_ = "launch", getTimestampMs() + l.ms
-    -- What is put down is drawn in the hand that puts it down, wherever it came from.
-    if self.launch.kind == "place5" then
-        pcall(function()
-            if self.launch.side == "L" then self:setOverrideHandModels(nil, self.launch.item)
-            else self:setOverrideHandModels(self.launch.item, nil) end
-        end)
-    end
+    self:handHolds()
     self:setActionAnim(l.clip .. self.launch.side)
 end
 
@@ -214,11 +218,23 @@ end
 
 -- ---------------------------------------------------------------- on the backpack
 
---- The hotbar's slots, one for every place on every kind of bag.
+--- The hotbar's slots, one for every place on every kind of bag. Named by the bag and what goes
+--- there - "Школьный рюкзак: 5\" дрон" - not "Bleatley on Bleatley" (DVD 27.11.2026). Added once:
+--- the bench can read this file again.
+--- Words the game has not loaded yet (a file read again mid-game, before a restart) fall back
+--- to these rather than show their keys.
+local SLOT_WORDS = { drone = "5\" drone", whoop = "Tablas", whoop_orange = "PillBody" }
+local function slotName(place, bagName)
+    if not getTextOrNull("UI_FPV_SlotOn") then return (bagName or "backpack") .. ": " .. SLOT_WORDS[place] end
+    return getText("UI_FPV_SlotOn", bagName or getText("UI_FPV_SlotBag"), getText("UI_FPV_Slot_" .. place))
+end
+local had = {}
+for _, d in ipairs(ISHotbarAttachDefinition) do had[d.type] = d end
 for bag in pairs(FPVBackData) do
     for place, p in pairs(FPVGear.PLACES) do
         local id = FPVGear.slot(place, bag)
-        table.insert(ISHotbarAttachDefinition, { type = id, name = p.name, animset = "back", attachments = { [p.type] = id } })
+        if had[id] then had[id].name = slotName(place)
+        else table.insert(ISHotbarAttachDefinition, { type = id, name = slotName(place), animset = "back", attachments = { [p.type] = id } }) end
     end
 end
 
@@ -270,6 +286,13 @@ function FPVWear.backpack(p)
             if FPVGear.model(place, kind, p:isFemale()) ~= "" then list:add(FPVGear.slot(place, kind)) end
         end
         bag:setAttachmentsProvided(list)
+        -- The slots say which bag they are on.
+        for place in pairs(FPVGear.PLACES) do
+            local id = FPVGear.slot(place, kind)
+            for _, def in ipairs(ISHotbarAttachDefinition) do
+                if def.type == id then def.name = slotName(place, bag:getDisplayName()) end
+            end
+        end
         local hotbar = getPlayerHotbar(p:getPlayerNum())
         if hotbar then hotbar:refresh() end
         print("[FPVDrone] backpack: " .. kind)
