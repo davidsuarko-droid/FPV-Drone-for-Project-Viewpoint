@@ -97,6 +97,7 @@
 | З4 | Зомби слышат моторы, громче газ — дальше | ❔ | `FPV_OSD.lua#motorNoise` «full throttle is heard 46 squares off» |
 | З5 | Чужой дрон слышен на сервере | ❔ | `FPV_Net.lua#mine` `FPV_Net_Server.lua` «and over the wire too» |
 | З6 | Животные убегают от моторов; дикие слышат втрое дальше, домашние тоже пугаются | ❔ | `FPV_OSD.lua#motorNoise` «and animals are told» «that tells animals is still the one» |
+| З7 | Зомби вдали от персонажа в кадре дрона: двигаются ровно, не рывками «в 10 раз быстрее», не исчезают | 🔧 27.11: бегали рывками и пропадали — игра считала их невидимыми для персонажа; теперь вокруг дрона они видимы | `Sight.java#alpha` `Drone.java#nearDrone` «a zombie under the drone is in its picture» «updateAlpha(IFF)» |
 
 ## Модель
 
@@ -165,7 +166,7 @@
 | У10 | Кабель вынул и вставил: мод ждёт свой пульт, сам находит, дрон не запускается и не дёргается | 🔧 | `Radio.java#choose` `Radio.java#poll` `Drone.java#newRadio` «with its cable out nothing else flies the drone» «a switch that is up when the radio comes back» |
 | У11 | vJoy не берётся вместо пульта; vJoy или пульт, которых не трогали, не отнимают дрон у клавиатуры | 🔧 27.11: пульта не было, взялся vJoy с газом посередине — Arm не включался; теперь устройство летает, только когда его тронули (или оно выбрано / откалибровано) | `Radio.java#flies` «a device nobody has touched leaves the drone to the keys» `Radio.java#choose` «the calibrated radio is picked over vJoy» |
 | У12 | Мастер (F10): щёлкнул всем, предложена раскладка по тому, что пришло с любого пульта; принял — работает и сохранено | ❌ 26.11: Mode (ch8) щёлкал, мастер его не увидел; в логе теперь пишется, что он видел | `Survey.java` `Radio.java#applySurvey` `FPV_Setup.lua#wizardPage` «a T8L: » «a button is never the Arm» «the wizard is used only when it has found something» |
-| У16 | Каналы из F10 остаются после перезапуска: Mode на 8-й оси не возвращается на 6 со страницы настроек Viewpoint | ❔ | `Drone.java#pageChannel` `Radio.java#fromFile` «once F10 or its file has, the page does not move it» |
+| У16 | Каналы из F10 остаются после перезапуска: Mode на 8-й оси не возвращается на 6 со страницы настроек Viewpoint | ❔ | `Drone.java#pageChannel` `Radio.java#load` «once F10 or its file has, the page does not move it» |
 | У13 | Пока назначаешь тумблер или идёт мастер, дрон на него не отвечает | 🔧 | `Drone.java#onFrame` `Radio.java#endSurvey` «and nobody has flicked anything» |
 
 ## Отладка

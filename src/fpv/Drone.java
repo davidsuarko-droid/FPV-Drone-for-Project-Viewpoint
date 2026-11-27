@@ -1775,6 +1775,17 @@ public final class Drone {
     public static boolean flying() { return flying; }
 
     /**
+     * Whether a thing at these game coordinates is in the drone's picture: thirty squares round it,
+     * two floors up or down. The game decides what is seen from where the character stands, and
+     * fades out and half-animates everything else - see fpvaddon.Sight.
+     */
+    public static boolean nearDrone(double x, double y, double z) {
+        if (!flying) return false;
+        double dx = x - droneSquareX(), dy = y - droneSquareY();
+        return dx * dx + dy * dy <= 30 * 30 && Math.abs(z - droneAltM() / LEVEL_M) <= 2;
+    }
+
+    /**
      * Read the calibration file again, right now. The wizard outside the game writes it while
      * the game is running, and this is what saves a restart after every change: run it, press
      * the button in the settings window, and the new channels and directions are live.

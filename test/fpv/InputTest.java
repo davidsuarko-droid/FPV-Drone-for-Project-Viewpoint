@@ -55,6 +55,7 @@ public final class InputTest {
         theDeviceChosen();
         anUntouchedDeviceDoesNotFly();
         theFileBeatsThePage();
+        whatTheDroneSees();
         theKeyboardTrigger();
         anyRadioIsLaidOut();
         twoFunctionsOnOneSwitch();
@@ -462,6 +463,17 @@ public final class InputTest {
         r.fresh = false;
         r.jid = jid; r.count = count;
         r.load(was);
+    }
+
+    /** fpvaddon.Sight: thirty squares round the drone and two floors either way count as seen. */
+    private static void whatTheDroneSees() {
+        Drone.launch(100, 100, 0, 0);
+        double x = Drone.droneSquareX(), y = Drone.droneSquareY();
+        check("a zombie under the drone is in its picture", Drone.nearDrone(x + 5, y - 5, 0));
+        check("one forty squares off is not", !Drone.nearDrone(x + 40, y, 0));
+        check("nor one three floors up", !Drone.nearDrone(x, y, 3));
+        Drone.land();
+        check("and on the ground the drone sees nothing", !Drone.nearDrone(x, y, 0));
     }
 
     /** Mode on channel 8 from F10, and the settings page still saying 6 from long ago. */

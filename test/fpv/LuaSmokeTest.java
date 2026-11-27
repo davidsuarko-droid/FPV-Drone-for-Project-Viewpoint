@@ -218,6 +218,16 @@ public final class LuaSmokeTest {
         for (Object c : mode.getReturnType().getEnumConstants()) none |= String.valueOf(c).equals("NONE");
         check("the character still asks getInputMode which keys are its own, and NONE is an answer",
                 mode.getReturnType().getName().equals("zombie.characters.CharacterInputMode") && none);
+        // fpvaddon.Sight: the zombie's alpha is still worked out per player here, and can be set.
+        Class<?> zed = Class.forName("zombie.characters.IsoZombie");
+        boolean alphaHook = false;
+        for (Class<?> c = zed; c != null; c = c.getSuperclass())
+            for (java.lang.reflect.Method m : c.getDeclaredMethods())
+                alphaHook |= m.getName().equals("updateAlpha") && java.util.Arrays.equals(m.getParameterTypes(),
+                        new Class<?>[] { int.class, float.class, float.class }) && c == zed;
+        check("a zombie still works out its own alpha, updateAlpha(IFF), and can be given one",
+                alphaHook && zed.getMethod("setAlphaAndTarget", int.class, float.class) != null
+                        && zed.getMethod("getX") != null && zed.getMethod("getZ") != null);
         run("local was = FPVDebug.ghost() FPVDebug.ghostToggle() "
                 + "__ghost = (FPVDebug.ghost() ~= was and getPlayer():isGhostMode() == FPVDebug.ghost()) and 1 or 0 "
                 + "FPVDebug.ghostToggle()", "ghost");
