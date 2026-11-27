@@ -327,6 +327,7 @@ isClient = no
 isKeyDown = no
 getMouseX = function() return __mouseX or 800 end
 isMouseButtonDown = function(b) return __click == b end
+getItemNameFromFullType = function(t) return "name of " .. t end
 setMouseXY = function(x) __mouseX = x end
 sendClientCommand = nothing
 addSound = nothing

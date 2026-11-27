@@ -91,6 +91,20 @@ local function remember()
     md.fpvStale = stale
 end
 
+--- Named for what hangs under it: 5" дрон с коктейлем Молотова, and plain again without
+--- (DVD 27.11.2026). The grammar is in UI.json, the game's own names would read "с Коктейль".
+function FPVDrone.rename(item, kind)
+    if not item or not item.setName then return end
+    local short = string.gsub(item:getFullType(), "^Base%.", "")
+    if kind and kind > 0 then
+        item:setName(getText("UI_FPV_Named", getText("UI_FPV_Size_" .. short), getText("UI_FPV_With" .. math.floor(kind))))
+        item:setCustomName(true)
+    else
+        item:setName(getItemNameFromFullType(item:getFullType()))
+        item:setCustomName(false)
+    end
+end
+
 --- Put down where Java says it lies. False when the square is not there yet.
 local function putDown(at)
     local n = {}
@@ -106,6 +120,7 @@ local function putDown(at)
     local id = idOf(item)
     local state = FPVDroneJ.state()
     item:getModData().fpvState = state
+    FPVDrone.rename(item, FPVDroneJ.loadKind and FPVDroneJ.loadKind() or 0)
     -- The item is asked for its world object, not AddWorldInventoryItem: that returns a ComboItem.
     sq:AddWorldInventoryItem(item, x - math.floor(x), y - math.floor(y), n[8] or 0)
     -- The way it lay: three turns Java worked out, see Drone.itemTurn. Left alone, the game lays

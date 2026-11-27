@@ -749,6 +749,8 @@ public final class Drone {
     private static int chosen = 1;
     private static boolean lying;                 // the loose one has landed and has not gone off
 
+    static int loadKind() { return payload > 0 ? charge.kind : 0; }
+
     static void choose(int kind) { if (kind > 0 && kind < Payload.KINDS.length) chosen = kind; }
 
     /** Where the one aboard is: the drone, or where the drone lies. East, north, metres up. */

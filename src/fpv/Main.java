@@ -34,10 +34,10 @@ public final class Main {
      * and a version that lies is worse than no version at all.
      */
     /** Series and build count, written here by build.ps1. Do not edit by hand. */
-    public static final String VERSION = "0.5.220";
+    public static final String VERSION = "0.5.221";
 
     /** The commit it was built from, with a + if the working copy had changes. */
-    public static final String BUILD = "6d0c298+";
+    public static final String BUILD = "69f2639+";
     private static boolean attached;
 
     public static void main(String[] args) {
@@ -273,6 +273,11 @@ public final class Main {
     /** What the next Payload is: a number in Payload.KINDS. */
     public static void choosePayload(Object kind) {
         try { Drone.choose((int) num(kind)); } catch (Throwable t) { error("choosePayload", t); }
+    }
+
+    /** What hangs under the drone now, by kind, 0 for nothing: the item is named for it. */
+    public static Double loadKind() {
+        try { return (double) Drone.loadKind(); } catch (Throwable t) { return 0d; }
     }
 
     /** A name for it, or "" past the last. */

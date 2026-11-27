@@ -398,7 +398,7 @@ public final class SeamTest {
             "addSound", "getWorldSoundManager", "getCell", "getClimateManager", "getCore", "getFileReader",
             "getFileWriter", "getPlayer", "getTexture", "getText", "getTimestampMs",
             "triggerEvent", "instanceof", "getPlayerHotbar", "getScriptManager",
-            "getGameTime", "getWorld", "instanceItem", "getRandomUUID", "sendRemoveItemFromContainer", "isClient", "isKeyDown", "getMouseX", "setMouseXY", "isMouseButtonDown", "ipairs",
+            "getGameTime", "getWorld", "instanceItem", "getRandomUUID", "sendRemoveItemFromContainer", "isClient", "isKeyDown", "getMouseX", "setMouseXY", "isMouseButtonDown", "getItemNameFromFullType", "ipairs",
             "getTextManager", "table", "math", "string", "HaloTextHelper",
             "pairs",
             "pcall", "print",

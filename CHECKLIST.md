@@ -123,6 +123,7 @@
 | Д7 | Перезашёл: дрон лежит, где оставил; вышел из игры в полёте — он в сумке | ❔ | `FPV_Thing.lua#wake` `Drone.java#forget` «another world: nothing lies there» |
 | Д8 | ПКМ по дрону на полу или в инвентаре — «Лететь на …»: взлетает этот, прежний остаётся лежать; Tablas и PillBody летают как Tinywhoop, Bleatley как 5" (сборка стенда сохраняется, пока тип не сменился) | 🔧 27.11: меню не было, летать умел только Bleatley | `FPV_Thing.lua#flyThis` `FPV_Thing.lua#become` `FPV_Thing.lua#worldMenu` «the menus offer the one on the floor» «picked on the floor, it goes before the bag» «a 5\" after a 5\" keeps its build» |
 | Д9 | Tinywhoop (Tablas, PillBody) с пола кладётся в инвентарь; «убрать модели» на стенде убирает и их | ❌ 27.11: не кладутся (причина не найдена — как именно пробовал?); убирание исправлено — стенд не знал их как дронов | `FPV_Thing.lua#sweep` |
+| Д10 | Названия по-русски: «5\" дрон Bleatley», «Tinywhoop Tablas», «Очки FPV», «Пульт FPV»; сел с грузом — «5\" дрон с коктейлем Молотова» и т. п., без груза — снова просто дрон | ❔ | `FPV_Thing.lua#rename` `Drone.java#loadKind` «landed with a Molotov it is named for it» |
 
 ## Payload
 
