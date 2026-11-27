@@ -92,6 +92,7 @@ local function remember()
     end
     md.fpvLies = lying and { id = lying.id, state = lying.state } or nil
     md.fpvStale = stale
+    md.fpvLast = lastId
 end
 
 --- Named for what hangs under it: 5" дрон с коктейлем Молотова, and plain again without
@@ -333,7 +334,9 @@ function FPVDrone.nextLaunch(p)
     if obj and FPVDrone.want and obj:getItem():getModData().fpvId == FPVDrone.want then return nil end
     local left = p:isSecondaryHandItem(item) and not p:isPrimaryHandItem(item)
     local side = left and "L" or "R"
-    if fromPalm(p, item) then return { kind = "whoop", side = side, item = item } end
+    -- A Tinywhoop comes out of the bag or off the backpack into the hand and is thrown from it
+    -- (DVD 27.11.2026): the clip draws it in the hand, wherever it was.
+    if KINDS[item:getFullType()] == "UI_FPV_BuildWhoop" then return { kind = "whoop", side = side, item = item } end
     if KINDS[item:getFullType()] ~= "UI_FPV_BuildWhoop" then return { kind = "place5", side = side, item = item } end
     return nil
 end
@@ -351,7 +354,7 @@ function FPVDrone.sendUp(p, yaw, how)
         become(item)
         FPVDroneJ.carry(item:getModData().fpvState or "")
         hangFrom(item)
-        if fromPalm(p, item) and FPVDroneJ.launchFromHand then
+        if (fromPalm(p, item) or (how and how.kind == "whoop")) and FPVDroneJ.launchFromHand then
             local rad = math.rad(yaw or 0)
             local at = RELEASE[pose(p)][(how and how.side == "L") and "L" or "R"]
             local side = how and at[2] or 0
@@ -443,6 +446,7 @@ function FPVDrone.wake()
         md.fpvAir = nil
     end
     stale = md.fpvStale
+    lastId = md.fpvLast or lastId
     if md.fpvLies and md.fpvLies.state then
         FPVDroneJ.lieAt(md.fpvLies.state)
         local at = FPVDroneJ.parkedAt() or ""

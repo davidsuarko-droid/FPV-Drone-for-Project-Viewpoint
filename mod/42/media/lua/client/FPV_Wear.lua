@@ -66,7 +66,7 @@ function ISFPVPilot:waitToStart() return false end
 --- drone goes up on the clip's own event, or at its end if the event never comes.
 local outAt          -- when the drone goes up, and how: see FPVWear.out
 local LAUNCH = {
-    whoop = { first = "FPV_GogglesDown", firstMs = 1500, clip = "FPV_LaunchWhoop", ms = 1133 },
+    whoop = { clip = "FPV_LaunchWhoop", ms = 1133 },
     place5 = { clip = "FPV_Place5", ms = 1500 },
 }
 
@@ -110,6 +110,8 @@ function ISFPVPilot:letGo()
     if self.gone then return end
     self.gone = true
     pcall(function() self:setOverrideHandModels(nil, nil) end)
+    -- Up it goes, and the picture stays the character's until the goggles come down.
+    pcall(function() FPVDroneJ.eyes(false) end)
     if outAt then
         local go = outAt.go
         outAt = nil
@@ -118,7 +120,9 @@ function ISFPVPilot:letGo()
 end
 
 function ISFPVPilot:animEvent(event)
-    if event == "FPV_goggles_closed" then goggles(self.character, true)
+    if event == "FPV_goggles_closed" then
+        goggles(self.character, true)
+        pcall(function() FPVDroneJ.eyes(true) end)
     elseif event == "FPV_goggles_open" then goggles(self.character, false)
     elseif event == "FPV_radio_in_hands" then radio(self.character, true)
     elseif event == "FPV_radio_on_strap" then radio(self.character, false)
@@ -132,16 +136,9 @@ function ISFPVPilot:update()
         self:launchClip()
     elseif self.part == "launch" and now >= self.until_ then
         self:letGo()
-        if self.launch.kind == "whoop" then
-            -- The throw ends with the hands on the radio and the goggles down: straight to flying.
-            goggles(self.character, true)
-            radio(self.character, true)
-            self.part = "flying"
-            self:setActionAnim("FPV_PilotActive")
-        else
-            self:onPart()
-        end
+        self:onPart()
     elseif self.part == "on" and now >= self.until_ then
+        pcall(function() FPVDroneJ.eyes(true) end)
         -- Whatever the events did or did not do, from here on it is worn down and held.
         goggles(self.character, true)
         radio(self.character, true)
@@ -163,6 +160,7 @@ end
 function ISFPVPilot:stop()
     -- Walked off in the middle of putting it down or throwing it: it does not go up after all.
     if self.launch and not self.gone then outAt = nil end
+    pcall(function() FPVDroneJ.eyes(true) end)
     pcall(function() self:setOverrideHandModels(nil, nil) end)
     undressed(self.character)
     FPVWear.action = nil

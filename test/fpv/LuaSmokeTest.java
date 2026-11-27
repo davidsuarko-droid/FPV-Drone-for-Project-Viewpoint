@@ -315,10 +315,12 @@ public final class LuaSmokeTest {
                 + "local was, player = FPVWear.missing, getPlayer FPVWear.missing = function() return nil end getPlayer = function() return p end "
                 + "local now = 1000 local clock = getTimestampMs getTimestampMs = function() return now end "
                 + "local animsWas = __anims FPVWear.action = nil __anims = '' local went = 0 "
+                + "local eyes = true local eyesWas = FPVDroneJ.eyes FPVDroneJ.eyes = function(on) eyes = on end "
                 + "FPVWear.out(function() went = went + 1 end, { kind = 'whoop', side = 'L' }) local a = __queued a:start() "
-                + "now = 2600 a:update() local thrown = __anims:find('FPV_GogglesDown FPV_LaunchWhoopL') ~= nil and went == 0 "
-                + "a:animEvent('FPV_whoop_released') local once = went == 1 now = 3800 a:update() "
-                + "local flying = went == 1 and __anims:find('FPV_PilotActive') ~= nil and __anims:find('FPV_Start') == nil "
+                + "local thrown = __anims:find('FPV_LaunchWhoopL') ~= nil and went == 0 "
+                + "a:animEvent('FPV_whoop_released') local once = went == 1 and eyes == false now = 2200 a:update() "
+                + "local flying = went == 1 and __anims:find('FPV_LaunchWhoopL FPV_Start') ~= nil and eyes == false "
+                + "a:animEvent('FPV_goggles_closed') flying = flying and eyes == true FPVDroneJ.eyes = eyesWas "
                 + "a:perform() FPVWear.action = nil __anims = '' went = 0 now = 10000 "
                 + "FPVWear.out(function() went = went + 1 end, { kind = 'place5', side = 'R' }) a = __queued a:start() "
                 + "now = 11600 a:update() local placed = went == 1 and __anims:find('FPV_Place5R FPV_Start') ~= nil "
@@ -573,6 +575,9 @@ public final class LuaSmokeTest {
                 "fly = false at = '' tick() bag = { held } local on J.launchOn = function(x, y, z, yaw) fly = true on = { x, y } end",
                 "FPVDrone.sendUp(p, 0, how) tick() ok('and goes up where it was put, ahead of the feet', on and math.abs(on[1] - 10.8) < 1e-9 and math.abs(on[2] - 10.6) < 1e-9)",
                 "fly = false at = '' tick() p.isPrimaryHandItem = function() return false end J.launchFromHand = nil J.launchOn = onWas",
+                "fly = false at = '' tick() local bagged = newItem('Base.FPVTablas') bag = { bagged } p.isPrimaryHandItem = function() return false end",
+                "local fromBag = FPVDrone.nextLaunch(p) ok('a whoop in the bag is thrown from the hand too', fromBag and fromBag.kind == 'whoop' and fromBag.item == bagged)",
+                "ok('the last one flown is kept with the save', kept.fpvLast ~= nil)",
                 "FPVDebug.build, FPVWear.out = build, wear",
                 "__one = table.concat(R, ', ')",
                 "FPVDroneJ, getCell, getPlayer, instanceItem, getRandomUUID = wasJ, cellWas, playerWas, instWas, uuid"),

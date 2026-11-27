@@ -1750,6 +1750,7 @@ public final class Drone {
 
     public static synchronized void land() {
         cars = new double[0][];
+        eyesOn = true;
         if (flying) {
             Main.info(String.format(
                     "flight over: top %.0f km/h, %d scrapes against geometry, %d touches of the"
@@ -2805,13 +2806,20 @@ public final class Drone {
     }
 
     private static boolean watch;
+    /**
+     * Whether the pilot's goggles are down. A drone thrown or set down first hangs in the air
+     * while the character still looks out of their own eyes, and the picture goes to the drone
+     * when the goggles come down (DVD 27.11.2026: take it out, throw it, goggles, radio, camera).
+     */
+    private static volatile boolean eyesOn = true;
+    static void eyes(boolean on) { eyesOn = on; }
 
     /** The bench's view from outside: the camera stays the player's and the drone is looked at. */
     static void watch(boolean on) { watch = on; }
     static boolean watching() { return watch; }
 
     private static void pose() {
-        if (watch) {
+        if (watch || !eyesOn) {
             if (claim != null) { restoreFrames = 0; releaseCamera(); }
             return;
         }
