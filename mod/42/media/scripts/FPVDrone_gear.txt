@@ -36,6 +36,23 @@ module Base
         scale = 1.1,
     }
 
+    /* In the hand: the same mesh and size as on the floor, its centre on the palm. The hand
+     * bone in FPV_HoldWhoopR/L stands where the drone sits, X right, Y up, Z the nose, so no
+     * attachment offset is needed (the Blender session's hold clips, DVD 27.11.2026). */
+    model FPVTablasHeld
+    {
+        mesh = fpv/variants/Tablas_props,
+        texture = fpv/fpv_drone,
+        scale = 1.1,
+    }
+
+    model FPVPillBodyHeld
+    {
+        mesh = fpv/variants/PillBody_props,
+        texture = fpv/fpv_drone,
+        scale = 1.1,
+    }
+
     model FPVModuleGreen
     {
         mesh = fpv/gear/fpv_module_green,
@@ -242,8 +259,10 @@ module Base
         DisplayName = Tablas,
         Weight = 0.05,
         Icon = FPVBleatley,
-        StaticModel = FPVTablasParked,
+        StaticModel = FPVTablasHeld,
         WorldStaticModel = FPVTablasParked,
+        primaryAnimMask = fpvholdwhoop,
+        secondaryAnimMask = fpvholdwhoop,
         AttachmentType = FPVTablas,
     }
 
@@ -254,8 +273,10 @@ module Base
         DisplayName = PillBody,
         Weight = 0.05,
         Icon = FPVBleatley,
-        StaticModel = FPVPillBodyParked,
+        StaticModel = FPVPillBodyHeld,
         WorldStaticModel = FPVPillBodyParked,
+        primaryAnimMask = fpvholdwhoop,
+        secondaryAnimMask = fpvholdwhoop,
         AttachmentType = FPVPillBody,
     }
 

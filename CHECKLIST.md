@@ -151,7 +151,7 @@
 | Н4 | Анимации пилота: стоя, сидя, в кресле, лёжа | 🔧 | `FPV_Wear.lua#animEvent` `FPV_Wear.lua#update` «animations have the mesh the game asks for» «on, flying, off, and it ends» |
 | Н5 | Дроны на рюкзаке: место подогнано под каждую сумку | ❔ | `FPV_Gear.lua` `FPV_BackData.lua` «every place on every bag has an attachment» |
 | Н6 | «Прицепить» без рюкзака говорит, что нужен рюкзак | ❔ | `FPV_Wear.lua` «with nowhere to hang it the menu says» |
-| Н7 | Дрон виден в руке | ❌ 27.11: в руке модели нет (DVD может сделать позу в Blender) | `FPV_Wear.lua` |
+| Н7 | Дрон виден в руке: Tablas и PillBody на ладони перед грудью, в правой и в левой руке, размером как на полу; Bleatley — позже, двумя руками | 🔧 27.11: в руке модели не было; позы удержания из Blender подключены к Tinywhoop | `FPVDrone_gear.txt` `FPV_HoldWhoopR.xml` `FPV_HoldWhoopL.xml` |
 
 ## Пульт и F10
 
