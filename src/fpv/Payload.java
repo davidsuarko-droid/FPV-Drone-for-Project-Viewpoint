@@ -58,12 +58,17 @@ final class Payload {
      */
     static final double KG = 0.3;
 
-    /** How long an alarm rings before the clock gives up. */
+    /**
+     * How long an alarm rings in all before its battery is flat (DVD 27.11.2026: "не бесконечно
+     * звонит, на какое-то время, а потом типа разряжается"). Switched off it keeps what is left;
+     * switched on again it rings on that, and once it is gone the switch does nothing.
+     */
     static final double RINGS = 60;
 
     int kind;
     double fuse = -1;               // seconds left, or -1: not lit, not set
-    double ringing;                 // seconds of ringing left
+    double ringing;                 // seconds of ringing left this time it was switched on
+    double battery = RINGS;         // seconds of ringing left in it at all
     private double said;            // until the next ring that is heard
 
     static Kind of(int kind) { return KINDS[kind > 0 && kind < KINDS.length ? kind : 0]; }
@@ -76,13 +81,17 @@ final class Payload {
         kind = k > 0 && k < KINDS.length ? k : 1;
         fuse = -1;
         ringing = 0;
+        battery = RINGS;
     }
 
-    void clear() { kind = 0; fuse = -1; ringing = 0; }
+    void clear() { kind = 0; fuse = -1; ringing = 0; battery = RINGS; }
+
+    /** An alarm whose battery is gone: it will not ring again. */
+    boolean flat() { return what().how == ALARM && battery <= 0; }
 
     /** Its safety off, a match to it, or an alarm switched on. */
     void live() {
-        if (fuse < 0 && ringing <= 0 && what().how != IMPACT) fuse = what().fuse;
+        if (fuse < 0 && ringing <= 0 && what().how != IMPACT && !flat()) fuse = what().fuse;
     }
 
     /** Back on its safety. An alarm is switched off, to be switched on again. */
@@ -97,6 +106,7 @@ final class Payload {
         kind = from.kind;
         fuse = from.fuse;
         ringing = from.ringing;
+        battery = from.battery;
         from.clear();
     }
 
@@ -110,6 +120,8 @@ final class Payload {
         if (kind == 0) return NOTHING;
         if (ringing > 0) {
             ringing -= dt;
+            battery = Math.max(0, battery - dt);
+            if (battery <= 0) ringing = 0;
             said -= dt;
             if (said > 0) return NOTHING;
             said = 1;
@@ -120,7 +132,8 @@ final class Payload {
         if (fuse > 0) return NOTHING;
         fuse = -1;
         if (what().how == ALARM) {
-            ringing = RINGS;
+            if (flat()) return NOTHING;
+            ringing = battery;
             said = 1;
             return RING;
         }

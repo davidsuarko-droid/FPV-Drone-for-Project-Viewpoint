@@ -750,6 +750,7 @@ public final class Drone {
         if (want == 0) charge.clear();
         else if (charge.kind == 0) charge.hang(chosen);
         if (want == 2) charge.live();
+        if (want == 2 && charge.flat()) status = "its battery is flat";
         if (want == 1) charge.safe();
         Recorder.event(flightSeconds, "payload", payload + " " + charge.what().name());
     }

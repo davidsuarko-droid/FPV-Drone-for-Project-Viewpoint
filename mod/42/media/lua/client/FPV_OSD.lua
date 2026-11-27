@@ -1778,14 +1778,26 @@ end
 --- One car as fpv.Drone.cars reads it: centre and heading in squares, half width and half
 --- length, base and roof in metres, velocity in m/s. The game keeps the size in metres already
 --- (the model's scale is in it), and a car's own +z is its nose - so is the speed's sign.
+---
+--- The box is the one the car really collides with, its physics chassis, round its centre of
+--- mass; a script without one has its extents. Both are in every vehicle script, a mod's as
+--- much as the game's, so a car from any mod is a box here too (DVD 27.11.2026).
 local carAt, carAhead
 function FPVDrone.carFacts(v)
     carAt = carAt or Vector3f.new()
     carAhead = carAhead or Vector3f.new()
     local s = v:getScript()
-    local ext, off, com = s:getExtents(), s:getExtentsOffset(), s:getCenterOfMassOffset()
-    v:getWorldPos(off:x(), 0, off:y(), carAt)
-    v:getWorldPos(off:x(), 0, off:y() + 1, carAhead)
+    local com = s:getCenterOfMassOffset()
+    local ext, cx0, cz0
+    local ok, chassis = pcall(function() return s:hasPhysicsChassisShape() end)
+    if ok and chassis then
+        ext, cx0, cz0 = s:getPhysicsChassisShape(), com:x(), com:z()
+    else
+        local off = s:getExtentsOffset()
+        ext, cx0, cz0 = s:getExtents(), off:x(), off:y()
+    end
+    v:getWorldPos(cx0, 0, cz0, carAt)
+    v:getWorldPos(cx0, 0, cz0 + 1, carAhead)
     local cx, cy = carAt:x(), carAt:y()
     local fx, fy = carAhead:x() - cx, carAhead:y() - cy
     local n = math.sqrt(fx * fx + fy * fy)

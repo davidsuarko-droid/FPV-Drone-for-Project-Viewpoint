@@ -378,8 +378,17 @@ public final class LuaSmokeTest {
                 + "getZ = function() return 0 end, getCurrentSpeedKmHour = function() return 36 end } "
                 + "local line = FPVDrone.carFacts(car) "
                 + "__car = (line == '10.200,20.000,1.0000,0.0000,0.900,2.200,0.000,1.300,10.000,0.000') and 1 or 0 "
-                + "if __car == 0 then print('carFacts gave ' .. tostring(line)) end", "car");
+                + "if __car == 0 then print('carFacts gave ' .. tostring(line)) end "
+                // a mod's car whose physics box is not its extents: the physics box, round its centre of mass
+                + "local script = car:getScript() script.hasPhysicsChassisShape = function() return true end "
+                + "script.getPhysicsChassisShape = function() return vec(2.0, 1.5, 5.0) end "
+                + "script.getCenterOfMassOffset = function() return vec(0, 0.7, -0.3) end "
+                + "car.getScript = function() return script end "
+                + "local modded = FPVDrone.carFacts(car) "
+                + "__car2 = (modded == '9.700,20.000,1.0000,0.0000,1.000,2.500,0.000,1.450,10.000,0.000') and 1 or 0 "
+                + "if __car2 == 0 then print('carFacts gave ' .. tostring(modded)) end", "car");
         check("a car is told to the flight model as a box turned by its nose, with its speed", is("__car", 1));
+        check("and a mod's car by the box it really collides with", is("__car2", 1));
         // A charge taped to the drone and taken off again (DVD 27.11.2026): "какое то колво скотча + предмет".
         run("local function list(t) return { size = function() return #t end, get = function(_, i) return t[i + 1] end } end "
                 + "local tape = { uses = 3 } tape.getCurrentUses = function() return tape.uses end tape.UseAndSync = function() tape.uses = tape.uses - 1 end "

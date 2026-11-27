@@ -748,6 +748,26 @@ public final class InputTest {
         Drone.charge.step(5.1);
         Drone.pickedUp();
         check("or somebody picks it up", Drone.payload() == 1 && Drone.charge.ringing <= 0);
+        // Its battery: switched on and off, it rings on what is left, and then not at all.
+        Drone.payload(0);
+        Drone.launch(100, 100, 0, 0);
+        Drone.payload(1);
+        Drone.payload(2);
+        Drone.charge.step(5.1);
+        for (int i = 0; i < 40; i++) Drone.charge.step(1);
+        Drone.payload(1);
+        Drone.payload(2);
+        Drone.charge.step(5.1);
+        check("switched on again it rings on what is left, " + Drone.charge.ringing,
+                Drone.charge.ringing > 15 && Drone.charge.ringing < 25);
+        for (int i = 0; i < 25; i++) Drone.charge.step(1);
+        check("and then its battery is flat and it is quiet", Drone.charge.flat() && Drone.charge.ringing <= 0
+                && Drone.charge.step(1) == Payload.NOTHING);
+        Drone.payload(1);
+        Drone.payload(2);
+        check("the switch does nothing to a flat one", Drone.charge.step(10) == Payload.NOTHING
+                && Drone.charge.ringing <= 0);
+        Drone.land();
         Drone.choose(7);
         Drone.payload(0);
         Drone.payload(1);

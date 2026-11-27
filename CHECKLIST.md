@@ -50,7 +50,7 @@
 | С14 | Лёжа на полу, камера не видит под текстурами | ❌ | `Drone.java#pose` |
 | С15 | Снег мягкий: проваливается, не разбивается; с Deep Snow — по его глубине, со следом | ❔ | `Snow.java` `FPV_OSD.lua#pushSnow` `FPV_OSD.lua#snowAt` «dropped from a height it goes in» «Deep Snow says how deep» |
 | С16 | Стекло бьёт удар, масса на скорость: 5" с 28 км/ч, Lifter легче, Tinywhoop отскакивает | ❔ | `Drone.java#breaksGlass` «a Tinywhoop bounces off even at 100» «the Lifter goes through at 15» |
-| С17 | Машины: в стоящую врезаешься как в стену (тихо — скребёт, с 15 км/ч — авария), на крышу можно сесть и ехать; едущая машина сбивает дрон и отбрасывает | ❔ | `Drone.java#carHits` `Drone.java#carPush` `FPV_OSD.lua#carFacts` «drifting into a parked car is a scrape» «a car driven into it knocks it down and throws it on» «a car is told to the flight model as a box turned by its nose» |
+| С17 | Машины: в стоящую врезаешься как в стену (тихо — скребёт, с 15 км/ч — авария), на крышу можно сесть и ехать; едущая машина сбивает дрон и отбрасывает; так же с машинами из модов (по их физической коробке из скрипта) | ❔ | `Drone.java#carHits` `Drone.java#carPush` `FPV_OSD.lua#carFacts` «and a mod's car by the box it really collides with» «drifting into a parked car is a scrape» «a car driven into it knocks it down and throws it on» «a car is told to the flight model as a box turned by its nose» |
 
 ## Батарея и погода
 
@@ -145,7 +145,7 @@
 | Г4 | Камикадзе: взрыв там, где ударился, дрона больше нет | ✅ 27.11 `62fe9e3` | `Drone.java#blowUp` «live, it goes off where it hit» |
 | Г5 | Molotov: поджёг — 15 с, красная камера, таймер | 🔧 | `Payload.java` `Drone.java#dropOrLight` «lit, a knock breaks it» |
 | Г6 | Петарда, дым, Flame Trap | ❔ | `Payload.java` `FPV_Boom.lua#at` «a firecracker cares for its fuse» |
-| Г7 | Noise Maker, Alarm Clock, Siren: тумблер вверх — через 5 с звучит минуту прямо с дрона, вниз — замолчал; можно оставить и выйти; уводят зомби | 🔧 | `Payload.java` «an alarm made live rings in five seconds» `FPV_Boom.lua#ring` «rings for a minute and does not go off» |
+| Г7 | Noise Maker, Alarm Clock, Siren: тумблер вверх (с клавиатуры F) — через 5 с звучит прямо с дрона, вниз — замолчал; батарейки на минуту звона всего: выключил — остаток сохраняется, села — больше не звенит; можно оставить и выйти; уводят зомби | 🔧 27.11: звенел без конца, если включать заново — теперь садится | `Payload.java` «an alarm made live rings in five seconds» «and then its battery is flat and it is quiet» `FPV_Boom.lua#ring` «rings for a minute and does not go off» |
 | Г8 | С грузом тяжелее | ✅ 27.11 `62fe9e3` | «with a pipe bomb on it climbs slower» |
 | Г9 | Клавиша Payload (по умолчанию не назначена): на земле вешает груз, в полёте взводит, не теряет | 🔧 | `FPV_OSD.lua#nextPayload` «F6 hangs it on the ground and makes it live in the air» |
 | Г10 | Один тумблер на всё: Kamikaze — взводит, взрыв от удара; Drop (Lifter) — сбрасывает, и груз уже активен (горит, звенит); положение 1 — выключено, 3 — включено | ✅ 25.11 `7899f85` | `Drone.java#oneSwitch` `Drone.java#oneControl` `Drone.java#payloadSwitch` «: a switch left up at take-off lets nothing go» «: and it leaves live» |
