@@ -228,6 +228,18 @@ if ($Install) {
             Copy-Item $f.FullName $tmp -Force
             Move-Item $tmp $to -Force
         }
+        # And what the mod no longer has goes from the installed copy too: a clip taken out of the
+        # mod used to stay installed and go on playing (the lying-down clips, 27.11.2026). Only
+        # files of ours in our own folder, each one named.
+        $want = @{}
+        foreach ($f in $files) { $want[$f.FullName.Substring($modRoot.Length).TrimStart('\').ToLower()] = $true }
+        foreach ($g in Get-ChildItem $dest -Recurse -File) {
+            $rel = $g.FullName.Substring($dest.Length).TrimStart('\')
+            if (-not $want.ContainsKey($rel.ToLower())) {
+                Write-Host "    no longer in the mod, removed: $rel"
+                Remove-Item $g.FullName -Force
+            }
+        }
         Write-Host "installed to $dest - restart the game, enable 'FPV Drone for Project Viewpoint', approve it in ZombieBuddy"
     }
 }
