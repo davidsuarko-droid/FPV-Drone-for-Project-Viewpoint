@@ -59,6 +59,7 @@ public final class InputTest {
         offTheHand();
         theKeyboardTrigger();
         cars();
+        whatIsTapedOnGoesUp();
         anyRadioIsLaidOut();
         twoFunctionsOnOneSwitch();
         aFunctionCanBeTakenOff();
@@ -534,6 +535,24 @@ public final class InputTest {
         System.arraycopy(wasMoved, 0, r.moved, 0, wasMoved.length);
         System.arraycopy(wasPressed, 0, r.everPressed, 0, wasPressed.length);
         r.jid = wasJid; r.name = wasName; r.wantDevice = wasWant; r.count = wasCount; r.buttonCount = wasButtons;
+    }
+
+    /** The item says what is taped on (FPV_Tape.lua), and that is what goes up - and only on the ground. */
+    private static void whatIsTapedOnGoesUp() {
+        Drone.land();
+        Drone.hang(4);
+        Drone.launch(100, 100, 0, 0);
+        check("a Molotov taped on goes up on it, safe", Drone.payload() == 1 && Drone.charge.kind == 4);
+        Drone.hang(0);
+        check("and in the air the item has no say", Drone.payload() == 1 && Drone.charge.kind == 4);
+        Drone.payload(0);
+        Drone.land();
+        Drone.hang(0);
+        Drone.launch(100, 100, 0, 0);
+        check("nothing taped on, nothing goes up", Drone.payload() == 0 && Drone.charge.kind == 0);
+        Drone.land();
+        Drone.hang(99);
+        check("and a number that is no charge is nothing", Drone.payload() == 0);
     }
 
     /** A parked car is a wall with a roof, a driven one knocks the drone down (DVD 27.11.2026). */

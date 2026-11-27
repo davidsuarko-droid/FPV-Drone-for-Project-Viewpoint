@@ -1522,6 +1522,17 @@ public final class Drone {
         return true;
     }
 
+    /**
+     * What is taped to the drone that goes up next, as its item says (FPV_Tape.lua): a kind out of
+     * Payload.KINDS, safe, or none. On the ground only - in the air it is the pilot's business.
+     */
+    public static synchronized void hang(int kind) {
+        if (flying) return;
+        charge.clear();
+        payload = 0;
+        if (kind > 0 && kind < Payload.KINDS.length) { charge.hang(kind); payload = 1; }
+    }
+
     /** The pilot has this one, and it is the one that goes up next. */
     public static synchronized void carry(String state) {
         if (flying) return;

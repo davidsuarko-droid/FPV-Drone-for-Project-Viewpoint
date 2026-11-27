@@ -123,7 +123,9 @@ local function putDown(at)
     local id = idOf(item)
     local state = FPVDroneJ.state()
     item:getModData().fpvState = state
-    FPVDrone.rename(item, FPVDroneJ.loadKind and FPVDroneJ.loadKind() or 0)
+    -- What came back still taped on: gone if it was dropped or went off.
+    item:getModData().fpvCharge = FPVDroneJ.loadKind and FPVDroneJ.loadKind() or 0
+    FPVDrone.rename(item, item:getModData().fpvCharge)
     -- The item is asked for its world object, not AddWorldInventoryItem: that returns a ComboItem.
     sq:AddWorldInventoryItem(item, x - math.floor(x), y - math.floor(y), n[8] or 0)
     -- The way it lay: three turns Java worked out, see Drone.itemTurn. Left alone, the game lays
@@ -241,6 +243,21 @@ local function become(item)
     end
 end
 
+--- What its item says is taped on, into Java. An item that has never said (from before the
+--- charge was kept on the item) keeps what its state says.
+local function hangFrom(item)
+    local kind = item:getModData().fpvCharge
+    if kind ~= nil and FPVDroneJ.hang then FPVDroneJ.hang(kind) end
+end
+
+--- A charge was taped on or taken off (FPV_Tape.lua). If this is the one lying connected, the
+--- switch can send it up without asking the item again, so Java is told now.
+function FPVDrone.charged(item, kind)
+    item:getModData().fpvCharge = kind
+    FPVDrone.rename(item, kind)
+    if lying and lying.id == idOf(item) and not FPVDroneJ.flying() and FPVDroneJ.hang then FPVDroneJ.hang(kind) end
+end
+
 --- Out of the bag, the hands or off the backpack, for good.
 local function takeOut(p, item)
     pcall(function()
@@ -286,6 +303,7 @@ function FPVDrone.sendUp(p, yaw)
     if item and not wantFloor then
         become(item)
         FPVDroneJ.carry(item:getModData().fpvState or "")
+        hangFrom(item)
         if fromPalm(p, item) and FPVDroneJ.launchFromHand then
             local rad = math.rad(yaw or 0)
             FPVDroneJ.launchFromHand(p:getX() + math.cos(rad) * PALM_AHEAD, p:getY() + math.sin(rad) * PALM_AHEAD,
@@ -308,6 +326,7 @@ function FPVDrone.sendUp(p, yaw)
         FPVDrone.want = nil
         local x, y = obj:getWorldPosX(), obj:getWorldPosY()
         FPVDroneJ.lieHere(item:getModData().fpvState or "", x, y, sq:getZ())
+        hangFrom(item)
         lying = { id = id, x = sq:getX(), y = sq:getY(), z = sq:getZ(), state = item:getModData().fpvState }
         lastId, placedAt, seen = id, FPVDroneJ.parkedAt(), true
         FPVDroneJ.resume()

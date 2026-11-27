@@ -117,6 +117,7 @@
 | М7 | Заряд виден на дроне: у 5" (Kamikaze) — ванильный заряд со скотчем и поджигом снизу, у Delivery 7" — в клещах; сбросил — клещи раскрыты. Заряды берутся из установленной игры, в моде их нет | 🔧 27.11: Molotov в клещах держался за край и торчал вбок — теперь клещи под центром масс каждого заряда | `Vanilla.java` `Airframe.java#readCharges` «bottom is where the modeller measured it» «under the frame and within it» |
 | М8 | Свои иконки у очков, пульта, Tablas, PillBody, Bleatley, Delivery 7" и у четырёх плат (разные цвета) | ❔ | `FPVDrone_gear.txt` `FPVDrone_items.txt` |
 | М9 | Delivery 7" — отдельный предмет: лежит на полу своей моделью, ПКМ «Лететь», летит как Lifter и сбрасывает груз клещами | ❔ | `FPVDrone_items.txt` `FPV_Thing.lua#become` |
+| М10 | ПКМ по заряду — «Прикрепить к: Bleatley» (или «Зажать в клещах: Delivery 7\"»), ПКМ по дрону — «Прикрепить заряд» и выбор из тех, что есть; на 5" уходит скотч (2 отрезка, петарде 1; в мотке 4), персонаж возится; без скотча пункт серый с подсказкой; «Снять» возвращает заряд в инвентарь; заряд взлетает с дроном и после посадки остаётся на нём | ❔ | `FPV_Tape.lua` `FPV_Thing.lua#charged` `Drone.java#hang` «a pipe bomb is taped on with two goes of tape» «a Molotov taped on goes up on it» |
 
 ## Дрон как вещь
 

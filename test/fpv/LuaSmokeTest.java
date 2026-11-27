@@ -60,6 +60,7 @@ public final class LuaSmokeTest {
         "mod/42/media/lua/shared/FPV_Gear.lua",
         "mod/42/media/lua/client/FPV_Thing.lua",
         "mod/42/media/lua/client/FPV_Wear.lua",
+        "mod/42/media/lua/client/FPV_Tape.lua",
     };
 
     private static Object thread;
@@ -379,6 +380,31 @@ public final class LuaSmokeTest {
                 + "__car = (line == '10.200,20.000,1.0000,0.0000,0.900,2.200,0.000,1.300,10.000,0.000') and 1 or 0 "
                 + "if __car == 0 then print('carFacts gave ' .. tostring(line)) end", "car");
         check("a car is told to the flight model as a box turned by its nose, with its speed", is("__car", 1));
+        // A charge taped to the drone and taken off again (DVD 27.11.2026): "какое то колво скотча + предмет".
+        run("local function list(t) return { size = function() return #t end, get = function(_, i) return t[i + 1] end } end "
+                + "local tape = { uses = 3 } tape.getCurrentUses = function() return tape.uses end tape.UseAndSync = function() tape.uses = tape.uses - 1 end "
+                + "local removed, added local box = { DoRemoveItem = function(_, it) removed = it end } "
+                + "local bomb = { getContainer = function() return box end, getDisplayName = function() return 'Pipe Bomb' end } "
+                + "local inv = { getAllTypeRecurse = function(_, t) return list(t == 'Base.DuctTape' and { tape } or {}) end, "
+                + "  getFirstTypeRecurse = function(_, t) if t == 'Base.PipeBomb' then return bomb end end, AddItem = function(_, t) added = t end } "
+                + "local p = { getInventory = function() return inv end } "
+                + "local md = {} local drone = { getModData = function() return md end, getFullType = function() return 'Base.FPVBleatley' end, getDisplayName = function() return 'Bleatley' end } "
+                // the menu on the drone: the pipe bomb is offered, and with one go of tape it cannot be done
+                + "local opts = {} local function menu() return { addOption = function(_, name) local o = { name = name } opts[#opts + 1] = o return o end } end "
+                + "ISContextMenu = { getNew = function() return menu() end } ISWorldObjectContextMenu = { addToolTip = function() return {} end } "
+                + "local ctx = menu() ctx.addSubMenu = function() end "
+                + "tape.uses = 1 FPVTape.droneMenu(p, ctx, drone) "
+                + "local offered = #opts == 2 and opts[2].name == 'Pipe Bomb' and opts[2].notAvailable == true "
+                + "tape.uses = 3 opts = {} FPVTape.droneMenu(p, ctx, drone) local can = opts[2] and not opts[2].notAvailable "
+                + "local has = FPVTape.tapeHas(p) "
+                + "FPVTape.done(p, drone, bomb, 1, FPVTape.tapeFor(1)) "
+                + "local on = md.fpvCharge == 1 and removed == bomb and tape.uses == 1 "
+                + "opts = {} FPVTape.droneMenu(p, ctx, drone) local offOffered = #opts == 1 "
+                + "FPVTape.done(p, drone, nil, 0, 0) "
+                + "local off = md.fpvCharge == 0 and added == 'Base.PipeBomb' "
+                + "__tape = (offered and can and has == 3 and on and offOffered and off) and 1 or 0 "
+                + "if __tape == 0 then print('tape: ', offered, can, has, on, offOffered, off) end", "tape");
+        check("a pipe bomb is taped on with two goes of tape, and comes off back into the bag", is("__tape", 1));
 
         // One drone, and the same one: in the bag, in the air, on the floor, in the next session.
         run(String.join("\n",
