@@ -152,7 +152,7 @@
     "texture": "media/textures/WorldItems/PipeBomb.png",
     "position_m": [
      0.0,
-     0.05265,
+     0.04646,
      -0.05053
     ],
     "rotation_xyz_deg": [
@@ -172,7 +172,7 @@
       0.0,
       0.0,
       -0.007222,
-      0.052652
+      0.046457
      ],
      [
       0.0,
@@ -195,7 +195,7 @@
     "texture": "media/textures/WorldItems/AerosolBomb.png",
     "position_m": [
      0.0,
-     0.06113,
+     0.05389,
      -0.03458
     ],
     "rotation_xyz_deg": [
@@ -215,7 +215,7 @@
       0.0,
       0.0,
       -0.008467,
-      0.061125
+      0.053887
      ],
      [
       0.0,
@@ -238,8 +238,8 @@
     "texture": "media/textures/WorldItems/SmokeBomb.png",
     "position_m": [
      0.0,
-     0.06752,
-     -0.0393
+     0.0473,
+     -0.0388
     ],
     "rotation_xyz_deg": [
      90.0,
@@ -258,18 +258,18 @@
       0.0,
       0.0,
       -0.008467,
-      0.067518
+      0.047302
      ],
      [
       0.0,
       0.008467,
       0.0,
-      -0.039298
+      -0.038798
      ]
     ],
     "jaw_deg": -15.0,
-    "resting": "lies on the squeezed jaws, 6.5 mm below the plate",
-    "bottom_z_m": -0.0594,
+    "resting": "lies on the squeezed jaws, 6.0 mm below the plate",
+    "bottom_z_m": -0.0589,
     "size_mm": [
      40,
      135,
@@ -281,7 +281,7 @@
     "texture": "media/textures/WorldItems/FlameTrap.png",
     "position_m": [
      0.0,
-     -0.06311,
+     -0.05439,
      -0.03481
     ],
     "rotation_xyz_deg": [
@@ -301,7 +301,7 @@
       0.0,
       0.0,
       0.009313,
-      -0.063113
+      -0.054391
      ],
      [
       0.0,
@@ -324,7 +324,7 @@
     "texture": "media/textures/WorldItems/NoiseMaker.png",
     "position_m": [
      0.0,
-     0.0,
+     0.00075,
      -0.0127
     ],
     "rotation_xyz_deg": [
@@ -344,7 +344,7 @@
       0.0,
       -0.007112,
       0.0,
-      0.0
+      0.000753
      ],
      [
       0.0,
@@ -367,7 +367,7 @@
     "texture": "media/textures/Molotov.png",
     "position_m": [
      -0.00093,
-     -0.07053,
+     -0.05535,
      -0.04536
     ],
     "rotation_xyz_deg": [
@@ -387,7 +387,7 @@
       0.0,
       0.888889,
       0.0,
-      -0.070533
+      -0.055348
      ],
      [
       0.0,
