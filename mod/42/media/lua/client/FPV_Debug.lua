@@ -178,6 +178,8 @@ function FPVDebug.build(i)
     if not b or not FPVDroneJ then return end
     local clamped = FPVDroneJ.applySpec(b.spec)
     FPVDebug.lastBuild = i
+    FPVDrone = FPVDrone or {}
+    FPVDrone.flownAs = b.key == "UI_FPV_BuildWhoop" and b.key or "UI_FPV_BuildStock"
     FPVDebug.setDropper(b.key == "UI_FPV_BuildHeavy")
     -- Asked rather than worked out here: the screen has no model of its own, and this is the
     -- same call the build page uses.

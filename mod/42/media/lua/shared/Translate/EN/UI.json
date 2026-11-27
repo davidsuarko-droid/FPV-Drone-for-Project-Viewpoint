@@ -191,6 +191,7 @@
     "UI_FPV_DebugKamikaze": "Kamikaze",
     "UI_FPV_DebugDropper": "Drop",
     "UI_FPV_DebugEndlessOn": "endless pack: on",
+    "UI_FPV_FlyThis": "Fly %1",
     "UI_FPV_PickAuto": "fly on: any",
     "UI_FPV_PickKeyboard": "keyboard",
     "UI_FPV_PickGone": "chosen one not plugged in",

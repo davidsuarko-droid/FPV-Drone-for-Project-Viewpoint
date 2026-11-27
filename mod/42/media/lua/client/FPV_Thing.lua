@@ -19,7 +19,12 @@
 
 FPVDrone = FPVDrone or {}
 
-local TYPE = "Base.FPVBleatley"
+local TYPE = "Base.FPVBleatley"        -- what the bench's own is made as
+--- Every drone there is to fly, and the bench's build it flies as (DVD 27.11.2026: a Tablas put
+--- down was not a drone at all - nothing could fly it, pick it for flying, or sweep it away).
+local KINDS = { ["Base.FPVBleatley"] = "UI_FPV_BuildStock", ["Base.FPVTablas"] = "UI_FPV_BuildWhoop",
+                ["Base.FPVPillBody"] = "UI_FPV_BuildWhoop" }
+local function ours(item) return item and item.getFullType and KINDS[item:getFullType()] ~= nil end
 local REACH = 8             -- squares: how far off a drone lying about can be connected to
 
 local air                   -- the item that is up, which is in nobody's container
@@ -46,7 +51,7 @@ local function dronesOn(sq)
     for i = 0, (objs and objs:size() or 0) - 1 do
         local o = objs:get(i)
         local item = o and o.getItem and o:getItem()
-        if item and item.getFullType and item:getFullType() == TYPE then found[#found + 1] = o end
+        if ours(item) then found[#found + 1] = o end
     end
     return found
 end
@@ -171,16 +176,39 @@ function FPVDrone.syncParked()
     end
 end
 
---- The drone the pilot has: the one flown last, else the one in the hands, else the first.
+--- The one picked from a menu to fly next, by its number; see FPVDrone.flyThis.
+FPVDrone.want = nil
+
+--- The drone the pilot has: the one picked, the one flown last, else the one in the hands, else the first.
 function FPVDrone.mine(p)
-    local list = p:getInventory():getAllTypeRecurse(TYPE)
-    local first
-    for i = 0, (list and list:size() or 0) - 1 do
-        local item = list:get(i)
-        if lastId and item:getModData().fpvId == lastId then return item end
-        if not first or p:isPrimaryHandItem(item) or p:isSecondaryHandItem(item) then first = item end
+    local first, last
+    for kind in pairs(KINDS) do
+        local list = p:getInventory():getAllTypeRecurse(kind)
+        for i = 0, (list and list:size() or 0) - 1 do
+            local item = list:get(i)
+            local id = item:getModData().fpvId
+            if ours(item) then
+                if FPVDrone.want and id == FPVDrone.want then return item end
+                if lastId and id == lastId then last = item end
+                if not first or p:isPrimaryHandItem(item) or p:isSecondaryHandItem(item) then first = item end
+            end
+        end
     end
-    return first
+    return last or first
+end
+
+--- What the drone flies as now. A 5" until a Tinywhoop goes up: the settings page and the bench's
+--- five inch builds are left as they are, and only a change of kind puts a build on.
+FPVDrone.flownAs = "UI_FPV_BuildStock"
+
+--- The build this drone is, put on before it goes up: a Tablas flies as a Tinywhoop.
+local function become(item)
+    local key = KINDS[item:getFullType()]
+    if key == FPVDrone.flownAs then return end
+    FPVDrone.flownAs = key
+    for i, b in ipairs(FPVDebug and FPVDebug.builds or {}) do
+        if b.key == key then FPVDebug.build(i) return end
+    end
 end
 
 --- Out of the bag, the hands or off the backpack, for good.
@@ -202,10 +230,12 @@ local function nearest(p)
     for dx = -REACH, REACH do
         for dy = -REACH, REACH do
             local d = dx * dx + dy * dy
-            if not bestD or d < bestD then
-                local sq = getCell():getGridSquare(px + dx, py + dy, pz)
-                local obj = dronesOn(sq)[1]
-                if obj then best, bestSq, bestD = obj, sq, d end
+            local sq = getCell():getGridSquare(px + dx, py + dy, pz)
+            for _, obj in ipairs(dronesOn(sq)) do
+                -- The one picked from the menu wins at any distance within reach.
+                local picked = FPVDrone.want and obj:getItem():getModData().fpvId == FPVDrone.want
+                if picked then return obj, sq end
+                if not bestD or d < bestD then best, bestSq, bestD = obj, sq, d end
             end
         end
     end
@@ -220,21 +250,26 @@ function FPVDrone.sendUp(p, yaw)
         return
     end
     local item = FPVDrone.mine(p)
-    if item then
+    local obj, sq = nearest(p)
+    -- Picked on the floor, it goes before whatever is in the bag.
+    local wantFloor = obj and FPVDrone.want and obj:getItem():getModData().fpvId == FPVDrone.want
+    if item and not wantFloor then
+        become(item)
         FPVDroneJ.carry(item:getModData().fpvState or "")
         FPVDroneJ.launch(p:getX(), p:getY(), p:getZ(), yaw)
         if not FPVDroneJ.flying() then return end
-        lastId = idOf(item)
+        lastId, FPVDrone.want = idOf(item), nil
         takeOut(p, item)
         air, lying = item, nil
         remember()
         print("[FPVDrone] out of the bag and into the air: " .. lastId)
         return
     end
-    local obj, sq = nearest(p)
     if obj then
         item = obj:getItem()
+        become(item)
         local id = idOf(item)
+        FPVDrone.want = nil
         local x, y = obj:getWorldPosX(), obj:getWorldPosY()
         FPVDroneJ.lieHere(item:getModData().fpvState or "", x, y, sq:getZ())
         lying = { id = id, x = sq:getX(), y = sq:getY(), z = sq:getZ(), state = item:getModData().fpvState }
@@ -245,6 +280,41 @@ function FPVDrone.sendUp(p, yaw)
     print("[FPVDrone] no drone: none in the bag and none within " .. REACH .. " squares")
     pcall(function() p:setHaloNote(getText("UI_FPV_NoDrone"), 255, 200, 120, 300) end)
 end
+
+--- From a menu: fly this one. The one connected to now stays lying where it is, let go of.
+function FPVDrone.flyThis(item)
+    if not item or FPVDroneJ.flying() then return end
+    FPVDrone.want = idOf(item)
+    if lying and lying.id ~= FPVDrone.want then
+        FPVDroneJ.forget()
+        lying, placedAt, seen = nil, nil, false
+        remember()
+    end
+    FPVDrone.goOut()
+end
+
+local function flyOption(context, item)
+    context:addOption(getText("UI_FPV_FlyThis", item:getDisplayName()), item, FPVDrone.flyThis)
+end
+
+--- Right click on a square with a drone on it, and on one in the inventory.
+function FPVDrone.worldMenu(playerNum, context, worldobjects, test)
+    if test or not worldobjects or not worldobjects[1] or FPVDroneJ.flying() then return end
+    local sq = worldobjects[1].getSquare and worldobjects[1]:getSquare()
+    for _, o in ipairs(dronesOn(sq)) do flyOption(context, o:getItem()) end
+end
+
+function FPVDrone.inventoryMenu(playerNum, context, items)
+    if FPVDroneJ.flying() then return end
+    for _, v in ipairs(items or {}) do
+        -- The game hands over either items or stacks of them.
+        local item = type(v) == "table" and v.items and v.items[1] or v
+        if ours(item) then flyOption(context, item) return end
+    end
+end
+
+Events.OnFillWorldObjectContextMenu.Add(function(...) pcall(FPVDrone.worldMenu, ...) end)
+Events.OnFillInventoryObjectContextMenu.Add(function(...) pcall(FPVDrone.inventoryMenu, ...) end)
 
 --- A world has been loaded. What Java remembers is another one's.
 function FPVDrone.wake()

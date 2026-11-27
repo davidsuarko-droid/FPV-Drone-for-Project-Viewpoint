@@ -191,6 +191,7 @@
     "UI_FPV_DebugKamikaze": "Kamikaze",
     "UI_FPV_DebugDropper": "Drop",
     "UI_FPV_DebugEndlessOn": "бесконечная банка: включена",
+    "UI_FPV_FlyThis": "Лететь на %1",
     "UI_FPV_PickAuto": "лететь на: любом",
     "UI_FPV_PickKeyboard": "клавиатура",
     "UI_FPV_PickGone": "выбранное не подключено",

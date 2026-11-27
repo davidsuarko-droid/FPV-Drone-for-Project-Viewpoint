@@ -121,8 +121,8 @@
 | Д5 | Beeper: Drop без очков — пищит, зомби слышат | ❔ | `FPV_Boom.lua#beeper` «one press is one beep a second» |
 | Д6 | Заряд, вода и груз остаются при дроне, когда его подобрали, положили и перезашли в игру | ❔ | `Drone.java#state` `Drone.java#recall` `Drone.java#lieAt` «with the pack and the water it had» |
 | Д7 | Перезашёл: дрон лежит, где оставил; вышел из игры в полёте — он в сумке | ❔ | `FPV_Thing.lua#wake` `Drone.java#forget` «another world: nothing lies there» |
-| Д8 | Лежащий дрон: ПКМ даёт меню — подобрать, лететь на нём; можно выбрать, на каком из лежащих лететь | ❌ 27.11: ни меню игры, ни Viewpoint, перепривязать нельзя | `FPV_Thing.lua` |
-| Д9 | Tinywhoop (Tablas, PillBody) с пола кладётся в инвентарь; «убрать модели» на стенде убирает и PillBody | ❌ 27.11: не кладутся, PillBody остался | `FPV_Thing.lua` `FPV_Debug.lua#unpark` |
+| Д8 | ПКМ по дрону на полу или в инвентаре — «Лететь на …»: взлетает этот, прежний остаётся лежать; Tablas и PillBody летают как Tinywhoop, Bleatley как 5" (сборка стенда сохраняется, пока тип не сменился) | 🔧 27.11: меню не было, летать умел только Bleatley | `FPV_Thing.lua#flyThis` `FPV_Thing.lua#become` `FPV_Thing.lua#worldMenu` «the menus offer the one on the floor» «picked on the floor, it goes before the bag» «a 5\" after a 5\" keeps its build» |
+| Д9 | Tinywhoop (Tablas, PillBody) с пола кладётся в инвентарь; «убрать модели» на стенде убирает и их | ❌ 27.11: не кладутся (причина не найдена — как именно пробовал?); убирание исправлено — стенд не знал их как дронов | `FPV_Thing.lua#sweep` |
 
 ## Payload
 
