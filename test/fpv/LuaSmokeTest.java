@@ -368,6 +368,17 @@ public final class LuaSmokeTest {
                 + "local over = FPVDrone.fireAt(cell, 3.5, 3.5, 0.99) "
                 + "__fire = (inIt > 0.95 and by > 0.4 and by < 0.6 and off == 0 and over < 0.05) and 1 or 0", "fire");
         check("fire is felt in it, less beside it, and not two squares or a storey away", is("__fire", 1));
+        // A car at 10,20 with its nose to the east, 1.8 x 4.4 x 1.3, doing 36 km/h, as the game
+        // describes one: its +z is the nose and getWorldPos turns its own axes into the map's.
+        run("local function vec(x, y, z) return { x = function() return x end, y = function() return y end, z = function() return z end } end "
+                + "local car = { getScript = function() return { getExtents = function() return vec(1.8, 1.3, 4.4) end, "
+                + "getExtentsOffset = function() return vec(0, 0.2) end, getCenterOfMassOffset = function() return vec(0, 0.65, 0) end } end, "
+                + "getWorldPos = function(_, lx, ly, lz, out) out._x, out._y, out._z = 10 + lz, 20 + lx, 0 return out end, "
+                + "getZ = function() return 0 end, getCurrentSpeedKmHour = function() return 36 end } "
+                + "local line = FPVDrone.carFacts(car) "
+                + "__car = (line == '10.200,20.000,1.0000,0.0000,0.900,2.200,0.000,1.300,10.000,0.000') and 1 or 0 "
+                + "if __car == 0 then print('carFacts gave ' .. tostring(line)) end", "car");
+        check("a car is told to the flight model as a box turned by its nose, with its speed", is("__car", 1));
 
         // One drone, and the same one: in the bag, in the air, on the floor, in the next session.
         run(String.join("\n",

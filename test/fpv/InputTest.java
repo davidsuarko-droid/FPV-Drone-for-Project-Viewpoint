@@ -58,6 +58,7 @@ public final class InputTest {
         whatTheDroneSees();
         offTheHand();
         theKeyboardTrigger();
+        cars();
         anyRadioIsLaidOut();
         twoFunctionsOnOneSwitch();
         aFunctionCanBeTakenOff();
@@ -533,6 +534,54 @@ public final class InputTest {
         System.arraycopy(wasMoved, 0, r.moved, 0, wasMoved.length);
         System.arraycopy(wasPressed, 0, r.everPressed, 0, wasPressed.length);
         r.jid = wasJid; r.name = wasName; r.wantDevice = wasWant; r.count = wasCount; r.buttonCount = wasButtons;
+    }
+
+    /** A parked car is a wall with a roof, a driven one knocks the drone down (DVD 27.11.2026). */
+    private static void cars() throws Exception {
+        // A car pointing east at 100,100: 0.9 wide each side, 2.2 long each way, roof at 1.4 m.
+        double[] parked = { 100, 100, 1, 0, 0.9, 2.2, 0, 1.4, 0, 0 };
+        check("beside a car is clear", Drone.carPush(100, 101.3, 0.8, 0.15, parked) == null);
+        double[] side = Drone.carPush(100, 100.95, 0.8, 0.15, parked);
+        check("into its side, out sideways", side != null && side[1] > 0.99 && near(side[3], 0.1));
+        double[] nose = Drone.carPush(102.3, 100, 0.8, 0.15, parked);
+        check("into its nose, out ahead of it", nose != null && nose[0] > 0.99 && near(nose[3], 0.05));
+        double[] roof = Drone.carPush(100, 100, 1.5, 0.15, parked);
+        check("on the roof, out upwards", roof != null && roof[2] == 1 && near(roof[3], 0.05));
+        check("above the roof is clear", Drone.carPush(100, 100, 1.6, 0.15, parked) == null);
+        double[] turned = { 100, 100, 0, 1, 0.9, 2.2, 0, 1.4, 0, 0 };   // nose to the south
+        check("a car turned is turned: its length is now north-south",
+                Drone.carPush(100, 102.0, 0.8, 0.15, turned) != null
+                && Drone.carPush(102.0, 100, 0.8, 0.15, turned) == null);
+
+        java.lang.reflect.Field crashed = Drone.class.getDeclaredField("crashed");
+        crashed.setAccessible(true);
+        java.lang.reflect.Field noCrash = Drone.class.getDeclaredField("noCrash");
+        noCrash.setAccessible(true);
+        boolean wasNoCrash = noCrash.getBoolean(null);
+        noCrash.setBoolean(null, false);
+        Drone.launch(100, 100, 0, 0);
+        Drone.quad.pos[0] = 0; Drone.quad.pos[1] = -0.95; Drone.quad.pos[2] = 0.8;   // south side
+        Drone.quad.vel[0] = 0; Drone.quad.vel[1] = 1.0; Drone.quad.vel[2] = 0;       // drifting north
+        Drone.cars("100,100,1,0,0.9,2.2,0,1.4,0,0");
+        Drone.carHits();
+        check("drifting into a parked car is a scrape", !crashed.getBoolean(null) && Drone.quad.vel[1] <= 0);
+        Drone.quad.pos[0] = 0; Drone.quad.pos[1] = -0.95; Drone.quad.vel[1] = 6;
+        Drone.carHits();
+        check("flying into it at 22 km/h is a crash", crashed.getBoolean(null));
+        Drone.land();
+
+        Drone.launch(100, 100, 0, 0);
+        Drone.quad.pos[0] = 0; Drone.quad.pos[1] = -2.3; Drone.quad.pos[2] = 0.8;    // off its nose
+        Drone.quad.vel[0] = 0; Drone.quad.vel[1] = 0; Drone.quad.vel[2] = 0;          // hanging still
+        Drone.cars("100,100,0,1,0.9,2.2,0,1.4,0,8");     // nose south, doing 29 km/h at it
+        Drone.carHits();
+        check("a car driven into it knocks it down and throws it on", crashed.getBoolean(null)
+                && Drone.quad.vel[1] < -8);
+        Drone.land();
+        java.lang.reflect.Field cars = Drone.class.getDeclaredField("cars");
+        cars.setAccessible(true);
+        check("landing forgets the cars", ((double[][]) cars.get(null)).length == 0);
+        noCrash.setBoolean(null, wasNoCrash);
     }
 
     /** The mouse button or F: a Drop lets go in one press, a Kamikaze goes live and safe again. */

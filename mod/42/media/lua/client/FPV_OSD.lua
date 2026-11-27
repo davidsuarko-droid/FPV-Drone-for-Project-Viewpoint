@@ -1775,6 +1775,47 @@ local function pushSnow()
     end
 end
 
+--- One car as fpv.Drone.cars reads it: centre and heading in squares, half width and half
+--- length, base and roof in metres, velocity in m/s. The game keeps the size in metres already
+--- (the model's scale is in it), and a car's own +z is its nose - so is the speed's sign.
+local carAt, carAhead
+function FPVDrone.carFacts(v)
+    carAt = carAt or Vector3f.new()
+    carAhead = carAhead or Vector3f.new()
+    local s = v:getScript()
+    local ext, off, com = s:getExtents(), s:getExtentsOffset(), s:getCenterOfMassOffset()
+    v:getWorldPos(off:x(), 0, off:y(), carAt)
+    v:getWorldPos(off:x(), 0, off:y() + 1, carAhead)
+    local cx, cy = carAt:x(), carAt:y()
+    local fx, fy = carAhead:x() - cx, carAhead:y() - cy
+    local n = math.sqrt(fx * fx + fy * fy)
+    if n < 1e-6 then return nil end
+    fx, fy = fx / n, fy / n
+    local base = v:getZ() * STOREY
+    local ms = v:getCurrentSpeedKmHour() / 3.6
+    return string.format("%.3f,%.3f,%.4f,%.4f,%.3f,%.3f,%.3f,%.3f,%.3f,%.3f", cx, cy, fx, fy,
+            ext:x() / 2, ext:z() / 2, base, base + com:y() + ext:y() / 2, fx * ms, fy * ms)
+end
+
+--- Every car with a part of it within three squares of the drone, every tick: a car moves.
+local function pushCars()
+    local cell = getCell()
+    local x0, y0, z = math.floor(T.wx), math.floor(T.wy), math.floor(T.wlevel)
+    local seen, out = {}, {}
+    for dx = -3, 3 do
+        for dy = -3, 3 do
+            local sq = cell:getGridSquare(x0 + dx, y0 + dy, z)
+            local v = sq and sq:getVehicleContainer()
+            if v and not seen[v] then
+                seen[v] = true
+                local ok, line = pcall(FPVDrone.carFacts, v)
+                if ok and line then out[#out + 1] = line end
+            end
+        end
+    end
+    FPVDroneJ.cars(table.concat(out, ";"))
+end
+
 local function pushSolidMap()
     local cell = getCell()
     if not cell or not T.wx then return end
@@ -1961,6 +2002,7 @@ local function onTick()
     pcall(pushLevels)
     if T.wx then pcall(pushFire) end
     if T.wx then pcall(pushSnow) end
+    if T.wx then pcall(pushCars) end
 
     if FPVDroneJ.keyboardMode() then
         FPVDrone.keyboardSticks()

@@ -1703,6 +1703,7 @@ public final class Drone {
     }
 
     public static synchronized void land() {
+        cars = new double[0][];
         if (flying) {
             Main.info(String.format(
                     "flight over: top %.0f km/h, %d scrapes against geometry, %d touches of the"
@@ -2516,7 +2517,88 @@ public final class Drone {
                 hitSolid(push);
             }
         }
+        carHits();
         prevGx = homeX + quad.pos[0]; prevGy = homeY - quad.pos[1];
+    }
+
+    // ---- cars
+
+    /**
+     * The cars near the drone, as Lua saw them this tick: centre x, y and heading x, y in
+     * squares (y south), half width, half length, base and roof in metres over the world, and
+     * velocity x, y in m/s. A car is not on the square map - it is a box turned by its heading
+     * and moving - so it is asked about on its own (DVD 27.11.2026: "врезаться в машину; машина
+     * с игроком сбивает дрон").
+     */
+    private static double[][] cars = new double[0][];
+
+    static synchronized void cars(String s) {
+        java.util.ArrayList<double[]> got = new java.util.ArrayList<>();
+        for (String one : (s == null ? "" : s).split(";")) {
+            String[] f = one.split(",");
+            if (f.length != 10) continue;
+            double[] c = new double[10];
+            try { for (int i = 0; i < 10; i++) c[i] = Double.parseDouble(f[i]); }
+            catch (NumberFormatException e) { continue; }
+            got.add(c);
+        }
+        cars = got.toArray(new double[0][]);
+    }
+
+    /**
+     * How far an airframe of radius r is into a car and which way is out: {nx, ny, nz, depth},
+     * with nx, ny in squares (y south), or null when it is clear. Out by the shortest way - over
+     * the roof, off the nose or tail, or off a side.
+     */
+    static double[] carPush(double gx, double gy, double altM, double r, double[] c) {
+        double dx = gx - c[0], dy = gy - c[1];
+        double along = dx * c[2] + dy * c[3];
+        double across = -dx * c[3] + dy * c[2];
+        double up = altM - c[6];
+        double pa = c[5] + r - Math.abs(along), pc = c[4] + r - Math.abs(across);
+        double pt = c[7] - c[6] + r - up;
+        if (pa <= 0 || pc <= 0 || pt <= 0 || up < -r) return null;
+        if (pt <= pa && pt <= pc) return new double[] {0, 0, 1, pt};
+        if (pa <= pc) {
+            double sa = along < 0 ? -1 : 1;
+            return new double[] {c[2] * sa, c[3] * sa, 0, pa};
+        }
+        double sc = across < 0 ? -1 : 1;
+        return new double[] {-c[3] * sc, c[2] * sc, 0, pc};
+    }
+
+    /**
+     * Out of every car it is in. What counts is the speed between the two: flying into a
+     * parked car is a wall, a car driven into the drone throws it with the car's speed and that
+     * is a crash, and the roof is somewhere to land.
+     */
+    static void carHits() {
+        for (double[] c : cars) {
+            double gx = homeX + quad.pos[0], gy = homeY - quad.pos[1];
+            double[] p = carPush(gx, gy, homeZ * LEVEL_M + quad.pos[2], hitRadius, c);
+            if (p == null) continue;
+            // The map counts y southwards, the flight model northwards.
+            double nx = p[0], ny = -p[1], nz = p[2];
+            double cvx = c[8], cvy = -c[9];
+            quad.pos[0] += nx * p[3]; quad.pos[1] += ny * p[3]; quad.pos[2] += nz * p[3];
+            double into = (quad.vel[0] - cvx) * nx + (quad.vel[1] - cvy) * ny + quad.vel[2] * nz;
+            if (into >= 0) continue;
+            quad.vel[0] -= nx * into * 1.2;
+            quad.vel[1] -= ny * into * 1.2;
+            quad.vel[2] -= nz * into * 1.2;
+            if (nz > 0) {
+                // On the roof it rides along, the way anything set on a car does.
+                quad.vel[0] = cvx + (quad.vel[0] - cvx) * 0.85;
+                quad.vel[1] = cvy + (quad.vel[1] - cvy) * 0.85;
+                if (-into > 2.5 && quad.armed) crash("came down on a car");
+                else if (!crashed) status = "on a car";
+                continue;
+            }
+            boolean drivenAtIt = cvx * nx + cvy * ny > 8 / 3.6;
+            if (drivenAtIt) crash("hit by a car");
+            else if (-into > 4.0) crash("hit a car");
+            else if (!crashed) status = "scraped a car";
+        }
     }
 
     /**

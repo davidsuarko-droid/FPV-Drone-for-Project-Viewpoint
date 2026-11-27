@@ -234,6 +234,15 @@ function square:isWindowBlockedTo() return false end
 function square:isDoorBlockedTo() return false end
 function square:isHoppableTo() return false end
 function square:getObjects() return { size = zero, get = function() return nil end } end
+function square:getVehicleContainer() return nil end
+-- A vector as the game hands one over: x(), y(), z() and nothing else used.
+Vector3f = { new = function()
+    local v = { _x = 0, _y = 0, _z = 0 }
+    v.x = function() return v._x end
+    v.y = function() return v._y end
+    v.z = function() return v._z end
+    return v
+end }
 
 local theSquare = setmetatable({}, square)
 -- What lies on it: a list, as the game hands one over.

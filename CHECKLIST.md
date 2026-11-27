@@ -50,6 +50,7 @@
 | С14 | Лёжа на полу, камера не видит под текстурами | ❌ | `Drone.java#pose` |
 | С15 | Снег мягкий: проваливается, не разбивается; с Deep Snow — по его глубине, со следом | ❔ | `Snow.java` `FPV_OSD.lua#pushSnow` `FPV_OSD.lua#snowAt` «dropped from a height it goes in» «Deep Snow says how deep» |
 | С16 | Стекло бьёт удар, масса на скорость: 5" с 28 км/ч, Lifter легче, Tinywhoop отскакивает | ❔ | `Drone.java#breaksGlass` «a Tinywhoop bounces off even at 100» «the Lifter goes through at 15» |
+| С17 | Машины: в стоящую врезаешься как в стену (тихо — скребёт, с 15 км/ч — авария), на крышу можно сесть и ехать; едущая машина сбивает дрон и отбрасывает | ❔ | `Drone.java#carHits` `Drone.java#carPush` `FPV_OSD.lua#carFacts` «drifting into a parked car is a scrape» «a car driven into it knocks it down and throws it on» «a car is told to the flight model as a box turned by its nose» |
 
 ## Батарея и погода
 
@@ -187,7 +188,7 @@
 | Т2 | Погода переключается | 🔧 | `FPV_Debug.lua#weather` |
 | Т3 | Зоны столкновений видно | 🔧 | `FPV_Debug.lua#draw` `Overlay.java` «a point straight ahead lands in the middle» |
 | Т4 | Вид со стороны, бесконечная батарея, дрон с бомбой | ❔ | `FPV_Debug.lua#watchToggle` `FPV_Debug.lua#endlessToggle` `FPV_Debug.lua#bomber` |
-| Т5 | Всё снаряжение в инвентарь одной кнопкой | 🔧 27.11: не было рюкзака — теперь выдаётся школьный | `FPV_Wear.lua#giveAll` |
+| Т5 | Всё снаряжение в инвентарь одной кнопкой, с зарядами и скотчем | 🔧 27.11: не было рюкзака — теперь выдаётся школьный; добавлены все заряды и два скотча | `FPV_Wear.lua#giveAll` |
 | Т6 | Чёрный ящик пишет полёт и не тормозит игру | 🔧 | `Recorder.java` «the black box wrote a file» |
 | Т7 | Кнопка «зомби слышат, но не видят меня»: Ghost самой игры, зомби идут на звук дрона и не трогают пилота | 🔧 27.11: в Ghost зомби не слышали дрон — звук был от персонажа; теперь ничей | `FPV_Debug.lua#ghostToggle` `FPV_Debug.lua#ghost` «the bench's ghost is the game's own» |
 

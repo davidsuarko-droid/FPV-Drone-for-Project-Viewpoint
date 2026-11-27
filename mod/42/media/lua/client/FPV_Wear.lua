@@ -247,9 +247,13 @@ end)
 --- Everything there is, into the pilot's own inventory.
 FPVWear.ALL = { "FPVBleatley", "FPVTablas", "FPVPillBody", "FPVGoggles", "FPVController",
                 "FPVModuleGreen", "FPVModuleYellow", "FPVModuleRed", "FPVModuleBlue" }
+FPVWear.CARGO = { "Base.PipeBomb", "Base.Aerosolbomb", "Base.FlameTrap", "Base.Molotov", "Base.Firecracker",
+                  "Base.SmokeBomb", "Base.NoiseTrap", "Base.AlarmClock2", "Base.DuctTape", "Base.DuctTape" }
 function FPVWear.giveAll()
     local inv = getPlayer():getInventory()
     for _, name in ipairs(FPVWear.ALL) do inv:AddItem("Base." .. name) end
     inv:AddItem("Base.Bag_Schoolbag")             -- something to hang them on
-    return #FPVWear.ALL + 1
+    -- What goes on the drone, so a Drop and a Kamikaze can be tried without looting first.
+    for _, name in ipairs(FPVWear.CARGO) do inv:AddItem(name) end
+    return #FPVWear.ALL + 1 + #FPVWear.CARGO
 end
