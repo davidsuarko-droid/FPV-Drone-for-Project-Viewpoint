@@ -1400,7 +1400,7 @@ public final class QuadTest {
     private static void aWhoopOnOneCell() {
         Quad q = new Quad();
         Predict.applySpec(q, Predict.parse(
-                "mass=0.03;twr=4;drag=0.35;cells=1;capacity=300;maxAmps=12;packR=55;maxLean=50;"),
+                "mass=0.03;twr=4;drag=0.6;cells=1;capacity=300;maxAmps=12;packR=55;maxLean=50;"),
                 new StringBuilder());
         q.camAngle = 0;
         q.reset(0, 0, 10, 0);
@@ -1411,6 +1411,30 @@ public final class QuadTest {
         check("a 1S punch sags it under 3.8 V, to " + r(low), low < 3.8);
         check("but not into the cut at 3.1, lowest " + r(low), low > 3.1);
         check("and it climbs, " + r(q.vel[2]) + " m/s", q.vel[2] > 3);
+
+        // On the keys: off the ground with W alone, and away at a whoop's pace, not a crawl.
+        // Rotor drag goes with the mass; taken as the 5"'s it held this to 6 km/h.
+        Quad k = new Quad();
+        Predict.applySpec(k, Predict.parse(
+                "mass=0.03;twr=4;drag=0.6;cells=1;capacity=300;maxAmps=12;packR=55;maxLean=50;"),
+                new StringBuilder());
+        k.camAngle = 0;
+        k.reset(0, 0, 0.04, 0);
+        k.armed = true;
+        k.clearance = 0;
+        Assist keys = new Assist();
+        double startZ = k.pos[2];
+        for (double t = 0; t < 10; t += 1 / 60.0) {
+            k.clearance = k.pos[2] - startZ;
+            keys.fly(k, 1, 0, 0, 1 / 60.0);
+            k.step(1 / 60.0);
+            // The floor, as the game has one: standing on it, it stays where it stands.
+            if (k.pos[2] < startZ) { k.pos[2] = startZ; k.vel[0] = k.vel[1] = k.vel[2] = 0; }
+        }
+        check("on the keys W alone takes a whoop off the ground, " + r(k.pos[2] - startZ) + " m",
+                k.pos[2] - startZ > 0.3);
+        // About 14.5 at the keys' 30 degrees; the bug held it to 6.
+        check("and away at a whoop's pace, " + r(k.groundSpeed() * 3.6) + " km/h", k.groundSpeed() * 3.6 > 12);
     }
 
     // ---- helpers

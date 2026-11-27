@@ -27,7 +27,7 @@
 | П8 | Ветер сносит, направление из игры; в помещении ветра нет | 🔧 27.11: вдвое слабее (0.4 от погоды, не больше 5 м/с) | `Drone.java#applyWind` `FPV_OSD.lua#pushWind` «a drone left alone drifts with the wind» |
 | П9 | У земли подпирает, при быстром снижении трясёт | ✅ 27.11 `62fe9e3` | «ground effect holds it up near the floor» «propwash shakes it on a fast drop» |
 | П10 | Кувырок о землю: один за касание, потом можно взлететь | ✅ 27.11 `62fe9e3` | `Quad.java#strike` `Quad.java#touch` `Quad.java#settle` «and half a second later the sticks have it again» |
-| П11 | Без пульта — лёгкий полёт: W S вперёд-назад, A D вбок, Space вверх, C вниз, мышь или стрелки поворачивают; отпустил всё — тормозит и висит; на земле стоит и не подпрыгивает; Arm сам, без F9; клавиши переназначаются в настройках игры (FPV Forward…), внизу экрана подсказка с ними | ❔ | `Assist.java#fly` `FPV_OSD.lua#keyboardSticks` `FPV_OSD.lua#mouseYaw` «W held four seconds» «let go it stops sideways too» «W is ahead, Space is up» |
+| П11 | Без пульта — лёгкий полёт: W S вперёд-назад, A D вбок, Space вверх, C вниз, мышь или стрелки поворачивают; отпустил всё — тормозит и висит; на земле стоит и не подпрыгивает, а W/A/S/D сами поднимают его на полметра; персонаж при этом не ходит; Arm сам, без F9; клавиши переназначаются в настройках игры (FPV Forward…), внизу экрана подсказка с ними | 🔧 27.11: W на земле не взлетал, персонаж ходил вместе с дроном, Whoop полз 5 км/ч | `Assist.java#fly` `FPV_OSD.lua#keyboardSticks` `FPV_OSD.lua#mouseYaw` «W held four seconds» «let go it stops sideways too» «W is ahead, Space is up» «on the keys W alone takes a whoop off the ground» «flying on the keyboard the character does not walk» |
 | П12 | Огонь с клавиатуры: левая кнопка мыши или F — Drop отпускает груз одним нажатием, у Kamikaze взводит и снимает обратно; персонаж при этом не бьёт и не включает фонарик | ❔ | `Drone.java#fire` `FPV_OSD.lua#keyboardSticks` «a click fires once» «a Drop: one press lets it go» «a Kamikaze: one press makes it live» |
 
 ## Столкновения
@@ -66,6 +66,7 @@
 | Б8 | Огонь рядом быстро греет моторы и батарею, тяга падает; отлетел — остыл | ❔ | `FPV_OSD.lua#fireAt` `Quad.java#sub` «eight seconds in a fire» «fire is felt in it» |
 | Б9 | Тяга держится до конца пака (компенсация просадки), падает около 3 В на банку | ❔ | `Quad.java#compensated` «a quarter left, the full pack's hover still holds height» «on a good pack the hover holds to the end» |
 | Б10 | Tinywhoop (Tablas, PillBody) на 1S 300 мА·ч, 30 г: около 30 км/ч в Angle, 4–5 минут; на полном газу банка проседает до ~3,4 В, но моторы не отключаются | ❔ | `FPV_Debug.lua` «a 1S punch sags it under 3.8 V» «but not into the cut at 3.1» |
+| Б11 | Лёгкие дроны (Tinywhoop, Cinewhoop) не «вязнут»: сопротивление винтов пропорционально весу — Whoop около 30 км/ч в Angle с пульта, около 15 с клавиатуры; 5" как был; Lifter/Delivery 7" те же ~53 км/ч | ❔ | `Quad.java#step` `FPV_Debug.lua` «and away at a whoop's pace» |
 
 ## Связь
 

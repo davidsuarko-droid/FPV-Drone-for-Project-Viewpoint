@@ -38,6 +38,9 @@ final class Assist {
     /** Sticks for this frame. Ahead, aside and up are -1..1; right and up are positive. */
     void fly(Quad q, double ahead, double aside, double up, double dt) {
         q.angleMode = true;
+        // Low down and asked to go somewhere, it gets up first (DVD 27.11.2026: on the ground W only
+        // leaned it where it stood, and only Space ever took it off). Half a metre, then held.
+        if (q.clearance < 0.5 && up <= 0 && (Math.abs(ahead) > 0.05 || Math.abs(aside) > 0.05)) up = 0.5;
         double[] e = q.euler();
         double c = Math.cos(e[2]), s = Math.sin(e[2]);
         double along = q.vel[0] * c + q.vel[1] * s;      // along the nose

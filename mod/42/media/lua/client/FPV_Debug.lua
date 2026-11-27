@@ -96,10 +96,10 @@ FPVDebug.builds = {
       spec = "mass=0.55;twr=2.6;drag=1.4;cells=3;capacity=1100;maxAmps=40;packR=42;maxLean=45;hitRadius=0.15;" },
     -- Tinywhoop on one cell, as the real 65 mm ones fly (DVD 27.11.2026): 30 g with a 300 mAh
     -- 1S pack, about 12 A on a punch and 55 mOhm in the pack and its plug, so a punch sags it to
-    -- about 3.5 V. Predict: 30 km/h in angle, 41 at most, four and a half minutes. Drag 0.35
-    -- because the body is a fraction of a 5"'s and body drag does not shrink with the mass.
+    -- about 3.5 V. Predict: 30 km/h in angle, four and a half minutes. Drag 0.6: the rotor
+    -- drag now goes with the mass (Quad.ROTOR_DRAG_MASS), so the body's is most of what is left.
     { key = "UI_FPV_BuildWhoop",
-      spec = "mass=0.03;twr=4;drag=0.35;cells=1;capacity=300;maxAmps=12;packR=55;maxLean=50;hitRadius=0.08;" },
+      spec = "mass=0.03;twr=4;drag=0.6;cells=1;capacity=300;maxAmps=12;packR=55;maxLean=50;hitRadius=0.08;" },
     -- Lifter: drag 2.4 and a lean of 25 degrees, not 1.3 and 40.
     --
     -- At 1.3 it did 112 km/h in a lean, which the pilot called out at once: a 1.4 kg machine on
@@ -114,9 +114,10 @@ FPVDebug.builds = {
     { key = "UI_FPV_BuildRacer",
       spec = "mass=0.30;twr=3.5;drag=1.3;cells=4;capacity=850;maxAmps=35;packR=25;maxLean=45;hitRadius=0.12;" },
     { key = "UI_FPV_BuildHeavy",
+    -- Drag 2.1 since the rotor drag goes with the mass: the same 53 km/h as at 2.4 before.
     -- It is the Delivery 7" now (DVD 27.11.2026), whose model reaches 0.238 m: 0.21, the same
     -- share of it as the 5"'s 0.15 of 0.174.
-      spec = "mass=1.40;twr=4;drag=2.4;cells=6;capacity=4000;maxAmps=90;packR=10;maxLean=25;hitRadius=0.21;" },
+      spec = "mass=1.40;twr=4;drag=2.1;cells=6;capacity=4000;maxAmps=90;packR=10;maxLean=25;hitRadius=0.21;" },
     -- Long Range is not here on purpose. It is paused by the pilot: flying a block away from
     -- the character is where the GAME breaks, not where our model does, and until Viewpoint can
     -- carry the view that far a seven inch airframe is a class with nowhere to go. The spec is

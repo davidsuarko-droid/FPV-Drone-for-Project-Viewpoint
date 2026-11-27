@@ -93,6 +93,8 @@ public final class Quad {
      * fast flight the air meets the discs from the front rather than across them.
      */
     public double rotorDrag = 0.30;
+    /** The mass rotorDrag was measured at: the reference 5". */
+    static final double ROTOR_DRAG_MASS = 0.65;
     /**
      * A knob on all of the drag at once, because how much a quad coasts is the one thing a pilot
      * feels immediately and no table of coefficients can settle: below one it carries its speed
@@ -628,8 +630,13 @@ public final class Quad {
         // speed, and no single coefficient could fix both ends: they need different curves.
         // Taken in the body's own plane, this term fades by itself in fast flight, where the air
         // meets the disc from the front rather than across it.
+        //
+        // It goes with the thrust, so with the weight held up: rotorDrag is the 5"'s, and a lighter
+        // quad has as much less of it as it is lighter. Taken as one number for every size, a 30 g
+        // Tinywhoop met the 650 g quad's rotor drag and crawled - 6 km/h on the keys at a 30
+        // degree lean (DVD 27.11.2026, the black box).
         double load = thrustNow / Math.max(1e-6, mass * G);
-        double inPlane = rotorDrag * dragScale * load;
+        double inPlane = rotorDrag * dragScale * load * mass / ROTOR_DRAG_MASS;
         fbx += -inPlane * vbx;
         fby += -inPlane * vby;
         ax += (bx[0] * fbx + by[0] * fby + up[0] * fbz);

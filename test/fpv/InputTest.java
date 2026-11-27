@@ -557,9 +557,17 @@ public final class InputTest {
         double[] put = Drone.quad.bodyAxis(0).clone();
         Drone.land();
         Drone.launchFromHand(100, 100, 0, 30, 1.15);
-        double[] thrown = Drone.quad.bodyAxis(0);
-        check("a whoop off the palm turns round, its camera on the pilot",
-                Math.abs(put[0] + thrown[0]) < 1e-6 && Math.abs(put[1] + thrown[1]) < 1e-6);
+        double[] thrown = Drone.quad.bodyAxis(0).clone();
+        check("a whoop leaves the hand nose first, as it was held",
+                Math.abs(put[0] - thrown[0]) < 1e-6 && Math.abs(put[1] - thrown[1]) < 1e-6);
+        for (int i = 0; i < 180; i++) {
+            Drone.quad.stickYaw = 0;
+            Drone.turnToPilot();
+            Drone.quad.step(1 / 60.0);
+        }
+        double[] turned = Drone.quad.bodyAxis(0);
+        double back = (put[0] * turned[0] + put[1] * turned[1]) / Math.hypot(turned[0], turned[1]);
+        check("and turns round in three seconds to put its camera on the pilot, " + back, back < -0.98);
         Drone.land();
         Drone.launchOn(100, 100, 0, 0);
         check("a 5\" put down stands on the floor rather than 30 cm up, " + Drone.droneUpM(),

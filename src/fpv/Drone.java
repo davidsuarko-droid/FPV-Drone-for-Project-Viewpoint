@@ -1636,13 +1636,35 @@ public final class Drone {
      * sticks sorted the moment the goggles come down.
      */
     public static synchronized void launchFromHand(double x, double y, double level, double yawDeg, double upM) {
-        // Turned round, its camera on the pilot (DVD 27.11.2026): flying off, you see yourself.
-        launch(x, y, level, yawDeg + 180);
+        // It leaves the hand nose first, as it was held, and turns round to put its camera on the
+        // pilot (DVD 27.11.2026: flying off, you see yourself) - a turn, not a jump.
+        launch(x, y, level, yawDeg);
         quad.pos[2] = upM;
         quad.updatePose();
+        double[] nose = quad.bodyAxis(0);
+        turnX = -nose[0];
+        turnY = -nose[1];
+        turning = true;
         setArmed(true, "off the hand");
         status = "armed";
         handHold = true;
+    }
+
+    /** Off the hand, still turning to face the pilot, towards this way (east, north). */
+    private static boolean turning;
+    private static double turnX, turnY;
+
+    /**
+     * The turn after the throw, on the yaw stick, until it faces the pilot or the pilot steers.
+     * Proportional and capped, so it eases in at the end instead of overshooting.
+     */
+    static void turnToPilot() {
+        if (!turning) return;
+        if (Math.abs(quad.stickYaw) > 0.05) { turning = false; return; }
+        double[] n = quad.bodyAxis(0);
+        double left = Math.atan2(n[0] * turnY - n[1] * turnX, n[0] * turnX + n[1] * turnY);
+        if (Math.abs(left) < Math.toRadians(3)) { turning = false; return; }
+        quad.stickYaw = -Math.max(-0.5, Math.min(0.5, left / Math.toRadians(60)));
     }
 
     /** Hanging where it left the hand, until the pilot takes the throttle. See launchFromHand. */
@@ -1652,6 +1674,7 @@ public final class Drone {
 
     private static void fresh(double x, double y, double level, double yawDeg) {
         handHold = false;
+        turning = false;
         homeX = x; homeY = y; homeZ = level; homeYaw = yawDeg;
         pilotX = x; pilotY = y; pilotLevel = level;
         quad.reset(0, 0, 0.3, yawDeg);        // 30 cm off the ground, where you set it down
@@ -2224,6 +2247,7 @@ public final class Drone {
             keyboard = false;
             easy.fly(quad, 0, 0, 0, frameDt);
             quad.stickYaw = 0;
+            turnToPilot();
             return;
         }
         handHold = false;
@@ -2251,6 +2275,7 @@ public final class Drone {
             easy.fly(quad, kbPitch, kbRoll, kbThrottle, frameDt);
             quad.stickYaw = kbYaw;
         }
+        turnToPilot();
         if (crashed || signal <= 0) {
             setArmed(false, crashed ? "crashed" : "no signal");
             quad.throttle = 0;
