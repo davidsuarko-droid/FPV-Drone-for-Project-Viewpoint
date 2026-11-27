@@ -197,7 +197,7 @@ module Base
         DisplayCategory = Electronics,
         ItemType = base:clothing,
         Weight = 0.4,
-        Icon = SafetyGoggles,
+        Icon = FPVGoggles,
         BloodLocation = Head,
         BodyLocation = base:maskeyes,
         CanHaveHoles = false,
@@ -215,7 +215,7 @@ module Base
         DisplayCategory = Electronics,
         ItemType = base:clothing,
         Weight = 0.4,
-        Icon = SafetyGoggles,
+        Icon = FPVGoggles,
         BloodLocation = Head,
         BodyLocation = base:maskeyes,
         CanHaveHoles = false,
@@ -229,7 +229,7 @@ module Base
         DisplayCategory = Electronics,
         ItemType = base:clothing,
         Weight = 0.7,
-        Icon = WalkieTalkieBudget,
+        Icon = FPVController,
         BodyLocation = fpvdrone:strap,
         CanHaveHoles = false,
         Cosmetic = true,
@@ -244,7 +244,7 @@ module Base
         DisplayCategory = Electronics,
         ItemType = base:clothing,
         Weight = 0.7,
-        Icon = WalkieTalkieBudget,
+        Icon = FPVController,
         BodyLocation = fpvdrone:strap,
         CanHaveHoles = false,
         Cosmetic = true,
@@ -258,7 +258,7 @@ module Base
         ItemType = base:normal,
         DisplayName = Tablas,
         Weight = 0.05,
-        Icon = FPVBleatley,
+        Icon = FPVTablas,
         StaticModel = FPVTablasHeld,
         WorldStaticModel = FPVTablasParked,
         primaryAnimMask = fpvholdwhoop,
@@ -272,7 +272,7 @@ module Base
         ItemType = base:normal,
         DisplayName = PillBody,
         Weight = 0.05,
-        Icon = FPVBleatley,
+        Icon = FPVPillBody,
         StaticModel = FPVPillBodyHeld,
         WorldStaticModel = FPVPillBodyParked,
         primaryAnimMask = fpvholdwhoop,
@@ -286,7 +286,7 @@ module Base
         ItemType = base:normal,
         DisplayName = FPV Module (green),
         Weight = 0.02,
-        Icon = Receiver,
+        Icon = FPVModuleGreen,
         WorldStaticModel = FPVModuleGreen,
     }
 
@@ -296,7 +296,7 @@ module Base
         ItemType = base:normal,
         DisplayName = FPV Module (yellow),
         Weight = 0.02,
-        Icon = Receiver,
+        Icon = FPVModuleYellow,
         WorldStaticModel = FPVModuleYellow,
     }
 
@@ -306,7 +306,7 @@ module Base
         ItemType = base:normal,
         DisplayName = FPV Module (red),
         Weight = 0.02,
-        Icon = Receiver,
+        Icon = FPVModuleRed,
         WorldStaticModel = FPVModuleRed,
     }
 
@@ -316,7 +316,7 @@ module Base
         ItemType = base:normal,
         DisplayName = FPV Module (blue),
         Weight = 0.02,
-        Icon = Receiver,
+        Icon = FPVModuleBlue,
         WorldStaticModel = FPVModuleBlue,
     }
 

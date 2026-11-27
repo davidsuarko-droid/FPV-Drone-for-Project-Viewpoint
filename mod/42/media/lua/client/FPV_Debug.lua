@@ -114,7 +114,9 @@ FPVDebug.builds = {
     { key = "UI_FPV_BuildRacer",
       spec = "mass=0.30;twr=3.5;drag=1.3;cells=4;capacity=850;maxAmps=35;packR=25;maxLean=45;hitRadius=0.12;" },
     { key = "UI_FPV_BuildHeavy",
-      spec = "mass=1.40;twr=4;drag=2.4;cells=6;capacity=4000;maxAmps=90;packR=10;maxLean=25;hitRadius=0.30;" },
+    -- It is the Delivery 7" now (DVD 27.11.2026), whose model reaches 0.238 m: 0.21, the same
+    -- share of it as the 5"'s 0.15 of 0.174.
+      spec = "mass=1.40;twr=4;drag=2.4;cells=6;capacity=4000;maxAmps=90;packR=10;maxLean=25;hitRadius=0.21;" },
     -- Long Range is not here on purpose. It is paused by the pilot: flying a block away from
     -- the character is where the GAME breaks, not where our model does, and until Viewpoint can
     -- carry the view that far a seven inch airframe is a class with nowhere to go. The spec is

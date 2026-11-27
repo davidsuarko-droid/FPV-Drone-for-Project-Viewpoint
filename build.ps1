@@ -138,6 +138,9 @@ if ($LASTEXITCODE) { throw "the self-check failed" }
 # The input chain: channels, calibration, bindings, rates and the diagnostic contract.
 & $java -cp "$out\test;$zbJar;$vpJar" fpv.InputTest
 if ($LASTEXITCODE) { throw "the self-check failed" }
+# The game's own charges, read from the install as the mod reads them in the game.
+& $java -cp "$out\test;$zbJar;$vpJar" fpv.VanillaTest "$game"
+if ($LASTEXITCODE) { throw "the self-check failed" }
 # The Lua half of the seam is read out of the shipped files, so this one runs from the root.
 Push-Location $root
 & $java -cp "$out\test;$zbJar;$vpJar" fpv.SeamTest "$game\media\scripts"

@@ -77,11 +77,27 @@ public final class OverlayTest {
     }
 
     private static void theAirframeStandsWhereTheDroneFlies() throws Exception {
-        float[][] parts = Airframe.read(Airframe.resource("airframe.mesh"));
-        check("the mesh in the jar is nine whole parts", parts.length == 9 && parts[0].length % 24 == 0);
+        java.util.Map<String, float[]> parts = Airframe.read(Airframe.resource("airframe.mesh"));
+        boolean whole = true;
+        for (String f : new String[] { "bleatley", "tablas", "pillbody", "delivery7" }) {
+            whole &= parts.get(f + ".body").length % 24 == 0 && parts.get(f + ".hubs").length == 12
+                    && parts.get(f + ".scale").length == 1 && parts.get(f + ".camera").length == 3;
+            for (int i = 0; i < 4; i++) whole &= parts.get(f + ".prop" + i).length % 24 == 0
+                    && parts.get(f + ".disc" + i).length % 24 == 0;
+        }
+        whole &= parts.get("delivery7.open").length % 24 == 0;
+        for (String c : new String[] { "PipeBomb", "AerosolBomb", "FlameTrap", "Molotov", "SmokeBomb", "NoiseMaker" }) {
+            whole &= parts.get("harness." + c).length % 24 == 0 && parts.get("kamikaze." + c).length == 12
+                    && parts.get("delivery7." + c).length == 12 && Airframe.isMesh("harness." + c)
+                    && !Airframe.isMesh("kamikaze." + c);
+        }
+        check("the mesh in the jar has four whole drones, the tape for six charges and where they go", whole);
+        float[] body = parts.get("bleatley.body");
         double lo = 9, hi = -9;
-        for (int i = 2; i < parts[0].length; i += 8) { lo = Math.min(lo, parts[0][i]); hi = Math.max(hi, parts[0][i]); }
+        for (int i = 2; i < body.length; i += 8) { lo = Math.min(lo, body[i]); hi = Math.max(hi, body[i]); }
         check("in metres and the right way up, " + lo + ".." + hi, lo > -0.05 && lo < 0 && hi > 0.04 && hi < 0.1);
+        check("a Tinywhoop's props stand nearer in than a 5\"'s",
+                parts.get("tablas.hubs")[0] < 0.05 && parts.get("bleatley.hubs")[0] > 0.08);
 
         theLensPutsThingsWhereItShould();
         int flash = 0, late = 0, under = 0;

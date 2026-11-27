@@ -34,10 +34,10 @@ public final class Main {
      * and a version that lies is worse than no version at all.
      */
     /** Series and build count, written here by build.ps1. Do not edit by hand. */
-    public static final String VERSION = "0.5.232";
+    public static final String VERSION = "0.5.233";
 
     /** The commit it was built from, with a + if the working copy had changes. */
-    public static final String BUILD = "bd3df3d+";
+    public static final String BUILD = "efe24d9+";
     private static boolean attached;
 
     public static void main(String[] args) {
@@ -236,6 +236,11 @@ public final class Main {
     /** How near a fire the drone is, 0 to 1. */
     public static void fire(Object near) {
         try { Drone.fire(num(near)); } catch (Throwable t) { error("fire", t); }
+    }
+
+    /** Which drone goes up, as fpv.Airframe draws it: bleatley, tablas, pillbody or delivery7. */
+    public static void airframe(Object name) {
+        try { if (name != null) Airframe.frame = name.toString(); } catch (Throwable t) { error("airframe", t); }
     }
 
     /** The cars near the drone, "cx,cy,fx,fy,halfW,halfL,baseM,topM,vx,vy;" each - see Drone.cars. */

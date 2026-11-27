@@ -16,6 +16,10 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
+import java.nio.charset.StandardCharsets;
+import java.util.HashMap;
+import java.util.LinkedHashMap;
+import java.util.Map;
 
 import viewpoint.api.AddonContext;
 import viewpoint.api.Registration;
@@ -37,12 +41,17 @@ import viewpoint.api.render.Primitive;
  * In the goggles only the propellers are drawn, from where the camera sits on the modeller's
  * frame, so they come into the corners the way they do on a real quad. The mesh is airframe.mesh, made from the FBX files by tools/mesh.py.
  *
+ * Which drone it is comes from Lua (Main.airframe): a Tinywhoop is drawn as the Tablas or the
+ * PillBody it is, the Delivery 7" with its jaws, which stand open once its load is gone. What
+ * hangs under a 5" or in the jaws is the game's own charge, read from the player's install by
+ * Vanilla - it is not ours to ship - and put where the modeller measured, tape and all.
+ *
  * Scene space is x west, y up in metres, z north: FrameView.sceneOrigin() is a place in the
  * game (x, y, storeys) and the scene is (origin - x, storeys up from it in metres, origin - y).
  */
 final class Airframe {
-    /** From outside it is drawn as big as the item on the floor: scale 0.9 against an honest 0.564. */
-    private static final float SEEN_FROM_OUTSIDE = 0.9f / 0.564f;
+    /** From outside it is drawn as big as the item on the floor: the floor's scale against an honest 0.564. */
+    private static final float HONEST = 0.564f;
     /** Above this share of throttle a propeller is a blur and not four blades. */
     private static final double BLUR_FROM = 0.12;
     private static final double TURNS_A_SECOND = 60;
@@ -62,14 +71,21 @@ final class Airframe {
 
     /** How light it is where the drone is, 0..1, from Lua. */
     static volatile float light = 1;
+    /** Which drone is in the air: a frame in airframe.mesh, from Lua. */
+    static volatile String frame = "bleatley";
 
     private static Registration reg;
     private static int failures;
     private static GpuProgram program;
     private static GpuTexture skin, blurSkin;
     private static Picture skinPicture, blurPicture;
-    private static final GpuMesh[] mesh = new GpuMesh[9];       // body, blades x4, discs x4
-    private static final int[] count = new int[9];
+    private static Map<String, float[]> blocks;
+    private static final Map<String, GpuMesh> mesh = new HashMap<>();
+    private static final Map<String, Integer> count = new HashMap<>();
+    /** The game's charges as they are in its files, and their pictures, by the modeller's name. */
+    private static final Map<String, float[]> chargeRaw = new HashMap<>();
+    private static final Map<String, Picture> chargePicture = new HashMap<>();
+    private static final Map<String, GpuTexture> chargeSkin = new HashMap<>();
     private static final double[] angle = new double[4];
     private static double lastSeconds;
     private static boolean told;
@@ -83,6 +99,7 @@ final class Airframe {
             if (skinPicture == null) {
                 skinPicture = ctx.render().picture(resource("fpv_drone.png"));
                 blurPicture = ctx.render().picture(resource("fpv_drone_alpha.png"));
+                readCharges(ctx);
             }
             reg = ctx.render().draw(DrawPoint.AFTER_OPAQUE, Airframe::frame);
         } catch (Throwable t) {
@@ -101,7 +118,30 @@ final class Airframe {
     private static void forget() {
         program = null;
         skin = blurSkin = null;
-        java.util.Arrays.fill(mesh, null);
+        mesh.clear();
+        chargeSkin.clear();
+    }
+
+    /** Out of the player's game, here because a picture is read on the main thread only. */
+    private static void readCharges(AddonContext ctx) {
+        int got = 0;
+        for (String[] c : Vanilla.CHARGES) {
+            if (c == null) continue;
+            try {
+                java.io.File model = Vanilla.find(c[1]), picture = Vanilla.find(c[2]);
+                if (model == null || picture == null) {
+                    Main.warn("airframe: the game's " + c[1] + " or " + c[2] + " is not where it should be,"
+                            + " a " + c[0] + " is not drawn on the drone");
+                    continue;
+                }
+                chargeRaw.put(c[0], Vanilla.model(model));
+                chargePicture.put(c[0], ctx.render().picture(java.nio.file.Files.readAllBytes(picture.toPath())));
+                got++;
+            } catch (Throwable t) {
+                Main.warn("airframe: the game's " + c[0] + " could not be read (" + t + ")");
+            }
+        }
+        Main.info("airframe: " + got + " of the game's charges read to hang on the drone");
     }
 
     private static void frame(DrawContext c) {
@@ -120,21 +160,44 @@ final class Airframe {
         program = gpu.program(VERTEX, FRAGMENT);
         skin = gpu.texture(skinPicture);
         blurSkin = gpu.texture(blurPicture);
-        float[][] parts = read(resource("airframe.mesh"));
-        for (int i = 0; i < mesh.length; i++) {
-            GpuBuffer b = gpu.buffer(parts[i].length * 4).upload(parts[i]);
-            mesh[i] = gpu.mesh(b, 3, 3, 2);
-            count[i] = parts[i].length / 8;
+        if (blocks == null) blocks = read(resource("airframe.mesh"));
+        for (Map.Entry<String, float[]> e : blocks.entrySet()) {
+            if (isMesh(e.getKey())) upload(gpu, e.getKey(), e.getValue());
+        }
+        for (Map.Entry<String, float[]> e : chargeRaw.entrySet()) {
+            for (String where : new String[] { "kamikaze.", "delivery7." }) {
+                float[] m = blocks.get(where + e.getKey());
+                if (m != null) upload(gpu, "charge." + where + e.getKey(), Vanilla.place(e.getValue(), m));
+            }
+            chargeSkin.put(e.getKey(), gpu.texture(chargePicture.get(e.getKey())));
         }
     }
 
-    /** Nine blocks: a count of vertices, then eight floats for each. */
-    static float[][] read(byte[] file) {
+    private static void upload(Gpu gpu, String name, float[] v) {
+        mesh.put(name, gpu.mesh(gpu.buffer(v.length * 4).upload(v), 3, 3, 2));
+        count.put(name, v.length / 8);
+    }
+
+    /** The blocks that are triangles; the rest are numbers about them (tools/mesh.py says which). */
+    static boolean isMesh(String name) {
+        return name.startsWith("harness.") || name.matches("[a-z0-9]+\\.(body|open|prop\\d|disc\\d)");
+    }
+
+    /** "FPV2", then named blocks of floats: see tools/mesh.py. */
+    static Map<String, float[]> read(byte[] file) {
         ByteBuffer b = ByteBuffer.wrap(file).order(ByteOrder.LITTLE_ENDIAN);
-        float[][] out = new float[9][];
-        for (int i = 0; i < out.length; i++) {
-            out[i] = new float[b.getInt() * 8];
-            for (int k = 0; k < out[i].length; k++) out[i][k] = b.getFloat();
+        byte[] magic = new byte[4];
+        b.get(magic);
+        if (!new String(magic, StandardCharsets.US_ASCII).equals("FPV2")) {
+            throw new IllegalStateException("airframe.mesh is not FPV2: run tools/mesh.py");
+        }
+        Map<String, float[]> out = new LinkedHashMap<>();
+        for (int n = b.getInt(); n > 0; n--) {
+            byte[] name = new byte[b.getInt()];
+            b.get(name);
+            float[] f = new float[b.getInt()];
+            for (int k = 0; k < f.length; k++) f[k] = b.getFloat();
+            out.put(new String(name, StandardCharsets.UTF_8), f);
         }
         if (b.hasRemaining()) throw new IllegalStateException("airframe.mesh has a tail");
         return out;
@@ -165,24 +228,39 @@ final class Airframe {
                     "airframe: drawn, eye minus drone %.2f %.2f %.2f",
                     v.eye().x() - x, v.eye().y() - y, v.eye().z() - z));
         }
-        float[] body = goggles ? fromLens(q.camAngle) : matrix(q, x, y, z, SEEN_FROM_OUTSIDE);
+        String f = mesh.containsKey(frame + ".body") ? frame : "bleatley";
+        float[] cam = blocks.get(f + ".camera"), hubs = blocks.get(f + ".hubs");
+        float[] body = goggles ? fromLens(q.camAngle, cam[1], cam[2])
+                : matrix(q, x, y, z, blocks.get(f + ".scale")[0] / HONEST);
 
         program.setMatrix("uView", goggles ? IDENTITY : v.view()).setMatrix("uProj", v.projection())
                .set("uLight", light).set("uTime", (float) (v.seconds() % 60))
                .set("uNear", goggles ? 1f : 0f);
-        if (!goggles) part(c, 0, body, 1, skin, 0);
+        String hung = Drone.payload() > 0 ? Vanilla.name(Drone.charge.kind) : null;
+        if (!goggles) {
+            boolean open = f.equals("delivery7") && hung == null;
+            part(c, f + (open ? ".open" : ".body"), body, 1, skin, 0);
+            String where = f.equals("delivery7") ? "delivery7." : f.equals("bleatley") ? "kamikaze." : null;
+            if (hung != null && where != null && chargeSkin.containsKey(hung)) {
+                if (where.equals("kamikaze.")) part(c, "harness." + hung, body, 1, skin, 0);
+                part(c, "charge." + where + hung, body, 1, chargeSkin.get(hung), 0);
+            }
+        }
         for (int i = 0; i < 4; i++) {
             double turns = q.armed ? q.motor[MOTOR[i]] : 0;
             angle[i] = (angle[i] + SPIN[i] * turns * TURNS_A_SECOND * 2 * Math.PI * dt) % (2 * Math.PI);
             boolean blur = turns > BLUR_FROM;
-            part(c, (blur ? 5 : 1) + i, hub(body, HUB[i], angle[i]), blur ? 0.55f : 1,
+            double[] at = { hubs[i * 3], hubs[i * 3 + 1], hubs[i * 3 + 2] };
+            part(c, f + (blur ? ".disc" : ".prop") + i, hub(body, at, angle[i]), blur ? 0.55f : 1,
                     blur ? blurSkin : skin, blur ? 1 : 0);
         }
     }
 
-    private static void part(DrawContext c, int i, float[] model, float alpha, GpuTexture t, float cut) {
+    private static void part(DrawContext c, String name, float[] model, float alpha, GpuTexture t, float cut) {
+        GpuMesh m = mesh.get(name);
+        if (m == null) return;
         program.setMatrix("uModel", model).set("uAlpha", alpha).set("uCut", cut).texture("uSkin", 0, t);
-        c.gpu().draw(program, mesh[i], Primitive.TRIANGLES, 0, count[i]);
+        c.gpu().draw(program, m, Primitive.TRIANGLES, 0, count.get(name));
     }
 
     /**
@@ -203,16 +281,19 @@ final class Airframe {
     }
 
     private static final float[] IDENTITY = { 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1 };
-    /** Where the modeller put the camera (Bleatley_parts.json), in drone space. */
+    /** Where the modeller put the 5"'s camera (Bleatley_parts.json), in drone space. */
     private static final double CAMERA_NOSE = 0.053, CAMERA_UP = 0.002;
 
     /**
      * Drone space seen from its own camera: x right, y up, looking along -z. Bolted to the lens,
      * so nothing in it but the tilt - and no argument about which frame's attitude it is.
      */
-    static float[] fromLens(double tiltDeg) {
+    static float[] fromLens(double tiltDeg) { return fromLens(tiltDeg, CAMERA_NOSE, CAMERA_UP); }
+
+    /** The same, from a camera that sits elsewhere on its frame: a Tinywhoop's is nearer the middle. */
+    static float[] fromLens(double tiltDeg, double cameraNose, double cameraUp) {
         float c = (float) Math.cos(Math.toRadians(tiltDeg)), s = (float) Math.sin(Math.toRadians(tiltDeg));
-        float nose = (float) -CAMERA_NOSE, up = (float) -CAMERA_UP;
+        float nose = (float) -cameraNose, up = (float) -cameraUp;
         return new float[] { 1, 0, 0, 0,  0, -s, -c, 0,  0, c, -s, 0,
                 0, nose * -s + up * c, nose * -c + up * -s, 1 };
     }

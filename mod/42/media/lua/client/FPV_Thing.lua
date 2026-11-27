@@ -23,7 +23,10 @@ local TYPE = "Base.FPVBleatley"        -- what the bench's own is made as
 --- Every drone there is to fly, and the bench's build it flies as (DVD 27.11.2026: a Tablas put
 --- down was not a drone at all - nothing could fly it, pick it for flying, or sweep it away).
 local KINDS = { ["Base.FPVBleatley"] = "UI_FPV_BuildStock", ["Base.FPVTablas"] = "UI_FPV_BuildWhoop",
-                ["Base.FPVPillBody"] = "UI_FPV_BuildWhoop" }
+                ["Base.FPVPillBody"] = "UI_FPV_BuildWhoop", ["Base.FPVDelivery7"] = "UI_FPV_BuildHeavy" }
+--- And which model the renderer draws it as in the air (fpv.Airframe, the blocks of airframe.mesh).
+local FRAMES = { ["Base.FPVBleatley"] = "bleatley", ["Base.FPVTablas"] = "tablas",
+                 ["Base.FPVPillBody"] = "pillbody", ["Base.FPVDelivery7"] = "delivery7" }
 local function ours(item) return item and item.getFullType and KINDS[item:getFullType()] ~= nil end
 local REACH = 8             -- squares: how far off a drone lying about can be connected to
 
@@ -229,6 +232,7 @@ FPVDrone.flownAs = "UI_FPV_BuildStock"
 
 --- The build this drone is, put on before it goes up: a Tablas flies as a Tinywhoop.
 local function become(item)
+    pcall(function() FPVDroneJ.airframe(FRAMES[item:getFullType()] or "bleatley") end)
     local key = KINDS[item:getFullType()]
     if key == FPVDrone.flownAs then return end
     FPVDrone.flownAs = key

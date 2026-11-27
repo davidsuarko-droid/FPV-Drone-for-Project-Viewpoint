@@ -80,4 +80,37 @@ module Base
         AttachmentType = FPVBleatley,
         Tooltip = Tooltip_FPVBleatley,
     }
+
+    /* Delivery 7" (DVD 27.11.2026): the cargo drone, a charge in its jaws to let go of. It flies as
+     * the bench's Lifter. On the floor and in the hand the same mesh, as the Bleatley is. */
+    model FPVDelivery7Parked
+    {
+        mesh = fpv/variants/Delivery7_props,
+        texture = fpv/fpv_drone,
+        scale = 0.9,
+    }
+
+    model FPVDelivery7Held
+    {
+        mesh = fpv/variants/Delivery7_props,
+        texture = fpv/fpv_drone,
+        scale = 0.9,
+        attachment Bip01_Prop2
+        {
+            offset = 0.0 0.0 0.0,
+            rotate = 0.0 0.0 0.0,
+        }
+    }
+
+    item FPVDelivery7
+    {
+        DisplayCategory = Electronics,
+        ItemType = base:normal,
+        DisplayName = Delivery 7,
+        Icon = FPVDelivery7,
+        Weight = 1.4,
+        StaticModel = FPVDelivery7Held,
+        WorldStaticModel = FPVDelivery7Parked,
+        Tooltip = Tooltip_FPVDelivery7,
+    }
 }

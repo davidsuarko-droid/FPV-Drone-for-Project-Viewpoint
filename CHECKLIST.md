@@ -108,11 +108,15 @@
 
 | № | Что должно быть | В игре | Следит |
 |---|---|---|---|
-| М1 | Со стороны красиво, детали на местах | ✅ 25.11 `d79115b` | `Airframe.java#draw` `airframe.mesh` «the mesh in the jar is nine whole parts» |
+| М1 | Со стороны красиво, детали на местах | ✅ 25.11 `d79115b` | `Airframe.java#draw` `airframe.mesh` «the mesh in the jar has four whole drones» |
 | М2 | Наклон модели совпадает с видом из очков | 🔧 | `Airframe.java#matrix` `Drone.java#pose` «flown upside down, it is drawn upside down» |
 | М3 | Каждый винт крутит свой мотор | 🔧 | `Airframe.java#frame` `Airframe.java#hub` «the first propeller is front right» |
 | М4 | Из очков видно винты, камера на носу | 🔧 | `Airframe.java#fromLens` «its rim is in the picture» |
 | М5 | Пока дрон летит, персонаж стоит на месте видимый (в очках, с пультом), его тело не рисуется внутри дрона | ✅ 27.11 `62fe9e3` | `Drone.java#pose` |
+| М6 | В полёте со стороны Tinywhoop выглядит как Tablas или PillBody (не как 5"), Delivery 7" — как Delivery 7"; из очков у каждого свои винты на своих местах | ❔ | `Airframe.java#draw` `FPV_Thing.lua#become` «a Tinywhoop's props stand nearer in than a 5\"'s» |
+| М7 | Заряд виден на дроне: у 5" (Kamikaze) — ванильный заряд со скотчем и поджигом снизу, у Delivery 7" — в клещах; сбросил — клещи раскрыты. Заряды берутся из установленной игры, в моде их нет | ❔ | `Vanilla.java` `Airframe.java#readCharges` «bottom is where the modeller measured it» «under the frame and within it» |
+| М8 | Свои иконки у очков, пульта, Tablas, PillBody, Bleatley, Delivery 7" и у четырёх плат (разные цвета) | ❔ | `FPVDrone_gear.txt` `FPVDrone_items.txt` |
+| М9 | Delivery 7" — отдельный предмет: лежит на полу своей моделью, ПКМ «Лететь», летит как Lifter и сбрасывает груз клещами | ❔ | `FPVDrone_items.txt` `FPV_Thing.lua#become` |
 
 ## Дрон как вещь
 

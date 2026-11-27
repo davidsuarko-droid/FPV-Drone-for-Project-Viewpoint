@@ -619,5 +619,280 @@
   "rusty": "fpv_drone_rusty.png",
   "dirty": "fpv_drone_dirty.png",
   "note": "same meshes; DVD decision: bottles keep their real colors, drones change only by wear"
+ },
+ "kamikaze": {
+  "note": "Vanilla charge is NOT shipped: read it from the player's game. Transform maps the file's raw stored vertices (FBX Geometry 'Vertices' / .X mesh, BEFORE node Lcl/PreRotation and BEFORE any axis swap) to drone space: x right, y nose, z up, metres, frame centre 0,0,0. drone_point = matrix_3x4 @ [x,y,z,1] = position + R(rotation_xyz_deg, Blender XYZ euler) * (scale * raw). Harness = tape + igniter + wire, own mesh on fpv_drone.png, already in drone space (pivot 0,0,0), FBX Y up / forward -Z like the other parts.",
+  "charges": {
+   "PipeBomb": {
+    "harness": {
+     "file": "parts/Bleatley_kamikaze_pipebomb.fbx",
+     "parent": "body",
+     "position_m": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "tris": 652
+    },
+    "vanilla": "media/models_X/WorldItems/PipeBomb.FBX",
+    "texture": "media/textures/WorldItems/PipeBomb.png",
+    "position_m": [
+     -0.0,
+     0.05265,
+     -0.02473
+    ],
+    "rotation_xyz_deg": [
+     90.0,
+     0.0,
+     0.0
+    ],
+    "scale": 0.007222,
+    "matrix_3x4": [
+     [
+      0.007222,
+      0.0,
+      0.0,
+      0.0
+     ],
+     [
+      0.0,
+      0.0,
+      -0.007222,
+      0.052654
+     ],
+     [
+      0.0,
+      0.007222,
+      0.0,
+      -0.024727
+     ]
+    ]
+   },
+   "AerosolBomb": {
+    "harness": {
+     "file": "parts/Bleatley_kamikaze_aerosolbomb.fbx",
+     "parent": "body",
+     "position_m": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "tris": 652
+    },
+    "vanilla": "media/models_X/WorldItems/AerosolBomb.FBX",
+    "texture": "media/textures/WorldItems/AerosolBomb.png",
+    "position_m": [
+     0.0,
+     0.06112,
+     -0.03178
+    ],
+    "rotation_xyz_deg": [
+     90.0,
+     0.0,
+     0.0
+    ],
+    "scale": 0.008467,
+    "matrix_3x4": [
+     [
+      0.008467,
+      0.0,
+      0.0,
+      0.0
+     ],
+     [
+      0.0,
+      0.0,
+      -0.008467,
+      0.061123
+     ],
+     [
+      0.0,
+      0.008467,
+      0.0,
+      -0.031782
+     ]
+    ]
+   },
+   "SmokeBomb": {
+    "harness": {
+     "file": "parts/Bleatley_kamikaze_smokebomb.fbx",
+     "parent": "body",
+     "position_m": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "tris": 652
+    },
+    "vanilla": "media/models_X/WorldItems/SmokeBomb.FBX",
+    "texture": "media/textures/WorldItems/SmokeBomb.png",
+    "position_m": [
+     0.0,
+     0.06752,
+     -0.03
+    ],
+    "rotation_xyz_deg": [
+     90.0,
+     0.0,
+     0.0
+    ],
+    "scale": 0.008467,
+    "matrix_3x4": [
+     [
+      0.008467,
+      0.0,
+      0.0,
+      0.0
+     ],
+     [
+      0.0,
+      0.0,
+      -0.008467,
+      0.067515
+     ],
+     [
+      0.0,
+      0.008467,
+      0.0,
+      -0.029997
+     ]
+    ]
+   },
+   "FlameTrap": {
+    "harness": {
+     "file": "parts/Bleatley_kamikaze_flametrap.fbx",
+     "parent": "body",
+     "position_m": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "tris": 804
+    },
+    "vanilla": "media/models_X/WorldItems/FlameTrap.FBX",
+    "texture": "media/textures/WorldItems/FlameTrap.png",
+    "position_m": [
+     0.0,
+     -0.05623,
+     -0.03201
+    ],
+    "rotation_xyz_deg": [
+     -90.0,
+     0.0,
+     0.0
+    ],
+    "scale": 0.009313,
+    "matrix_3x4": [
+     [
+      0.009313,
+      0.0,
+      0.0,
+      0.0
+     ],
+     [
+      0.0,
+      0.0,
+      0.009313,
+      -0.05623
+     ],
+     [
+      0.0,
+      -0.009313,
+      0.0,
+      -0.032007
+     ]
+    ]
+   },
+   "NoiseMaker": {
+    "harness": {
+     "file": "parts/Bleatley_kamikaze_noisemaker.fbx",
+     "parent": "body",
+     "position_m": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "tris": 652
+    },
+    "vanilla": "media/models_X/WorldItems/NoiseMaker.FBX",
+    "texture": "media/textures/WorldItems/NoiseMaker.png",
+    "position_m": [
+     0.0,
+     0.0,
+     -0.0099
+    ],
+    "rotation_xyz_deg": [
+     -180.0,
+     0.0,
+     0.0
+    ],
+    "scale": 0.007112,
+    "matrix_3x4": [
+     [
+      0.007112,
+      0.0,
+      0.0,
+      0.0
+     ],
+     [
+      0.0,
+      -0.007112,
+      0.0,
+      0.0
+     ],
+     [
+      0.0,
+      0.0,
+      -0.007112,
+      -0.0099
+     ]
+    ]
+   },
+   "Molotov": {
+    "harness": {
+     "file": "parts/Bleatley_kamikaze_molotov.fbx",
+     "parent": "body",
+     "position_m": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "tris": 804
+    },
+    "vanilla": "media/models_X/Molotov.X (frame matrix = identity)",
+    "texture": "media/textures/Molotov.png",
+    "position_m": [
+     -0.00093,
+     -0.06266,
+     -0.04256
+    ],
+    "rotation_xyz_deg": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "scale": 0.888889,
+    "matrix_3x4": [
+     [
+      0.888889,
+      0.0,
+      0.0,
+      -0.000934
+     ],
+     [
+      0.0,
+      0.888889,
+      0.0,
+      -0.062662
+     ],
+     [
+      0.0,
+      0.0,
+      0.888889,
+      -0.04256
+     ]
+    ]
+   }
+  }
  }
 }

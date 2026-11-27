@@ -1,0 +1,410 @@
+{
+ "units": "metres",
+ "axes": "nose +Y, right +X, up +Z; FBX forward -Z, up Y (same as Bleatley_parts.json)",
+ "note": "Delivery 7\": built from the 5\" Delivery parts. Arms stretched (motor-to-motor 300 mm), motors x1.3, 7\" props; body, top battery, legs 85 mm and claw are the 5\" ones. Whole spinning drone = variants/Delivery7_noprops(.fbx|_open.fbx) + Delivery7_discs.fbx. Decal: parts/Bleatley_decal_front.fbx at its Bleatley position (body unchanged).",
+ "texture": "fpv_drone.png (opaque) for everything except discs (fpv_drone_alpha.png). One material per mesh.",
+ "spin_from_above": {
+  "FL": "CCW",
+  "FR": "CW",
+  "RL": "CW",
+  "RR": "CCW"
+ },
+ "variants": {
+  "props": "variants/Delivery7_props.fbx",
+  "noprops": "variants/Delivery7_noprops.fbx",
+  "noprops_open": "variants/Delivery7_noprops_open.fbx",
+  "discs": "Delivery7_discs.fbx"
+ },
+ "tris": {
+  "noprops": 1380,
+  "noprops_open": 1380,
+  "props": 1496,
+  "discs": 132
+ },
+ "parts": {
+  "prop_FR": {
+   "position_m": [
+    0.1129,
+    0.0979,
+    0.0202
+   ],
+   "tris": 29,
+   "file": "parts/Delivery7_prop_fr.fbx"
+  },
+  "disc_FR": {
+   "position_m": [
+    0.1129,
+    0.0979,
+    0.0202
+   ],
+   "tris": 33,
+   "file": "parts/Delivery7_disc_fr.fbx"
+  },
+  "prop_FL": {
+   "position_m": [
+    -0.1129,
+    0.0979,
+    0.0202
+   ],
+   "tris": 29,
+   "file": "parts/Delivery7_prop_fl.fbx"
+  },
+  "disc_FL": {
+   "position_m": [
+    -0.1129,
+    0.0979,
+    0.0202
+   ],
+   "tris": 33,
+   "file": "parts/Delivery7_disc_fl.fbx"
+  },
+  "prop_RR": {
+   "position_m": [
+    0.1129,
+    -0.0979,
+    0.0202
+   ],
+   "tris": 29,
+   "file": "parts/Delivery7_prop_rr.fbx"
+  },
+  "disc_RR": {
+   "position_m": [
+    0.1129,
+    -0.0979,
+    0.0202
+   ],
+   "tris": 33,
+   "file": "parts/Delivery7_disc_rr.fbx"
+  },
+  "prop_RL": {
+   "position_m": [
+    -0.1129,
+    -0.0979,
+    0.0202
+   ],
+   "tris": 29,
+   "file": "parts/Delivery7_prop_rl.fbx"
+  },
+  "disc_RL": {
+   "position_m": [
+    -0.1129,
+    -0.0979,
+    0.0202
+   ],
+   "tris": 33,
+   "file": "parts/Delivery7_disc_rl.fbx"
+  }
+ },
+ "motors_m": {
+  "FR": [
+   0.1129,
+   0.0979,
+   0.0202
+  ],
+  "FL": [
+   -0.1129,
+   0.0979,
+   0.0202
+  ],
+  "RR": [
+   0.1129,
+   -0.0979,
+   0.0202
+  ],
+  "RL": [
+   -0.1129,
+   -0.0979,
+   0.0202
+  ]
+ },
+ "prop_radius_m": 0.0657,
+ "frame_center_height_m": 0.085,
+ "prop_disc_top_z_m": 0.0242,
+ "max_radius_m": 0.2381,
+ "payload_mount_m": [
+  0,
+  0,
+  -0.0125
+ ],
+ "jaws": {
+  "hinges_m": {
+   "R": [
+    0.012000000104308128,
+    0.0,
+    -0.012000000104308128
+   ],
+   "L": [
+    -0.012000000104308128,
+    0.0,
+    -0.012000000104308128
+   ]
+  },
+  "axis": "Y",
+  "open_deg": 35.0,
+  "squeezed_deg": -15.0,
+  "sign": "+ opens outward: R jaw turns -deg about +Y, L jaw +deg"
+ },
+ "payload": {
+  "note": "Vanilla charge NOT shipped, read from the player's game. Same rule as Bleatley_parts.json kamikaze: matrix_3x4 maps the file's raw stored vertices (no node Lcl/PreRotation, no axis swap) to drone space. Same orientation and scale as on the Kamikaze. jaw_deg = angle the jaws close to on this charge.",
+  "charges": {
+   "PipeBomb": {
+    "vanilla": "media/models_X/WorldItems/PipeBomb.FBX",
+    "texture": "media/textures/WorldItems/PipeBomb.png",
+    "position_m": [
+     0.0,
+     0.05265,
+     -0.05053
+    ],
+    "rotation_xyz_deg": [
+     90.0,
+     0.0,
+     0.0
+    ],
+    "scale": 0.007222,
+    "matrix_3x4": [
+     [
+      0.007222,
+      0.0,
+      0.0,
+      0.0
+     ],
+     [
+      0.0,
+      0.0,
+      -0.007222,
+      0.052652
+     ],
+     [
+      0.0,
+      0.007222,
+      0.0,
+      -0.050526
+     ]
+    ],
+    "jaw_deg": -15.0,
+    "resting": "lies on the squeezed jaws, 23.0 mm below the plate",
+    "bottom_z_m": -0.0654,
+    "size_mm": [
+     30,
+     105,
+     30
+    ]
+   },
+   "AerosolBomb": {
+    "vanilla": "media/models_X/WorldItems/AerosolBomb.FBX",
+    "texture": "media/textures/WorldItems/AerosolBomb.png",
+    "position_m": [
+     0.0,
+     0.06113,
+     -0.03458
+    ],
+    "rotation_xyz_deg": [
+     90.0,
+     0.0,
+     0.0
+    ],
+    "scale": 0.008467,
+    "matrix_3x4": [
+     [
+      0.008467,
+      0.0,
+      0.0,
+      0.0
+     ],
+     [
+      0.0,
+      0.0,
+      -0.008467,
+      0.061125
+     ],
+     [
+      0.0,
+      0.008467,
+      0.0,
+      -0.034583
+     ]
+    ],
+    "jaw_deg": -12.5,
+    "resting": "pressed to the plate",
+    "bottom_z_m": -0.0565,
+    "size_mm": [
+     52,
+     122,
+     44
+    ]
+   },
+   "SmokeBomb": {
+    "vanilla": "media/models_X/WorldItems/SmokeBomb.FBX",
+    "texture": "media/textures/WorldItems/SmokeBomb.png",
+    "position_m": [
+     0.0,
+     0.06752,
+     -0.0393
+    ],
+    "rotation_xyz_deg": [
+     90.0,
+     0.0,
+     0.0
+    ],
+    "scale": 0.008467,
+    "matrix_3x4": [
+     [
+      0.008467,
+      0.0,
+      0.0,
+      0.0
+     ],
+     [
+      0.0,
+      0.0,
+      -0.008467,
+      0.067518
+     ],
+     [
+      0.0,
+      0.008467,
+      0.0,
+      -0.039298
+     ]
+    ],
+    "jaw_deg": -15.0,
+    "resting": "lies on the squeezed jaws, 6.5 mm below the plate",
+    "bottom_z_m": -0.0594,
+    "size_mm": [
+     40,
+     135,
+     40
+    ]
+   },
+   "FlameTrap": {
+    "vanilla": "media/models_X/WorldItems/FlameTrap.FBX",
+    "texture": "media/textures/WorldItems/FlameTrap.png",
+    "position_m": [
+     0.0,
+     -0.06311,
+     -0.03481
+    ],
+    "rotation_xyz_deg": [
+     -90.0,
+     0.0,
+     0.0
+    ],
+    "scale": 0.009313,
+    "matrix_3x4": [
+     [
+      0.009313,
+      0.0,
+      0.0,
+      0.0
+     ],
+     [
+      0.0,
+      0.0,
+      0.009313,
+      -0.063113
+     ],
+     [
+      0.0,
+      -0.009313,
+      0.0,
+      -0.034806
+     ]
+    ],
+    "jaw_deg": -12.5,
+    "resting": "pressed to the plate",
+    "bottom_z_m": -0.0569,
+    "size_mm": [
+     44,
+     126,
+     44
+    ]
+   },
+   "NoiseMaker": {
+    "vanilla": "media/models_X/WorldItems/NoiseMaker.FBX",
+    "texture": "media/textures/WorldItems/NoiseMaker.png",
+    "position_m": [
+     0.0,
+     0.0,
+     -0.0127
+    ],
+    "rotation_xyz_deg": [
+     180.0,
+     0.0,
+     0.0
+    ],
+    "scale": 0.007112,
+    "matrix_3x4": [
+     [
+      0.007112,
+      0.0,
+      0.0,
+      0.0
+     ],
+     [
+      0.0,
+      -0.007112,
+      0.0,
+      0.0
+     ],
+     [
+      0.0,
+      0.0,
+      -0.007112,
+      -0.0127
+     ]
+    ],
+    "jaw_deg": 35.0,
+    "resting": "pressed to the plate",
+    "bottom_z_m": -0.0857,
+    "size_mm": [
+     60,
+     69,
+     73
+    ]
+   },
+   "Molotov": {
+    "vanilla": "media/models_X/Molotov.X (frame matrix = identity)",
+    "texture": "media/textures/Molotov.png",
+    "position_m": [
+     -0.00093,
+     -0.07053,
+     -0.04536
+    ],
+    "rotation_xyz_deg": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "scale": 0.888889,
+    "matrix_3x4": [
+     [
+      0.888889,
+      0.0,
+      0.0,
+      -0.000934
+     ],
+     [
+      0.0,
+      0.888889,
+      0.0,
+      -0.070533
+     ],
+     [
+      0.0,
+      0.0,
+      0.888889,
+      -0.04536
+     ]
+    ],
+    "jaw_deg": -1.5,
+    "resting": "pressed to the plate",
+    "bottom_z_m": -0.0893,
+    "size_mm": [
+     31,
+     140,
+     77
+    ]
+   }
+  }
+ }
+}

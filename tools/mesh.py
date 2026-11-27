@@ -5,8 +5,15 @@
     python tools/mesh.py --check    prints what it found and writes nothing
 
 Drone space out: x right, y nose, z up, metres, centre of the frame at 0,0,0 (Bleatley_parts.json).
-File: for each of body, prop x4, disc x4: int32 vertex count, then 8 float32 a vertex
-(position 3, normal 3, uv 2), little endian. Triangles, no index.
+File: "FPV2", int32 block count, then for each block: int32 name length, the name in UTF-8,
+int32 float count, the floats, all little endian. A mesh block is triangles, eight floats a
+vertex (position 3, normal 3, uv 2), no index. For each flying frame - bleatley, tablas,
+pillbody, delivery7 - there are <frame>.body, .prop0..3 and .disc0..3 in the order front right,
+rear right, rear left, front left, plus .hubs (4 x 3 floats, where those props stand) and
+.scale (1 float, how big it is drawn from outside) and .camera (3 floats, where the lens is; the
+Delivery 7" has the 5"'s). delivery7 also has .open, its jaws apart.
+harness.<Charge> is the tape and fuse on a Kamikaze, kamikaze.<Charge> and delivery7.<Charge>
+are where the game's own charge goes (12 floats, a 3 x 4 matrix by rows on its raw vertices).
 """
 import json, math, os, struct, sys, zlib
 
@@ -125,23 +132,62 @@ def bounds(t):
     return [[round(f(v[0][i] for v in t), 4) for i in range(3)] for f in (min, max)]
 
 
+ORDER = ('FR', 'RR', 'RL', 'FL')
+# Drawn from outside as big as the item on the floor: the floor model's scale over an honest 0.564.
+FRAMES = (
+    ('bleatley', 'Bleatley_parts.json', 'variants/Bleatley_top_strong_2row_noprops.fbx', None, 0.9),
+    ('tablas', 'Tablas_parts.json', 'variants/Tablas_noprops.fbx', None, 1.1),
+    ('pillbody', 'PillBody_parts.json', 'variants/PillBody_noprops.fbx', None, 1.1),
+    ('delivery7', 'Delivery7_parts.json', 'variants/Delivery7_noprops.fbx',
+     'variants/Delivery7_noprops_open.fbx', 0.9),
+)
+
+
+def entry(parts, kind, m):
+    return parts.get('%s_%s' % (kind, m)) or parts['%s_%s' % (kind, m.lower())]
+
+
 def main():
-    spec = json.load(open(os.path.join(DIR, 'Bleatley_parts.json'), encoding='utf-8'))['parts']
-    blocks = [('body', 'variants/Bleatley_top_strong_2row_noprops.fbx', None)]
-    for kind in ('prop', 'disc'):
-        for m in ('FR', 'RR', 'RL', 'FL'):
-            e = spec['%s_%s' % (kind, m)]
-            blocks.append(('%s_%s' % (kind, m), e['file'], e['position_m']))
-    check, blob = '--check' in sys.argv, b''
-    for name, f, at in blocks:
+    check, blocks = '--check' in sys.argv, []
+
+    def mesh(name, f):
         t, infos = part(os.path.join(DIR, f))
-        print('%-8s %5d tris bounds %s  node %s at %s' % (name, len(t) // 3, bounds(t), infos[:1], at))
-        blob += struct.pack('<i', len(t))
+        print('%-22s %5d tris bounds %s  node %s' % (name, len(t) // 3, bounds(t), infos[:1]))
+        fl = []
         for p, n, uv in t:
-            blob += struct.pack('<8f', *(list(p) + list(n) + [uv[0], 1 - uv[1]]))
+            fl += list(p) + list(n) + [uv[0], 1 - uv[1]]
+        blocks.append((name, fl))
+
+    for frame, spec, body, opened, scale in FRAMES:
+        js = json.load(open(os.path.join(DIR, spec), encoding='utf-8'))
+        mesh(frame + '.body', body)
+        if opened:
+            mesh(frame + '.open', opened)
+        hubs = []
+        for i, m in enumerate(ORDER):
+            mesh('%s.prop%d' % (frame, i), entry(js['parts'], 'prop', m)['file'])
+            mesh('%s.disc%d' % (frame, i), entry(js['parts'], 'disc', m)['file'])
+            hubs += entry(js['parts'], 'prop', m)['position_m']
+        blocks.append((frame + '.hubs', hubs))
+        blocks.append((frame + '.scale', [scale]))
+        cam = js['parts'].get('camera') or json.load(open(os.path.join(DIR, 'Bleatley_parts.json'),
+                                                         encoding='utf-8'))['parts']['camera']
+        blocks.append((frame + '.camera', cam['position_m']))
+        if frame == 'bleatley':
+            for c, e in js['kamikaze']['charges'].items():
+                mesh('harness.' + c, e['harness']['file'])
+                blocks.append(('kamikaze.' + c, [x for row in e['matrix_3x4'] for x in row]))
+        if frame == 'delivery7':
+            for c, e in js['payload']['charges'].items():
+                blocks.append(('delivery7.' + c, [x for row in e['matrix_3x4'] for x in row]))
+
+    blob = b'FPV2' + struct.pack('<i', len(blocks))
+    for name, fl in blocks:
+        nb = name.encode('utf-8')
+        blob += struct.pack('<i', len(nb)) + nb + struct.pack('<i', len(fl)) + struct.pack('<%df' % len(fl), *fl)
     if not check:
         open(os.path.join(ROOT, 'src/fpv/airframe.mesh'), 'wb').write(blob)
-        print('wrote', len(blob))
+        print('wrote', len(blob), 'bytes,', len(blocks), 'blocks')
 
 
 main()
