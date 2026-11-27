@@ -126,6 +126,7 @@ local function putDown(at)
     -- What came back still taped on: gone if it was dropped or went off.
     item:getModData().fpvCharge = FPVDroneJ.loadKind and FPVDroneJ.loadKind() or 0
     FPVDrone.rename(item, item:getModData().fpvCharge)
+    FPVDrone.dress(item)
     -- The item is asked for its world object, not AddWorldInventoryItem: that returns a ComboItem.
     sq:AddWorldInventoryItem(item, x - math.floor(x), y - math.floor(y), n[8] or 0)
     -- The way it lay: three turns Java worked out, see Drone.itemTurn. Left alone, the game lays
@@ -219,8 +220,9 @@ function FPVDrone.mine(p)
     return hand or last or first
 end
 
---- Where the palm is in the hold pose: in front of the chest, as FPV_HoldWhoopR/L have it.
-local PALM_AHEAD, PALM_UP = 0.35, 1.15
+--- Where the whoop is when FPV_LaunchWhoop lets go of it (the modeller's numbers, 27.11.2026):
+--- ahead, to the side of the hand that throws it, and up from the feet.
+local PALM_AHEAD, PALM_SIDE, PALM_UP = 0.448, 0.169, 1.418
 
 --- A Tinywhoop in the hand goes up from the palm; anything else from the floor.
 local function fromPalm(p, item)
@@ -252,9 +254,20 @@ end
 
 --- A charge was taped on or taken off (FPV_Tape.lua). If this is the one lying connected, the
 --- switch can send it up without asking the item again, so Java is told now.
+--- The models for what is on it: a 5" with a charge shows one on the floor and in the hand.
+function FPVDrone.dress(item)
+    if not item or item:getFullType() ~= TYPE then return end
+    local armed = (item:getModData().fpvCharge or 0) > 0
+    pcall(function()
+        item:setWorldStaticModel(armed and "FPVBleatleyKamikazeParked" or "FPVBleatleyParked")
+        item:setStaticModel(armed and "FPVBleatleyKamikazeHeld" or "FPVBleatleyHeld")
+    end)
+end
+
 function FPVDrone.charged(item, kind)
     item:getModData().fpvCharge = kind
     FPVDrone.rename(item, kind)
+    FPVDrone.dress(item)
     if lying and lying.id == idOf(item) and not FPVDroneJ.flying() and FPVDroneJ.hang then FPVDroneJ.hang(kind) end
 end
 
@@ -326,8 +339,10 @@ function FPVDrone.sendUp(p, yaw, how)
         hangFrom(item)
         if fromPalm(p, item) and FPVDroneJ.launchFromHand then
             local rad = math.rad(yaw or 0)
-            FPVDroneJ.launchFromHand(p:getX() + math.cos(rad) * PALM_AHEAD, p:getY() + math.sin(rad) * PALM_AHEAD,
-                                     p:getZ(), yaw, PALM_UP)
+            local side = (how and how.side == "L") and -PALM_SIDE or PALM_SIDE
+            if not how then side = 0 end
+            FPVDroneJ.launchFromHand(p:getX() + math.cos(rad) * PALM_AHEAD - math.sin(rad) * side,
+                                     p:getY() + math.sin(rad) * PALM_AHEAD + math.cos(rad) * side, p:getZ(), yaw, PALM_UP)
         elseif how and how.kind == "place5" and FPVDroneJ.launchOn then
             -- Ahead along the facing, and to the side of the hand that put it down: right of the
             -- facing is (-sin, cos) on a map whose y runs south.
@@ -445,4 +460,9 @@ end
 
 FPVHook.on("OnGameStart", "FPV_Thing.OnGameStart", function()
     if FPVDroneJ then pcall(FPVDrone.wake) end
+    -- A model set on an item is not saved with it: the charged ones in the bag are dressed again.
+    pcall(function()
+        local list = getPlayer():getInventory():getAllTypeRecurse(TYPE)
+        for i = 0, list:size() - 1 do FPVDrone.dress(list:get(i)) end
+    end)
 end)

@@ -164,6 +164,7 @@
 | Н5 | Дроны на рюкзаке: место подогнано под каждую сумку | ❔ | `FPV_Gear.lua` `FPV_BackData.lua` «every place on every bag has an attachment» |
 | Н6 | «Прицепить» без рюкзака говорит, что нужен рюкзак | ❔ | `FPV_Wear.lua` «with nowhere to hang it the menu says» |
 | Н7 | Дрон виден в руке: Tablas и PillBody на ладони перед грудью, в правой и в левой руке, размером как на полу; Bleatley — позже, двумя руками | 🔧 27.11: в руке модели не было; позы удержания из Blender подключены к Tinywhoop | `FPVDrone_gear.txt` `FPV_HoldWhoopR.xml` `FPV_HoldWhoopL.xml` |
+| Н8 | 5" и Delivery 7" в руке: видны, держатся сбоку за корпус (пальцы под рамой), рука не вытягивается; 5" с зарядом на полу и в руке — со скотчем и трубкой снизу (на рюкзаке без заряда — решение DVD) | ❔ | `FPVDrone_items.txt` `FPV_Thing.lua#dress` «a pipe bomb is taped on with two goes of tape» |
 
 ## Пульт и F10
 

@@ -68,6 +68,28 @@ module Base
         }
     }
 
+    /* A 5" with a charge taped under it, on the floor and in the hand (DVD 27.11.2026). The charge
+     * in this mesh is the modeller's own tube, not the game's: the game's is drawn only in flight,
+     * read from the player's install. On the backpack the plain models stay - DVD's choice. */
+    model FPVBleatleyKamikazeParked
+    {
+        mesh = fpv/variants/BleatleyKamikaze_props,
+        texture = fpv/fpv_drone,
+        scale = 0.9,
+    }
+
+    model FPVBleatleyKamikazeHeld
+    {
+        mesh = fpv/variants/BleatleyKamikaze_props,
+        texture = fpv/fpv_drone,
+        scale = 0.9,
+        attachment Bip01_Prop2
+        {
+            offset = 0.0 0.0 0.0,
+            rotate = 0.0 0.0 0.0,
+        }
+    }
+
     item FPVBleatley
     {
         DisplayCategory = Electronics,
@@ -77,6 +99,8 @@ module Base
         Weight = 0.65,
         StaticModel = FPVBleatleyHeld,
         WorldStaticModel = FPVBleatleyParked,
+        primaryAnimMask = fpvhold5,
+        secondaryAnimMask = fpvhold5,
         AttachmentType = FPVBleatley,
         Tooltip = Tooltip_FPVBleatley,
     }
@@ -111,6 +135,8 @@ module Base
         Weight = 1.4,
         StaticModel = FPVDelivery7Held,
         WorldStaticModel = FPVDelivery7Parked,
+        primaryAnimMask = fpvhold7,
+        secondaryAnimMask = fpvhold7,
         Tooltip = Tooltip_FPVDelivery7,
     }
 }

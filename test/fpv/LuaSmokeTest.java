@@ -419,7 +419,8 @@ public final class LuaSmokeTest {
                 + "local inv = { getAllTypeRecurse = function(_, t) return list(t == 'Base.DuctTape' and { tape } or {}) end, "
                 + "  getFirstTypeRecurse = function(_, t) if t == 'Base.PipeBomb' then return bomb end end, AddItem = function(_, t) added = t end } "
                 + "local p = { getInventory = function() return inv end } "
-                + "local md = {} local drone = { getModData = function() return md end, getFullType = function() return 'Base.FPVBleatley' end, getDisplayName = function() return 'Bleatley' end } "
+                + "local md, worldModel = {} local drone = { getModData = function() return md end, getFullType = function() return 'Base.FPVBleatley' end, getDisplayName = function() return 'Bleatley' end, "
+                + "  setWorldStaticModel = function(_, m) worldModel = m end, setStaticModel = function() end } "
                 // the menu on the drone: the pipe bomb is offered, and with one go of tape it cannot be done
                 + "local opts = {} local function menu() return { addOption = function(_, name) local o = { name = name } opts[#opts + 1] = o return o end } end "
                 + "ISContextMenu = { getNew = function() return menu() end } ISWorldObjectContextMenu = { addToolTip = function() return {} end } "
@@ -429,10 +430,10 @@ public final class LuaSmokeTest {
                 + "tape.uses = 3 opts = {} FPVTape.droneMenu(p, ctx, drone) local can = opts[2] and not opts[2].notAvailable "
                 + "local has = FPVTape.tapeHas(p) "
                 + "FPVTape.done(p, drone, bomb, 1, FPVTape.tapeFor(1)) "
-                + "local on = md.fpvCharge == 1 and removed == bomb and tape.uses == 1 "
+                + "local on = md.fpvCharge == 1 and removed == bomb and tape.uses == 1 and worldModel == 'FPVBleatleyKamikazeParked' "
                 + "opts = {} FPVTape.droneMenu(p, ctx, drone) local offOffered = #opts == 1 "
                 + "FPVTape.done(p, drone, nil, 0, 0) "
-                + "local off = md.fpvCharge == 0 and added == 'Base.PipeBomb' "
+                + "local off = md.fpvCharge == 0 and added == 'Base.PipeBomb' and worldModel == 'FPVBleatleyParked' "
                 + "__tape = (offered and can and has == 3 and on and offOffered and off) and 1 or 0 "
                 + "if __tape == 0 then print('tape: ', offered, can, has, on, offOffered, off) end", "tape");
         check("a pipe bomb is taped on with two goes of tape, and comes off back into the bag", is("__tape", 1));
@@ -555,7 +556,7 @@ public final class LuaSmokeTest {
                 // a Tinywhoop in the hand goes up off the palm, a 5\" in the hand from the floor (DVD 27.11.2026)
                 "local palm, up = newItem('Base.FPVPillBody'), nil bag = { palm } p.isPrimaryHandItem = function(_, i) return i == palm end",
                 "J.launchFromHand = function(x, y, z, yaw, u) fly = true up = { x, y, u } end",
-                "FPVDrone.sendUp(p, 0) tick() ok('the whoop in the hand goes up off the palm, ahead of the chest', up and math.abs(up[1] - 10.85) < 1e-9 and up[2] == 10.5 and up[3] == 1.15)",
+                "FPVDrone.sendUp(p, 0) tick() ok('the whoop in the hand goes up off the palm, ahead of the chest', up and math.abs(up[1] - 10.948) < 1e-9 and up[2] == 10.5 and up[3] == 1.418)",
                 "fly = false at = '' tick() up = nil local held = newItem() bag = { held } p.isPrimaryHandItem = function(_, i) return i == held end",
                 "local how = FPVDrone.nextLaunch(p) local onWas = J.launchOn ok('a 5\" in the hand is put down with the right hand', how and how.kind == 'place5' and how.side == 'R')",
                 "FPVDrone.sendUp(p, 0) tick() ok('a 5\" in the hand goes from the floor', fly and up == nil)",
