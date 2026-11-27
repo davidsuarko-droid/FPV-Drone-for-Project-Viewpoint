@@ -445,6 +445,14 @@ public final class LuaSmokeTest {
                 + "for _, h in ipairs(__handlers) do if h.name == 'OnFillInventoryObjectContextMenu' then h.fn(0, {}, {}) end end "
                 + "FPVTape.inventoryMenu = was __reread = (#__handlers == __before and got) and 1 or 0", "reread");
         check("a file read again is not hooked in twice, and the newest code answers", is("__reread", 1));
+        // Flying on the keyboard the character stays where it is, and walks again after (DVD 27.11.2026).
+        run("local J, fl, kb = FPVDroneJ, FPVDroneJ.flying, FPVDroneJ.keyboardMode "
+                + "local function tick() for _, h in ipairs(__handlers) do if h.name == 'OnTick' then pcall(h.fn) end end end "
+                + "J.flying = function() return true end J.keyboardMode = function() return true end tick() "
+                + "local held = getPlayer().blocked == true and getPlayer().ignored == true "
+                + "J.flying = function() return false end tick() local free = getPlayer().blocked == false "
+                + "J.flying, J.keyboardMode = fl, kb __still = (held and free) and 1 or 0", "still");
+        check("flying on the keyboard the character does not walk, and walks again after", is("__still", 1));
         run("local n = 0 for _, d in ipairs(ISHotbarAttachDefinition) do if d.type:find('^FPV_') then n = n + 1 end end __slots = n", "slots");
         run(Files.readString(root.resolve("mod/42/media/lua/client/FPV_Wear.lua"), StandardCharsets.UTF_8), "FPV_Wear again");
         run("local n, named = 0, true for _, d in ipairs(ISHotbarAttachDefinition) do if d.type:find('^FPV_') then n = n + 1 "

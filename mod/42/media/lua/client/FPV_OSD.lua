@@ -2011,6 +2011,15 @@ local function onTick()
     -- or the bench. One place, so the two paths cannot drift apart again.
     pcall(FPVDrone.syncParked)
 
+    -- Flying on the keyboard, WASD is the drone's and not the character's (DVD 27.11.2026: the
+    -- character walked off while the drone was flown). fpvaddon.Hands meant to do this and is not
+    -- reached in this build of the game; the game's own "do not move" is.
+    local hold = FPVDroneJ.flying() and FPVDroneJ.keyboardMode()
+    if p and hold ~= (FPVDrone.heldStill or false) then
+        pcall(function() p:setBlockMovement(hold) p:setIgnoreMovement(hold) end)
+        FPVDrone.heldStill = hold
+    end
+
     if not FPVDroneJ.flying() then return end
 
     slowTick = slowTick + 1
