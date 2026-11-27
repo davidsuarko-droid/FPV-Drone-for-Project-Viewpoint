@@ -279,7 +279,7 @@ public final class SeamTest {
                 if (!x.contains("Material ") || !x.contains("SkinWeights {")) bare.add(p.getFileName().toString());
             }
         }
-        check(anims + " animations have the mesh the game asks for" + (bare.isEmpty() ? "" : " - BARE " + bare), bare.isEmpty() && anims >= 40);
+        check(anims + " animations have the mesh the game asks for" + (bare.isEmpty() ? "" : " - BARE " + bare), bare.isEmpty() && anims >= 32);   // 32 since lying down went (DVD 27.11.2026)
         check(seen + " models, textures, worn things and items are named and all there"
                 + (missing.isEmpty() ? "" : " - MISSING " + missing), missing.isEmpty() && seen > 60);
     }

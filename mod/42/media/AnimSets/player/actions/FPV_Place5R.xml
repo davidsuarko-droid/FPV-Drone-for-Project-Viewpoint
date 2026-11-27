@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<animNode>
+	<m_Name>FPV_Place5R</m_Name>
+	<m_AnimName>FPV_Place5R</m_AnimName>
+	<m_Looped>false</m_Looped>
+	<m_BlendTime>0.20</m_BlendTime>
+	<m_BlendOutTime>0.25</m_BlendOutTime>
+	<m_SyncTrackingEnabled>false</m_SyncTrackingEnabled>
+	<m_Conditions x_name="8ba2c8bb-c2f4-5d4b-bbd4-af3b0b8f7d33">
+		<m_Name>PerformingAction</m_Name>
+		<m_Type>STRING</m_Type>
+		<m_Value>FPV_Place5R</m_Value>
+	</m_Conditions>
+	<m_Events x_name="ad70a608-8a21-5a93-a77f-ef0ed5cdc9a0">
+		<m_EventName>FPV_drone_on_floor</m_EventName>
+		<m_TimePc>0.400</m_TimePc>
+		<m_ParameterValue></m_ParameterValue>
+	</m_Events>
+</animNode>
