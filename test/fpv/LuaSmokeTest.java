@@ -317,10 +317,10 @@ public final class LuaSmokeTest {
                 + "local animsWas = __anims FPVWear.action = nil __anims = '' local went = 0 "
                 + "local eyes = true local eyesWas = FPVDroneJ.eyes FPVDroneJ.eyes = function(on) eyes = on end "
                 + "FPVWear.out(function() went = went + 1 end, { kind = 'whoop', side = 'L' }) local a = __queued a:start() "
-                + "local thrown = __anims:find('FPV_LaunchWhoopL') ~= nil and went == 0 "
-                + "a:animEvent('FPV_whoop_released') local once = went == 1 and eyes == false now = 2200 a:update() "
-                + "local flying = went == 1 and __anims:find('FPV_LaunchWhoopL FPV_Start') ~= nil and eyes == false "
-                + "a:animEvent('FPV_goggles_closed') flying = flying and eyes == true FPVDroneJ.eyes = eyesWas "
+                + "FPVWear.out(function() went = went + 10 end, { kind = 'whoop', side = 'L' }) "
+                + "local thrown = __anims:find('FPV_Start') ~= nil and __anims:find('FPV_LaunchWhoop') == nil and went == 0 "
+                + "a:animEvent('FPV_goggles_closed') local once = went == 1 and eyes == true now = 3400 a:update() "
+                + "local flying = went == 1 FPVDroneJ.eyes = eyesWas "
                 + "a:perform() FPVWear.action = nil __anims = '' went = 0 now = 10000 "
                 + "FPVWear.out(function() went = went + 1 end, { kind = 'place5', side = 'R' }) a = __queued a:start() "
                 + "now = 11600 a:update() local placed = went == 1 and __anims:find('FPV_Place5R FPV_Start') ~= nil "
@@ -331,7 +331,7 @@ public final class LuaSmokeTest {
                 + "local after = __anims FPVWear.action = nil FPVWear.missing, getPlayer, getTimestampMs = was, player, clock __anims = animsWas "
                 + "__launch = (thrown and once and flying and placed and stopped) and 1 or 0 "
                 + "if __launch == 0 then print('launch:', thrown, once, flying, placed, stopped, after) end", "launch");
-        check("a whoop is thrown up off the hand and a 5\" put down first, up once on the clip's event, not at all if stopped",
+        check("a whoop goes up off the palm as the goggles come down and a 5\" is put down first, once, even pressed twice, not at all if stopped",
                 is("__launch", 1));
         check("on, flying, off, and it ends: " + rawget.invoke(env, "__anims"),
                 "FPV_Start FPV_PilotActive FPV_Stop ".equals(rawget.invoke(env, "__anims")) && is("__completed", 1));
@@ -458,7 +458,7 @@ public final class LuaSmokeTest {
         run("local n = 0 for _, d in ipairs(ISHotbarAttachDefinition) do if d.type:find('^FPV_') then n = n + 1 end end __slots = n", "slots");
         run(Files.readString(root.resolve("mod/42/media/lua/client/FPV_Wear.lua"), StandardCharsets.UTF_8), "FPV_Wear again");
         run("local n, named = 0, true for _, d in ipairs(ISHotbarAttachDefinition) do if d.type:find('^FPV_') then n = n + 1 "
-                + "named = named and d.name == 'UI_FPV_SlotOn' end end __slots2 = (n == __slots and n > 0 and named) and 1 or 0", "slots again");
+                + "named = named and d.name:find('^UI_FPV_SlotBag: UI_FPV_Slot_') ~= nil end end __slots2 = (n == __slots and n > 0 and named) and 1 or 0", "slots again");
         check("the backpack's slots are named by the bag and what goes there, and not added twice", is("__slots2", 1));
 
         // One drone, and the same one: in the bag, in the air, on the floor, in the next session.
@@ -552,6 +552,9 @@ public final class LuaSmokeTest {
                 "FPVDrone.flyThis(whoop) tick() ok('picked on the floor, it goes before the bag', fly and where == '9.5,9.5,0' and #bag == 1)",
                 "ok('and flies as a Tinywhoop', built == 'UI_FPV_BuildWhoop')",
                 "fly = false at = '9.5,9.5,0,0,0,0,0,0' tick() built = nil",
+                "FPVDrone.flownAs = 'UI_FPV_BuildStock' FPVDrone.flyingType = nil FPVDrone.sendUp(p, 0) tick()",
+                "ok('the whoop lying connected goes up as a whoop, and sounds like one', built == 'UI_FPV_BuildWhoop' and FPVDrone.flyingType == 'FPVTablas')",
+                "fly = false at = '9.5,9.5,0,0,0,0,0,0' tick() built = nil",
                 "p.getPrimaryHandItem = function() return five end p.getSecondaryHandItem = function() return nil end FPVDrone.goOut() tick() p.getPrimaryHandItem = function() return nil end",
                 "ok('the 5\" in the hand goes, and the whoop lying connected stays lying', fly and #bag == 0 and square(9, 9, 0).on[1]:getItem() == whoop)",
                 "ok('and is a 5\" again', built == 'UI_FPV_BuildStock')",
@@ -566,7 +569,7 @@ public final class LuaSmokeTest {
                 // a Tinywhoop in the hand goes up off the palm, a 5\" in the hand from the floor (DVD 27.11.2026)
                 "local palm, up = newItem('Base.FPVPillBody'), nil bag = { palm } p.isPrimaryHandItem = function(_, i) return i == palm end",
                 "J.launchFromHand = function(x, y, z, yaw, u) fly = true up = { x, y, u } end",
-                "FPVDrone.sendUp(p, 0) tick() ok('the whoop in the hand goes up off the palm, ahead of the chest', up and math.abs(up[1] - 10.948) < 1e-9 and up[2] == 10.5 and up[3] == 1.418)",
+                "FPVDrone.sendUp(p, 0) tick() ok('the whoop in the hand goes up off the palm, ahead of the chest', up and math.abs(up[1] - 10.85) < 1e-9 and up[2] == 10.5 and up[3] == 1.15)",
                 "fly = false at = '' tick() up = nil bag = { palm } p.isSneaking = function() return true end FPVDrone.sendUp(p, 0, { kind = 'whoop', side = 'L' }) tick() p.isSneaking = nil",
                 "ok('crouched, thrown with the left hand, from where that hand is', up and math.abs(up[1] - 11.016) < 1e-9 and math.abs(up[2] - 10.516) < 1e-9 and up[3] == 0.978)",
                 "fly = false at = '' tick() up = nil local held = newItem() bag = { held } p.isPrimaryHandItem = function(_, i) return i == held end",

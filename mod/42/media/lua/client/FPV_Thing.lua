@@ -225,7 +225,8 @@ end
 --- by the pose it is thrown from and the hand: ahead, to the side (+ right), up from the feet.
 --- A crouch is turned in the game's own pose, so its two hands are not mirror images.
 local RELEASE = {
-    stand = { R = { 0.448, 0.169, 1.418 }, L = { 0.448, -0.169, 1.418 } },
+    -- Where the palm is in the hold pose, as it was before the throw: it goes up from there.
+    stand = { R = { 0.35, 0, 1.15 }, L = { 0.35, 0, 1.15 } },
     ground = { R = { 0.417, 0.226, 0.487 }, L = { 0.417, -0.111, 0.487 } },
     chair = { R = { 0.494, 0.174, 1.000 }, L = { 0.494, -0.163, 1.000 } },
     sneak = { R = { 0.391, 0.326, 1.030 }, L = { 0.516, 0.016, 0.978 } },
@@ -252,6 +253,7 @@ FPVDrone.flownAs = "UI_FPV_BuildStock"
 --- The build this drone is, put on before it goes up: a Tablas flies as a Tinywhoop.
 local function become(item)
     pcall(function() FPVDroneJ.airframe(FRAMES[item:getFullType()] or "bleatley") end)
+    FPVDrone.flyingType = string.gsub(item:getFullType(), "^Base%.", "")
     local key = KINDS[item:getFullType()]
     if key == FPVDrone.flownAs then return end
     FPVDrone.flownAs = key
@@ -334,8 +336,8 @@ function FPVDrone.nextLaunch(p)
     if obj and FPVDrone.want and obj:getItem():getModData().fpvId == FPVDrone.want then return nil end
     local left = p:isSecondaryHandItem(item) and not p:isPrimaryHandItem(item)
     local side = left and "L" or "R"
-    -- A Tinywhoop comes out of the bag or off the backpack into the hand and is thrown from it
-    -- (DVD 27.11.2026): the clip draws it in the hand, wherever it was.
+    -- A Tinywhoop, from the hand or out of the bag, goes up off the palm as the goggles come
+    -- down. The throw was tried and dropped (DVD 28.11.2026: too much, the old way worked).
     if KINDS[item:getFullType()] == "UI_FPV_BuildWhoop" then return { kind = "whoop", side = side, item = item } end
     if KINDS[item:getFullType()] ~= "UI_FPV_BuildWhoop" then return { kind = "place5", side = side, item = item } end
     return nil
@@ -343,6 +345,10 @@ end
 
 function FPVDrone.sendUp(p, yaw, how)
     if ((FPVDroneJ.parkedAt and FPVDroneJ.parkedAt()) or "") ~= "" then
+        -- The one lying connected goes up as what it is: its build, its model, its sound. It
+        -- used to keep whatever was flown before - a Tablas came back as a 5" (DVD 28.11.2026).
+        local obj = lying and lyingOn(getCell():getGridSquare(lying.x, lying.y, lying.z), lying.id)
+        if obj then become(obj:getItem()) end
         FPVDroneJ.resume()
         return
     end

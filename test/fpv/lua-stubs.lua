@@ -258,11 +258,14 @@ local player = {
     setLx = nothing, setLy = nothing, setLz = nothing,
     getCurrentSquare = function() return nil end,
     getInventory = function()
-        return { AddItem = nothing, getAllTypeRecurse = function() return { size = zero } end }
+        return { AddItem = nothing, getAllTypeRecurse = function() return { size = zero } end,
+                 getItems = function() return { size = zero } end }
     end,
     getModData = function() return {} end, setHaloNote = nothing,
     removeFromHands = nothing,
     isGhostMode = function(self) return self.ghost == true end,
+    getClothingItem_Back = function() return nil end,
+    getWornItems = function() return { size = function() return 0 end } end,
     setBlockMovement = function(self, on) self.blocked = on end,
     setIgnoreMovement = function(self, on) self.ignored = on end,
     setGhostMode = function(self, on) self.ghost = on end,

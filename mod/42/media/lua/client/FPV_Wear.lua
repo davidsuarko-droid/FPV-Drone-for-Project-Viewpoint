@@ -66,12 +66,17 @@ function ISFPVPilot:waitToStart() return false end
 --- drone goes up on the clip's own event, or at its end if the event never comes.
 local outAt          -- when the drone goes up, and how: see FPVWear.out
 local LAUNCH = {
-    whoop = { clip = "FPV_LaunchWhoop", ms = 1133 },
+    whoop = { onGoggles = true },
     place5 = { clip = "FPV_Place5", ms = 1500 },
 }
 
 function ISFPVPilot:start()
     local l = self.launch and LAUNCH[self.launch.kind]
+    if l and l.onGoggles then
+        -- Goggles and radio as always; it goes up off the palm as the goggles come down.
+        self:onPart()
+        return
+    end
     if l and l.first then
         self.part, self.until_ = "first", getTimestampMs() + l.firstMs
         self:setActionAnim(l.first)
@@ -122,6 +127,7 @@ end
 function ISFPVPilot:animEvent(event)
     if event == "FPV_goggles_closed" then
         goggles(self.character, true)
+        if self.launch and LAUNCH[self.launch.kind] and LAUNCH[self.launch.kind].onGoggles then self:letGo() end
         pcall(function() FPVDroneJ.eyes(true) end)
     elseif event == "FPV_goggles_open" then goggles(self.character, false)
     elseif event == "FPV_radio_in_hands" then radio(self.character, true)
@@ -138,6 +144,7 @@ function ISFPVPilot:update()
         self:letGo()
         self:onPart()
     elseif self.part == "on" and now >= self.until_ then
+        if self.launch then self:letGo() end
         pcall(function() FPVDroneJ.eyes(true) end)
         -- Whatever the events did or did not do, from here on it is worn down and held.
         goggles(self.character, true)
@@ -203,6 +210,9 @@ function FPVWear.out(go, how)
         print("[FPVDrone] not going up: " .. missing)
         return
     end
+    -- Pressed again while the goggles are still going on: one launch is enough (DVD 28.11.2026:
+    -- a second press went into the drone before the animation was over).
+    if FPVWear.action and outAt then return end
     if not FPVWear.action then
         FPVWear.action = ISFPVPilot:new(p, how)
         ISTimedActionQueue.clear(p)
@@ -210,7 +220,8 @@ function FPVWear.out(go, how)
     end
     -- With a launch to play first, the clip says when it goes (ISFPVPilot:letGo); a long way off,
     -- so the timer below is only the last word if the action never got to run.
-    local wait = how and LAUNCH[how.kind] and ((LAUNCH[how.kind].firstMs or 0) + LAUNCH[how.kind].ms + 1500) or GOGGLES_MS
+    local l = how and LAUNCH[how.kind]
+    local wait = l and ((l.firstMs or 0) + (l.ms or 2300) + 1500) or GOGGLES_MS
     outAt = { at = getTimestampMs() + wait, go = go }
 end
 
@@ -223,8 +234,8 @@ end
 --- to these rather than show their keys.
 local SLOT_WORDS = { drone = "5\" drone", whoop = "Tablas", whoop_orange = "PillBody" }
 local function slotName(place, bagName)
-    if not getTextOrNull("UI_FPV_SlotOn") then return (bagName or "backpack") .. ": " .. SLOT_WORDS[place] end
-    return getText("UI_FPV_SlotOn", bagName or getText("UI_FPV_SlotBag"), getText("UI_FPV_Slot_" .. place))
+    local word = getTextOrNull("UI_FPV_Slot_" .. place) or SLOT_WORDS[place]
+    return (bagName or getTextOrNull("UI_FPV_SlotBag") or "backpack") .. ": " .. word
 end
 local had = {}
 for _, d in ipairs(ISHotbarAttachDefinition) do had[d.type] = d end
@@ -315,6 +326,11 @@ function FPVWear.backpack(p)
 end
 
 local slow = 0
+-- The slots on the bag the moment the character is there, not a quarter second later: the
+-- hotbar is built then, and a slot that came after it was not there (DVD 28.11.2026).
+FPVHook.on("OnCreatePlayer", "FPV_Wear.OnCreatePlayer", function(_, p) if p then pcall(FPVWear.backpack, p) end end)
+FPVHook.on("OnGameStart", "FPV_Wear.OnGameStart", function() local p = getPlayer() if p then pcall(FPVWear.backpack, p) end end)
+
 FPVHook.on("OnTick", "FPV_Wear.OnTick", function()
     local p = getPlayer()
     if not p then return end
