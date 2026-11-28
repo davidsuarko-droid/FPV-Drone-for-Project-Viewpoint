@@ -319,8 +319,10 @@ function FPVWear.backpack(p)
                 local hung = kind and item:getAttachedSlot() ~= -1
                 -- Off the bag it is what it is now: with a charge, or without its pack.
                 local own = FPVDrone.look and FPVDrone.look(item)
-                local want = hung and FPVGear.model(place, kind, p:isFemale())
-                        or (own and own .. "Held") or item:getScriptItem():getStaticModel()
+                local tail = FPVDrone.colorTail and FPVDrone.colorTail(item) or ""
+                local onBag = hung and FPVGear.model(place, kind, p:isFemale())
+                local want = (onBag and onBag ~= "" and onBag .. tail)
+                        or (own and own .. "Held" .. tail) or item:getScriptItem():getStaticModel()
                 if want and want ~= "" and item:getStaticModel() ~= want then
                     item:setStaticModel(want)
                     p:resetModelNextFrame()

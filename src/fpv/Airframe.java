@@ -83,6 +83,8 @@ final class Airframe {
     static final String[] COLOURS = { "black", "grey", "white", "blue", "green", "red", "orange" };
     /** The colour the pilot gave the propellers, or null for the factory look. From Lua. */
     static volatile String propColour;
+    /** And the motors', or null: the body is then drawn with the modeller's atlas for that colour. */
+    static volatile String motorColour;
     private static final Map<String, Picture> colourPicture = new HashMap<>();
     private static final Map<String, GpuTexture> colourSkin = new HashMap<>();
     private static Map<String, float[]> blocks;
@@ -106,6 +108,8 @@ final class Airframe {
                 skinPicture = ctx.render().picture(resource("fpv_drone.png"));
                 blurPicture = ctx.render().picture(resource("fpv_drone_alpha.png"));
                 for (String c : COLOURS) {
+                    try { colourPicture.put("body" + c, ctx.render().picture(resource("fpv_drone_pblack_m" + c + ".png"))); }
+                    catch (Throwable t) { Main.warn("airframe: no fpv_drone_pblack_m" + c + ".png (" + t + ")"); }
                     for (String kind : new String[] { "prop", "disc" }) {
                         try { colourPicture.put(kind + c, ctx.render().picture(resource("fpv_" + kind + "_" + c + ".png"))); }
                         catch (Throwable t) { Main.warn("airframe: no fpv_" + kind + "_" + c + ".png (" + t + ")"); }
@@ -263,7 +267,9 @@ final class Airframe {
         String hung = Drone.payload() > 0 ? Vanilla.name(Drone.charge.kind) : null;
         if (!goggles) {
             boolean open = f.equals("delivery7") && hung == null;
-            part(c, f + (open ? ".open" : ".body"), body, 1, skin, 0);
+            String motors = motorColour;
+            GpuTexture bodySkin = motors == null ? null : colourSkin.get("body" + motors);
+            part(c, f + (open ? ".open" : ".body"), body, 1, bodySkin != null ? bodySkin : skin, 0);
             String where = f.equals("delivery7") ? "delivery7." : f.equals("bleatley") ? "kamikaze." : null;
             if (hung != null && where != null && chargeSkin.containsKey(hung)) {
                 if (where.equals("kamikaze.")) part(c, "harness." + hung, body, 1, skin, 0);

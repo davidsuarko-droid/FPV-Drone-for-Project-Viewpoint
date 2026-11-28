@@ -9,7 +9,7 @@ module Base
     model FPVMotor5
     {
         mesh = fpv/items/FPVMotor5,
-        texture = fpv/fpv_drone,
+        texture = fpv/fpv_drone_pblack_mblack,
         scale = 0.9,
     }
 
@@ -27,7 +27,7 @@ module Base
     model FPVMotor7
     {
         mesh = fpv/items/FPVMotor7,
-        texture = fpv/fpv_drone,
+        texture = fpv/fpv_drone_pblack_mblack,
         scale = 0.9,
     }
 
@@ -45,7 +45,7 @@ module Base
     model FPVMotorWhoop
     {
         mesh = fpv/items/FPVMotorWhoop,
-        texture = fpv/fpv_drone,
+        texture = fpv/fpv_drone_pblack_mblack,
         scale = 1.1,
     }
 

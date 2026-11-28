@@ -476,15 +476,17 @@ public final class LuaSmokeTest {
         check("a pack comes off with what it had, fills in a station with power, goes back on, and the Battery Charger takes it",
                 is("__pack", 1));
         // The Looks menu (DVD 28.11.2026): colours on the drone, offered from the menu, factory again.
-        run("local md = {} local drone = { getFullType = function() return 'Base.FPVTablas' end, getModData = function() return md end, "
-                + "  setWorldStaticModel = function() end, setStaticModel = function() end } "
+        run("local md = {} local floor local drone = { getFullType = function() return 'Base.FPVTablas' end, getModData = function() return md end, "
+                + "  setWorldStaticModel = function(_, m) floor = m end, setStaticModel = function() end } "
                 + "local names = {} local function menu() local m = {} m.addOption = function(_, name) local o = { name = name } names[#names + 1] = name return o end "
                 + "  m.addSubMenu = function() end return m end ISContextMenu = { getNew = function() return menu() end } "
                 + "FPVLooks.droneMenu(menu(), drone) local offered = #names == 3 + 2 * 8 "
-                + "FPVLooks.paint(drone, 'prop', 'red') FPVLooks.paint(drone, 'motor', 'blue') local painted = md.fpvPropColor == 'red' and md.fpvMotorColor == 'blue' "
-                + "FPVLooks.paint(drone, 'prop', nil) local factory = md.fpvPropColor == nil and md.fpvMotorColor == 'blue' "
-                + "__looks = (offered and painted and factory) and 1 or 0 if __looks == 0 then print('looks:', #names, offered, painted, factory) end", "looks");
-        check("the Looks menu offers seven colours and the factory look for propellers and motors, and paints the drone", is("__looks", 1));
+                + "FPVLooks.paint(drone, 'prop', 'red') local red = floor == 'FPVTablasParked_pred_mgrey' "
+                + "FPVLooks.paint(drone, 'motor', 'blue') local painted = md.fpvPropColor == 'red' and md.fpvMotorColor == 'blue' and floor == 'FPVTablasParked_pred_mblue' "
+                + "FPVLooks.paint(drone, 'prop', nil) local half = md.fpvPropColor == nil and floor == 'FPVTablasParked_pblack_mblue' "
+                + "FPVLooks.paint(drone, 'motor', nil) local factory = floor == 'FPVTablasParked' "
+                + "__looks = (offered and red and painted and half and factory) and 1 or 0 if __looks == 0 then print('looks:', #names, offered, red, painted, half, factory, floor) end", "looks");
+        check("the Looks menu offers seven colours and the factory look for propellers and motors, and the drone wears them", is("__looks", 1));
         // The bench reads a file again while the game runs (DVD 27.11.2026): its hooks are not doubled,
         // and the game's event calls the code that was read last.
         run("__before = #__handlers", "count");

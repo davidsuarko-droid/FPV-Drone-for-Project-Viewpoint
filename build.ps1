@@ -110,7 +110,8 @@ if ($LASTEXITCODE) { throw "compile failed" }
 Copy-Item "$root\src\fpv\airframe.mesh", "$root\mod\42\media\textures\fpv\fpv_drone.png", `
     "$root\mod\42\media\textures\fpv\fpv_drone_alpha.png" "$out\zb\fpv"
 # The propellers and their blurred discs in each colour the Looks menu offers.
-Copy-Item "$root\mod\42\media\textures\fpv\fpv_prop_*.png", "$root\mod\42\media\textures\fpv\fpv_disc_*.png" "$out\zb\fpv"
+Copy-Item "$root\mod\42\media\textures\fpv\fpv_prop_*.png", "$root\mod\42\media\textures\fpv\fpv_disc_*.png", `
+    "$root\mod\42\media\textures\fpv\fpv_drone_pblack_m*.png" "$out\zb\fpv"
 New-Item -ItemType Directory -Path "$out\test\fpv" -Force | Out-Null
 Copy-Item "$root\src\fpv\airframe.mesh" "$out\test\fpv"
 & $jar --create --file "$root\mod\42\media\java\client\FPVDrone.jar" -C "$out\zb" .

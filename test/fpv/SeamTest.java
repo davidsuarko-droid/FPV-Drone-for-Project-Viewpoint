@@ -288,6 +288,20 @@ public final class SeamTest {
             }
         }
         check(anims + " animations have the mesh the game asks for" + (bare.isEmpty() ? "" : " - BARE " + bare), bare.isEmpty() && anims >= 32);   // 32 since lying down went (DVD 27.11.2026)
+        // The Looks menu's colours (DVD 28.11.2026): FPVDrone.dress and FPV_Wear ask for <model>_p<prop>_m<motor>,
+        // tools/looks.py writes them; every drone model and every one on a bag, in all 49.
+        String thing = Files.readString(media.resolve(Path.of("lua", "client", "FPV_Thing.lua")));
+        Set<String> drones = new LinkedHashSet<>(), painted = new LinkedHashSet<>();
+        add(drones, thing.substring(thing.indexOf("local LOOKS"), thing.indexOf("function FPVDrone.look")), "= \"(FPV\\w+)\"");
+        for (String d : drones) { painted.add(d + "Parked"); painted.add(d + "Held"); }
+        add(painted, Files.readString(media.resolve(Path.of("lua", "shared", "FPV_BackData.lua"))), "model = \"(\\w+)\"");
+        String[] colours = { "black", "grey", "white", "blue", "green", "red", "orange" };
+        int tails = 0;
+        for (String n : painted)
+            for (String p : colours)
+                for (String m : colours) { tails++; if (!models.contains(n + "_p" + p + "_m" + m)) missing.add("model " + n + "_p" + p + "_m" + m); }
+        seen += tails;
+        check(drones.size() + " drones and " + (painted.size() - 2 * drones.size()) + " on bags in all 49 colours", drones.size() >= 9 && tails > 1000);
         check(seen + " models, textures, worn things and items are named and all there"
                 + (missing.isEmpty() ? "" : " - MISSING " + missing), missing.isEmpty() && seen > 60);
     }

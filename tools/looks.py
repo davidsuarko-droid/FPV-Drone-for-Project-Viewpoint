@@ -1,0 +1,52 @@
+# -*- coding: utf-8 -*-
+"""The drones' models in every colour of propeller and motor (DVD 28.11.2026: independent, 7 x 7).
+
+    python tools/looks.py      writes mod/42/media/scripts/FPVDrone_looks.txt
+
+A model in the game is one mesh and one texture, so a colour is a model of its own: each of the
+drone models below, and each model of a drone on a backpack, again with the modeller's atlas for
+that pair, fpv_drone_p<prop>_m<motor>.png (fpv_back_... on a bag). Named <model>_p<prop>_m<motor>,
+which is what FPVDrone.dress and FPV_Wear ask for.
+"""
+import io, os, re
+
+ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
+SCRIPTS = os.path.join(ROOT, 'mod/42/media/scripts')
+COLORS = ['black', 'grey', 'white', 'blue', 'green', 'red', 'orange']
+# The drone models FPVDrone.look names, on the floor and in the hand.
+LOOKS = ['FPVBleatley', 'FPVBleatleyKamikaze', 'FPVBleatleyBare', 'FPVTablas', 'FPVTablasBare',
+         'FPVPillBody', 'FPVPillBodyBare', 'FPVDelivery7', 'FPVDelivery7Bare']
+WANTED = set(l + s for l in LOOKS for s in ('Parked', 'Held'))
+
+
+def blocks():
+    text = ''
+    for f in sorted(os.listdir(SCRIPTS)):
+        if f.endswith('.txt') and f != 'FPVDrone_looks.txt':
+            text += io.open(os.path.join(SCRIPTS, f), encoding='utf-8').read()
+    for m in re.finditer(r'(?ms)^    model (\w+)\s*\{(.*?)^    \}', text):
+        yield m.group(1), m.group(2)
+
+
+def main():
+    out = ['/* Written by tools/looks.py - the drones in every propeller and motor colour. Do not edit. */',
+           'module Base', '{']
+    made = 0
+    for name, body in blocks():
+        back = name.startswith('FPVBack_')
+        if not back and name not in WANTED:
+            continue
+        atlas = 'fpv/fpv_back' if back else 'fpv/fpv_drone'
+        if ('texture = %s,' % atlas) not in body:
+            continue
+        for p in COLORS:
+            for m in COLORS:
+                b = body.replace('texture = %s,' % atlas, 'texture = %s_p%s_m%s,' % (atlas, p, m))
+                out.append('    model %s_p%s_m%s\n    {%s    }' % (name, p, m, b))
+                made += 1
+    out.append('}')
+    io.open(os.path.join(SCRIPTS, 'FPVDrone_looks.txt'), 'w', encoding='utf-8', newline='\n').write('\n'.join(out) + '\n')
+    print('wrote', made, 'models')
+
+
+main()

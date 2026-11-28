@@ -320,12 +320,21 @@ function FPVDrone.look(item)
     return l.plain
 end
 
+--- The colours from the Looks menu as a model name's tail (tools/looks.py made the models):
+--- "" for the factory look, else _p<propellers>_m<motors>; one left at factory is black or grey.
+function FPVDrone.colorTail(item)
+    local md = item and item:getModData()
+    if not md or (not md.fpvPropColor and not md.fpvMotorColor) then return "" end
+    return "_p" .. (md.fpvPropColor or "black") .. "_m" .. (md.fpvMotorColor or "grey")
+end
+
 function FPVDrone.dress(item)
     local look = FPVDrone.look(item)
     if not look then return end
+    local tail = FPVDrone.colorTail(item)
     pcall(function()
-        item:setWorldStaticModel(look .. "Parked")
-        item:setStaticModel(look .. "Held")
+        item:setWorldStaticModel(look .. "Parked" .. tail)
+        item:setStaticModel(look .. "Held" .. tail)
     end)
 end
 
