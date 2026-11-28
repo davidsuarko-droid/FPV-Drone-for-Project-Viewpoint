@@ -220,6 +220,7 @@
     "Tooltip_FPVCharger": "Put it down, put the packs in, switch it on. Needs power: a generator, or the grid indoors.",
     "UI_FPV_ChargerOn": "Switch the charger on",
     "UI_FPV_ChargerOff": "Switch the charger off",
+    "Tooltip_FPVPart": "A part of an FPV drone. Comes off and goes on with a screwdriver.",
     "UI_FPV_FlyThis": "Fly %1",
     "UI_FPV_Named": "%1 %2",
     "UI_FPV_Size_FPVBleatley": "5\" drone",

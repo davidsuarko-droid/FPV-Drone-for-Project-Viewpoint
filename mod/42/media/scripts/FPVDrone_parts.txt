@@ -1,0 +1,549 @@
+/*
+ * FPV Drone for Project Viewpoint - the drone's parts as items of their own (DVD 28.11.2026).
+ * Made by the modeller (items/*.fbx, own geometry); this file is written by a script from the list
+ * in its header comment's commit, not by hand. Props and motors come in seven colours: the colour
+ * is the item's (modData), shown by the model and icon of that colour - black is the default.
+ */
+module Base
+{
+
+    model FPVProp5_black
+    {
+        mesh = fpv/items/FPVProp5,
+        texture = fpv/fpv_drone_propblack,
+        scale = 0.9,
+    }
+
+    model FPVProp5_grey
+    {
+        mesh = fpv/items/FPVProp5,
+        texture = fpv/fpv_drone_propgrey,
+        scale = 0.9,
+    }
+
+    model FPVProp5_white
+    {
+        mesh = fpv/items/FPVProp5,
+        texture = fpv/fpv_drone_propwhite,
+        scale = 0.9,
+    }
+
+    model FPVProp5_blue
+    {
+        mesh = fpv/items/FPVProp5,
+        texture = fpv/fpv_drone_propblue,
+        scale = 0.9,
+    }
+
+    model FPVProp5_green
+    {
+        mesh = fpv/items/FPVProp5,
+        texture = fpv/fpv_drone_propgreen,
+        scale = 0.9,
+    }
+
+    model FPVProp5_red
+    {
+        mesh = fpv/items/FPVProp5,
+        texture = fpv/fpv_drone_propred,
+        scale = 0.9,
+    }
+
+    model FPVProp5_orange
+    {
+        mesh = fpv/items/FPVProp5,
+        texture = fpv/fpv_drone_proporange,
+        scale = 0.9,
+    }
+
+    item FPVProp5
+    {
+        DisplayCategory = Electronics,
+        ItemType = base:normal,
+        DisplayName = 5" propeller,
+        Icon = FPVProp5_black,
+        Weight = 0.01,
+        WorldStaticModel = FPVProp5_black,
+        Tooltip = Tooltip_FPVPart,
+    }
+
+    model FPVProp7_black
+    {
+        mesh = fpv/items/FPVProp7,
+        texture = fpv/fpv_drone_propblack,
+        scale = 0.9,
+    }
+
+    model FPVProp7_grey
+    {
+        mesh = fpv/items/FPVProp7,
+        texture = fpv/fpv_drone_propgrey,
+        scale = 0.9,
+    }
+
+    model FPVProp7_white
+    {
+        mesh = fpv/items/FPVProp7,
+        texture = fpv/fpv_drone_propwhite,
+        scale = 0.9,
+    }
+
+    model FPVProp7_blue
+    {
+        mesh = fpv/items/FPVProp7,
+        texture = fpv/fpv_drone_propblue,
+        scale = 0.9,
+    }
+
+    model FPVProp7_green
+    {
+        mesh = fpv/items/FPVProp7,
+        texture = fpv/fpv_drone_propgreen,
+        scale = 0.9,
+    }
+
+    model FPVProp7_red
+    {
+        mesh = fpv/items/FPVProp7,
+        texture = fpv/fpv_drone_propred,
+        scale = 0.9,
+    }
+
+    model FPVProp7_orange
+    {
+        mesh = fpv/items/FPVProp7,
+        texture = fpv/fpv_drone_proporange,
+        scale = 0.9,
+    }
+
+    item FPVProp7
+    {
+        DisplayCategory = Electronics,
+        ItemType = base:normal,
+        DisplayName = 7" propeller,
+        Icon = FPVProp7_black,
+        Weight = 0.02,
+        WorldStaticModel = FPVProp7_black,
+        Tooltip = Tooltip_FPVPart,
+    }
+
+    model FPVPropWhoop_black
+    {
+        mesh = fpv/items/FPVPropWhoop,
+        texture = fpv/fpv_drone_propblack,
+        scale = 1.1,
+    }
+
+    model FPVPropWhoop_grey
+    {
+        mesh = fpv/items/FPVPropWhoop,
+        texture = fpv/fpv_drone_propgrey,
+        scale = 1.1,
+    }
+
+    model FPVPropWhoop_white
+    {
+        mesh = fpv/items/FPVPropWhoop,
+        texture = fpv/fpv_drone_propwhite,
+        scale = 1.1,
+    }
+
+    model FPVPropWhoop_blue
+    {
+        mesh = fpv/items/FPVPropWhoop,
+        texture = fpv/fpv_drone_propblue,
+        scale = 1.1,
+    }
+
+    model FPVPropWhoop_green
+    {
+        mesh = fpv/items/FPVPropWhoop,
+        texture = fpv/fpv_drone_propgreen,
+        scale = 1.1,
+    }
+
+    model FPVPropWhoop_red
+    {
+        mesh = fpv/items/FPVPropWhoop,
+        texture = fpv/fpv_drone_propred,
+        scale = 1.1,
+    }
+
+    model FPVPropWhoop_orange
+    {
+        mesh = fpv/items/FPVPropWhoop,
+        texture = fpv/fpv_drone_proporange,
+        scale = 1.1,
+    }
+
+    item FPVPropWhoop
+    {
+        DisplayCategory = Electronics,
+        ItemType = base:normal,
+        DisplayName = Tinywhoop propeller,
+        Icon = FPVPropWhoop_black,
+        Weight = 0.01,
+        WorldStaticModel = FPVPropWhoop_black,
+        Tooltip = Tooltip_FPVPart,
+    }
+
+    model FPVMotor5_black
+    {
+        mesh = fpv/items/FPVMotor5,
+        texture = fpv/fpv_drone_motorblack,
+        scale = 0.9,
+    }
+
+    model FPVMotor5_grey
+    {
+        mesh = fpv/items/FPVMotor5,
+        texture = fpv/fpv_drone_motorgrey,
+        scale = 0.9,
+    }
+
+    model FPVMotor5_white
+    {
+        mesh = fpv/items/FPVMotor5,
+        texture = fpv/fpv_drone_motorwhite,
+        scale = 0.9,
+    }
+
+    model FPVMotor5_blue
+    {
+        mesh = fpv/items/FPVMotor5,
+        texture = fpv/fpv_drone_motorblue,
+        scale = 0.9,
+    }
+
+    model FPVMotor5_green
+    {
+        mesh = fpv/items/FPVMotor5,
+        texture = fpv/fpv_drone_motorgreen,
+        scale = 0.9,
+    }
+
+    model FPVMotor5_red
+    {
+        mesh = fpv/items/FPVMotor5,
+        texture = fpv/fpv_drone_motorred,
+        scale = 0.9,
+    }
+
+    model FPVMotor5_orange
+    {
+        mesh = fpv/items/FPVMotor5,
+        texture = fpv/fpv_drone_motororange,
+        scale = 0.9,
+    }
+
+    item FPVMotor5
+    {
+        DisplayCategory = Electronics,
+        ItemType = base:normal,
+        DisplayName = 5" motor,
+        Icon = FPVMotor5_black,
+        Weight = 0.03,
+        WorldStaticModel = FPVMotor5_black,
+        Tooltip = Tooltip_FPVPart,
+    }
+
+    model FPVMotor7_black
+    {
+        mesh = fpv/items/FPVMotor7,
+        texture = fpv/fpv_drone_motorblack,
+        scale = 0.9,
+    }
+
+    model FPVMotor7_grey
+    {
+        mesh = fpv/items/FPVMotor7,
+        texture = fpv/fpv_drone_motorgrey,
+        scale = 0.9,
+    }
+
+    model FPVMotor7_white
+    {
+        mesh = fpv/items/FPVMotor7,
+        texture = fpv/fpv_drone_motorwhite,
+        scale = 0.9,
+    }
+
+    model FPVMotor7_blue
+    {
+        mesh = fpv/items/FPVMotor7,
+        texture = fpv/fpv_drone_motorblue,
+        scale = 0.9,
+    }
+
+    model FPVMotor7_green
+    {
+        mesh = fpv/items/FPVMotor7,
+        texture = fpv/fpv_drone_motorgreen,
+        scale = 0.9,
+    }
+
+    model FPVMotor7_red
+    {
+        mesh = fpv/items/FPVMotor7,
+        texture = fpv/fpv_drone_motorred,
+        scale = 0.9,
+    }
+
+    model FPVMotor7_orange
+    {
+        mesh = fpv/items/FPVMotor7,
+        texture = fpv/fpv_drone_motororange,
+        scale = 0.9,
+    }
+
+    item FPVMotor7
+    {
+        DisplayCategory = Electronics,
+        ItemType = base:normal,
+        DisplayName = 7" motor,
+        Icon = FPVMotor7_black,
+        Weight = 0.05,
+        WorldStaticModel = FPVMotor7_black,
+        Tooltip = Tooltip_FPVPart,
+    }
+
+    model FPVMotorWhoop_black
+    {
+        mesh = fpv/items/FPVMotorWhoop,
+        texture = fpv/fpv_drone_motorblack,
+        scale = 1.1,
+    }
+
+    model FPVMotorWhoop_grey
+    {
+        mesh = fpv/items/FPVMotorWhoop,
+        texture = fpv/fpv_drone_motorgrey,
+        scale = 1.1,
+    }
+
+    model FPVMotorWhoop_white
+    {
+        mesh = fpv/items/FPVMotorWhoop,
+        texture = fpv/fpv_drone_motorwhite,
+        scale = 1.1,
+    }
+
+    model FPVMotorWhoop_blue
+    {
+        mesh = fpv/items/FPVMotorWhoop,
+        texture = fpv/fpv_drone_motorblue,
+        scale = 1.1,
+    }
+
+    model FPVMotorWhoop_green
+    {
+        mesh = fpv/items/FPVMotorWhoop,
+        texture = fpv/fpv_drone_motorgreen,
+        scale = 1.1,
+    }
+
+    model FPVMotorWhoop_red
+    {
+        mesh = fpv/items/FPVMotorWhoop,
+        texture = fpv/fpv_drone_motorred,
+        scale = 1.1,
+    }
+
+    model FPVMotorWhoop_orange
+    {
+        mesh = fpv/items/FPVMotorWhoop,
+        texture = fpv/fpv_drone_motororange,
+        scale = 1.1,
+    }
+
+    item FPVMotorWhoop
+    {
+        DisplayCategory = Electronics,
+        ItemType = base:normal,
+        DisplayName = Tinywhoop motor,
+        Icon = FPVMotorWhoop_black,
+        Weight = 0.01,
+        WorldStaticModel = FPVMotorWhoop_black,
+        Tooltip = Tooltip_FPVPart,
+    }
+
+    model FPVCamera
+    {
+        mesh = fpv/items/FPVCamera,
+        texture = fpv/fpv_drone,
+        scale = 0.9,
+    }
+
+    item FPVCamera
+    {
+        DisplayCategory = Electronics,
+        ItemType = base:normal,
+        DisplayName = FPV camera,
+        Icon = FPVCamera,
+        Weight = 0.02,
+        WorldStaticModel = FPVCamera,
+        Tooltip = Tooltip_FPVPart,
+    }
+
+    model FPVCameraTablas
+    {
+        mesh = fpv/items/FPVCameraTablas,
+        texture = fpv/fpv_drone,
+        scale = 1.1,
+    }
+
+    item FPVCameraTablas
+    {
+        DisplayCategory = Electronics,
+        ItemType = base:normal,
+        DisplayName = Tablas camera,
+        Icon = FPVCameraTablas,
+        Weight = 0.01,
+        WorldStaticModel = FPVCameraTablas,
+        Tooltip = Tooltip_FPVPart,
+    }
+
+    model FPVCameraPillBody
+    {
+        mesh = fpv/items/FPVCameraPillBody,
+        texture = fpv/fpv_drone,
+        scale = 1.1,
+    }
+
+    item FPVCameraPillBody
+    {
+        DisplayCategory = Electronics,
+        ItemType = base:normal,
+        DisplayName = PillBody camera,
+        Icon = FPVCameraPillBody,
+        Weight = 0.01,
+        WorldStaticModel = FPVCameraPillBody,
+        Tooltip = Tooltip_FPVPart,
+    }
+
+    model FPVAntenna
+    {
+        mesh = fpv/items/FPVAntenna,
+        texture = fpv/fpv_drone,
+        scale = 0.9,
+    }
+
+    item FPVAntenna
+    {
+        DisplayCategory = Electronics,
+        ItemType = base:normal,
+        DisplayName = Video antenna,
+        Icon = FPVAntenna,
+        Weight = 0.01,
+        WorldStaticModel = FPVAntenna,
+        Tooltip = Tooltip_FPVPart,
+    }
+
+    model FPVAntennaTablas
+    {
+        mesh = fpv/items/FPVAntennaTablas,
+        texture = fpv/fpv_drone,
+        scale = 1.1,
+    }
+
+    item FPVAntennaTablas
+    {
+        DisplayCategory = Electronics,
+        ItemType = base:normal,
+        DisplayName = Tablas antenna,
+        Icon = FPVAntennaTablas,
+        Weight = 0.01,
+        WorldStaticModel = FPVAntennaTablas,
+        Tooltip = Tooltip_FPVPart,
+    }
+
+    model FPVAntennaPillBody
+    {
+        mesh = fpv/items/FPVAntennaPillBody,
+        texture = fpv/fpv_drone,
+        scale = 1.1,
+    }
+
+    item FPVAntennaPillBody
+    {
+        DisplayCategory = Electronics,
+        ItemType = base:normal,
+        DisplayName = PillBody antenna,
+        Icon = FPVAntennaPillBody,
+        Weight = 0.01,
+        WorldStaticModel = FPVAntennaPillBody,
+        Tooltip = Tooltip_FPVPart,
+    }
+
+    model FPVFrameBleatley
+    {
+        mesh = fpv/items/FPVFrameBleatley,
+        texture = fpv/fpv_drone,
+        scale = 0.9,
+    }
+
+    item FPVFrameBleatley
+    {
+        DisplayCategory = Electronics,
+        ItemType = base:normal,
+        DisplayName = Bleatley frame,
+        Icon = FPVFrameBleatley,
+        Weight = 0.25,
+        WorldStaticModel = FPVFrameBleatley,
+        Tooltip = Tooltip_FPVPart,
+    }
+
+    model FPVFrameDelivery7
+    {
+        mesh = fpv/items/FPVFrameDelivery7,
+        texture = fpv/fpv_drone,
+        scale = 0.9,
+    }
+
+    item FPVFrameDelivery7
+    {
+        DisplayCategory = Electronics,
+        ItemType = base:normal,
+        DisplayName = Delivery 7" frame,
+        Icon = FPVFrameDelivery7,
+        Weight = 0.5,
+        WorldStaticModel = FPVFrameDelivery7,
+        Tooltip = Tooltip_FPVPart,
+    }
+
+    model FPVFrameTablas
+    {
+        mesh = fpv/items/FPVFrameTablas,
+        texture = fpv/fpv_drone,
+        scale = 1.1,
+    }
+
+    item FPVFrameTablas
+    {
+        DisplayCategory = Electronics,
+        ItemType = base:normal,
+        DisplayName = Tablas frame,
+        Icon = FPVFrameTablas,
+        Weight = 0.02,
+        WorldStaticModel = FPVFrameTablas,
+        Tooltip = Tooltip_FPVPart,
+    }
+
+    model FPVFramePillBody
+    {
+        mesh = fpv/items/FPVFramePillBody,
+        texture = fpv/fpv_drone,
+        scale = 1.1,
+    }
+
+    item FPVFramePillBody
+    {
+        DisplayCategory = Electronics,
+        ItemType = base:normal,
+        DisplayName = PillBody frame,
+        Icon = FPVFramePillBody,
+        Weight = 0.02,
+        WorldStaticModel = FPVFramePillBody,
+        Tooltip = Tooltip_FPVPart,
+    }
+}
