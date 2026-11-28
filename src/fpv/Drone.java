@@ -310,6 +310,21 @@ public final class Drone {
         Recorder.event(flightSeconds, "debug/pack", "fresh");
     }
 
+    /**
+     * A pack with this much left plugged in (DVD 28.11.2026: packs come off the drone, are charged
+     * on their own and go back on). Resting, so at the voltage a pack that full rests at.
+     */
+    public static void packTo(double soc) {
+        double s = Math.max(0, Math.min(1, soc));
+        quad.mah = quad.capacityMah * (1 - s);
+        quad.volts = quad.cells * Quad.restingCell(s);
+        quad.packC = Double.NaN;
+        Recorder.event(flightSeconds, "pack", String.format(java.util.Locale.ROOT, "plugged in at %.0f%%", s * 100));
+    }
+
+    /** What is left in the pack, 0..1, as the goggles would say it. */
+    public static double packSoc() { return quad.soc(); }
+
     /** Undo a crash where it stands, so a test does not need a walk back. */
     public static void uncrash() {
         crashed = false;

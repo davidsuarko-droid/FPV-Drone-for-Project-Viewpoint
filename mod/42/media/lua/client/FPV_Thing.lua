@@ -128,6 +128,10 @@ local function putDown(at)
     item:getModData().fpvCharge = FPVDroneJ.loadKind and FPVDroneJ.loadKind() or 0
     FPVDrone.rename(item, item:getModData().fpvCharge)
     FPVDrone.dress(item)
+    -- How full it came back, for the bag to show and for the pack when it comes off.
+    if FPVDroneJ.packSoc then item:getModData().fpvSoc = FPVDroneJ.packSoc() end
+    item:getModData().fpvPackDirty = nil
+    if FPVPack then FPVPack.describe(item) end
     -- The item is asked for its world object, not AddWorldInventoryItem: that returns a ComboItem.
     sq:AddWorldInventoryItem(item, x - math.floor(x), y - math.floor(y), n[8] or 0)
     -- The way it lay: three turns Java worked out, see Drone.itemTurn. Left alone, the game lays
@@ -267,6 +271,28 @@ end
 local function hangFrom(item)
     local kind = item:getModData().fpvCharge
     if kind ~= nil and FPVDroneJ.hang then FPVDroneJ.hang(kind) end
+    -- A pack put on since it last flew: its charge, not the old pack's (FPV_Pack.lua).
+    local md = item:getModData()
+    if md.fpvPackDirty and FPVDroneJ.packTo then
+        FPVDroneJ.packTo(md.fpvSoc or 1)
+        md.fpvPackDirty = nil
+    end
+end
+
+--- Without a pack it does not go up, and says why.
+local function noPack(p, item)
+    if not item:getModData().fpvNoPack then return false end
+    pcall(function() p:setHaloNote(getText("UI_FPV_PackNone"), 255, 200, 120, 300) end)
+    print("[FPVDrone] not going up: " .. idOf(item) .. " has no pack")
+    return true
+end
+
+--- A pack put on or taken off the one lying connected: Java holds its state, so it is told now.
+function FPVDrone.packChanged(item)
+    local md = item:getModData()
+    if lying and lying.id == idOf(item) and not FPVDroneJ.flying() and md.fpvPackDirty and FPVDroneJ.packTo then
+        FPVDroneJ.packTo(md.fpvSoc or 1)
+    end
 end
 
 --- A charge was taped on or taken off (FPV_Tape.lua). If this is the one lying connected, the
@@ -285,6 +311,7 @@ function FPVDrone.charged(item, kind)
     item:getModData().fpvCharge = kind
     FPVDrone.rename(item, kind)
     FPVDrone.dress(item)
+    if FPVPack then FPVPack.describe(item) end
     if lying and lying.id == idOf(item) and not FPVDroneJ.flying() and FPVDroneJ.hang then FPVDroneJ.hang(kind) end
 end
 
@@ -348,7 +375,8 @@ function FPVDrone.sendUp(p, yaw, how)
         -- The one lying connected goes up as what it is: its build, its model, its sound. It
         -- used to keep whatever was flown before - a Tablas came back as a 5" (DVD 28.11.2026).
         local obj = lying and lyingOn(getCell():getGridSquare(lying.x, lying.y, lying.z), lying.id)
-        if obj then become(obj:getItem()) end
+        if obj and noPack(p, obj:getItem()) then return end
+        if obj then become(obj:getItem()) hangFrom(obj:getItem()) end
         FPVDroneJ.resume()
         return
     end
@@ -357,6 +385,7 @@ function FPVDrone.sendUp(p, yaw, how)
     -- Picked on the floor, it goes before whatever is in the bag.
     local wantFloor = obj and FPVDrone.want and obj:getItem():getModData().fpvId == FPVDrone.want
     if item and not wantFloor then
+        if noPack(p, item) then return end
         become(item)
         FPVDroneJ.carry(item:getModData().fpvState or "")
         hangFrom(item)
@@ -386,6 +415,7 @@ function FPVDrone.sendUp(p, yaw, how)
     end
     if obj then
         item = obj:getItem()
+        if noPack(p, item) then return end
         become(item)
         local id = idOf(item)
         FPVDrone.want = nil

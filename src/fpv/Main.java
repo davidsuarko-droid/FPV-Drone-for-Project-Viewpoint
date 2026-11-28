@@ -34,10 +34,10 @@ public final class Main {
      * and a version that lies is worse than no version at all.
      */
     /** Series and build count, written here by build.ps1. Do not edit by hand. */
-    public static final String VERSION = "0.5.268";
+    public static final String VERSION = "0.5.269";
 
     /** The commit it was built from, with a + if the working copy had changes. */
-    public static final String BUILD = "6240fb5+";
+    public static final String BUILD = "422ee4a+";
     private static boolean attached;
 
     public static void main(String[] args) {
@@ -253,6 +253,16 @@ public final class Main {
     /** The goggles down (true) or not yet (false): the picture goes to the drone with them. */
     public static void eyes(Object on) {
         try { Drone.eyes(truth(on)); } catch (Throwable t) { error("eyes", t); }
+    }
+
+    /** A pack with this much left (0..1) plugged into the drone that goes up next. */
+    public static void packTo(Object soc) {
+        try { Drone.packTo(num(soc)); } catch (Throwable t) { error("packTo", t); }
+    }
+
+    /** What is left in the drone's pack, 0..1. */
+    public static Double packSoc() {
+        try { return Drone.packSoc(); } catch (Throwable t) { return 1d; }
     }
 
     /** A 5" put down on the floor by the pilot, standing on it there: see Drone.launchOn. */

@@ -62,6 +62,7 @@ public final class LuaSmokeTest {
         "mod/42/media/lua/client/FPV_Thing.lua",
         "mod/42/media/lua/client/FPV_Wear.lua",
         "mod/42/media/lua/client/FPV_Tape.lua",
+        "mod/42/media/lua/client/FPV_Pack.lua",
     };
 
     private static Object thread;
@@ -439,6 +440,22 @@ public final class LuaSmokeTest {
                 + "__tape = (offered and can and has == 3 and on and offOffered and off) and 1 or 0 "
                 + "if __tape == 0 then print('tape: ', offered, can, has, on, offOffered, off) end", "tape");
         check("a pipe bomb is taped on with two goes of tape, and comes off back into the bag", is("__tape", 1));
+        // The pack: off with what was left in it, on again, charged where there is power (DVD 28.11.2026).
+        run("local added local inv = { AddItem = function(_, t) local md = {} added = { getFullType = function() return t end, "
+                + "  getModData = function() return md end, setTooltip = function(it, x) it.tip = x end, getContainer = function() return { DoRemoveItem = function() end } end } return added end } "
+                + "local p = { getInventory = function() return inv end, getCurrentSquare = function() return { haveElectricity = function() return true end } end } "
+                + "local dmd = { fpvSoc = 0.6 } local drone = { getFullType = function() return 'Base.FPVBleatley' end, getModData = function() return dmd end, setTooltip = function(it, x) it.tip = x end } "
+                + "local pack = FPVPack.takeOff(p, drone) "
+                + "local off = pack and pack:getFullType() == 'Base.FPVPack5' and pack:getModData().fpvSoc == 0.6 and dmd.fpvNoPack == true and FPVPack.soc(drone) == nil "
+                + "local said = drone.tip and drone.tip:find('UI_FPV_PackNone') ~= nil "
+                + "local c = ISFPVCharge:new(p, pack) c:keep(0.5) local half = math.abs(pack:getModData().fpvSoc - 0.8) < 1e-9 "
+                + "c:perform() local full = pack:getModData().fpvSoc == 1 "
+                + "pack:getModData().fpvSoc = 0.3 FPVPack.putOn(p, drone, pack) "
+                + "local on = dmd.fpvNoPack == nil and dmd.fpvSoc == 0.3 and dmd.fpvPackDirty == true "
+                + "local dark = FPVPack.powered({ haveElectricity = function() return false end, hasGridPower = function() return true end, getRoom = function() return nil end }) "
+                + "__pack = (off and said and half and full and on and not dark) and 1 or 0 "
+                + "if __pack == 0 then print('pack:', off, said, half, full, on, dark) end", "pack");
+        check("a pack comes off with what it had, charges where there is power and goes back on", is("__pack", 1));
         // The bench reads a file again while the game runs (DVD 27.11.2026): its hooks are not doubled,
         // and the game's event calls the code that was read last.
         run("__before = #__handlers", "count");
@@ -581,6 +598,11 @@ public final class LuaSmokeTest {
                 "fly = false at = '' tick() local bagged = newItem('Base.FPVTablas') bag = { bagged } p.isPrimaryHandItem = function() return false end",
                 "local fromBag = FPVDrone.nextLaunch(p) ok('a whoop in the bag is thrown from the hand too', fromBag and fromBag.kind == 'whoop' and fromBag.item == bagged)",
                 "ok('the last one flown is kept with the save', kept.fpvLast ~= nil)",
+                "fly = false at = '' tick() FPVDrone.want = nil local bare = newItem() bare:getModData().fpvNoPack = true bag = { bare } FPVDrone.sendUp(p, 0) tick()",
+                "ok('without a pack it does not go up', not fly and #bag == 1)",
+                "local fed bare:getModData().fpvNoPack = nil bare:getModData().fpvSoc = 0.4 bare:getModData().fpvPackDirty = true J.packTo = function(v) fed = v end",
+                "FPVDrone.sendUp(p, 0) tick() ok('a pack put on goes up with its own charge', fly and fed == 0.4 and not bare:getModData().fpvPackDirty)",
+                "fly = false at = '' tick() J.packTo = nil",
                 "FPVDebug.build, FPVWear.out = build, wear",
                 "__one = table.concat(R, ', ')",
                 "FPVDroneJ, getCell, getPlayer, instanceItem, getRandomUUID = wasJ, cellWas, playerWas, instWas, uuid"),

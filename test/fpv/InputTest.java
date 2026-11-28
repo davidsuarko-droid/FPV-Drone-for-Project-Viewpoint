@@ -569,6 +569,12 @@ public final class InputTest {
         double back = (put[0] * turned[0] + put[1] * turned[1]) / Math.hypot(turned[0], turned[1]);
         check("and turns round in three seconds to put its camera on the pilot, " + back, back < -0.98);
         Drone.land();
+        Drone.launch(100, 100, 0, 0);
+        Drone.packTo(0.5);
+        check("a pack put on at half is half, and rests at a half pack's voltage, " + Drone.packSoc(),
+                Math.abs(Drone.packSoc() - 0.5) < 0.01
+                && Math.abs(Drone.quad.volts - Drone.quad.cells * Quad.restingCell(0.5)) < 1e-9);
+        Drone.land();
         Drone.launchOn(100, 100, 0, 0);
         check("a 5\" put down stands on the floor rather than 30 cm up, " + Drone.droneUpM(),
                 Math.abs(Drone.droneUpM() - Drone.quad.belly()) < 1e-9 && Drone.droneUpM() < 0.1);

@@ -90,6 +90,38 @@ module Base
         }
     }
 
+    /* The drone's pack, off the drone (DVD 28.11.2026): charged on its own, put back on. Its charge
+     * is modData.fpvSoc (FPV_Pack.lua). The game's battery icon until the modeller's arrives. */
+    item FPVPack5
+    {
+        DisplayCategory = Electronics,
+        ItemType = base:normal,
+        DisplayName = FPV pack 4S,
+        Icon = Battery,
+        Weight = 0.2,
+        Tooltip = Tooltip_FPVPack5,
+    }
+
+    item FPVPackWhoop
+    {
+        DisplayCategory = Electronics,
+        ItemType = base:normal,
+        DisplayName = FPV pack 1S,
+        Icon = Battery,
+        Weight = 0.05,
+        Tooltip = Tooltip_FPVPackWhoop,
+    }
+
+    item FPVPack7
+    {
+        DisplayCategory = Electronics,
+        ItemType = base:normal,
+        DisplayName = FPV pack 6S,
+        Icon = Battery,
+        Weight = 0.6,
+        Tooltip = Tooltip_FPVPack7,
+    }
+
     item FPVBleatley
     {
         DisplayCategory = Electronics,
