@@ -55,6 +55,7 @@ public final class SeamTest {
         theSettingsFileIsOneViewpointWillRead();
         everyLuaNameIsDefinedSomewhere(lua);
         theBitsMeanTheSameOnBothSides(lua);
+        gameScripts = args.length > 0 ? Path.of(args[0]) : null;
         everyFileNamedIsThere();
         if (args.length > 0) theGameHasWhatTheBoomsName(Path.of(args[0]), lua);
         everyDefaultMatchesTheCode();
@@ -226,6 +227,9 @@ public final class SeamTest {
                 gone.isEmpty() && items.size() >= 7 && rings.size() >= 2);
     }
 
+    /** The game's own scripts, when the build hands them over: a model of the game's may be named. */
+    private static Path gameScripts;
+
     private static void everyFileNamedIsThere() throws IOException {
         Path media = Path.of("mod", "42", "media");
         Set<String> have = new LinkedHashSet<>();
@@ -239,6 +243,10 @@ public final class SeamTest {
         Set<String> models = new LinkedHashSet<>(), items = new LinkedHashSet<>();
         add(models, scripts, "\\bmodel (\\w+)");
         add(items, scripts, "\\bitem (\\w+)");
+        // A model of the game's own, named rather than shipped (the charger stands in as the game's
+        // car battery charger until the modeller's arrives).
+        Path theirs = gameScripts == null ? null : gameScripts.resolve(Path.of("generated", "models_items.txt"));
+        if (theirs != null && Files.exists(theirs)) add(models, Files.readString(theirs), "\\bmodel (\\w+)");
         List<String> missing = new ArrayList<>();
         int seen = 0;
         for (String[] kind : new String[][] { { "mesh = ([^,\s]+),", "models_x/", ".fbx" }, { "texture = ([^,\s]+),", "textures/", ".png" } }) {

@@ -331,7 +331,7 @@ end
 -- The calendar. Months are counted from zero in this game, and the bench sets one.
 getGameTime = function()
     return { setMonth = nothing, getMonth = zero, setDay = nothing, getDay = zero,
-             setYear = nothing, getYear = function() return 1993 end }
+             setYear = nothing, getYear = function() return 1993 end, getWorldAgeHours = function() return 100 end }
 end
 
 getTexture = function() return nil end

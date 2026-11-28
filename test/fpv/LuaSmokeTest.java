@@ -440,23 +440,33 @@ public final class LuaSmokeTest {
                 + "__tape = (offered and can and has == 3 and on and offOffered and off) and 1 or 0 "
                 + "if __tape == 0 then print('tape: ', offered, can, has, on, offOffered, off) end", "tape");
         check("a pipe bomb is taped on with two goes of tape, and comes off back into the bag", is("__tape", 1));
-        // The pack: off with what was left in it, on again, charged where there is power (DVD 28.11.2026).
-        run("local added local inv = { AddItem = function(_, t) local md = {} added = { getFullType = function() return t end, "
-                + "  getModData = function() return md end, setTooltip = function(it, x) it.tip = x end, getContainer = function() return { DoRemoveItem = function() end } end } return added end } "
-                + "local p = { getInventory = function() return inv end, getCurrentSquare = function() return { haveElectricity = function() return true end } end } "
+        // The pack: off with what was left in it, on again, filled in a station where there is power,
+        // and the Battery Charger mod's station takes it too (DVD 28.11.2026).
+        run("local function drain(t) local it, md = { delta = 1 }, {} it.getFullType = function() return t end it.getModData = function() return md end "
+                + "  it.getCurrentUsesFloat = function() return it.delta end it.setUsedDelta = function(_, v) it.delta = v end "
+                + "  it.setTooltip = function(_, x) it.tip = x end it.getContainer = function() return { DoRemoveItem = function() end } end return it end "
+                + "local inv = { AddItem = function(_, t) return drain(t) end } local p = { getInventory = function() return inv end } "
                 + "local dmd, looks = { fpvSoc = 0.6 } local drone = { getFullType = function() return 'Base.FPVBleatley' end, getModData = function() return dmd end, setTooltip = function(it, x) it.tip = x end, "
                 + "  setWorldStaticModel = function(_, m) looks = m end, setStaticModel = function() end } "
                 + "local pack = FPVPack.takeOff(p, drone) "
-                + "local off = pack and pack:getFullType() == 'Base.FPVPack5' and pack:getModData().fpvSoc == 0.6 and dmd.fpvNoPack == true and FPVPack.soc(drone) == nil "
+                + "local off = pack and pack:getFullType() == 'Base.FPVPack5' and math.abs(FPVPack.soc(pack) - 0.6) < 1e-9 and dmd.fpvNoPack == true and FPVPack.soc(drone) == nil "
                 + "local said = drone.tip and drone.tip:find('UI_FPV_PackNone') ~= nil and looks == 'FPVBleatleyBareParked' "
-                + "local c = ISFPVCharge:new(p, pack) c:keep(0.5) local half = math.abs(pack:getModData().fpvSoc - 0.8) < 1e-9 "
-                + "c:perform() local full = pack:getModData().fpvSoc == 1 "
-                + "pack:getModData().fpvSoc = 0.3 FPVPack.putOn(p, drone, pack) "
-                + "local on = dmd.fpvNoPack == nil and dmd.fpvSoc == 0.3 and dmd.fpvPackDirty == true and looks == 'FPVBleatleyParked' "
-                + "local dark = FPVPack.powered({ haveElectricity = function() return false end, hasGridPower = function() return true end, getRoom = function() return nil end }) "
-                + "__pack = (off and said and half and full and on and not dark) and 1 or 0 "
-                + "if __pack == 0 then print('pack:', off, said, half, full, on, dark) end", "pack");
-        check("a pack comes off with what it had, charges where there is power and goes back on", is("__pack", 1));
+                + "local powered = true local sq = { haveElectricity = function() return powered end } "
+                + "local cmd = {} local inside = { pack } local charger = { getFullType = function() return 'Base.FPVCharger' end, getModData = function() return cmd end, "
+                + "  getInventory = function() return { getItems = function() return { size = function() return #inside end, get = function(_, i) return inside[i + 1] end } end } end } "
+                + "local station = { getItem = function() return charger end, getSquare = function() return sq end } "
+                + "FPVPack.setSoc(pack, 0.2) FPVPack.chargeIn(station, 10) local idle = FPVPack.soc(pack) == 0.2 "
+                + "FPVPack.setOn(charger, true) FPVPack.chargeIn(station, 10) FPVPack.chargeIn(station, 11) local hour = math.abs(FPVPack.soc(pack) - 0.7) < 1e-9 "
+                + "powered = false FPVPack.chargeIn(station, 12) local dark = math.abs(FPVPack.soc(pack) - 0.7) < 1e-9 "
+                + "powered = true FPVPack.chargeIn(station, 14) local full = FPVPack.soc(pack) == 1 and not FPVPack.isOn(charger) "
+                + "local accepts = FPVPack.acceptCharger(nil, pack) and not FPVPack.acceptCharger(nil, drone) "
+                + "FPVPack.setSoc(pack, 0.3) FPVPack.putOn(p, drone, pack) "
+                + "local on = dmd.fpvNoPack == nil and math.abs(dmd.fpvSoc - 0.3) < 1e-9 and dmd.fpvPackDirty == true and looks == 'FPVBleatleyParked' "
+                + "local bcWas = BC BC = { isBattery = function() return false end } local friends = FPVPack.befriendBatteryCharger() and BC.isBattery(pack) and not BC.isBattery(drone) BC = bcWas "
+                + "__pack = (off and said and idle and hour and dark and full and accepts and on and friends) and 1 or 0 "
+                + "if __pack == 0 then print('pack:', off, said, idle, hour, dark, full, accepts, on, friends) end", "pack");
+        check("a pack comes off with what it had, fills in a station with power, goes back on, and the Battery Charger takes it",
+                is("__pack", 1));
         // The bench reads a file again while the game runs (DVD 27.11.2026): its hooks are not doubled,
         // and the game's event calls the code that was read last.
         run("__before = #__handlers", "count");

@@ -5,6 +5,7 @@
     "Base.FPVPack5": "Аккумулятор 5\" дрона (4S 1300)",
     "Base.FPVPackWhoop": "Аккумулятор Tinywhoop (1S 300)",
     "Base.FPVPack7": "Аккумулятор Delivery 7\" (6S 4000)",
+    "Base.FPVCharger": "Зарядная станция FPV",
     "Base.FPVPillBody": "Tinywhoop PillBody",
     "Base.FPVGoggles": "Очки FPV",
     "Base.FPVGogglesDown": "Очки FPV (опущены)",

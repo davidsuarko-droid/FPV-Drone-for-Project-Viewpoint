@@ -201,11 +201,14 @@ module Base
     }
 
     /* The drone's pack, off the drone (DVD 28.11.2026): charged on its own, put back on. Its charge
-     * is modData.fpvSoc (FPV_Pack.lua). */
+     * is the game's own drainable bar, like its batteries' (FPV_Pack.lua). */
     item FPVPack5
     {
         DisplayCategory = Electronics,
-        ItemType = base:normal,
+        ItemType = base:drainable,
+        UseDelta = 0.01,
+        UseWhileEquipped = false,
+        cantBeConsolided = true,
         DisplayName = FPV pack 4S,
         Icon = FPVBatteryBleatley,
         WorldStaticModel = FPVPack5Parked,
@@ -217,7 +220,10 @@ module Base
     item FPVPackWhoop
     {
         DisplayCategory = Electronics,
-        ItemType = base:normal,
+        ItemType = base:drainable,
+        UseDelta = 0.01,
+        UseWhileEquipped = false,
+        cantBeConsolided = true,
         DisplayName = FPV pack 1S,
         Icon = FPVBatteryWhoop,
         WorldStaticModel = FPVPackWhoopParked,
@@ -229,13 +235,34 @@ module Base
     item FPVPack7
     {
         DisplayCategory = Electronics,
-        ItemType = base:normal,
+        ItemType = base:drainable,
+        UseDelta = 0.01,
+        UseWhileEquipped = false,
+        cantBeConsolided = true,
         DisplayName = FPV pack 6S,
         Icon = FPVBatteryDelivery7,
         WorldStaticModel = FPVPack7Parked,
         StaticModel = FPVPack7Held,
         Weight = 0.6,
         Tooltip = Tooltip_FPVPack7,
+    }
+
+    /* A charging station for the packs (DVD 28.11.2026): put on the floor, packs in, switched on,
+     * and they fill while there is power (FPV_Pack.lua). The game's car battery charger to look at
+     * until the modeller's own arrives - named, not shipped. */
+    item FPVCharger
+    {
+        DisplayCategory = Electronics,
+        ItemType = base:container,
+        DisplayName = FPV charger,
+        Icon = CarBatteryCharger,
+        Weight = 1.5,
+        Capacity = 2,
+        WeightReduction = 0,
+        CanHaveHoles = false,
+        AcceptItemFunction = FPVPack.acceptCharger,
+        WorldStaticModel = CarBatteryCharger,
+        Tooltip = Tooltip_FPVCharger,
     }
 
     item FPVBleatley
