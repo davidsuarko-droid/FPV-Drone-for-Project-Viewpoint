@@ -264,6 +264,7 @@ module Base
         primaryAnimMask = fpvholdwhoop,
         secondaryAnimMask = fpvholdwhoop,
         AttachmentType = FPVTablas,
+        Researchablerecipes = AssembleFPVTablas;MakeFPVFrameTablas;MakeFPVMotorWhoop;MakeFPVCameraTablas;MakeFPVAntennaTablas;MakeFPVPackWhoop,
     }
 
     item FPVPillBody
@@ -278,6 +279,7 @@ module Base
         primaryAnimMask = fpvholdwhoop,
         secondaryAnimMask = fpvholdwhoop,
         AttachmentType = FPVPillBody,
+        Researchablerecipes = AssembleFPVPillBody;MakeFPVFramePillBody;MakeFPVMotorWhoop;MakeFPVCameraPillBody;MakeFPVAntennaPillBody;MakeFPVPackWhoop,
     }
 
     item FPVModuleGreen

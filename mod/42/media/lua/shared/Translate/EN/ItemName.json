@@ -27,5 +27,6 @@
     "Base.FPVModuleGreen": "FPV Module (Green)",
     "Base.FPVModuleYellow": "FPV Module (Yellow)",
     "Base.FPVModuleRed": "FPV Module (Red)",
-    "Base.FPVModuleBlue": "FPV Module (Blue)"
+    "Base.FPVModuleBlue": "FPV Module (Blue)",
+    "Base.FPVMagazine": "FPV Hobby Magazine"
 }

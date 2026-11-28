@@ -64,6 +64,7 @@ public final class LuaSmokeTest {
         "mod/42/media/lua/client/FPV_Tape.lua",
         "mod/42/media/lua/client/FPV_Pack.lua",
         "mod/42/media/lua/client/FPV_Looks.lua",
+        "mod/42/media/lua/client/FPV_Craft.lua",
     };
 
     private static Object thread;
@@ -487,6 +488,31 @@ public final class LuaSmokeTest {
                 + "FPVLooks.paint(drone, 'motor', nil) local factory = floor == 'FPVTablasParked' "
                 + "__looks = (offered and red and painted and half and factory) and 1 or 0 if __looks == 0 then print('looks:', #names, offered, red, painted, half, factory, floor) end", "looks");
         check("the Looks menu offers seven colours and the factory look for propellers and motors, and the drone wears them", is("__looks", 1));
+        // The crafts (DVD 28.11.2026): put together without a pack; taken apart, the pack with what
+        // was left in it and the charge taped on go to the pilot. And the loot goes into the lists.
+        run("local function drain(t) local it, md = { delta = 1 }, {} it.getFullType = function() return t end it.getModData = function() return md end "
+                + "  it.getCurrentUsesFloat = function() return it.delta end it.setUsedDelta = function(_, v) it.delta = v end "
+                + "  it.setTooltip = function() end it.setWorldStaticModel = function(_, m) it.floor = m end it.setStaticModel = function() end return it end "
+                + "local function list(t) return { size = function() return #t end, get = function(_, i) return t[i + 1] end } end "
+                + "local got = {} local inv = { AddItem = function(_, t) local it = drain(t) got[#got + 1] = it return it end } "
+                + "local p = { getInventory = function() return inv end } "
+                + "local made = drain('Base.FPVBleatley') local junk = drain('Base.ElectronicsScrap') "
+                + "FPVCraft.assembled({ getAllCreatedItems = function() return list({ made, junk }) end }, p) "
+                + "local bare = made:getModData().fpvNoPack == true and FPVPack.soc(made) == nil and made.floor == 'FPVBleatleyBareParked' and junk:getModData().fpvNoPack == nil "
+                + "local old = drain('Base.FPVBleatley') old:getModData().fpvSoc = 0.4 old:getModData().fpvCharge = 1 "
+                + "FPVCraft.dismantled({ getAllConsumedItems = function() return list({ old }) end }, p) "
+                + "local pack, bomb = got[1], got[2] "
+                + "local back = #got == 2 and pack:getFullType() == 'Base.FPVPack5' and math.abs(FPVPack.soc(pack) - 0.4) < 1e-9 and bomb:getFullType() == 'Base.PipeBomb' "
+                + "got = {} local empty = drain('Base.FPVTablas') empty:getModData().fpvNoPack = true "
+                + "FPVCraft.dismantled({ getAllConsumedItems = function() return list({ empty }) end }, p) local nothing = #got == 0 "
+                + "__craft = (bare and back and nothing) and 1 or 0 if __craft == 0 then print('craft:', bare, back, nothing, made.floor) end", "craft");
+        check("a drone put together has no pack, and one taken apart gives back its pack and its charge", is("__craft", 1));
+        run("local was = require require = function() end ProceduralDistributions = { list = { ElectronicStoreMisc = { items = { 'Remote', 20 } }, GarageTools = { items = {} } } }", "loot stubs");
+        run(Files.readString(root.resolve("mod/42/media/lua/server/Items/FPV_Distributions.lua"), StandardCharsets.UTF_8), "FPV_Distributions");
+        run("local shop = ProceduralDistributions.list.ElectronicStoreMisc.items local found = false "
+                + "for i = 1, #shop - 1, 2 do if shop[i] == 'Base.FPVTablas' and shop[i + 1] == FPVLoot.ElectronicStoreMisc.FPVTablas then found = true end end "
+                + "__loot = (found and shop[1] == 'Remote' and #shop % 2 == 0 and #ProceduralDistributions.list.GarageTools.items > 0) and 1 or 0", "loot");
+        check("the drones and their parts go into the game's loot lists, after what is there, two by two", is("__loot", 1));
         // The bench reads a file again while the game runs (DVD 27.11.2026): its hooks are not doubled,
         // and the game's event calls the code that was read last.
         run("__before = #__handlers", "count");

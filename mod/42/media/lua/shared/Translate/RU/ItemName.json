@@ -27,5 +27,6 @@
     "Base.FPVModuleGreen": "Плата FPV (зелёная)",
     "Base.FPVModuleYellow": "Плата FPV (жёлтая)",
     "Base.FPVModuleRed": "Плата FPV (красная)",
-    "Base.FPVModuleBlue": "Плата FPV (синяя)"
+    "Base.FPVModuleBlue": "Плата FPV (синяя)",
+    "Base.FPVMagazine": "Журнал «FPV своими руками»"
 }

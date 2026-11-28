@@ -284,6 +284,24 @@ module Base
         secondaryAnimMask = fpvhold5,
         AttachmentType = FPVBleatley,
         Tooltip = Tooltip_FPVBleatley,
+        Researchablerecipes = AssembleFPVBleatley;MakeFPVFrameBleatley;MakeFPVMotor5;MakeFPVCamera;MakeFPVAntenna;MakeFPVPack5,
+    }
+
+    /* The magazine that teaches every FPV craft (FPVDrone_recipes.txt). The game's own electronics
+     * magazine to look at: named, not shipped. */
+    item FPVMagazine
+    {
+        DisplayCategory = RecipeResource,
+        ItemType = base:literature,
+        DisplayName = FPV magazine,
+        Weight = 0.5,
+        Icon = MagazineElectronics01,
+        BoredomChange = -20,
+        StressChange = -15,
+        LearnedRecipes = AssembleFPVBleatley;AssembleFPVDelivery7;AssembleFPVTablas;AssembleFPVPillBody;MakeFPVFrameBleatley;MakeFPVFrameDelivery7;MakeFPVFrameTablas;MakeFPVFramePillBody;MakeFPVMotor5;MakeFPVMotor7;MakeFPVMotorWhoop;MakeFPVCamera;MakeFPVCameraTablas;MakeFPVCameraPillBody;MakeFPVAntenna;MakeFPVAntennaTablas;MakeFPVAntennaPillBody;MakeFPVPackWhoop;MakeFPVPack5;MakeFPVPack7;MakeFPVCharger;MakeFPVController;MakeFPVGoggles,
+        StaticModel = Magazine,
+        WorldStaticModel = MagazineElec1Ground,
+        Tags = base:magazine,
     }
 
     /* Delivery 7" (DVD 27.11.2026): the cargo drone, a charge in its jaws to let go of. It flies as
@@ -319,5 +337,6 @@ module Base
         primaryAnimMask = fpvhold7,
         secondaryAnimMask = fpvhold7,
         Tooltip = Tooltip_FPVDelivery7,
+        Researchablerecipes = AssembleFPVDelivery7;MakeFPVFrameDelivery7;MakeFPVMotor7;MakeFPVCamera;MakeFPVAntenna;MakeFPVPack7,
     }
 }

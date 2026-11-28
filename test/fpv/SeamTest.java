@@ -58,6 +58,7 @@ public final class SeamTest {
         gameScripts = args.length > 0 ? Path.of(args[0]) : null;
         everyFileNamedIsThere();
         if (args.length > 0) theGameHasWhatTheBoomsName(Path.of(args[0]), lua);
+        if (args.length > 0) theCraftsAndTheLootNameWhatThereIs(Path.of(args[0]), lua);
         everyDefaultMatchesTheCode();
         everyHookTargetIsDeclared();
         System.out.println("SeamTest: " + checks + " checks passed");
@@ -206,6 +207,72 @@ public final class SeamTest {
      * Every model, texture and worn thing the scripts name is there. The game says nothing when one
      * is not: the item is simply not drawn, and it is found by whoever wears it.
      */
+    /**
+     * The crafts and the loot (DVD 28.11.2026). The game says nothing of a recipe that names an
+     * item there is not, or of a loot list there is not: the recipe is never offered, the drone
+     * never found. Nor of a recipe with no name in the menu, or a magazine that teaches nothing.
+     */
+    private static void theCraftsAndTheLootNameWhatThereIs(Path game, Path lua) throws Exception {
+        Path media = Path.of("mod", "42", "media");
+        Set<String> items = new LinkedHashSet<>(), tags = new LinkedHashSet<>();
+        String ours = "";
+        try (var all = Files.list(media.resolve("scripts"))) {
+            for (Path p : all.toList()) ours += Files.readString(p);
+        }
+        add(items, ours, "(?m)^\\s*item (\\w+)\\s*$");
+        try (var all = Files.walk(game)) {
+            for (Path p : all.filter(f -> f.toString().endsWith(".txt")).toList()) {
+                String s = new String(Files.readAllBytes(p), java.nio.charset.StandardCharsets.ISO_8859_1);
+                add(items, s, "(?m)^\\s*item (\\w+)\\s*$");
+                add(tags, s, "tags\\[([\\w:]+)\\]");
+            }
+        }
+        String recipes = Files.readString(media.resolve(Path.of("scripts", "FPVDrone_recipes.txt")));
+        String loot = Files.readString(lua.resolve(Path.of("server", "Items", "FPV_Distributions.lua")));
+        Set<String> named = new LinkedHashSet<>(), wanted = new LinkedHashSet<>(), crafts = new LinkedHashSet<>();
+        add(named, recipes, "Base\\.(\\w+)");
+        add(named, loot, "\\b(FPV\\w+) = [\\d.]+");
+        add(wanted, recipes, "tags\\[([\\w:]+)\\]");
+        add(crafts, recipes, "craftRecipe (\\w+)");
+        List<String> gone = new ArrayList<>();
+        for (String n : named) if (!items.contains(n)) gone.add(n);
+        for (String t : wanted) if (!tags.contains(t)) gone.add("tag " + t);
+        check(crafts.size() + " crafts and the loot name " + named.size() + " things the game has" + (gone.isEmpty() ? "" : " - GONE " + gone),
+                gone.isEmpty() && crafts.size() >= 20 && named.size() >= 30);
+        // Each list the loot goes into is one of the game's.
+        String lists = Files.readString(game.resolveSibling("lua").resolve(Path.of("server", "Items", "ProceduralDistributions.lua")));
+        Set<String> into = new LinkedHashSet<>(), there = new LinkedHashSet<>();
+        add(into, loot, "(?m)^    (\\w+) = \\{");
+        add(there, lists, "(?m)^\\t(\\w+) = \\{");
+        Set<String> noList = new LinkedHashSet<>(into);
+        noList.removeAll(there);
+        check(into.size() + " loot lists are the game's own" + (noList.isEmpty() ? "" : " - NO LIST " + noList), noList.isEmpty() && into.size() >= 8);
+        // Every craft has a name in the menu, in English and Russian.
+        List<String> nameless = new ArrayList<>();
+        for (String lang : new String[] { "EN", "RU" }) {
+            String t = Files.readString(lua.resolve(Path.of("shared", "Translate", lang, "Recipes.json")));
+            for (String c : crafts) if (!t.contains("\"" + c + "\":")) nameless.add(lang + " " + c);
+        }
+        check("every craft has a name in the menu" + (nameless.isEmpty() ? "" : " - NAMELESS " + nameless), nameless.isEmpty());
+        // What the magazine teaches and a drone gives to research are crafts there are, the magazine
+        // teaches every craft that has to be learned, and what a craft calls when done is in the mod.
+        Set<String> taught = new LinkedHashSet<>(), learned = new LinkedHashSet<>(), locked = new LinkedHashSet<>(), called = new LinkedHashSet<>();
+        java.util.regex.Matcher m = java.util.regex.Pattern.compile("(LearnedRecipes|Researchablerecipes) = ([\\w;]+),").matcher(ours);
+        while (m.find()) {
+            taught.addAll(List.of(m.group(2).split(";")));
+            if (m.group(1).equals("LearnedRecipes")) learned.addAll(List.of(m.group(2).split(";")));
+        }
+        add(locked, recipes, "craftRecipe (\\w+)\\s*\\{[^}]*?NeedToBeLearn = true");
+        add(called, recipes, "OnCreate = ([\\w.]+),");
+        String code = read(lua);
+        List<String> wrong = new ArrayList<>();
+        for (String c : taught) if (!crafts.contains(c)) wrong.add("taught " + c);
+        for (String c : locked) if (!learned.contains(c)) wrong.add("not in the magazine " + c);
+        for (String f : called) if (!code.contains("function " + f + "(")) wrong.add("called " + f);
+        check("the magazine teaches all " + locked.size() + " crafts to learn, a drone its own, and what a craft calls is there" + (wrong.isEmpty() ? "" : " - " + wrong),
+                wrong.isEmpty() && locked.size() >= 20 && called.size() == 2);
+    }
+
     /** An alarm rang for nobody: there is no sound by that name, and the game does not say so. */
     private static void theGameHasWhatTheBoomsName(Path scripts, Path lua) throws Exception {
         String boom = Files.readString(lua.resolve(Path.of("client", "FPV_Boom.lua")));
