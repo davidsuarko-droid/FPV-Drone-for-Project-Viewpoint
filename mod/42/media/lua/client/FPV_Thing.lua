@@ -298,12 +298,31 @@ end
 --- A charge was taped on or taken off (FPV_Tape.lua). If this is the one lying connected, the
 --- switch can send it up without asking the item again, so Java is told now.
 --- The models for what is on it: a 5" with a charge shows one on the floor and in the hand.
+--- The models a drone shows for what is on it and what is not: without its pack the strap or
+--- tape is empty (DVD 28.11.2026), with a charge taped on a 5" shows it. Model names in the
+--- item scripts are these with Parked (floor) or Held (hand) after them.
+local LOOKS = {
+    ["Base.FPVBleatley"] = { plain = "FPVBleatley", charged = "FPVBleatleyKamikaze", bare = "FPVBleatleyBare" },
+    ["Base.FPVTablas"] = { plain = "FPVTablas", bare = "FPVTablasBare" },
+    ["Base.FPVPillBody"] = { plain = "FPVPillBody", bare = "FPVPillBodyBare" },
+    ["Base.FPVDelivery7"] = { plain = "FPVDelivery7", bare = "FPVDelivery7Bare" },
+}
+
+function FPVDrone.look(item)
+    local l = item and LOOKS[item:getFullType()]
+    if not l then return nil end
+    local md = item:getModData()
+    if md.fpvNoPack then return l.bare end
+    if (md.fpvCharge or 0) > 0 and l.charged then return l.charged end
+    return l.plain
+end
+
 function FPVDrone.dress(item)
-    if not item or item:getFullType() ~= TYPE then return end
-    local armed = (item:getModData().fpvCharge or 0) > 0
+    local look = FPVDrone.look(item)
+    if not look then return end
     pcall(function()
-        item:setWorldStaticModel(armed and "FPVBleatleyKamikazeParked" or "FPVBleatleyParked")
-        item:setStaticModel(armed and "FPVBleatleyKamikazeHeld" or "FPVBleatleyHeld")
+        item:setWorldStaticModel(look .. "Parked")
+        item:setStaticModel(look .. "Held")
     end)
 end
 
@@ -516,7 +535,9 @@ FPVHook.on("OnGameStart", "FPV_Thing.OnGameStart", function()
     if FPVDroneJ then pcall(FPVDrone.wake) end
     -- A model set on an item is not saved with it: the charged ones in the bag are dressed again.
     pcall(function()
-        local list = getPlayer():getInventory():getAllTypeRecurse(TYPE)
-        for i = 0, list:size() - 1 do FPVDrone.dress(list:get(i)) end
+        for kind in pairs(LOOKS) do
+            local list = getPlayer():getInventory():getAllTypeRecurse(kind)
+            for i = 0, list:size() - 1 do FPVDrone.dress(list:get(i)) end
+        end
     end)
 end)

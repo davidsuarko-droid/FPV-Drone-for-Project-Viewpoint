@@ -81,6 +81,7 @@ function FPVPack.takeOff(p, drone)
     local md = drone:getModData()
     md.fpvNoPack, md.fpvSoc, md.fpvPackDirty = true, nil, nil
     FPVPack.describe(drone)
+    if FPVDrone.dress then FPVDrone.dress(drone) end
     if FPVDrone.packChanged then FPVDrone.packChanged(drone) end
     return pack
 end
@@ -95,6 +96,7 @@ function FPVPack.putOn(p, drone, pack)
     local md = drone:getModData()
     md.fpvNoPack, md.fpvSoc, md.fpvPackDirty = nil, soc, true
     FPVPack.describe(drone)
+    if FPVDrone.dress then FPVDrone.dress(drone) end
     if FPVDrone.packChanged then FPVDrone.packChanged(drone) end
 end
 

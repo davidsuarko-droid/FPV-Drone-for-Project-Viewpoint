@@ -90,14 +90,126 @@ module Base
         }
     }
 
+    /* Without its pack (DVD 28.11.2026, FPV_Pack.lua): the modeller's drones with the strap or the
+     * tape left empty, and the packs on their own. FPVDrone.dress picks which a drone shows. */
+    model FPVBleatleyBareParked
+    {
+        mesh = fpv/variants/Bleatley_nobattery_props,
+        texture = fpv/fpv_drone,
+        scale = 0.9,
+    }
+
+    model FPVBleatleyBareHeld
+    {
+        mesh = fpv/variants/Bleatley_nobattery_props,
+        texture = fpv/fpv_drone,
+        scale = 0.9,
+        attachment Bip01_Prop2
+        {
+            offset = 0.0 0.0 0.0,
+            rotate = 0.0 0.0 0.0,
+        }
+    }
+
+    model FPVDelivery7BareParked
+    {
+        mesh = fpv/variants/Delivery7_nobattery_props,
+        texture = fpv/fpv_drone,
+        scale = 0.9,
+    }
+
+    model FPVDelivery7BareHeld
+    {
+        mesh = fpv/variants/Delivery7_nobattery_props,
+        texture = fpv/fpv_drone,
+        scale = 0.9,
+        attachment Bip01_Prop2
+        {
+            offset = 0.0 0.0 0.0,
+            rotate = 0.0 0.0 0.0,
+        }
+    }
+
+    model FPVTablasBareParked
+    {
+        mesh = fpv/variants/Tablas_nobattery_props,
+        texture = fpv/fpv_drone,
+        scale = 1.1,
+    }
+
+    model FPVTablasBareHeld
+    {
+        mesh = fpv/variants/Tablas_nobattery_props,
+        texture = fpv/fpv_drone,
+        scale = 1.1,
+    }
+
+    model FPVPillBodyBareParked
+    {
+        mesh = fpv/variants/PillBody_nobattery_props,
+        texture = fpv/fpv_drone,
+        scale = 1.1,
+    }
+
+    model FPVPillBodyBareHeld
+    {
+        mesh = fpv/variants/PillBody_nobattery_props,
+        texture = fpv/fpv_drone,
+        scale = 1.1,
+    }
+
+    model FPVPack5Parked
+    {
+        mesh = fpv/gear/Battery_Bleatley,
+        texture = fpv/fpv_drone,
+        scale = 0.9,
+    }
+
+    model FPVPack5Held
+    {
+        mesh = fpv/gear/Battery_Bleatley,
+        texture = fpv/fpv_drone,
+        scale = 0.9,
+    }
+
+    model FPVPack7Parked
+    {
+        mesh = fpv/gear/Battery_Delivery7,
+        texture = fpv/fpv_drone,
+        scale = 0.9,
+    }
+
+    model FPVPack7Held
+    {
+        mesh = fpv/gear/Battery_Delivery7,
+        texture = fpv/fpv_drone,
+        scale = 0.9,
+    }
+
+    model FPVPackWhoopParked
+    {
+        mesh = fpv/gear/Battery_Whoop,
+        texture = fpv/fpv_drone,
+        scale = 1.1,
+    }
+
+    model FPVPackWhoopHeld
+    {
+        mesh = fpv/gear/Battery_Whoop,
+        texture = fpv/fpv_drone,
+        scale = 1.1,
+    }
+
     /* The drone's pack, off the drone (DVD 28.11.2026): charged on its own, put back on. Its charge
-     * is modData.fpvSoc (FPV_Pack.lua). The game's battery icon until the modeller's arrives. */
+     * is modData.fpvSoc (FPV_Pack.lua). */
     item FPVPack5
     {
         DisplayCategory = Electronics,
         ItemType = base:normal,
         DisplayName = FPV pack 4S,
-        Icon = Battery,
+        Icon = FPVBatteryBleatley,
+        WorldStaticModel = FPVPack5Parked,
+        StaticModel = FPVPack5Held,
         Weight = 0.2,
         Tooltip = Tooltip_FPVPack5,
     }
@@ -107,7 +219,9 @@ module Base
         DisplayCategory = Electronics,
         ItemType = base:normal,
         DisplayName = FPV pack 1S,
-        Icon = Battery,
+        Icon = FPVBatteryWhoop,
+        WorldStaticModel = FPVPackWhoopParked,
+        StaticModel = FPVPackWhoopHeld,
         Weight = 0.05,
         Tooltip = Tooltip_FPVPackWhoop,
     }
@@ -117,7 +231,9 @@ module Base
         DisplayCategory = Electronics,
         ItemType = base:normal,
         DisplayName = FPV pack 6S,
-        Icon = Battery,
+        Icon = FPVBatteryDelivery7,
+        WorldStaticModel = FPVPack7Parked,
+        StaticModel = FPVPack7Held,
         Weight = 0.6,
         Tooltip = Tooltip_FPVPack7,
     }

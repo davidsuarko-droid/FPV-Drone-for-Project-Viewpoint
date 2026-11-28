@@ -16,9 +16,9 @@
   "discs": "Delivery7_discs.fbx"
  },
  "tris": {
-  "noprops": 1380,
-  "noprops_open": 1380,
-  "props": 1496,
+  "noprops": 1560,
+  "noprops_open": 1560,
+  "props": 1676,
   "discs": 132
  },
  "parts": {
@@ -406,5 +406,10 @@
     ]
    }
   }
+ },
+ "battery": {
+  "item": "gear/Battery_Delivery7.fbx",
+  "note": "6S 4000: three layers of four cells (5\" has two); straps go one layer higher",
+  "nobattery": "variants/Delivery7_nobattery_props.fbx (straps stay, empty)"
  }
 }
