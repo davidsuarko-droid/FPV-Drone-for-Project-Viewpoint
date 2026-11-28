@@ -1435,6 +1435,24 @@ public final class QuadTest {
                 k.pos[2] - startZ > 0.3);
         // About 14.5 at the keys' 30 degrees; the bug held it to 6.
         check("and away at a whoop's pace, " + r(k.groundSpeed() * 3.6) + " km/h", k.groundSpeed() * 3.6 > 12);
+
+        // Into a 4 m/s wind on the keys it still gets upwind: it may lean as far as angle mode lets it.
+        Quad w = new Quad();
+        Predict.applySpec(w, Predict.parse(
+                "mass=0.03;twr=4;drag=0.6;cells=1;capacity=300;maxAmps=12;packR=55;maxLean=50;"),
+                new StringBuilder());
+        w.camAngle = 0;
+        w.reset(0, 0, 3, 0);
+        w.armed = true;
+        w.turbulence = 0;
+        w.gustiness = 0;
+        double[] nose = w.bodyAxis(0);
+        w.windMean[0] = -4 * nose[0];
+        w.windMean[1] = -4 * nose[1];
+        Assist upwind = new Assist();
+        for (double t = 0; t < 10; t += 1 / 60.0) { upwind.fly(w, 1, 0, 0, 1 / 60.0); w.step(1 / 60.0); }
+        double gain = w.vel[0] * nose[0] + w.vel[1] * nose[1];
+        check("a whoop on the keys gets upwind into 4 m/s, " + r(gain) + " m/s", gain > 1);
     }
 
     // ---- helpers

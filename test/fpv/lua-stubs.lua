@@ -272,6 +272,7 @@ local player = {
     getEmitter = function() return nil end,
     getUsername = function() return "tester" end,
     getForwardDirection = function() return { getX = zero, getY = function() return 1 end } end,
+    setForwardDirection = function(self, x, y) self.facing = { x, y } end,
 }
 
 getPlayer = function() return player end

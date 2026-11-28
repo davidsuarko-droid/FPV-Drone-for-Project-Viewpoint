@@ -32,8 +32,10 @@ final class Assist {
     // The lean the air's drag takes at speed, learnt the same way: without it the quad settles
     // short of the speed asked, where what is left to correct just balances the drag.
     private double dragAlong, dragAcross;
+    private double lastSpeed = Double.NaN;
+    private double extra;                       // degrees past LEAN it may lean, held back by a wind
 
-    void reset() { hover = -1; dragAlong = dragAcross = 0; }
+    void reset() { hover = -1; dragAlong = dragAcross = 0; lastSpeed = Double.NaN; extra = 0; }
 
     /** Sticks for this frame. Ahead, aside and up are -1..1; right and up are positive. */
     void fly(Quad q, double ahead, double aside, double up, double dt) {
@@ -48,6 +50,13 @@ final class Assist {
         double offAlong = clamp(ahead) * SPEED - along, offAcross = clamp(aside) * SPEED - across;
         dragAlong = Math.max(-4, Math.min(4, dragAlong + 0.8 * offAlong * dt));
         dragAcross = Math.max(-4, Math.min(4, dragAcross + 0.8 * offAcross * dt));
+        // Held back - asked to go and not getting any faster, a headwind - it may lean further, as far
+        // as the airframe's angle mode, and comes back to LEAN once it is moving (DVD 28.11.2026: a
+        // 30 g Tinywhoop at a flat 30 degrees could not get upwind).
+        double gained = Double.isNaN(lastSpeed) || dt <= 0 ? 0 : (Math.hypot(along, across) - lastSpeed) / dt;
+        lastSpeed = Math.hypot(along, across);
+        boolean held = Math.hypot(offAlong, offAcross) > 1.5 && Math.abs(gained) < 0.5;
+        extra = Math.max(0, Math.min(Math.max(0, q.maxLean - LEAN), extra + (held ? 15 : -40) * dt));
         q.stickPitch = lean(GAIN * offAlong + dragAlong, q);
         q.stickRoll = lean(GAIN * offAcross + dragAcross, q);
 
@@ -66,9 +75,10 @@ final class Assist {
         q.throttle = down ? 0 : Math.max(0, Math.min(1, thr));
     }
 
-    private static double lean(double accel, Quad q) {
+    private double lean(double accel, Quad q) {
         double deg = Math.toDegrees(Math.atan(accel / G));
-        deg = Math.max(-LEAN, Math.min(LEAN, deg));
+        double cap = LEAN + extra;
+        deg = Math.max(-cap, Math.min(cap, deg));
         return deg / q.maxLean;
     }
 

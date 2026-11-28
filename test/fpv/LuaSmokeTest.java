@@ -210,9 +210,16 @@ public final class LuaSmokeTest {
                 + "local fire = FPVDroneJ.fire __shots = 0 FPVDroneJ.fire = function() __shots = __shots + 1 end "
                 + "__click = 0 FPVDrone.keyboardSticks() FPVDrone.keyboardSticks() __click = nil FPVDrone.keyboardSticks() "
                 + "__click = 0 FPVDrone.keyboardSticks() __click = nil FPVDroneJ.fire = fire "
+                + "local pay, asked = FPVDroneJ.payload, {} FPVDroneJ.payload = function(v) asked[#asked + 1] = v end "
+                + "local md, was = isMouseButtonDown, nil isMouseButtonDown = function(b) return b == 1 end "
+                + "FPVDrone.T().payload = 1 FPVDrone.keyboardSticks() FPVDrone.keyboardSticks() isMouseButtonDown = function() return false end FPVDrone.keyboardSticks() "
+                + "FPVDrone.T().payload = 2 isMouseButtonDown = function(b) return b == 1 end FPVDrone.keyboardSticks() "
+                + "__safety = (#asked == 2 and asked[1] == 2 and asked[2] == 1) and 1 or 0 "
+                + "isMouseButtonDown, FPVDroneJ.payload = md, pay FPVDrone.T().payload = nil "
                 + "for row, k in pairs(bound) do row.key = k end "
                 + "Keyboard, isKeyDown, FPVDroneJ.keys = kb, isk, keys", "keyboard");
         check("W is ahead, Space is up, and the cursor is left to Viewpoint (the mouse turns in Java)", is("__keyb", 1));
+        check("on the keys the right button puts the charge's safety off, and on again", is("__safety", 1));
         check("a click fires once, held is not a second shot: " + rawget.invoke(env, "__shots"), is("__shots", 2));
         // fpvaddon.Hands answers this one with NONE while the drone flies from the keyboard.
         java.lang.reflect.Method mode = Class.forName("zombie.characters.component.CharacterInputComponent")
@@ -479,10 +486,10 @@ public final class LuaSmokeTest {
         run("local J, fl, kb = FPVDroneJ, FPVDroneJ.flying, FPVDroneJ.keyboardMode "
                 + "local function tick() for _, h in ipairs(__handlers) do if h.name == 'OnTick' then pcall(h.fn) end end end "
                 + "J.flying = function() return true end J.keyboardMode = function() return true end tick() "
-                + "local held = getPlayer().blocked == true and getPlayer().ignored == true "
+                + "local held = getPlayer().blocked == true and getPlayer().ignored == true and getPlayer().facing ~= nil and getPlayer().facing[2] == 1 "
                 + "J.flying = function() return false end tick() local free = getPlayer().blocked == false "
                 + "J.flying, J.keyboardMode = fl, kb __still = (held and free) and 1 or 0", "still");
-        check("flying on the keyboard the character does not walk, and walks again after", is("__still", 1));
+        check("flying on the keyboard the character does not walk or turn, and walks again after", is("__still", 1));
         run("local n = 0 for _, d in ipairs(ISHotbarAttachDefinition) do if d.type:find('^FPV_') then n = n + 1 end end __slots = n", "slots");
         run(Files.readString(root.resolve("mod/42/media/lua/client/FPV_Wear.lua"), StandardCharsets.UTF_8), "FPV_Wear again");
         run("local n, named = 0, true for _, d in ipairs(ISHotbarAttachDefinition) do if d.type:find('^FPV_') then n = n + 1 "

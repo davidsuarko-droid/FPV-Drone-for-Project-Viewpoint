@@ -106,6 +106,9 @@ local smashFlash = 0
 -- ---------------------------------------------------------------- telemetry
 
 local T = {}          -- parsed telemetry, by name
+--- The telemetry as last read, for the checks that need to set what the drone says.
+FPVDrone = FPVDrone or {}
+function FPVDrone.T() return T end
 local FIELDS = {
     "flying", "armed", "crashed", "angle", "alt", "vspd", "kph", "roll", "pitch", "yaw",
     "thr", "volts", "mah", "soc", "amps", "tempC", "packC", "windDir", "wet", "restV",
@@ -1052,7 +1055,7 @@ function FPVOsd:render()
                 .. k("FPV Back", Keyboard.KEY_S) .. k("FPV Right", Keyboard.KEY_D)
         self:text(k("FPV Drone Out", Keyboard.KEY_X) .. " land and leave", 40, h - 20)
         self:text(move .. " move   " .. k("FPV Up", Keyboard.KEY_SPACE) .. "/" .. k("FPV Down", Keyboard.KEY_C)
-                .. " up/down   mouse turns   click or " .. k("FPV Fire", Keyboard.KEY_F) .. " fires", 40, line)
+                .. " up/down   mouse turns   click/" .. k("FPV Fire", Keyboard.KEY_F) .. " fires   right click safety", 40, line)
         line = line - 18
     else
         local out = "X"
@@ -1197,7 +1200,7 @@ end
 
 --- Keys for the easy flight: W S ahead and back, A D aside, Space up, C down; the mouse or the
 --- arrows turn. The character hears none of them while it flies (fpvaddon.Hands).
-local clickWas = false
+local clickWas, rightWas = false, false
 function FPVDrone.keyboardSticks()
     -- The mouse turns it too, read in Java (Drone.mouseDX): Viewpoint holds the cursor in first person.
     local yaw = keyAxis(Keyboard.KEY_LEFT, Keyboard.KEY_RIGHT)
@@ -1209,6 +1212,14 @@ function FPVDrone.keyboardSticks()
     pcall(function() click = isMouseButtonDown(0) end)
     if click and not clickWas and not (FPVSetup and FPVSetup.instance) then FPVDroneJ.fire() end
     clickWas = click
+    -- The right button is the safety: on and off, under the same ten seconds and three metres as
+    -- the switch on a radio (DVD 28.11.2026). Left still drops or primes.
+    local right = false
+    pcall(function() right = isMouseButtonDown(1) end)
+    if right and not rightWas and not (FPVSetup and FPVSetup.instance) and (T.payload or 0) > 0 then
+        FPVDroneJ.payload(T.payload == 2 and 1 or 2)
+    end
+    rightWas = right
 end
 
 -- ---------------------------------------------------------------- звук
@@ -2021,6 +2032,13 @@ local function onTick()
     if p and hold ~= (FPVDrone.heldStill or false) then
         pcall(function() p:setBlockMovement(hold) p:setIgnoreMovement(hold) end)
         FPVDrone.heldStill = hold
+        -- And the way it faced: the mouse is the drone's now, and turned the character as well
+        -- (DVD 28.11.2026: it leaned off at an angle while the drone was steered).
+        FPVDrone.facing = nil
+        if hold then pcall(function() local f = p:getForwardDirection() FPVDrone.facing = { f:getX(), f:getY() } end) end
+    end
+    if p and hold and FPVDrone.facing then
+        pcall(function() p:setForwardDirection(FPVDrone.facing[1], FPVDrone.facing[2]) end)
     end
 
     if not FPVDroneJ.flying() then return end
