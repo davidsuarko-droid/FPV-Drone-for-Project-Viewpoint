@@ -575,6 +575,11 @@ public final class InputTest {
                 Math.abs(Drone.packSoc() - 0.5) < 0.01
                 && Math.abs(Drone.quad.volts - Drone.quad.cells * Quad.restingCell(0.5)) < 1e-9);
         Drone.land();
+        Drone.launch(100, 100, 0, 0);
+        check("on the keys ten pixels of mouse in a frame turn it at half the middle rate",
+                Math.abs(Drone.mouseTurn(10, 1 / 60.0) - 0.5) < 1e-9 && Drone.mouseTurn(0, 1 / 60.0) == 0
+                && Drone.mouseTurn(-1000, 1 / 60.0) == -1);
+        Drone.land();
         Drone.launchOn(100, 100, 0, 0);
         check("a 5\" put down stands on the floor rather than 30 cm up, " + Drone.droneUpM(),
                 Math.abs(Drone.droneUpM() - Drone.quad.belly()) < 1e-9 && Drone.droneUpM() < 0.1);

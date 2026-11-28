@@ -1199,9 +1199,8 @@ end
 --- arrows turn. The character hears none of them while it flies (fpvaddon.Hands).
 local clickWas = false
 function FPVDrone.keyboardSticks()
+    -- The mouse turns it too, read in Java (Drone.mouseDX): Viewpoint holds the cursor in first person.
     local yaw = keyAxis(Keyboard.KEY_LEFT, Keyboard.KEY_RIGHT)
-    local ok, m = pcall(mouseYaw)
-    if ok then yaw = math.max(-1, math.min(1, yaw + m)) end
     FPVDroneJ.keys(keyAxis(keyFor("FPV Down", Keyboard.KEY_C), keyFor("FPV Up", Keyboard.KEY_SPACE)),
                    keyAxis(keyFor("FPV Left", Keyboard.KEY_A), keyFor("FPV Right", Keyboard.KEY_D)),
                    keyAxis(keyFor("FPV Back", Keyboard.KEY_S), keyFor("FPV Forward", Keyboard.KEY_W)), yaw)

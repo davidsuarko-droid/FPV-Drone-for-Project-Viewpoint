@@ -284,7 +284,9 @@ end
 local dressed
 function FPVWear.backpack(p)
     local bag, kind = FPVWear.bag(p)
-    if bag and dressed ~= bag then
+    -- Dressed once the hotbar is there to show it: a bag seen before the hotbar was built kept its
+    -- slots out of it until something else refreshed it (DVD 28.11.2026: no slots until X).
+    if bag and dressed ~= bag and getPlayerHotbar(p:getPlayerNum()) then
         dressed = bag
         local list = ArrayList.new()
         local had = bag:getAttachmentsProvided()

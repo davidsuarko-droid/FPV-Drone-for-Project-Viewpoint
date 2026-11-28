@@ -437,6 +437,42 @@ public final class Drone {
     // Keyboard flying, so it can be tested with no transmitter plugged in.
     /** From the keyboard: up, aside and ahead for the easy flight, and the yaw stick. */
     public static volatile double kbThrottle, kbRoll, kbPitch, kbYaw;
+
+    /**
+     * The mouse, sideways, as the yaw stick on the keys (DVD 28.11.2026: the mouse turned nothing).
+     * Viewpoint takes the cursor in first person - hides it and reads it itself - so the old way,
+     * "how far from the middle, then put it back", saw nothing. The cursor's own position is read
+     * here instead, as Viewpoint reads it, and only the change since the last frame counts.
+     */
+    private static java.lang.reflect.Method cursorPos;
+    private static long window;
+    private static double mouseX = Double.NaN;
+    /** Degrees of turn for a pixel of mouse, about what a shooter on a desk mouse feels like. */
+    static final double MOUSE_DEG_PER_PX = 0.15;
+
+    static double mouseDX() {
+        try {
+            if (cursorPos == null) {
+                cursorPos = Class.forName("org.lwjgl.glfw.GLFW").getMethod("glfwGetCursorPos", long.class,
+                        double[].class, double[].class);
+                window = (long) Class.forName("org.lwjglx.opengl.Display").getMethod("getWindow").invoke(null);
+            }
+            double[] x = new double[1], y = new double[1];
+            cursorPos.invoke(null, window, x, y);
+            double d = Double.isNaN(mouseX) ? 0 : x[0] - mouseX;
+            mouseX = x[0];
+            return Math.abs(d) > 2000 ? 0 : d;   // the cursor put back somewhere is not a turn
+        } catch (Throwable t) {
+            return 0;
+        }
+    }
+
+    /** Pixels this frame into the yaw stick: the turn rate they ask for, over the rate of a full stick's middle. */
+    static double mouseTurn(double px, double dt) {
+        if (dt <= 0) return 0;
+        double degPerSec = px * MOUSE_DEG_PER_PX / dt;
+        return Math.max(-1, Math.min(1, degPerSec / Math.max(1, quad.centreSens)));
+    }
     private static final Assist easy = new Assist();
 
     /** Flying from the keyboard, so the keys are not the character's. See fpvaddon.Hands. */
@@ -1689,6 +1725,7 @@ public final class Drone {
 
     private static void fresh(double x, double y, double level, double yawDeg) {
         handHold = false;
+        mouseX = Double.NaN;
         turning = false;
         homeX = x; homeY = y; homeZ = level; homeYaw = yawDeg;
         pilotX = x; pilotY = y; pilotLevel = level;
@@ -2289,7 +2326,7 @@ public final class Drone {
         } else {
             keyboard = true;
             easy.fly(quad, kbPitch, kbRoll, kbThrottle, frameDt);
-            quad.stickYaw = kbYaw;
+            quad.stickYaw = Math.max(-1, Math.min(1, kbYaw + mouseTurn(mouseDX(), frameDt)));
         }
         turnToPilot();
         if (crashed || signal <= 0) {
