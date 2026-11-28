@@ -258,6 +258,9 @@ FPVDrone.flownAs = "UI_FPV_BuildStock"
 local function become(item)
     pcall(function() FPVDroneJ.airframe(FRAMES[item:getFullType()] or "bleatley") end)
     FPVDrone.flyingType = string.gsub(item:getFullType(), "^Base%.", "")
+    -- Its colours, from the Looks menu (FPV_Looks.lua).
+    local md = item:getModData()
+    pcall(function() FPVDroneJ.looks(md.fpvPropColor or "", md.fpvMotorColor or "") end)
     local key = KINDS[item:getFullType()]
     if key == FPVDrone.flownAs then return end
     FPVDrone.flownAs = key

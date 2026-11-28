@@ -79,6 +79,12 @@ final class Airframe {
     private static GpuProgram program;
     private static GpuTexture skin, blurSkin;
     private static Picture skinPicture, blurPicture;
+    /** The Looks menu's colours (DVD 28.11.2026): the propellers, still and spinning. */
+    static final String[] COLOURS = { "black", "grey", "white", "blue", "green", "red", "orange" };
+    /** The colour the pilot gave the propellers, or null for the factory look. From Lua. */
+    static volatile String propColour;
+    private static final Map<String, Picture> colourPicture = new HashMap<>();
+    private static final Map<String, GpuTexture> colourSkin = new HashMap<>();
     private static Map<String, float[]> blocks;
     private static final Map<String, GpuMesh> mesh = new HashMap<>();
     private static final Map<String, Integer> count = new HashMap<>();
@@ -99,6 +105,12 @@ final class Airframe {
             if (skinPicture == null) {
                 skinPicture = ctx.render().picture(resource("fpv_drone.png"));
                 blurPicture = ctx.render().picture(resource("fpv_drone_alpha.png"));
+                for (String c : COLOURS) {
+                    for (String kind : new String[] { "prop", "disc" }) {
+                        try { colourPicture.put(kind + c, ctx.render().picture(resource("fpv_" + kind + "_" + c + ".png"))); }
+                        catch (Throwable t) { Main.warn("airframe: no fpv_" + kind + "_" + c + ".png (" + t + ")"); }
+                    }
+                }
                 readCharges(ctx);
             }
             reg = ctx.render().draw(DrawPoint.AFTER_OPAQUE, Airframe::frame);
@@ -118,6 +130,7 @@ final class Airframe {
     private static void forget() {
         program = null;
         skin = blurSkin = null;
+        colourSkin.clear();
         mesh.clear();
         chargeSkin.clear();
     }
@@ -160,6 +173,7 @@ final class Airframe {
         program = gpu.program(VERTEX, FRAGMENT);
         skin = gpu.texture(skinPicture);
         blurSkin = gpu.texture(blurPicture);
+        for (Map.Entry<String, Picture> e : colourPicture.entrySet()) colourSkin.put(e.getKey(), gpu.texture(e.getValue()));
         if (blocks == null) blocks = read(resource("airframe.mesh"));
         for (Map.Entry<String, float[]> e : blocks.entrySet()) {
             if (isMesh(e.getKey())) upload(gpu, e.getKey(), e.getValue());
@@ -261,8 +275,10 @@ final class Airframe {
             angle[i] = (angle[i] + SPIN[i] * turns * TURNS_A_SECOND * 2 * Math.PI * dt) % (2 * Math.PI);
             boolean blur = turns > BLUR_FROM;
             double[] at = { hubs[i * 3], hubs[i * 3 + 1], hubs[i * 3 + 2] };
+            String colour = propColour;
+            GpuTexture own = colour == null ? null : colourSkin.get((blur ? "disc" : "prop") + colour);
             part(c, f + (blur ? ".disc" : ".prop") + i, hub(body, at, angle[i]), blur ? 0.55f : 1,
-                    blur ? blurSkin : skin, blur ? 1 : 0);
+                    own != null ? own : blur ? blurSkin : skin, blur ? 1 : 0);
         }
     }
 
