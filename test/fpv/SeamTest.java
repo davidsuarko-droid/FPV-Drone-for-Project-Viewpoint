@@ -243,8 +243,8 @@ public final class SeamTest {
         Set<String> models = new LinkedHashSet<>(), items = new LinkedHashSet<>();
         add(models, scripts, "\\bmodel (\\w+)");
         add(items, scripts, "\\bitem (\\w+)");
-        // A model of the game's own, named rather than shipped (the charger stands in as the game's
-        // car battery charger until the modeller's arrives).
+        // A model of the game's own, named rather than shipped (none now: the charger got its own; kept for
+        // the next stand-in).
         Path theirs = gameScripts == null ? null : gameScripts.resolve(Path.of("generated", "models_items.txt"));
         if (theirs != null && Files.exists(theirs)) add(models, Files.readString(theirs), "\\bmodel (\\w+)");
         List<String> missing = new ArrayList<>();

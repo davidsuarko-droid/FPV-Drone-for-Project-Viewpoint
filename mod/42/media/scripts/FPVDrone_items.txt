@@ -248,20 +248,26 @@ module Base
     }
 
     /* A charging station for the packs (DVD 28.11.2026): put on the floor, packs in, switched on,
-     * and they fill while there is power (FPV_Pack.lua). The game's car battery charger to look at
-     * until the modeller's own arrives - named, not shipped. */
+     * and they fill while there is power (FPV_Pack.lua). The modeller's own LiPo charger (gear/FPVCharger). */
+    model FPVChargerParked
+    {
+        mesh = fpv/gear/FPVCharger,
+        texture = fpv/fpv_drone,
+        scale = 0.9,
+    }
+
     item FPVCharger
     {
         DisplayCategory = Electronics,
         ItemType = base:container,
         DisplayName = FPV charger,
-        Icon = CarBatteryCharger,
+        Icon = FPVCharger,
         Weight = 1.5,
         Capacity = 2,
         WeightReduction = 0,
         CanHaveHoles = false,
         AcceptItemFunction = FPVPack.acceptCharger,
-        WorldStaticModel = CarBatteryCharger,
+        WorldStaticModel = FPVChargerParked,
         Tooltip = Tooltip_FPVCharger,
     }
 
