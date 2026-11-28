@@ -232,10 +232,10 @@ end
 --- the bench can read this file again.
 --- Words the game has not loaded yet (a file read again mid-game, before a restart) fall back
 --- to these rather than show their keys.
-local SLOT_WORDS = { drone = "5\" drone", whoop = "Tablas", whoop_orange = "PillBody" }
+local SLOT_WORDS = { drone = "5\" Drone", whoop = "Tablas", whoop_orange = "PillBody" }
 local function slotName(place, bagName)
     local word = getTextOrNull("UI_FPV_Slot_" .. place) or SLOT_WORDS[place]
-    return (bagName or getTextOrNull("UI_FPV_SlotBag") or "backpack") .. ": " .. word
+    return (bagName or getTextOrNull("UI_FPV_SlotBag") or "Backpack") .. ": " .. word
 end
 local had = {}
 for _, d in ipairs(ISHotbarAttachDefinition) do had[d.type] = d end
