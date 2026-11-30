@@ -360,8 +360,8 @@ end)
 
 --- Everything there is, into the pilot's own inventory.
 FPVWear.ALL = { "FPVBleatley", "FPVTablas", "FPVPillBody", "FPVDelivery7", "FPVPack5", "FPVPackWhoop", "FPVPack7", "FPVCharger",
-                "FPVMotor5", "FPVMotor7", "FPVMotorWhoop", "FPVCamera", "FPVCameraTablas", "FPVCameraPillBody", "FPVAntenna", "FPVAntennaTablas", "FPVAntennaPillBody", "FPVFrameBleatley", "FPVFrameDelivery7", "FPVFrameTablas", "FPVFramePillBody", "FPVGoggles", "FPVController",
-                "FPVModuleGreen", "FPVModuleYellow", "FPVModuleRed", "FPVModuleBlue", "FPVMagazine" }
+                "FPVMotor5", "FPVMotorWhoop", "FPVCamera", "FPVCameraTablas", "FPVCameraPillBody", "FPVAntenna", "FPVAntennaTablas", "FPVAntennaPillBody", "FPVFrameBleatley", "FPVFrameDelivery7", "FPVFrameTablas", "FPVFramePillBody", "FPVGoggles", "FPVController",
+                "FPVModuleGreen", "FPVModuleYellow", "FPVModuleRed", "FPVModuleBlue", "FPVMagazine", "FPVMagazineAdvanced", "FPVMagazineSecret", "FPVAntennaLong" }
 FPVWear.CARGO = { "Base.PipeBomb", "Base.Aerosolbomb", "Base.FlameTrap", "Base.Molotov", "Base.Firecracker",
                   "Base.SmokeBomb", "Base.NoiseTrap", "Base.AlarmClock2", "Base.DuctTape", "Base.DuctTape" }
 function FPVWear.giveAll()

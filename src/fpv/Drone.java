@@ -63,6 +63,13 @@ public final class Drone {
     private static double lastFloorM = -9999;
     private static double altBeforeM = 9999;    // where the drone was last frame, over the world
     private static double flightSeconds;
+    /**
+     * What the drone has worn since it was last asked, in points of the item's condition (of 100):
+     * a little a minute with the motors running, more for each crash (DVD 30.11.2026: gently).
+     * Lua takes it off the item when it lands, less for a pilot good at Maintenance.
+     */
+    private static double wear;
+    static final double WEAR_A_MINUTE = 0.3, WEAR_A_CRASH = 6;
     private static double signal = 1;
     private static double distance;
     /**
@@ -2000,6 +2007,13 @@ public final class Drone {
     /** Seconds into this flight, for stamping diagnostic lines next to the black box's rows. */
     static double flightTime() { return flightSeconds; }
 
+    /** The wear since the last time this was asked, and none after. */
+    static double takeWear() {
+        double w = wear;
+        wear = 0;
+        return w;
+    }
+
     /**
      * Give the camera back. The view is asked to return to whatever it was before the flight
      * first, and the hold is only let go a few frames later - drop it in the same breath and
@@ -2082,6 +2096,7 @@ public final class Drone {
         // world streams in used to put thirty seconds on the flight clock while the drone
         // moved for a quarter of one, and the clock stayed wrong for the rest of the flight.
         flightSeconds += Math.min(0.25, dt);
+            if (quad.armed) wear += Math.min(0.25, dt) * WEAR_A_MINUTE / 60;
             world(state);
             fallStep(dt);
             if (quad.soc() <= 0) { setArmed(false, "pack empty"); status = "pack empty"; }
@@ -2835,6 +2850,7 @@ public final class Drone {
         if (noCrash) { status = "bumped: " + why; return; }
         if (crashed) return;
         crashed = true;
+        wear += WEAR_A_CRASH;
         payload = 0;                                // whatever was hanging under it is down there now
         charge.clear();
         setArmed(false, "the drone was put away");

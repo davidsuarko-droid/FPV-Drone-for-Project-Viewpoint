@@ -402,6 +402,9 @@ end
 function FPVSetup:onGive()
     FPVDebug.note = getText("UI_FPV_DebugGiven", FPVWear.giveAll())
 end
+function FPVSetup:onKit(name)
+    FPVDebug.note = getText("UI_FPV_DebugGiven", FPVCraft.giveKit(getPlayer(), name))
+end
 function FPVSetup:onKind() FPVDebug.nextKind() end
 function FPVSetup:onGround() FPVDebug.provingGround() end
 function FPVSetup:onReload() FPVDebug.reloadLua() end
@@ -973,6 +976,10 @@ function FPVSetup:debugPage()
                     { "dropper", getText(FPVDebug.dropper and "UI_FPV_DebugDropper" or "UI_FPV_DebugKamikaze"),
                       FPVSetup.onDropper, nil, FPVDebug.dropper } })
     y = row(L, y, { { "give", getText("UI_FPV_DebugGive"), FPVSetup.onGive } })
+    y = row(L, y, { { "kitT", getText("UI_FPV_DebugKit", "Tablas"), FPVSetup.onKit, "Tablas" },
+                    { "kitP", getText("UI_FPV_DebugKit", "PillBody"), FPVSetup.onKit, "PillBody" } })
+    y = row(L, y, { { "kit5", getText("UI_FPV_DebugKit", "5\""), FPVSetup.onKit, "Bleatley" },
+                    { "kit7", getText("UI_FPV_DebugKit", "7\""), FPVSetup.onKit, "Delivery7" } })
     local left = row(L, y, { { "ground", getText("UI_FPV_DebugGroundKey"), FPVSetup.onGround },
                              { "reload", getText("UI_FPV_DebugReload"), FPVSetup.onReload } })
 

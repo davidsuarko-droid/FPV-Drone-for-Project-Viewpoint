@@ -8,12 +8,16 @@
 --
 -- SPDX-License-Identifier: GPL-3.0-or-later
 
---[[ FPV Drone: where the drones, their parts and the magazine are found (DVD 28.11.2026).
+--[[ FPV Drone: where the drones, their parts and the magazines are found (DVD 28.11.2026,
+     the second go 30.11.2026).
 
      Into the game's own loot lists, by the game's own weights (a Remote is 20 in an electronics
-     store, the electronics magazine 8 on its rack). Mostly electronics stores and their crates;
-     the whoops with the toys; now and then a 5" and its parts in a garage, someone's hobby. The
-     sandbox loot rarity applies to them as to the rest.
+     store, the electronics magazine 8 on its rack). Mostly electronics stores and their crates.
+     A 5" and a Delivery are home-made, nobody sold them in 1993: only now and then in a garage.
+     The whoops are toy helicopters, in the shops and with the toys. Few motors: a hair dryer is
+     where they come from. The magazines: the base one as common as the game's own, the advanced
+     one a third of that, the secret one rarer still and in the army's stores. The sandbox loot
+     rarity applies to them as to the rest.
 ]]
 
 require "Items/ProceduralDistributions"
@@ -21,13 +25,13 @@ require "Items/ProceduralDistributions"
 FPVLoot = {
     ElectronicStoreMisc = {
         FPVPack5 = 4, FPVPackWhoop = 4, FPVPack7 = 2, FPVCharger = 2,
-        FPVMotor5 = 3, FPVMotorWhoop = 3, FPVMotor7 = 1,
+        FPVMotor5 = 1, FPVMotorWhoop = 1,
         FPVCamera = 3, FPVCameraTablas = 1, FPVCameraPillBody = 1,
-        FPVAntenna = 3, FPVAntennaTablas = 1, FPVAntennaPillBody = 1,
+        FPVAntenna = 3, FPVAntennaTablas = 1, FPVAntennaPillBody = 1, FPVAntennaLong = 0.3,
         FPVFrameBleatley = 1, FPVFrameTablas = 0.5, FPVFramePillBody = 0.5, FPVFrameDelivery7 = 0.3,
         FPVController = 2, FPVGoggles = 2,
         FPVModuleGreen = 1, FPVModuleYellow = 1, FPVModuleRed = 1, FPVModuleBlue = 1,
-        FPVTablas = 1, FPVPillBody = 1, FPVBleatley = 0.5, FPVDelivery7 = 0.2,
+        FPVTablas = 1, FPVPillBody = 1,
     },
     StoreShelfElectronics = {
         FPVTablas = 1, FPVPillBody = 1, FPVPackWhoop = 3, FPVPack5 = 2, FPVCharger = 1,
@@ -38,18 +42,19 @@ FPVLoot = {
         FPVController = 1, FPVGoggles = 1,
     },
     CrateElectronics = {
-        FPVMotor5 = 2, FPVMotorWhoop = 2, FPVMotor7 = 1, FPVCamera = 2, FPVAntenna = 2,
+        FPVMotor5 = 1, FPVMotorWhoop = 1, FPVCamera = 2, FPVAntenna = 2,
         FPVPack5 = 2, FPVPackWhoop = 2, FPVPack7 = 1, FPVCharger = 1,
     },
     GarageTools = {
-        FPVBleatley = 0.3, FPVFrameBleatley = 0.5, FPVMotor5 = 0.5, FPVPack5 = 1,
-        FPVController = 0.3, FPVGoggles = 0.3, FPVMagazine = 0.5,
+        FPVBleatley = 0.3, FPVDelivery7 = 0.1, FPVFrameBleatley = 0.5, FPVMotor5 = 0.5, FPVPack5 = 1,
+        FPVController = 0.3, FPVGoggles = 0.3, FPVMagazine = 0.5, FPVMagazineAdvanced = 0.2,
     },
     CrateToys = { FPVTablas = 1, FPVPillBody = 1, FPVPackWhoop = 2 },
     GigamartToys = { FPVTablas = 1, FPVPillBody = 1, FPVPackWhoop = 2 },
-    ElectronicStoreMagazines = { FPVMagazine = 4 },
-    BookstoreHobbies = { FPVMagazine = 2 },
-    MagazineRackMixed = { FPVMagazine = 0.5 },
+    ElectronicStoreMagazines = { FPVMagazine = 4, FPVMagazineAdvanced = 1.5, FPVMagazineSecret = 0.4 },
+    BookstoreHobbies = { FPVMagazine = 2, FPVMagazineAdvanced = 0.8, FPVMagazineSecret = 0.2 },
+    MagazineRackMixed = { FPVMagazine = 0.5, FPVMagazineAdvanced = 0.2 },
+    ArmyStorageElectronics = { FPVMagazineSecret = 0.5 },
 }
 
 function FPVLoot.add(lists)

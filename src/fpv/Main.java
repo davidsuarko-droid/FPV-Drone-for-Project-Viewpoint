@@ -34,10 +34,10 @@ public final class Main {
      * and a version that lies is worse than no version at all.
      */
     /** Series and build count, written here by build.ps1. Do not edit by hand. */
-    public static final String VERSION = "0.5.290";
+    public static final String VERSION = "0.5.293";
 
     /** The commit it was built from, with a + if the working copy had changes. */
-    public static final String BUILD = "7a83dac+";
+    public static final String BUILD = "4f56758+";
     private static boolean attached;
 
     public static void main(String[] args) {
@@ -334,6 +334,11 @@ public final class Main {
     /** What the next Payload is: a number in Payload.KINDS. */
     public static void choosePayload(Object kind) {
         try { Drone.choose((int) num(kind)); } catch (Throwable t) { error("choosePayload", t); }
+    }
+
+    /** What the drone wore since this was last asked, in points of condition: FPV_Thing takes it off the item. */
+    public static Double wear() {
+        try { return Drone.takeWear(); } catch (Throwable t) { return 0d; }
     }
 
     /** What hangs under the drone now, by kind, 0 for nothing: the item is named for it. */

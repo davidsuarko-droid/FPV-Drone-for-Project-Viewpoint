@@ -131,6 +131,8 @@ local function putDown(at)
     -- How full it came back, for the bag to show and for the pack when it comes off.
     if FPVDroneJ.packSoc then item:getModData().fpvSoc = FPVDroneJ.packSoc() end
     item:getModData().fpvPackDirty = nil
+    -- What the flight wore off it (DVD 30.11.2026): minutes in the air and crashes.
+    if FPVCraft and FPVDroneJ.wear then FPVCraft.wear(item, getPlayer(), FPVDroneJ.wear()) end
     if FPVPack then FPVPack.describe(item) end
     -- The item is asked for its world object, not AddWorldInventoryItem: that returns a ComboItem.
     sq:AddWorldInventoryItem(item, x - math.floor(x), y - math.floor(y), n[8] or 0)
@@ -282,8 +284,13 @@ local function hangFrom(item)
     end
 end
 
---- Without a pack it does not go up, and says why.
+--- Without a pack it does not go up, and says why; nor broken (DVD 30.11.2026: repair it first).
 local function noPack(p, item)
+    if item.getCondition and item.getConditionMax and item:getCondition() <= 0 and item:getConditionMax() > 0 then
+        pcall(function() p:setHaloNote(getText("UI_FPV_Broken"), 255, 200, 120, 300) end)
+        print("[FPVDrone] not going up: " .. idOf(item) .. " is broken")
+        return true
+    end
     if not item:getModData().fpvNoPack then return false end
     pcall(function() p:setHaloNote(getText("UI_FPV_PackNone"), 255, 200, 120, 300) end)
     print("[FPVDrone] not going up: " .. idOf(item) .. " has no pack")

@@ -23,7 +23,9 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.LinkedHashSet;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Properties;
 import java.util.Set;
 import java.util.regex.Matcher;
@@ -271,6 +273,44 @@ public final class SeamTest {
         for (String f : called) if (!code.contains("function " + f + "(")) wrong.add("called " + f);
         check("the magazine teaches all " + locked.size() + " crafts to learn, a drone its own, and what a craft calls is there" + (wrong.isEmpty() ? "" : " - " + wrong),
                 wrong.isEmpty() && locked.size() >= 20 && called.size() == 2);
+        // Things the game uses up a bit at a time go in whole: without ItemCount "4 batteries" was
+        // four goes of one battery (DVD 30.11.2026).
+        List<String> partly = new ArrayList<>();
+        java.util.regex.Matcher in = java.util.regex.Pattern.compile("(?m)^\\s*item \\d+ \\[([^\\]]+)\\](.*)$").matcher(recipes);
+        while (in.find()) {
+            for (String whole : new String[] { "Base.Battery", "Base.Pills", "Base.PillsAntiDep", "Base.HandTorch", "Base.PenLight", "Base.Bleach" })
+                if (List.of(in.group(1).split(";")).contains(whole) && !(in.group(2).contains("ItemCount") && in.group(2).contains("mode:destroy")))
+                    partly.add(whole);
+        }
+        check("batteries, pills, torches and the bleach bottle go in whole" + (partly.isEmpty() ? "" : " - PARTLY " + partly), partly.isEmpty());
+        // Three steps of Electricity (DVD 30.11.2026): each craft to learn asks a level and comes on
+        // its own higher up, and a magazine teaches no craft above its own step.
+        Map<String, Integer> asks = new HashMap<>();
+        List<String> steps = new ArrayList<>();
+        java.util.regex.Matcher r = java.util.regex.Pattern.compile("(?s)craftRecipe (\\w+)\\s*\\{(.*?)\\n    \\}").matcher(recipes);
+        while (r.find()) {
+            String body = r.group(2);
+            if (!body.contains("NeedToBeLearn = true")) continue;
+            java.util.regex.Matcher need = java.util.regex.Pattern.compile("SkillRequired = Electricity:(\\d+)").matcher(body);
+            java.util.regex.Matcher self = java.util.regex.Pattern.compile("AutoLearnAny = Electricity:(\\d+)").matcher(body);
+            if (!need.find() || !self.find() || Integer.parseInt(self.group(1)) <= Integer.parseInt(need.group(1))) { steps.add("levels " + r.group(1)); continue; }
+            asks.put(r.group(1), Integer.parseInt(need.group(1)));
+        }
+        Map<String, Integer> top = Map.of("FPVMagazine", 1, "FPVMagazineAdvanced", 3, "FPVMagazineSecret", 5);
+        for (Map.Entry<String, Integer> mag : top.entrySet()) {
+            java.util.regex.Matcher t = java.util.regex.Pattern.compile("(?s)item " + mag.getKey() + "\\s*\\{[^}]*?LearnedRecipes = ([\\w;]+),").matcher(ours);
+            if (!t.find()) { steps.add("no magazine " + mag.getKey()); continue; }
+            for (String c : t.group(1).split(";")) if (asks.getOrDefault(c, 99) > mag.getValue()) steps.add(mag.getKey() + " teaches " + c);
+        }
+        check(asks.size() + " crafts ask a level and come on their own higher up, no magazine above its step" + (steps.isEmpty() ? "" : " - " + steps),
+                steps.isEmpty() && asks.size() >= 20);
+        // The bench's kits hand out things there are.
+        String craft = Files.readString(lua.resolve(Path.of("client", "FPV_Craft.lua")));
+        Set<String> kit = new LinkedHashSet<>();
+        add(kit, craft.substring(craft.indexOf("FPVCraft.KITS = {"), craft.indexOf("function FPVCraft.giveKit")), "\"(\\w+)\"");
+        List<String> noSuch = new ArrayList<>();
+        for (String k : kit) if (!items.contains(k)) noSuch.add(k);
+        check(kit.size() + " things the crafting kits hand out are there" + (noSuch.isEmpty() ? "" : " - NO SUCH " + noSuch), noSuch.isEmpty() && kit.size() >= 20);
     }
 
     /** An alarm rang for nobody: there is no sound by that name, and the game does not say so. */
@@ -487,7 +527,7 @@ public final class SeamTest {
             "addSound", "getWorldSoundManager", "getCell", "getClimateManager", "getCore", "getFileReader",
             "getFileWriter", "getPlayer", "getTexture", "getText", "getTimestampMs",
             "triggerEvent", "instanceof", "getPlayerHotbar", "getScriptManager",
-            "getGameTime", "getWorld", "instanceItem", "getRandomUUID", "sendRemoveItemFromContainer", "isClient", "isKeyDown", "getMouseX", "setMouseXY", "isMouseButtonDown", "getItemNameFromFullType", "reloadLuaFile", "getTextOrNull", "addVehicleDebug", "ipairs",
+            "getGameTime", "getWorld", "instanceItem", "getRandomUUID", "sendRemoveItemFromContainer", "isClient", "isKeyDown", "getMouseX", "setMouseXY", "isMouseButtonDown", "getItemNameFromFullType", "reloadLuaFile", "addXp", "getSpecificPlayer", "getTextOrNull", "addVehicleDebug", "ipairs",
             "getTextManager", "table", "math", "string", "HaloTextHelper",
             "pairs",
             "pcall", "print",

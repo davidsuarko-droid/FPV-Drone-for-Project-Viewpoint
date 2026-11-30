@@ -266,5 +266,10 @@
     "UI_FPV_DebugNoCar": "the car could not be spawned",
     "UI_FPV_DebugGive": "all the gear to inventory",
     "UI_FPV_DebugGiven": "items in inventory: %1",
-    "UI_FPV_NeedsBackpack": "Attach: Wear a Backpack First"
+    "UI_FPV_NeedsBackpack": "Attach: Wear a Backpack First",
+    "UI_FPV_Repair": "Repair (%1%)",
+    "UI_FPV_RepairNeeds": "Needs a screwdriver and electronics scrap. Each piece puts back 10%, more with Electricity.",
+    "UI_FPV_Broken": "The drone is broken: repair it first",
+    "UI_FPV_DebugKit": "crafting kit: %1",
+    "Tooltip_FPV_PillFrame": "Pour the pills out, the bottle becomes the frame."
 }

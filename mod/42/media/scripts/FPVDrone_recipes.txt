@@ -1,81 +1,39 @@
-/* FPV Drone: the crafts (DVD 28.11.2026: loot and crafts after the packs and the models).
+/* FPV Drone: the crafts, version 2 (DVD 30.11.2026, docs/crafts.md and its v2 notes).
  *
- * A drone is put together from its parts (ROADMAP "Детали дрона"): a frame, four motors with their
- * propellers, a camera and an antenna, and the flight controller, the video transmitter and the
- * receiver as electronics scrap and wire. It comes out without a pack (FPVCraft.assembled), and a
- * pack goes on from the menu. Taken apart it gives its parts back, and the pack and the charge on
- * it go to the pilot (FPVCraft.dismantled). The parts themselves, the packs, the station, the
- * controller and the goggles are made out of what the game has.
+ * A drone is put together from its parts: a frame, four motors, a camera, an antenna, and the
+ * flight controller, video transmitter and receiver as electronics scrap and wire. It comes out
+ * without a pack (FPVCraft.assembled); taken apart it gives its parts back, and the pack and the
+ * charge on it go to the pilot (FPVCraft.dismantled). The parts look like the drones do: the
+ * Bleatley's frame is a bleach bottle on two pipes, a whoop's a pill bottle in a wire cage, the
+ * camera a torch's body, the motors out of a hair dryer (a pager or a CD player for a whoop).
  *
- * Learned (ROADMAP "Баланс"): no skill is asked for, the recipe is. From the magazine
- * (Base.FPVMagazine), by researching a drone someone else built (Researchablerecipes on the drone),
- * or on its own at Electricity 6. Taking a drone apart is for anyone with a screwdriver.
+ * Three steps of Electricity, as the game's own remote detonator does it: a magazine teaches the
+ * recipe, a level is asked for all the same, and the recipe comes on its own higher up.
+ *
+ *   whoops and their parts, the pack, station, controller, goggles  Electricity 1, base magazine,    by itself at 3
+ *   the 5" and its parts, motors out of a hair dryer                Electricity 3, advanced magazine, by itself at 6
+ *   the Delivery 7" and its parts                                   Electricity 5, secret magazine,   by itself at 8
+ *
+ * Researching a drone found (Researchablerecipes on it) teaches its own; the level still holds.
+ * Taking a drone apart is for anyone with a screwdriver.
+ *
+ * Whole items of what the game uses up a bit at a time (a battery, pills, a torch) go in with
+ * mode:destroy flags[ItemCount]; without it "4 batteries" was four goes of one battery.
  */
 module Base
 {
-    /* ------------------------------------------------------------ the drones */
-
-    craftRecipe AssembleFPVBleatley
-    {
-        timedAction = MakingElectrical,
-        time = 300,
-        NeedToBeLearn = true,
-        AutoLearnAny = Electricity:6,
-        Tags = AnySurfaceCraft,
-        category = Electrical,
-        xpAward = Electricity:15,
-        OnCreate = FPVCraft.assembled,
-        inputs
-        {
-            item 1 [Base.FPVFrameBleatley],
-            item 4 [Base.FPVMotor5],
-            item 1 [Base.FPVCamera],
-            item 1 [Base.FPVAntenna],
-            item 2 [Base.ElectronicsScrap],
-            item 1 [Base.ElectricWire],
-            item 1 tags[base:screwdriver] mode:keep,
-        }
-        outputs
-        {
-            item 1 Base.FPVBleatley,
-        }
-    }
-
-    craftRecipe AssembleFPVDelivery7
-    {
-        timedAction = MakingElectrical,
-        time = 400,
-        NeedToBeLearn = true,
-        AutoLearnAny = Electricity:6,
-        Tags = AnySurfaceCraft,
-        category = Electrical,
-        xpAward = Electricity:20,
-        OnCreate = FPVCraft.assembled,
-        inputs
-        {
-            item 1 [Base.FPVFrameDelivery7],
-            item 4 [Base.FPVMotor7],
-            item 1 [Base.FPVCamera],
-            item 1 [Base.FPVAntenna],
-            item 3 [Base.ElectronicsScrap],
-            item 1 [Base.ElectricWire],
-            item 1 tags[base:screwdriver] mode:keep,
-        }
-        outputs
-        {
-            item 1 Base.FPVDelivery7,
-        }
-    }
+    /* ============================================================ whoops: Electricity 1, base magazine */
 
     craftRecipe AssembleFPVTablas
     {
         timedAction = MakingElectrical,
         time = 200,
         NeedToBeLearn = true,
-        AutoLearnAny = Electricity:6,
+        SkillRequired = Electricity:1,
+        AutoLearnAny = Electricity:3,
         Tags = AnySurfaceCraft,
         category = Electrical,
-        xpAward = Electricity:10,
+        xpAward = Electricity:5,
         OnCreate = FPVCraft.assembled,
         inputs
         {
@@ -97,10 +55,11 @@ module Base
         timedAction = MakingElectrical,
         time = 200,
         NeedToBeLearn = true,
-        AutoLearnAny = Electricity:6,
+        SkillRequired = Electricity:1,
+        AutoLearnAny = Electricity:3,
         Tags = AnySurfaceCraft,
         category = Electrical,
-        xpAward = Electricity:10,
+        xpAward = Electricity:5,
         OnCreate = FPVCraft.assembled,
         inputs
         {
@@ -117,13 +76,509 @@ module Base
         }
     }
 
+    /* The pills go, the bottle becomes the frame: the game draws pills as a packet, hence the tooltip. */
+    craftRecipe MakeFPVFrameTablas
+    {
+        timedAction = Making,
+        time = 100,
+        NeedToBeLearn = true,
+        SkillRequired = Electricity:1,
+        AutoLearnAny = Electricity:3,
+        Tags = AnySurfaceCraft,
+        category = Electrical,
+        xpAward = Electricity:3,
+        Tooltip = Tooltip_FPV_PillFrame,
+        inputs
+        {
+            item 1 [Base.Pills] mode:destroy flags[ItemCount],
+            item 1 [Base.Wire],
+            item 1 [Base.DuctTape],
+            item 1 tags[base:pliers] mode:keep,
+        }
+        outputs
+        {
+            item 1 Base.FPVFrameTablas,
+        }
+    }
+
+    craftRecipe MakeFPVFramePillBody
+    {
+        timedAction = Making,
+        time = 100,
+        NeedToBeLearn = true,
+        SkillRequired = Electricity:1,
+        AutoLearnAny = Electricity:3,
+        Tags = AnySurfaceCraft,
+        category = Electrical,
+        xpAward = Electricity:3,
+        Tooltip = Tooltip_FPV_PillFrame,
+        inputs
+        {
+            item 1 [Base.PillsAntiDep] mode:destroy flags[ItemCount],
+            item 1 [Base.Wire],
+            item 1 [Base.DuctTape],
+            item 1 tags[base:pliers] mode:keep,
+        }
+        outputs
+        {
+            item 1 Base.FPVFramePillBody,
+        }
+    }
+
+    /* A pager's or a CD player's little motors: a whoop's four. */
+    craftRecipe DismantleForFPVMotorWhoop
+    {
+        timedAction = DismantleElectrical,
+        time = 60,
+        NeedToBeLearn = true,
+        SkillRequired = Electricity:1,
+        AutoLearnAny = Electricity:3,
+        Tags = AnySurfaceCraft,
+        category = Electrical,
+        xpAward = Electricity:2,
+        inputs
+        {
+            item 1 [Base.Pager;Base.CDplayer] mode:destroy flags[ItemCount],
+            item 1 [Base.ElectricWire],
+            item 1 tags[base:screwdriver] mode:keep,
+        }
+        outputs
+        {
+            item 4 Base.FPVMotorWhoop,
+        }
+    }
+
+    craftRecipe MakeFPVCameraTablas
+    {
+        timedAction = MakingElectrical,
+        time = 100,
+        NeedToBeLearn = true,
+        SkillRequired = Electricity:1,
+        AutoLearnAny = Electricity:3,
+        Tags = AnySurfaceCraft,
+        category = Electrical,
+        xpAward = Electricity:3,
+        inputs
+        {
+            item 1 [Base.PenLight;Base.CameraDisposable] mode:destroy flags[ItemCount],
+            item 1 [Base.ElectronicsScrap],
+            item 1 tags[base:screwdriver] mode:keep,
+        }
+        outputs
+        {
+            item 1 Base.FPVCameraTablas,
+        }
+    }
+
+    craftRecipe MakeFPVCameraPillBody
+    {
+        timedAction = MakingElectrical,
+        time = 100,
+        NeedToBeLearn = true,
+        SkillRequired = Electricity:1,
+        AutoLearnAny = Electricity:3,
+        Tags = AnySurfaceCraft,
+        category = Electrical,
+        xpAward = Electricity:3,
+        inputs
+        {
+            item 1 [Base.PenLight;Base.CameraDisposable] mode:destroy flags[ItemCount],
+            item 1 [Base.ElectronicsScrap],
+            item 1 tags[base:screwdriver] mode:keep,
+        }
+        outputs
+        {
+            item 1 Base.FPVCameraPillBody,
+        }
+    }
+
+    craftRecipe MakeFPVAntennaTablas
+    {
+        timedAction = MakingElectrical,
+        time = 60,
+        NeedToBeLearn = true,
+        SkillRequired = Electricity:1,
+        AutoLearnAny = Electricity:3,
+        Tags = AnySurfaceCraft,
+        category = Electrical,
+        xpAward = Electricity:3,
+        inputs
+        {
+            item 1 [Base.ElectricWire],
+            item 1 tags[base:pliers] mode:keep,
+        }
+        outputs
+        {
+            item 1 Base.FPVAntennaTablas,
+        }
+    }
+
+    craftRecipe MakeFPVAntennaPillBody
+    {
+        timedAction = MakingElectrical,
+        time = 60,
+        NeedToBeLearn = true,
+        SkillRequired = Electricity:1,
+        AutoLearnAny = Electricity:3,
+        Tags = AnySurfaceCraft,
+        category = Electrical,
+        xpAward = Electricity:3,
+        inputs
+        {
+            item 1 [Base.ElectricWire],
+            item 1 tags[base:pliers] mode:keep,
+        }
+        outputs
+        {
+            item 1 Base.FPVAntennaPillBody,
+        }
+    }
+
+    /* Packs come out flat: the station fills them. */
+    craftRecipe MakeFPVPackWhoop
+    {
+        timedAction = MakingElectrical,
+        time = 60,
+        NeedToBeLearn = true,
+        SkillRequired = Electricity:1,
+        AutoLearnAny = Electricity:3,
+        Tags = AnySurfaceCraft,
+        category = Electrical,
+        xpAward = Electricity:1,
+        inputs
+        {
+            item 1 [Base.Battery] mode:destroy flags[ItemCount],
+            item 1 [Base.DuctTape],
+        }
+        outputs
+        {
+            item 1 Base.FPVPackWhoop flags[HasNoUses],
+        }
+    }
+
+    /* What every drone needs and is made once: with the whoops, at the bottom. */
+    craftRecipe MakeFPVCharger
+    {
+        timedAction = MakingElectrical,
+        time = 200,
+        NeedToBeLearn = true,
+        SkillRequired = Electricity:1,
+        AutoLearnAny = Electricity:3,
+        Tags = AnySurfaceCraft,
+        category = Electrical,
+        xpAward = Electricity:5,
+        inputs
+        {
+            item 1 [Base.CarBatteryCharger],
+            item 1 [Base.ElectronicsScrap],
+            item 1 [Base.ElectricWire],
+            item 1 tags[base:screwdriver] mode:keep,
+        }
+        outputs
+        {
+            item 1 Base.FPVCharger,
+        }
+    }
+
+    craftRecipe MakeFPVController
+    {
+        timedAction = MakingElectrical,
+        time = 250,
+        NeedToBeLearn = true,
+        SkillRequired = Electricity:1,
+        AutoLearnAny = Electricity:3,
+        Tags = AnySurfaceCraft,
+        category = Electrical,
+        xpAward = Electricity:5,
+        inputs
+        {
+            item 1 [Base.Remote;Base.RemoteCraftedV1;Base.RemoteCraftedV2;Base.RemoteCraftedV3],
+            item 1 [Base.RadioTransmitter],
+            item 2 [Base.ElectronicsScrap],
+            item 1 tags[base:screwdriver] mode:keep,
+        }
+        outputs
+        {
+            item 1 Base.FPVController,
+        }
+    }
+
+    craftRecipe MakeFPVGoggles
+    {
+        timedAction = MakingElectrical,
+        time = 250,
+        NeedToBeLearn = true,
+        SkillRequired = Electricity:1,
+        AutoLearnAny = Electricity:3,
+        Tags = AnySurfaceCraft,
+        category = Electrical,
+        xpAward = Electricity:5,
+        inputs
+        {
+            item 1 [Base.Glasses_SkiGoggles;Base.Glasses_SwimmingGoggles;Base.Glasses_SafetyGoggles],
+            item 1 [Base.RadioReceiver],
+            item 2 [Base.ElectronicsScrap],
+            item 1 [Base.DuctTape],
+            item 1 tags[base:screwdriver] mode:keep,
+        }
+        outputs
+        {
+            item 1 Base.FPVGoggles,
+        }
+    }
+
+    /* ============================================================ the 5": Electricity 3, advanced magazine */
+
+    craftRecipe AssembleFPVBleatley
+    {
+        timedAction = MakingElectrical,
+        time = 300,
+        NeedToBeLearn = true,
+        SkillRequired = Electricity:3,
+        AutoLearnAny = Electricity:6,
+        Tags = AnySurfaceCraft,
+        category = Electrical,
+        xpAward = Electricity:10,
+        OnCreate = FPVCraft.assembled,
+        inputs
+        {
+            item 1 [Base.FPVFrameBleatley],
+            item 4 [Base.FPVMotor5],
+            item 1 [Base.FPVCamera],
+            item 1 [Base.FPVAntenna],
+            item 2 [Base.ElectronicsScrap],
+            item 1 [Base.ElectricWire],
+            item 1 tags[base:screwdriver] mode:keep,
+        }
+        outputs
+        {
+            item 1 Base.FPVBleatley,
+        }
+    }
+
+    /* The bleach bottle has to be poured out first, as the game's own empty-bottle recipes want. */
+    craftRecipe MakeFPVFrameBleatley
+    {
+        timedAction = Making,
+        time = 150,
+        NeedToBeLearn = true,
+        SkillRequired = Electricity:3,
+        AutoLearnAny = Electricity:6,
+        Tags = AnySurfaceCraft,
+        category = Electrical,
+        xpAward = Electricity:3,
+        inputs
+        {
+            item 1 [Base.Bleach] mode:destroy flags[IsEmpty;ItemCount],
+            item 2 [Base.MetalPipe],
+            item 1 [Base.DuctTape],
+            item 1 tags[base:screwdriver] mode:keep,
+        }
+        outputs
+        {
+            item 1 Base.FPVFrameBleatley,
+        }
+    }
+
+    /* A hair dryer's motor (DVD 30.11.2026: the main source). Two of them make a 5"'s four. */
+    craftRecipe DismantleForFPVMotor
+    {
+        timedAction = DismantleElectrical,
+        time = 60,
+        NeedToBeLearn = true,
+        SkillRequired = Electricity:3,
+        AutoLearnAny = Electricity:6,
+        Tags = AnySurfaceCraft,
+        category = Electrical,
+        xpAward = Electricity:2,
+        inputs
+        {
+            item 1 [Base.HairDryer] mode:destroy flags[ItemCount],
+            item 1 tags[base:screwdriver] mode:keep,
+        }
+        outputs
+        {
+            item 2 Base.FPVMotor5,
+            item 1 Base.ElectronicsScrap,
+        }
+    }
+
+    /* A torch's body round a camera's insides. */
+    craftRecipe MakeFPVCamera
+    {
+        timedAction = MakingElectrical,
+        time = 120,
+        NeedToBeLearn = true,
+        SkillRequired = Electricity:3,
+        AutoLearnAny = Electricity:6,
+        Tags = AnySurfaceCraft,
+        category = Electrical,
+        xpAward = Electricity:3,
+        inputs
+        {
+            item 1 [Base.HandTorch] mode:destroy flags[ItemCount],
+            item 1 [Base.Camera;Base.CameraDisposable;Base.CameraExpensive] mode:destroy flags[ItemCount],
+            item 1 [Base.ElectronicsScrap],
+            item 1 tags[base:screwdriver] mode:keep,
+        }
+        outputs
+        {
+            item 1 Base.FPVCamera,
+        }
+    }
+
+    craftRecipe MakeFPVAntenna
+    {
+        timedAction = MakingElectrical,
+        time = 60,
+        NeedToBeLearn = true,
+        SkillRequired = Electricity:3,
+        AutoLearnAny = Electricity:6,
+        Tags = AnySurfaceCraft,
+        category = Electrical,
+        xpAward = Electricity:3,
+        inputs
+        {
+            item 1 [Base.ElectricWire],
+            item 1 [Base.ElectronicsScrap],
+            item 1 tags[base:pliers] mode:keep,
+        }
+        outputs
+        {
+            item 1 Base.FPVAntenna,
+        }
+    }
+
+    craftRecipe MakeFPVPack5
+    {
+        timedAction = MakingElectrical,
+        time = 120,
+        NeedToBeLearn = true,
+        SkillRequired = Electricity:3,
+        AutoLearnAny = Electricity:6,
+        Tags = AnySurfaceCraft,
+        category = Electrical,
+        xpAward = Electricity:1,
+        inputs
+        {
+            item 4 [Base.Battery] mode:destroy flags[ItemCount],
+            item 1 [Base.RubberBand],
+            item 1 [Base.DuctTape],
+        }
+        outputs
+        {
+            item 1 Base.FPVPack5 flags[HasNoUses],
+        }
+    }
+
+    /* ============================================================ the Delivery 7": Electricity 5, secret magazine */
+
+    /* The same hair dryer motors; a speaker's magnets make them take the weight. */
+    craftRecipe AssembleFPVDelivery7
+    {
+        timedAction = MakingElectrical,
+        time = 400,
+        NeedToBeLearn = true,
+        SkillRequired = Electricity:5,
+        AutoLearnAny = Electricity:8,
+        Tags = AnySurfaceCraft,
+        category = Electrical,
+        xpAward = Electricity:20,
+        OnCreate = FPVCraft.assembled,
+        inputs
+        {
+            item 1 [Base.FPVFrameDelivery7],
+            item 4 [Base.FPVMotor5],
+            item 1 [Base.Speaker],
+            item 1 [Base.FPVCamera],
+            item 1 [Base.FPVAntennaLong],
+            item 3 [Base.ElectronicsScrap],
+            item 1 [Base.ElectricWire],
+            item 1 tags[base:screwdriver] mode:keep,
+        }
+        outputs
+        {
+            item 1 Base.FPVDelivery7,
+        }
+    }
+
+    craftRecipe MakeFPVFrameDelivery7
+    {
+        timedAction = Making,
+        time = 200,
+        NeedToBeLearn = true,
+        SkillRequired = Electricity:5,
+        AutoLearnAny = Electricity:8,
+        Tags = AnySurfaceCraft,
+        category = Electrical,
+        xpAward = Electricity:3,
+        inputs
+        {
+            item 3 [Base.MetalPipe],
+            item 1 [Base.SmallSheetMetal],
+            item 1 [Base.DuctTape],
+            item 1 tags[base:screwdriver] mode:keep,
+        }
+        outputs
+        {
+            item 1 Base.FPVFrameDelivery7,
+        }
+    }
+
+    /* A radio transmitter for the reach a cargo run needs: the rare thing that holds the Delivery back. */
+    craftRecipe MakeFPVAntennaLong
+    {
+        timedAction = MakingElectrical,
+        time = 100,
+        NeedToBeLearn = true,
+        SkillRequired = Electricity:5,
+        AutoLearnAny = Electricity:8,
+        Tags = AnySurfaceCraft,
+        category = Electrical,
+        xpAward = Electricity:3,
+        inputs
+        {
+            item 1 [Base.RadioTransmitter],
+            item 1 [Base.ElectricWire],
+            item 1 tags[base:pliers] mode:keep,
+        }
+        outputs
+        {
+            item 1 Base.FPVAntennaLong,
+        }
+    }
+
+    craftRecipe MakeFPVPack7
+    {
+        timedAction = MakingElectrical,
+        time = 150,
+        NeedToBeLearn = true,
+        SkillRequired = Electricity:5,
+        AutoLearnAny = Electricity:8,
+        Tags = AnySurfaceCraft,
+        category = Electrical,
+        xpAward = Electricity:1,
+        inputs
+        {
+            item 6 [Base.Battery] mode:destroy flags[ItemCount],
+            item 1 [Base.RubberBand],
+            item 1 [Base.DuctTape],
+        }
+        outputs
+        {
+            item 1 Base.FPVPack7 flags[HasNoUses],
+        }
+    }
+
+    /* ============================================================ taking a drone apart: anyone */
+
     craftRecipe DismantleFPVBleatley
     {
         timedAction = MakingElectrical,
         time = 150,
         Tags = AnySurfaceCraft,
         category = Electrical,
-        xpAward = Electricity:5,
+        xpAward = Electricity:2,
         OnCreate = FPVCraft.dismantled,
         inputs
         {
@@ -146,7 +601,7 @@ module Base
         time = 200,
         Tags = AnySurfaceCraft,
         category = Electrical,
-        xpAward = Electricity:5,
+        xpAward = Electricity:2,
         OnCreate = FPVCraft.dismantled,
         inputs
         {
@@ -156,9 +611,10 @@ module Base
         outputs
         {
             item 1 Base.FPVFrameDelivery7,
-            item 4 Base.FPVMotor7,
+            item 4 Base.FPVMotor5,
+            item 1 Base.Speaker,
             item 1 Base.FPVCamera,
-            item 1 Base.FPVAntenna,
+            item 1 Base.FPVAntennaLong,
             item 2 Base.ElectronicsScrap,
         }
     }
@@ -169,7 +625,7 @@ module Base
         time = 100,
         Tags = AnySurfaceCraft,
         category = Electrical,
-        xpAward = Electricity:3,
+        xpAward = Electricity:2,
         OnCreate = FPVCraft.dismantled,
         inputs
         {
@@ -191,7 +647,7 @@ module Base
         time = 100,
         Tags = AnySurfaceCraft,
         category = Electrical,
-        xpAward = Electricity:3,
+        xpAward = Electricity:2,
         OnCreate = FPVCraft.dismantled,
         inputs
         {
@@ -204,418 +660,6 @@ module Base
             item 4 Base.FPVMotorWhoop,
             item 1 Base.FPVCameraPillBody,
             item 1 Base.FPVAntennaPillBody,
-        }
-    }
-
-    /* ------------------------------------------------------------ the parts */
-
-    craftRecipe MakeFPVFrameBleatley
-    {
-        timedAction = Making,
-        time = 150,
-        NeedToBeLearn = true,
-        AutoLearnAny = Electricity:6,
-        Tags = AnySurfaceCraft,
-        category = Electrical,
-        xpAward = Electricity:5,
-        inputs
-        {
-            item 2 [Base.MetalPipe],
-            item 1 [Base.DuctTape],
-            item 1 tags[base:screwdriver] mode:keep,
-        }
-        outputs
-        {
-            item 1 Base.FPVFrameBleatley,
-        }
-    }
-
-    craftRecipe MakeFPVFrameDelivery7
-    {
-        timedAction = Making,
-        time = 200,
-        NeedToBeLearn = true,
-        AutoLearnAny = Electricity:6,
-        Tags = AnySurfaceCraft,
-        category = Electrical,
-        xpAward = Electricity:5,
-        inputs
-        {
-            item 3 [Base.MetalPipe],
-            item 1 [Base.SmallSheetMetal],
-            item 1 [Base.DuctTape],
-            item 1 tags[base:screwdriver] mode:keep,
-        }
-        outputs
-        {
-            item 1 Base.FPVFrameDelivery7,
-        }
-    }
-
-    craftRecipe MakeFPVFrameTablas
-    {
-        timedAction = Making,
-        time = 100,
-        NeedToBeLearn = true,
-        AutoLearnAny = Electricity:6,
-        Tags = AnySurfaceCraft,
-        category = Electrical,
-        xpAward = Electricity:3,
-        inputs
-        {
-            item 1 [Base.PlasticTray;Base.CuttingBoardPlastic],
-            item 1 [Base.Scotchtape;Base.DuctTape],
-            item 1 tags[base:sharpknife] mode:keep,
-        }
-        outputs
-        {
-            item 1 Base.FPVFrameTablas,
-        }
-    }
-
-    craftRecipe MakeFPVFramePillBody
-    {
-        timedAction = Making,
-        time = 100,
-        NeedToBeLearn = true,
-        AutoLearnAny = Electricity:6,
-        Tags = AnySurfaceCraft,
-        category = Electrical,
-        xpAward = Electricity:3,
-        inputs
-        {
-            item 1 [Base.PlasticTray;Base.CuttingBoardPlastic],
-            item 1 [Base.Scotchtape;Base.DuctTape],
-            item 1 tags[base:sharpknife] mode:keep,
-        }
-        outputs
-        {
-            item 1 Base.FPVFramePillBody,
-        }
-    }
-
-    /* Four at a time: a drone takes four. */
-    craftRecipe MakeFPVMotor5
-    {
-        timedAction = MakingElectrical,
-        time = 200,
-        NeedToBeLearn = true,
-        AutoLearnAny = Electricity:6,
-        Tags = AnySurfaceCraft,
-        category = Electrical,
-        xpAward = Electricity:8,
-        inputs
-        {
-            item 2 [Base.ElectronicsScrap],
-            item 2 [Base.ElectricWire],
-            item 1 [Base.ScrapMetal],
-            item 1 tags[base:screwdriver] mode:keep,
-            item 1 tags[base:pliers] mode:keep,
-        }
-        outputs
-        {
-            item 4 Base.FPVMotor5,
-        }
-    }
-
-    craftRecipe MakeFPVMotor7
-    {
-        timedAction = MakingElectrical,
-        time = 250,
-        NeedToBeLearn = true,
-        AutoLearnAny = Electricity:6,
-        Tags = AnySurfaceCraft,
-        category = Electrical,
-        xpAward = Electricity:10,
-        inputs
-        {
-            item 3 [Base.ElectronicsScrap],
-            item 2 [Base.ElectricWire],
-            item 2 [Base.ScrapMetal],
-            item 1 tags[base:screwdriver] mode:keep,
-            item 1 tags[base:pliers] mode:keep,
-        }
-        outputs
-        {
-            item 4 Base.FPVMotor7,
-        }
-    }
-
-    craftRecipe MakeFPVMotorWhoop
-    {
-        timedAction = MakingElectrical,
-        time = 150,
-        NeedToBeLearn = true,
-        AutoLearnAny = Electricity:6,
-        Tags = AnySurfaceCraft,
-        category = Electrical,
-        xpAward = Electricity:5,
-        inputs
-        {
-            item 1 [Base.ElectronicsScrap],
-            item 1 [Base.ElectricWire],
-            item 1 tags[base:pliers] mode:keep,
-        }
-        outputs
-        {
-            item 4 Base.FPVMotorWhoop,
-        }
-    }
-
-    craftRecipe MakeFPVCamera
-    {
-        timedAction = MakingElectrical,
-        time = 100,
-        NeedToBeLearn = true,
-        AutoLearnAny = Electricity:6,
-        Tags = AnySurfaceCraft,
-        category = Electrical,
-        xpAward = Electricity:5,
-        inputs
-        {
-            item 1 [Base.Camera;Base.CameraDisposable],
-            item 1 [Base.ElectronicsScrap],
-            item 1 tags[base:screwdriver] mode:keep,
-        }
-        outputs
-        {
-            item 1 Base.FPVCamera,
-        }
-    }
-
-    craftRecipe MakeFPVCameraTablas
-    {
-        timedAction = MakingElectrical,
-        time = 100,
-        NeedToBeLearn = true,
-        AutoLearnAny = Electricity:6,
-        Tags = AnySurfaceCraft,
-        category = Electrical,
-        xpAward = Electricity:5,
-        inputs
-        {
-            item 1 [Base.Camera;Base.CameraDisposable],
-            item 1 [Base.ElectronicsScrap],
-            item 1 tags[base:screwdriver] mode:keep,
-        }
-        outputs
-        {
-            item 1 Base.FPVCameraTablas,
-        }
-    }
-
-    craftRecipe MakeFPVCameraPillBody
-    {
-        timedAction = MakingElectrical,
-        time = 100,
-        NeedToBeLearn = true,
-        AutoLearnAny = Electricity:6,
-        Tags = AnySurfaceCraft,
-        category = Electrical,
-        xpAward = Electricity:5,
-        inputs
-        {
-            item 1 [Base.Camera;Base.CameraDisposable],
-            item 1 [Base.ElectronicsScrap],
-            item 1 tags[base:screwdriver] mode:keep,
-        }
-        outputs
-        {
-            item 1 Base.FPVCameraPillBody,
-        }
-    }
-
-    craftRecipe MakeFPVAntenna
-    {
-        timedAction = MakingElectrical,
-        time = 60,
-        NeedToBeLearn = true,
-        AutoLearnAny = Electricity:6,
-        Tags = AnySurfaceCraft,
-        category = Electrical,
-        xpAward = Electricity:3,
-        inputs
-        {
-            item 1 [Base.ElectricWire;Base.Wire],
-            item 1 [Base.ElectronicsScrap],
-            item 1 tags[base:pliers] mode:keep,
-        }
-        outputs
-        {
-            item 1 Base.FPVAntenna,
-        }
-    }
-
-    craftRecipe MakeFPVAntennaTablas
-    {
-        timedAction = MakingElectrical,
-        time = 60,
-        NeedToBeLearn = true,
-        AutoLearnAny = Electricity:6,
-        Tags = AnySurfaceCraft,
-        category = Electrical,
-        xpAward = Electricity:3,
-        inputs
-        {
-            item 1 [Base.ElectricWire;Base.Wire],
-            item 1 tags[base:pliers] mode:keep,
-        }
-        outputs
-        {
-            item 1 Base.FPVAntennaTablas,
-        }
-    }
-
-    craftRecipe MakeFPVAntennaPillBody
-    {
-        timedAction = MakingElectrical,
-        time = 60,
-        NeedToBeLearn = true,
-        AutoLearnAny = Electricity:6,
-        Tags = AnySurfaceCraft,
-        category = Electrical,
-        xpAward = Electricity:3,
-        inputs
-        {
-            item 1 [Base.ElectricWire;Base.Wire],
-            item 1 tags[base:pliers] mode:keep,
-        }
-        outputs
-        {
-            item 1 Base.FPVAntennaPillBody,
-        }
-    }
-
-    /* ------------------------------------------------------------ packs, station, controller, goggles */
-
-    /* The game's batteries taped into a pack (ROADMAP: "батарейки, смотанные в сборку"). It comes
-     * out flat: the station fills it. */
-    craftRecipe MakeFPVPackWhoop
-    {
-        timedAction = MakingElectrical,
-        time = 60,
-        NeedToBeLearn = true,
-        AutoLearnAny = Electricity:6,
-        Tags = AnySurfaceCraft,
-        category = Electrical,
-        xpAward = Electricity:3,
-        inputs
-        {
-            item 1 [Base.Battery],
-            item 1 [Base.Scotchtape;Base.DuctTape],
-        }
-        outputs
-        {
-            item 1 Base.FPVPackWhoop flags[HasNoUses],
-        }
-    }
-
-    craftRecipe MakeFPVPack5
-    {
-        timedAction = MakingElectrical,
-        time = 120,
-        NeedToBeLearn = true,
-        AutoLearnAny = Electricity:6,
-        Tags = AnySurfaceCraft,
-        category = Electrical,
-        xpAward = Electricity:5,
-        inputs
-        {
-            item 4 [Base.Battery],
-            item 1 [Base.ElectricWire],
-            item 1 [Base.DuctTape],
-        }
-        outputs
-        {
-            item 1 Base.FPVPack5 flags[HasNoUses],
-        }
-    }
-
-    craftRecipe MakeFPVPack7
-    {
-        timedAction = MakingElectrical,
-        time = 150,
-        NeedToBeLearn = true,
-        AutoLearnAny = Electricity:6,
-        Tags = AnySurfaceCraft,
-        category = Electrical,
-        xpAward = Electricity:6,
-        inputs
-        {
-            item 6 [Base.Battery],
-            item 1 [Base.ElectricWire],
-            item 1 [Base.DuctTape],
-        }
-        outputs
-        {
-            item 1 Base.FPVPack7 flags[HasNoUses],
-        }
-    }
-
-    craftRecipe MakeFPVCharger
-    {
-        timedAction = MakingElectrical,
-        time = 200,
-        NeedToBeLearn = true,
-        AutoLearnAny = Electricity:6,
-        Tags = AnySurfaceCraft,
-        category = Electrical,
-        xpAward = Electricity:8,
-        inputs
-        {
-            item 1 [Base.CarBatteryCharger],
-            item 1 [Base.ElectronicsScrap],
-            item 1 [Base.ElectricWire],
-            item 1 tags[base:screwdriver] mode:keep,
-        }
-        outputs
-        {
-            item 1 Base.FPVCharger,
-        }
-    }
-
-    craftRecipe MakeFPVController
-    {
-        timedAction = MakingElectrical,
-        time = 250,
-        NeedToBeLearn = true,
-        AutoLearnAny = Electricity:6,
-        Tags = AnySurfaceCraft,
-        category = Electrical,
-        xpAward = Electricity:10,
-        inputs
-        {
-            item 1 [Base.Remote;Base.RemoteCraftedV1;Base.RemoteCraftedV2;Base.RemoteCraftedV3],
-            item 1 [Base.RadioTransmitter],
-            item 2 [Base.ElectronicsScrap],
-            item 1 tags[base:screwdriver] mode:keep,
-        }
-        outputs
-        {
-            item 1 Base.FPVController,
-        }
-    }
-
-    craftRecipe MakeFPVGoggles
-    {
-        timedAction = MakingElectrical,
-        time = 250,
-        NeedToBeLearn = true,
-        AutoLearnAny = Electricity:6,
-        Tags = AnySurfaceCraft,
-        category = Electrical,
-        xpAward = Electricity:10,
-        inputs
-        {
-            item 1 [Base.Glasses_SkiGoggles;Base.Glasses_SwimmingGoggles;Base.Glasses_SafetyGoggles],
-            item 1 [Base.RadioReceiver],
-            item 2 [Base.ElectronicsScrap],
-            item 1 [Base.DuctTape],
-            item 1 tags[base:screwdriver] mode:keep,
-        }
-        outputs
-        {
-            item 1 Base.FPVGoggles,
         }
     }
 }

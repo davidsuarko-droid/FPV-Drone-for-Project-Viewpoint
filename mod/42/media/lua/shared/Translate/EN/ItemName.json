@@ -6,8 +6,8 @@
     "Base.FPVPackWhoop": "Tinywhoop Battery (1S 300)",
     "Base.FPVPack7": "Delivery 7\" Battery (6S 4000)",
     "Base.FPVCharger": "FPV Charging Station",
-    "Base.FPVMotor5": "5\" Motor",
-    "Base.FPVMotor7": "7\" Motor",
+    "Base.FPVMotor5": "Electric Motor",
+    "Base.FPVMotor7": "7\" Motor (old)",
     "Base.FPVMotorWhoop": "Tinywhoop Motor",
     "Base.FPVCamera": "FPV Camera",
     "Base.FPVCameraTablas": "Tablas Camera",
@@ -28,5 +28,8 @@
     "Base.FPVModuleYellow": "FPV Module (Yellow)",
     "Base.FPVModuleRed": "FPV Module (Red)",
     "Base.FPVModuleBlue": "FPV Module (Blue)",
-    "Base.FPVMagazine": "FPV Hobby Magazine"
+    "Base.FPVMagazine": "Tiny Copters You Can Build",
+    "Base.FPVMagazineAdvanced": "Video Pilot: The Five-Inch Build",
+    "Base.FPVMagazineSecret": "Slung Payload Rotorcraft (Restricted)",
+    "Base.FPVAntennaLong": "Long-Range Antenna"
 }

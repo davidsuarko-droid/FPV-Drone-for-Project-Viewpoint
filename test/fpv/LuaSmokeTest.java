@@ -507,6 +507,20 @@ public final class LuaSmokeTest {
                 + "FPVCraft.dismantled({ getAllConsumedItems = function() return list({ empty }) end }, p) local nothing = #got == 0 "
                 + "__craft = (bare and back and nothing) and 1 or 0 if __craft == 0 then print('craft:', bare, back, nothing, made.floor) end", "craft");
         check("a drone put together has no pack, and one taken apart gives back its pack and its charge", is("__craft", 1));
+        // Wear goes slower with Maintenance; a repair takes one piece of scrap a go, puts back more
+        // with Electricity, never past whole, and teaches Electricity (DVD 30.11.2026).
+        run("local lv = { M = 10, E = 4 } Perks = { Maintenance = 'M', Electricity = 'E' } local xp = 0 addXp = function(_, perk, n) if perk == 'E' then xp = xp + n end end "
+                + "local p = { getPerkLevel = function(_, k) return lv[k] end } "
+                + "local cond, md = 90, {} local drone = { getModData = function() return md end, getCondition = function() return cond end, getConditionMax = function() return 100 end, setCondition = function(_, c) cond = c end } "
+                + "FPVCraft.wear(drone, p, 6) local slow = cond == 87 "
+                + "local pieces = 2 local piece = { getContainer = function() return { DoRemoveItem = function() pieces = pieces - 1 end } end } "
+                + "p.getInventory = function() return { getFirstTypeRecurse = function(_, t) return t == 'ElectronicsScrap' and pieces > 0 and piece or nil end } end "
+                + "cond = 70 local one = FPVCraft.repairOnce(p, drone) and cond == 84 "
+                + "cond = 95 FPVCraft.repairOnce(p, drone) local capped = cond == 100 and pieces == 0 and xp == 10 "
+                + "local none = not FPVCraft.repairOnce(p, drone) "
+                + "__repair = (slow and one and capped and none) and 1 or 0 if __repair == 0 then print('repair:', slow, one, capped, none, cond, pieces, xp) end "
+                + "Perks, addXp = nil, nil", "repair");
+        check("Maintenance makes the wear slower, and a piece of scrap repairs more with Electricity, never past whole", is("__repair", 1));
         run("local was = require require = function() end ProceduralDistributions = { list = { ElectronicStoreMisc = { items = { 'Remote', 20 } }, GarageTools = { items = {} } } }", "loot stubs");
         run(Files.readString(root.resolve("mod/42/media/lua/server/Items/FPV_Distributions.lua"), StandardCharsets.UTF_8), "FPV_Distributions");
         run("local shop = ProceduralDistributions.list.ElectronicStoreMisc.items local found = false "
@@ -660,6 +674,13 @@ public final class LuaSmokeTest {
                 "local fed bare:getModData().fpvNoPack = nil bare:getModData().fpvSoc = 0.4 bare:getModData().fpvPackDirty = true J.packTo = function(v) fed = v end",
                 "FPVDrone.sendUp(p, 0) tick() ok('a pack put on goes up with its own charge', fly and fed == 0.4 and not bare:getModData().fpvPackDirty)",
                 "fly = false at = '' tick() J.packTo = nil",
+                // worn by flying and crashing, and not up again broken (DVD 30.11.2026)
+                "local broke = newItem() broke.getCondition = function() return 0 end broke.getConditionMax = function() return 100 end bag = { broke } FPVDrone.sendUp(p, 0) tick()",
+                "ok('broken it does not go up', not fly and #bag == 1)",
+                "local worn, cond = newItem(), 100 worn.getCondition = function() return cond end worn.getConditionMax = function() return 100 end worn.setCondition = function(_, c) cond = c end bag = { worn }",
+                "J.wear = function() return 6.3 end FPVDrone.sendUp(p, 0) tick() fly = false at = '42.5,40.5,0,0,0,0,0,0' tick() J.wear = nil",
+                "ok('a crash and a little flying come off the drone when it lands, and the rest of a point waits', cond == 94 and math.abs(worn:getModData().fpvWear - 0.3) < 1e-9)",
+                "FPVDrone.sendUp(p, 0) tick() fly = false at = '' tick()",
                 "FPVDebug.build, FPVWear.out = build, wear",
                 "__one = table.concat(R, ', ')",
                 "FPVDroneJ, getCell, getPlayer, instanceItem, getRandomUUID = wasJ, cellWas, playerWas, instWas, uuid"),

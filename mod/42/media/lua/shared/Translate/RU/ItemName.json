@@ -6,8 +6,8 @@
     "Base.FPVPackWhoop": "Аккумулятор Tinywhoop (1S 300)",
     "Base.FPVPack7": "Аккумулятор Delivery 7\" (6S 4000)",
     "Base.FPVCharger": "Зарядная станция FPV",
-    "Base.FPVMotor5": "Мотор 5\"",
-    "Base.FPVMotor7": "Мотор 7\"",
+    "Base.FPVMotor5": "Электромотор",
+    "Base.FPVMotor7": "Мотор 7\" (старый)",
     "Base.FPVMotorWhoop": "Мотор Tinywhoop",
     "Base.FPVCamera": "FPV-камера",
     "Base.FPVCameraTablas": "Камера Tablas",
@@ -28,5 +28,8 @@
     "Base.FPVModuleYellow": "Плата FPV (жёлтая)",
     "Base.FPVModuleRed": "Плата FPV (красная)",
     "Base.FPVModuleBlue": "Плата FPV (синяя)",
-    "Base.FPVMagazine": "Журнал «FPV своими руками»"
+    "Base.FPVMagazine": "Журнал «Вертолётик своими руками»",
+    "Base.FPVMagazineAdvanced": "Журнал «Видеопилот: пять дюймов»",
+    "Base.FPVMagazineSecret": "Брошюра «Груз на подвесе. Для служебного пользования»",
+    "Base.FPVAntennaLong": "Антенна дальней связи"
 }
