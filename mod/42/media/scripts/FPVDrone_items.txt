@@ -290,19 +290,24 @@ module Base
     }
 
     /* The three magazines (DVD 30.11.2026), one for each step of Electricity in FPVDrone_recipes.txt.
-     * The game's own electronics magazines to look at: named, not shipped. */
+     * On the floor the modeller's own magazine (gear/FPVMagazine), one mesh, a cover each; in the
+     * hand the game's own Magazine, which is held and read the way every magazine is. */
+    model FPVMagazineGround { mesh = fpv/gear/FPVMagazine, texture = fpv/FPVMagazine, scale = 0.9, }
+    model FPVMagazineAdvancedGround { mesh = fpv/gear/FPVMagazine, texture = fpv/FPVMagazineAdvanced, scale = 0.9, }
+    model FPVMagazineSecretGround { mesh = fpv/gear/FPVMagazine, texture = fpv/FPVMagazineSecret, scale = 0.9, }
+
     item FPVMagazine
     {
         DisplayCategory = RecipeResource,
         ItemType = base:literature,
         DisplayName = FPV magazine,
         Weight = 0.5,
-        Icon = MagazineElectronics01,
+        Icon = FPVMagazine,
         BoredomChange = -20,
         StressChange = -15,
         LearnedRecipes = AssembleFPVTablas;AssembleFPVPillBody;MakeFPVFrameTablas;MakeFPVFramePillBody;DismantleForFPVMotorWhoop;MakeFPVCameraTablas;MakeFPVCameraPillBody;MakeFPVAntennaTablas;MakeFPVAntennaPillBody;MakeFPVPackWhoop;MakeFPVCharger;MakeFPVController;MakeFPVGoggles,
         StaticModel = Magazine,
-        WorldStaticModel = MagazineElec1Ground,
+        WorldStaticModel = FPVMagazineGround,
         Tags = base:magazine,
     }
 
@@ -312,12 +317,12 @@ module Base
         ItemType = base:literature,
         DisplayName = FPV magazine (advanced),
         Weight = 0.5,
-        Icon = MagazineElectronics03,
+        Icon = FPVMagazineAdvanced,
         BoredomChange = -20,
         StressChange = -15,
         LearnedRecipes = AssembleFPVBleatley;MakeFPVFrameBleatley;DismantleForFPVMotor;MakeFPVCamera;MakeFPVAntenna;MakeFPVPack5,
         StaticModel = Magazine,
-        WorldStaticModel = MagazineElec2Ground,
+        WorldStaticModel = FPVMagazineAdvancedGround,
         Tags = base:magazine,
     }
 
@@ -327,12 +332,12 @@ module Base
         ItemType = base:literature,
         DisplayName = FPV magazine (secret),
         Weight = 0.3,
-        Icon = MagazineElectronics04,
+        Icon = FPVMagazineSecret,
         BoredomChange = -10,
         StressChange = -5,
         LearnedRecipes = AssembleFPVDelivery7;MakeFPVFrameDelivery7;MakeFPVAntennaLong;MakeFPVPack7;DismantleForFPVMotor;MakeFPVCamera,
         StaticModel = Magazine,
-        WorldStaticModel = MagazineElec3Ground,
+        WorldStaticModel = FPVMagazineSecretGround,
         Tags = base:magazine,
     }
 
