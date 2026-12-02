@@ -65,6 +65,7 @@ public final class LuaSmokeTest {
         "mod/42/media/lua/client/FPV_Pack.lua",
         "mod/42/media/lua/client/FPV_Looks.lua",
         "mod/42/media/lua/client/FPV_Craft.lua",
+        "mod/42/media/lua/client/FPV_SelfTest.lua",
     };
 
     private static Object thread;
@@ -856,6 +857,11 @@ public final class LuaSmokeTest {
         Object ran = rawget.invoke(env, "__ran");
         check("ran every handler the mod registered: " + ran,
                 ran instanceof Double && ((Double) ran) >= 1);
+
+        // Last, because it puts a pretend crafting game in the globals (DVD 02.12.2026).
+        run(Files.readString(root.resolve("test").resolve("fpv").resolve("selftest-check.lua"), StandardCharsets.UTF_8), "selftest-check");
+        check("the crafts self-test walks every drone from its kit, catches a slow frame, and on a craft that cannot be done skips the rest of that drone only",
+                is("__selftest", 1));
 
         System.out.println("LuaSmokeTest: " + checks + " checks passed");
     }

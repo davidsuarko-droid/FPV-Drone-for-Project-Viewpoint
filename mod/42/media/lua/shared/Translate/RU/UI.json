@@ -271,5 +271,10 @@
     "UI_FPV_RepairNeeds": "Нужны отвёртка и электронный лом. Каждый кусок чинит 10%, с Электрикой больше.",
     "UI_FPV_Broken": "Дрон сломан: сначала почини его",
     "UI_FPV_DebugKit": "набор для крафта: %1",
+    "UI_FPV_DebugSelfTest": "самотест крафтов",
+    "UI_FPV_SelfTestStarted": "Самотест идёт: каждый дрон из своего набора, шаг за шагом. Строки в console.txt с меткой [FPVTest].",
+    "UI_FPV_SelfTestBusy": "Самотест не запущен: он уже идёт или дрон в полёте.",
+    "UI_FPV_SelfTestDone": "Самотест: прошли %1 из %2 шагов, самый долгий кадр %3 мс. Подробности в console.txt, [FPVTest].",
+    "UI_FPV_SelfTestStopped": "Самотест остановился на ошибке, см. console.txt, [FPVTest].",
     "Tooltip_FPV_PillFrame": "Таблетки высыпал, баночку пустил на раму."
 }

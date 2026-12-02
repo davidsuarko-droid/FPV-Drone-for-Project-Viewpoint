@@ -147,7 +147,11 @@ FPVCraft.TOOLS = { "Screwdriver", "Pliers" }
 
 function FPVCraft.giveKit(p, name)
     local inv = p:getInventory()
-    for _, t in ipairs(FPVCraft.KITS[name] or {}) do inv:AddItem("Base." .. t) end
+    for _, t in ipairs(FPVCraft.KITS[name] or {}) do
+        local it = inv:AddItem("Base." .. t)
+        -- The 5" frame is cut from an EMPTY bottle (IsEmpty in the recipe): the kit's comes poured out.
+        if t == "Bleach" and it and it.getFluidContainer and it:getFluidContainer() then it:getFluidContainer():Empty() end
+    end
     for _, t in ipairs(FPVCraft.TOOLS) do
         if not inv:containsTypeRecurse(t) then inv:AddItem("Base." .. t) end
     end

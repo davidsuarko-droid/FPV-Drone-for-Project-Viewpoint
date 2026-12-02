@@ -405,6 +405,9 @@ end
 function FPVSetup:onKit(name)
     FPVDebug.note = getText("UI_FPV_DebugGiven", FPVCraft.giveKit(getPlayer(), name))
 end
+function FPVSetup:onSelfTest()
+    FPVDebug.note = getText(FPVSelfTest.start(getPlayer()) and "UI_FPV_SelfTestStarted" or "UI_FPV_SelfTestBusy")
+end
 function FPVSetup:onKind() FPVDebug.nextKind() end
 function FPVSetup:onGround() FPVDebug.provingGround() end
 function FPVSetup:onReload() FPVDebug.reloadLua() end
@@ -980,6 +983,7 @@ function FPVSetup:debugPage()
                     { "kitP", getText("UI_FPV_DebugKit", "PillBody"), FPVSetup.onKit, "PillBody" } })
     y = row(L, y, { { "kit5", getText("UI_FPV_DebugKit", "5\""), FPVSetup.onKit, "Bleatley" },
                     { "kit7", getText("UI_FPV_DebugKit", "7\""), FPVSetup.onKit, "Delivery7" } })
+    y = row(L, y, { { "selftest", getText("UI_FPV_DebugSelfTest"), FPVSetup.onSelfTest } })
     local left = row(L, y, { { "ground", getText("UI_FPV_DebugGroundKey"), FPVSetup.onGround },
                              { "reload", getText("UI_FPV_DebugReload"), FPVSetup.onReload } })
 

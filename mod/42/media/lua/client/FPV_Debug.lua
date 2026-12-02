@@ -228,7 +228,7 @@ end
 --- and which one lies connected, and read again it would forget both. FPV_Hook is what keeps the
 --- game's events from being hooked in twice.
 FPVDebug.RELOAD = { "FPV_Glyphs", "FPV_Net", "FPV_Sound", "FPV_Debug", "FPV_Setup", "FPV_OSD", "FPV_Boom",
-                    "FPV_Wear", "FPV_Tape", "FPV_Craft" }
+                    "FPV_Wear", "FPV_Tape", "FPV_Craft", "FPV_SelfTest" }
 function FPVDebug.reloadLua()
     if FPVDroneJ.flying() then FPVDebug.note = getText("UI_FPV_DebugReloadFlying") return end
     local done, bad = 0, {}

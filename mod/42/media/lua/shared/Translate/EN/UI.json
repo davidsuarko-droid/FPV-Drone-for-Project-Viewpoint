@@ -271,5 +271,10 @@
     "UI_FPV_RepairNeeds": "Needs a screwdriver and electronics scrap. Each piece puts back 10%, more with Electricity.",
     "UI_FPV_Broken": "The drone is broken: repair it first",
     "UI_FPV_DebugKit": "crafting kit: %1",
+    "UI_FPV_DebugSelfTest": "crafts self-test",
+    "UI_FPV_SelfTestStarted": "Self-test running: every drone from its kit, step by step. Lines go to console.txt as [FPVTest].",
+    "UI_FPV_SelfTestBusy": "Self-test not started: one is running already, or the drone is flying.",
+    "UI_FPV_SelfTestDone": "Self-test: %1 of %2 steps passed, longest frame %3 ms. Details in console.txt, [FPVTest].",
+    "UI_FPV_SelfTestStopped": "Self-test stopped on an error, see console.txt, [FPVTest].",
     "Tooltip_FPV_PillFrame": "Pour the pills out, the bottle becomes the frame."
 }
