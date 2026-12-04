@@ -256,6 +256,31 @@ end
 --- five inch builds are left as they are, and only a change of kind puts a build on.
 FPVDrone.flownAs = "UI_FPV_BuildStock"
 
+--- The camera's tilt and lens, kept for each kind of drone (DVD 04.12.2026: set 35 on a 5" once
+--- and every 5" after has it, a Tinywhoop its own, a Delivery 7" its own). In the player's mod
+--- data as "tilt,fov", so a drone lost or taken apart takes none of it with it.
+local function camNow()
+    local t, f = string.match(FPVDroneJ.camera() or "", "^([^,]+),([^,]+)")
+    return tonumber(t), tonumber(f)
+end
+
+function FPVDrone.keepCamera(p)
+    if not (p and FPVDrone.cameraKind) then return end
+    local t, f = camNow()
+    if not (t and f) then return end
+    local md = p:getModData()
+    md.fpvCamera = md.fpvCamera or {}
+    md.fpvCamera[FPVDrone.cameraKind] = string.format("%.1f,%.1f", t, f)
+end
+
+function FPVDrone.restoreCamera(p, kind)
+    FPVDrone.cameraKind = kind
+    local all = p and p:getModData().fpvCamera
+    local wt, wf = string.match((all and all[kind]) or "", "^([^,]+),([^,]+)$")
+    local t, f = camNow()
+    if wt and t and f then FPVDroneJ.tweakCamera(tonumber(wt) - t, tonumber(wf) - f) end
+end
+
 --- The build this drone is, put on before it goes up: a Tablas flies as a Tinywhoop.
 local function become(item)
     pcall(function() FPVDroneJ.airframe(FRAMES[item:getFullType()] or "bleatley") end)
@@ -264,6 +289,7 @@ local function become(item)
     local md = item:getModData()
     pcall(function() FPVDroneJ.looks(md.fpvPropColor or "", md.fpvMotorColor or "") end)
     local key = KINDS[item:getFullType()]
+    pcall(FPVDrone.restoreCamera, getPlayer(), key)
     if key == FPVDrone.flownAs then return end
     FPVDrone.flownAs = key
     for i, b in ipairs(FPVDebug and FPVDebug.builds or {}) do
@@ -492,12 +518,27 @@ function FPVDrone.worldMenu(playerNum, context, worldobjects, test)
     for _, o in ipairs(dronesOn(sq)) do flyOption(context, o:getItem()) end
 end
 
+--- From the transmitter's menu: let go of the drone it is connected to, lying wherever it is
+--- (DVD 04.12.2026: one stuck far off, and a new one meant to go up). It stays there as a thing.
+function FPVDrone.letGo()
+    if FPVDroneJ.flying() then return end
+    FPVDroneJ.forget()
+    lying, placedAt, seen, lastId, FPVDrone.want = nil, nil, false, nil, nil
+    remember()
+end
+
+local RADIOS = { ["Base.FPVController"] = true, ["Base.FPVControllerHeld"] = true }
+
 function FPVDrone.inventoryMenu(playerNum, context, items)
     if FPVDroneJ.flying() then return end
     for _, v in ipairs(items or {}) do
         -- The game hands over either items or stacks of them.
         local item = type(v) == "table" and v.items and v.items[1] or v
         if ours(item) then flyOption(context, item) return end
+        if item and item.getFullType and RADIOS[item:getFullType()] and ((FPVDroneJ.parkedAt and FPVDroneJ.parkedAt()) or "") ~= "" then
+            context:addOption(getText("UI_FPV_LetGo"), nil, FPVDrone.letGo)
+            return
+        end
     end
 end
 

@@ -92,6 +92,7 @@
 | О10 | Своё меню игры и OSD не мешают друг другу, ошибок нет | 🔧 | `FPV_OSD.lua#onTick` «nothing the mod guarded with pcall actually failed» |
 | О11 | Над режимом название груза: белое, когда висит, красное, когда активно; без секунд (только BURNS у горящего) | 🔧 | `FPV_OSD.lua#render` «the Payload over the mode, white hung and red live, and no seconds» «and none of it is written across the line below» |
 | О12 | Посередине экрана, под перекрестием, нет пустой полоски | 🔧 27.11: это была шкала действия «пилотирую» — у бесконечного действия она пустая | `FPV_Wear.lua#new` |
+| О13 | Наклон камеры и FOV запоминаются для каждого вида дрона отдельно: Tinywhoop, 5", Delivery 7". Поставил 35 на 5" — следующий 5" взлетает с 35, даже новый | ❔ | `FPV_Thing.lua#restoreCamera` «each kind of drone keeps its own camera» |
 
 ## Звук
 
@@ -198,6 +199,7 @@
 | У12 | Мастер (F10): щёлкнул всем, предложена раскладка по тому, что пришло с любого пульта; принял — работает и сохранено | ❌ 26.11: Mode (ch8) щёлкал, мастер его не увидел; в логе теперь пишется, что он видел | `Survey.java` `Radio.java#applySurvey` `FPV_Setup.lua#wizardPage` «a T8L: » «a button is never the Arm» «the wizard is used only when it has found something» |
 | У16 | Каналы из F10 остаются после перезапуска: Mode на 8-й оси не возвращается на 6 со страницы настроек Viewpoint | ❔ | `Drone.java#pageChannel` `Radio.java#load` «once F10 or its file has, the page does not move it» |
 | У13 | Пока назначаешь тумблер или идёт мастер, дрон на него не отвечает | 🔧 | `Drone.java#onFrame` `Radio.java#endSurvey` «and nobody has flicked anything» |
+| У17 | ПКМ по пульту → «Отключиться от дрона»: подключённый дрон остаётся лежать, где был, следующий взлёт — на том, что в руках | ❔ | `FPV_Thing.lua#letGo` «the transmitter's menu lets go» |
 
 ## Отладка
 

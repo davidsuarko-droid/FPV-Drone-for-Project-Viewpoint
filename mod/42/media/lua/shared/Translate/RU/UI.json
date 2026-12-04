@@ -233,6 +233,7 @@
     "UI_FPV_Color_red": "Красные",
     "UI_FPV_Color_orange": "Оранжевые",
     "UI_FPV_FlyThis": "Лететь на %1",
+    "UI_FPV_LetGo": "Отключиться от дрона",
     "UI_FPV_Named": "%1 %2",
     "UI_FPV_Size_FPVBleatley": "5\" дрон",
     "UI_FPV_Size_FPVTablas": "Tinywhoop",

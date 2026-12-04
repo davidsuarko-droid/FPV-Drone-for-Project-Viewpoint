@@ -868,6 +868,33 @@ public final class LuaSmokeTest {
         Object ahead = rawget.invoke(env, "__ahead");
         check("the link's world edge is felt on the game's squares: " + ahead, "0.5625 1 0.25".equals(String.valueOf(ahead)));
 
+        // Each kind of drone keeps its own camera tilt and lens (DVD 04.12.2026): what the 5" was
+        // flown with is kept under its kind, and a Tinywhoop going up gets back what it had.
+        run("local md = { fpvCamera = { UI_FPV_BuildWhoop = '35.0,90.0' } }\n"
+          + "local p = { getModData = function() return md end }\n"
+          + "FPVDrone.cameraKind = 'UI_FPV_BuildStock' FPVDrone.keepCamera(p)\n"
+          + "local asked FPVDroneJ.tweakCamera = function(t, f) asked = t .. ',' .. f end\n"
+          + "FPVDrone.restoreCamera(p, 'UI_FPV_BuildWhoop') FPVDroneJ.tweakCamera = nil\n"
+          + "__camera = md.fpvCamera.UI_FPV_BuildStock .. ' ' .. tostring(asked) .. ' ' .. FPVDrone.cameraKind", "camera");
+        Object camera = rawget.invoke(env, "__camera");
+        check("each kind of drone keeps its own camera tilt and lens: " + camera,
+                "25.0,100.0 10,-10 UI_FPV_BuildWhoop".equals(String.valueOf(camera)));
+
+        // The transmitter's menu lets go of the drone it is connected to (DVD 04.12.2026: a new one
+        // meant to go up, the old one stuck far off), and only when one is connected.
+        run("local was, flew = __parked, __flying __flying = false __parked = '1,2,0' local opts, forgot = {}, 0\n"
+          + "FPVDroneJ.forget = function() forgot = forgot + 1 end\n"
+          + "local ctx = { addOption = function(_, name, _, f) opts[#opts + 1] = { name, f } end }\n"
+          + "local radio = { getFullType = function() return 'Base.FPVController' end }\n"
+          + "FPVDrone.want = 'x' FPVDrone.inventoryMenu(0, ctx, { radio })\n"
+          + "if opts[1] then opts[1][2]() end\n"
+          + "__parked = '' FPVDrone.inventoryMenu(0, ctx, { radio })\n"
+          + "__letGo = #opts .. ' ' .. tostring(opts[1] and opts[1][1]) .. ' ' .. forgot .. ' ' .. tostring(FPVDrone.want)\n"
+          + "FPVDroneJ.forget = nil __flying = flew __parked = was", "letGo");
+        Object letGo = rawget.invoke(env, "__letGo");
+        check("the transmitter's menu lets go of the connected drone, and is not there with none: " + letGo,
+                "1 UI_FPV_LetGo 1 nil".equals(String.valueOf(letGo)));
+
         // Last, because it puts a pretend crafting game in the globals (DVD 02.12.2026).
         run(Files.readString(root.resolve("test").resolve("fpv").resolve("selftest-check.lua"), StandardCharsets.UTF_8), "selftest-check");
         check("the crafts self-test walks every drone from its kit, catches a slow frame, and on a craft that cannot be done skips the rest of that drone only",

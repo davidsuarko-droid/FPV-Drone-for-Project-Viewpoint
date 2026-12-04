@@ -2061,6 +2061,7 @@ local function onTick()
     slowTick = slowTick + 1
     if slowTick >= 20 then
         slowTick = 0
+        pcall(FPVDrone.keepCamera, p)
         pcall(pushWind)
         pcall(pushLinkPath)
         pcall(function()
