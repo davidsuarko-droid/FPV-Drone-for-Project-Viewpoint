@@ -760,7 +760,12 @@ public final class LuaSmokeTest {
                 "FPVDroneJ.survey, FPVDroneJ.surveyApply, w.sayRight = survey, apply, nil",
                 "w:render()",
                 "w:onKeyRelease(Keyboard.KEY_DELETE)",
-                "for id = 0, 9 do hit('bind' .. id) end",
+                // Ten roles on three tabs: each tab shows its own and none of the others', so the
+                // page no longer runs off the bottom of the window (DVD 05.12.2026).
+                "local bound = 0",
+                "for t = 1, 3 do hit('tab' .. t) w:render() for id = 0, 9 do if w:press('bind' .. id) then bound = bound + 1 end end end",
+                "if bound ~= 10 then error('the tabs show ' .. bound .. ' bind rows between them, not 10') end",
+                "hit('tab1') w:render()",
                 "for id = 0, 3 do hit('flip' .. id) end",
                 "hit('centre'); hit('ends'); hit('save')",
                 "for i = 1, 4 do w:render(); hit('key' .. i) end",

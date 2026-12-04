@@ -40,14 +40,20 @@ local PAGE_CONTROL, PAGE_RATES, PAGE_CHECKS, PAGE_STATE, PAGE_DEBUG, PAGE_WIZARD
 
 --- The sections, in two groups. The group is the rule: lose the drone and only the lower group
 --- goes with it.
+---
+--- Each has one of the mod's own item icons beside its name (DVD 05.12.2026, after Cheat Menu).
 local SECTIONS = {
-    { page = PAGE_CONTROL, key = "UI_FPV_PageControl", group = "UI_FPV_GroupRadio" },
-    { page = PAGE_WIZARD,  key = "UI_FPV_PageWizard" },
-    { page = PAGE_RATES,   key = "UI_FPV_PageRates" },
-    { page = PAGE_CHECKS,  key = "UI_FPV_PageChecks" },
-    { page = PAGE_STATE,   key = "UI_FPV_PageState",  group = "UI_FPV_GroupDrone" },
-    { page = PAGE_DEBUG,   key = "UI_FPV_PageDebug",  group = "UI_FPV_GroupBench" },
+    { page = PAGE_CONTROL, key = "UI_FPV_PageControl", group = "UI_FPV_GroupRadio", icon = "FPVController" },
+    { page = PAGE_WIZARD,  key = "UI_FPV_PageWizard",  icon = "FPVMagazine" },
+    { page = PAGE_RATES,   key = "UI_FPV_PageRates",   icon = "FPVMotor5" },
+    { page = PAGE_CHECKS,  key = "UI_FPV_PageChecks",  icon = "FPVAntenna" },
+    { page = PAGE_STATE,   key = "UI_FPV_PageState",   group = "UI_FPV_GroupDrone", icon = "FPVBatteryBleatley" },
+    { page = PAGE_DEBUG,   key = "UI_FPV_PageDebug",   group = "UI_FPV_GroupBench", icon = "FPVBleatley" },
 }
+
+--- The control page in three tabs. All ten roles on one page ran off the bottom of the window,
+--- Drop over the key bar (DVD 05.12.2026).
+local TABS = { "UI_FPV_SecAxes", "UI_FPV_SecFlight", "UI_FPV_TabCamera" }
 
 --- The roles, in the order a pilot sets them up. `id` is what bind() and flip() take, `sec`
 --- starts a new section above the row.
@@ -59,16 +65,16 @@ local SECTIONS = {
 --- channel nobody could reassign, which is exactly the hole this screen exists to close. If the
 --- Java side turns out not to offer it yet, the row says so instead of pretending - see armOk.
 local ROLES = {
-    { id = 0, key = "UI_FPV_Throttle", axis = "thr",   note = "UI_FPV_ThrottleNote", sec = "UI_FPV_SecAxes" },
-    { id = 1, key = "UI_FPV_Roll",     axis = "roll",  note = "UI_FPV_RollNote" },
-    { id = 2, key = "UI_FPV_Pitch",    axis = "pitch", note = "UI_FPV_PitchNote" },
-    { id = 3, key = "UI_FPV_Yaw",      axis = "yaw",   note = "UI_FPV_YawNote" },
-    { id = 7, key = "UI_FPV_Arm",      src = "arm",    note = "UI_FPV_ArmHint",     sec = "UI_FPV_SecFlight" },
-    { id = 4, key = "UI_FPV_Mode",     src = "mode",   note = "UI_FPV_ModeHint" },
-    { id = 5, key = "UI_FPV_Goggles",  src = "toggle", note = "UI_FPV_GogglesHint" },
-    { id = 6, key = "UI_FPV_Tilt",     src = "tilt",   note = "UI_FPV_TiltHint",    sec = "UI_FPV_SecCamera" },
-    { id = 9, key = "UI_FPV_Payload",  src = "payload", note = "UI_FPV_PayloadHint", sec = "UI_FPV_SecPayload" },
-    { id = 8, key = "UI_FPV_Drop",     src = "drop",   note = "UI_FPV_DropHint" },
+    { id = 0, key = "UI_FPV_Throttle", axis = "thr",   note = "UI_FPV_ThrottleNote", tab = 1 },
+    { id = 1, key = "UI_FPV_Roll",     axis = "roll",  note = "UI_FPV_RollNote",     tab = 1 },
+    { id = 2, key = "UI_FPV_Pitch",    axis = "pitch", note = "UI_FPV_PitchNote",    tab = 1 },
+    { id = 3, key = "UI_FPV_Yaw",      axis = "yaw",   note = "UI_FPV_YawNote",      tab = 1 },
+    { id = 7, key = "UI_FPV_Arm",      src = "arm",    note = "UI_FPV_ArmHint",      tab = 2 },
+    { id = 4, key = "UI_FPV_Mode",     src = "mode",   note = "UI_FPV_ModeHint",     tab = 2 },
+    { id = 5, key = "UI_FPV_Goggles",  src = "toggle", note = "UI_FPV_GogglesHint",  tab = 2 },
+    { id = 6, key = "UI_FPV_Tilt",     src = "tilt",   note = "UI_FPV_TiltHint",     tab = 3, sec = "UI_FPV_SecCamera" },
+    { id = 9, key = "UI_FPV_Payload",  src = "payload", note = "UI_FPV_PayloadHint", tab = 3, sec = "UI_FPV_SecPayload" },
+    { id = 8, key = "UI_FPV_Drop",     src = "drop",   note = "UI_FPV_DropHint",     tab = 3 },
 }
 
 -- ---------------------------------------------------------------- the phosphor
@@ -125,6 +131,7 @@ function FPVSetup:new()
     o.borderColor = { r = INK[1], g = INK[2], b = INK[3], a = 1 }
     o.moveWithMouse = true
     o.page = PAGE_CONTROL
+    o.tab = 1
     o.note = getText("UI_FPV_Hint")
     o.checkLines = {}
     -- Every rectangle that can be pressed, rebuilt every frame. Rebuilding rather than keeping
@@ -258,6 +265,30 @@ function FPVSetup:positions(x, y, labels, at)
     end
 end
 
+--- An on/off switch: a slot with the knob at one end. "[X]" at the end of a row said nothing
+--- about what it switched (DVD 05.12.2026), so it goes with its word in front of it.
+function FPVSetup:switch(x, y, on)
+    local w, h = 26, LINE - 7
+    local c = on and HI or INK
+    self:drawRectBorder(x, y, w, h, on and 1 or DIM, c[1], c[2], c[3])
+    if on then self:drawRect(x + 1, y + 1, w - 2, h - 2, 0.3, c[1], c[2], c[3]) end
+    self:drawRect(on and x + w - 10 or x + 2, y + 2, 8, h - 4, 1, c[1], c[2], c[3])
+    return w
+end
+
+--- One of the mod's item icons, in the ink: a coloured picture would be the one thing on the
+--- screen not in the phosphor.
+local icons = {}
+function FPVSetup:icon(name, x, y, size, c)
+    if icons[name] == nil then
+        icons[name] = getTexture and (getTexture("Item_" .. name)
+                or getTexture("media/textures/Item_" .. name .. ".png")) or false
+    end
+    if icons[name] then
+        self:drawTextureScaled(icons[name], x, y, size, size, 1, c[1], c[2], c[3])
+    end
+end
+
 --- A stick, as a box with the gate drawn in it and the stick itself a block.
 function FPVSetup:stickBox(x, y, size, title, hx, hy)
     self:frame(x, y, size, size, title)
@@ -311,6 +342,11 @@ function FPVSetup:onSection(page)
     self.page = page
     FPVDroneJ.bindCancel()
     FPVDroneJ.surveyEnd()
+end
+
+function FPVSetup:onTab(i)
+    self.tab = i
+    FPVDroneJ.bindCancel()
 end
 
 function FPVSetup:onSurvey() FPVDroneJ.surveyStart() end
@@ -485,20 +521,24 @@ function FPVSetup:nav(diag)
             y = y + LINE
         end
         local label = getText(s.key)
-        local w, h = NAV_W - 12, LINE + 1
+        local w, h = NAV_W - 12, LINE + 7
         local x = NAV_X + 6
+        local tx = x + 30
         -- The page you are on is solid inverse video; the one under the pointer is only half
         -- lit. Drawing both the same way made it look as though two sections were open at once.
+        -- No line under the name saying what is inside: DVD did not like them (05.12.2026).
         if self.page == s.page then
-            self:inverse(x, y, w, h, label)
-        elseif self:over(x, y, w, h) then
-            self:drawRect(x, y, w, h, 0.35, INK[1], INK[2], INK[3])
-            self:say(label, x + 8, y, true)
+            self:drawRect(x, y, w, h, 1, INK[1], INK[2], INK[3])
+            self:icon(s.icon, x + 4, y + 3, 20, BG)
+            self:drawText(label, tx, y + 3, BG[1], BG[2], BG[3], 1, font())
         else
-            self:say(label, x + 8, y)
+            local lit = self:over(x, y, w, h)
+            if lit then self:drawRect(x, y, w, h, 0.35, INK[1], INK[2], INK[3]) end
+            self:icon(s.icon, x + 4, y + 3, 20, lit and HI or INK)
+            self:say(label, tx, y + 3, lit)
         end
         self:target("page" .. s.page, x, y, w, h, FPVSetup.onSection, s.page)
-        y = y + LINE + 3
+        y = y + h + 2
     end
 
     -- The transmitter itself, down the empty half of this column. It used to be written along
@@ -554,22 +594,65 @@ function FPVSetup:sourceText(role, diag, hot)
     return what
 end
 
+--- The tabs along the top of a page, drawn like the sections: inverse for the open one.
+function FPVSetup:tabs(x, y, keys, at)
+    for i, key in ipairs(keys) do
+        local label = getText(key)
+        local w, h = measure(label) + 20, LINE + 2
+        if i == at then
+            self:inverse(x, y, w, h, label)
+        else
+            local lit = self:over(x, y, w, h)
+            self:drawRectBorder(x, y, w, h, DIM, INK[1], INK[2], INK[3])
+            if lit then self:drawRect(x, y, w, h, 0.35, INK[1], INK[2], INK[3]) end
+            self:say(label, x + 10, y + 1, lit)
+        end
+        self:target("tab" .. i, x, y, w, h, FPVSetup.onTab, i)
+        x = x + w + 6
+    end
+    self:drawRect(CX, y + LINE + 2, CW, 1, DIM, INK[1], INK[2], INK[3])
+end
+
+--- How wide the thing at the right end of a role's second line is, so the note beside it can
+--- move down a line instead of running under it (Mode's "1 2 3" sat on its own note).
+function FPVSetup:widgetWidth(role, diag)
+    if role.src == "mode" then
+        local w = 0
+        for _, l in ipairs({ "1", "2", "3" }) do w = w + measure(l) + 20 end
+        return w
+    elseif role.src == "arm" then
+        return measure(getText(diag["armOn"] == "1" and "UI_FPV_StateArmed" or "UI_FPV_StateDisarmed"))
+    elseif role.src == "toggle" then
+        return measure(getText(diag["flying"] == "1" and "UI_FPV_StateFlying" or "UI_FPV_StateLanded"))
+    end
+    return 0
+end
+
 function FPVSetup:controlPage(diag)
     local waitingFor = tonumber(FPVDroneJ.binding()) or -1
     local y = TOP + 16
 
+    self:tabs(CX, y, TABS, self.tab)
+    y = y + LINE + 14
     self:say(getText("UI_FPV_BindHow"), CX, y, false, 0.9)
     y = y + LINE + 6
 
+    local shown = {}
     for _, role in ipairs(ROLES) do
+        if role.tab == self.tab then shown[#shown + 1] = role end
+    end
+    for i, role in ipairs(shown) do
         if role.sec then
-            y = y + 6
+            if i > 1 then y = y + 6 end
             self:rule(CX, CW, y, getText(role.sec))
             y = y + LINE + 4
         end
 
         local hot = waitingFor == role.id
-        local rowH = LINE * 2 + 4
+        local note = role.axis and "" or getText(role.note)
+        local ww = role.axis and 0 or self:widgetWidth(role, diag)
+        local down = ww > 0 and measure(note) + ww + 30 > CW
+        local rowH = LINE * (down and 3 or 2) + 4
         -- The row is the button. Pressing it asks the engine to watch for the next thing that
         -- moves, which is the gesture every key binding in every game already taught the pilot.
         if hot or self:over(CX - 6, y - 2, CW + 12, rowH) then
@@ -588,36 +671,39 @@ function FPVSetup:controlPage(diag)
             self:say(string.format("%+0.2f %+0.2f %+0.2f",
                     num(diag, role.axis .. ".min", 0), num(diag, role.axis .. ".mid", 0),
                     num(diag, role.axis .. ".max", 0)), CX + 218, line2, false, 0.8)
-            -- The reverse box is its own target, inside the row. It goes to the front of the
+            -- The reverse switch is its own target, inside the row. It goes to the front of the
             -- list because the search takes the first rectangle that contains the point, and
             -- this one sits on top of the row that was registered a moment ago.
             local inv = diag[role.axis .. ".inv"] or "00"
             local on = inv == "10" or inv == "01"
-            local box = on and "[X]" or "[ ]"
-            local bw = measure(box)
+            local word = getText("UI_FPV_Reverse")
+            local bw = measure(word) + 6 + 26
             local bx = CX + CW - bw
-            self:say(box, bx, line2, on)
+            self:say(word, bx, line2, on, on and 1 or 0.8)
+            self:switch(bx + bw - 26, line2 + 4, on)
             table.insert(self.hits, 1, { id = "flip" .. role.id, x = bx - 4, y = line2 - 2,
                     w = bw + 8, h = LINE, fn = FPVSetup.onFlip, arg = role.id })
         else
-            self:say(getText(role.note), CX + 10, line2, false, 0.85)
+            self:say(note, CX + 10, line2, false, 0.85)
+            -- Beside the note when both fit, under it when they do not.
+            local wy = down and line2 + LINE or line2
             if role.src == "mode" then
-                self:positions(CX + CW - 120, line2, { "1", "2", "3" },
+                self:positions(CX + CW - ww, wy, { "1", "2", "3" },
                         tonumber(diag["modePos"] or "") or -1)
             elseif role.src == "arm" then
                 local on = diag["armOn"] == "1"
                 self:sayRight(getText(on and "UI_FPV_StateArmed" or "UI_FPV_StateDisarmed"),
-                        CX + CW, line2, on)
+                        CX + CW, wy, on)
             elseif role.src == "toggle" then
                 self:sayRight(getText(diag["flying"] == "1" and "UI_FPV_StateFlying"
-                        or "UI_FPV_StateLanded"), CX + CW, line2)
+                        or "UI_FPV_StateLanded"), CX + CW, wy)
             end
         end
         y = y + rowH + 3
     end
 
-    -- Calibration, and what it is saying right now.
-    y = y + 8
+    -- Calibration, and what it is saying right now: at the foot of every tab, in the same place.
+    y = BOT - LINE * 3 - 26
     self:rule(CX, CW, y, getText("UI_FPV_SecCal"))
     y = y + LINE + 4
     local w = self:action("centre", CX, y, getText("UI_FPV_ActCentre"), FPVSetup.onCentre, nil, true)
