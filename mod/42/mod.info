@@ -1,6 +1,6 @@
 name=FPV Drone for Project Viewpoint
 id=ViewpointFPVDrone
-modversion=0.5.324
+modversion=0.5.328
 versionMin=42.21.0
 require=\ZombieBuddy,\Viewpoint
 loadModAfter=Viewpoint
