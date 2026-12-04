@@ -266,7 +266,7 @@ module Base
         AttachmentType = FPVTablas,
         ConditionMax = 100,
         Tags = base:showcondition,
-        Researchablerecipes = AssembleFPVTablas;MakeFPVFrameTablas;DismantleForFPVMotorWhoop;MakeFPVCameraTablas;MakeFPVAntennaTablas,
+        Researchablerecipes = AssembleFPVTablas;MakeFPVFrameTablas;DismantleForFPVMotorWhoop;MakeFPVCameraWhoop;MakeFPVAntennaWhoop,
     }
 
     item FPVPillBody
@@ -283,7 +283,7 @@ module Base
         AttachmentType = FPVPillBody,
         ConditionMax = 100,
         Tags = base:showcondition,
-        Researchablerecipes = AssembleFPVPillBody;MakeFPVFramePillBody;DismantleForFPVMotorWhoop;MakeFPVCameraPillBody;MakeFPVAntennaPillBody,
+        Researchablerecipes = AssembleFPVPillBody;MakeFPVFramePillBody;DismantleForFPVMotorWhoop;MakeFPVCameraWhoop;MakeFPVAntennaWhoop,
     }
 
     item FPVModuleGreen

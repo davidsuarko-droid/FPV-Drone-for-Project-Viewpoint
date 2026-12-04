@@ -26,8 +26,8 @@ FPVLoot = {
     ElectronicStoreMisc = {
         FPVPack5 = 4, FPVPack7 = 2,
         FPVMotor5 = 1, FPVMotorWhoop = 1,
-        FPVCamera = 3, FPVCameraTablas = 1, FPVCameraPillBody = 1,
-        FPVAntenna = 3, FPVAntennaTablas = 1, FPVAntennaPillBody = 1, FPVAntennaLong = 0.3,
+        FPVCamera = 3, FPVCameraWhoop = 2,
+        FPVAntenna = 3, FPVAntennaWhoop = 2, FPVAntennaLong = 0.3,
         FPVFrameBleatley = 1, FPVFrameTablas = 0.5, FPVFramePillBody = 0.5, FPVFrameDelivery7 = 0.3,
         FPVController = 2, FPVGoggles = 2,
         FPVModuleGreen = 1, FPVModuleYellow = 1, FPVModuleRed = 1, FPVModuleBlue = 1,

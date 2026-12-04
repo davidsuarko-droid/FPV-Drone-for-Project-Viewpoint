@@ -256,7 +256,7 @@ module Base
         Icon = FPVMagazine,
         BoredomChange = -20,
         StressChange = -15,
-        LearnedRecipes = AssembleFPVTablas;AssembleFPVPillBody;MakeFPVFrameTablas;MakeFPVFramePillBody;DismantleForFPVMotorWhoop;MakeFPVCameraTablas;MakeFPVCameraPillBody;MakeFPVAntennaTablas;MakeFPVAntennaPillBody;MakeFPVController;MakeFPVGoggles,
+        LearnedRecipes = AssembleFPVTablas;AssembleFPVPillBody;MakeFPVFrameTablas;MakeFPVFramePillBody;DismantleForFPVMotorWhoop;MakeFPVCameraWhoop;MakeFPVAntennaWhoop;MakeFPVController;MakeFPVGoggles,
         StaticModel = Magazine,
         WorldStaticModel = FPVMagazineGround,
         Tags = base:magazine,

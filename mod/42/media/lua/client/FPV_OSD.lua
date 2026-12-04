@@ -55,7 +55,7 @@ local BINDS = {
     { id = "FPV Left",         key = Keyboard.KEY_A },
     { id = "FPV Right",        key = Keyboard.KEY_D },
     { id = "FPV Up",           key = Keyboard.KEY_SPACE },
-    { id = "FPV Down",         key = Keyboard.KEY_C },
+    { id = "FPV Down",         key = Keyboard.KEY_LCONTROL },
     { id = "FPV Fire",         key = Keyboard.KEY_F },
 }
 
@@ -1054,7 +1054,7 @@ function FPVOsd:render()
         local move = k("FPV Forward", Keyboard.KEY_W) .. k("FPV Left", Keyboard.KEY_A)
                 .. k("FPV Back", Keyboard.KEY_S) .. k("FPV Right", Keyboard.KEY_D)
         self:text(k("FPV Drone Out", Keyboard.KEY_X) .. " land and leave", 40, h - 20)
-        self:text(move .. " move   " .. k("FPV Up", Keyboard.KEY_SPACE) .. "/" .. k("FPV Down", Keyboard.KEY_C)
+        self:text(move .. " move   " .. k("FPV Up", Keyboard.KEY_SPACE) .. "/" .. k("FPV Down", Keyboard.KEY_LCONTROL)
                 .. " up/down   mouse turns   click/" .. k("FPV Fire", Keyboard.KEY_F) .. " fires   right click safety", 40, line)
         line = line - 18
     else
@@ -1093,14 +1093,12 @@ function FPVDrone.goOut()
     local p = getPlayer()
     -- A drone in the hands is the one meant (DVD 27.11.2026: with one lying connected, F8 sent
     -- that one up instead). flyThis lets go of the lying one and comes back here.
-    if p and not FPVDrone.want and ((FPVDroneJ.parkedAt and FPVDroneJ.parkedAt()) or "") ~= "" and FPVDrone.flyThis then
-        for _, h in ipairs({ p:getPrimaryHandItem(), p:getSecondaryHandItem() }) do
-            if h and FPVTape and (FPVTape.DRONES[h:getFullType()] or h:getFullType() == "Base.FPVTablas"
-                    or h:getFullType() == "Base.FPVPillBody") then
-                FPVDrone.flyThis(h)
-                return
-            end
-        end
+    -- A stale pick from a menu does not outrank the hand; once picked, the same one is not again.
+    local parked = ((FPVDroneJ.parkedAt and FPVDroneJ.parkedAt()) or "") ~= ""
+    local h = parked and p and FPVDrone.inHand and FPVDrone.inHand(p)
+    if h and (h:getModData().fpvId or "?") ~= FPVDrone.want and FPVDrone.flyThis then
+        FPVDrone.flyThis(h)
+        return
     end
     local ok, how = pcall(function() return p and FPVDrone.nextLaunch and FPVDrone.nextLaunch(p) end)
     if not ok then how = nil end
@@ -1213,7 +1211,7 @@ local clickWas, rightWas = false, false
 function FPVDrone.keyboardSticks()
     -- The mouse turns it too, read in Java (Drone.mouseDX): Viewpoint holds the cursor in first person.
     local yaw = keyAxis(Keyboard.KEY_LEFT, Keyboard.KEY_RIGHT)
-    FPVDroneJ.keys(keyAxis(keyFor("FPV Down", Keyboard.KEY_C), keyFor("FPV Up", Keyboard.KEY_SPACE)),
+    FPVDroneJ.keys(keyAxis(keyFor("FPV Down", Keyboard.KEY_LCONTROL), keyFor("FPV Up", Keyboard.KEY_SPACE)),
                    keyAxis(keyFor("FPV Left", Keyboard.KEY_A), keyFor("FPV Right", Keyboard.KEY_D)),
                    keyAxis(keyFor("FPV Back", Keyboard.KEY_S), keyFor("FPV Forward", Keyboard.KEY_W)), yaw)
     -- The left button fires, on the press. Not with the setup window open: that click is for it.

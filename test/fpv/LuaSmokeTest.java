@@ -644,6 +644,11 @@ public final class LuaSmokeTest {
                 "ok('and is a 5\" again', built == 'UI_FPV_BuildStock')",
                 "fly = false at = '' tick() built = nil bag = { newItem() } FPVDrone.sendUp(p, 0) tick() ok('a 5\" after a 5\" keeps its build', built == nil)",
                 "fly = false at = '' tick()",
+                // Java remembers one connected that this side has no note of: the hand still wins (DVD 04.12.2026)
+                "FPVDrone.letGo() bag = { five } at = '9.5,9.5,0,0,0,0,0,0' p.getPrimaryHandItem = function() return five end",
+                "FPVDrone.goOut() p.getPrimaryHandItem = function() return nil end",
+                "ok('the one in the hand goes even when only Java remembers one connected', fly and #bag == 0)",
+                "fly = false at = '' tick()",
                 // named for what hangs under it, and plain again without (DVD 27.11.2026)
                 "local named = newItem() bag = { named } FPVDrone.sendUp(p, 0) tick() J.loadKind = function() return 4 end",
                 "fly = false at = '40.5,40.5,0,0,0,0,0,0' tick() ok('landed with a Molotov it is named for it', named.name ~= nil and named.name ~= 'name of Base.FPVBleatley' and named.custom == true)",
@@ -882,13 +887,14 @@ public final class LuaSmokeTest {
           + "local ctx = { addOption = function(_, name, _, f) opts[#opts + 1] = { name, f } end }\n"
           + "local radio = { getFullType = function() return 'Base.FPVController' end }\n"
           + "FPVDrone.want = 'x' FPVDrone.inventoryMenu(0, ctx, { radio })\n"
-          + "if opts[1] then opts[1][2]() end\n"
+          + "__queued = nil if opts[1] then opts[1][2](getPlayer()) end local before = forgot\n"
+          + "if __queued then __queued:perform() end\n"
           + "__parked = '' FPVDrone.inventoryMenu(0, ctx, { radio })\n"
-          + "__letGo = #opts .. ' ' .. tostring(opts[1] and opts[1][1]) .. ' ' .. forgot .. ' ' .. tostring(FPVDrone.want)\n"
+          + "__letGo = #opts .. ' ' .. tostring(opts[1] and opts[1][1]) .. ' ' .. before .. ' ' .. forgot .. ' ' .. tostring(FPVDrone.want)\n"
           + "FPVDroneJ.forget = nil __flying = flew __parked = was", "letGo");
         Object letGo = rawget.invoke(env, "__letGo");
-        check("the transmitter's menu lets go of the connected drone, and is not there with none: " + letGo,
-                "1 UI_FPV_LetGo 1 nil".equals(String.valueOf(letGo)));
+        check("the transmitter's menu lets go of the connected drone after a moment, and is not there with none: " + letGo,
+                "1 UI_FPV_LetGo 0 1 nil".equals(String.valueOf(letGo)));
 
         // A key another mod hides from the game still flies the drone, read off the keyboard itself
         // (DVD 04.12.2026: Advanced Movement keeps Space, its jump, from the game, and Space never climbed).
@@ -918,6 +924,17 @@ public final class LuaSmokeTest {
                 if (java.util.regex.Pattern.compile("%\\d+%(?!%)").matcher(l).find()) bad.add(lang + ": " + l.trim());
         }
         check("no translation has a bare percent after an argument: " + bad, bad.isEmpty());
+
+        // DVD 04.12.2026, 724 more: what goes into an item's tooltip the game runs through getText a
+        // second time, as the hover is drawn, and a "%" there - even "%%", already made "%" - breaks it.
+        java.util.Set<String> hover = new java.util.TreeSet<>();
+        for (String lang : new String[] { "EN", "RU" }) {
+            Path f = root.resolve("mod/42/media/lua/shared/Translate").resolve(lang).resolve("UI.json");
+            for (String l : Files.readAllLines(f, StandardCharsets.UTF_8))
+                if (l.matches("\\s*\"UI_FPV_(PackLeft|PackOn|PackNone|ChargeOn)\".*")
+                        && java.util.regex.Pattern.compile("%(?!\\d)").matcher(l).find()) hover.add(lang + ": " + l.trim());
+        }
+        check("no text that goes into an item's tooltip has a percent sign: " + hover, hover.isEmpty());
 
         System.out.println("LuaSmokeTest: " + checks + " checks passed");
     }

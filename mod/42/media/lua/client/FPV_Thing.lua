@@ -499,12 +499,23 @@ end
 function FPVDrone.flyThis(item)
     if not item or FPVDroneJ.flying() then return end
     FPVDrone.want = idOf(item)
-    if lying and lying.id ~= FPVDrone.want then
+    -- Java may hold one connected that this side has no note of (lifted far off, a session
+    -- ago): asked only about `lying`, that one stayed and went up instead (DVD 04.12.2026).
+    local parked = ((FPVDroneJ.parkedAt and FPVDroneJ.parkedAt()) or "") ~= ""
+    if (lying and lying.id ~= FPVDrone.want) or (parked and not lying) then
         FPVDroneJ.forget()
         lying, placedAt, seen = nil, nil, false
         remember()
     end
     FPVDrone.goOut()
+end
+
+--- The drone in a hand, if there is one: that is the one meant when the drone is sent up.
+function FPVDrone.inHand(p)
+    local a, b = p:getPrimaryHandItem(), p:getSecondaryHandItem()
+    if ours(a) then return a end
+    if ours(b) then return b end
+    return nil
 end
 
 local function flyOption(context, item)
@@ -527,6 +538,20 @@ function FPVDrone.letGo()
     remember()
 end
 
+--- Not at once (DVD 04.12.2026): a moment of fiddling with the transmitter, with the bar over the head.
+ISFPVLetGo = ISBaseTimedAction:derive("ISFPVLetGo")
+function ISFPVLetGo:new(p)
+    local o = ISBaseTimedAction.new(self, p)
+    o.maxTime = 90
+    return o
+end
+function ISFPVLetGo:isValid() return not FPVDroneJ.flying() end
+function ISFPVLetGo:waitToStart() return false end
+function ISFPVLetGo:perform()
+    FPVDrone.letGo()
+    ISBaseTimedAction.perform(self)
+end
+
 local RADIOS = { ["Base.FPVController"] = true, ["Base.FPVControllerHeld"] = true }
 
 function FPVDrone.inventoryMenu(playerNum, context, items)
@@ -536,7 +561,8 @@ function FPVDrone.inventoryMenu(playerNum, context, items)
         local item = type(v) == "table" and v.items and v.items[1] or v
         if ours(item) then flyOption(context, item) return end
         if item and item.getFullType and RADIOS[item:getFullType()] and ((FPVDroneJ.parkedAt and FPVDroneJ.parkedAt()) or "") ~= "" then
-            context:addOption(getText("UI_FPV_LetGo"), nil, FPVDrone.letGo)
+            context:addOption(getText("UI_FPV_LetGo"), getPlayer(),
+                    function(p) ISTimedActionQueue.add(ISFPVLetGo:new(p)) end)
             return
         end
     end

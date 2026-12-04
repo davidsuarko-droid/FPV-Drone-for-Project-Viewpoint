@@ -16,7 +16,7 @@ import viewpoint.api.patch.HookCall;
 import viewpoint.api.patch.HookKind;
 
 /**
- * The pilot's hands are on the drone. Flown from the keyboard, W and Space and C are the drone's
+ * The pilot's hands are on the drone. Flown from the keyboard, W and Space and Ctrl are the drone's
  * and not the character's: without this the character walked off, shoved and crouched with every
  * key that flew. Everything the character does from a keyboard or a gamepad asks the game which of
  * the two it is listening to, and while the hands are busy the answer is neither.

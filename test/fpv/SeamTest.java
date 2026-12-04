@@ -272,7 +272,7 @@ public final class SeamTest {
         for (String c : locked) if (!learned.contains(c)) wrong.add("not in the magazine " + c);
         for (String f : called) if (!code.contains("function " + f + "(")) wrong.add("called " + f);
         check("the magazine teaches all " + locked.size() + " crafts to learn, a drone its own, and what a craft calls is there" + (wrong.isEmpty() ? "" : " - " + wrong),
-                wrong.isEmpty() && locked.size() >= 20 && called.size() == 2);
+                wrong.isEmpty() && locked.size() >= 15 && called.size() == 2);
         // Things the game uses up a bit at a time go in whole: without ItemCount "4 batteries" was
         // four goes of one battery (DVD 30.11.2026).
         List<String> partly = new ArrayList<>();
@@ -303,7 +303,7 @@ public final class SeamTest {
             for (String c : t.group(1).split(";")) if (asks.getOrDefault(c, 99) > mag.getValue()) steps.add(mag.getKey() + " teaches " + c);
         }
         check(asks.size() + " crafts ask a level and come on their own higher up, no magazine above its step" + (steps.isEmpty() ? "" : " - " + steps),
-                steps.isEmpty() && asks.size() >= 20);
+                steps.isEmpty() && asks.size() >= 15);
         // The bench's kits hand out things there are.
         String craft = Files.readString(lua.resolve(Path.of("client", "FPV_Craft.lua")));
         Set<String> kit = new LinkedHashSet<>();

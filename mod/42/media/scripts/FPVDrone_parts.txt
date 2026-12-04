@@ -78,39 +78,21 @@ module Base
         Tooltip = Tooltip_FPVPart,
     }
 
-    model FPVCameraTablas
+    model FPVCameraWhoop
     {
-        mesh = fpv/items/FPVCameraTablas,
+        mesh = fpv/items/FPVCameraWhoop,
         texture = fpv/fpv_drone,
         scale = 1.1,
     }
 
-    item FPVCameraTablas
+    item FPVCameraWhoop
     {
         DisplayCategory = Electronics,
         ItemType = base:normal,
-        DisplayName = Tablas camera,
-        Icon = FPVCameraTablas,
+        DisplayName = Tinywhoop camera,
+        Icon = FPVCameraWhoop,
         Weight = 0.01,
-        WorldStaticModel = FPVCameraTablas,
-        Tooltip = Tooltip_FPVPart,
-    }
-
-    model FPVCameraPillBody
-    {
-        mesh = fpv/items/FPVCameraPillBody,
-        texture = fpv/fpv_drone,
-        scale = 1.1,
-    }
-
-    item FPVCameraPillBody
-    {
-        DisplayCategory = Electronics,
-        ItemType = base:normal,
-        DisplayName = PillBody camera,
-        Icon = FPVCameraPillBody,
-        Weight = 0.01,
-        WorldStaticModel = FPVCameraPillBody,
+        WorldStaticModel = FPVCameraWhoop,
         Tooltip = Tooltip_FPVPart,
     }
 
@@ -132,39 +114,21 @@ module Base
         Tooltip = Tooltip_FPVPart,
     }
 
-    model FPVAntennaTablas
+    model FPVAntennaWhoop
     {
-        mesh = fpv/items/FPVAntennaTablas,
+        mesh = fpv/items/FPVAntennaWhoop,
         texture = fpv/fpv_drone,
         scale = 1.1,
     }
 
-    item FPVAntennaTablas
+    item FPVAntennaWhoop
     {
         DisplayCategory = Electronics,
         ItemType = base:normal,
-        DisplayName = Tablas antenna,
-        Icon = FPVAntennaTablas,
+        DisplayName = Tinywhoop antenna,
+        Icon = FPVAntennaWhoop,
         Weight = 0.01,
-        WorldStaticModel = FPVAntennaTablas,
-        Tooltip = Tooltip_FPVPart,
-    }
-
-    model FPVAntennaPillBody
-    {
-        mesh = fpv/items/FPVAntennaPillBody,
-        texture = fpv/fpv_drone,
-        scale = 1.1,
-    }
-
-    item FPVAntennaPillBody
-    {
-        DisplayCategory = Electronics,
-        ItemType = base:normal,
-        DisplayName = PillBody antenna,
-        Icon = FPVAntennaPillBody,
-        Weight = 0.01,
-        WorldStaticModel = FPVAntennaPillBody,
+        WorldStaticModel = FPVAntennaWhoop,
         Tooltip = Tooltip_FPVPart,
     }
 

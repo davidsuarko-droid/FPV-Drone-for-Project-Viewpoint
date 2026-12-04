@@ -39,8 +39,8 @@ module Base
         {
             item 1 [Base.FPVFrameTablas],
             item 4 [Base.FPVMotorWhoop],
-            item 1 [Base.FPVCameraTablas],
-            item 1 [Base.FPVAntennaTablas],
+            item 1 [Base.FPVCameraWhoop],
+            item 1 [Base.FPVAntennaWhoop],
             item 1 [Base.ElectronicsScrap],
             item 1 tags[base:screwdriver] mode:keep,
         }
@@ -65,8 +65,8 @@ module Base
         {
             item 1 [Base.FPVFramePillBody],
             item 4 [Base.FPVMotorWhoop],
-            item 1 [Base.FPVCameraPillBody],
-            item 1 [Base.FPVAntennaPillBody],
+            item 1 [Base.FPVCameraWhoop],
+            item 1 [Base.FPVAntennaWhoop],
             item 1 [Base.ElectronicsScrap],
             item 1 tags[base:screwdriver] mode:keep,
         }
@@ -148,7 +148,7 @@ module Base
         }
     }
 
-    craftRecipe MakeFPVCameraTablas
+    craftRecipe MakeFPVCameraWhoop
     {
         timedAction = MakingElectrical,
         time = 100,
@@ -166,33 +166,11 @@ module Base
         }
         outputs
         {
-            item 1 Base.FPVCameraTablas,
+            item 1 Base.FPVCameraWhoop,
         }
     }
 
-    craftRecipe MakeFPVCameraPillBody
-    {
-        timedAction = MakingElectrical,
-        time = 100,
-        NeedToBeLearn = true,
-        SkillRequired = Electricity:1,
-        AutoLearnAny = Electricity:3,
-        Tags = AnySurfaceCraft,
-        category = Electrical,
-        xpAward = Electricity:3,
-        inputs
-        {
-            item 1 [Base.PenLight;Base.CameraDisposable] mode:destroy flags[ItemCount],
-            item 1 [Base.ElectronicsScrap],
-            item 1 tags[base:screwdriver] mode:keep,
-        }
-        outputs
-        {
-            item 1 Base.FPVCameraPillBody,
-        }
-    }
-
-    craftRecipe MakeFPVAntennaTablas
+    craftRecipe MakeFPVAntennaWhoop
     {
         timedAction = MakingElectrical,
         time = 60,
@@ -209,28 +187,7 @@ module Base
         }
         outputs
         {
-            item 1 Base.FPVAntennaTablas,
-        }
-    }
-
-    craftRecipe MakeFPVAntennaPillBody
-    {
-        timedAction = MakingElectrical,
-        time = 60,
-        NeedToBeLearn = true,
-        SkillRequired = Electricity:1,
-        AutoLearnAny = Electricity:3,
-        Tags = AnySurfaceCraft,
-        category = Electrical,
-        xpAward = Electricity:3,
-        inputs
-        {
-            item 1 [Base.ElectricWire],
-            item 1 tags[base:pliers] mode:keep,
-        }
-        outputs
-        {
-            item 1 Base.FPVAntennaPillBody,
+            item 1 Base.FPVAntennaWhoop,
         }
     }
 
@@ -590,8 +547,8 @@ module Base
         {
             item 1 Base.FPVFrameTablas,
             item 4 Base.FPVMotorWhoop,
-            item 1 Base.FPVCameraTablas,
-            item 1 Base.FPVAntennaTablas,
+            item 1 Base.FPVCameraWhoop,
+            item 1 Base.FPVAntennaWhoop,
         }
     }
 
@@ -612,8 +569,8 @@ module Base
         {
             item 1 Base.FPVFramePillBody,
             item 4 Base.FPVMotorWhoop,
-            item 1 Base.FPVCameraPillBody,
-            item 1 Base.FPVAntennaPillBody,
+            item 1 Base.FPVCameraWhoop,
+            item 1 Base.FPVAntennaWhoop,
         }
     }
 }
