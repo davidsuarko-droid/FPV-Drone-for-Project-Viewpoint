@@ -10,7 +10,7 @@
  * Three steps of Electricity, as the game's own remote detonator does it: a magazine teaches the
  * recipe, a level is asked for all the same, and the recipe comes on its own higher up.
  *
- *   whoops and their parts, the pack, station, controller, goggles  Electricity 1, base magazine,    by itself at 3
+ *   whoops and their parts, controller, goggles                     Electricity 1, base magazine,    by itself at 3
  *   the 5" and its parts, motors out of a hair dryer                Electricity 3, advanced magazine, by itself at 6
  *   the Delivery 7" and its parts                                   Electricity 5, secret magazine,   by itself at 8
  *
@@ -231,52 +231,6 @@ module Base
         outputs
         {
             item 1 Base.FPVAntennaPillBody,
-        }
-    }
-
-    /* Packs come out flat: the station fills them. */
-    craftRecipe MakeFPVPackWhoop
-    {
-        timedAction = MakingElectrical,
-        time = 60,
-        NeedToBeLearn = true,
-        SkillRequired = Electricity:1,
-        AutoLearnAny = Electricity:3,
-        Tags = AnySurfaceCraft,
-        category = Electrical,
-        xpAward = Electricity:1,
-        inputs
-        {
-            item 1 [Base.Battery] mode:destroy flags[ItemCount],
-            item 1 [Base.DuctTape],
-        }
-        outputs
-        {
-            item 1 Base.FPVPackWhoop flags[HasNoUses],
-        }
-    }
-
-    /* What every drone needs and is made once: with the whoops, at the bottom. */
-    craftRecipe MakeFPVCharger
-    {
-        timedAction = MakingElectrical,
-        time = 200,
-        NeedToBeLearn = true,
-        SkillRequired = Electricity:1,
-        AutoLearnAny = Electricity:3,
-        Tags = AnySurfaceCraft,
-        category = Electrical,
-        xpAward = Electricity:5,
-        inputs
-        {
-            item 1 [Base.CarBatteryCharger],
-            item 1 [Base.ElectronicsScrap],
-            item 1 [Base.ElectricWire],
-            item 1 tags[base:screwdriver] mode:keep,
-        }
-        outputs
-        {
-            item 1 Base.FPVCharger,
         }
     }
 

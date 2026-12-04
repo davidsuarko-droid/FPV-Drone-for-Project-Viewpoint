@@ -461,21 +461,16 @@ public final class LuaSmokeTest {
                 + "local pack = FPVPack.takeOff(p, drone) "
                 + "local off = pack and pack:getFullType() == 'Base.FPVPack5' and math.abs(FPVPack.soc(pack) - 0.6) < 1e-9 and dmd.fpvNoPack == true and FPVPack.soc(drone) == nil "
                 + "local said = drone.tip and drone.tip:find('UI_FPV_PackNone') ~= nil and looks == 'FPVBleatleyBareParked' "
-                + "local powered = true local sq = { haveElectricity = function() return powered end } "
-                + "local cmd = {} local inside = { pack } local charger = { getFullType = function() return 'Base.FPVCharger' end, getModData = function() return cmd end, "
-                + "  getInventory = function() return { getItems = function() return { size = function() return #inside end, get = function(_, i) return inside[i + 1] end } end } end } "
-                + "local station = { getItem = function() return charger end, getSquare = function() return sq end } "
-                + "FPVPack.setSoc(pack, 0.2) FPVPack.chargeIn(station, 10) local idle = FPVPack.soc(pack) == 0.2 "
-                + "FPVPack.setOn(charger, true) FPVPack.chargeIn(station, 10) FPVPack.chargeIn(station, 11) local hour = math.abs(FPVPack.soc(pack) - 0.7) < 1e-9 "
-                + "powered = false FPVPack.chargeIn(station, 12) local dark = math.abs(FPVPack.soc(pack) - 0.7) < 1e-9 "
-                + "powered = true FPVPack.chargeIn(station, 14) local full = FPVPack.soc(pack) == 1 and not FPVPack.isOn(charger) "
-                + "local accepts = FPVPack.acceptCharger(nil, pack) and not FPVPack.acceptCharger(nil, drone) "
+                + "local wmd = { fpvSoc = 0.4 } local whoop = { getFullType = function() return 'Base.FPVTablas' end, getModData = function() return wmd end, setTooltip = function() end, "
+                + "  setWorldStaticModel = function() end, setStaticModel = function() end } "
+                + "local cell = FPVPack.takeOff(p, whoop) "
+                + "local battery = cell and cell:getFullType() == 'Base.Battery' and math.abs(FPVPack.soc(cell) - 0.4) < 1e-9 and cell.tip == nil "
                 + "FPVPack.setSoc(pack, 0.3) FPVPack.putOn(p, drone, pack) "
                 + "local on = dmd.fpvNoPack == nil and math.abs(dmd.fpvSoc - 0.3) < 1e-9 and dmd.fpvPackDirty == true and looks == 'FPVBleatleyParked' "
                 + "local bcWas = BC BC = { isBattery = function() return false end } local friends = FPVPack.befriendBatteryCharger() and BC.isBattery(pack) and not BC.isBattery(drone) BC = bcWas "
-                + "__pack = (off and said and idle and hour and dark and full and accepts and on and friends) and 1 or 0 "
-                + "if __pack == 0 then print('pack:', off, said, idle, hour, dark, full, accepts, on, friends) end", "pack");
-        check("a pack comes off with what it had, fills in a station with power, goes back on, and the Battery Charger takes it",
+                + "__pack = (off and said and battery and on and friends) and 1 or 0 "
+                + "if __pack == 0 then print('pack:', off, said, battery, on, friends) end", "pack");
+        check("a pack comes off with what it had, a Tinywhoop's is the game's battery, goes back on, and the Battery Charger takes it",
                 is("__pack", 1));
         // The Looks menu (DVD 28.11.2026): colours on the drone, offered from the menu, factory again.
         run("local md = {} local floor local drone = { getFullType = function() return 'Base.FPVTablas' end, getModData = function() return md end, "
@@ -943,7 +938,7 @@ public final class LuaSmokeTest {
                parse = sp.getMethod("parse", String.class);
         java.lang.reflect.Field type = block.getField("type"), id = block.getField("id"), children = block.getField("children");
         java.util.Set<String> defined = new java.util.TreeSet<>(), notModules = new java.util.TreeSet<>(),
-                missing = new java.util.TreeSet<>();
+                missing = new java.util.TreeSet<>(), carBatteries = new java.util.TreeSet<>();
         StringBuilder all = new StringBuilder();
         try (var files = Files.list(dir)) {
             for (Path f : (Iterable<Path>) files.filter(p -> p.toString().endsWith(".txt"))::iterator) {
@@ -953,8 +948,13 @@ public final class LuaSmokeTest {
                     for (Object top : (java.util.List<Object>) children.get(parse.invoke(null, t))) {
                         if (!"module".equals(type.get(top))) { notModules.add(f.getFileName() + ": " + type.get(top)); continue; }
                         if (!"Base".equals(id.get(top))) continue;
-                        for (Object o : (java.util.List<Object>) children.get(top))
-                            if ("item".equals(type.get(o))) defined.add((String) id.get(o));
+                        for (Object o : (java.util.List<Object>) children.get(top)) {
+                            if (!"item".equals(type.get(o))) continue;
+                            defined.add((String) id.get(o));
+                            Object tags = block.getMethod("getValue", String.class).invoke(o, "Tags");
+                            if (tags != null && String.valueOf(tags.getClass().getMethod("getValue").invoke(tags)).contains("base:carbattery"))
+                                carBatteries.add((String) id.get(o));
+                        }
                     }
                 }
             }
@@ -963,6 +963,10 @@ public final class LuaSmokeTest {
         var ref = java.util.regex.Pattern.compile("Base\\.(FPV\\w+)").matcher(all);
         while (ref.find()) if (!defined.contains(ref.group(1))) missing.add(ref.group(1));
         check("every Base.FPV thing the scripts name is an item in module Base, missing: " + missing, missing.isEmpty());
+        // DVD 04.12.2026: the packs charge in the game's own car battery charger, which takes what
+        // is tagged a car battery - and nothing else of ours is, so no car takes a drone's pack.
+        check("the 5\" and Delivery packs, and only they, are car batteries to the game's charger: " + carBatteries,
+                carBatteries.equals(java.util.Set.of("FPVPack5", "FPVPack7")));
     }
 
     /**

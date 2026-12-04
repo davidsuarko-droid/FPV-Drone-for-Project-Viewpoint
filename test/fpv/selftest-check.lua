@@ -87,7 +87,7 @@ local clean = FPVSelfTest.failed == 0 and not FPVSelfTest.running
     and string.find(good, "ok repair FPVBleatley", 1, true) ~= nil
     and string.find(good, "ok DismantleFPVDelivery7", 1, true) ~= nil
     and string.find(good, "AssembleFPVTablas: %d+ ms, longest frame 150 ms LAG") ~= nil
-    and string.find(good, "done: 46 of 46", 1, true) ~= nil
+    and string.find(good, "done: 44 of 44", 1, true) ~= nil
 
 local bad = run(world({ MakeFPVCamera = true }))
 local stops = string.find(bad, "FAIL MakeFPVCamera", 1, true) ~= nil

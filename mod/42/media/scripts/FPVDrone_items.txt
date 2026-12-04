@@ -186,28 +186,17 @@ module Base
         scale = 0.9,
     }
 
-    model FPVPackWhoopParked
-    {
-        mesh = fpv/gear/Battery_Whoop,
-        texture = fpv/fpv_drone,
-        scale = 1.1,
-    }
-
-    model FPVPackWhoopHeld
-    {
-        mesh = fpv/gear/Battery_Whoop,
-        texture = fpv/fpv_drone,
-        scale = 1.1,
-    }
-
     /* The drone's pack, off the drone (DVD 28.11.2026): charged on its own, put back on. Its charge
-     * is the game's own drainable bar, like its batteries' (FPV_Pack.lua). */
+     * is the game's own drainable bar, like its batteries' (FPV_Pack.lua). Tagged a car battery, so
+     * the game's own car battery charger takes it (DVD 04.12.2026: no station of our own). A car
+     * takes only its own types, not this tag. A Tinywhoop flies on the game's own battery. */
     item FPVPack5
     {
         DisplayCategory = Electronics,
         ItemType = base:drainable,
         UseDelta = 0.01,
         UseWhileEquipped = false,
+        Tags = base:carbattery,
         cantBeConsolided = true,
         DisplayName = FPV pack 4S,
         Icon = FPVBatteryBleatley,
@@ -217,27 +206,13 @@ module Base
         Tooltip = Tooltip_FPVPack5,
     }
 
-    item FPVPackWhoop
-    {
-        DisplayCategory = Electronics,
-        ItemType = base:drainable,
-        UseDelta = 0.01,
-        UseWhileEquipped = false,
-        cantBeConsolided = true,
-        DisplayName = FPV pack 1S,
-        Icon = FPVBatteryWhoop,
-        WorldStaticModel = FPVPackWhoopParked,
-        StaticModel = FPVPackWhoopHeld,
-        Weight = 0.05,
-        Tooltip = Tooltip_FPVPackWhoop,
-    }
-
     item FPVPack7
     {
         DisplayCategory = Electronics,
         ItemType = base:drainable,
         UseDelta = 0.01,
         UseWhileEquipped = false,
+        Tags = base:carbattery,
         cantBeConsolided = true,
         DisplayName = FPV pack 6S,
         Icon = FPVBatteryDelivery7,
@@ -245,30 +220,6 @@ module Base
         StaticModel = FPVPack7Held,
         Weight = 0.6,
         Tooltip = Tooltip_FPVPack7,
-    }
-
-    /* A charging station for the packs (DVD 28.11.2026): put on the floor, packs in, switched on,
-     * and they fill while there is power (FPV_Pack.lua). The modeller's own LiPo charger (gear/FPVCharger). */
-    model FPVChargerParked
-    {
-        mesh = fpv/gear/FPVCharger,
-        texture = fpv/fpv_drone,
-        scale = 0.9,
-    }
-
-    item FPVCharger
-    {
-        DisplayCategory = Electronics,
-        ItemType = base:container,
-        DisplayName = FPV charger,
-        Icon = FPVCharger,
-        Weight = 1.5,
-        Capacity = 2,
-        WeightReduction = 0,
-        CanHaveHoles = false,
-        AcceptItemFunction = FPVPack.acceptCharger,
-        WorldStaticModel = FPVChargerParked,
-        Tooltip = Tooltip_FPVCharger,
     }
 
     item FPVBleatley
@@ -305,7 +256,7 @@ module Base
         Icon = FPVMagazine,
         BoredomChange = -20,
         StressChange = -15,
-        LearnedRecipes = AssembleFPVTablas;AssembleFPVPillBody;MakeFPVFrameTablas;MakeFPVFramePillBody;DismantleForFPVMotorWhoop;MakeFPVCameraTablas;MakeFPVCameraPillBody;MakeFPVAntennaTablas;MakeFPVAntennaPillBody;MakeFPVPackWhoop;MakeFPVCharger;MakeFPVController;MakeFPVGoggles,
+        LearnedRecipes = AssembleFPVTablas;AssembleFPVPillBody;MakeFPVFrameTablas;MakeFPVFramePillBody;DismantleForFPVMotorWhoop;MakeFPVCameraTablas;MakeFPVCameraPillBody;MakeFPVAntennaTablas;MakeFPVAntennaPillBody;MakeFPVController;MakeFPVGoggles,
         StaticModel = Magazine,
         WorldStaticModel = FPVMagazineGround,
         Tags = base:magazine,

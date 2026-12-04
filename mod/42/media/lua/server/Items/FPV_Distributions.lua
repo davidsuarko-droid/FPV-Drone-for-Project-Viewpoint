@@ -24,7 +24,7 @@ require "Items/ProceduralDistributions"
 
 FPVLoot = {
     ElectronicStoreMisc = {
-        FPVPack5 = 4, FPVPackWhoop = 4, FPVPack7 = 2, FPVCharger = 2,
+        FPVPack5 = 4, FPVPack7 = 2,
         FPVMotor5 = 1, FPVMotorWhoop = 1,
         FPVCamera = 3, FPVCameraTablas = 1, FPVCameraPillBody = 1,
         FPVAntenna = 3, FPVAntennaTablas = 1, FPVAntennaPillBody = 1, FPVAntennaLong = 0.3,
@@ -34,23 +34,23 @@ FPVLoot = {
         FPVTablas = 1, FPVPillBody = 1,
     },
     StoreShelfElectronics = {
-        FPVTablas = 1, FPVPillBody = 1, FPVPackWhoop = 3, FPVPack5 = 2, FPVCharger = 1,
+        FPVTablas = 1, FPVPillBody = 1, FPVPack5 = 2,
         FPVController = 1, FPVGoggles = 1,
     },
     GigamartHouseElectronics = {
-        FPVTablas = 1, FPVPillBody = 1, FPVPackWhoop = 3, FPVPack5 = 2, FPVCharger = 1,
+        FPVTablas = 1, FPVPillBody = 1, FPVPack5 = 2,
         FPVController = 1, FPVGoggles = 1,
     },
     CrateElectronics = {
         FPVMotor5 = 1, FPVMotorWhoop = 1, FPVCamera = 2, FPVAntenna = 2,
-        FPVPack5 = 2, FPVPackWhoop = 2, FPVPack7 = 1, FPVCharger = 1,
+        FPVPack5 = 2, FPVPack7 = 1,
     },
     GarageTools = {
         FPVBleatley = 0.3, FPVDelivery7 = 0.1, FPVFrameBleatley = 0.5, FPVMotor5 = 0.5, FPVPack5 = 1,
         FPVController = 0.3, FPVGoggles = 0.3, FPVMagazine = 0.5, FPVMagazineAdvanced = 0.2,
     },
-    CrateToys = { FPVTablas = 1, FPVPillBody = 1, FPVPackWhoop = 2 },
-    GigamartToys = { FPVTablas = 1, FPVPillBody = 1, FPVPackWhoop = 2 },
+    CrateToys = { FPVTablas = 1, FPVPillBody = 1 },
+    GigamartToys = { FPVTablas = 1, FPVPillBody = 1 },
     ElectronicStoreMagazines = { FPVMagazine = 4, FPVMagazineAdvanced = 1.5, FPVMagazineSecret = 0.4 },
     BookstoreHobbies = { FPVMagazine = 2, FPVMagazineAdvanced = 0.8, FPVMagazineSecret = 0.2 },
     MagazineRackMixed = { FPVMagazine = 0.5, FPVMagazineAdvanced = 0.2 },

@@ -359,7 +359,7 @@ end)
 -- ---------------------------------------------------------------- the bench
 
 --- Everything there is, into the pilot's own inventory.
-FPVWear.ALL = { "FPVBleatley", "FPVTablas", "FPVPillBody", "FPVDelivery7", "FPVPack5", "FPVPackWhoop", "FPVPack7", "FPVCharger",
+FPVWear.ALL = { "FPVBleatley", "FPVTablas", "FPVPillBody", "FPVDelivery7", "FPVPack5", "FPVPack7", "CarBatteryCharger", "Battery",
                 "FPVMotor5", "FPVMotorWhoop", "FPVCamera", "FPVCameraTablas", "FPVCameraPillBody", "FPVAntenna", "FPVAntennaTablas", "FPVAntennaPillBody", "FPVFrameBleatley", "FPVFrameDelivery7", "FPVFrameTablas", "FPVFramePillBody", "FPVGoggles", "FPVController",
                 "FPVModuleGreen", "FPVModuleYellow", "FPVModuleRed", "FPVModuleBlue", "FPVMagazine", "FPVMagazineAdvanced", "FPVMagazineSecret", "FPVAntennaLong" }
 FPVWear.CARGO = { "Base.PipeBomb", "Base.Aerosolbomb", "Base.FlameTrap", "Base.Molotov", "Base.Firecracker",

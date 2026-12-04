@@ -15,23 +15,18 @@
      charge is the game's own bar. Putting one on marks the drone fpvPackDirty, and FPV_Thing
      hands the charge to Java before it next goes up.
 
-     Charged in a charging station on the floor, switched on, where there is power: ours
-     (Base.FPVCharger), or the Battery Charger mod's, which takes our packs as it takes the
-     game's batteries (DVD 28.11.2026: a station, and compatible with the one in the mod list).
+     A Tinywhoop flies on the game's own battery (DVD 04.12.2026: nothing of its own to guess at).
+     The 5" and Delivery packs are tagged car batteries, so the game's own car battery charger
+     charges them; the Battery Charger mod's stations take them too.
 ]]
 
 FPVPack = FPVPack or {}
 
 --- Which pack each drone takes.
-FPVPack.FOR = { ["Base.FPVBleatley"] = "Base.FPVPack5", ["Base.FPVTablas"] = "Base.FPVPackWhoop",
-                ["Base.FPVPillBody"] = "Base.FPVPackWhoop", ["Base.FPVDelivery7"] = "Base.FPVPack7" }
-FPVPack.PACKS = { ["Base.FPVPack5"] = true, ["Base.FPVPackWhoop"] = true, ["Base.FPVPack7"] = true }
-
---- Game hours for a flat pack to fill in our station: a balance charger at about one C.
-FPVPack.HOURS = { ["Base.FPVPackWhoop"] = 1, ["Base.FPVPack5"] = 2, ["Base.FPVPack7"] = 3 }
-FPVPack.CHARGER = "Base.FPVCharger"
---- How far round the pilot stations are looked for, and how many hours away are made up.
-FPVPack.RADIUS, FPVPack.CATCHUP = 30, 48
+FPVPack.FOR = { ["Base.FPVBleatley"] = "Base.FPVPack5", ["Base.FPVTablas"] = "Base.Battery",
+                ["Base.FPVPillBody"] = "Base.Battery", ["Base.FPVDelivery7"] = "Base.FPVPack7" }
+--- Our own packs: the ones whose hover text is ours. A battery is the game's.
+FPVPack.PACKS = { ["Base.FPVPack5"] = true, ["Base.FPVPack7"] = true }
 
 local function isDrone(item) return item and FPVPack.FOR[item:getFullType()] ~= nil end
 local function isPack(item) return item and FPVPack.PACKS[item:getFullType()] == true end
@@ -39,13 +34,13 @@ local function pct(soc) return math.floor((soc or 1) * 100 + 0.5) end
 
 --- How full: a pack's charge, a drone's pack, or nil for a drone without one.
 function FPVPack.soc(item)
-    if isPack(item) then
-        local ok, v = pcall(function() return item:getCurrentUsesFloat() end)
-        return ok and v or 1
+    if isDrone(item) then
+        local md = item:getModData()
+        if md.fpvNoPack then return nil end
+        return md.fpvSoc or 1
     end
-    local md = item:getModData()
-    if md.fpvNoPack then return nil end
-    return md.fpvSoc or 1
+    local ok, v = pcall(function() return item:getCurrentUsesFloat() end)
+    return ok and v or 1
 end
 
 function FPVPack.setSoc(pack, soc)
@@ -71,13 +66,6 @@ function FPVPack.describe(item)
         return
     end
     item:setTooltip(table.concat(parts, " "))
-end
-
---- Power where this square is: a generator's, or the grid's inside a building.
-function FPVPack.powered(sq)
-    if not sq then return false end
-    local ok, on = pcall(function() return sq:haveElectricity() or (sq:hasGridPower() and sq:getRoom() ~= nil) end)
-    return ok and on == true
 end
 
 -- ---------------------------------------------------------------- off and on
@@ -132,65 +120,6 @@ function ISFPVPack:perform()
 end
 
 -- ---------------------------------------------------------------- charging
-
-local function isCharger(item) return item and item:getFullType() == FPVPack.CHARGER end
-
---- What a station will take: our packs, and nothing else.
-FPVPack.acceptCharger = function(container, item) return isPack(item) end
-
-function FPVPack.isOn(item) return item:getModData().fpvOn == true end
-
-function FPVPack.setOn(item, on)
-    item:getModData().fpvOn = on and true or nil
-    item:getModData().fpvLast = nil
-end
-
---- One station on the floor: time since it was last looked at, the packs in it filled by that.
---- It switches itself off when everything in it is full, like the game's washing machine.
-function FPVPack.chargeIn(wobj, now)
-    local item = wobj:getItem()
-    local md = item:getModData()
-    if not FPVPack.isOn(item) then md.fpvLast = nil return end
-    local last = md.fpvLast or now
-    md.fpvLast = now
-    if not FPVPack.powered(wobj:getSquare()) then return end
-    local hours = math.min(FPVPack.CATCHUP, now - last)
-    if hours <= 0 then return end
-    local items = item:getInventory():getItems()
-    local filling = false
-    for i = 0, items:size() - 1 do
-        local pk = items:get(i)
-        if isPack(pk) then
-            local v = math.min(1, FPVPack.soc(pk) + hours / (FPVPack.HOURS[pk:getFullType()] or 2))
-            FPVPack.setSoc(pk, v)
-            if v < 1 then filling = true end
-        end
-    end
-    if not filling then FPVPack.setOn(item, false) end
-end
-
---- Every station round the pilot, every ten minutes of game time.
-function FPVPack.chargeTick()
-    local p = getPlayer()
-    if not p then return end
-    local now = getGameTime():getWorldAgeHours()
-    local cell = getCell()
-    local px, py, pz = math.floor(p:getX()), math.floor(p:getY()), math.floor(p:getZ())
-    for z = pz - 1, pz + 1 do
-        for x = px - FPVPack.RADIUS, px + FPVPack.RADIUS do
-            for y = py - FPVPack.RADIUS, py + FPVPack.RADIUS do
-                local sq = cell:getGridSquare(x, y, z)
-                local wobs = sq and sq:getWorldObjects()
-                if wobs and wobs:size() > 0 then
-                    for i = 0, wobs:size() - 1 do
-                        local o = wobs:get(i)
-                        if isCharger(o.getItem and o:getItem()) then FPVPack.chargeIn(o, now) end
-                    end
-                end
-            end
-        end
-    end
-end
 
 --- The Battery Charger mod (Fingolfin) charges what BC.isBattery says is a battery, as a drainable
 --- item - which our packs are. Asked to, it takes them in and fills them in its own eight hours.
@@ -249,15 +178,6 @@ function FPVPack.packMenu(p, context, pack)
     FPVPack.describe(pack)
 end
 
---- On a station on the floor: switch it on or off, and say why it would not charge.
-function FPVPack.chargerMenu(p, context, wobj)
-    local item = wobj:getItem()
-    local on = FPVPack.isOn(item)
-    local opt = context:addOption(getText(on and "UI_FPV_ChargerOff" or "UI_FPV_ChargerOn"), item,
-        function(it) FPVPack.setOn(it, not FPVPack.isOn(it)) end)
-    if not on and not FPVPack.powered(wobj:getSquare()) then cannot(opt, getText("UI_FPV_PackNoPower")) end
-end
-
 function FPVPack.inventoryMenu(playerNum, context, items)
     if FPVDroneJ.flying() then return end
     local p = getPlayer()
@@ -276,7 +196,6 @@ function FPVPack.worldMenu(playerNum, context, worldobjects, test)
         local o = objs:get(i)
         local it = o.getItem and o:getItem()
         if isDrone(it) then FPVPack.droneMenu(getPlayer(), context, it) end
-        if isCharger(it) then FPVPack.chargerMenu(getPlayer(), context, o) end
     end
 end
 
@@ -296,4 +215,3 @@ FPVHook.on("OnGameStart", "FPV_Pack.OnGameStart", function()
     pcall(FPVPack.describeAll, getPlayer())
     pcall(FPVPack.befriendBatteryCharger)
 end)
-FPVHook.on("EveryTenMinutes", "FPV_Pack.EveryTenMinutes", function() pcall(FPVPack.chargeTick) end)
