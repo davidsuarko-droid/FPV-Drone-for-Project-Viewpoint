@@ -331,10 +331,10 @@ public final class LuaSmokeTest {
                 + "FPVWear.out(function() went = went + 10 end, { kind = 'whoop', side = 'L' }) "
                 + "local thrown = __anims:find('FPV_Start') ~= nil and __anims:find('FPV_LaunchWhoop') == nil and went == 0 "
                 + "a:animEvent('FPV_goggles_closed') local once = went == 1 and eyes == true now = 3400 a:update() "
-                + "local flying = went == 1 FPVDroneJ.eyes = eyesWas "
+                + "local flying = went == 1 eyes = nil "
                 + "a:perform() FPVWear.action = nil __anims = '' went = 0 now = 10000 "
                 + "FPVWear.out(function() went = went + 1 end, { kind = 'place5', side = 'R' }) a = __queued a:start() "
-                + "now = 11600 a:update() local placed = went == 1 and __anims:find('FPV_Place5R FPV_Start') ~= nil "
+                + "now = 11600 a:update() local placed = went == 1 and __anims:find('FPV_Place5R FPV_Start') ~= nil and eyes == true FPVDroneJ.eyes = eyesWas "
                 + "a:perform() FPVWear.action = nil went = 0 now = 20000 "
                 + "FPVWear.out(function() went = went + 1 end, { kind = 'place5', side = 'R' }) a = __queued a:start() a:stop() "
                 + "now = 30000 for _, h in ipairs(__handlers) do if h.name == 'OnTick' then pcall(h.fn) end end "
@@ -342,7 +342,7 @@ public final class LuaSmokeTest {
                 + "local after = __anims FPVWear.action = nil FPVWear.missing, getPlayer, getTimestampMs = was, player, clock __anims = animsWas "
                 + "__launch = (thrown and once and flying and placed and stopped) and 1 or 0 "
                 + "if __launch == 0 then print('launch:', thrown, once, flying, placed, stopped, after) end", "launch");
-        check("a whoop goes up off the palm as the goggles come down and a 5\" is put down first, once, even pressed twice, not at all if stopped",
+        check("a whoop goes up off the palm as the goggles come down and a 5\" is put down first and the picture goes to it at once, once, even pressed twice, not at all if stopped",
                 is("__launch", 1));
         check("on, flying, off, and it ends: " + rawget.invoke(env, "__anims"),
                 "FPV_Start FPV_PilotActive FPV_Stop ".equals(rawget.invoke(env, "__anims")) && is("__completed", 1));
@@ -852,7 +852,7 @@ public final class LuaSmokeTest {
                 "  local o = FPVOsd:new() o:initialise() o:instantiate() o.width, o.height = 1920, 1080 o:render()",
                 "  return seen",
                 "end",
-                "local fly = { flying = 1, armed = 1, angle = 0, crashed = 0, armWait = 0, armNear = 0, fuse = -1, lit = 0 }",
+                "local fly = { flying = 1, armed = 1, angle = 0, crashed = 0, armWait = 0, armNear = 0, fuse = -1, lit = 0, eyes = 1 }",
                 "local function with(t) local c = {} for k, v in pairs(fly) do c[k] = v end for k, v in pairs(t) do c[k] = v end return frame(c) end",
                 "local bare = with({ payload = 0, kind = 0 })",
                 "local hung = with({ payload = 1, kind = 1, armWait = 3, armNear = 2 })",
@@ -868,6 +868,35 @@ public final class LuaSmokeTest {
                 "FPVDroneJ.telemetry, FPVGlyph.ready, FPVGlyph.draw = was, ready, draw"), "bomb");
         check("the Payload over the mode, white hung and red live, and no seconds", is("__bomb", 1));
         check("and none of it is written across the line below", is("__rows", 1));
+
+        // The readings over the drone's picture only, and that picture coming in through a
+        // moment of static (DVD 05.12.2026: the pilot seen from behind with the whole OSD on).
+        run(String.join("\n",
+                "local was, ready, draw, clock = FPVDroneJ.telemetry, FPVGlyph.ready, FPVGlyph.draw, getTimestampMs",
+                "local names, vals = {'" + String.join("','", Drone.fieldNames()) + "'}, {}",
+                "for v in string.gmatch(was(), '([^,]+)') do if #vals < #names then table.insert(vals, v) end end",
+                "local now, glyphs, snow = 1000, 0, 0",
+                "getTimestampMs = function() return now end",
+                "FPVGlyph.ready = function() return true end",
+                "FPVGlyph.draw = function() glyphs = glyphs + 1 end",
+                "local o = FPVOsd:new() o:initialise() o:instantiate() o.width, o.height = 1920, 1080",
+                "o.drawRect = function(_, x, y, w, h, a, r) if r == 0.06 and a > 0 then snow = snow + 1 end end",
+                "local function frame(eyes)",
+                "  glyphs, snow = 0, 0",
+                "  local l = {}",
+                "  for i, n in ipairs(names) do l[i] = tostring(n == 'eyes' and eyes or (n == 'flying' and 1) or vals[i]) end",
+                "  FPVDroneJ.telemetry = function() return table.concat(l, ',') .. ',ok' end",
+                "  o:render()",
+                "  return glyphs, snow",
+                "end",
+                "local g0, s0 = frame(0)",
+                "local g1, s1 = frame(1)",
+                "now = now + FPVOsd.FEED_MS + 10",
+                "local g2, s2 = frame(1)",
+                "__feed = g0 .. ' ' .. s0 .. ' ' .. (g1 > 0 and 'on' or 'off') .. ' ' .. (s1 > 0 and 'snow' or 'clear') .. ' ' .. s2",
+                "FPVDroneJ.telemetry, FPVGlyph.ready, FPVGlyph.draw, getTimestampMs = was, ready, draw, clock"), "feed");
+        check("no readings until the picture is the drone's, then static that is gone in half a second: " + rawget.invoke(env, "__feed"),
+                "0 0 on snow 0".equals(rawget.invoke(env, "__feed")));
         check("the goggles draw a frame outside the game",
                 Boolean.TRUE.equals(rawget.invoke(env, "__osdDrawn")));
 
@@ -1047,6 +1076,10 @@ public final class LuaSmokeTest {
         // ground, and the half that does nothing is not the half that breaks.
         String line = Drone.telemetry().replace("'", " ");
         if (line.startsWith("0,")) line = "1," + line.substring(2);
+        // And the picture the drone's own: until it is, the goggles draw nothing at all.
+        String[] f = line.split(",", -1);
+        f[Drone.fieldNames().indexOf("eyes")] = "1";
+        line = String.join(",", f);
         return "__flying = true __parked = '1234.500,5678.250,0,90,10.0,20.0,30.0,0.010'\n"
              + "FPVDroneJ = setmetatable({\n"
              + "  ready = function() return true end,\n"

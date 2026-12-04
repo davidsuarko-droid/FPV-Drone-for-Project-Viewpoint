@@ -115,8 +115,10 @@ function ISFPVPilot:letGo()
     if self.gone then return end
     self.gone = true
     pcall(function() self:setOverrideHandModels(nil, nil) end)
-    -- Up it goes, and the picture stays the character's until the goggles come down.
-    pcall(function() FPVDroneJ.eyes(false) end)
+    -- Up it goes, and the picture goes with it at once. It used to stay the character's until
+    -- the goggles came down: a second of the pilot from behind with the drone's readings drawn
+    -- over him (DVD 05.12.2026: "лучше сразу на дрона").
+    pcall(function() FPVDroneJ.eyes(true) end)
     if outAt then
         local go = outAt.go
         outAt = nil

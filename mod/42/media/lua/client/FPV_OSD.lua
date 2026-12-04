@@ -102,6 +102,8 @@ local lastSquare
 --- picture is drawn - and kept here, next to the other thing the render loop owns, because a
 --- variable declared far from its use is how three of them got deleted by patches.
 local smashFlash = 0
+--- When the picture became the drone's, for the static it comes in through; nil while it is not.
+local feedFrom
 
 -- ---------------------------------------------------------------- telemetry
 
@@ -116,7 +118,7 @@ local FIELDS = {
     "sig", "time", "dist", "wind", "wx", "wy", "wlevel",
     "clear", "hit", "hitX", "hitY", "hitKph", "m1", "m2", "m3", "m4", "motorC",
     "drift", "sRoll", "sPitch", "sYaw", "homeDeg", "smashed", "radio", "windDeg",
-    "payload", "armWait", "armNear", "kind", "fuse", "lit",
+    "payload", "armWait", "armNear", "kind", "fuse", "lit", "eyes",
 }
 
 --- Split on commas. The pattern always eats the comma, so every step moves forward: a pattern
@@ -643,6 +645,14 @@ function FPVOsd:render()
     -- the radio up lives in its own window now (F10), so it has no business on the flying
     -- screen - and the corner it took is the corner the game keeps its own things in.
     if not flying then return end
+    -- Over the drone's picture and nothing else. Flying is not enough: the drone is up a moment
+    -- before the camera is its own, and in that moment the readings sat over the pilot seen from
+    -- behind (DVD 05.12.2026).
+    if (T.eyes or 0) ~= 1 then
+        feedFrom = nil
+        return
+    end
+    feedFrom = feedFrom or getTimestampMs()
 
     local w, h = self.width, self.height
     local cx, cy = w / 2, h / 2
@@ -1068,6 +1078,25 @@ function FPVOsd:render()
     -- flown, and the flight is of the previous jar because the game was never restarted. The
     -- number changes with every commit, so one glance settles it.
     self:text("v" .. tostring(FPVDroneJ.version()), 40, line)
+    self:static(w, h)
+end
+
+--- The picture coming in: static over everything as the feed locks, the way analogue goggles
+--- show it, gone in under half a second so it reads as "on" and not as a fault (DVD 05.12.2026).
+--- Not random: the bars move with the clock, as the glass flash does, so a replay is the same.
+FPVOsd.FEED_MS = 450
+function FPVOsd:static(w, h)
+    local t = (getTimestampMs() - (feedFrom or 0)) / FPVOsd.FEED_MS
+    if t >= 1 or t < 0 then return end
+    local a = (1 - t) * (1 - t)
+    self:drawRect(0, 0, w, h, a * 0.95, 0.06, 0.06, 0.06)
+    local bar = math.max(2, math.floor(h / 160))
+    local k = math.floor(getTimestampMs() / 16)
+    for i = 1, 60 do
+        local y = (i * 131 + k * 977) % math.max(1, h - bar)
+        local g = 0.35 + ((i * 37 + k * 53) % 60) / 100
+        self:drawRect(0, y, w, bar, a * 0.8, g, g, g)
+    end
 end
 
 -- ---------------------------------------------------------------- input and noise

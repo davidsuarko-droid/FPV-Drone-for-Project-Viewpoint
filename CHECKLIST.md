@@ -93,6 +93,7 @@
 | О11 | Над режимом название груза: белое, когда висит, красное, когда активно; без секунд (только BURNS у горящего) | 🔧 | `FPV_OSD.lua#render` «the Payload over the mode, white hung and red live, and no seconds» «and none of it is written across the line below» |
 | О12 | Посередине экрана, под перекрестием, нет пустой полоски | 🔧 27.11: это была шкала действия «пилотирую» — у бесконечного действия она пустая | `FPV_Wear.lua#new` |
 | О13 | Наклон камеры и FOV запоминаются для каждого вида дрона отдельно: Tinywhoop, 5", Delivery 7". Поставил 35 на 5" — следующий 5" взлетает с 35, даже новый | ❔ | `FPV_Thing.lua#restoreCamera` «each kind of drone keeps its own camera» |
+| О14 | Взлёт: экран очков только поверх картинки с дрона — персонажа со спины с интерфейсом дрона не видно; 5" положил на пол — картинка сразу с дрона; картинка появляется из короткого шума, меньше полсекунды | 🔧 05.12: сначала персонаж от третьего лица со всем интерфейсом (DVD) | `FPV_OSD.lua#render` `FPV_OSD.lua#static` `FPV_Wear.lua#letGo` `Drone.java#telemetry` «no readings until the picture is the drone's» «the picture goes to it at once» |
 
 ## Звук
 

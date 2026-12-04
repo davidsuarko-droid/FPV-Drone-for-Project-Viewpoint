@@ -3003,6 +3003,10 @@ public final class Drone {
         add(b, "kind", payload > 0 ? charge.kind : 0);      // what hangs there, Payload.KINDS
         add(b, "fuse", payload > 0 ? charge.fuse : -1);     // seconds it has left, or -1
         add(b, "lit", payload > 0 && charge.lit() ? 1 : 0);
+        // Whether the picture is the drone's yet: the readings belong over its picture and over
+        // nothing else (DVD 05.12.2026: the pilot from behind, with the whole OSD over him).
+        // The bench's view from outside counts - it is there to read them.
+        add(b, "eyes", watch || (eyesOn && claim != null && claim.held()) ? 1 : 0);
         b.append(',').append(status.replace(',', ' '));   // the status has no name: it is the rest
         namesTaken = true;
         return b.toString();
