@@ -1769,6 +1769,7 @@ public final class Drone {
         flightSeconds = 0;
         topKph = 0; scrubs = 0; groundings = 0; onGround = false;
         signal = 1;
+        worldLeft = 1;
         flying = true;
         restoreFrames = 0;
         status = "on the ground";
@@ -2351,9 +2352,6 @@ public final class Drone {
         if (signal <= 0) status = "no signal";
     }
 
-    /** How far ahead to feel for the end of the world, in squares. */
-    private static final double[] FEELERS = { 16, 36, 64 };
-
     /**
      * How much world is left in front of the drone, 1 down to 0 at the edge of it.
      *
@@ -2370,19 +2368,13 @@ public final class Drone {
      * flying away on, and the first place the game has nothing to say is the edge. Then the
      * link fades on the way to it, which is the FPV answer anyway - you lose the picture before
      * you lose the drone, and you turn round because the picture told you to.
+     *
+     * The feeling is done in Lua, on the game's own squares (FPV_OSD.lua, pushSolidMap): an
+     * unloaded square is nil there. It used to be Viewpoint's terrain height, which on DVD's
+     * world on 04.12.2026 knew nothing sixteen squares out, and the link sat at 25 % next to the
+     * pilot.
      */
-    private static double worldLeft(ViewState state, double gx, double gy) {
-        double dx = gx - pilotX, dy = gy - pilotY;
-        double len = Math.sqrt(dx * dx + dy * dy);
-        if (len < 1e-3) return 1;
-        dx /= len; dy /= len;
-        for (double ahead : FEELERS) {
-            if (state.terrainHeight(gx + dx * ahead, gy + dy * ahead).isEmpty()) {
-                return Math.max(0, Math.min(1, ahead / FEELERS[FEELERS.length - 1]));
-            }
-        }
-        return 1;
-    }
+    static volatile double worldLeft = 1;
 
     /**
      * How much of the way to close a gap this call, for a smoothing that takes `seconds`.
@@ -2440,7 +2432,7 @@ public final class Drone {
         // moment ago goes to pieces the instant it slips behind a building.
         double reach = Math.max(0, Math.min(1, 1.15 - distance / rangeM));
         double throughWalls = Math.max(WALLS_FLOOR, Math.pow(wallLoss, wallsSeen));
-        signal = reach * worldLeft(state, gx, gy) * throughWalls;
+        signal = reach * Math.max(0, Math.min(1, worldLeft)) * throughWalls;
 
         OptionalDouble ground = state.terrainHeight(gx, gy);
         double altM = homeZ * LEVEL_M + quad.pos[2];

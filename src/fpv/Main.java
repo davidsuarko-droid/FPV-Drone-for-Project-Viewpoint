@@ -34,10 +34,10 @@ public final class Main {
      * and a version that lies is worse than no version at all.
      */
     /** Series and build count, written here by build.ps1. Do not edit by hand. */
-    public static final String VERSION = "0.5.304";
+    public static final String VERSION = "0.5.305";
 
     /** The commit it was built from, with a + if the working copy had changes. */
-    public static final String BUILD = "d74c00c+";
+    public static final String BUILD = "061017d+";
     private static boolean attached;
 
     public static void main(String[] args) {
@@ -614,6 +614,11 @@ public final class Main {
             Drone.radio.load(text == null ? null : text.toString());
             info("radio: calibration loaded");
         } catch (Throwable t) { error("loadCalibration", t); }
+    }
+
+    /** How much world is left ahead of the drone, 0..1: FPV_OSD.lua feels for it on the game's squares. */
+    public static void worldAhead(Object left) {
+        try { Drone.worldLeft = num(left); } catch (Throwable t) { error("worldAhead", t); }
     }
 
     /** Keyboard flying, for when no radio is plugged in. Sticks as -1..1, throttle 0..1. */

@@ -1856,6 +1856,20 @@ local function pushCars()
     FPVDroneJ.cars(table.concat(out, ";"))
 end
 
+--- How much world is left ahead of the drone, away from the pilot: 1, or the first of 16, 36 and
+--- 64 squares out where the game has no square, over 64 (DVD 04.12.2026: Viewpoint's terrain knew
+--- nothing 16 squares out and the link sat at 25 % next to the pilot). The link fades to it.
+function FPVDrone.worldAhead(cell, p, wx, wy)
+    if not (cell and p and wx) then return 1 end
+    local dx, dy = wx - p:getX(), wy - p:getY()
+    local len = math.sqrt(dx * dx + dy * dy)
+    if len < 0.001 then return 1 end
+    for _, a in ipairs({ 16, 36, 64 }) do
+        if not cell:getGridSquare(math.floor(wx + dx / len * a), math.floor(wy + dy / len * a), 0) then return a / 64 end
+    end
+    return 1
+end
+
 local function pushSolidMap()
     local cell = getCell()
     if not cell or not T.wx then return end
@@ -1911,6 +1925,7 @@ local function pushSolidMap()
     end
     FPVDroneJ.worldFacts(ix, iy, table.concat(squares), table.concat(tops, ","),
             table.concat(edges))
+    FPVDroneJ.worldAhead(FPVDrone.worldAhead(cell, getPlayer(), T.wx, T.wy))
 
     -- Glass gives way to something arriving fast enough. The flight model has decided that, and
     -- names the pane: a square, which of its sides, and the storey. Nothing to search for. The

@@ -858,12 +858,32 @@ public final class LuaSmokeTest {
         check("ran every handler the mod registered: " + ran,
                 ran instanceof Double && ((Double) ran) >= 1);
 
+        // The link fades to the edge of the loaded world, felt on the game's own squares: a world
+        // loaded 20 squares east is the 36-square feeler missing, 1 everywhere loaded, the 16 one
+        // missing right at the edge (DVD 04.12.2026, a link stuck at 25 %).
+        run("local p = { getX = function() return 100 end, getY = function() return 50 end }\n"
+          + "local function cell(edge) return { getGridSquare = function(_, x) return x < edge and {} or nil end } end\n"
+          + "__ahead = FPVDrone.worldAhead(cell(120), p, 101, 50) .. ' ' .. FPVDrone.worldAhead(cell(1e9), p, 101, 50)"
+          + " .. ' ' .. FPVDrone.worldAhead(cell(110), p, 101, 50)", "worldAhead");
+        Object ahead = rawget.invoke(env, "__ahead");
+        check("the link's world edge is felt on the game's squares: " + ahead, "0.5625 1 0.25".equals(String.valueOf(ahead)));
+
         // Last, because it puts a pretend crafting game in the globals (DVD 02.12.2026).
         run(Files.readString(root.resolve("test").resolve("fpv").resolve("selftest-check.lua"), StandardCharsets.UTF_8), "selftest-check");
         check("the crafts self-test walks every drone from its kit, catches a slow frame, and on a craft that cannot be done skips the rest of that drone only",
                 is("__selftest", 1));
 
         scripts(root.resolve("mod").resolve("42").resolve("media").resolve("scripts"));
+
+        // DVD 04.12.2026, 528 errors: "%1%." breaks the game's formatter (it leaves "%." alone and
+        // String.format chokes on it). A percent after an argument is "%1%%", as the game's own.
+        java.util.Set<String> bad = new java.util.TreeSet<>();
+        for (String lang : new String[] { "EN", "RU" }) {
+            Path f = root.resolve("mod/42/media/lua/shared/Translate").resolve(lang).resolve("UI.json");
+            for (String l : Files.readAllLines(f, StandardCharsets.UTF_8))
+                if (java.util.regex.Pattern.compile("%\\d+%(?!%)").matcher(l).find()) bad.add(lang + ": " + l.trim());
+        }
+        check("no translation has a bare percent after an argument: " + bad, bad.isEmpty());
 
         System.out.println("LuaSmokeTest: " + checks + " checks passed");
     }
