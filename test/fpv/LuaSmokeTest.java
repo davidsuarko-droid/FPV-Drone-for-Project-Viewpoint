@@ -863,7 +863,47 @@ public final class LuaSmokeTest {
         check("the crafts self-test walks every drone from its kit, catches a slow frame, and on a craft that cannot be done skips the rest of that drone only",
                 is("__selftest", 1));
 
+        scripts(root.resolve("mod").resolve("42").resolve("media").resolve("scripts"));
+
         System.out.println("LuaSmokeTest: " + checks + " checks passed");
+    }
+
+    /**
+     * The scripts as the game reads them (DVD 04.12.2026: the world would not load, "MakeFPVAntenna
+     * item not found"). A "/*" inside a comment, as in "items/*.fbx", leaves the game's comment
+     * stripper with the whole header still there, so FPVDrone_parts.txt was a block called "/* *"
+     * rather than module Base and none of its items were Base ones. So: through the game's own
+     * parser, every file is modules only, and every Base.FPV thing a script names is an item one
+     * of them defines in module Base.
+     */
+    @SuppressWarnings("unchecked")
+    private static void scripts(Path dir) throws Exception {
+        Class<?> sp = Class.forName("zombie.scripting.ScriptParser");
+        Class<?> block = Class.forName("zombie.scripting.ScriptParser$Block");
+        Method strip = sp.getMethod("stripComments", String.class), tokens = sp.getMethod("parseTokens", String.class),
+               parse = sp.getMethod("parse", String.class);
+        java.lang.reflect.Field type = block.getField("type"), id = block.getField("id"), children = block.getField("children");
+        java.util.Set<String> defined = new java.util.TreeSet<>(), notModules = new java.util.TreeSet<>(),
+                missing = new java.util.TreeSet<>();
+        StringBuilder all = new StringBuilder();
+        try (var files = Files.list(dir)) {
+            for (Path f : (Iterable<Path>) files.filter(p -> p.toString().endsWith(".txt"))::iterator) {
+                String seen = (String) strip.invoke(null, Files.readString(f, StandardCharsets.UTF_8));
+                all.append(seen).append('\n');
+                for (Object t : (java.util.List<Object>) tokens.invoke(null, seen)) {
+                    for (Object top : (java.util.List<Object>) children.get(parse.invoke(null, t))) {
+                        if (!"module".equals(type.get(top))) { notModules.add(f.getFileName() + ": " + type.get(top)); continue; }
+                        if (!"Base".equals(id.get(top))) continue;
+                        for (Object o : (java.util.List<Object>) children.get(top))
+                            if ("item".equals(type.get(o))) defined.add((String) id.get(o));
+                    }
+                }
+            }
+        }
+        check("every script file is modules only to the game's parser, not: " + notModules, notModules.isEmpty());
+        var ref = java.util.regex.Pattern.compile("Base\\.(FPV\\w+)").matcher(all);
+        while (ref.find()) if (!defined.contains(ref.group(1))) missing.add(ref.group(1));
+        check("every Base.FPV thing the scripts name is an item in module Base, missing: " + missing, missing.isEmpty());
     }
 
     /**
