@@ -21,7 +21,7 @@ module Base
         Icon = FPVMotor5,
         Weight = 0.03,
         WorldStaticModel = FPVMotor5,
-        Tooltip = Tooltip_FPVPart,
+        Tooltip = Tooltip_FPVMotor5,
     }
 
     model FPVMotor7
@@ -39,7 +39,7 @@ module Base
         Icon = FPVMotor7,
         Weight = 0.05,
         WorldStaticModel = FPVMotor7,
-        Tooltip = Tooltip_FPVPart,
+        Tooltip = Tooltip_FPVMotor7,
     }
 
     model FPVMotorWhoop
@@ -57,7 +57,7 @@ module Base
         Icon = FPVMotorWhoop,
         Weight = 0.01,
         WorldStaticModel = FPVMotorWhoop,
-        Tooltip = Tooltip_FPVPart,
+        Tooltip = Tooltip_FPVMotorWhoop,
     }
 
     model FPVCamera
@@ -75,7 +75,7 @@ module Base
         Icon = FPVCamera,
         Weight = 0.02,
         WorldStaticModel = FPVCamera,
-        Tooltip = Tooltip_FPVPart,
+        Tooltip = Tooltip_FPVCamera,
     }
 
     model FPVCameraWhoop
@@ -93,7 +93,7 @@ module Base
         Icon = FPVCameraWhoop,
         Weight = 0.01,
         WorldStaticModel = FPVCameraWhoop,
-        Tooltip = Tooltip_FPVPart,
+        Tooltip = Tooltip_FPVCameraWhoop,
     }
 
     model FPVAntenna
@@ -111,7 +111,7 @@ module Base
         Icon = FPVAntenna,
         Weight = 0.01,
         WorldStaticModel = FPVAntenna,
-        Tooltip = Tooltip_FPVPart,
+        Tooltip = Tooltip_FPVAntenna,
     }
 
     model FPVAntennaWhoop
@@ -129,7 +129,7 @@ module Base
         Icon = FPVAntennaWhoop,
         Weight = 0.01,
         WorldStaticModel = FPVAntennaWhoop,
-        Tooltip = Tooltip_FPVPart,
+        Tooltip = Tooltip_FPVAntennaWhoop,
     }
 
     model FPVFrameBleatley
@@ -147,7 +147,7 @@ module Base
         Icon = FPVFrameBleatley,
         Weight = 0.25,
         WorldStaticModel = FPVFrameBleatley,
-        Tooltip = Tooltip_FPVPart,
+        Tooltip = Tooltip_FPVFrameBleatley,
     }
 
     model FPVFrameDelivery7
@@ -165,7 +165,7 @@ module Base
         Icon = FPVFrameDelivery7,
         Weight = 0.5,
         WorldStaticModel = FPVFrameDelivery7,
-        Tooltip = Tooltip_FPVPart,
+        Tooltip = Tooltip_FPVFrameDelivery7,
     }
 
     model FPVFrameTablas
@@ -183,7 +183,7 @@ module Base
         Icon = FPVFrameTablas,
         Weight = 0.02,
         WorldStaticModel = FPVFrameTablas,
-        Tooltip = Tooltip_FPVPart,
+        Tooltip = Tooltip_FPVFrameTablas,
     }
 
     model FPVFramePillBody
@@ -201,6 +201,6 @@ module Base
         Icon = FPVFramePillBody,
         Weight = 0.02,
         WorldStaticModel = FPVFramePillBody,
-        Tooltip = Tooltip_FPVPart,
+        Tooltip = Tooltip_FPVFramePillBody,
     }
 }

@@ -188,6 +188,7 @@ module Base
 
     item FPVGoggles
     {
+        Tooltip = Tooltip_FPVGoggles,
         DisplayName = Goggles,
         ClothingItem = FPV_Goggles_Open,
         WorldStaticModel = FPVGogglesOpen,
@@ -206,6 +207,7 @@ module Base
 
     item FPVGogglesDown
     {
+        Tooltip = Tooltip_FPVGoggles,
         DisplayName = Goggles (down),
         ClothingItem = FPV_Goggles_Down,
         WorldStaticModel = FPVGogglesDown,
@@ -224,6 +226,7 @@ module Base
 
     item FPVController
     {
+        Tooltip = Tooltip_FPVController,
         DisplayName = Controller,
         ClothingItem = FPV_Controller_Strap,
         DisplayCategory = Electronics,
@@ -239,6 +242,7 @@ module Base
 
     item FPVControllerHeld
     {
+        Tooltip = Tooltip_FPVController,
         DisplayName = Controller,
         ClothingItem = FPV_Controller_Held,
         DisplayCategory = Electronics,
@@ -254,6 +258,7 @@ module Base
 
     item FPVTablas
     {
+        Tooltip = Tooltip_FPVTablas,
         DisplayCategory = Electronics,
         ItemType = base:normal,
         DisplayName = Tablas,
@@ -271,6 +276,7 @@ module Base
 
     item FPVPillBody
     {
+        Tooltip = Tooltip_FPVPillBody,
         DisplayCategory = Electronics,
         ItemType = base:normal,
         DisplayName = PillBody,

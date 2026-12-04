@@ -623,6 +623,8 @@ function FPVDrone.radioTip(p)
     local name, far = FPVDrone.connectedTo(p)
     local text = not name and getText("UI_FPV_RadioNone")
             or far and getText("UI_FPV_RadioTo", name, far) or getText("UI_FPV_RadioCarried", name)
+    -- What it is and how it is used first, from the item's own tooltip; this replaces it.
+    text = (getTextOrNull("Tooltip_FPVController") or "") .. " " .. text
     for kind in pairs(RADIOS) do
         local list = p:getInventory():getAllTypeRecurse(kind)
         for i = 0, (list and list:size() or 0) - 1 do

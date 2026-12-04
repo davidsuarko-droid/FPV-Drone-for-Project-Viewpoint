@@ -302,7 +302,7 @@ module Base
         Icon = FPVAntenna,
         Weight = 0.1,
         WorldStaticModel = FPVAntenna,
-        Tooltip = Tooltip_FPVPart,
+        Tooltip = Tooltip_FPVAntennaLong,
     }
 
     /* Delivery 7" (DVD 27.11.2026): the cargo drone, a charge in its jaws to let go of. It flies as

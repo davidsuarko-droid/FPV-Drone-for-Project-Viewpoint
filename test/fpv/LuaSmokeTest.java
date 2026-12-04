@@ -637,7 +637,7 @@ public final class LuaSmokeTest {
                 "__halo = nil FPVDrone.connect(whoop, square(9, 9, 0).on[1], square(9, 9, 0)) tick()",
                 "ok('connecting from the menu flies nothing yet, and says so', not fly and at ~= '' and __halo == 'UI_FPV_Connected')",
                 "local radio = {} radio.setTooltip = function(_, t) radio.tip = t end bag[#bag + 1] = radio FPVDrone.radioTip(p) without(bag, radio)",
-                "ok('the transmitter says on its hover what it is connected to, and how far', radio.tip == 'UI_FPV_RadioTo')",
+                "ok('the transmitter says on its hover what it is connected to, and how far', radio.tip == 'Tooltip_FPVController UI_FPV_RadioTo')",
                 "FPVDrone.goOut() tick() ok('picked on the floor, it goes before the bag', fly and where == '9.5,9.5,0' and #bag == 1)",
                 "ok('and flies as a Tinywhoop', built == 'UI_FPV_BuildWhoop')",
                 "fly = false at = '9.5,9.5,0,0,0,0,0,0' tick() built = nil",
@@ -947,6 +947,33 @@ public final class LuaSmokeTest {
                         && java.util.regex.Pattern.compile("%(?!\\d)").matcher(l).find()) hover.add(lang + ": " + l.trim());
         }
         check("no text that goes into an item's tooltip has a percent sign: " + hover, hover.isEmpty());
+
+        // DVD 05.12.2026: a player finds out in the game what a thing is for and what it is made
+        // of. Every item but the boards (later) and the magazines (the game lists what they teach)
+        // names its own tooltip, and it is there in both languages, with no percent sign.
+        java.util.Set<String> untold = new java.util.TreeSet<>();
+        String en = Files.readString(root.resolve("mod/42/media/lua/shared/Translate/EN/UI.json"), StandardCharsets.UTF_8);
+        String ru = Files.readString(root.resolve("mod/42/media/lua/shared/Translate/RU/UI.json"), StandardCharsets.UTF_8);
+        int told = 0;
+        for (String f : new String[] { "items", "gear", "parts" }) {
+            String text = Files.readString(root.resolve("mod/42/media/scripts/FPVDrone_" + f + ".txt"), StandardCharsets.UTF_8);
+            java.util.regex.Matcher it = java.util.regex.Pattern.compile("(?s)\\n    item (\\w+)\\s*\\{(.*?)\\n    \\}").matcher(text);
+            while (it.find()) {
+                String name = it.group(1);
+                if (name.startsWith("FPVModule") || name.startsWith("FPVMagazine")) continue;
+                java.util.regex.Matcher tip = java.util.regex.Pattern.compile("Tooltip = (\\w+),").matcher(it.group(2));
+                if (!tip.find()) { untold.add(name + " has none"); continue; }
+                String key = "\"" + tip.group(1) + "\": \"";
+                for (String[] lang : new String[][] { { "EN", en }, { "RU", ru } }) {
+                    int at = lang[1].indexOf(key);
+                    String line = at < 0 ? "" : lang[1].substring(at, lang[1].indexOf('\n', at));
+                    if (at < 0) untold.add(name + " no " + lang[0]);
+                    else if (line.substring(key.length()).contains("%")) untold.add(name + " percent " + lang[0]);
+                }
+                told++;
+            }
+        }
+        check(told + " items each say in the game what they are and what they are made of: " + untold, untold.isEmpty() && told >= 20);
 
         System.out.println("LuaSmokeTest: " + checks + " checks passed");
     }
