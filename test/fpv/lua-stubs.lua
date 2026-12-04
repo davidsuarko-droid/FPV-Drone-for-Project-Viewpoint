@@ -165,6 +165,8 @@ getTextManager = function()
 end
 
 Keyboard = setmetatable({}, { __index = function(_, k) return #tostring(k) end })
+-- The keyboard itself, under the game's KeyboardState: the game's own Lua asks it for Shift.
+rawset(Keyboard, "isKeyDown", function() return false end)
 
 -- ---------------------------------------------------------------- the world
 local square = {}

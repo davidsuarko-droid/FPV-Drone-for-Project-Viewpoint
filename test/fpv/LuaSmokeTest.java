@@ -895,6 +895,18 @@ public final class LuaSmokeTest {
         check("the transmitter's menu lets go of the connected drone, and is not there with none: " + letGo,
                 "1 UI_FPV_LetGo 1 nil".equals(String.valueOf(letGo)));
 
+        // A key another mod hides from the game still flies the drone, read off the keyboard itself
+        // (DVD 04.12.2026: Advanced Movement keeps Space, its jump, from the game, and Space never climbed).
+        run("local was, up = isKeyDown, nil\n"
+          + "isKeyDown = function() return false end\n"
+          + "rawset(Keyboard, 'isKeyDown', function(k) return k == Keyboard.KEY_SPACE end)\n"
+          + "FPVDroneJ.keys = function(t) up = t end\n"
+          + "FPVDrone.keyboardSticks()\n"
+          + "FPVDroneJ.keys = nil rawset(Keyboard, 'isKeyDown', function() return false end) isKeyDown = was\n"
+          + "__hiddenUp = up", "hiddenKey");
+        check("Space flies the drone up even when another mod hides it from the game",
+                is("__hiddenUp", 1));
+
         // Last, because it puts a pretend crafting game in the globals (DVD 02.12.2026).
         run(Files.readString(root.resolve("test").resolve("fpv").resolve("selftest-check.lua"), StandardCharsets.UTF_8), "selftest-check");
         check("the crafts self-test walks every drone from its kit, catches a slow frame, and on a craft that cannot be done skips the rest of that drone only",

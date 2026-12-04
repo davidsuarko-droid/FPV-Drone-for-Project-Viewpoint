@@ -1178,10 +1178,19 @@ local function onKey(key)
     end
 end
 
+--- A key held, asked of the keyboard itself as well as of the game (DVD 04.12.2026: Space never
+--- climbed - Advanced Movement hides its jump key, Space, from the game's KeyboardState while it
+--- moves the character, and the game's isKeyDown said no).
+local function held(k)
+    if isKeyDown(k) then return true end
+    local ok, raw = pcall(function() return Keyboard.isKeyDown(k) end)
+    return ok and raw == true
+end
+
 local function keyAxis(negative, positive)
     local v = 0
-    if isKeyDown(negative) then v = v - 1 end
-    if isKeyDown(positive) then v = v + 1 end
+    if held(negative) then v = v - 1 end
+    if held(positive) then v = v + 1 end
     return v
 end
 
