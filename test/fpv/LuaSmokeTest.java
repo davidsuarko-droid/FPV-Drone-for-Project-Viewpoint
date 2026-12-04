@@ -569,7 +569,8 @@ public final class LuaSmokeTest {
                 "local gone = {}",
                 "getCell = function() return { getGridSquare = function(_, x, y, z) if gone[x .. ',' .. y] then return nil end return square(x, y, z) end } end",
                 "local p = { getModData = function() return kept end, getX = function() return 10.5 end, getY = function() return 10.5 end, getZ = function() return 0 end, getPlayerNum = function() return 0 end,",
-                "  isPrimaryHandItem = function() return false end, isSecondaryHandItem = function() return false end, removeFromHands = function() end, setHaloNote = function(_, t) __halo = t end,",
+                "  isPrimaryHandItem = function() return false end, isSecondaryHandItem = function() return false end,",
+                "  getPrimaryHandItem = function() return nil end, getSecondaryHandItem = function() return nil end, removeFromHands = function() end, setHaloNote = function(_, t) __halo = t end,",
                 "  getInventory = function() return { getAllTypeRecurse = function() return list(bag) end, AddItem = function(_, i) bag[#bag + 1] = i end } end }",
                 "getPlayer = function() return p end",
                 "local J, wasJ = setmetatable({}, { __index = FPVDroneJ }), FPVDroneJ",
@@ -633,7 +634,11 @@ public final class LuaSmokeTest {
                 "FPVDrone.worldMenu(0, ctx, { { getSquare = function() return square(9, 9, 0) end } }, false)",
                 "FPVDrone.inventoryMenu(0, ctx, { { items = { five } } })",
                 "ok('the menus offer the one on the floor and the one in the bag', #opts == 2 and opts[1] == whoop and opts[2] == five)",
-                "FPVDrone.flyThis(whoop) tick() ok('picked on the floor, it goes before the bag', fly and where == '9.5,9.5,0' and #bag == 1)",
+                "__halo = nil FPVDrone.connect(whoop, square(9, 9, 0).on[1], square(9, 9, 0)) tick()",
+                "ok('connecting from the menu flies nothing yet, and says so', not fly and at ~= '' and __halo == 'UI_FPV_Connected')",
+                "local radio = {} radio.setTooltip = function(_, t) radio.tip = t end bag[#bag + 1] = radio FPVDrone.radioTip(p) without(bag, radio)",
+                "ok('the transmitter says on its hover what it is connected to, and how far', radio.tip == 'UI_FPV_RadioTo')",
+                "FPVDrone.goOut() tick() ok('picked on the floor, it goes before the bag', fly and where == '9.5,9.5,0' and #bag == 1)",
                 "ok('and flies as a Tinywhoop', built == 'UI_FPV_BuildWhoop')",
                 "fly = false at = '9.5,9.5,0,0,0,0,0,0' tick() built = nil",
                 "FPVDrone.flownAs = 'UI_FPV_BuildStock' FPVDrone.flyingType = nil FPVDrone.sendUp(p, 0) tick()",
@@ -649,6 +654,13 @@ public final class LuaSmokeTest {
                 "FPVDrone.goOut() p.getPrimaryHandItem = function() return nil end",
                 "ok('the one in the hand goes even when only Java remembers one connected', fly and #bag == 0)",
                 "fly = false at = '' tick()",
+                "local a2, b2 = newItem(), newItem() bag = { a2, b2 } FPVDrone.connect(b2) FPVDrone.goOut() tick()",
+                "ok('connected to one in the bag, X takes that one', fly and #bag == 1 and bag[1] == a2)",
+                "fly = false at = '' tick() bag = { a2, b2 } FPVDrone.connect(b2)",
+                "p.getPrimaryHandItem = function() return a2 end p.isPrimaryHandItem = function(_, i) return i == a2 end",
+                "FPVDrone.goOut() tick() p.getPrimaryHandItem = function() return nil end p.isPrimaryHandItem = function() return false end",
+                "ok('but one in the hand goes before it', fly and #bag == 1 and bag[1] == b2)",
+                "fly = false at = '' tick() bag = {}",
                 // named for what hangs under it, and plain again without (DVD 27.11.2026)
                 "local named = newItem() bag = { named } FPVDrone.sendUp(p, 0) tick() J.loadKind = function() return 4 end",
                 "fly = false at = '40.5,40.5,0,0,0,0,0,0' tick() ok('landed with a Molotov it is named for it', named.name ~= nil and named.name ~= 'name of Base.FPVBleatley' and named.custom == true)",
@@ -882,7 +894,7 @@ public final class LuaSmokeTest {
 
         // The transmitter's menu lets go of the drone it is connected to (DVD 04.12.2026: a new one
         // meant to go up, the old one stuck far off), and only when one is connected.
-        run("local was, flew = __parked, __flying __flying = false __parked = '1,2,0' local opts, forgot = {}, 0\n"
+        run("local was, flew = __parked, __flying __flying = false FPVDrone.letGo() __parked = '1,2,0' local opts, forgot = {}, 0\n"
           + "FPVDroneJ.forget = function() forgot = forgot + 1 end\n"
           + "local ctx = { addOption = function(_, name, _, f) opts[#opts + 1] = { name, f } end }\n"
           + "local radio = { getFullType = function() return 'Base.FPVController' end }\n"

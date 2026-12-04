@@ -207,24 +207,24 @@ end
 --- The one picked from a menu to fly next, by its number; see FPVDrone.flyThis.
 FPVDrone.want = nil
 
---- The drone the pilot has: the one picked, the one flown last, else the one in the hands, else the first.
+--- The drone the pilot has: the one in the hands, else the one connected to, else the one flown
+--- last, else the first. In the hand is the one meant: that is what holding it is for (DVD 04.12.2026).
 function FPVDrone.mine(p)
-    local first, last, hand
+    local first, last, hand, picked
     for kind in pairs(KINDS) do
         local list = p:getInventory():getAllTypeRecurse(kind)
         for i = 0, (list and list:size() or 0) - 1 do
             local item = list:get(i)
             local id = item:getModData().fpvId
             if ours(item) then
-                if FPVDrone.want and id == FPVDrone.want then return item end
-                -- In the hand is the one meant: that is what holding it is for.
+                if FPVDrone.want and id == FPVDrone.want then picked = item end
                 if p:isPrimaryHandItem(item) or p:isSecondaryHandItem(item) then hand = item end
                 if lastId and id == lastId then last = item end
                 if not first then first = item end
             end
         end
     end
-    return hand or last or first
+    return hand or picked or last or first
 end
 
 --- Where the whoop is when FPV_LaunchWhoop lets go of it (the modeller's numbers, 27.11.2026),
@@ -410,6 +410,16 @@ local function nearest(p)
     return best, bestSq
 end
 
+--- Connected to the one lying here: Java holds it as lying there, and nothing goes up yet.
+local function attach(obj, sq)
+    local item = obj:getItem()
+    local id = idOf(item)
+    FPVDroneJ.lieHere(item:getModData().fpvState or "", obj:getWorldPosX(), obj:getWorldPosY(), sq:getZ())
+    lying = { id = id, x = sq:getX(), y = sq:getY(), z = sq:getZ(), state = item:getModData().fpvState }
+    lastId, placedAt, seen = id, FPVDroneJ.parkedAt(), true
+    remember()
+end
+
 --- Up: the one that lies connected to, the one in the bag, the one lying about. With none of them
 --- there is nothing to fly, and it is said.
 --- Where FPV_Place5 sets a 5" down: ahead of the feet and a little to the side of the hand
@@ -481,13 +491,9 @@ function FPVDrone.sendUp(p, yaw, how)
         item = obj:getItem()
         if noPack(p, item) then return end
         become(item)
-        local id = idOf(item)
         FPVDrone.want = nil
-        local x, y = obj:getWorldPosX(), obj:getWorldPosY()
-        FPVDroneJ.lieHere(item:getModData().fpvState or "", x, y, sq:getZ())
+        attach(obj, sq)
         hangFrom(item)
-        lying = { id = id, x = sq:getX(), y = sq:getY(), z = sq:getZ(), state = item:getModData().fpvState }
-        lastId, placedAt, seen = id, FPVDroneJ.parkedAt(), true
         FPVDroneJ.resume()
         return
     end
@@ -495,7 +501,7 @@ function FPVDrone.sendUp(p, yaw, how)
     pcall(function() p:setHaloNote(getText("UI_FPV_NoDrone"), 255, 200, 120, 300) end)
 end
 
---- From a menu: fly this one. The one connected to now stays lying where it is, let go of.
+--- The drone in the hand goes, and the one connected to now stays lying where it is, let go of.
 function FPVDrone.flyThis(item)
     if not item or FPVDroneJ.flying() then return end
     FPVDrone.want = idOf(item)
@@ -518,16 +524,8 @@ function FPVDrone.inHand(p)
     return nil
 end
 
-local function flyOption(context, item)
-    context:addOption(getText("UI_FPV_FlyThis", item:getDisplayName()), item, FPVDrone.flyThis)
-end
-
---- Right click on a square with a drone on it, and on one in the inventory.
-function FPVDrone.worldMenu(playerNum, context, worldobjects, test)
-    if test or not worldobjects or not worldobjects[1] or FPVDroneJ.flying() then return end
-    local sq = worldobjects[1].getSquare and worldobjects[1]:getSquare()
-    for _, o in ipairs(dronesOn(sq)) do flyOption(context, o:getItem()) end
-end
+--- How long the pilot fiddles with the transmitter to connect or let go (DVD 04.12.2026: 3 s).
+FPVDrone.PAIR_TIME = 180
 
 --- From the transmitter's menu: let go of the drone it is connected to, lying wherever it is
 --- (DVD 04.12.2026: one stuck far off, and a new one meant to go up). It stays there as a thing.
@@ -538,18 +536,66 @@ function FPVDrone.letGo()
     remember()
 end
 
---- Not at once (DVD 04.12.2026): a moment of fiddling with the transmitter, with the bar over the head.
-ISFPVLetGo = ISBaseTimedAction:derive("ISFPVLetGo")
-function ISFPVLetGo:new(p)
+--- From a drone's menu: pair the transmitter with this one and fly nothing yet (DVD 04.12.2026).
+--- X sends it up: one on a floor from where it lies, one in the bag out of it. A drone in the
+--- hands still goes before it. obj and sq when it lies on a floor.
+function FPVDrone.connect(item, obj, sq)
+    if not item or FPVDroneJ.flying() then return end
+    FPVDrone.letGo()
+    if obj and sq then
+        attach(obj, sq)
+    else
+        lastId = idOf(item)
+        FPVDrone.want = lastId
+        remember()
+    end
+    pcall(function() getPlayer():setHaloNote(getText("UI_FPV_Connected", item:getDisplayName()), 160, 220, 255, 300) end)
+end
+
+--- The name of the drone the transmitter answers to and where it is, for its menu and its hover:
+--- name, squares off (nil when it is in the bag). Nil when it answers to none.
+function FPVDrone.connectedTo(p)
+    if lying then
+        local sq = getCell():getGridSquare(lying.x, lying.y, lying.z)
+        local obj = sq and lyingOn(sq, lying.id)
+        local name = obj and obj:getItem():getDisplayName() or getText("UI_FPV_TheDrone")
+        return name, math.floor(math.sqrt((lying.x - p:getX()) ^ 2 + (lying.y - p:getY()) ^ 2) + 0.5)
+    end
+    if ((FPVDroneJ.parkedAt and FPVDroneJ.parkedAt()) or "") ~= "" then return getText("UI_FPV_TheDrone"), nil end
+    if FPVDrone.want then
+        local item = FPVDrone.mine(p)
+        if item and item:getModData().fpvId == FPVDrone.want then return item:getDisplayName(), nil end
+    end
+    return nil
+end
+
+--- A moment of fiddling with the transmitter, with the bar over the head, not at once.
+ISFPVPair = ISBaseTimedAction:derive("ISFPVPair")
+--- item nil: letting go.
+function ISFPVPair:new(p, item, obj, sq)
     local o = ISBaseTimedAction.new(self, p)
-    o.maxTime = 90
+    o.item, o.obj, o.sq, o.maxTime = item, obj, sq, FPVDrone.PAIR_TIME
     return o
 end
-function ISFPVLetGo:isValid() return not FPVDroneJ.flying() end
-function ISFPVLetGo:waitToStart() return false end
-function ISFPVLetGo:perform()
-    FPVDrone.letGo()
+function ISFPVPair:isValid() return not FPVDroneJ.flying() end
+function ISFPVPair:waitToStart() return false end
+function ISFPVPair:perform()
+    if self.item then FPVDrone.connect(self.item, self.obj, self.sq) else FPVDrone.letGo() end
     ISBaseTimedAction.perform(self)
+end
+
+local function connectOption(context, item, obj, sq)
+    if (lying and obj and lying.id == item:getModData().fpvId)
+            or (not obj and FPVDrone.want and FPVDrone.want == item:getModData().fpvId) then return end
+    context:addOption(getText("UI_FPV_Connect", item:getDisplayName()), item,
+            function(it) ISTimedActionQueue.add(ISFPVPair:new(getPlayer(), it, obj, sq)) end)
+end
+
+--- Right click on a square with a drone on it, and on one in the inventory.
+function FPVDrone.worldMenu(playerNum, context, worldobjects, test)
+    if test or not worldobjects or not worldobjects[1] or FPVDroneJ.flying() then return end
+    local sq = worldobjects[1].getSquare and worldobjects[1]:getSquare()
+    for _, o in ipairs(dronesOn(sq)) do connectOption(context, o:getItem(), o, sq) end
 end
 
 local RADIOS = { ["Base.FPVController"] = true, ["Base.FPVControllerHeld"] = true }
@@ -559,11 +605,29 @@ function FPVDrone.inventoryMenu(playerNum, context, items)
     for _, v in ipairs(items or {}) do
         -- The game hands over either items or stacks of them.
         local item = type(v) == "table" and v.items and v.items[1] or v
-        if ours(item) then flyOption(context, item) return end
-        if item and item.getFullType and RADIOS[item:getFullType()] and ((FPVDroneJ.parkedAt and FPVDroneJ.parkedAt()) or "") ~= "" then
-            context:addOption(getText("UI_FPV_LetGo"), getPlayer(),
-                    function(p) ISTimedActionQueue.add(ISFPVLetGo:new(p)) end)
+        if ours(item) then connectOption(context, item) return end
+        if item and item.getFullType and RADIOS[item:getFullType()] then
+            local name = FPVDrone.connectedTo(getPlayer())
+            if name then
+                context:addOption(getText("UI_FPV_LetGo", name), getPlayer(),
+                        function(p) ISTimedActionQueue.add(ISFPVPair:new(p)) end)
+            end
             return
+        end
+    end
+end
+
+--- The transmitter says on its hover what it answers to, and how far off that is. Kept fresh by
+--- the OSD's slow tick. No percent sign: the game runs a tooltip through getText again.
+function FPVDrone.radioTip(p)
+    local name, far = FPVDrone.connectedTo(p)
+    local text = not name and getText("UI_FPV_RadioNone")
+            or far and getText("UI_FPV_RadioTo", name, far) or getText("UI_FPV_RadioCarried", name)
+    for kind in pairs(RADIOS) do
+        local list = p:getInventory():getAllTypeRecurse(kind)
+        for i = 0, (list and list:size() or 0) - 1 do
+            local r = list:get(i)
+            if r.setTooltip then r:setTooltip(text) end
         end
     end
 end

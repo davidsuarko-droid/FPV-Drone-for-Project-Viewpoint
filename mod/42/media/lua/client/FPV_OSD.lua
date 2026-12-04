@@ -2017,6 +2017,7 @@ local function loadCalibration()
 end
 
 local slowTick = 0
+local radioTick = 0         -- frames: the transmitter's hover is told what it answers to once a second
 
 --- Arrow keys while flying with a transmitter: up and down tilt the camera on the frame, left
 --- and right open and close the lens. With no transmitter the arrows fly the drone instead.
@@ -2061,6 +2062,12 @@ local function onTick()
     end
     if p and hold and FPVDrone.facing then
         pcall(function() p:setForwardDirection(FPVDrone.facing[1], FPVDrone.facing[2]) end)
+    end
+
+    radioTick = radioTick + 1
+    if p and radioTick >= 60 and FPVDrone.radioTip then
+        radioTick = 0
+        pcall(FPVDrone.radioTip, p)
     end
 
     if not FPVDroneJ.flying() then return end
