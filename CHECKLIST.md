@@ -93,7 +93,7 @@
 | О11 | Над режимом название груза: белое, когда висит, красное, когда активно; без секунд (только BURNS у горящего) | 🔧 | `FPV_OSD.lua#render` «the Payload over the mode, white hung and red live, and no seconds» «and none of it is written across the line below» |
 | О12 | Посередине экрана, под перекрестием, нет пустой полоски | 🔧 27.11: это была шкала действия «пилотирую» — у бесконечного действия она пустая | `FPV_Wear.lua#new` |
 | О13 | Наклон камеры и FOV запоминаются для каждого вида дрона отдельно: Tinywhoop, 5", Delivery 7". Поставил 35 на 5" — следующий 5" взлетает с 35, даже новый | ❔ | `FPV_Thing.lua#restoreCamera` «each kind of drone keeps its own camera» |
-| О14 | Взлёт: анимация как была, но персонажа от третьего лица и подлага перед дроном не видно — пока камера не у дрона, в очках только шум (не дольше 3 секунд); 5" положил на пол — картинка сразу с дрона; картинка появляется из шума меньше чем за полсекунды | 🔧 05.12: сначала персонаж от третьего лица со всем интерфейсом, потом подлаг, потом дрон (DVD) | `FPV_OSD.lua#render` `FPV_OSD.lua#static` `FPV_Wear.lua#letGo` `Drone.java#telemetry` «until the picture is the drone's only static» «the picture goes to it at once» |
+| О14 | Взлёт: положил дрон, взял пульт, надел очки — анимация видна, интерфейса дрона на персонаже нет; очки надеты — сразу камера дрона, подлаг переключения закрыт шумом (не дольше 3 секунд), картинка проявляется меньше чем за полсекунду | 🔧 05.12: сначала персонаж от третьего лица со всем интерфейсом, потом подлаг, потом дрон (DVD) | `FPV_OSD.lua#render` `FPV_OSD.lua#static` `FPV_Wear.lua#letGo` `Drone.java#telemetry` «goggles going on: nothing drawn» «the picture waits for the goggles» |
 
 ## Звук
 

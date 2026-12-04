@@ -334,7 +334,7 @@ public final class LuaSmokeTest {
                 + "local flying = went == 1 eyes = nil "
                 + "a:perform() FPVWear.action = nil __anims = '' went = 0 now = 10000 "
                 + "FPVWear.out(function() went = went + 1 end, { kind = 'place5', side = 'R' }) a = __queued a:start() "
-                + "now = 11600 a:update() local placed = went == 1 and __anims:find('FPV_Place5R FPV_Start') ~= nil and eyes == true FPVDroneJ.eyes = eyesWas "
+                + "now = 11600 a:update() local placed = went == 1 and __anims:find('FPV_Place5R FPV_Start') ~= nil and eyes == false FPVDroneJ.eyes = eyesWas "
                 + "a:perform() FPVWear.action = nil went = 0 now = 20000 "
                 + "FPVWear.out(function() went = went + 1 end, { kind = 'place5', side = 'R' }) a = __queued a:start() a:stop() "
                 + "now = 30000 for _, h in ipairs(__handlers) do if h.name == 'OnTick' then pcall(h.fn) end end "
@@ -342,7 +342,7 @@ public final class LuaSmokeTest {
                 + "local after = __anims FPVWear.action = nil FPVWear.missing, getPlayer, getTimestampMs = was, player, clock __anims = animsWas "
                 + "__launch = (thrown and once and flying and placed and stopped) and 1 or 0 "
                 + "if __launch == 0 then print('launch:', thrown, once, flying, placed, stopped, after) end", "launch");
-        check("a whoop goes up off the palm as the goggles come down and a 5\" is put down first and the picture goes to it at once, once, even pressed twice, not at all if stopped",
+        check("a whoop goes up off the palm as the goggles come down and a 5\" is put down first and the picture waits for the goggles, once, even pressed twice, not at all if stopped",
                 is("__launch", 1));
         check("on, flying, off, and it ends: " + rawget.invoke(env, "__anims"),
                 "FPV_Start FPV_PilotActive FPV_Stop ".equals(rawget.invoke(env, "__anims")) && is("__completed", 1));
@@ -890,16 +890,17 @@ public final class LuaSmokeTest {
                 "  return glyphs, snow",
                 "end",
                 "local g0, s0 = frame(0)",
+                "local gb, sb = frame(2)",
                 "local g1, s1 = frame(1)",
                 "now = now + FPVOsd.FEED_MS + 10",
                 "local g2, s2 = frame(1)",
-                "local g3, s3 = frame(0)",
+                "local g3, s3 = frame(2)",
                 "now = now + 3100",
-                "local g4, s4 = frame(0)",
-                "__feed = g0 .. ' ' .. (s0 > 0 and 'covered' or 'bare') .. ' ' .. (g1 > 0 and 'on' or 'off') .. ' ' .. (s1 > 0 and 'snow' or 'clear') .. ' ' .. s2 .. ' ' .. (s3 > 0 and 'covered' or 'bare') .. ' ' .. g4 .. ' ' .. s4",
+                "local g4, s4 = frame(2)",
+                "__feed = g0 .. ' ' .. (s0 > 0 and 'covered' or 'bare') .. ' ' .. gb .. ' ' .. (sb > 0 and 'covered' or 'bare') .. ' ' .. (g1 > 0 and 'on' or 'off') .. ' ' .. (s1 > 0 and 'snow' or 'clear') .. ' ' .. s2 .. ' ' .. (s3 > 0 and 'covered' or 'bare') .. ' ' .. g4 .. ' ' .. s4",
                 "FPVDroneJ.telemetry, FPVGlyph.ready, FPVGlyph.draw, getTimestampMs = was, ready, draw, clock"), "feed");
-        check("until the picture is the drone's only static, then the readings and static gone in half a second, and never covered past three seconds: " + rawget.invoke(env, "__feed"),
-                "0 covered on snow 0 covered 0 0".equals(rawget.invoke(env, "__feed")));
+        check("goggles going on: nothing drawn; down: only static until the picture is the drone's, then the readings and static gone in half a second, never covered past three seconds: " + rawget.invoke(env, "__feed"),
+                "0 bare 0 covered on snow 0 covered 0 0".equals(rawget.invoke(env, "__feed")));
         check("the goggles draw a frame outside the game",
                 Boolean.TRUE.equals(rawget.invoke(env, "__osdDrawn")));
 

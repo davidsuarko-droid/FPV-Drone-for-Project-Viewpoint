@@ -650,12 +650,17 @@ function FPVOsd:render()
     local w, h = self.width, self.height
     -- Over the drone's picture and nothing else. Flying is not enough: the drone is up a moment
     -- before the camera is its own, and in that moment the readings sat over the pilot seen from
-    -- behind, then a hitch, then the drone (DVD 05.12.2026: "эту игру камерой не надо"). So until
-    -- the picture is the drone's the goggles show static and nothing else - for three seconds at
-    -- most, so a camera that never comes cannot leave the screen covered.
+    -- behind, then a hitch, then the drone (DVD 05.12.2026: "эту игру камерой не надо"). So once
+    -- the goggles are down and until the view has gone over, static and nothing else - for three
+    -- seconds at most, so a camera that never comes cannot leave the screen covered.
+    -- Goggles still going on (eyes 0): the pilot's own picture, the animation, nothing drawn.
     local now = getTimestampMs()
     if (T.eyes or 0) ~= 1 then
         feedFrom = nil
+        if (T.eyes or 0) ~= 2 then
+            blindFrom = nil
+            return
+        end
         blindFrom = blindFrom or now
         if now - blindFrom < 3000 then self:static(w, h, 1) end
         return
