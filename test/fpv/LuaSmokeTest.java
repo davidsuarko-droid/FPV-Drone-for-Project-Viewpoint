@@ -893,10 +893,13 @@ public final class LuaSmokeTest {
                 "local g1, s1 = frame(1)",
                 "now = now + FPVOsd.FEED_MS + 10",
                 "local g2, s2 = frame(1)",
-                "__feed = g0 .. ' ' .. s0 .. ' ' .. (g1 > 0 and 'on' or 'off') .. ' ' .. (s1 > 0 and 'snow' or 'clear') .. ' ' .. s2",
+                "local g3, s3 = frame(0)",
+                "now = now + 3100",
+                "local g4, s4 = frame(0)",
+                "__feed = g0 .. ' ' .. (s0 > 0 and 'covered' or 'bare') .. ' ' .. (g1 > 0 and 'on' or 'off') .. ' ' .. (s1 > 0 and 'snow' or 'clear') .. ' ' .. s2 .. ' ' .. (s3 > 0 and 'covered' or 'bare') .. ' ' .. g4 .. ' ' .. s4",
                 "FPVDroneJ.telemetry, FPVGlyph.ready, FPVGlyph.draw, getTimestampMs = was, ready, draw, clock"), "feed");
-        check("no readings until the picture is the drone's, then static that is gone in half a second: " + rawget.invoke(env, "__feed"),
-                "0 0 on snow 0".equals(rawget.invoke(env, "__feed")));
+        check("until the picture is the drone's only static, then the readings and static gone in half a second, and never covered past three seconds: " + rawget.invoke(env, "__feed"),
+                "0 covered on snow 0 covered 0 0".equals(rawget.invoke(env, "__feed")));
         check("the goggles draw a frame outside the game",
                 Boolean.TRUE.equals(rawget.invoke(env, "__osdDrawn")));
 

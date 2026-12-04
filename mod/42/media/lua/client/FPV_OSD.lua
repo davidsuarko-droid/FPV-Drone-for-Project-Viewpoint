@@ -104,6 +104,8 @@ local lastSquare
 local smashFlash = 0
 --- When the picture became the drone's, for the static it comes in through; nil while it is not.
 local feedFrom
+--- When the drone went up with the picture not yet its own; nil once it is.
+local blindFrom
 
 -- ---------------------------------------------------------------- telemetry
 
@@ -645,16 +647,22 @@ function FPVOsd:render()
     -- the radio up lives in its own window now (F10), so it has no business on the flying
     -- screen - and the corner it took is the corner the game keeps its own things in.
     if not flying then return end
+    local w, h = self.width, self.height
     -- Over the drone's picture and nothing else. Flying is not enough: the drone is up a moment
     -- before the camera is its own, and in that moment the readings sat over the pilot seen from
-    -- behind (DVD 05.12.2026).
+    -- behind, then a hitch, then the drone (DVD 05.12.2026: "эту игру камерой не надо"). So until
+    -- the picture is the drone's the goggles show static and nothing else - for three seconds at
+    -- most, so a camera that never comes cannot leave the screen covered.
+    local now = getTimestampMs()
     if (T.eyes or 0) ~= 1 then
         feedFrom = nil
+        blindFrom = blindFrom or now
+        if now - blindFrom < 3000 then self:static(w, h, 1) end
         return
     end
-    feedFrom = feedFrom or getTimestampMs()
+    blindFrom = nil
+    feedFrom = feedFrom or now
 
-    local w, h = self.width, self.height
     local cx, cy = w / 2, h / 2
     local lowBattery = T.soc < 25
     local noSignal = T.sig < 25
@@ -1078,18 +1086,19 @@ function FPVOsd:render()
     -- flown, and the flight is of the previous jar because the game was never restarted. The
     -- number changes with every commit, so one glance settles it.
     self:text("v" .. tostring(FPVDroneJ.version()), 40, line)
-    self:static(w, h)
+    -- The picture coming in through it, gone in under half a second.
+    local t = (getTimestampMs() - (feedFrom or 0)) / FPVOsd.FEED_MS
+    if t >= 0 and t < 1 then self:static(w, h, (1 - t) * (1 - t)) end
 end
 
---- The picture coming in: static over everything as the feed locks, the way analogue goggles
---- show it, gone in under half a second so it reads as "on" and not as a fault (DVD 05.12.2026).
+--- Static over everything, the way analogue goggles show a feed that has not locked yet: full while
+--- the picture is not the drone's, then fading out in under half a second, so it reads as "on" and
+--- not as a fault (DVD 05.12.2026).
 --- Not random: the bars move with the clock, as the glass flash does, so a replay is the same.
 FPVOsd.FEED_MS = 450
-function FPVOsd:static(w, h)
-    local t = (getTimestampMs() - (feedFrom or 0)) / FPVOsd.FEED_MS
-    if t >= 1 or t < 0 then return end
-    local a = (1 - t) * (1 - t)
-    self:drawRect(0, 0, w, h, a * 0.95, 0.06, 0.06, 0.06)
+function FPVOsd:static(w, h, a)
+    -- At full strength it covers the picture entirely: there is nothing behind it worth seeing.
+    self:drawRect(0, 0, w, h, a, 0.06, 0.06, 0.06)
     local bar = math.max(2, math.floor(h / 160))
     local k = math.floor(getTimestampMs() / 16)
     for i = 1, 60 do

@@ -2054,6 +2054,7 @@ public final class Drone {
                 radio.fresh = true;
             }
             if (!flying) {
+                firstPerson = false;        // the next flight starts not yet looking out of it
                 releaseCamera();
                 finishRestore(state);
                 GamePad.mute(false);
@@ -2063,6 +2064,9 @@ public final class Drone {
                 lastNs = at;
                 return;
             }
+            // Whether Viewpoint is looking out of the drone yet: the claim is held a few frames
+            // before the view has gone over, and in those frames it was the pilot from behind.
+            firstPerson = state.mode() == ViewMode.FIRST_PERSON;
             // The sticks fly the drone and nothing else while it is up.
             if (radio.connected()) GamePad.mute(true);
 
@@ -2872,6 +2876,8 @@ public final class Drone {
      * when the goggles come down (DVD 27.11.2026: take it out, throw it, goggles, radio, camera).
      */
     private static volatile boolean eyesOn = true;
+    /** Viewpoint's view is first person this frame: see onFrame. */
+    private static volatile boolean firstPerson;
     static void eyes(boolean on) { eyesOn = on; }
 
     /** The bench's view from outside: the camera stays the player's and the drone is looked at. */
@@ -3006,7 +3012,7 @@ public final class Drone {
         // Whether the picture is the drone's yet: the readings belong over its picture and over
         // nothing else (DVD 05.12.2026: the pilot from behind, with the whole OSD over him).
         // The bench's view from outside counts - it is there to read them.
-        add(b, "eyes", watch || (eyesOn && claim != null && claim.held()) ? 1 : 0);
+        add(b, "eyes", watch || (eyesOn && firstPerson && claim != null && claim.held()) ? 1 : 0);
         b.append(',').append(status.replace(',', ' '));   // the status has no name: it is the rest
         namesTaken = true;
         return b.toString();
