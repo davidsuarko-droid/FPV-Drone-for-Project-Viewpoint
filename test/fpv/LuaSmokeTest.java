@@ -730,14 +730,23 @@ public final class LuaSmokeTest {
                 "end",
                 "w.page = 5",
                 "w:render()",
-                "hit('hit'); w:render()",
+                // The bench is on four tabs (DVD 05.12.2026): each button is on exactly one, and
+                // pressing it means opening that tab first, the way a pilot would.
+                "local function onTab(id)",
+                "  local found = 0",
+                "  for t = 1, 4 do hit('dbg' .. t) w:render() for _, h in ipairs(w.hits) do if h.id == id then found = found + 1 end end end",
+                "  if found ~= 1 then error(id .. ' is on ' .. found .. ' debug tabs, not one') end",
+                "  for t = 1, 4 do hit('dbg' .. t) w:render() if w:press(id) then w:render() return end end",
+                "end",
+                "onTab('hit')",
                 // Every airframe on the bench, however many there are: a count written out
                 // here would quietly stop covering the newest one.
-                "for i = 1, #FPVDebug.builds do hit('build' .. i) end",
-                "for i = 1, 4 do hit('mark' .. i); hit('go' .. i) end",
-                "for i = 1, 4 do hit('wx' .. i) end",
-                "hit('pack'); hit('uncrash'); hit('park'); hit('unpark'); hit('watch'); hit('watch'); hit('endless'); hit('endless'); hit('bomber'); for i = 1, 9 do hit('kind') end; hit('give')",
-                "w:render(); hit('hit')",
+                "for i = 1, #FPVDebug.builds do onTab('build' .. i) end",
+                "for i = 1, 4 do onTab('mark' .. i); onTab('go' .. i) end",
+                "for i = 1, 4 do onTab('wx' .. i) end",
+                "for _, id in ipairs({ 'pack', 'uncrash', 'park', 'unpark', 'watch', 'watch', 'endless', 'endless', 'bomber' }) do onTab(id) end",
+                "for i = 1, 9 do onTab('kind') end; onTab('give')",
+                "onTab('hit')",
                 "w.page = 1",
                 "w:render()",
                 // Escape only reaches a window that asked the game for key events.
