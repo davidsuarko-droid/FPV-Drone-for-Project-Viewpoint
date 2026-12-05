@@ -369,6 +369,15 @@ function FPVDrone.dress(item)
         item:setWorldStaticModel(look .. "Parked" .. tail)
         item:setStaticModel(look .. "Held" .. tail)
     end)
+    -- A model already in the hands or on the back is built once and kept: the game itself asks
+    -- for it again after changing one (FishingManager does it for a bent rod). Without this a
+    -- charge taped on showed only after the drone was put away and taken out (DVD 05.12.2026).
+    pcall(function()
+        local p = getPlayer()
+        if not p then return end
+        if p:getPrimaryHandItem() == item or p:getSecondaryHandItem() == item then p:resetEquippedHandsModels() end
+        if item.getAttachedSlot and item:getAttachedSlot() ~= -1 then p:resetModelNextFrame() end
+    end)
 end
 
 function FPVDrone.charged(item, kind)

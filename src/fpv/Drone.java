@@ -1530,18 +1530,21 @@ public final class Drone {
         return new double[] { Math.toDegrees(x), Math.toDegrees(y), Math.toDegrees(z) };
     }
 
-    /** The modeller's mesh as a box, in drone space, and how much bigger the floor item is drawn. */
-    private static final double[][] MESH = { { -0.13, 0.13 }, { -0.13, 0.13 }, { -0.0095, 0.0522 } };
-    private static final double ITEM_SCALE = 0.9 * 1.5;
+    /** A 5"'s mesh as a box, in drone space: what is used when the mesh cannot be read. */
+    private static final double[] MESH = { -0.13, 0.13, -0.13, 0.13, -0.0095, 0.0522, 0.9 };
 
-    private static double itemLift() {
+    /** The floor item is drawn half again as big as the scale its model says. */
+    static double itemLift() {
+        double[] box = Airframe.box(Airframe.frame);
+        if (box == null) box = MESH;
+        double scale = box[6] * 1.5;
         double[] nose = Quad.axisOf(parkedQ, 0), left = Quad.axisOf(parkedQ, 1), up = Quad.axisOf(parkedQ, 2);
         double low = 0;
         for (int i = 0; i < 8; i++) {
-            low = Math.min(low, -left[2] * MESH[0][i & 1] + nose[2] * MESH[1][i >> 1 & 1]
-                    + up[2] * MESH[2][i >> 2]);
+            low = Math.min(low, -left[2] * box[i & 1] + nose[2] * box[2 + (i >> 1 & 1)]
+                    + up[2] * box[4 + (i >> 2)]);
         }
-        return Math.max(0, (parkedUpM - parkedBelly - low * ITEM_SCALE) / LEVEL_M);
+        return Math.max(0, (parkedUpM - parkedBelly - low * scale) / LEVEL_M);
     }
 
     /**

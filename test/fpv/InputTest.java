@@ -65,6 +65,7 @@ public final class InputTest {
         twoFunctionsOnOneSwitch();
         aFunctionCanBeTakenOff();
         comingBackDoesNotMoveIt();
+        legsStandOnTheFloor();
         System.out.println("InputTest: " + checks + " checks passed");
     }
 
@@ -106,6 +107,26 @@ public final class InputTest {
         check("landing with the latch up stays safe", Drone.payload() == 1);
         Drone.payload(0);
         Drone.armNear = 3;
+    }
+
+    /**
+     * The floor item stands on whatever of it reaches lowest: a Delivery's legs, not a 5"'s
+     * belly (DVD 05.12.2026: "ножки застряют в земле").
+     */
+    private static void legsStandOnTheFloor() {
+        String was = Airframe.frame;
+        Drone.launch(100, 200, 0, 0);
+        Drone.quad.q = new double[] { 1, 0, 0, 0 };
+        Drone.land();
+        Airframe.frame = "bleatley";
+        double five = Drone.itemLift() * Drone.LEVEL_M;
+        Airframe.frame = "delivery7";
+        double seven = Drone.itemLift() * Drone.LEVEL_M;
+        Airframe.frame = was;
+        Drone.pickedUp();
+        // Legs 8.5 cm down against the 5"'s 0.95 cm, on an item drawn at 0.9 times 1.5.
+        check("a Delivery on the floor stands on its legs, 10 cm higher than a 5\": " + f(five) + " " + f(seven),
+                near(seven - five, (0.085 - 0.0095) * 0.9 * 1.5, 0.002));
     }
 
     private static void comingBackDoesNotMoveIt() {

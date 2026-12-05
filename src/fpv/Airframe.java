@@ -201,6 +201,32 @@ final class Airframe {
         return name.startsWith("harness.") || name.matches("[a-z0-9]+\\.(body|open|prop\\d|disc\\d)");
     }
 
+    /**
+     * A frame's mesh as a box in drone space, propellers included - across, along, up, each low
+     * then high - and the scale its floor item is drawn at. Null when the mesh cannot be read.
+     * The floor item has to stand on what reaches lowest, and that differs: a Delivery's legs
+     * hang 8.5 cm under it where a 5" has a centimetre (DVD 05.12.2026: "ножки застряют в земле").
+     */
+    static double[] box(String f) {
+        try {
+            Map<String, float[]> all = blocks;
+            if (all == null) blocks = all = read(resource("airframe.mesh"));
+            if (!all.containsKey(f + ".body")) f = "bleatley";
+            double[] out = { 0, 0, 0, 0, 0, 0, all.get(f + ".scale")[0] };
+            for (String part : new String[] { ".body", ".prop0", ".prop1", ".prop2", ".prop3" }) {
+                float[] v = all.get(f + part);
+                if (v == null) continue;
+                for (int i = 0; i < v.length; i += 8) {
+                    for (int k = 0; k < 3; k++) {
+                        out[2 * k] = Math.min(out[2 * k], v[i + k]);
+                        out[2 * k + 1] = Math.max(out[2 * k + 1], v[i + k]);
+                    }
+                }
+            }
+            return out;
+        } catch (Throwable t) { return null; }
+    }
+
     /** "FPV2", then named blocks of floats: see tools/mesh.py. */
     static Map<String, float[]> read(byte[] file) {
         ByteBuffer b = ByteBuffer.wrap(file).order(ByteOrder.LITTLE_ENDIAN);

@@ -298,6 +298,19 @@ public final class LuaSmokeTest {
                 + "getPlayerHotbar = hot __menu = (bare and other and hung and wrong and right) and 1 or 0", "menu");
         check("with nowhere to hang it the menu says a backpack is needed, and only then", is("__menu", 1));
 
+        // A charge taped on a drone in the hands shows at once: the game builds a held model once
+        // and keeps it, so the hands are asked to build theirs again (DVD 05.12.2026).
+        run("local gp = getPlayer local md, world, held, hands, back = { fpvCharge = 2 }, nil, nil, 0, 0 "
+                + "local d = { getFullType = function() return 'Base.FPVBleatley' end, getModData = function() return md end, "
+                + "  setWorldStaticModel = function(_, m) world = m end, setStaticModel = function(_, m) held = m end, "
+                + "  getAttachedSlot = function() return -1 end } "
+                + "getPlayer = function() return { getPrimaryHandItem = function() return d end, getSecondaryHandItem = function() return nil end, "
+                + "  resetEquippedHandsModels = function() hands = hands + 1 end, resetModelNextFrame = function() back = back + 1 end } end "
+                + "FPVDrone.dress(d) getPlayer = gp "
+                + "__dressed = world .. ' ' .. held .. ' ' .. hands .. ' ' .. back", "dress");
+        check("a charge taped on a drone in the hands shows on it at once: " + rawget.invoke(env, "__dressed"),
+                "FPVBleatleyKamikazeParked FPVBleatleyKamikazeHeld 1 0".equals(rawget.invoke(env, "__dressed")));
+
         // The goggles: on the pilot the drone waits for them, without them it does not.
         run("local p = { items = {} } "
                 + "local function thing(full) return { getFullType = function() return full end, getBodyLocation = function() return full end } end "
