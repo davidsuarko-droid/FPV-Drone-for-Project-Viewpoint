@@ -341,7 +341,7 @@ local LOOKS = {
     ["Base.FPVBleatley"] = { plain = "FPVBleatley", charged = "FPVBleatleyKamikaze", bare = "FPVBleatleyBare" },
     ["Base.FPVTablas"] = { plain = "FPVTablas", bare = "FPVTablasBare" },
     ["Base.FPVPillBody"] = { plain = "FPVPillBody", bare = "FPVPillBodyBare" },
-    ["Base.FPVDelivery7"] = { plain = "FPVDelivery7", bare = "FPVDelivery7Bare" },
+    ["Base.FPVDelivery7"] = { plain = "FPVDelivery7", charged = "FPVDelivery7Charged", bare = "FPVDelivery7Bare" },
 }
 
 function FPVDrone.look(item)

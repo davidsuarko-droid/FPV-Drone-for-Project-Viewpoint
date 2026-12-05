@@ -13,12 +13,13 @@
   "props": "variants/Delivery7_props.fbx",
   "noprops": "variants/Delivery7_noprops.fbx",
   "noprops_open": "variants/Delivery7_noprops_open.fbx",
-  "discs": "Delivery7_discs.fbx"
+  "discs": "Delivery7_discs.fbx",
+  "charged_props": "variants/Delivery7Charged_props.fbx"
  },
  "tris": {
-  "noprops": 1560,
-  "noprops_open": 1560,
-  "props": 1676,
+  "noprops": 1948,
+  "noprops_open": 1948,
+  "props": 2064,
   "discs": 132
  },
  "parts": {
@@ -411,5 +412,6 @@
   "item": "gear/Battery_Delivery7.fbx",
   "note": "6S 4000: three layers of four cells (5\" has two); straps go one layer higher",
   "nobattery": "variants/Delivery7_nobattery_props.fbx (straps stay, empty)"
- }
+ },
+ "look": "DVD 05.12: own look (delivery7_look.py): yellow body and deck plate, landing skids on the legs (bottom still -0.085), GPS mast and two long-range antennas at the rear (top z 0.1034). Delivery7Charged_props = props + own pipe (not the vanilla charge) at the PipeBomb place, jaws squeezed to PipeBomb jaw_deg."
 }

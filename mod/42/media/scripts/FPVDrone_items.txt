@@ -326,6 +326,27 @@ module Base
         }
     }
 
+    /* With a charge in its jaws, the jaws shut on it (DVD 05.12.2026: the model did not change when
+     * a charge went on). One look for every charge, as the Bleatley Kamikaze has. */
+    model FPVDelivery7ChargedParked
+    {
+        mesh = fpv/variants/Delivery7Charged_props,
+        texture = fpv/fpv_drone,
+        scale = 0.9,
+    }
+
+    model FPVDelivery7ChargedHeld
+    {
+        mesh = fpv/variants/Delivery7Charged_props,
+        texture = fpv/fpv_drone,
+        scale = 0.9,
+        attachment Bip01_Prop2
+        {
+            offset = 0.0 0.0 0.0,
+            rotate = 0.0 0.0 0.0,
+        }
+    }
+
     item FPVDelivery7
     {
         DisplayCategory = Electronics,

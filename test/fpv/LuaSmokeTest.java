@@ -311,6 +311,13 @@ public final class LuaSmokeTest {
         check("a charge taped on a drone in the hands shows on it at once: " + rawget.invoke(env, "__dressed"),
                 "FPVBleatleyKamikazeParked FPVBleatleyKamikazeHeld 1 0".equals(rawget.invoke(env, "__dressed")));
 
+        // A Delivery 7" with a charge in its jaws has its own look on the floor and in the hand.
+        run("local md = {} local d = { getFullType = function() return 'Base.FPVDelivery7' end, getModData = function() return md end } "
+                + "local plain = FPVDrone.look(d) md.fpvCharge = 4 local charged = FPVDrone.look(d) "
+                + "md.fpvNoPack = true __d7 = plain .. ' ' .. charged .. ' ' .. FPVDrone.look(d)", "delivery look");
+        check("a Delivery 7\" with a charge in its jaws looks it: " + rawget.invoke(env, "__d7"),
+                "FPVDelivery7 FPVDelivery7Charged FPVDelivery7Bare".equals(rawget.invoke(env, "__d7")));
+
         // The goggles: on the pilot the drone waits for them, without them it does not.
         run("local p = { items = {} } "
                 + "local function thing(full) return { getFullType = function() return full end, getBodyLocation = function() return full end } end "

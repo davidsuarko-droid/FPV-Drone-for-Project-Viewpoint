@@ -15,7 +15,8 @@ SCRIPTS = os.path.join(ROOT, 'mod/42/media/scripts')
 COLORS = ['black', 'grey', 'white', 'blue', 'green', 'red', 'orange']
 # The drone models FPVDrone.look names, on the floor and in the hand.
 LOOKS = ['FPVBleatley', 'FPVBleatleyKamikaze', 'FPVBleatleyBare', 'FPVTablas', 'FPVTablasBare',
-         'FPVPillBody', 'FPVPillBodyBare', 'FPVDelivery7', 'FPVDelivery7Bare']
+         'FPVPillBody', 'FPVPillBodyBare', 'FPVDelivery7', 'FPVDelivery7Bare',
+         'FPVDelivery7Charged']
 WANTED = set(l + s for l in LOOKS for s in ('Parked', 'Held'))
 
 
