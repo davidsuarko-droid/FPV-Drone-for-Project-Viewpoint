@@ -46,6 +46,10 @@ final class Vanilla {
         { "NoiseMaker", "media/models_X/WorldItems/NoiseMaker.FBX", "media/textures/WorldItems/NoiseMaker.png" },
     };
 
+    /** The Delivery's body is a lunchbox, and in flight it wears the game's own picture of one
+     * (DVD 05.12.2026): the green first aid one, so it is the colour the floor item is. */
+    static final String LID = "media/textures/Clothes/Bag/PlasticLunchBox_Medic.png";
+
     private Vanilla() {}
 
     /** The modeller's name for what hangs under the drone, or null when there is no model of it. */

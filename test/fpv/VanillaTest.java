@@ -57,6 +57,21 @@ public final class VanillaTest {
                 }
             }
         }
+        // The Delivery's lunchbox sticker (DVD 05.12.2026): the game's picture is there, and the
+        // modeller's cover sits on the body, a little outside it, with its picture inside 0..1.
+        check("the Delivery's lunchbox picture is the game's own and there", new File(game, Vanilla.LID).isFile());
+        float[] lid = parts.get("delivery7.lid"), body = parts.get("delivery7.body");
+        boolean inPicture = lid != null && lid.length >= 8 * 3 * 100;
+        float[] lo = { 9, 9, 9 }, hi = { -9, -9, -9 }, blo = { 9, 9, 9 }, bhi = { -9, -9, -9 };
+        for (int i = 0; lid != null && i < lid.length; i += 8) {
+            for (int k = 0; k < 3; k++) { lo[k] = Math.min(lo[k], lid[i + k]); hi[k] = Math.max(hi[k], lid[i + k]); }
+            inPicture &= lid[i + 6] >= 0 && lid[i + 6] <= 1 && lid[i + 7] >= 0 && lid[i + 7] <= 1;
+        }
+        for (int i = 0; i < body.length; i += 8)
+            for (int k = 0; k < 3; k++) { blo[k] = Math.min(blo[k], body[i + k]); bhi[k] = Math.max(bhi[k], body[i + k]); }
+        boolean within = true;
+        for (int k = 0; k < 3; k++) within &= lo[k] > blo[k] && hi[k] < bhi[k] && hi[k] - lo[k] > 0.02;
+        check("the lunchbox sticker is a cover on the Delivery's body, its picture on it", inPicture && within);
         System.out.println("VanillaTest: " + checks + " checks passed");
     }
 

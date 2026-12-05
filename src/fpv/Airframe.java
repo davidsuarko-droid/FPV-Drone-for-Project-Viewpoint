@@ -94,6 +94,9 @@ final class Airframe {
     private static final Map<String, float[]> chargeRaw = new HashMap<>();
     private static final Map<String, Picture> chargePicture = new HashMap<>();
     private static final Map<String, GpuTexture> chargeSkin = new HashMap<>();
+    /** The game's lunchbox picture for the Delivery's sticker (Vanilla.LID), and on the GPU. */
+    private static Picture lidPicture;
+    private static GpuTexture lidSkin;
     private static final double[] angle = new double[4];
     private static double lastSeconds;
     private static boolean told;
@@ -116,6 +119,7 @@ final class Airframe {
                     }
                 }
                 readCharges(ctx);
+                readLid(ctx);
             }
             reg = ctx.render().draw(DrawPoint.AFTER_OPAQUE, Airframe::frame);
         } catch (Throwable t) {
@@ -137,6 +141,18 @@ final class Airframe {
         colourSkin.clear();
         mesh.clear();
         chargeSkin.clear();
+        lidSkin = null;
+    }
+
+    /** The lunchbox the Delivery is made of, its picture out of the player's game (DVD 05.12.2026). */
+    private static void readLid(AddonContext ctx) {
+        try {
+            java.io.File f = Vanilla.find(Vanilla.LID);
+            if (f == null) { Main.warn("airframe: the game's " + Vanilla.LID + " is not there, the Delivery flies without its sticker"); return; }
+            lidPicture = ctx.render().picture(java.nio.file.Files.readAllBytes(f.toPath()));
+        } catch (Throwable t) {
+            Main.warn("airframe: the game's lunchbox picture could not be read (" + t + ")");
+        }
     }
 
     /** Out of the player's game, here because a picture is read on the main thread only. */
@@ -177,6 +193,7 @@ final class Airframe {
         program = gpu.program(VERTEX, FRAGMENT);
         skin = gpu.texture(skinPicture);
         blurSkin = gpu.texture(blurPicture);
+        if (lidPicture != null) lidSkin = gpu.texture(lidPicture);
         for (Map.Entry<String, Picture> e : colourPicture.entrySet()) colourSkin.put(e.getKey(), gpu.texture(e.getValue()));
         if (blocks == null) blocks = read(resource("airframe.mesh"));
         for (Map.Entry<String, float[]> e : blocks.entrySet()) {
@@ -198,7 +215,7 @@ final class Airframe {
 
     /** The blocks that are triangles; the rest are numbers about them (tools/mesh.py says which). */
     static boolean isMesh(String name) {
-        return name.startsWith("harness.") || name.matches("[a-z0-9]+\\.(body|open|prop\\d|disc\\d)");
+        return name.startsWith("harness.") || name.matches("[a-z0-9]+\\.(body|open|lid|prop\\d|disc\\d)");
     }
 
     /**
@@ -296,6 +313,7 @@ final class Airframe {
             String motors = motorColour;
             GpuTexture bodySkin = motors == null ? null : colourSkin.get("body" + motors);
             part(c, f + (open ? ".open" : ".body"), body, 1, bodySkin != null ? bodySkin : skin, 0);
+            if (lidSkin != null) part(c, f + ".lid", body, 1, lidSkin, 0);
             String where = f.equals("delivery7") ? "delivery7." : f.equals("bleatley") ? "kamikaze." : null;
             if (hung != null && where != null && chargeSkin.containsKey(hung)) {
                 if (where.equals("kamikaze.")) part(c, "harness." + hung, body, 1, skin, 0);

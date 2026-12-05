@@ -11,7 +11,7 @@ vertex (position 3, normal 3, uv 2), no index. For each flying frame - bleatley,
 pillbody, delivery7 - there are <frame>.body, .prop0..3 and .disc0..3 in the order front right,
 rear right, rear left, front left, plus .hubs (4 x 3 floats, where those props stand) and
 .scale (1 float, how big it is drawn from outside) and .camera (3 floats, where the lens is; the
-Delivery 7" has the 5"'s). delivery7 also has .open, its jaws apart.
+Delivery 7" has the 5"'s). delivery7 also has .open, its jaws apart, and .lid, the lunchbox sticker over the body.
 harness.<Charge> is the tape and fuse on a Kamikaze, kamikaze.<Charge> and delivery7.<Charge>
 are where the game's own charge goes (12 floats, a 3 x 4 matrix by rows on its raw vertices).
 """
@@ -178,6 +178,9 @@ def main():
                 mesh('harness.' + c, e['harness']['file'])
                 blocks.append(('kamikaze.' + c, [x for row in e['matrix_3x4'] for x in row]))
         if frame == 'delivery7':
+            # The lunchbox's own sticker over the body, in flight only: UV onto the game's
+            # PlasticLunchBox_Medic.png, which fpv.Airframe reads out of the player's install.
+            mesh('delivery7.lid', 'parts/Delivery7_lid_medic.fbx')
             for c, e in js['payload']['charges'].items():
                 blocks.append(('delivery7.' + c, [x for row in e['matrix_3x4'] for x in row]))
 
