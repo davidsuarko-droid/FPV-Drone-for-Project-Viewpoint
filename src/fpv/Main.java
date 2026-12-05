@@ -34,10 +34,10 @@ public final class Main {
      * and a version that lies is worse than no version at all.
      */
     /** Series and build count, written here by build.ps1. Do not edit by hand. */
-    public static final String VERSION = "0.5.330";
+    public static final String VERSION = "0.5.331";
 
     /** The commit it was built from, with a + if the working copy had changes. */
-    public static final String BUILD = "1f6f962+";
+    public static final String BUILD = "e4a2946+";
     private static boolean attached;
 
     public static void main(String[] args) {
@@ -140,9 +140,10 @@ public final class Main {
     // ---- rate profiles, for the F10 page (see Rates)
 
     /**
-     * The rates page in one line: "active;type;name1|name2|...;a,b,c,max;a,b,c,max;a,b,c,max",
+     * The rates page in one line: "active;type;name1|name2|...;a,b,c,max;a,b,c,max;a,b,c,max;dirty",
      * the three axes roll, pitch, yaw, the numbers as the configurator shows them and max the
-     * deg/s at full stick. Nothing is worked out in Lua: it draws what this says.
+     * deg/s at full stick, then 1 if they are edited and not saved. Nothing is worked out in Lua:
+     * it draws what this says.
      */
     public static String rates() {
         try {
@@ -154,7 +155,7 @@ public final class Main {
                 b.append(String.format(java.util.Locale.ROOT, ";%.2f,%.2f,%.2f,%.0f",
                         p.v[axis][0], p.v[axis][1], p.v[axis][2], p.max(axis)));
             }
-            return b.toString();
+            return b.append(Rates.dirty() ? ";1" : ";0").toString();
         } catch (Throwable t) { error("rates", t); return ""; }
     }
 
@@ -171,12 +172,12 @@ public final class Main {
         try { Rates.type((int) num(t)); } catch (Throwable t2) { error("rateType", t2); }
     }
 
-    public static Boolean rateAdd(Object name) {
-        try { return Rates.add(name == null ? "" : name.toString()); } catch (Throwable t) { error("rateAdd", t); return false; }
+    public static Boolean rateSave(Object name) {
+        try { return Rates.save(name == null ? "" : name.toString()); } catch (Throwable t) { error("rateSave", t); return false; }
     }
 
-    public static void rateRename(Object name) {
-        try { Rates.rename(name == null ? "" : name.toString()); } catch (Throwable t) { error("rateRename", t); }
+    public static Boolean rateExists(Object name) {
+        try { return Rates.exists(name == null ? "" : name.toString()); } catch (Throwable t) { error("rateExists", t); return false; }
     }
 
     public static Boolean rateRemove() {

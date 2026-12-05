@@ -37,8 +37,9 @@ import java.util.Locale;
  *   quick       RC Rate (deg/s), Max Rate (deg/s), Expo
  * The curves are Betaflight's own (rc.c, applyXxxRates), written out below.
  *
- * Kept in Zomboid/fpv-rates.cfg, one profile a line. Every change is written at once: there is
- * no "save" to forget.
+ * Kept in Zomboid/fpv-rates.cfg, one profile a line. The numbers being edited are a working copy:
+ * they fly at once, and reach the file only when the pilot saves them under a name (DVD 05.12.2026:
+ * "написать текст, потом сохранить профиль"; edits "летят сразу, в файл - только по Сохранить").
  */
 public final class Rates {
     public static final String[] TYPES = { "betaflight", "actual", "kiss", "quick" };
@@ -167,6 +168,8 @@ public final class Rates {
 
     private static final List<Profile> profiles = new ArrayList<>();
     private static int active;
+    /** The numbers being flown and edited; null until asked for, then a copy of the stored one. */
+    private static Profile work;
     private static boolean loaded;
     /** Where the file goes; null keeps it in memory (the tests). */
     static Path file = defaultFile();
@@ -216,6 +219,7 @@ public final class Rates {
             }
         }
         active = profiles.isEmpty() ? 0 : (int) clamp(want, 0, profiles.size() - 1);
+        work = null;
     }
 
     static String text() {
@@ -225,8 +229,10 @@ public final class Rates {
         return b.toString();
     }
 
-    private static void changed() {
-        Drone.quad.rates = active();
+    /** What the drone flies on: the working copy, saved or not. */
+    private static void fly() { Drone.quad.rates = active(); }
+
+    private static void keep() {
         if (file == null) return;
         try {
             Files.createDirectories(file.getParent());
@@ -243,18 +249,61 @@ public final class Rates {
         profiles.add(new Profile("Freestyle", ACTUAL, new double[][] {
                 { centre, roll, expo }, { centre, pitch, expo }, { centre, yaw, expo } }));
         active = 0;
-        Drone.quad.rates = active();
+        work = null;
+        fly();
     }
 
-    public static Profile active() { ensure(); return profiles.get(active); }
+    public static Profile active() {
+        ensure();
+        if (work == null) work = profiles.get(active).copy(profiles.get(active).name);
+        return work;
+    }
     public static int activeIndex() { ensure(); return active; }
     public static int count() { ensure(); return profiles.size(); }
     public static String name(int i) { ensure(); return profiles.get((int) clamp(i, 0, profiles.size() - 1)).name; }
 
+    /** Load a stored profile. Edits not saved are dropped: that is what loading another one means. */
     public static void select(int i) {
         ensure();
         active = Math.floorMod(i, profiles.size());
-        changed();
+        work = null;
+        fly();
+        keep();
+    }
+
+    /** Edited and not saved yet. */
+    public static boolean dirty() { return !active().line().equals(profiles.get(active).line()); }
+
+    private static int find(String n) {
+        for (int i = 0; i < profiles.size(); i++) if (profiles.get(i).name.equalsIgnoreCase(n)) return i;
+        return -1;
+    }
+
+    public static boolean exists(String name) {
+        ensure();
+        String n = clean(name);
+        return !n.isEmpty() && find(n) >= 0;
+    }
+
+    /**
+     * The numbers being flown, kept under a name: over the profile of that name if there is one
+     * (F10 asks first), as a new one if not. False with no name, or with no room for a new one.
+     */
+    public static boolean save(String name) {
+        Profile w = active();
+        String n = clean(name);
+        if (n.isEmpty()) return false;
+        int at = find(n);
+        if (at < 0) {
+            if (profiles.size() >= MAX_PROFILES) return false;
+            profiles.add(null);
+            at = profiles.size() - 1;
+        }
+        w.name = n;
+        profiles.set(at, w.copy(n));
+        active = at;
+        keep();
+        return true;
     }
 
     /** One click of a number: dir +1 or -1. */
@@ -266,7 +315,7 @@ public final class Rates {
         // Rounded to the step, so ten clicks of 0.01 do not come out at 0.0999999.
         next = Math.round(next / lim[0]) * lim[0];
         p.v[axis][col] = clamp(next, lim[1], lim[2]);
-        changed();
+        fly();
     }
 
     /** A different kind of curve starts from that kind's own defaults, as the configurator does. */
@@ -276,25 +325,7 @@ public final class Rates {
         p.type = t;
         double[][] d = defaults(t);
         for (int i = 0; i < 3; i++) p.v[i] = d[i];
-        changed();
-    }
-
-    /** A copy of the one in use, under a new name, and in use from now on. */
-    public static boolean add(String name) {
-        ensure();
-        if (profiles.size() >= MAX_PROFILES) return false;
-        String n = clean(name);
-        profiles.add(active().copy(n.isEmpty() ? "Profile " + (profiles.size() + 1) : n));
-        active = profiles.size() - 1;
-        changed();
-        return true;
-    }
-
-    public static void rename(String name) {
-        String n = clean(name);
-        if (n.isEmpty()) return;
-        active().name = n;
-        changed();
+        fly();
     }
 
     /** The last one cannot go: there is always something to fly on. */
@@ -303,7 +334,9 @@ public final class Rates {
         if (profiles.size() <= 1) return false;
         profiles.remove(active);
         active = Math.min(active, profiles.size() - 1);
-        changed();
+        work = null;
+        fly();
+        keep();
         return true;
     }
 
@@ -312,6 +345,7 @@ public final class Rates {
         file = to;
         profiles.clear();
         active = 0;
+        work = null;
         loaded = false;
         Drone.quad.rates = Profile.standard();
     }

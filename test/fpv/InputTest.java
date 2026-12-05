@@ -1214,22 +1214,33 @@ public final class InputTest {
         java.nio.file.Path file = dir.resolve("fpv-rates.cfg");
         Rates.reset(file);
         boolean one = Rates.count() == 1 && Rates.active().type == Rates.ACTUAL;
-        Rates.add("Racing");
         Rates.type(Rates.BETAFLIGHT);
         Rates.step(0, 0, +1);
         for (int i = 0; i < 40; i++) Rates.step(0, 1, +1);
-        Rates.rename("Race|y");
+        check("an edit flies at once and reaches the file only on Save",
+                Drone.quad.rates == Rates.active() && Rates.dirty() && !java.nio.file.Files.exists(file));
+        boolean named = Rates.save("Race|y");
         String kept = Rates.text();
         Rates.reset(file);
         Rates.Profile back = Rates.active();
-        check("a new profile, named, of another kind, stepped, comes back from the file as it was left: " + kept.replace('\n', ' '),
-                one && Rates.count() == 2 && Rates.activeIndex() == 1 && "Race y".equals(back.name)
+        check("saved under a typed name, a new profile comes back from the file as it was left: " + kept.replace('\n', ' '),
+                one && named && Rates.count() == 2 && Rates.activeIndex() == 1 && "Race y".equals(back.name)
                 && back.type == Rates.BETAFLIGHT && near(back.v[0][0], 1.05, 1e-9) && near(back.v[0][1], 0.99, 1e-9)
-                && "Freestyle".equals(Rates.name(0)));
+                && "Freestyle".equals(Rates.name(0)) && !Rates.dirty());
+        Rates.step(0, 0, +1);
+        boolean over = Rates.exists("race y") && Rates.save("RACE Y") && Rates.count() == 2 && Rates.activeIndex() == 1
+                && near(Rates.active().v[0][0], 1.10, 1e-9);
         Rates.select(0);
-        boolean first = Rates.active().type == Rates.ACTUAL;
-        boolean gone = Rates.remove() && Rates.count() == 1 && !Rates.remove();
-        check("picking one flies it, and the last one cannot be deleted", first && gone);
+        Rates.step(0, 0, +1);
+        Rates.select(1);
+        Rates.select(0);
+        boolean dropped = Rates.active().v[0][0] == 180 && Rates.active().type == Rates.ACTUAL;
+        check("saving over a name replaces that profile, loading another drops what was not saved, and a blank name saves nothing",
+                over && dropped && !Rates.save("  ") && Rates.count() == 2);
+        for (int i = 0; i < 6; i++) Rates.save("P" + i);
+        boolean full = Rates.count() == 8 && !Rates.save("one more") && Rates.save("P0") && Rates.count() == 8;
+        while (Rates.count() > 1) Rates.remove();
+        check("eight at most, and the last one cannot be deleted", full && !Rates.remove() && Rates.count() == 1);
         Rates.load("active=7\nprofile=broken\nprofile=ok|kiss|1,0.5,0|1,0.5,0|9,9,9\n");
         check("a hand-edited file loses only its bad lines, and numbers are held to their limits",
                 Rates.count() == 1 && Rates.activeIndex() == 0 && Rates.active().v[2][0] == 2.55 && Rates.active().v[2][1] == 0.99);

@@ -915,7 +915,7 @@ function FPVSetup.readRates(line)
     local parts, n = splitOn(line or "", ";")
     if n < 6 then return nil end
     local out = { active = (tonumber(parts[1]) or 0) + 1, kind = RATE_KIND_OF[parts[2]] or 2,
-                  names = (splitOn(parts[3], "|")), axes = {} }
+                  names = (splitOn(parts[3], "|")), axes = {}, dirty = parts[7] == "1" }
     for a = 1, 3 do
         local f = splitOn(parts[3 + a], ",")
         out.axes[a] = { tonumber(f[1]) or 0, tonumber(f[2]) or 0, tonumber(f[3]) or 0, tonumber(f[4]) or 0 }
@@ -923,44 +923,68 @@ function FPVSetup.readRates(line)
     return out
 end
 
---- Ask for a name. ISTextBox is the game's own little box with OK and Cancel - the one it renames
---- things with - so typing a name works the way it does everywhere else in the game.
-function FPVSetup:askName(default, done)
-    if not ISTextBox then return end
-    local after = done
-    local box = ISTextBox:new(self:getAbsoluteX() + 200, self:getAbsoluteY() + 120, 280, 180,
-            getText("UI_FPV_RatesNameAsk"), default or "", nil, function(_, button)
-                if button.internal == "OK" then after(button.parent.entry:getText()) end
-            end)
+--- Ask yes or no with the game's own box, the one it asks everything else with.
+function FPVSetup:confirm(text, yes)
+    if not ISModalDialog then return end
+    local after = yes
+    local box = ISModalDialog:new(self:getAbsoluteX() + 160, self:getAbsoluteY() + 140, 320, 120, text, true,
+            nil, function(_, button) if button.internal == "YES" then after() end end)
     box:initialise()
     box:addToUIManager()
     if box.setAlwaysOnTop then box:setAlwaysOnTop(true) end
 end
 
-function FPVSetup:onRateProfile(dir)
+--- What is typed in the name field. The field is the game's own text box; where there is none
+--- (the tests) the name is kept as a plain string.
+function FPVSetup:typedName()
+    if self.rateEntry then return self.rateEntry:getText() end
+    return self.rateName or ""
+end
+
+function FPVSetup:setTypedName(name)
+    self.rateName = name
+    if self.rateEntry then self.rateEntry:setText(name) end
+end
+
+function FPVSetup:rateSay(key, arg)
+    self.rateNote, self.rateNoteAt = getText(key, arg), getTimestampMs()
+end
+
+function FPVSetup:onRateSave()
+    local name = self:typedName()
+    if not string.find(name, "%S") then self:rateSay("UI_FPV_RatesNoName") return end
+    local function save()
+        if FPVDroneJ.rateSave(name) == true then self:rateSay("UI_FPV_RatesSaved", name)
+        else self:rateSay("UI_FPV_RatesFull") end
+    end
+    -- Saving over a profile that is there asks first (DVD 05.12.2026: "Спросить сначала").
+    if FPVDroneJ.rateExists(name) == true then
+        self:confirm(getText("UI_FPV_RatesReplace", name), save)
+    else
+        save()
+    end
+end
+
+--- The load cell opens and closes its list; picking a row loads that profile.
+function FPVSetup:onRateList() self.rateOpen = not self.rateOpen end
+function FPVSetup:onRateClose() self.rateOpen = false end
+function FPVSetup:onRatePick(i)
+    self.rateOpen = false
+    FPVDroneJ.rateSelect(i - 1)
     local r = FPVSetup.readRates(FPVDroneJ.rates())
-    if r then FPVDroneJ.rateSelect(r.active - 1 + dir) end
+    if r then self:setTypedName(r.names[r.active] or "") end
 end
 function FPVSetup:onRateKind(k) FPVDroneJ.rateType(k - 1) end
 function FPVSetup:onRateStep(arg) FPVDroneJ.rateStep(arg[1], arg[2], arg[3]) end
-function FPVSetup:onRateNew()
-    if FPVDroneJ.rateAdd("") ~= true then
-        self.rateNote, self.rateNoteAt = getText("UI_FPV_RatesFull"), getTimestampMs()
-        return
-    end
-    local r = FPVSetup.readRates(FPVDroneJ.rates())
-    self:askName(r and r.names[r.active] or "", function(name) FPVDroneJ.rateRename(name) end)
-end
-function FPVSetup:onRateRename()
-    local r = FPVSetup.readRates(FPVDroneJ.rates())
-    self:askName(r and r.names[r.active] or "", function(name) FPVDroneJ.rateRename(name) end)
-end
 function FPVSetup:onRateDelete()
-    if FPVDroneJ.rateRemove() ~= true then self.rateNote, self.rateNoteAt = getText("UI_FPV_RatesLast"), getTimestampMs() end
+    if FPVDroneJ.rateRemove() ~= true then self:rateSay("UI_FPV_RatesLast") return end
+    local r = FPVSetup.readRates(FPVDroneJ.rates())
+    if r then self:setTypedName(r.names[r.active] or "") end
 end
 
 --- Rates, set here (DVD 05.12.2026: kinds like Actual and Betaflight, and profiles to keep, name
---- and pick). Every press goes to Java and is kept at once; this only draws what rates() says.
+--- and pick). The numbers fly as they are pressed; a name typed and Save keep them, and the load
+--- cell opens a list of what is kept, the way a dropdown does anywhere in the game.
 function FPVSetup:ratesPage(diag)
     local y = TOP + 16
     local r = FPVSetup.readRates(FPVDroneJ.rates and FPVDroneJ.rates() or "")
@@ -968,21 +992,49 @@ function FPVSetup:ratesPage(diag)
         self:say(getText("UI_FPV_RatesIdle"), CX, y, false, 0.85)
         return
     end
+    local current = r.names[r.active] or ""
+    local LABEL_W = math.max(measure(getText("UI_FPV_RatesName")), measure(getText("UI_FPV_RatesLoad"))) + 12
+    local FIELD_W = 220
 
-    -- The profile: back, its name, forward, and what can be done with it.
-    self:say(getText("UI_FPV_RatesProfile"), CX, y, false, 0.85)
-    local x = CX + measure(getText("UI_FPV_RatesProfile")) + 12
-    x = x + self:action("rprev", x, y, "<", FPVSetup.onRateProfile, -1) + 4
-    local name = fit(r.names[r.active] or "?", 150)
-    self:say(name, x + 4, y, true)
-    x = x + math.max(measure(name) + 8, 60) + 4
-    x = x + self:action("rnext", x, y, ">", FPVSetup.onRateProfile, 1) + 4
-    self:sayRight(r.active .. "/" .. #r.names, CX + CW, y, false, 0.7)
-    y = y + LINE + 6
-    x = CX
-    x = x + self:action("rnew", x, y, getText("UI_FPV_RatesNew"), FPVSetup.onRateNew) + 8
-    x = x + self:action("rname", x, y, getText("UI_FPV_RatesRename"), FPVSetup.onRateRename) + 8
-    self:action("rdel", x, y, getText("UI_FPV_RatesDelete"), FPVSetup.onRateDelete)
+    -- The name: the game's own text field, so typing works as it does everywhere else.
+    self:say(getText("UI_FPV_RatesName"), CX, y, false, 0.85)
+    if not self.rateEntry and not self.rateName then
+        self.rateName = current
+        if ISTextEntryBox then
+            local e = ISTextEntryBox:new(current, CX + LABEL_W, y - 1, FIELD_W, LINE + 2)
+            e.font = font()
+            e:initialise()
+            e:instantiate()
+            e.backgroundColor = { r = BG[1], g = BG[2], b = BG[3], a = 1 }
+            -- Not a = 1: the game draws a fully opaque border grey whatever colour it is given.
+            e.borderColor = { r = INK[1], g = INK[2], b = INK[3], a = 0.9 }
+            if e.setTextRGBA then e:setTextRGBA(HI[1], HI[2], HI[3], 1) end
+            if e.setMaxTextLength then e:setMaxTextLength(24) end
+            self:addChild(e)
+            self.rateEntry = e
+        end
+    end
+    if self.rateEntry then
+        self.rateEntry:setVisible(true)
+        self.rateEntry:setX(CX + LABEL_W)
+        self.rateEntry:setY(y - 1)
+    else
+        self:drawRectBorder(CX + LABEL_W, y - 1, FIELD_W, LINE + 2, 1, INK[1], INK[2], INK[3])
+        self:say(self.rateName, CX + LABEL_W + 6, y, true)
+    end
+    self:action("rsave", CX + LABEL_W + FIELD_W + 10, y - 1, getText("UI_FPV_RatesSave"), FPVSetup.onRateSave, nil, true)
+    y = y + LINE + 10
+
+    -- Load: a cell with the profile in it and an arrow; pressed, the list drops under it.
+    self:say(getText("UI_FPV_RatesLoad"), CX, y, false, 0.85)
+    local cellX, cellY, cellH = CX + LABEL_W, y - 1, LINE + 2
+    local lit = self:over(cellX, cellY, FIELD_W, cellH) or self.rateOpen
+    self:drawRectBorder(cellX, cellY, FIELD_W, cellH, lit and 1 or DIM, INK[1], INK[2], INK[3])
+    self:say(fit(current .. (r.dirty and " *" or ""), FIELD_W - 30), cellX + 6, y, true)
+    self:say(self.rateOpen and "^" or "v", cellX + FIELD_W - 16, y, lit)
+    self:target("rload", cellX, cellY, FIELD_W, cellH, FPVSetup.onRateList)
+    self:action("rdel", cellX + FIELD_W + 10, y - 1, getText("UI_FPV_RatesDelete"), FPVSetup.onRateDelete)
+    local listY = cellY + cellH
     y = y + LINE + 12
 
     -- The kind of curve.
@@ -1013,12 +1065,34 @@ function FPVSetup:ratesPage(diag)
         y = y + LINE + 6
     end
     y = y + 4
-    -- What just went wrong, for three seconds; otherwise where it all is kept.
+    -- What just happened, for three seconds; otherwise whether the numbers are kept yet.
     local note = self.rateNote and getTimestampMs() - (self.rateNoteAt or 0) < 3000 and self.rateNote
-    self:say(note or getText("UI_FPV_RatesWhere"), CX, y, note and true or false, 0.85)
+    self:say(note or getText(r.dirty and "UI_FPV_RatesUnsaved" or "UI_FPV_RatesWhere"), CX, y,
+            (note or r.dirty) and true or false, 0.85)
     y = y + LINE + 8
 
     self:curve(CX, y, CW, math.min(220, BOT - y - 16), diag)
+
+    -- The open list goes last, over everything under it, and its rows go first among the
+    -- targets so they take the press; a press anywhere else only closes it, as a dropdown does.
+    if self.rateOpen then
+        local rowH = LINE + 4
+        local h = rowH * #r.names
+        self:drawRect(cellX, listY, FIELD_W, h, 1, BG[1], BG[2], BG[3])
+        self:drawRectBorder(cellX, listY, FIELD_W, h, 1, INK[1], INK[2], INK[3])
+        local rows = {}
+        for i, name in ipairs(r.names) do
+            local ry = listY + (i - 1) * rowH
+            if self:over(cellX, ry, FIELD_W, rowH) then
+                self:inverse(cellX + 1, ry, FIELD_W - 2, rowH, fit(name, FIELD_W - 20))
+            else
+                self:say(fit(name, FIELD_W - 20), cellX + 8, ry + 1, i == r.active)
+            end
+            rows[i] = { id = "rpick" .. i, x = cellX, y = ry, w = FIELD_W, h = rowH, fn = FPVSetup.onRatePick, arg = i }
+        end
+        rows[#rows + 1] = { id = "rclose", x = 0, y = 0, w = self.width, h = self.height, fn = FPVSetup.onRateClose }
+        for i, t in ipairs(rows) do table.insert(self.hits, i, t) end
+    end
 end
 
 --- A number with a minus before it and a plus after it, each its own target.
@@ -1244,6 +1318,8 @@ function FPVSetup:render()
 
     self:frame(BOX_X, TOP, BOX_W, BOT - TOP, getText("UI_FPV_Setup"), true)
 
+    if self.rateEntry then self.rateEntry:setVisible(self.page == PAGE_RATES) end
+    if self.page ~= PAGE_RATES then self.rateOpen = false end
     if self.page == PAGE_CONTROL then
         self:controlPage(diag)
     elseif self.page == PAGE_RATES then
