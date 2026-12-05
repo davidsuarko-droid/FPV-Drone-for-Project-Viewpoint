@@ -594,10 +594,10 @@ function FPVSetup:sourceText(role, diag, hot)
     return what
 end
 
---- The tabs along the top of a page, drawn like the sections: inverse for the open one.
-function FPVSetup:tabs(x, y, keys, at)
-    for i, key in ipairs(keys) do
-        local label = getText(key)
+--- Tabs along the top of a page, drawn like the sections: inverse for the open one. Labels are
+--- words already; each is the target prefix .. its number, pressed into fn with that number.
+function FPVSetup:tabs(x, y, labels, at, prefix, fn)
+    for i, label in ipairs(labels) do
         local w, h = measure(label) + 20, LINE + 2
         if i == at then
             self:inverse(x, y, w, h, label)
@@ -607,7 +607,7 @@ function FPVSetup:tabs(x, y, keys, at)
             if lit then self:drawRect(x, y, w, h, 0.35, INK[1], INK[2], INK[3]) end
             self:say(label, x + 10, y + 1, lit)
         end
-        self:target("tab" .. i, x, y, w, h, FPVSetup.onTab, i)
+        self:target(prefix .. i, x, y, w, h, fn, i)
         x = x + w + 6
     end
     self:drawRect(CX, y + LINE + 2, CW, 1, DIM, INK[1], INK[2], INK[3])
@@ -632,7 +632,9 @@ function FPVSetup:controlPage(diag)
     local waitingFor = tonumber(FPVDroneJ.binding()) or -1
     local y = TOP + 16
 
-    self:tabs(CX, y, TABS, self.tab)
+    local labels = {}
+    for i, key in ipairs(TABS) do labels[i] = getText(key) end
+    self:tabs(CX, y, labels, self.tab, "tab", FPVSetup.onTab)
     y = y + LINE + 14
     self:say(getText("UI_FPV_BindHow"), CX, y, false, 0.9)
     y = y + LINE + 6
@@ -897,34 +899,141 @@ function FPVSetup:curve(x, y, w, h, diag)
     end
 end
 
+--- The four kinds of curve, as Betaflight names them, and what each one's three numbers are
+--- called there - English, by the glossary rule: a pilot reads them off the configurator.
+local RATE_KINDS = {
+    { label = "Betaflight", cols = { "RC Rate", "Super Rate", "RC Expo" } },
+    { label = "Actual",     cols = { "Center", "Max Rate", "Expo" } },
+    { label = "KISS",       cols = { "RC Rate", "Rate", "RC Curve" } },
+    { label = "Quick",      cols = { "RC Rate", "Max Rate", "Expo" } },
+}
+local RATE_KIND_OF = { betaflight = 1, actual = 2, kiss = 3, quick = 4 }
+
+--- Java's rates() as a table: which profile, which kind, the names, and per axis the three
+--- numbers and the deg/s at full stick.
+function FPVSetup.readRates(line)
+    local parts, n = splitOn(line or "", ";")
+    if n < 6 then return nil end
+    local out = { active = (tonumber(parts[1]) or 0) + 1, kind = RATE_KIND_OF[parts[2]] or 2,
+                  names = (splitOn(parts[3], "|")), axes = {} }
+    for a = 1, 3 do
+        local f = splitOn(parts[3 + a], ",")
+        out.axes[a] = { tonumber(f[1]) or 0, tonumber(f[2]) or 0, tonumber(f[3]) or 0, tonumber(f[4]) or 0 }
+    end
+    return out
+end
+
+--- Ask for a name. ISTextBox is the game's own little box with OK and Cancel - the one it renames
+--- things with - so typing a name works the way it does everywhere else in the game.
+function FPVSetup:askName(default, done)
+    if not ISTextBox then return end
+    local after = done
+    local box = ISTextBox:new(self:getAbsoluteX() + 200, self:getAbsoluteY() + 120, 280, 180,
+            getText("UI_FPV_RatesNameAsk"), default or "", nil, function(_, button)
+                if button.internal == "OK" then after(button.parent.entry:getText()) end
+            end)
+    box:initialise()
+    box:addToUIManager()
+    if box.setAlwaysOnTop then box:setAlwaysOnTop(true) end
+end
+
+function FPVSetup:onRateProfile(dir)
+    local r = FPVSetup.readRates(FPVDroneJ.rates())
+    if r then FPVDroneJ.rateSelect(r.active - 1 + dir) end
+end
+function FPVSetup:onRateKind(k) FPVDroneJ.rateType(k - 1) end
+function FPVSetup:onRateStep(arg) FPVDroneJ.rateStep(arg[1], arg[2], arg[3]) end
+function FPVSetup:onRateNew()
+    if FPVDroneJ.rateAdd("") ~= true then
+        self.rateNote, self.rateNoteAt = getText("UI_FPV_RatesFull"), getTimestampMs()
+        return
+    end
+    local r = FPVSetup.readRates(FPVDroneJ.rates())
+    self:askName(r and r.names[r.active] or "", function(name) FPVDroneJ.rateRename(name) end)
+end
+function FPVSetup:onRateRename()
+    local r = FPVSetup.readRates(FPVDroneJ.rates())
+    self:askName(r and r.names[r.active] or "", function(name) FPVDroneJ.rateRename(name) end)
+end
+function FPVSetup:onRateDelete()
+    if FPVDroneJ.rateRemove() ~= true then self.rateNote, self.rateNoteAt = getText("UI_FPV_RatesLast"), getTimestampMs() end
+end
+
+--- Rates, set here (DVD 05.12.2026: kinds like Actual and Betaflight, and profiles to keep, name
+--- and pick). Every press goes to Java and is kept at once; this only draws what rates() says.
 function FPVSetup:ratesPage(diag)
     local y = TOP + 16
-    self:field(CX, CW, y, getText("UI_FPV_NameRates"), diag["rates"] or "-", true)
-    y = y + LINE + 4
-    self:say(getText("UI_FPV_RatesWhere"), CX, y, false, 0.85)
-    y = y + LINE + 10
-
-    self:curve(CX, y, CW, 210, diag)
-    y = y + 222
-
-    self:say(getText("UI_FPV_RatesAsked"), CX + 150, y, false, 0.8)
-    self:say(getText("UI_FPV_RatesHeld"), CX + 260, y, false, 0.8)
-    y = y + LINE + 2
-
-    local axes = {
-        { "UI_FPV_Roll", "cmdRollDps", "actRollDps" },
-        { "UI_FPV_Pitch", "cmdPitchDps", "actPitchDps" },
-        { "UI_FPV_Yaw", "cmdYawDps", "actYawDps" },
-    }
-    for _, a in ipairs(axes) do
-        local asked, held = num(diag, a[2], 0), num(diag, a[3], 0)
-        self:say(getText(a[1]), CX, y)
-        self:sayRight(string.format("%+.1f", asked), CX + 230, y)
-        -- Asked against held is the one thing worth watching here: they part company when the
-        -- motors are out of authority, which is a real limit rather than a setting.
-        self:sayRight(string.format("%+.1f", held), CX + 340, y, math.abs(asked - held) > 50)
-        y = y + LINE + 3
+    local r = FPVSetup.readRates(FPVDroneJ.rates and FPVDroneJ.rates() or "")
+    if not r then
+        self:say(getText("UI_FPV_RatesIdle"), CX, y, false, 0.85)
+        return
     end
+
+    -- The profile: back, its name, forward, and what can be done with it.
+    self:say(getText("UI_FPV_RatesProfile"), CX, y, false, 0.85)
+    local x = CX + measure(getText("UI_FPV_RatesProfile")) + 12
+    x = x + self:action("rprev", x, y, "<", FPVSetup.onRateProfile, -1) + 4
+    local name = fit(r.names[r.active] or "?", 150)
+    self:say(name, x + 4, y, true)
+    x = x + math.max(measure(name) + 8, 60) + 4
+    x = x + self:action("rnext", x, y, ">", FPVSetup.onRateProfile, 1) + 4
+    self:sayRight(r.active .. "/" .. #r.names, CX + CW, y, false, 0.7)
+    y = y + LINE + 6
+    x = CX
+    x = x + self:action("rnew", x, y, getText("UI_FPV_RatesNew"), FPVSetup.onRateNew) + 8
+    x = x + self:action("rname", x, y, getText("UI_FPV_RatesRename"), FPVSetup.onRateRename) + 8
+    self:action("rdel", x, y, getText("UI_FPV_RatesDelete"), FPVSetup.onRateDelete)
+    y = y + LINE + 12
+
+    -- The kind of curve.
+    local labels = {}
+    for i, k in ipairs(RATE_KINDS) do labels[i] = k.label end
+    self:tabs(CX, y, labels, r.kind, "rkind", FPVSetup.onRateKind)
+    y = y + LINE + 12
+
+    -- The numbers: an axis a row, each number between its minus and plus, and what full stick
+    -- comes to at the end of the row - the figure a pilot actually remembers.
+    local NAME_W, CELL_W = 70, 112
+    local cols = RATE_KINDS[r.kind].cols
+    for c = 1, 3 do
+        self:say(cols[c], CX + NAME_W + (c - 1) * CELL_W + 22, y, false, 0.75)
+    end
+    self:sayRight(getText("UI_FPV_RatesMax"), CX + CW, y, false, 0.75)
+    y = y + LINE + 2
+    local AXES = { "UI_FPV_Roll", "UI_FPV_Pitch", "UI_FPV_Yaw" }
+    for a = 1, 3 do
+        self:say(getText(AXES[a]), CX, y)
+        for c = 1, 3 do
+            local cx = CX + NAME_W + (c - 1) * CELL_W
+            local v = r.axes[a][c]
+            local text = (r.kind == 2 or r.kind == 4) and c < 3 and string.format("%d", v) or string.format("%.2f", v)
+            self:stepper("r" .. a .. c, cx, y, CELL_W - 10, text, { a - 1, c - 1 })
+        end
+        self:sayRight(string.format("%d", r.axes[a][4]), CX + CW, y, true)
+        y = y + LINE + 6
+    end
+    y = y + 4
+    -- What just went wrong, for three seconds; otherwise where it all is kept.
+    local note = self.rateNote and getTimestampMs() - (self.rateNoteAt or 0) < 3000 and self.rateNote
+    self:say(note or getText("UI_FPV_RatesWhere"), CX, y, note and true or false, 0.85)
+    y = y + LINE + 8
+
+    self:curve(CX, y, CW, math.min(220, BOT - y - 16), diag)
+end
+
+--- A number with a minus before it and a plus after it, each its own target.
+function FPVSetup:stepper(id, x, y, w, text, arg)
+    local bw = LINE
+    local function button(bid, bx, label, dir)
+        local lit = self:over(bx, y, bw, bw)
+        self:drawRectBorder(bx, y, bw, bw, lit and 1 or DIM, INK[1], INK[2], INK[3])
+        if lit then self:drawRect(bx, y, bw, bw, 0.35, INK[1], INK[2], INK[3]) end
+        self:say(label, bx + (bw - measure(label)) / 2, y, lit)
+        self:target(bid, bx, y, bw, bw, FPVSetup.onRateStep, { arg[1], arg[2], dir })
+    end
+    button(id .. "m", x, "-", -1)
+    self:say(text, x + (w - measure(text)) / 2, y, true)
+    button(id .. "p", x + w - bw, "+", 1)
 end
 
 function FPVSetup:checksPage()

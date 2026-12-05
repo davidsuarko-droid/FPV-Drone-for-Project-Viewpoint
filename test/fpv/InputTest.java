@@ -37,6 +37,7 @@ public final class InputTest {
         directionIsAppliedOnce();
         throttleRunsFromItsOwnFloor();
         ratesAreBetaflightActual();
+        rateKindsAndProfiles();
         aBrokenThrottleChannelDoesNotThrow();
         calibrationFileSurvivesNonsense();
         theSnapshotNamesEveryStep();
@@ -1154,32 +1155,87 @@ public final class InputTest {
      */
     private static void ratesAreBetaflightActual() {
         Quad q = new Quad();
-        q.rateRoll = 700; q.centreSens = 210; q.expo = 0.57;
+        q.rates = new Rates.Profile("t", Rates.ACTUAL, new double[][] { { 210, 700, 0.57 }, { 210, 700, 0.57 }, { 210, 700, 0.57 } });
 
-        double full = Math.toDegrees(q.rateFor(1, q.rateRoll));
+        double full = Math.toDegrees(q.rateFor(0, 1));
         check("full stick is the max rate, got " + f(full), near(full, 700, 0.01));
-        double half = Math.toDegrees(q.rateFor(0.5, q.rateRoll));
+        double half = Math.toDegrees(q.rateFor(0, 0.5));
         check("half stick is 162.0 deg/s, got " + f(half), near(half, 162.04, 0.05));
-        check("centre stick is still", q.rateFor(0, q.rateRoll) == 0);
-        double back = Math.toDegrees(q.rateFor(-0.5, q.rateRoll));
+        check("centre stick is still", q.rateFor(0, 0) == 0);
+        double back = Math.toDegrees(q.rateFor(0, -0.5));
         check("the curve is odd: -0.5 mirrors 0.5, got " + f(back), near(back, -162.04, 0.05));
         // The curve leaves centre at the centre sensitivity and bends up from there, so the
         // slope has to be read very near zero: at a hundredth of a stick it is already 212.
-        double tiny = Math.toDegrees(q.rateFor(0.001, q.rateRoll));
+        double tiny = Math.toDegrees(q.rateFor(0, 0.001));
         check("the slope at centre is the centre sensitivity, got " + f(tiny / 0.001),
                 near(tiny / 0.001, 210, 0.5));
-        double over = Math.toDegrees(q.rateFor(1.7, q.rateRoll));
+        double over = Math.toDegrees(q.rateFor(0, 1.7));
         check("a stick past its end is clamped, got " + f(over), near(over, 700, 0.01));
 
         // Monotonic: no part of the travel where pushing further turns less.
         double last = -1e9;
         boolean rises = true;
         for (double s = -1; s <= 1.0001; s += 0.01) {
-            double v = q.rateFor(s, q.rateRoll);
+            double v = q.rateFor(0, s);
             if (v < last - 1e-9) rises = false;
             last = v;
         }
         check("the whole travel rises", rises);
+    }
+
+    /**
+     * The other three of Betaflight's curves, against numbers worked out by hand from rc.c, and
+     * the profiles: kept, named, read back from the file as they were left (DVD 05.12.2026).
+     */
+    private static void rateKindsAndProfiles() throws Exception {
+        double[][] bf = { { 1.0, 0.7, 0 }, { 1.0, 0.7, 0 }, { 1.0, 0.7, 0 } };
+        Rates.Profile b = new Rates.Profile("b", Rates.BETAFLIGHT, bf);
+        check("betaflight 1.00 / 0.70: full stick 666.7, got " + f(b.dps(0, 1)), near(b.dps(0, 1), 666.67, 0.05));
+        check("and half stick 153.8, got " + f(b.dps(0, 0.5)), near(b.dps(0, 0.5), 153.85, 0.05));
+        Rates.Profile fast = new Rates.Profile("f", Rates.BETAFLIGHT, new double[][] { { 2.2, 0, 0 }, { 2.2, 0, 0 }, { 2.2, 0, 0 } });
+        check("an RC Rate past 2 climbs steeply, as in the firmware: 1021.6, got " + f(fast.dps(0, 1)), near(fast.dps(0, 1), 1021.6, 0.05));
+        Rates.Profile ex = new Rates.Profile("e", Rates.BETAFLIGHT, new double[][] { { 1.0, 0.7, 0.5 }, { 1.0, 0.7, 0.5 }, { 1.0, 0.7, 0.5 } });
+        check("RC Expo 0.5 softens half stick to 86.5, got " + f(ex.dps(0, 0.5)), near(ex.dps(0, 0.5), 86.54, 0.05));
+        Rates.Profile k = new Rates.Profile("k", Rates.KISS, bf);
+        check("kiss 1.00 / 0.70: full 666.7 and half 153.8, got " + f(k.dps(0, 1)) + " " + f(k.dps(0, 0.5)),
+                near(k.dps(0, 1), 666.67, 0.05) && near(k.dps(0, 0.5), 153.85, 0.05));
+        Rates.Profile qk = new Rates.Profile("q", Rates.QUICK, new double[][] { { 200, 670, 0 }, { 200, 670, 0 }, { 200, 670, 0 } });
+        check("quick 200 / 670: full stick is the max rate and half is 154.0, got " + f(qk.dps(0, 1)) + " " + f(qk.dps(0, 0.5)),
+                near(qk.dps(0, 1), 670, 0.05) && near(qk.dps(0, 0.5), 154.02, 0.05));
+        boolean odd = true;
+        for (int t = 0; t < 4; t++) {
+            Rates.Profile p = new Rates.Profile("o", t, t == 1 ? new double[][] { { 180, 700, 0.4 }, { 180, 700, 0.4 }, { 180, 700, 0.4 } }
+                    : t == 3 ? qk.v : bf);
+            odd &= Math.abs(p.dps(0, 0.6) + p.dps(0, -0.6)) < 1e-9 && p.dps(0, 0) == 0;
+        }
+        check("every kind is still at centre and mirrors left to right", odd);
+
+        java.nio.file.Path dir = java.nio.file.Files.createTempDirectory("fpv-rates");
+        java.nio.file.Path file = dir.resolve("fpv-rates.cfg");
+        Rates.reset(file);
+        boolean one = Rates.count() == 1 && Rates.active().type == Rates.ACTUAL;
+        Rates.add("Racing");
+        Rates.type(Rates.BETAFLIGHT);
+        Rates.step(0, 0, +1);
+        for (int i = 0; i < 40; i++) Rates.step(0, 1, +1);
+        Rates.rename("Race|y");
+        String kept = Rates.text();
+        Rates.reset(file);
+        Rates.Profile back = Rates.active();
+        check("a new profile, named, of another kind, stepped, comes back from the file as it was left: " + kept.replace('\n', ' '),
+                one && Rates.count() == 2 && Rates.activeIndex() == 1 && "Race y".equals(back.name)
+                && back.type == Rates.BETAFLIGHT && near(back.v[0][0], 1.05, 1e-9) && near(back.v[0][1], 0.99, 1e-9)
+                && "Freestyle".equals(Rates.name(0)));
+        Rates.select(0);
+        boolean first = Rates.active().type == Rates.ACTUAL;
+        boolean gone = Rates.remove() && Rates.count() == 1 && !Rates.remove();
+        check("picking one flies it, and the last one cannot be deleted", first && gone);
+        Rates.load("active=7\nprofile=broken\nprofile=ok|kiss|1,0.5,0|1,0.5,0|9,9,9\n");
+        check("a hand-edited file loses only its bad lines, and numbers are held to their limits",
+                Rates.count() == 1 && Rates.activeIndex() == 0 && Rates.active().v[2][0] == 2.55 && Rates.active().v[2][1] == 0.99);
+        Rates.reset(null);
+        java.nio.file.Files.deleteIfExists(file);
+        java.nio.file.Files.deleteIfExists(dir);
     }
 
     /** A calibration finished with a nonsense throttle channel used to land the drone. */

@@ -1,0 +1,318 @@
+/*
+ * FPV Drone for Project Viewpoint
+ * Copyright (C) 2026 ViewpointFPVDrone authors
+ *
+ * This program is free software: you can redistribute it and/or modify it under
+ * the terms of the GNU General Public License as published by the Free Software
+ * Foundation, either version 3 of the License, or (at your option) any later
+ * version. It is distributed in the hope that it will be useful, but WITHOUT ANY
+ * WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A
+ * PARTICULAR PURPOSE. See the GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License along with
+ * this program. If not, see <https://www.gnu.org/licenses/>.
+ *
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ */
+
+package fpv;
+
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Locale;
+
+/**
+ * Rates: stick to turn rate, the four ways Betaflight offers, in named profiles the pilot keeps
+ * (DVD 05.12.2026: "разные варианты типо actual, betaflight", saved, named and picked in F10).
+ *
+ * Each profile has one type and three numbers per axis, in the units Betaflight Configurator
+ * shows them in, so a profile copied off a real quad lands in the same place:
+ *   betaflight  RC Rate, Super Rate, RC Expo
+ *   actual      Center Sensitivity (deg/s), Max Rate (deg/s), Expo
+ *   kiss        RC Rate, Rate, RC Curve
+ *   quick       RC Rate (deg/s), Max Rate (deg/s), Expo
+ * The curves are Betaflight's own (rc.c, applyXxxRates), written out below.
+ *
+ * Kept in Zomboid/fpv-rates.cfg, one profile a line. Every change is written at once: there is
+ * no "save" to forget.
+ */
+public final class Rates {
+    public static final String[] TYPES = { "betaflight", "actual", "kiss", "quick" };
+    public static final int BETAFLIGHT = 0, ACTUAL = 1, KISS = 2, QUICK = 3;
+    /** Betaflight's ceiling on any rate, deg/s. */
+    static final double LIMIT = 1998;
+    static final int MAX_PROFILES = 8;
+
+    /** Per type and column: step, lowest, highest. */
+    private static final double[][][] LIMITS = {
+        { { 0.05, 0.01, 2.55 }, { 0.01, 0, 0.99 }, { 0.01, 0, 1 } },     // betaflight
+        { { 10, 10, 2000 },     { 10, 10, 2000 },  { 0.01, 0, 1 } },     // actual
+        { { 0.05, 0.01, 2.55 }, { 0.01, 0, 0.99 }, { 0.01, 0, 1 } },     // kiss
+        { { 10, 10, 1000 },     { 10, 10, 2000 },  { 0.01, 0, 1 } },     // quick
+    };
+
+    /** What a type starts from when picked: roll, pitch, yaw. */
+    private static double[][] defaults(int type) {
+        switch (type) {
+            case BETAFLIGHT: return new double[][] { { 1.0, 0.7, 0 }, { 1.0, 0.7, 0 }, { 1.0, 0.7, 0 } };
+            case KISS:       return new double[][] { { 1.0, 0.7, 0 }, { 1.0, 0.7, 0 }, { 1.0, 0.7, 0 } };
+            case QUICK:      return new double[][] { { 200, 670, 0 }, { 200, 670, 0 }, { 200, 670, 0 } };
+            default:
+                // What DVD flies: 180 round the centre, 700 at full stick, expo 0.40, yaw 600.
+                return new double[][] { { 180, 700, 0.4 }, { 180, 700, 0.4 }, { 180, 600, 0.4 } };
+        }
+    }
+
+    public static final class Profile {
+        public String name;
+        public int type;
+        public final double[][] v;
+
+        public Profile(String name, int type, double[][] v) {
+            this.name = name;
+            this.type = type;
+            this.v = v;
+        }
+
+        public static Profile standard() { return new Profile("Freestyle", ACTUAL, defaults(ACTUAL)); }
+
+        Profile copy(String newName) {
+            double[][] c = new double[3][];
+            for (int i = 0; i < 3; i++) c[i] = v[i].clone();
+            return new Profile(newName, type, c);
+        }
+
+        /** Degrees a second for a stick on an axis (0 roll, 1 pitch, 2 yaw). */
+        public double dps(int axis, double stick) {
+            double x = Math.max(-1, Math.min(1, stick));
+            double ax = Math.abs(x);
+            double a = v[axis][0], b = v[axis][1], c = v[axis][2];
+            switch (type) {
+                case BETAFLIGHT: {
+                    double cmd = c > 0 ? x * ax * ax * ax * c + x * (1 - c) : x;
+                    double r = a > 2 ? a + 14.54 * (a - 2) : a;
+                    double rate = 200 * r * cmd;
+                    if (b > 0) rate /= Math.max(0.01, Math.min(1, 1 - ax * b));
+                    return rate;
+                }
+                case KISS: {
+                    double use = 1 / Math.max(0.01, Math.min(1, 1 - ax * b));
+                    double cmd = (x * x * x * c + x * (1 - c)) * (a / 10);
+                    return clamp(2000 * use * cmd, -LIMIT, LIMIT);
+                }
+                case QUICK: {
+                    double rcRate = Math.max(1, a);
+                    double max = Math.max(b, rcRate);
+                    double sfc = (max / rcRate - 1) / (max / rcRate);
+                    double curve = ax * ax * ax * c + ax * (1 - c);
+                    double sf = 1 / Math.max(0.01, Math.min(1, 1 - curve * sfc));
+                    return clamp(x * rcRate * sf, -LIMIT, LIMIT);
+                }
+                default: {
+                    double x5 = x * x * x * x * x;
+                    double expof = ax * (x5 * c + x * (1 - c));
+                    return x * a + Math.max(0, b - a) * expof;
+                }
+            }
+        }
+
+        /** Full stick. */
+        public double max(int axis) { return Math.abs(dps(axis, 1)); }
+
+        /** The slope round centre stick, deg/s per whole stick: how twitchy it is to fly. */
+        public double centre(int axis) {
+            double a = v[axis][0], c = v[axis][2];
+            switch (type) {
+                case BETAFLIGHT: return 200 * (a > 2 ? a + 14.54 * (a - 2) : a) * (1 - c);
+                case KISS:       return 200 * a * (1 - c);
+                case QUICK:      return Math.max(1, a) * (1 - c);
+                default:         return a;
+            }
+        }
+
+        String line() {
+            StringBuilder b = new StringBuilder(clean(name)).append('|').append(TYPES[type]);
+            for (double[] axis : v) {
+                b.append('|').append(String.format(Locale.ROOT, "%.2f,%.2f,%.2f", axis[0], axis[1], axis[2]));
+            }
+            return b.toString();
+        }
+
+        static Profile parse(String line) {
+            String[] p = line.split("\\|");
+            if (p.length != 5) return null;
+            int type = -1;
+            for (int i = 0; i < TYPES.length; i++) if (TYPES[i].equals(p[1].trim())) type = i;
+            if (type < 0) return null;
+            double[][] v = new double[3][3];
+            for (int axis = 0; axis < 3; axis++) {
+                String[] n = p[2 + axis].split(",");
+                if (n.length != 3) return null;
+                for (int col = 0; col < 3; col++) {
+                    double d;
+                    try { d = Double.parseDouble(n[col].trim()); } catch (NumberFormatException e) { return null; }
+                    double[] lim = LIMITS[type][col];
+                    if (!Double.isFinite(d)) return null;
+                    v[axis][col] = clamp(d, lim[1], lim[2]);
+                }
+            }
+            String name = clean(p[0]);
+            return new Profile(name.isEmpty() ? "?" : name, type, v);
+        }
+    }
+
+    private static final List<Profile> profiles = new ArrayList<>();
+    private static int active;
+    private static boolean loaded;
+    /** Where the file goes; null keeps it in memory (the tests). */
+    static Path file = defaultFile();
+
+    private Rates() {}
+
+    private static Path defaultFile() {
+        try {
+            String home = System.getenv("ZOMBOID_FOLDER");
+            return home != null && !home.isEmpty() ? Paths.get(home, "fpv-rates.cfg")
+                    : Paths.get(System.getProperty("user.home"), "Zomboid", "fpv-rates.cfg");
+        } catch (Throwable t) { return null; }
+    }
+
+    static double clamp(double v, double lo, double hi) { return v < lo ? lo : (v > hi ? hi : v); }
+
+    /** Names end up between bars and on one line in the file, and on one line on the screen. */
+    static String clean(String s) {
+        String t = s == null ? "" : s.replaceAll("[|\\r\\n;]", " ").trim();
+        return t.length() > 24 ? t.substring(0, 24).trim() : t;
+    }
+
+    // ---- the list
+
+    private static void ensure() {
+        if (loaded) return;
+        loaded = true;
+        String text = null;
+        try { if (file != null && Files.exists(file)) text = new String(Files.readAllBytes(file), StandardCharsets.UTF_8); }
+        catch (Throwable t) { Main.warn("cannot read the rates (" + t + ")"); }
+        if (text != null) load(text);
+        if (profiles.isEmpty()) profiles.add(Profile.standard());
+        Drone.quad.rates = active();
+    }
+
+    /** The file's text into the list. Lines that do not read are skipped, not fatal. */
+    static void load(String text) {
+        profiles.clear();
+        int want = 0;
+        for (String raw : text.split("\n")) {
+            String line = raw.trim();
+            if (line.startsWith("active=")) {
+                try { want = Integer.parseInt(line.substring(7).trim()); } catch (NumberFormatException ignored) { }
+            } else if (line.startsWith("profile=") && profiles.size() < MAX_PROFILES) {
+                Profile p = Profile.parse(line.substring(8));
+                if (p != null) profiles.add(p);
+            }
+        }
+        active = profiles.isEmpty() ? 0 : (int) clamp(want, 0, profiles.size() - 1);
+    }
+
+    static String text() {
+        StringBuilder b = new StringBuilder("# FPV Drone rate profiles: name|type|roll|pitch|yaw\n");
+        b.append("active=").append(active).append('\n');
+        for (Profile p : profiles) b.append("profile=").append(p.line()).append('\n');
+        return b.toString();
+    }
+
+    private static void changed() {
+        Drone.quad.rates = active();
+        if (file == null) return;
+        try {
+            Files.createDirectories(file.getParent());
+            Files.write(file, text().getBytes(StandardCharsets.UTF_8));
+        } catch (Throwable t) { Main.warn("cannot keep the rates (" + t + ")"); }
+    }
+
+    /** Only once, and only with no file yet: the rates the settings page used to hold. */
+    static void seed(double centre, double roll, double pitch, double yaw, double expo) {
+        if (loaded || (file != null && Files.exists(file))) return;
+        if (!(centre > 0 && roll > 0 && pitch > 0 && yaw > 0 && expo >= 0 && expo <= 1)) return;
+        loaded = true;
+        profiles.clear();
+        profiles.add(new Profile("Freestyle", ACTUAL, new double[][] {
+                { centre, roll, expo }, { centre, pitch, expo }, { centre, yaw, expo } }));
+        active = 0;
+        Drone.quad.rates = active();
+    }
+
+    public static Profile active() { ensure(); return profiles.get(active); }
+    public static int activeIndex() { ensure(); return active; }
+    public static int count() { ensure(); return profiles.size(); }
+    public static String name(int i) { ensure(); return profiles.get((int) clamp(i, 0, profiles.size() - 1)).name; }
+
+    public static void select(int i) {
+        ensure();
+        active = Math.floorMod(i, profiles.size());
+        changed();
+    }
+
+    /** One click of a number: dir +1 or -1. */
+    public static void step(int axis, int col, int dir) {
+        Profile p = active();
+        if (axis < 0 || axis > 2 || col < 0 || col > 2) return;
+        double[] lim = LIMITS[p.type][col];
+        double next = p.v[axis][col] + Math.signum(dir) * lim[0];
+        // Rounded to the step, so ten clicks of 0.01 do not come out at 0.0999999.
+        next = Math.round(next / lim[0]) * lim[0];
+        p.v[axis][col] = clamp(next, lim[1], lim[2]);
+        changed();
+    }
+
+    /** A different kind of curve starts from that kind's own defaults, as the configurator does. */
+    public static void type(int t) {
+        Profile p = active();
+        if (t < 0 || t >= TYPES.length || t == p.type) return;
+        p.type = t;
+        double[][] d = defaults(t);
+        for (int i = 0; i < 3; i++) p.v[i] = d[i];
+        changed();
+    }
+
+    /** A copy of the one in use, under a new name, and in use from now on. */
+    public static boolean add(String name) {
+        ensure();
+        if (profiles.size() >= MAX_PROFILES) return false;
+        String n = clean(name);
+        profiles.add(active().copy(n.isEmpty() ? "Profile " + (profiles.size() + 1) : n));
+        active = profiles.size() - 1;
+        changed();
+        return true;
+    }
+
+    public static void rename(String name) {
+        String n = clean(name);
+        if (n.isEmpty()) return;
+        active().name = n;
+        changed();
+    }
+
+    /** The last one cannot go: there is always something to fly on. */
+    public static boolean remove() {
+        ensure();
+        if (profiles.size() <= 1) return false;
+        profiles.remove(active);
+        active = Math.min(active, profiles.size() - 1);
+        changed();
+        return true;
+    }
+
+    /** For tests: forget everything and keep nothing on disk. */
+    static void reset(Path to) {
+        file = to;
+        profiles.clear();
+        active = 0;
+        loaded = false;
+        Drone.quad.rates = Profile.standard();
+    }
+}

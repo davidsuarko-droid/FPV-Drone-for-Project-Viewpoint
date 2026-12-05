@@ -118,9 +118,9 @@ public final class Diag {
         num(b, "throttle", q.throttle, 3);
         // Commanded is what the rates curve asked for; actual is what the model is holding.
         // Not a measurement of anything outside the model - see the note in the reference.
-        num(b, "cmdRollDps", Math.toDegrees(q.rateFor(q.stickRoll, q.rateRoll)), 1);
-        num(b, "cmdPitchDps", Math.toDegrees(q.rateFor(q.stickPitch, q.ratePitch)), 1);
-        num(b, "cmdYawDps", Math.toDegrees(q.rateFor(q.stickYaw, q.rateYaw)), 1);
+        num(b, "cmdRollDps", Math.toDegrees(q.rateFor(0, q.stickRoll)), 1);
+        num(b, "cmdPitchDps", Math.toDegrees(q.rateFor(1, q.stickPitch)), 1);
+        num(b, "cmdYawDps", Math.toDegrees(q.rateFor(2, q.stickYaw)), 1);
         num(b, "actRollDps", Math.toDegrees(q.rate[0]), 1);
         num(b, "actPitchDps", Math.toDegrees(q.rate[1]), 1);
         num(b, "actYawDps", -Math.toDegrees(q.rate[2]), 1);
@@ -138,7 +138,7 @@ public final class Diag {
         num(b, "linkQ", Drone.linkQuality(), 3);
         num(b, "socPct", q.soc() * 100, 1);
         num(b, "flightS", Drone.flightTime(), 1);
-        kv(b, "rates", "actual");                       // the one curve this build implements
+        kv(b, "rates", Rates.TYPES[q.rates.type]);       // which of the four curves is flown
         kv(b, "block", clean(Drone.blockReason()));
         kv(b, "status", clean(Drone.statusText()));
         return b.toString();

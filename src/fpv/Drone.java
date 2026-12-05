@@ -478,7 +478,7 @@ public final class Drone {
     static double mouseTurn(double px, double dt) {
         if (dt <= 0) return 0;
         double degPerSec = px * MOUSE_DEG_PER_PX / dt;
-        return Math.max(-1, Math.min(1, degPerSec / Math.max(1, quad.centreSens)));
+        return Math.max(-1, Math.min(1, degPerSec / Math.max(1, quad.rates.centre(2))));
     }
     private static final Assist easy = new Assist();
 
@@ -539,12 +539,11 @@ public final class Drone {
             quad.twr = clamp(s.number("twr"), 1.5, 12, quad.twr);
             quad.mass = clamp(s.number("mass"), 0.02, 5, quad.mass);
             quad.dragScale = clamp(s.number("drag"), 0.3, 2.5, quad.dragScale);
-            quad.rateRoll = clamp(s.number("rateRoll"), 50, 1600, quad.rateRoll);
-            quad.ratePitch = clamp(s.number("ratePitch"), 50, 1600, quad.ratePitch);
-            quad.rateYaw = clamp(s.number("rateYaw"), 50, 1200, quad.rateYaw);
-            quad.centreSens = clamp(s.number("centreSens"), 20, 800, quad.centreSens);
-            double e = s.number("expo");
-            if (Double.isFinite(e) && e > 0 && e <= 1) quad.expo = e;
+            // Rates live in their own profiles now (Rates, F10). What the settings page used to
+            // hold seeds the first profile, once, so nobody's tuned rates are lost on the way.
+            Rates.seed(s.number("centreSens"), s.number("rateRoll"), s.number("ratePitch"),
+                    s.number("rateYaw"), s.number("expo"));
+            quad.rates = Rates.active();
             quad.maxLean = clamp(s.number("maxLean"), 5, 80, quad.maxLean);
             quad.capacityMah = clamp(s.number("capacity"), 200, 10000, quad.capacityMah);
             quad.cells = (int) clamp(s.number("cells"), 1, 8, quad.cells);

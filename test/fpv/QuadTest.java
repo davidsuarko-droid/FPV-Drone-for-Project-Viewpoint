@@ -109,17 +109,17 @@ public final class QuadTest {
     /** The stick curve itself: full stick is the max rate, and it only ever gets steeper. */
     private static void rateCurve() {
         Quad q = new Quad();
-        check("full stick is the max rate, got " + r(Math.toDegrees(q.rateFor(1, q.rateRoll))),
-                Math.abs(Math.toDegrees(q.rateFor(1, q.rateRoll)) - q.rateRoll) < 0.01);
-        check("centre stick is still, got " + r(Math.toDegrees(q.rateFor(0, q.rateRoll))),
-                Math.abs(q.rateFor(0, q.rateRoll)) < 1e-9);
-        double half = Math.toDegrees(q.rateFor(0.5, q.rateRoll));
+        check("full stick is the max rate, got " + r(Math.toDegrees(q.rateFor(0, 1))),
+                Math.abs(Math.toDegrees(q.rateFor(0, 1)) - q.rates.max(0)) < 0.01);
+        check("centre stick is still, got " + r(Math.toDegrees(q.rateFor(0, 0))),
+                Math.abs(q.rateFor(0, 0)) < 1e-9);
+        double half = Math.toDegrees(q.rateFor(0, 0.5));
         check("half stick is calm, well under half the max: " + r(half),
-                half > 90 && half < q.rateRoll * 0.35);
+                half > 90 && half < q.rates.max(0) * 0.35);
         double prev = -1e9, prevSlope = -1;
         boolean rising = true, steepening = true;
         for (int i = 0; i <= 100; i++) {
-            double v = Math.toDegrees(q.rateFor(i / 100.0, q.rateRoll));
+            double v = Math.toDegrees(q.rateFor(0, i / 100.0));
             if (v < prev - 1e-9) rising = false;
             double slope = v - prev;
             if (i > 1 && slope < prevSlope - 1e-6) steepening = false;
@@ -128,9 +128,9 @@ public final class QuadTest {
         }
         check("the curve never goes backwards", rising);
         check("and gets steeper towards the ends", steepening);
-        check("it is symmetric, " + r(Math.toDegrees(q.rateFor(-0.7, 700))) + " vs "
-                        + r(Math.toDegrees(q.rateFor(0.7, 700))),
-                Math.abs(q.rateFor(-0.7, 700) + q.rateFor(0.7, 700)) < 1e-9);
+        check("it is symmetric, " + r(Math.toDegrees(q.rateFor(0, -0.7))) + " vs "
+                        + r(Math.toDegrees(q.rateFor(0, 0.7))),
+                Math.abs(q.rateFor(0, -0.7) + q.rateFor(0, 0.7)) < 1e-9);
     }
 
     /** Full stick must turn the drone at the rate the settings promise. */
@@ -140,16 +140,16 @@ public final class QuadTest {
         q.stickRoll = 1;
         run(q, 0.3);
         double got = Math.toDegrees(Math.abs(q.rate[0]));
-        check("roll rate reaches the setting (" + q.rateRoll + "), got " + r(got),
-                Math.abs(got - q.rateRoll) < q.rateRoll * 0.05);
+        check("roll rate reaches the setting (" + q.rates.max(0) + "), got " + r(got),
+                Math.abs(got - q.rates.max(0)) < q.rates.max(0) * 0.05);
 
         Quad y = fresh();
         y.throttle = 0.5;
         y.stickYaw = 1;
         run(y, 0.3);
         double gotYaw = Math.toDegrees(Math.abs(y.rate[2]));
-        check("yaw rate reaches the setting (" + y.rateYaw + "), got " + r(gotYaw),
-                Math.abs(gotYaw - y.rateYaw) < y.rateYaw * 0.05);
+        check("yaw rate reaches the setting (" + y.rates.max(2) + "), got " + r(gotYaw),
+                Math.abs(gotYaw - y.rates.max(2)) < y.rates.max(2) * 0.05);
     }
 
     /** The signs the pilot feels: right rolls right, stick away drops the nose, right yaw turns right. */
@@ -738,7 +738,7 @@ public final class QuadTest {
         Quad q = fresh();
         q.throttle = 0.5;
         if (roll) q.stickRoll = stick; else q.stickYaw = stick;
-        double want = Math.abs(q.rateFor(stick, roll ? q.rateRoll : q.rateYaw));
+        double want = Math.abs(q.rateFor(roll ? 0 : 2, stick));
         for (int i = 0; i < 600; i++) {
             q.step(1 / 60.0);
             if (Math.abs(q.rate[roll ? 0 : 2]) >= want * 0.9) return (i + 1) / 60.0;

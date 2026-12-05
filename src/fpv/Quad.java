@@ -37,15 +37,10 @@ public final class Quad {
     // machine from before all this. This number is also the fallback when the settings cannot
     // be read at all, so it has to be the drone a player would otherwise have been given.
     public double twr = 4.0;            // max static thrust / weight at a full pack
-    // Rates the way a flight controller states them: Betaflight "actual rates". Full stick gives
-    // the max rate, the centre sensitivity sets how sharp the stick is around the middle, and the
-    // expo bends the travel in between - which is what makes a quad feel calm around centre and
-    // fast at the ends instead of twitchy everywhere. Defaults are what people actually fly.
-    // What DVD flies: 180 round the centre, 700 at full stick, expo 0.40 - a freestyle five
-    // inch, calmer than a racer, and a fair start for anyone (DVD 27.11.2026).
-    public double rateRoll = 700, ratePitch = 700, rateYaw = 600;   // deg/s at full stick
-    public double centreSens = 180;     // deg/s, the slope around centre stick
-    public double expo = 0.40;
+    // Rates the way a flight controller states them, in any of Betaflight's four kinds: see
+    // Rates. The drone flies the pilot's profile in use; a Quad made on its own (the tests) gets
+    // the standard one, which is what DVD flies: actual, 180 round the centre, 700 at full stick.
+    public Rates.Profile rates = Rates.Profile.standard();
     public double tauRate = 0.018;      // s, how fast the loop reaches the asked rate
     public double maxAngAcc = 180.0;    // rad/s^2, motor authority ceiling
     /** How much of roll's authority yaw gets: propeller drag against propeller thrust. */
@@ -370,11 +365,11 @@ public final class Quad {
             double wantPitch = -Math.toRadians(maxLean) * clampStick(stickPitch); // stick away, nose down
             tp = angleP * (wantRoll - e[0]);
             tq = -angleP * (wantPitch - e[1]);
-            tr = -rateFor(stickYaw, rateYaw);
+            tr = -rateFor(2, stickYaw);
         } else if (armed) {
-            tp = rateFor(stickRoll, rateRoll);
-            tq = rateFor(stickPitch, ratePitch);
-            tr = -rateFor(stickYaw, rateYaw);
+            tp = rateFor(0, stickRoll);
+            tq = rateFor(1, stickPitch);
+            tr = -rateFor(2, stickYaw);
         } else {
             tp = tq = tr = 0;                            // disarmed: motors off, it just falls
         }
@@ -493,7 +488,7 @@ public final class Quad {
         // each motor is doing (which is what an OSD shows), what is lost when a motor runs out
         // of travel at the top (which was a guessed "rotation cost"), and how hard each one is
         // working (which is heat, below). It is also simply true, which is the real argument.
-        double axisScale = Math.toRadians(Math.max(60, rateRoll));
+        double axisScale = Math.toRadians(Math.max(60, rates.max(0)));
         // How much of a motor's travel each axis asks for at full rate. At a half it saturated
         // the pair outright even at half throttle, which no real quad does; a third leaves
         // headroom everywhere except wide open, where running out is the point.
@@ -787,18 +782,14 @@ public final class Quad {
     private static double clampStick(double s) { return s < -1 ? -1 : (s > 1 ? 1 : s); }
 
     /**
-     * Stick to turn rate, in radians per second, on Betaflight's actual-rates curve:
-     * half stick gives the centre sensitivity, full stick gives the max rate, and the expo
-     * decides how much of the travel is spent getting there. Same shape the flight controller
-     * in a real quad applies, so a rate profile copied off one lands in the same place.
+     * Stick to turn rate on an axis (0 roll, 1 pitch, 2 yaw), in radians per second, on the
+     * curve of the profile in use - the same curve the flight controller in a real quad applies,
+     * so a rate profile copied off one lands in the same place.
      * ponytail: no PID loop under it - track() below is a first order lag with an acceleration
      * ceiling, which flies like a tuned quad. Swap in a real PID if anyone wants to tune one.
      */
-    public double rateFor(double stick, double maxRate) {
-        double s = clampStick(stick);
-        double expof = Math.abs(s) * (Math.pow(s, 5) * expo + s * (1 - expo));
-        double span = Math.max(0, maxRate - centreSens);
-        return Math.toRadians(s * centreSens + span * expof);
+    public double rateFor(int axis, double stick) {
+        return Math.toRadians(rates.dps(axis, stick));
     }
 
     private void normalise() {

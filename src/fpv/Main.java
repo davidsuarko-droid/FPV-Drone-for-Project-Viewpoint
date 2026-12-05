@@ -34,10 +34,10 @@ public final class Main {
      * and a version that lies is worse than no version at all.
      */
     /** Series and build count, written here by build.ps1. Do not edit by hand. */
-    public static final String VERSION = "0.5.328";
+    public static final String VERSION = "0.5.329";
 
     /** The commit it was built from, with a + if the working copy had changes. */
-    public static final String BUILD = "cc8d257+";
+    public static final String BUILD = "d17b4b7+";
     private static boolean attached;
 
     public static void main(String[] args) {
@@ -131,12 +131,56 @@ public final class Main {
             for (int i = 0; i <= 40; i++) {
                 double s = i / 20.0 - 1.0;
                 out.append(String.format(java.util.Locale.ROOT, "%.3f,%.1f,%.1f,%.1f;", s,
-                        Math.toDegrees(Drone.quad.rateFor(s, Drone.quad.rateRoll)),
-                        Math.toDegrees(Drone.quad.rateFor(s, Drone.quad.ratePitch)),
-                        Math.toDegrees(Drone.quad.rateFor(s, Drone.quad.rateYaw))));
+                        Rates.active().dps(0, s), Rates.active().dps(1, s), Rates.active().dps(2, s)));
             }
             return out.toString();
         } catch (Throwable t) { error("rateCurve", t); return ""; }
+    }
+
+    // ---- rate profiles, for the F10 page (see Rates)
+
+    /**
+     * The rates page in one line: "active;type;name1|name2|...;a,b,c,max;a,b,c,max;a,b,c,max",
+     * the three axes roll, pitch, yaw, the numbers as the configurator shows them and max the
+     * deg/s at full stick. Nothing is worked out in Lua: it draws what this says.
+     */
+    public static String rates() {
+        try {
+            Rates.Profile p = Rates.active();
+            StringBuilder b = new StringBuilder();
+            b.append(Rates.activeIndex()).append(';').append(Rates.TYPES[p.type]).append(';');
+            for (int i = 0; i < Rates.count(); i++) b.append(i == 0 ? "" : "|").append(Rates.name(i));
+            for (int axis = 0; axis < 3; axis++) {
+                b.append(String.format(java.util.Locale.ROOT, ";%.2f,%.2f,%.2f,%.0f",
+                        p.v[axis][0], p.v[axis][1], p.v[axis][2], p.max(axis)));
+            }
+            return b.toString();
+        } catch (Throwable t) { error("rates", t); return ""; }
+    }
+
+    public static void rateSelect(Object i) {
+        try { Rates.select((int) num(i)); } catch (Throwable t) { error("rateSelect", t); }
+    }
+
+    /** One click: axis 0..2, column 0..2, dir +1 or -1. */
+    public static void rateStep(Object axis, Object col, Object dir) {
+        try { Rates.step((int) num(axis), (int) num(col), (int) num(dir)); } catch (Throwable t) { error("rateStep", t); }
+    }
+
+    public static void rateType(Object t) {
+        try { Rates.type((int) num(t)); } catch (Throwable t2) { error("rateType", t2); }
+    }
+
+    public static Boolean rateAdd(Object name) {
+        try { return Rates.add(name == null ? "" : name.toString()); } catch (Throwable t) { error("rateAdd", t); return false; }
+    }
+
+    public static void rateRename(Object name) {
+        try { Rates.rename(name == null ? "" : name.toString()); } catch (Throwable t) { error("rateRename", t); }
+    }
+
+    public static Boolean rateRemove() {
+        try { return Rates.remove(); } catch (Throwable t) { error("rateRemove", t); return false; }
     }
 
     /** "name,channelCount,calStage,secondsLeft,ch0,ch1,..." for the calibration screen. */

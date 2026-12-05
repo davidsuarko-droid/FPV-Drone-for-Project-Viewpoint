@@ -769,6 +769,20 @@ public final class LuaSmokeTest {
                 "for id = 0, 3 do hit('flip' .. id) end",
                 "hit('centre'); hit('ends'); hit('save')",
                 "for i = 1, 4 do w:render(); hit('key' .. i) end",
+                // Rates (DVD 05.12.2026): a profile to step through, four kinds, nine numbers each
+                // between a minus and a plus, and new / rename / delete. Every press goes to Java.
+                "local calls, jw = {}, {}",
+                "for _, k in ipairs({ 'rates', 'rateSelect', 'rateType', 'rateStep', 'rateAdd', 'rateRename', 'rateRemove' }) do jw[k] = FPVDroneJ[k] end",
+                "FPVDroneJ.rates = function() return '1;kiss;Freestyle|Race;1.00,0.70,0.00,667;1.00,0.70,0.00,667;1.00,0.70,0.00,667' end",
+                "local function log(name) return function(...) calls[#calls + 1] = name .. '(' .. table.concat({ ... }, ',') .. ')' return true end end",
+                "FPVDroneJ.rateSelect, FPVDroneJ.rateType, FPVDroneJ.rateStep = log('select'), log('type'), log('step')",
+                "FPVDroneJ.rateAdd, FPVDroneJ.rateRename, FPVDroneJ.rateRemove = log('add'), log('rename'), log('remove')",
+                "local ask = w.askName w.askName = function(_, default, done) done(default .. '!') end",
+                "w.page = 2 w:render()",
+                "hit('rnext') hit('rprev') hit('rkind2') hit('r11p') hit('r33m') hit('rnew') hit('rname') hit('rdel')",
+                "local r = FPVSetup.readRates(FPVDroneJ.rates())",
+                "__ratesPage = table.concat(calls, ' ') .. ' | ' .. r.kind .. ' ' .. r.names[r.active] .. ' ' .. r.axes[3][4]",
+                "w.askName = ask for k, f in pairs(jw) do FPVDroneJ[k] = f end",
                 "w.page = 3",
                 "w:render(); hit('again'); w:render()",
                 // What to fly on, pressed round: any, each one plugged in, the keyboard, any.
@@ -811,6 +825,8 @@ public final class LuaSmokeTest {
         check("it opens and draws in a game with no addon attached, and closes again",
                 Boolean.TRUE.equals(rawget.invoke(env, "__coldOpened")));
         check("the wizard is used only when it has found something, and says what is left without", is("__wizard", 1) && is("__rest", 1));
+        check("the rates page steps profiles, picks the kind, steps every number and names, adds and deletes profiles: " + rawget.invoke(env, "__ratesPage"),
+                "select(2) select(0) type(1) step(0,0,1) step(2,2,-1) add() rename(Race!) rename(Race!) remove() | 3 Race 667".equals(rawget.invoke(env, "__ratesPage")));
         check("and closing it let go of the instance",
                 Boolean.TRUE.equals(rawget.invoke(env, "__setupClosed")));
 

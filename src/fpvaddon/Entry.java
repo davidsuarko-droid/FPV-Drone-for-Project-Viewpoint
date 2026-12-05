@@ -58,9 +58,9 @@ public final class Entry implements Addon {
            .section("Airframe")
            .setting("mass").setting("twr").setting("drag").setting("lensFov").setting("fisheye").setting("camAngle")
            .setting("physicalCamera").setting("film").setting("frame43")
-           .section("Rates")
-           .setting("rateRoll").setting("ratePitch").setting("rateYaw")
-           .setting("centreSens").setting("expo").setting("deadband").setting("maxLean").setting("mirrorRoll")
+           // The rates themselves are profiles in F10 now (Rates); what stays here is the rest.
+           .section("Sticks")
+           .setting("deadband").setting("maxLean").setting("mirrorRoll")
            .setting("modeSwitchCamera")
            // ponytail: 3D is in the code and off the page (DVD 27.11.2026: Angle and Acro first);
            // whoever wants it puts allow3D=true in the settings file, or back on this page.
