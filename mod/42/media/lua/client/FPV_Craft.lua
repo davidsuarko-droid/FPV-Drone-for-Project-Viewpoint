@@ -138,7 +138,7 @@ FPVCraft.KITS = {
     Bleatley = { "Bleach", "MetalPipe", "MetalPipe", "DuctTape", "DuctTape", "HairDryer", "HairDryer", "HandTorch", "Camera",
                  "ElectronicsScrap", "ElectronicsScrap", "ElectronicsScrap", "ElectricWire", "ElectricWire",
                  "Battery", "Battery", "Battery", "Battery", "RubberBand", "FPVMagazineAdvanced" },
-    Delivery7 = { "MetalPipe", "MetalPipe", "MetalPipe", "SmallSheetMetal", "DuctTape", "DuctTape", "HairDryer", "HairDryer",
+    Delivery7 = { "MetalPipe", "MetalPipe", "MetalPipe", "Lunchbox", "DuctTape", "DuctTape", "HairDryer", "HairDryer",
                   "Speaker", "HandTorch", "Camera", "RadioTransmitter", "ElectricWire", "ElectricWire",
                   "ElectronicsScrap", "ElectronicsScrap", "ElectronicsScrap", "ElectronicsScrap",
                   "Battery", "Battery", "Battery", "Battery", "Battery", "Battery", "RubberBand", "FPVMagazineSecret" },

@@ -413,6 +413,7 @@ module Base
         }
     }
 
+    /* The body is a plastic lunchbox (DVD 05.12.2026). It has to be emptied first, so nothing inside is lost. */
     craftRecipe MakeFPVFrameDelivery7
     {
         timedAction = Making,
@@ -425,8 +426,8 @@ module Base
         xpAward = Electricity:3,
         inputs
         {
+            item 1 [Base.Lunchbox;Base.Lunchbox2] flags[IsEmpty],
             item 3 [Base.MetalPipe],
-            item 1 [Base.SmallSheetMetal],
             item 1 [Base.DuctTape],
             item 1 tags[base:screwdriver] mode:keep,
         }

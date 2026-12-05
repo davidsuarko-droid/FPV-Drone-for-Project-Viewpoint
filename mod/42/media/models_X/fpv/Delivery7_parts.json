@@ -17,9 +17,9 @@
   "charged_props": "variants/Delivery7Charged_props.fbx"
  },
  "tris": {
-  "noprops": 1948,
-  "noprops_open": 1948,
-  "props": 2064,
+  "noprops": 2000,
+  "noprops_open": 2000,
+  "props": 2116,
   "discs": 132
  },
  "parts": {
@@ -413,5 +413,5 @@
   "note": "6S 4000: three layers of four cells (5\" has two); straps go one layer higher",
   "nobattery": "variants/Delivery7_nobattery_props.fbx (straps stay, empty)"
  },
- "look": "DVD 05.12: own look (delivery7_look.py): yellow body and deck plate, landing skids on the legs (bottom still -0.085), GPS mast and two long-range antennas at the rear (top z 0.1034). Delivery7Charged_props = props + own pipe (not the vanilla charge) at the PipeBomb place, jaws squeezed to PipeBomb jaw_deg."
+ "look": "DVD 05.12: own look (delivery7_look.py, case_tex.py): body = blue plastic lunchbox (game item Lunchbox) with white lid clips and own sticker, landing skids on the legs (bottom still -0.085), GPS mast and two long-range antennas at the rear (top z 0.1034). Lunchbox lid drawn in fpv_drone*.png at px (336,392) 48x48. Delivery7Charged_props = props + own pipe at the PipeBomb place, jaws squeezed to PipeBomb jaw_deg."
 }

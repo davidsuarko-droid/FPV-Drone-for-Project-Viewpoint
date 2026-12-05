@@ -283,6 +283,11 @@ public final class SeamTest {
                     partly.add(whole);
         }
         check("batteries, pills, torches and the bleach bottle go in whole" + (partly.isEmpty() ? "" : " - PARTLY " + partly), partly.isEmpty());
+        // The Delivery's body is a lunchbox (DVD 05.12.2026): it goes in only emptied, or what is in it is lost.
+        java.util.regex.Matcher box = java.util.regex.Pattern.compile("(?m)^\\s*item \\d+ \\[([^\\]]*Lunchbox[^\\]]*)\\](.*)$").matcher(recipes);
+        int boxes = 0; boolean empty = true;
+        while (box.find()) { boxes++; empty &= box.group(2).contains("IsEmpty"); }
+        check("the Delivery's frame takes a lunchbox, and only an empty one", boxes == 1 && empty);
         // Three steps of Electricity (DVD 30.11.2026): each craft to learn asks a level and comes on
         // its own higher up, and a magazine teaches no craft above its own step.
         Map<String, Integer> asks = new HashMap<>();
