@@ -2027,6 +2027,7 @@ public final class Drone {
         try { ctx.camera().look().stopFollowing(); } catch (Throwable ignored) { }
         if (viewLock != null && restoreFrames == 0) {
             ViewMode back = modeBefore == null ? ViewMode.ISOMETRIC : modeBefore;
+            Main.info("view: the drone's camera let go, back to " + back);
             try { viewLock.request(back); } catch (Throwable t) { Main.warn("view restore: " + t); }
             restoreFrames = 6;
         }
@@ -2042,8 +2043,19 @@ public final class Drone {
 
     // ---- per frame, on Viewpoint's render thread
 
+    private static ViewMode modeSeen;
+
     private static void onFrame(ViewState state) {
         try {
+            // DVD 06.12.2026: out of the bag the picture went far back before the drone's came.
+            // That is Viewpoint's own switch to and from the isometric view; who asked for it shows here.
+            // ponytail: a log line, not a fix; goes once the cause is known.
+            if (state.mode() != modeSeen) {
+                Main.info("view: " + modeSeen + " -> " + state.mode() + (flying ? ", flying" : "")
+                        + ", eyes " + (eyesOn ? "on" : "off") + ", claim " + (claim != null ? "held" : "none")
+                        + ", lock " + (viewLock != null ? "held" : "none") + ", before " + modeBefore);
+                modeSeen = state.mode();
+            }
             radio.poll();
             newRadio();
             // While a switch is being told what it is for, it is for nothing.
@@ -2893,6 +2905,7 @@ public final class Drone {
         }
         if (claim == null) {
             claim = ctx.camera().claim(physicalCamera);
+            Main.info("view: the drone's camera taken, view lock " + (viewLock != null ? "held" : "new"));
             // Going out again before the view has finished going back - six frames - used to ask
             // for a second view claim while the first was still open, which Viewpoint refuses.
             // The one we already hold is simply pointed back into the goggles instead.
