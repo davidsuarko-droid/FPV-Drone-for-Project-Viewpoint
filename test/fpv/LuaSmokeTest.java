@@ -56,7 +56,7 @@ public final class LuaSmokeTest {
         "mod/42/media/lua/client/FPV_Debug.lua",
         "mod/42/media/lua/client/FPV_Setup.lua",
         "mod/42/media/lua/client/FPV_OSD.lua",
-        "mod/42/media/lua/client/FPV_Boom.lua",
+        "mod/42/media/lua/shared/FPV_Boom.lua",
         "mod/42/media/lua/shared/FPV_BackData.lua",
         "mod/42/media/lua/shared/FPV_Gear.lua",
         "mod/42/media/lua/shared/FPV_Start.lua",
@@ -480,6 +480,22 @@ public final class LuaSmokeTest {
                 + "local nothing = put == nil FPVBoom.at(5.5, 5.5, -0.03, 108) local lies = put ~= nil and plays == 3 "
                 + "getWorld, getCell = world, cell __ring = (loop and again and other and nothing and lies) and 1 or 0", "ring");
         check("an alarm goes on ringing, and dropped it lies there", is("__ring", 1));
+        // On a server (DVD 07.12.2026: explosions for everyone): the client shows it and asks the
+        // server, which does it to the world; somebody else's alarm rings here, the zombies told once.
+        run("__traps, __lights, __blasts = 0, 0, 0 "
+                + "local send, client, add, world = sendClientCommand, isClient, addSound, getWorld local asked, noise = nil, 0 "
+                + "sendClientCommand = function(_, cmd, args) asked = { cmd, args.kind } end isClient = function() return true end "
+                + "FPVBoom.at(10.5, 20.1, 2, 1) "
+                + "local mine = asked and asked[1] == 'boom' and asked[2] == 1 and __traps == 0 and __blasts == 1 and __lights == 1 "
+                + "local e = { setPos = function() end, playSound = function() return 1 end, isPlaying = function() return false end, stopSound = function() end, stopAll = function() end } "
+                + "getWorld = function() return { getFreeEmitter = function() return e end } end "
+                + "addSound = function() noise = noise + 1 end "
+                + "for _, h in ipairs(__handlers) do if h.name == 'OnServerCommand' then h.fn('FPVDrone', 'boom', { owner = 'other', x = 5, y = 5, z = 0, kind = 7 }) end end "
+                + "local theirs = noise == 0 and __traps == 0 "
+                + "sendClientCommand, isClient, addSound, getWorld = send, client, add, world "
+                + "__mpBoom = (mine and theirs) and 1 or 0 if __mpBoom == 0 then print('mpBoom:', mine, theirs, noise, __traps, __blasts, __lights) end", "mp boom");
+        check("on a server a client shows its boom and asks the server for the rest, and hears another's without telling the zombies again",
+                is("__mpBoom", 1));
         run("local lit = { [3] = true } local cell = { getGridSquare = function(_, x, y, l) return { haveFire = function() return lit[x] and y == 3 and l == 0 end, "
                 + "getX = function() return x end, getY = function() return y end } end } "
                 + "local inIt, by, off = FPVDrone.fireAt(cell, 3.5, 3.5, 0), FPVDrone.fireAt(cell, 4.5, 3.5, 0), FPVDrone.fireAt(cell, 5.6, 3.5, 0) "
@@ -585,8 +601,11 @@ public final class LuaSmokeTest {
                 + "  getInventory = function() return { AddItem = function(_, t) got[#got + 1] = t end } end } "
                 + "local n = FPVStart.kit(p) local kit = n == 5 and got[1] == 'Base.FPVBleatley' and got[3] == 'Base.FPVGoggles' and got[4] == 'Base.FPVController' "
                 + "who = 'base:electrician' got = {} local other = FPVStart.kit(p) == 0 and #got == 0 "
-                + "__kit = (kit and other) and 1 or 0", "kit");
+                + "who = 'fpvdrone:dronepilot' local client = isClient isClient = function() return true end "
+                + "local onClient = FPVStart.kit(p) == 0 and #got == 0 isClient = client "
+                + "__kit = (kit and other) and 1 or 0 __kitServer = onClient and 1 or 0", "kit");
         check("the drone pilot starts with the 5\" and the gear, an electrician without", is("__kit", 1));
+        check("and on a server it is the server that gives it, not the client", is("__kitServer", 1));
         // The mod's right-click options go to the top of the menu, not under the game's (DVD 06.12.2026).
         run("local ctx = { options = { { id = 1, name = 'Grab' }, { id = 2, name = 'Walk to' } } } "
                 + "ctx.addOption = function(self, n) local o = { id = #self.options + 1, name = n } self.options[#self.options + 1] = o return o end "
@@ -670,7 +689,24 @@ public final class LuaSmokeTest {
                 + "local k, r = own() local echo = k == 1 and r.look == 'bleatley,blue,,,' "
                 + "__relay = (near and far and none and stamped and once and fast and changed and junk and fromDrone and notBack and echo) and 1 or 0 "
                 + "if __relay == 0 then print('relay:', near, far, none, stamped, once, fast, changed, junk, fromDrone, notBack, echo, n('B'), n('C'), n('E')) end "
-                + "getOnlinePlayers, sendServerCommand = nil, nil", "relay");
+                + "", "relay");
+        // Booms on the server: done to the world there, shown to the others near, and only real ones.
+        run("local S, A = FPVNetServer, getOnlinePlayers():get(0) local was = FPVBoom.world local did = {} "
+                + "FPVBoom.world = function(x, y, z, k, who) did[#did + 1] = { k, who } end __got = {} "
+                + "local function n(who) return #(__got[who] or {}) end "
+                + "S.command('FPVDrone', 'boom', A, { x = 25, y = 0, z = 0, kind = 1 }, 5000) "
+                + "local done = #did == 1 and did[1][1] == 1 and did[1][2] == A and n('B') == 1 and n('C') == 1 and n('D') == 0 and n('A') == 0 "
+                + "S.command('FPVDrone', 'boom', A, { x = 25, y = 0, z = 0, kind = 1 }, 5100) local paced = #did == 1 "
+                + "S.command('FPVDrone', 'boom', A, { x = 25, y = 0, z = 0, kind = 55 }, 5400) local noKind = #did == 1 "
+                + "S.command('FPVDrone', 'boom', A, { x = 300, y = 0, z = 0, kind = 1 }, 5700) local farOff = #did == 1 "
+                + "S.command('FPVDrone', 'boom', A, { x = 25, y = 0, z = 0, kind = 107 }, 6000) local dropped = #did == 2 and did[2][1] == 107 "
+                + "S.command('FPVDrone', 'beep', A, { x = 25, y = 0, z = 0 }, 6300) local beep = #did == 2 and n('B') == 3 "
+                + "FPVBoom.world = was "
+                + "__srvBoom = (done and paced and noKind and farOff and dropped and beep) and 1 or 0 "
+                + "if __srvBoom == 0 then print('srvBoom:', done, paced, noKind, farOff, dropped, beep, #did, n('B')) end "
+                + "getOnlinePlayers, sendServerCommand = nil, nil", "server boom");
+        check("a boom is done to the world on the server and shown to those near, not too often, not far from its pilot, only kinds there are",
+                is("__srvBoom", 1));
         check("a drone is told every time to those near it, now and then to those further, not at all past that, "
                 + "from its pilot and no one else, its look once, too fast and not numbers dropped, a pilot near by their own drone, "
                 + "and back to the pilot only for the echo",

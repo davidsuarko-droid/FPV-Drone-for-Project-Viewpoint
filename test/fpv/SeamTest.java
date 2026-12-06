@@ -344,7 +344,7 @@ public final class SeamTest {
 
     /** An alarm rang for nobody: there is no sound by that name, and the game does not say so. */
     private static void theGameHasWhatTheBoomsName(Path scripts, Path lua) throws Exception {
-        String boom = Files.readString(lua.resolve(Path.of("client", "FPV_Boom.lua")));
+        String boom = Files.readString(lua.resolve(Path.of("shared", "FPV_Boom.lua")));
         Set<String> items = new LinkedHashSet<>(), rings = new LinkedHashSet<>(), has = new LinkedHashSet<>();
         add(items, boom, "item = \"Base\\.(\\w+)\"");
         add(items, boom, "thing = \"Base\\.(\\w+)\"");

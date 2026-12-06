@@ -10,7 +10,15 @@
     The blast itself is the game's: its own pipe bomb, set down as a trap and set off, so the
     damage, the noise and what it does to a crowd are exactly what the game says they are. The two
     things the game's does not do are done here: holes in walls, and Viewpoint's picture of it.
+
+    On a server (DVD 07.12.2026: explosions for everyone, not for the pilot alone) it comes in two:
+    what it does to the world (FPVBoom.world) is the server's - a client's trap is a picture that
+    hurts nobody, its holes would be put back - and what it looks and sounds like (FPVBoom.show)
+    is every client's near it. In a game of one both happen here. Shared for that: the server
+    reads this file too, and has no FPVDroneJ and no screen.
 --]]
+
+require "FPV_Hook"
 
 FPVBoom = FPVBoom or {}
 
@@ -96,8 +104,11 @@ end
 --- A ring of an alarm, once a second for as long as it rings. The sound is a loop, so it is the
 --- same one kept going from where the thing now is.
 local ringer, ringerEnds, ringing, ringingKind
-function FPVBoom.ring(kind, x, y, z)
-    addSound(getPlayer(), math.floor(x), math.floor(y), math.floor(z), kind.reach, kind.reach)
+--- theirs: somebody else's, heard here; the zombies are told once, by whoever's it is, and
+--- the game passes that on.
+--- ponytail: one ringer a client, so two alarms near one player ring as one; a ringer each when it matters.
+function FPVBoom.ring(kind, x, y, z, theirs)
+    if not theirs then addSound(getPlayer(), math.floor(x), math.floor(y), math.floor(z), kind.reach, kind.reach) end
     pcall(function()
         if not ringer then
             ringer = getWorld():getFreeEmitter(x, y, z)
@@ -137,13 +148,44 @@ local function squareAt(cell, x, y, z)
     return sq, l
 end
 
---- Something went off, at squares, squares, storeys. Over a hundred it only lies there.
-function FPVBoom.at(x, y, z, number)
-    local cell = getCell()
+--- What one is, by its number, and whether it only lies there (over a hundred).
+local function kindOf(number)
     local lies = (number or 1) > 100
-    local kind = FPVBoom.KINDS[lies and number - 100 or number or 1]
-    if not cell or not kind then return end
-    if kind.ring and not lies then FPVBoom.ring(kind, x, y, z) return end
+    return FPVBoom.KINDS[lies and number - 100 or number or 1], lies
+end
+
+--- Something went off, at squares, squares, storeys. Over a hundred it only lies there.
+--- On a server the world's part goes to the server, which tells the others near.
+function FPVBoom.at(x, y, z, number)
+    FPVBoom.show(x, y, z, number)
+    if isClient() then
+        sendClientCommand("FPVDrone", "boom", { x = x, y = y, z = z, kind = number })
+    else
+        FPVBoom.world(x, y, z, number, getPlayer())
+    end
+end
+
+--- What one looks and sounds like, here: the picture, the flash, an alarm's ringing. theirs:
+--- somebody else's, told by the server.
+function FPVBoom.show(x, y, z, number, theirs)
+    local cell = getCell()
+    local kind, lies = kindOf(number)
+    if not cell or not kind or lies then return end
+    if kind.ring then FPVBoom.ring(kind, x, y, z, theirs) return end
+    if kind.size > 0 and FPVDroneJ and FPVDroneJ.blast then FPVDroneJ.blast(x, y, z, kind.size, kind.look) end
+    local sq, l = squareAt(cell, x, y, z)
+    -- A flash the game's own lighting knows about. Short: it is counted in ticks.
+    if sq and kind.glow then pcall(function()
+        cell:addLamppost(IsoLightSource.new(sq:getX(), sq:getY(), l, 1.0, 0.65, 0.3, kind.glow, 25))
+    end) end
+end
+
+--- What one does to the world: the game's own blast, holes, what lies there of a dropped one.
+--- The server's on a server; who is whoever set it off, for the game's blast.
+function FPVBoom.world(x, y, z, number, who)
+    local cell = getCell()
+    local kind, lies = kindOf(number)
+    if not cell or not kind or (kind.ring and not lies) then return end
     local sq, l = squareAt(cell, x, y, z)
     if lies then
         if sq and kind.thing then
@@ -153,22 +195,16 @@ function FPVBoom.at(x, y, z, number)
         end
         return
     end
-    if kind.size > 0 then FPVDroneJ.blast(x, y, z, kind.size, kind.look) end
     if not sq then
         print("[FPVDrone] boom: no square at " .. x .. "," .. y .. "," .. z)
         return
     end
     local ok, err = pcall(function()
-        local trap = IsoTrap.new(getPlayer(), instanceItem(kind.item), cell, sq)
+        local trap = IsoTrap.new(who, instanceItem(kind.item), cell, sq)
         trap:place()
         trap:triggerExplosion()
     end)
-    -- A flash the game's own lighting knows about. Short: it is counted in ticks.
-    if kind.glow then pcall(function()
-        cell:addLamppost(IsoLightSource.new(sq:getX(), sq:getY(), l, 1.0, 0.65, 0.3, kind.glow, 25))
-    end) end
-    -- Walls are the server's on a server, and it would put back what a client took.
-    local opened = kind.breach and not isClient() and FPVBoom.breach(cell, x, y, l) or 0
+    local opened = kind.breach and FPVBoom.breach(cell, x, y, l) or 0
     print(string.format("[FPVDrone] boom %s at %.2f,%.2f on %d: %s, %d walls opened", kind.item, x, y, l,
             ok and "exploded" or ("the game refused: " .. tostring(err)), opened))
 end
@@ -181,15 +217,22 @@ function FPVBoom.beeper()
     local x, y, z = string.match(FPVDroneJ.takeBeep() or "", "([%d%.%-]+),([%d%.%-]+),([%d%.%-]+)")
     local now = getTimestampMs()
     if x then
-        beepAt = { tonumber(x), tonumber(y), tonumber(z) }
-        beepEnds, beepNext = now + BEEPS_FOR, now
-        print(string.format("[FPVDrone] beeper at %s,%s on %s", x, y, z))
+        FPVBoom.beepAt(tonumber(x), tonumber(y), tonumber(z))
+        if isClient() then sendClientCommand("FPVDrone", "beep", { x = tonumber(x), y = tonumber(y), z = tonumber(z) }) end
     end
     if beepAt and now >= beepEnds then beepAt = nil end
     if beepAt and now >= beepNext then
         beepNext = now + 1000
-        FPVBoom.ring(BEEP, beepAt[1], beepAt[2], beepAt[3])
+        FPVBoom.ring(BEEP, beepAt[1], beepAt[2], beepAt[3], beepAt.theirs)
     end
+end
+
+--- A Beeper starts here: this client's own, or somebody else's (theirs) told by the server.
+function FPVBoom.beepAt(x, y, z, theirs)
+    local now = getTimestampMs()
+    beepAt = { x, y, z, theirs = theirs }
+    beepEnds, beepNext = now + BEEPS_FOR, now
+    print(string.format("[FPVDrone] beeper at %s,%s on %s", x, y, z))
 end
 
 --- Whatever has gone off since the last tick.

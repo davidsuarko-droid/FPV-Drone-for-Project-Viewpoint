@@ -35,10 +35,17 @@ local NEAR, FAR, FAR_EVERY = 60, 150, 5
 local FASTEST = 80              -- ms between one pilot's messages; theirs come every 100
 local BANG_EVERY = 300          -- and between their crashes
 local QUIET = 3000              -- ms without a word from a drone and it is not in the air
+local BOOM_EVERY = 200          -- ms between one pilot's booms: an alarm rings once a second
+local BOOM_REACH = 40           -- squares from the pilot or from where their drone last was
+local SEEN_FOR = 15000          -- how long where their drone was counts: a charge falls after it lands
 
 --- By pilot: { x, y, at, n, look, told = { [player] = at }, bang }.
 FPVNetServer.drones = FPVNetServer.drones or {}
 local drones = FPVNetServer.drones
+--- By pilot, where their drone was last and when, kept after it is gone; and their last boom.
+FPVNetServer.seen = FPVNetServer.seen or {}
+FPVNetServer.boomed = FPVNetServer.boomed or {}
+local seen, boomed = FPVNetServer.seen, FPVNetServer.boomed
 
 local function number(v) return type(v) == "number" and v - v == 0 end      -- not NaN, not infinite
 
@@ -71,8 +78,33 @@ function FPVNetServer.command(module, command, player, args, now)
         sendServerCommand(MODULE, "gone", { owner = owner })       -- rare, and to all who may have it
         return
     end
-    if command ~= "state" and command ~= "bang" then return end
+    if command ~= "state" and command ~= "bang" and command ~= "boom" and command ~= "beep" then return end
     if not (number(args.x) and number(args.y) and number(args.z)) then return end
+
+    -- A blast, a dropped thing or an alarm, and a Beeper starting (FPV_Boom.lua): what it does to
+    -- the world is done here, where it stays done, and the others near are shown it. Only near
+    -- the pilot or where their drone just was, not as often as asked, and only kinds there are.
+    if command == "boom" or command == "beep" then
+        local k = args.kind
+        if command == "boom" and not (number(k) and k == math.floor(k) and FPVBoom
+                and (FPVBoom.KINDS[k] or FPVBoom.KINDS[k - 100])) then return end
+        if boomed[owner] and now - boomed[owner] < BOOM_EVERY then return end
+        local where = seen[owner]
+        local reach = math.max(math.abs(player:getX() - args.x), math.abs(player:getY() - args.y))
+        if where and now - where.at < SEEN_FOR then
+            reach = math.min(reach, math.max(math.abs(where.x - args.x), math.abs(where.y - args.y)))
+        end
+        if reach > BOOM_REACH then return end
+        boomed[owner] = now
+        if command == "boom" then FPVBoom.world(args.x, args.y, args.z, k, player) end
+        local out = { owner = owner, x = args.x, y = args.y, z = args.z, kind = k }
+        for _, p in ipairs(players()) do
+            if p ~= player and FPVNetServer.away(p, args.x, args.y, now) <= FAR then
+                sendServerCommand(p, MODULE, command, out)
+            end
+        end
+        return
+    end
 
     if command == "bang" then
         if d and d.bang and now - d.bang < BANG_EVERY then return end
@@ -92,6 +124,7 @@ function FPVNetServer.command(module, command, player, args, now)
         drones[owner] = d
     end
     d.x, d.y, d.at, d.n = args.x, args.y, now, d.n + 1
+    seen[owner] = { x = args.x, y = args.y, at = now }
     if type(args.look) == "string" and args.look ~= d.look then d.look, d.told = args.look, {} end
 
     local out = {

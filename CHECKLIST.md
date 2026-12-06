@@ -154,7 +154,7 @@
 | Д21 | Три журнала свои: на полу плоский журнал с обложкой (FPV — Tablas, FPV PRO — Bleatley на закате, FM 4-137 — оливковая брошюра с чертежом Delivery и штампом CLASSIFIED), в инвентаре свои иконки, все три легко различить; в руке при чтении — ванильный журнал | ❔ | `FPVDrone_items.txt` |
 | Д22 | У каждого дрона, детали, аккумулятора, очков и пульта своя подсказка при наведении в духе игры: шутка, потом из чего делается, в каком журнале рецепт и как пользоваться (у дронов — «ПКМ подключить, X взлёт»); у пульта под ней — к чему подключён | ❔ | `FPVDrone_items.txt` `FPVDrone_gear.txt` `FPVDrone_parts.txt` «items each say in the game what they are» |
 | Д23 | ПКМ по дрону, аккумулятору или заряду: пункты мода («Лететь», «Подключить», «Снять/Поставить аккумулятор», «Внешний вид», заряд, разборка) — вверху меню, пункты игры под ними | 🔧 06.12: терялись внизу, под пунктами игры (DVD) | `FPV_Hook.lua#lift` «the mod's options are at the top of a right-click menu» |
-| Д24 | Профессия «Дроновод»: Электрика 3 (хватает на 5"), знает без журнала вупы, 5", пульт и очки (Delivery — нет); начинает с 5" (Bleatley), запасным аккумулятором, очками, пультом и отвёрткой; у электрика этих рецептов нет | 🔧 06.12: новое (DVD); иконка своя от моделлера, DVD принял | `FPVDrone_profession.txt` `registries.lua` `FPV_Start.lua#kit` «the drone pilot knows the whoops» «makes all it knows» «has its own icon» «the drone pilot starts with the 5\"» |
+| Д24 | Профессия «Дроновод»: Электрика 3 (хватает на 5"), знает без журнала вупы, 5", пульт и очки (Delivery — нет); начинает с 5" (Bleatley), запасным аккумулятором, очками, пультом и отвёрткой; у электрика этих рецептов нет | 🔧 06.12: новое (DVD); иконка своя от моделлера, DVD принял | `FPVDrone_profession.txt` `registries.lua` `FPV_Start.lua#kit` «the drone pilot knows the whoops» «makes all it knows» «has its own icon» «the drone pilot starts with the 5\"» «and on a server it is the server that gives it» |
 
 ## Payload
 
@@ -241,6 +241,7 @@
 | И3 | Десять дронов в разных местах не грузят сеть: ближним (до 60 клеток) 10 раз в секунду, до 150 клеток — 2 раза, дальше ничего; стоящий дрон — раз в секунду | ❔ | `FPV_Net_Server.lua#command` `FPV_Net.lua#mine` «a drone is told every time to those near it» «a drone standing still is told once a second» |
 | И4 | Пилот, который смотрит через свой дрон далеко от себя, видит и слышит чужие дроны рядом со своим дроном | ❔ | `FPV_Net_Server.lua#away` «a pilot near by their own drone» |
 | И5 | Проверка без второго игрока: F10 → стенд → ПОЛЁТ → «эхо сети». В воздухе в 2 клетках восточнее летит двойник своего дрона, как его увидел бы другой игрок. На сервере он идёт туда и обратно через сервер; выключил — пропал | ❔ | `FPV_Net.lua#heard` `FPV_Net.lua#echoToggle` `FPV_Net_Server.lua#command` «the echo puts one's own drone beside it» «and back to the pilot only for the echo» |
+| И6 | Взрыв на сервере — у всех: урон, огонь, проломы в стенах, выбитые двери и стёкла остаются; сброшенная вещь лежит и у других; все рядом видят вспышку и картинку взрыва, слышат сирену, будильник, шумелку и пищалку. Шум для зомби — один раз, от пилота | ❔ | `FPV_Boom.lua#world` `FPV_Boom.lua#show` `FPV_Boom.lua#beepAt` `FPV_Net_Server.lua#command` «on a server a client shows its boom» «a boom is done to the world on the server» |
 
 ## Поставка
 

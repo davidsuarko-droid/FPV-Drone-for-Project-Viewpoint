@@ -18,7 +18,8 @@ FPVStart.KIT = { "Base.FPVBleatley", "Base.FPVPack5", "Base.FPVGoggles", "Base.F
 
 --- Into the inventory of a new drone pilot; how many things went in.
 function FPVStart.kit(p)
-    if not (p and CharacterProfession and ResourceLocation) then return 0 end
+    -- On a server the server gives it, as the game's own SpawnItems does: a client's would be its alone.
+    if isClient() or not (p and CharacterProfession and ResourceLocation) then return 0 end
     local pilot = CharacterProfession.get(ResourceLocation.of(FPVStart.PROFESSION))
     if not (pilot and p:getDescriptor():isCharacterProfession(pilot)) then return 0 end
     for _, t in ipairs(FPVStart.KIT) do p:getInventory():AddItem(t) end

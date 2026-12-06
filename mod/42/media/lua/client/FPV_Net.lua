@@ -126,6 +126,10 @@ function FPVNet.heard(command, args)
         if FPVDroneJ and FPVDroneJ.otherGone then FPVDroneJ.otherGone(owner) end
     elseif command == "bang" then
         FPVSound.bang((args.x or 0) + east, args.y or 0, args.z or 0)
+    elseif command == "boom" and FPVBoom then
+        FPVBoom.show((args.x or 0) + east, args.y or 0, args.z or 0, args.kind, true)
+    elseif command == "beep" and FPVBoom then
+        FPVBoom.beepAt((args.x or 0) + east, args.y or 0, args.z or 0, true)
     end
 end
 
