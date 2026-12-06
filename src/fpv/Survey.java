@@ -70,8 +70,11 @@ final class Survey {
 
         int kind() {
             if (places(visited) > 4 || Long.bitCount(visited) > 6) return STICK;
-            if (longest < HELD) return PRESS;
-            return places(placed) >= 3 ? THREE : TWO;
+            // Three places it stood in is three positions, however quickly it went round them: no
+            // button has a middle. Flicked round in under a second it was taken for a button and
+            // never offered as the Mode (DVD 26.11.2026, ch8 on the RadioMaster).
+            if (places(placed) >= 3) return THREE;
+            return longest < HELD ? PRESS : TWO;
         }
     }
 

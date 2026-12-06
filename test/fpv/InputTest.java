@@ -453,6 +453,11 @@ public final class InputTest {
         s = flicked(8, 0, new double[][] { {4, 0, 0.03}, {4, 1, 1}, {4, 0, 0.03}, {4, -1, 1} });
         check("passed through is not a position", s.organs().size() == 1 && s.organs().get(0).kind() == Survey.TWO);
 
+        // Gone round all three in well under a second, as a hand does: still three positions.
+        s = flicked(8, 0, new double[][] { {7, 0, 0.25}, {7, 1, 0.25}, {7, 0, 0.1}, {7, -1, 1} });
+        check("a three position switch flicked round quickly is still one",
+                s.organs().size() == 1 && s.organs().get(0).kind() == Survey.THREE);
+
         // EdgeTX: over CH8 everything is a button, held for as long as the switch is.
         s = flicked(4, 24, new double[][] { {100, 1, 1}, {100, 0, 1}, {101, 1, 1}, {101, 0, 1}, {102, 1, 0.2}, {102, 0, 0.5} });
         check("switches that are buttons: " + laidOut(s), laidOut(s).equals("b1 b2 - b3 -"));
