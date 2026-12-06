@@ -240,6 +240,7 @@
 | И2 | Сел или пилот вышел — чужой дрон пропадает сразу; улетел далеко — через 3 секунды | ❔ | `Others.java#gone` «three seconds without word and it is gone» «and gone at once when its pilot says so» |
 | И3 | Десять дронов в разных местах не грузят сеть: ближним (до 60 клеток) 10 раз в секунду, до 150 клеток — 2 раза, дальше ничего; стоящий дрон — раз в секунду | ❔ | `FPV_Net_Server.lua#command` `FPV_Net.lua#mine` «a drone is told every time to those near it» «a drone standing still is told once a second» |
 | И4 | Пилот, который смотрит через свой дрон далеко от себя, видит и слышит чужие дроны рядом со своим дроном | ❔ | `FPV_Net_Server.lua#away` «a pilot near by their own drone» |
+| И5 | Проверка без второго игрока: F10 → стенд → ПОЛЁТ → «эхо сети». В воздухе в 2 клетках восточнее летит двойник своего дрона, как его увидел бы другой игрок. На сервере он идёт туда и обратно через сервер; выключил — пропал | ❔ | `FPV_Net.lua#heard` `FPV_Net.lua#echoToggle` `FPV_Net_Server.lua#command` «the echo puts one's own drone beside it» «and back to the pilot only for the echo» |
 
 ## Поставка
 

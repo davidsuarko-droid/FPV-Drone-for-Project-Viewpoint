@@ -25,10 +25,22 @@
 
 FPVNet = FPVNet or {}
 
+--- The echo (DVD 07.12.2026: no second player to look with). This client's own drone comes back
+--- to it as someone else's, ECHO_EAST squares east of where it flies: through the server and
+--- back on a server, through the same functions without one. A bench switch, F10.
+FPVNet.echo = FPVNet.echo or false
+FPVNet.ECHO = "echo"
+FPVNet.ECHO_EAST = 2
+
 local MODULE = "FPVDrone"
 local EVERY = 100               -- ms between updates while it moves
 local STILL = 1000              -- and while it does not: fpv.Others forgets it after 3 s of nothing
 local lastSent, lastKey, lastLook = 0, nil, nil
+
+local function myName()
+    local me = getPlayer()
+    return me and me:getUsername() or "me"
+end
 
 --- This client's drone as fpv.Others draws it: the lean and propellers, and the look; nil, nil without the Java side.
 local function wire()
@@ -37,14 +49,24 @@ local function wire()
     return w:match("^([^;]+);(.+)$")
 end
 
+--- Out to the server, or with none and the echo on, straight back as the server would send it.
+local function send(command, args)
+    if isClient() then
+        sendClientCommand(MODULE, command, args)
+    else
+        args.owner = myName()
+        FPVNet.heard(command, args)
+    end
+end
+
 --- Called every frame by the OSD with your own drone's state, or nil when it is not out.
 function FPVNet.mine(s)
-    if not isClient() then return end
+    if not isClient() and not FPVNet.echo then return end
     local now = getTimestampMs()
     if s == nil then
         if lastSent ~= 0 then
             lastSent, lastKey, lastLook = 0, nil, nil
-            sendClientCommand(MODULE, "gone", {})
+            send("gone", {})
         end
         return
     end
@@ -56,9 +78,20 @@ function FPVNet.mine(s)
     local args = {
         x = s.x, y = s.y, z = s.z, throttle = s.throttle,
         armed = s.armed and 1 or 0, kind = s.kind, pose = pose,
+        echo = FPVNet.echo and 1 or nil,
     }
     if look ~= lastLook then args.look, lastLook = look, look end
-    sendClientCommand(MODULE, "state", args)
+    send("state", args)
+end
+
+--- The echo on or off. Off, its drone goes at once; on, the look goes again for it to wear.
+function FPVNet.echoToggle()
+    FPVNet.echo = not FPVNet.echo
+    lastLook = nil
+    if not FPVNet.echo then
+        FPVSound.gone(FPVNet.ECHO)
+        if FPVDroneJ and FPVDroneJ.otherGone then FPVDroneJ.otherGone(FPVNet.ECHO) end
+    end
 end
 
 --- How light it is where someone's drone is, 0..1, or nil where this client has no square there.
@@ -70,14 +103,17 @@ function FPVNet.light(x, y, z)
     return ok and type(l) == "number" and l or nil
 end
 
-FPVHook.on("OnServerCommand", "FPV_Net.OnServerCommand", function(module, command, args)
-    if module ~= MODULE or not args then return end
+--- Word of a drone, from the server or from the echo.
+function FPVNet.heard(command, args)
     local owner = args.owner
     if not owner then return end
-    local me = getPlayer()
-    if me and owner == me:getUsername() then return end     -- ours is fed directly, not round trip
+    local east = 0
+    if owner == myName() then
+        if not FPVNet.echo then return end                  -- ours is fed directly, not round trip
+        owner, east = FPVNet.ECHO, FPVNet.ECHO_EAST
+    end
     if command == "state" then
-        local x, y, z = args.x or 0, args.y or 0, args.z or 0
+        local x, y, z = (args.x or 0) + east, args.y or 0, args.z or 0
         FPVSound.seen(owner, {
             x = x, y = y, z = z,
             throttle = args.throttle or 0, armed = args.armed == 1, kind = args.kind,
@@ -89,6 +125,11 @@ FPVHook.on("OnServerCommand", "FPV_Net.OnServerCommand", function(module, comman
         FPVSound.gone(owner)
         if FPVDroneJ and FPVDroneJ.otherGone then FPVDroneJ.otherGone(owner) end
     elseif command == "bang" then
-        FPVSound.bang(args.x or 0, args.y or 0, args.z or 0)
+        FPVSound.bang((args.x or 0) + east, args.y or 0, args.z or 0)
     end
+end
+
+FPVHook.on("OnServerCommand", "FPV_Net.OnServerCommand", function(module, command, args)
+    if module ~= MODULE or not args then return end
+    FPVNet.heard(command, args)
 end)

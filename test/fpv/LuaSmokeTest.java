@@ -426,6 +426,28 @@ public final class LuaSmokeTest {
         check("a drone standing still is told once a second, a moving one ten times, its look when it changes, "
                 + "and another's reaches the Java side to be drawn", is("__pace", 1));
 
+        // The echo (DVD 07.12.2026): no second player, so one's own drone comes back as another's.
+        run("local send, client, clock, J = sendClientCommand, isClient, getTimestampMs, FPVDroneJ "
+                + "local sent, heard, left = 0, nil, nil local now = 5000 "
+                + "isClient = function() return false end getTimestampMs = function() return now end "
+                + "sendClientCommand = function() sent = sent + 1 end "
+                + "FPVDroneJ = { wire = function() return '1.000,0.000,0.000,0.000,0.50;bleatley,red,,,' end, "
+                + "  other = function(o, x, y, z, pose, look) heard = { o, x, look } end, otherGone = function(o) left = o end } "
+                + "local me = getPlayer() local name = me and me:getUsername() or 'me' "
+                + "local s = { x = 10, y = 2, z = 0, throttle = 40, armed = true, kind = 'FPVBleatley' } "
+                + "FPVNet.echo = false FPVNet.mine(s) local quiet = heard == nil and sent == 0 "
+                + "FPVNet.heard('state', { owner = name, x = 10, y = 2, z = 0, pose = 'p' }) local ownIgnored = heard == nil "
+                + "isClient = function() return true end FPVNet.mine(s) isClient = function() return false end "   // the look gone out already
+                + "FPVNet.echoToggle() now = 6000 FPVNet.mine(s) "
+                + "local back = heard and heard[1] == FPVNet.ECHO and heard[2] == 10 + FPVNet.ECHO_EAST and heard[3] == 'bleatley,red,,,' and sent == 1 "
+                + "FPVNet.echoToggle() local off = left == FPVNet.ECHO "
+                + "FPVNet.mine(nil) "
+                + "sendClientCommand, isClient, getTimestampMs, FPVDroneJ = send, client, clock, J "
+                + "__echo = (quiet and ownIgnored and back and off) and 1 or 0 "
+                + "if __echo == 0 then print('echo:', quiet, ownIgnored, back, off) end", "echo");
+        check("the echo puts one's own drone beside it as another's, without a server too, and takes it away when off",
+                is("__echo", 1));
+
         run("local n = FPVDrone.nextPayload "
                 + "__load = (n(0, false) == 1 and n(1, false) == 0 and n(2, false) == 0 "
                 + "and n(0, true) == 0 and n(1, true) == 2 and n(2, true) == 1) and 1 or 0", "F6");
@@ -642,11 +664,16 @@ public final class LuaSmokeTest {
                 + "S.command('FPVDrone', 'state', A, { x = 'no', y = 0, z = 0 }, 1300) local junk = n('B') == 11 "
                 + "S.command('FPVDrone', 'state', E, { x = 10, y = 0, z = 0 }, 1300) "
                 + "S.command('FPVDrone', 'state', A, { x = 0, y = 0, z = 0 }, 1400) local fromDrone = n('E') == 1 "
-                + "__relay = (near and far and none and stamped and once and fast and changed and junk and fromDrone) and 1 or 0 "
-                + "if __relay == 0 then print('relay:', near, far, none, stamped, once, fast, changed, junk, fromDrone, n('B'), n('C'), n('E')) end "
+                + "local function own() local k, r = 0, nil for _, g in ipairs(got.A or {}) do if g.owner == 'A' then k, r = k + 1, g end end return k, r end "
+                + "local notBack = own() == 0 "
+                + "S.command('FPVDrone', 'state', A, { x = 0, y = 0, z = 0, echo = 1 }, 1500) "
+                + "local k, r = own() local echo = k == 1 and r.look == 'bleatley,blue,,,' "
+                + "__relay = (near and far and none and stamped and once and fast and changed and junk and fromDrone and notBack and echo) and 1 or 0 "
+                + "if __relay == 0 then print('relay:', near, far, none, stamped, once, fast, changed, junk, fromDrone, notBack, echo, n('B'), n('C'), n('E')) end "
                 + "getOnlinePlayers, sendServerCommand = nil, nil", "relay");
         check("a drone is told every time to those near it, now and then to those further, not at all past that, "
-                + "from its pilot and no one else, its look once, too fast and not numbers dropped, a pilot near by their own drone",
+                + "from its pilot and no one else, its look once, too fast and not numbers dropped, a pilot near by their own drone, "
+                + "and back to the pilot only for the echo",
                 is("__relay", 1));
         // The bench reads a file again while the game runs (DVD 27.11.2026): its hooks are not doubled,
         // and the game's event calls the code that was read last.

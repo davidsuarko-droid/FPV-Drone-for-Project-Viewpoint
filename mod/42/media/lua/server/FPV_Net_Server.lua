@@ -101,7 +101,8 @@ function FPVNetServer.command(module, command, player, args, now)
         pose = type(args.pose) == "string" and #args.pose < 64 and args.pose or nil,
     }
     for _, p in ipairs(players()) do
-        if p ~= player then
+        -- The pilot too, when they asked for the echo (FPV_Net.lua): no second player to look with.
+        if p ~= player or args.echo == 1 then
             local away = FPVNetServer.away(p, args.x, args.y, now)
             if away <= NEAR or (away <= FAR and d.n % FAR_EVERY == 0) then
                 local name = p:getUsername()

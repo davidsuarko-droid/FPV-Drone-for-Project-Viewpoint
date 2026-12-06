@@ -208,6 +208,8 @@
     "UI_FPV_DebugInside": "back to the goggles",
     "UI_FPV_DebugKamikaze": "Kamikaze",
     "UI_FPV_DebugDropper": "Drop",
+    "UI_FPV_DebugEchoOn": "network echo: on",
+    "UI_FPV_DebugEchoOff": "network echo: off",
     "UI_FPV_DebugEndlessOn": "endless battery: on",
     "UI_FPV_TapeTo": "Attach to: %1",
     "UI_FPV_PutInJaws": "Load Into Claw: %1",

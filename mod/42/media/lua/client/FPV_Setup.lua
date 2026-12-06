@@ -450,6 +450,7 @@ function FPVSetup:onReload() FPVDebug.reloadLua() end
 function FPVSetup:onBomber() FPVDebug.bomber() end
 function FPVSetup:onDropper() FPVDebug.setDropper(not FPVDebug.dropper) end
 function FPVSetup:onWatch() FPVDebug.watchToggle() end
+function FPVSetup:onEcho() FPVNet.echoToggle() end
 function FPVSetup:onPark() FPVDebug.park() end
 function FPVSetup:onUnpark() FPVDebug.unpark() end
 
@@ -1245,6 +1246,8 @@ function FPVSetup:debugPage()
                                 FPVSetup.onWatch } })
         left = row(L, left, { { "hit", getText("UI_FPV_DebugHitboxes", getText(FPVDebug.hitboxes and "UI_FPV_DebugOn" or "UI_FPV_DebugOff")),
                                 FPVSetup.onHitboxes, nil, FPVDebug.hitboxes } })
+        left = row(L, left, { { "echo", getText(FPVNet.echo and "UI_FPV_DebugEchoOn" or "UI_FPV_DebugEchoOff"),
+                                FPVSetup.onEcho, nil, FPVNet.echo } })
         y = head(R, top, "UI_FPV_DebugBuilds")
         for i, b in ipairs(FPVDebug.builds) do
             y = row(R, y, { { "build" .. i, getText(b.key), FPVSetup.onBuild, i } })

@@ -208,6 +208,8 @@
     "UI_FPV_DebugInside": "вернуться в очки",
     "UI_FPV_DebugKamikaze": "Kamikaze",
     "UI_FPV_DebugDropper": "Drop",
+    "UI_FPV_DebugEchoOn": "эхо сети: включено",
+    "UI_FPV_DebugEchoOff": "эхо сети: выключено",
     "UI_FPV_DebugEndlessOn": "бесконечная банка: включена",
     "UI_FPV_TapeTo": "Прикрепить к: %1",
     "UI_FPV_PutInJaws": "Зажать в клещах: %1",
