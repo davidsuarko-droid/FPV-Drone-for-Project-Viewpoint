@@ -94,9 +94,11 @@ final class Airframe {
     private static final Map<String, float[]> chargeRaw = new HashMap<>();
     private static final Map<String, Picture> chargePicture = new HashMap<>();
     private static final Map<String, GpuTexture> chargeSkin = new HashMap<>();
-    /** The game's lunchbox picture for the Delivery's sticker (Vanilla.LID), and on the GPU. */
-    private static Picture lidPicture;
-    private static GpuTexture lidSkin;
+    /** The game's lunchbox pictures for the Delivery's sticker (Vanilla.LIDS), and on the GPU, by colour. */
+    private static final Map<String, Picture> lidPicture = new HashMap<>();
+    private static final Map<String, GpuTexture> lidSkin = new HashMap<>();
+    /** The lunchbox the Delivery is in, blue or pink, or null for the green it is made as. From Lua. */
+    static volatile String bodyColour;
     private static final double[] angle = new double[4];
     private static double lastSeconds;
     private static boolean told;
@@ -141,17 +143,19 @@ final class Airframe {
         colourSkin.clear();
         mesh.clear();
         chargeSkin.clear();
-        lidSkin = null;
+        lidSkin.clear();
     }
 
     /** The lunchbox the Delivery is made of, its picture out of the player's game (DVD 05.12.2026). */
     private static void readLid(AddonContext ctx) {
-        try {
-            java.io.File f = Vanilla.find(Vanilla.LID);
-            if (f == null) { Main.warn("airframe: the game's " + Vanilla.LID + " is not there, the Delivery flies without its sticker"); return; }
-            lidPicture = ctx.render().picture(java.nio.file.Files.readAllBytes(f.toPath()));
-        } catch (Throwable t) {
-            Main.warn("airframe: the game's lunchbox picture could not be read (" + t + ")");
+        for (Map.Entry<String, String> e : Vanilla.LIDS.entrySet()) {
+            try {
+                java.io.File f = Vanilla.find(e.getValue());
+                if (f == null) { Main.warn("airframe: the game's " + e.getValue() + " is not there, the Delivery flies without its sticker"); continue; }
+                lidPicture.put(e.getKey(), ctx.render().picture(java.nio.file.Files.readAllBytes(f.toPath())));
+            } catch (Throwable t) {
+                Main.warn("airframe: the game's lunchbox picture " + e.getValue() + " could not be read (" + t + ")");
+            }
         }
     }
 
@@ -193,7 +197,7 @@ final class Airframe {
         program = gpu.program(VERTEX, FRAGMENT);
         skin = gpu.texture(skinPicture);
         blurSkin = gpu.texture(blurPicture);
-        if (lidPicture != null) lidSkin = gpu.texture(lidPicture);
+        for (Map.Entry<String, Picture> e : lidPicture.entrySet()) lidSkin.put(e.getKey(), gpu.texture(e.getValue()));
         for (Map.Entry<String, Picture> e : colourPicture.entrySet()) colourSkin.put(e.getKey(), gpu.texture(e.getValue()));
         if (blocks == null) blocks = read(resource("airframe.mesh"));
         for (Map.Entry<String, float[]> e : blocks.entrySet()) {
@@ -215,7 +219,7 @@ final class Airframe {
 
     /** The blocks that are triangles; the rest are numbers about them (tools/mesh.py says which). */
     static boolean isMesh(String name) {
-        return name.startsWith("harness.") || name.matches("[a-z0-9]+\\.(body|open|lid|prop\\d|disc\\d)");
+        return name.startsWith("harness.") || name.matches("[a-z0-9]+\\.((body|open)(_[a-z]+)?|lid(_box)?|prop\\d|disc\\d)");
     }
 
     /**
@@ -312,8 +316,14 @@ final class Airframe {
             boolean open = f.equals("delivery7") && hung == null;
             String motors = motorColour;
             GpuTexture bodySkin = motors == null ? null : colourSkin.get("body" + motors);
-            part(c, f + (open ? ".open" : ".body"), body, 1, bodySkin != null ? bodySkin : skin, 0);
-            if (lidSkin != null) part(c, f + ".lid", body, 1, lidSkin, 0);
+            // A blue or pink lunchbox: its own body (the lid on that colour's square of the atlas)
+            // and the game's sticker for it; a frame without one is drawn as it is.
+            String box = bodyColour, shape = f + (open ? ".open" : ".body");
+            if (box != null && mesh.containsKey(shape + "_" + box)) shape += "_" + box;
+            else box = null;
+            part(c, shape, body, 1, bodySkin != null ? bodySkin : skin, 0);
+            GpuTexture sticker = lidSkin.get(box == null ? "green" : box);
+            if (sticker != null) part(c, f + (box == null ? ".lid" : ".lid_box"), body, 1, sticker, 0);
             String where = f.equals("delivery7") ? "delivery7." : f.equals("bleatley") ? "kamikaze." : null;
             if (hung != null && where != null && chargeSkin.containsKey(hung)) {
                 if (where.equals("kamikaze.")) part(c, "harness." + hung, body, 1, skin, 0);

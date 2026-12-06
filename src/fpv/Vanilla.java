@@ -49,6 +49,10 @@ final class Vanilla {
     /** The Delivery's body is a lunchbox, and in flight it wears the game's own picture of one
      * (DVD 05.12.2026): the green first aid one, so it is the colour the floor item is. */
     static final String LID = "media/textures/Clothes/Bag/PlasticLunchBox_Medic.png";
+    /** And the two others, blue and pink, for a Delivery the Looks menu put in them (DVD 06.12.2026). */
+    static final java.util.Map<String, String> LIDS = java.util.Map.of("green", LID,
+            "blue", "media/textures/Clothes/Bag/PlasticLunchBox_01.png",
+            "pink", "media/textures/Clothes/Bag/PlasticLunchBox_02.png");
 
     private Vanilla() {}
 

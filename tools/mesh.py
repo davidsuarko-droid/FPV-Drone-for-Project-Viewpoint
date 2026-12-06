@@ -11,7 +11,8 @@ vertex (position 3, normal 3, uv 2), no index. For each flying frame - bleatley,
 pillbody, delivery7 - there are <frame>.body, .prop0..3 and .disc0..3 in the order front right,
 rear right, rear left, front left, plus .hubs (4 x 3 floats, where those props stand) and
 .scale (1 float, how big it is drawn from outside) and .camera (3 floats, where the lens is; the
-Delivery 7" has the 5"'s). delivery7 also has .open, its jaws apart, and .lid, the lunchbox sticker over the body.
+Delivery 7" has the 5"'s). delivery7 also has .open, its jaws apart, and .lid, the lunchbox sticker over the body;
+.body_<c> and .open_<c> for a blue or pink lunchbox, and .lid_box, the sticker for those two.
 harness.<Charge> is the tape and fuse on a Kamikaze, kamikaze.<Charge> and delivery7.<Charge>
 are where the game's own charge goes (12 floats, a 3 x 4 matrix by rows on its raw vertices).
 """
@@ -181,6 +182,12 @@ def main():
             # The lunchbox's own sticker over the body, in flight only: UV onto the game's
             # PlasticLunchBox_Medic.png, which fpv.Airframe reads out of the player's install.
             mesh('delivery7.lid', 'parts/Delivery7_lid_medic.fbx')
+            # Blue and pink (DVD 06.12.2026): the body with its lid on that colour's square of
+            # the atlas, and a sticker cut for PlasticLunchBox_01 and _02, which share one layout.
+            mesh('delivery7.lid_box', 'parts/Delivery7_lid.fbx')
+            for c in ('blue', 'pink'):
+                mesh('delivery7.body_' + c, 'variants/Delivery7_noprops_%s.fbx' % c)
+                mesh('delivery7.open_' + c, 'variants/Delivery7_noprops_open_%s.fbx' % c)
             for c, e in js['payload']['charges'].items():
                 blocks.append(('delivery7.' + c, [x for row in e['matrix_3x4'] for x in row]))
 

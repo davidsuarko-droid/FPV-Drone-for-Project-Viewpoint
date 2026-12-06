@@ -8086,6 +8086,18 @@ module Base
             rotate = 0.0 0.0 0.0,
         }
     }
+    model FPVDelivery7BareParked_bblue
+    {
+        mesh = fpv/variants/Delivery7_nobattery_props_blue,
+        texture = fpv/fpv_drone,
+        scale = 0.9,
+    }
+    model FPVDelivery7BareParked_bpink
+    {
+        mesh = fpv/variants/Delivery7_nobattery_props_pink,
+        texture = fpv/fpv_drone,
+        scale = 0.9,
+    }
     model FPVDelivery7BareParked_pblack_mblack
     {
         mesh = fpv/variants/Delivery7_nobattery_props,
@@ -8379,6 +8391,616 @@ module Base
         mesh = fpv/variants/Delivery7_nobattery_props,
         texture = fpv/fpv_drone_porange_morange,
         scale = 0.9,
+    }
+    model FPVDelivery7BareParked_bblue_pblack_mblack
+    {
+        mesh = fpv/variants/Delivery7_nobattery_props_blue,
+        texture = fpv/fpv_drone_pblack_mblack,
+        scale = 0.9,
+    }
+    model FPVDelivery7BareParked_bblue_pblack_mgrey
+    {
+        mesh = fpv/variants/Delivery7_nobattery_props_blue,
+        texture = fpv/fpv_drone_pblack_mgrey,
+        scale = 0.9,
+    }
+    model FPVDelivery7BareParked_bblue_pblack_mwhite
+    {
+        mesh = fpv/variants/Delivery7_nobattery_props_blue,
+        texture = fpv/fpv_drone_pblack_mwhite,
+        scale = 0.9,
+    }
+    model FPVDelivery7BareParked_bblue_pblack_mblue
+    {
+        mesh = fpv/variants/Delivery7_nobattery_props_blue,
+        texture = fpv/fpv_drone_pblack_mblue,
+        scale = 0.9,
+    }
+    model FPVDelivery7BareParked_bblue_pblack_mgreen
+    {
+        mesh = fpv/variants/Delivery7_nobattery_props_blue,
+        texture = fpv/fpv_drone_pblack_mgreen,
+        scale = 0.9,
+    }
+    model FPVDelivery7BareParked_bblue_pblack_mred
+    {
+        mesh = fpv/variants/Delivery7_nobattery_props_blue,
+        texture = fpv/fpv_drone_pblack_mred,
+        scale = 0.9,
+    }
+    model FPVDelivery7BareParked_bblue_pblack_morange
+    {
+        mesh = fpv/variants/Delivery7_nobattery_props_blue,
+        texture = fpv/fpv_drone_pblack_morange,
+        scale = 0.9,
+    }
+    model FPVDelivery7BareParked_bblue_pgrey_mblack
+    {
+        mesh = fpv/variants/Delivery7_nobattery_props_blue,
+        texture = fpv/fpv_drone_pgrey_mblack,
+        scale = 0.9,
+    }
+    model FPVDelivery7BareParked_bblue_pgrey_mgrey
+    {
+        mesh = fpv/variants/Delivery7_nobattery_props_blue,
+        texture = fpv/fpv_drone_pgrey_mgrey,
+        scale = 0.9,
+    }
+    model FPVDelivery7BareParked_bblue_pgrey_mwhite
+    {
+        mesh = fpv/variants/Delivery7_nobattery_props_blue,
+        texture = fpv/fpv_drone_pgrey_mwhite,
+        scale = 0.9,
+    }
+    model FPVDelivery7BareParked_bblue_pgrey_mblue
+    {
+        mesh = fpv/variants/Delivery7_nobattery_props_blue,
+        texture = fpv/fpv_drone_pgrey_mblue,
+        scale = 0.9,
+    }
+    model FPVDelivery7BareParked_bblue_pgrey_mgreen
+    {
+        mesh = fpv/variants/Delivery7_nobattery_props_blue,
+        texture = fpv/fpv_drone_pgrey_mgreen,
+        scale = 0.9,
+    }
+    model FPVDelivery7BareParked_bblue_pgrey_mred
+    {
+        mesh = fpv/variants/Delivery7_nobattery_props_blue,
+        texture = fpv/fpv_drone_pgrey_mred,
+        scale = 0.9,
+    }
+    model FPVDelivery7BareParked_bblue_pgrey_morange
+    {
+        mesh = fpv/variants/Delivery7_nobattery_props_blue,
+        texture = fpv/fpv_drone_pgrey_morange,
+        scale = 0.9,
+    }
+    model FPVDelivery7BareParked_bblue_pwhite_mblack
+    {
+        mesh = fpv/variants/Delivery7_nobattery_props_blue,
+        texture = fpv/fpv_drone_pwhite_mblack,
+        scale = 0.9,
+    }
+    model FPVDelivery7BareParked_bblue_pwhite_mgrey
+    {
+        mesh = fpv/variants/Delivery7_nobattery_props_blue,
+        texture = fpv/fpv_drone_pwhite_mgrey,
+        scale = 0.9,
+    }
+    model FPVDelivery7BareParked_bblue_pwhite_mwhite
+    {
+        mesh = fpv/variants/Delivery7_nobattery_props_blue,
+        texture = fpv/fpv_drone_pwhite_mwhite,
+        scale = 0.9,
+    }
+    model FPVDelivery7BareParked_bblue_pwhite_mblue
+    {
+        mesh = fpv/variants/Delivery7_nobattery_props_blue,
+        texture = fpv/fpv_drone_pwhite_mblue,
+        scale = 0.9,
+    }
+    model FPVDelivery7BareParked_bblue_pwhite_mgreen
+    {
+        mesh = fpv/variants/Delivery7_nobattery_props_blue,
+        texture = fpv/fpv_drone_pwhite_mgreen,
+        scale = 0.9,
+    }
+    model FPVDelivery7BareParked_bblue_pwhite_mred
+    {
+        mesh = fpv/variants/Delivery7_nobattery_props_blue,
+        texture = fpv/fpv_drone_pwhite_mred,
+        scale = 0.9,
+    }
+    model FPVDelivery7BareParked_bblue_pwhite_morange
+    {
+        mesh = fpv/variants/Delivery7_nobattery_props_blue,
+        texture = fpv/fpv_drone_pwhite_morange,
+        scale = 0.9,
+    }
+    model FPVDelivery7BareParked_bblue_pblue_mblack
+    {
+        mesh = fpv/variants/Delivery7_nobattery_props_blue,
+        texture = fpv/fpv_drone_pblue_mblack,
+        scale = 0.9,
+    }
+    model FPVDelivery7BareParked_bblue_pblue_mgrey
+    {
+        mesh = fpv/variants/Delivery7_nobattery_props_blue,
+        texture = fpv/fpv_drone_pblue_mgrey,
+        scale = 0.9,
+    }
+    model FPVDelivery7BareParked_bblue_pblue_mwhite
+    {
+        mesh = fpv/variants/Delivery7_nobattery_props_blue,
+        texture = fpv/fpv_drone_pblue_mwhite,
+        scale = 0.9,
+    }
+    model FPVDelivery7BareParked_bblue_pblue_mblue
+    {
+        mesh = fpv/variants/Delivery7_nobattery_props_blue,
+        texture = fpv/fpv_drone_pblue_mblue,
+        scale = 0.9,
+    }
+    model FPVDelivery7BareParked_bblue_pblue_mgreen
+    {
+        mesh = fpv/variants/Delivery7_nobattery_props_blue,
+        texture = fpv/fpv_drone_pblue_mgreen,
+        scale = 0.9,
+    }
+    model FPVDelivery7BareParked_bblue_pblue_mred
+    {
+        mesh = fpv/variants/Delivery7_nobattery_props_blue,
+        texture = fpv/fpv_drone_pblue_mred,
+        scale = 0.9,
+    }
+    model FPVDelivery7BareParked_bblue_pblue_morange
+    {
+        mesh = fpv/variants/Delivery7_nobattery_props_blue,
+        texture = fpv/fpv_drone_pblue_morange,
+        scale = 0.9,
+    }
+    model FPVDelivery7BareParked_bblue_pgreen_mblack
+    {
+        mesh = fpv/variants/Delivery7_nobattery_props_blue,
+        texture = fpv/fpv_drone_pgreen_mblack,
+        scale = 0.9,
+    }
+    model FPVDelivery7BareParked_bblue_pgreen_mgrey
+    {
+        mesh = fpv/variants/Delivery7_nobattery_props_blue,
+        texture = fpv/fpv_drone_pgreen_mgrey,
+        scale = 0.9,
+    }
+    model FPVDelivery7BareParked_bblue_pgreen_mwhite
+    {
+        mesh = fpv/variants/Delivery7_nobattery_props_blue,
+        texture = fpv/fpv_drone_pgreen_mwhite,
+        scale = 0.9,
+    }
+    model FPVDelivery7BareParked_bblue_pgreen_mblue
+    {
+        mesh = fpv/variants/Delivery7_nobattery_props_blue,
+        texture = fpv/fpv_drone_pgreen_mblue,
+        scale = 0.9,
+    }
+    model FPVDelivery7BareParked_bblue_pgreen_mgreen
+    {
+        mesh = fpv/variants/Delivery7_nobattery_props_blue,
+        texture = fpv/fpv_drone_pgreen_mgreen,
+        scale = 0.9,
+    }
+    model FPVDelivery7BareParked_bblue_pgreen_mred
+    {
+        mesh = fpv/variants/Delivery7_nobattery_props_blue,
+        texture = fpv/fpv_drone_pgreen_mred,
+        scale = 0.9,
+    }
+    model FPVDelivery7BareParked_bblue_pgreen_morange
+    {
+        mesh = fpv/variants/Delivery7_nobattery_props_blue,
+        texture = fpv/fpv_drone_pgreen_morange,
+        scale = 0.9,
+    }
+    model FPVDelivery7BareParked_bblue_pred_mblack
+    {
+        mesh = fpv/variants/Delivery7_nobattery_props_blue,
+        texture = fpv/fpv_drone_pred_mblack,
+        scale = 0.9,
+    }
+    model FPVDelivery7BareParked_bblue_pred_mgrey
+    {
+        mesh = fpv/variants/Delivery7_nobattery_props_blue,
+        texture = fpv/fpv_drone_pred_mgrey,
+        scale = 0.9,
+    }
+    model FPVDelivery7BareParked_bblue_pred_mwhite
+    {
+        mesh = fpv/variants/Delivery7_nobattery_props_blue,
+        texture = fpv/fpv_drone_pred_mwhite,
+        scale = 0.9,
+    }
+    model FPVDelivery7BareParked_bblue_pred_mblue
+    {
+        mesh = fpv/variants/Delivery7_nobattery_props_blue,
+        texture = fpv/fpv_drone_pred_mblue,
+        scale = 0.9,
+    }
+    model FPVDelivery7BareParked_bblue_pred_mgreen
+    {
+        mesh = fpv/variants/Delivery7_nobattery_props_blue,
+        texture = fpv/fpv_drone_pred_mgreen,
+        scale = 0.9,
+    }
+    model FPVDelivery7BareParked_bblue_pred_mred
+    {
+        mesh = fpv/variants/Delivery7_nobattery_props_blue,
+        texture = fpv/fpv_drone_pred_mred,
+        scale = 0.9,
+    }
+    model FPVDelivery7BareParked_bblue_pred_morange
+    {
+        mesh = fpv/variants/Delivery7_nobattery_props_blue,
+        texture = fpv/fpv_drone_pred_morange,
+        scale = 0.9,
+    }
+    model FPVDelivery7BareParked_bblue_porange_mblack
+    {
+        mesh = fpv/variants/Delivery7_nobattery_props_blue,
+        texture = fpv/fpv_drone_porange_mblack,
+        scale = 0.9,
+    }
+    model FPVDelivery7BareParked_bblue_porange_mgrey
+    {
+        mesh = fpv/variants/Delivery7_nobattery_props_blue,
+        texture = fpv/fpv_drone_porange_mgrey,
+        scale = 0.9,
+    }
+    model FPVDelivery7BareParked_bblue_porange_mwhite
+    {
+        mesh = fpv/variants/Delivery7_nobattery_props_blue,
+        texture = fpv/fpv_drone_porange_mwhite,
+        scale = 0.9,
+    }
+    model FPVDelivery7BareParked_bblue_porange_mblue
+    {
+        mesh = fpv/variants/Delivery7_nobattery_props_blue,
+        texture = fpv/fpv_drone_porange_mblue,
+        scale = 0.9,
+    }
+    model FPVDelivery7BareParked_bblue_porange_mgreen
+    {
+        mesh = fpv/variants/Delivery7_nobattery_props_blue,
+        texture = fpv/fpv_drone_porange_mgreen,
+        scale = 0.9,
+    }
+    model FPVDelivery7BareParked_bblue_porange_mred
+    {
+        mesh = fpv/variants/Delivery7_nobattery_props_blue,
+        texture = fpv/fpv_drone_porange_mred,
+        scale = 0.9,
+    }
+    model FPVDelivery7BareParked_bblue_porange_morange
+    {
+        mesh = fpv/variants/Delivery7_nobattery_props_blue,
+        texture = fpv/fpv_drone_porange_morange,
+        scale = 0.9,
+    }
+    model FPVDelivery7BareParked_bpink_pblack_mblack
+    {
+        mesh = fpv/variants/Delivery7_nobattery_props_pink,
+        texture = fpv/fpv_drone_pblack_mblack,
+        scale = 0.9,
+    }
+    model FPVDelivery7BareParked_bpink_pblack_mgrey
+    {
+        mesh = fpv/variants/Delivery7_nobattery_props_pink,
+        texture = fpv/fpv_drone_pblack_mgrey,
+        scale = 0.9,
+    }
+    model FPVDelivery7BareParked_bpink_pblack_mwhite
+    {
+        mesh = fpv/variants/Delivery7_nobattery_props_pink,
+        texture = fpv/fpv_drone_pblack_mwhite,
+        scale = 0.9,
+    }
+    model FPVDelivery7BareParked_bpink_pblack_mblue
+    {
+        mesh = fpv/variants/Delivery7_nobattery_props_pink,
+        texture = fpv/fpv_drone_pblack_mblue,
+        scale = 0.9,
+    }
+    model FPVDelivery7BareParked_bpink_pblack_mgreen
+    {
+        mesh = fpv/variants/Delivery7_nobattery_props_pink,
+        texture = fpv/fpv_drone_pblack_mgreen,
+        scale = 0.9,
+    }
+    model FPVDelivery7BareParked_bpink_pblack_mred
+    {
+        mesh = fpv/variants/Delivery7_nobattery_props_pink,
+        texture = fpv/fpv_drone_pblack_mred,
+        scale = 0.9,
+    }
+    model FPVDelivery7BareParked_bpink_pblack_morange
+    {
+        mesh = fpv/variants/Delivery7_nobattery_props_pink,
+        texture = fpv/fpv_drone_pblack_morange,
+        scale = 0.9,
+    }
+    model FPVDelivery7BareParked_bpink_pgrey_mblack
+    {
+        mesh = fpv/variants/Delivery7_nobattery_props_pink,
+        texture = fpv/fpv_drone_pgrey_mblack,
+        scale = 0.9,
+    }
+    model FPVDelivery7BareParked_bpink_pgrey_mgrey
+    {
+        mesh = fpv/variants/Delivery7_nobattery_props_pink,
+        texture = fpv/fpv_drone_pgrey_mgrey,
+        scale = 0.9,
+    }
+    model FPVDelivery7BareParked_bpink_pgrey_mwhite
+    {
+        mesh = fpv/variants/Delivery7_nobattery_props_pink,
+        texture = fpv/fpv_drone_pgrey_mwhite,
+        scale = 0.9,
+    }
+    model FPVDelivery7BareParked_bpink_pgrey_mblue
+    {
+        mesh = fpv/variants/Delivery7_nobattery_props_pink,
+        texture = fpv/fpv_drone_pgrey_mblue,
+        scale = 0.9,
+    }
+    model FPVDelivery7BareParked_bpink_pgrey_mgreen
+    {
+        mesh = fpv/variants/Delivery7_nobattery_props_pink,
+        texture = fpv/fpv_drone_pgrey_mgreen,
+        scale = 0.9,
+    }
+    model FPVDelivery7BareParked_bpink_pgrey_mred
+    {
+        mesh = fpv/variants/Delivery7_nobattery_props_pink,
+        texture = fpv/fpv_drone_pgrey_mred,
+        scale = 0.9,
+    }
+    model FPVDelivery7BareParked_bpink_pgrey_morange
+    {
+        mesh = fpv/variants/Delivery7_nobattery_props_pink,
+        texture = fpv/fpv_drone_pgrey_morange,
+        scale = 0.9,
+    }
+    model FPVDelivery7BareParked_bpink_pwhite_mblack
+    {
+        mesh = fpv/variants/Delivery7_nobattery_props_pink,
+        texture = fpv/fpv_drone_pwhite_mblack,
+        scale = 0.9,
+    }
+    model FPVDelivery7BareParked_bpink_pwhite_mgrey
+    {
+        mesh = fpv/variants/Delivery7_nobattery_props_pink,
+        texture = fpv/fpv_drone_pwhite_mgrey,
+        scale = 0.9,
+    }
+    model FPVDelivery7BareParked_bpink_pwhite_mwhite
+    {
+        mesh = fpv/variants/Delivery7_nobattery_props_pink,
+        texture = fpv/fpv_drone_pwhite_mwhite,
+        scale = 0.9,
+    }
+    model FPVDelivery7BareParked_bpink_pwhite_mblue
+    {
+        mesh = fpv/variants/Delivery7_nobattery_props_pink,
+        texture = fpv/fpv_drone_pwhite_mblue,
+        scale = 0.9,
+    }
+    model FPVDelivery7BareParked_bpink_pwhite_mgreen
+    {
+        mesh = fpv/variants/Delivery7_nobattery_props_pink,
+        texture = fpv/fpv_drone_pwhite_mgreen,
+        scale = 0.9,
+    }
+    model FPVDelivery7BareParked_bpink_pwhite_mred
+    {
+        mesh = fpv/variants/Delivery7_nobattery_props_pink,
+        texture = fpv/fpv_drone_pwhite_mred,
+        scale = 0.9,
+    }
+    model FPVDelivery7BareParked_bpink_pwhite_morange
+    {
+        mesh = fpv/variants/Delivery7_nobattery_props_pink,
+        texture = fpv/fpv_drone_pwhite_morange,
+        scale = 0.9,
+    }
+    model FPVDelivery7BareParked_bpink_pblue_mblack
+    {
+        mesh = fpv/variants/Delivery7_nobattery_props_pink,
+        texture = fpv/fpv_drone_pblue_mblack,
+        scale = 0.9,
+    }
+    model FPVDelivery7BareParked_bpink_pblue_mgrey
+    {
+        mesh = fpv/variants/Delivery7_nobattery_props_pink,
+        texture = fpv/fpv_drone_pblue_mgrey,
+        scale = 0.9,
+    }
+    model FPVDelivery7BareParked_bpink_pblue_mwhite
+    {
+        mesh = fpv/variants/Delivery7_nobattery_props_pink,
+        texture = fpv/fpv_drone_pblue_mwhite,
+        scale = 0.9,
+    }
+    model FPVDelivery7BareParked_bpink_pblue_mblue
+    {
+        mesh = fpv/variants/Delivery7_nobattery_props_pink,
+        texture = fpv/fpv_drone_pblue_mblue,
+        scale = 0.9,
+    }
+    model FPVDelivery7BareParked_bpink_pblue_mgreen
+    {
+        mesh = fpv/variants/Delivery7_nobattery_props_pink,
+        texture = fpv/fpv_drone_pblue_mgreen,
+        scale = 0.9,
+    }
+    model FPVDelivery7BareParked_bpink_pblue_mred
+    {
+        mesh = fpv/variants/Delivery7_nobattery_props_pink,
+        texture = fpv/fpv_drone_pblue_mred,
+        scale = 0.9,
+    }
+    model FPVDelivery7BareParked_bpink_pblue_morange
+    {
+        mesh = fpv/variants/Delivery7_nobattery_props_pink,
+        texture = fpv/fpv_drone_pblue_morange,
+        scale = 0.9,
+    }
+    model FPVDelivery7BareParked_bpink_pgreen_mblack
+    {
+        mesh = fpv/variants/Delivery7_nobattery_props_pink,
+        texture = fpv/fpv_drone_pgreen_mblack,
+        scale = 0.9,
+    }
+    model FPVDelivery7BareParked_bpink_pgreen_mgrey
+    {
+        mesh = fpv/variants/Delivery7_nobattery_props_pink,
+        texture = fpv/fpv_drone_pgreen_mgrey,
+        scale = 0.9,
+    }
+    model FPVDelivery7BareParked_bpink_pgreen_mwhite
+    {
+        mesh = fpv/variants/Delivery7_nobattery_props_pink,
+        texture = fpv/fpv_drone_pgreen_mwhite,
+        scale = 0.9,
+    }
+    model FPVDelivery7BareParked_bpink_pgreen_mblue
+    {
+        mesh = fpv/variants/Delivery7_nobattery_props_pink,
+        texture = fpv/fpv_drone_pgreen_mblue,
+        scale = 0.9,
+    }
+    model FPVDelivery7BareParked_bpink_pgreen_mgreen
+    {
+        mesh = fpv/variants/Delivery7_nobattery_props_pink,
+        texture = fpv/fpv_drone_pgreen_mgreen,
+        scale = 0.9,
+    }
+    model FPVDelivery7BareParked_bpink_pgreen_mred
+    {
+        mesh = fpv/variants/Delivery7_nobattery_props_pink,
+        texture = fpv/fpv_drone_pgreen_mred,
+        scale = 0.9,
+    }
+    model FPVDelivery7BareParked_bpink_pgreen_morange
+    {
+        mesh = fpv/variants/Delivery7_nobattery_props_pink,
+        texture = fpv/fpv_drone_pgreen_morange,
+        scale = 0.9,
+    }
+    model FPVDelivery7BareParked_bpink_pred_mblack
+    {
+        mesh = fpv/variants/Delivery7_nobattery_props_pink,
+        texture = fpv/fpv_drone_pred_mblack,
+        scale = 0.9,
+    }
+    model FPVDelivery7BareParked_bpink_pred_mgrey
+    {
+        mesh = fpv/variants/Delivery7_nobattery_props_pink,
+        texture = fpv/fpv_drone_pred_mgrey,
+        scale = 0.9,
+    }
+    model FPVDelivery7BareParked_bpink_pred_mwhite
+    {
+        mesh = fpv/variants/Delivery7_nobattery_props_pink,
+        texture = fpv/fpv_drone_pred_mwhite,
+        scale = 0.9,
+    }
+    model FPVDelivery7BareParked_bpink_pred_mblue
+    {
+        mesh = fpv/variants/Delivery7_nobattery_props_pink,
+        texture = fpv/fpv_drone_pred_mblue,
+        scale = 0.9,
+    }
+    model FPVDelivery7BareParked_bpink_pred_mgreen
+    {
+        mesh = fpv/variants/Delivery7_nobattery_props_pink,
+        texture = fpv/fpv_drone_pred_mgreen,
+        scale = 0.9,
+    }
+    model FPVDelivery7BareParked_bpink_pred_mred
+    {
+        mesh = fpv/variants/Delivery7_nobattery_props_pink,
+        texture = fpv/fpv_drone_pred_mred,
+        scale = 0.9,
+    }
+    model FPVDelivery7BareParked_bpink_pred_morange
+    {
+        mesh = fpv/variants/Delivery7_nobattery_props_pink,
+        texture = fpv/fpv_drone_pred_morange,
+        scale = 0.9,
+    }
+    model FPVDelivery7BareParked_bpink_porange_mblack
+    {
+        mesh = fpv/variants/Delivery7_nobattery_props_pink,
+        texture = fpv/fpv_drone_porange_mblack,
+        scale = 0.9,
+    }
+    model FPVDelivery7BareParked_bpink_porange_mgrey
+    {
+        mesh = fpv/variants/Delivery7_nobattery_props_pink,
+        texture = fpv/fpv_drone_porange_mgrey,
+        scale = 0.9,
+    }
+    model FPVDelivery7BareParked_bpink_porange_mwhite
+    {
+        mesh = fpv/variants/Delivery7_nobattery_props_pink,
+        texture = fpv/fpv_drone_porange_mwhite,
+        scale = 0.9,
+    }
+    model FPVDelivery7BareParked_bpink_porange_mblue
+    {
+        mesh = fpv/variants/Delivery7_nobattery_props_pink,
+        texture = fpv/fpv_drone_porange_mblue,
+        scale = 0.9,
+    }
+    model FPVDelivery7BareParked_bpink_porange_mgreen
+    {
+        mesh = fpv/variants/Delivery7_nobattery_props_pink,
+        texture = fpv/fpv_drone_porange_mgreen,
+        scale = 0.9,
+    }
+    model FPVDelivery7BareParked_bpink_porange_mred
+    {
+        mesh = fpv/variants/Delivery7_nobattery_props_pink,
+        texture = fpv/fpv_drone_porange_mred,
+        scale = 0.9,
+    }
+    model FPVDelivery7BareParked_bpink_porange_morange
+    {
+        mesh = fpv/variants/Delivery7_nobattery_props_pink,
+        texture = fpv/fpv_drone_porange_morange,
+        scale = 0.9,
+    }
+    model FPVDelivery7BareHeld_bblue
+    {
+        mesh = fpv/variants/Delivery7_nobattery_props_blue,
+        texture = fpv/fpv_drone,
+        scale = 0.9,
+        attachment Bip01_Prop2
+        {
+            offset = 0.0 0.0 0.0,
+            rotate = 0.0 0.0 0.0,
+        }
+    }
+    model FPVDelivery7BareHeld_bpink
+    {
+        mesh = fpv/variants/Delivery7_nobattery_props_pink,
+        texture = fpv/fpv_drone,
+        scale = 0.9,
+        attachment Bip01_Prop2
+        {
+            offset = 0.0 0.0 0.0,
+            rotate = 0.0 0.0 0.0,
+        }
     }
     model FPVDelivery7BareHeld_pblack_mblack
     {
@@ -8911,6 +9533,1084 @@ module Base
     model FPVDelivery7BareHeld_porange_morange
     {
         mesh = fpv/variants/Delivery7_nobattery_props,
+        texture = fpv/fpv_drone_porange_morange,
+        scale = 0.9,
+        attachment Bip01_Prop2
+        {
+            offset = 0.0 0.0 0.0,
+            rotate = 0.0 0.0 0.0,
+        }
+    }
+    model FPVDelivery7BareHeld_bblue_pblack_mblack
+    {
+        mesh = fpv/variants/Delivery7_nobattery_props_blue,
+        texture = fpv/fpv_drone_pblack_mblack,
+        scale = 0.9,
+        attachment Bip01_Prop2
+        {
+            offset = 0.0 0.0 0.0,
+            rotate = 0.0 0.0 0.0,
+        }
+    }
+    model FPVDelivery7BareHeld_bblue_pblack_mgrey
+    {
+        mesh = fpv/variants/Delivery7_nobattery_props_blue,
+        texture = fpv/fpv_drone_pblack_mgrey,
+        scale = 0.9,
+        attachment Bip01_Prop2
+        {
+            offset = 0.0 0.0 0.0,
+            rotate = 0.0 0.0 0.0,
+        }
+    }
+    model FPVDelivery7BareHeld_bblue_pblack_mwhite
+    {
+        mesh = fpv/variants/Delivery7_nobattery_props_blue,
+        texture = fpv/fpv_drone_pblack_mwhite,
+        scale = 0.9,
+        attachment Bip01_Prop2
+        {
+            offset = 0.0 0.0 0.0,
+            rotate = 0.0 0.0 0.0,
+        }
+    }
+    model FPVDelivery7BareHeld_bblue_pblack_mblue
+    {
+        mesh = fpv/variants/Delivery7_nobattery_props_blue,
+        texture = fpv/fpv_drone_pblack_mblue,
+        scale = 0.9,
+        attachment Bip01_Prop2
+        {
+            offset = 0.0 0.0 0.0,
+            rotate = 0.0 0.0 0.0,
+        }
+    }
+    model FPVDelivery7BareHeld_bblue_pblack_mgreen
+    {
+        mesh = fpv/variants/Delivery7_nobattery_props_blue,
+        texture = fpv/fpv_drone_pblack_mgreen,
+        scale = 0.9,
+        attachment Bip01_Prop2
+        {
+            offset = 0.0 0.0 0.0,
+            rotate = 0.0 0.0 0.0,
+        }
+    }
+    model FPVDelivery7BareHeld_bblue_pblack_mred
+    {
+        mesh = fpv/variants/Delivery7_nobattery_props_blue,
+        texture = fpv/fpv_drone_pblack_mred,
+        scale = 0.9,
+        attachment Bip01_Prop2
+        {
+            offset = 0.0 0.0 0.0,
+            rotate = 0.0 0.0 0.0,
+        }
+    }
+    model FPVDelivery7BareHeld_bblue_pblack_morange
+    {
+        mesh = fpv/variants/Delivery7_nobattery_props_blue,
+        texture = fpv/fpv_drone_pblack_morange,
+        scale = 0.9,
+        attachment Bip01_Prop2
+        {
+            offset = 0.0 0.0 0.0,
+            rotate = 0.0 0.0 0.0,
+        }
+    }
+    model FPVDelivery7BareHeld_bblue_pgrey_mblack
+    {
+        mesh = fpv/variants/Delivery7_nobattery_props_blue,
+        texture = fpv/fpv_drone_pgrey_mblack,
+        scale = 0.9,
+        attachment Bip01_Prop2
+        {
+            offset = 0.0 0.0 0.0,
+            rotate = 0.0 0.0 0.0,
+        }
+    }
+    model FPVDelivery7BareHeld_bblue_pgrey_mgrey
+    {
+        mesh = fpv/variants/Delivery7_nobattery_props_blue,
+        texture = fpv/fpv_drone_pgrey_mgrey,
+        scale = 0.9,
+        attachment Bip01_Prop2
+        {
+            offset = 0.0 0.0 0.0,
+            rotate = 0.0 0.0 0.0,
+        }
+    }
+    model FPVDelivery7BareHeld_bblue_pgrey_mwhite
+    {
+        mesh = fpv/variants/Delivery7_nobattery_props_blue,
+        texture = fpv/fpv_drone_pgrey_mwhite,
+        scale = 0.9,
+        attachment Bip01_Prop2
+        {
+            offset = 0.0 0.0 0.0,
+            rotate = 0.0 0.0 0.0,
+        }
+    }
+    model FPVDelivery7BareHeld_bblue_pgrey_mblue
+    {
+        mesh = fpv/variants/Delivery7_nobattery_props_blue,
+        texture = fpv/fpv_drone_pgrey_mblue,
+        scale = 0.9,
+        attachment Bip01_Prop2
+        {
+            offset = 0.0 0.0 0.0,
+            rotate = 0.0 0.0 0.0,
+        }
+    }
+    model FPVDelivery7BareHeld_bblue_pgrey_mgreen
+    {
+        mesh = fpv/variants/Delivery7_nobattery_props_blue,
+        texture = fpv/fpv_drone_pgrey_mgreen,
+        scale = 0.9,
+        attachment Bip01_Prop2
+        {
+            offset = 0.0 0.0 0.0,
+            rotate = 0.0 0.0 0.0,
+        }
+    }
+    model FPVDelivery7BareHeld_bblue_pgrey_mred
+    {
+        mesh = fpv/variants/Delivery7_nobattery_props_blue,
+        texture = fpv/fpv_drone_pgrey_mred,
+        scale = 0.9,
+        attachment Bip01_Prop2
+        {
+            offset = 0.0 0.0 0.0,
+            rotate = 0.0 0.0 0.0,
+        }
+    }
+    model FPVDelivery7BareHeld_bblue_pgrey_morange
+    {
+        mesh = fpv/variants/Delivery7_nobattery_props_blue,
+        texture = fpv/fpv_drone_pgrey_morange,
+        scale = 0.9,
+        attachment Bip01_Prop2
+        {
+            offset = 0.0 0.0 0.0,
+            rotate = 0.0 0.0 0.0,
+        }
+    }
+    model FPVDelivery7BareHeld_bblue_pwhite_mblack
+    {
+        mesh = fpv/variants/Delivery7_nobattery_props_blue,
+        texture = fpv/fpv_drone_pwhite_mblack,
+        scale = 0.9,
+        attachment Bip01_Prop2
+        {
+            offset = 0.0 0.0 0.0,
+            rotate = 0.0 0.0 0.0,
+        }
+    }
+    model FPVDelivery7BareHeld_bblue_pwhite_mgrey
+    {
+        mesh = fpv/variants/Delivery7_nobattery_props_blue,
+        texture = fpv/fpv_drone_pwhite_mgrey,
+        scale = 0.9,
+        attachment Bip01_Prop2
+        {
+            offset = 0.0 0.0 0.0,
+            rotate = 0.0 0.0 0.0,
+        }
+    }
+    model FPVDelivery7BareHeld_bblue_pwhite_mwhite
+    {
+        mesh = fpv/variants/Delivery7_nobattery_props_blue,
+        texture = fpv/fpv_drone_pwhite_mwhite,
+        scale = 0.9,
+        attachment Bip01_Prop2
+        {
+            offset = 0.0 0.0 0.0,
+            rotate = 0.0 0.0 0.0,
+        }
+    }
+    model FPVDelivery7BareHeld_bblue_pwhite_mblue
+    {
+        mesh = fpv/variants/Delivery7_nobattery_props_blue,
+        texture = fpv/fpv_drone_pwhite_mblue,
+        scale = 0.9,
+        attachment Bip01_Prop2
+        {
+            offset = 0.0 0.0 0.0,
+            rotate = 0.0 0.0 0.0,
+        }
+    }
+    model FPVDelivery7BareHeld_bblue_pwhite_mgreen
+    {
+        mesh = fpv/variants/Delivery7_nobattery_props_blue,
+        texture = fpv/fpv_drone_pwhite_mgreen,
+        scale = 0.9,
+        attachment Bip01_Prop2
+        {
+            offset = 0.0 0.0 0.0,
+            rotate = 0.0 0.0 0.0,
+        }
+    }
+    model FPVDelivery7BareHeld_bblue_pwhite_mred
+    {
+        mesh = fpv/variants/Delivery7_nobattery_props_blue,
+        texture = fpv/fpv_drone_pwhite_mred,
+        scale = 0.9,
+        attachment Bip01_Prop2
+        {
+            offset = 0.0 0.0 0.0,
+            rotate = 0.0 0.0 0.0,
+        }
+    }
+    model FPVDelivery7BareHeld_bblue_pwhite_morange
+    {
+        mesh = fpv/variants/Delivery7_nobattery_props_blue,
+        texture = fpv/fpv_drone_pwhite_morange,
+        scale = 0.9,
+        attachment Bip01_Prop2
+        {
+            offset = 0.0 0.0 0.0,
+            rotate = 0.0 0.0 0.0,
+        }
+    }
+    model FPVDelivery7BareHeld_bblue_pblue_mblack
+    {
+        mesh = fpv/variants/Delivery7_nobattery_props_blue,
+        texture = fpv/fpv_drone_pblue_mblack,
+        scale = 0.9,
+        attachment Bip01_Prop2
+        {
+            offset = 0.0 0.0 0.0,
+            rotate = 0.0 0.0 0.0,
+        }
+    }
+    model FPVDelivery7BareHeld_bblue_pblue_mgrey
+    {
+        mesh = fpv/variants/Delivery7_nobattery_props_blue,
+        texture = fpv/fpv_drone_pblue_mgrey,
+        scale = 0.9,
+        attachment Bip01_Prop2
+        {
+            offset = 0.0 0.0 0.0,
+            rotate = 0.0 0.0 0.0,
+        }
+    }
+    model FPVDelivery7BareHeld_bblue_pblue_mwhite
+    {
+        mesh = fpv/variants/Delivery7_nobattery_props_blue,
+        texture = fpv/fpv_drone_pblue_mwhite,
+        scale = 0.9,
+        attachment Bip01_Prop2
+        {
+            offset = 0.0 0.0 0.0,
+            rotate = 0.0 0.0 0.0,
+        }
+    }
+    model FPVDelivery7BareHeld_bblue_pblue_mblue
+    {
+        mesh = fpv/variants/Delivery7_nobattery_props_blue,
+        texture = fpv/fpv_drone_pblue_mblue,
+        scale = 0.9,
+        attachment Bip01_Prop2
+        {
+            offset = 0.0 0.0 0.0,
+            rotate = 0.0 0.0 0.0,
+        }
+    }
+    model FPVDelivery7BareHeld_bblue_pblue_mgreen
+    {
+        mesh = fpv/variants/Delivery7_nobattery_props_blue,
+        texture = fpv/fpv_drone_pblue_mgreen,
+        scale = 0.9,
+        attachment Bip01_Prop2
+        {
+            offset = 0.0 0.0 0.0,
+            rotate = 0.0 0.0 0.0,
+        }
+    }
+    model FPVDelivery7BareHeld_bblue_pblue_mred
+    {
+        mesh = fpv/variants/Delivery7_nobattery_props_blue,
+        texture = fpv/fpv_drone_pblue_mred,
+        scale = 0.9,
+        attachment Bip01_Prop2
+        {
+            offset = 0.0 0.0 0.0,
+            rotate = 0.0 0.0 0.0,
+        }
+    }
+    model FPVDelivery7BareHeld_bblue_pblue_morange
+    {
+        mesh = fpv/variants/Delivery7_nobattery_props_blue,
+        texture = fpv/fpv_drone_pblue_morange,
+        scale = 0.9,
+        attachment Bip01_Prop2
+        {
+            offset = 0.0 0.0 0.0,
+            rotate = 0.0 0.0 0.0,
+        }
+    }
+    model FPVDelivery7BareHeld_bblue_pgreen_mblack
+    {
+        mesh = fpv/variants/Delivery7_nobattery_props_blue,
+        texture = fpv/fpv_drone_pgreen_mblack,
+        scale = 0.9,
+        attachment Bip01_Prop2
+        {
+            offset = 0.0 0.0 0.0,
+            rotate = 0.0 0.0 0.0,
+        }
+    }
+    model FPVDelivery7BareHeld_bblue_pgreen_mgrey
+    {
+        mesh = fpv/variants/Delivery7_nobattery_props_blue,
+        texture = fpv/fpv_drone_pgreen_mgrey,
+        scale = 0.9,
+        attachment Bip01_Prop2
+        {
+            offset = 0.0 0.0 0.0,
+            rotate = 0.0 0.0 0.0,
+        }
+    }
+    model FPVDelivery7BareHeld_bblue_pgreen_mwhite
+    {
+        mesh = fpv/variants/Delivery7_nobattery_props_blue,
+        texture = fpv/fpv_drone_pgreen_mwhite,
+        scale = 0.9,
+        attachment Bip01_Prop2
+        {
+            offset = 0.0 0.0 0.0,
+            rotate = 0.0 0.0 0.0,
+        }
+    }
+    model FPVDelivery7BareHeld_bblue_pgreen_mblue
+    {
+        mesh = fpv/variants/Delivery7_nobattery_props_blue,
+        texture = fpv/fpv_drone_pgreen_mblue,
+        scale = 0.9,
+        attachment Bip01_Prop2
+        {
+            offset = 0.0 0.0 0.0,
+            rotate = 0.0 0.0 0.0,
+        }
+    }
+    model FPVDelivery7BareHeld_bblue_pgreen_mgreen
+    {
+        mesh = fpv/variants/Delivery7_nobattery_props_blue,
+        texture = fpv/fpv_drone_pgreen_mgreen,
+        scale = 0.9,
+        attachment Bip01_Prop2
+        {
+            offset = 0.0 0.0 0.0,
+            rotate = 0.0 0.0 0.0,
+        }
+    }
+    model FPVDelivery7BareHeld_bblue_pgreen_mred
+    {
+        mesh = fpv/variants/Delivery7_nobattery_props_blue,
+        texture = fpv/fpv_drone_pgreen_mred,
+        scale = 0.9,
+        attachment Bip01_Prop2
+        {
+            offset = 0.0 0.0 0.0,
+            rotate = 0.0 0.0 0.0,
+        }
+    }
+    model FPVDelivery7BareHeld_bblue_pgreen_morange
+    {
+        mesh = fpv/variants/Delivery7_nobattery_props_blue,
+        texture = fpv/fpv_drone_pgreen_morange,
+        scale = 0.9,
+        attachment Bip01_Prop2
+        {
+            offset = 0.0 0.0 0.0,
+            rotate = 0.0 0.0 0.0,
+        }
+    }
+    model FPVDelivery7BareHeld_bblue_pred_mblack
+    {
+        mesh = fpv/variants/Delivery7_nobattery_props_blue,
+        texture = fpv/fpv_drone_pred_mblack,
+        scale = 0.9,
+        attachment Bip01_Prop2
+        {
+            offset = 0.0 0.0 0.0,
+            rotate = 0.0 0.0 0.0,
+        }
+    }
+    model FPVDelivery7BareHeld_bblue_pred_mgrey
+    {
+        mesh = fpv/variants/Delivery7_nobattery_props_blue,
+        texture = fpv/fpv_drone_pred_mgrey,
+        scale = 0.9,
+        attachment Bip01_Prop2
+        {
+            offset = 0.0 0.0 0.0,
+            rotate = 0.0 0.0 0.0,
+        }
+    }
+    model FPVDelivery7BareHeld_bblue_pred_mwhite
+    {
+        mesh = fpv/variants/Delivery7_nobattery_props_blue,
+        texture = fpv/fpv_drone_pred_mwhite,
+        scale = 0.9,
+        attachment Bip01_Prop2
+        {
+            offset = 0.0 0.0 0.0,
+            rotate = 0.0 0.0 0.0,
+        }
+    }
+    model FPVDelivery7BareHeld_bblue_pred_mblue
+    {
+        mesh = fpv/variants/Delivery7_nobattery_props_blue,
+        texture = fpv/fpv_drone_pred_mblue,
+        scale = 0.9,
+        attachment Bip01_Prop2
+        {
+            offset = 0.0 0.0 0.0,
+            rotate = 0.0 0.0 0.0,
+        }
+    }
+    model FPVDelivery7BareHeld_bblue_pred_mgreen
+    {
+        mesh = fpv/variants/Delivery7_nobattery_props_blue,
+        texture = fpv/fpv_drone_pred_mgreen,
+        scale = 0.9,
+        attachment Bip01_Prop2
+        {
+            offset = 0.0 0.0 0.0,
+            rotate = 0.0 0.0 0.0,
+        }
+    }
+    model FPVDelivery7BareHeld_bblue_pred_mred
+    {
+        mesh = fpv/variants/Delivery7_nobattery_props_blue,
+        texture = fpv/fpv_drone_pred_mred,
+        scale = 0.9,
+        attachment Bip01_Prop2
+        {
+            offset = 0.0 0.0 0.0,
+            rotate = 0.0 0.0 0.0,
+        }
+    }
+    model FPVDelivery7BareHeld_bblue_pred_morange
+    {
+        mesh = fpv/variants/Delivery7_nobattery_props_blue,
+        texture = fpv/fpv_drone_pred_morange,
+        scale = 0.9,
+        attachment Bip01_Prop2
+        {
+            offset = 0.0 0.0 0.0,
+            rotate = 0.0 0.0 0.0,
+        }
+    }
+    model FPVDelivery7BareHeld_bblue_porange_mblack
+    {
+        mesh = fpv/variants/Delivery7_nobattery_props_blue,
+        texture = fpv/fpv_drone_porange_mblack,
+        scale = 0.9,
+        attachment Bip01_Prop2
+        {
+            offset = 0.0 0.0 0.0,
+            rotate = 0.0 0.0 0.0,
+        }
+    }
+    model FPVDelivery7BareHeld_bblue_porange_mgrey
+    {
+        mesh = fpv/variants/Delivery7_nobattery_props_blue,
+        texture = fpv/fpv_drone_porange_mgrey,
+        scale = 0.9,
+        attachment Bip01_Prop2
+        {
+            offset = 0.0 0.0 0.0,
+            rotate = 0.0 0.0 0.0,
+        }
+    }
+    model FPVDelivery7BareHeld_bblue_porange_mwhite
+    {
+        mesh = fpv/variants/Delivery7_nobattery_props_blue,
+        texture = fpv/fpv_drone_porange_mwhite,
+        scale = 0.9,
+        attachment Bip01_Prop2
+        {
+            offset = 0.0 0.0 0.0,
+            rotate = 0.0 0.0 0.0,
+        }
+    }
+    model FPVDelivery7BareHeld_bblue_porange_mblue
+    {
+        mesh = fpv/variants/Delivery7_nobattery_props_blue,
+        texture = fpv/fpv_drone_porange_mblue,
+        scale = 0.9,
+        attachment Bip01_Prop2
+        {
+            offset = 0.0 0.0 0.0,
+            rotate = 0.0 0.0 0.0,
+        }
+    }
+    model FPVDelivery7BareHeld_bblue_porange_mgreen
+    {
+        mesh = fpv/variants/Delivery7_nobattery_props_blue,
+        texture = fpv/fpv_drone_porange_mgreen,
+        scale = 0.9,
+        attachment Bip01_Prop2
+        {
+            offset = 0.0 0.0 0.0,
+            rotate = 0.0 0.0 0.0,
+        }
+    }
+    model FPVDelivery7BareHeld_bblue_porange_mred
+    {
+        mesh = fpv/variants/Delivery7_nobattery_props_blue,
+        texture = fpv/fpv_drone_porange_mred,
+        scale = 0.9,
+        attachment Bip01_Prop2
+        {
+            offset = 0.0 0.0 0.0,
+            rotate = 0.0 0.0 0.0,
+        }
+    }
+    model FPVDelivery7BareHeld_bblue_porange_morange
+    {
+        mesh = fpv/variants/Delivery7_nobattery_props_blue,
+        texture = fpv/fpv_drone_porange_morange,
+        scale = 0.9,
+        attachment Bip01_Prop2
+        {
+            offset = 0.0 0.0 0.0,
+            rotate = 0.0 0.0 0.0,
+        }
+    }
+    model FPVDelivery7BareHeld_bpink_pblack_mblack
+    {
+        mesh = fpv/variants/Delivery7_nobattery_props_pink,
+        texture = fpv/fpv_drone_pblack_mblack,
+        scale = 0.9,
+        attachment Bip01_Prop2
+        {
+            offset = 0.0 0.0 0.0,
+            rotate = 0.0 0.0 0.0,
+        }
+    }
+    model FPVDelivery7BareHeld_bpink_pblack_mgrey
+    {
+        mesh = fpv/variants/Delivery7_nobattery_props_pink,
+        texture = fpv/fpv_drone_pblack_mgrey,
+        scale = 0.9,
+        attachment Bip01_Prop2
+        {
+            offset = 0.0 0.0 0.0,
+            rotate = 0.0 0.0 0.0,
+        }
+    }
+    model FPVDelivery7BareHeld_bpink_pblack_mwhite
+    {
+        mesh = fpv/variants/Delivery7_nobattery_props_pink,
+        texture = fpv/fpv_drone_pblack_mwhite,
+        scale = 0.9,
+        attachment Bip01_Prop2
+        {
+            offset = 0.0 0.0 0.0,
+            rotate = 0.0 0.0 0.0,
+        }
+    }
+    model FPVDelivery7BareHeld_bpink_pblack_mblue
+    {
+        mesh = fpv/variants/Delivery7_nobattery_props_pink,
+        texture = fpv/fpv_drone_pblack_mblue,
+        scale = 0.9,
+        attachment Bip01_Prop2
+        {
+            offset = 0.0 0.0 0.0,
+            rotate = 0.0 0.0 0.0,
+        }
+    }
+    model FPVDelivery7BareHeld_bpink_pblack_mgreen
+    {
+        mesh = fpv/variants/Delivery7_nobattery_props_pink,
+        texture = fpv/fpv_drone_pblack_mgreen,
+        scale = 0.9,
+        attachment Bip01_Prop2
+        {
+            offset = 0.0 0.0 0.0,
+            rotate = 0.0 0.0 0.0,
+        }
+    }
+    model FPVDelivery7BareHeld_bpink_pblack_mred
+    {
+        mesh = fpv/variants/Delivery7_nobattery_props_pink,
+        texture = fpv/fpv_drone_pblack_mred,
+        scale = 0.9,
+        attachment Bip01_Prop2
+        {
+            offset = 0.0 0.0 0.0,
+            rotate = 0.0 0.0 0.0,
+        }
+    }
+    model FPVDelivery7BareHeld_bpink_pblack_morange
+    {
+        mesh = fpv/variants/Delivery7_nobattery_props_pink,
+        texture = fpv/fpv_drone_pblack_morange,
+        scale = 0.9,
+        attachment Bip01_Prop2
+        {
+            offset = 0.0 0.0 0.0,
+            rotate = 0.0 0.0 0.0,
+        }
+    }
+    model FPVDelivery7BareHeld_bpink_pgrey_mblack
+    {
+        mesh = fpv/variants/Delivery7_nobattery_props_pink,
+        texture = fpv/fpv_drone_pgrey_mblack,
+        scale = 0.9,
+        attachment Bip01_Prop2
+        {
+            offset = 0.0 0.0 0.0,
+            rotate = 0.0 0.0 0.0,
+        }
+    }
+    model FPVDelivery7BareHeld_bpink_pgrey_mgrey
+    {
+        mesh = fpv/variants/Delivery7_nobattery_props_pink,
+        texture = fpv/fpv_drone_pgrey_mgrey,
+        scale = 0.9,
+        attachment Bip01_Prop2
+        {
+            offset = 0.0 0.0 0.0,
+            rotate = 0.0 0.0 0.0,
+        }
+    }
+    model FPVDelivery7BareHeld_bpink_pgrey_mwhite
+    {
+        mesh = fpv/variants/Delivery7_nobattery_props_pink,
+        texture = fpv/fpv_drone_pgrey_mwhite,
+        scale = 0.9,
+        attachment Bip01_Prop2
+        {
+            offset = 0.0 0.0 0.0,
+            rotate = 0.0 0.0 0.0,
+        }
+    }
+    model FPVDelivery7BareHeld_bpink_pgrey_mblue
+    {
+        mesh = fpv/variants/Delivery7_nobattery_props_pink,
+        texture = fpv/fpv_drone_pgrey_mblue,
+        scale = 0.9,
+        attachment Bip01_Prop2
+        {
+            offset = 0.0 0.0 0.0,
+            rotate = 0.0 0.0 0.0,
+        }
+    }
+    model FPVDelivery7BareHeld_bpink_pgrey_mgreen
+    {
+        mesh = fpv/variants/Delivery7_nobattery_props_pink,
+        texture = fpv/fpv_drone_pgrey_mgreen,
+        scale = 0.9,
+        attachment Bip01_Prop2
+        {
+            offset = 0.0 0.0 0.0,
+            rotate = 0.0 0.0 0.0,
+        }
+    }
+    model FPVDelivery7BareHeld_bpink_pgrey_mred
+    {
+        mesh = fpv/variants/Delivery7_nobattery_props_pink,
+        texture = fpv/fpv_drone_pgrey_mred,
+        scale = 0.9,
+        attachment Bip01_Prop2
+        {
+            offset = 0.0 0.0 0.0,
+            rotate = 0.0 0.0 0.0,
+        }
+    }
+    model FPVDelivery7BareHeld_bpink_pgrey_morange
+    {
+        mesh = fpv/variants/Delivery7_nobattery_props_pink,
+        texture = fpv/fpv_drone_pgrey_morange,
+        scale = 0.9,
+        attachment Bip01_Prop2
+        {
+            offset = 0.0 0.0 0.0,
+            rotate = 0.0 0.0 0.0,
+        }
+    }
+    model FPVDelivery7BareHeld_bpink_pwhite_mblack
+    {
+        mesh = fpv/variants/Delivery7_nobattery_props_pink,
+        texture = fpv/fpv_drone_pwhite_mblack,
+        scale = 0.9,
+        attachment Bip01_Prop2
+        {
+            offset = 0.0 0.0 0.0,
+            rotate = 0.0 0.0 0.0,
+        }
+    }
+    model FPVDelivery7BareHeld_bpink_pwhite_mgrey
+    {
+        mesh = fpv/variants/Delivery7_nobattery_props_pink,
+        texture = fpv/fpv_drone_pwhite_mgrey,
+        scale = 0.9,
+        attachment Bip01_Prop2
+        {
+            offset = 0.0 0.0 0.0,
+            rotate = 0.0 0.0 0.0,
+        }
+    }
+    model FPVDelivery7BareHeld_bpink_pwhite_mwhite
+    {
+        mesh = fpv/variants/Delivery7_nobattery_props_pink,
+        texture = fpv/fpv_drone_pwhite_mwhite,
+        scale = 0.9,
+        attachment Bip01_Prop2
+        {
+            offset = 0.0 0.0 0.0,
+            rotate = 0.0 0.0 0.0,
+        }
+    }
+    model FPVDelivery7BareHeld_bpink_pwhite_mblue
+    {
+        mesh = fpv/variants/Delivery7_nobattery_props_pink,
+        texture = fpv/fpv_drone_pwhite_mblue,
+        scale = 0.9,
+        attachment Bip01_Prop2
+        {
+            offset = 0.0 0.0 0.0,
+            rotate = 0.0 0.0 0.0,
+        }
+    }
+    model FPVDelivery7BareHeld_bpink_pwhite_mgreen
+    {
+        mesh = fpv/variants/Delivery7_nobattery_props_pink,
+        texture = fpv/fpv_drone_pwhite_mgreen,
+        scale = 0.9,
+        attachment Bip01_Prop2
+        {
+            offset = 0.0 0.0 0.0,
+            rotate = 0.0 0.0 0.0,
+        }
+    }
+    model FPVDelivery7BareHeld_bpink_pwhite_mred
+    {
+        mesh = fpv/variants/Delivery7_nobattery_props_pink,
+        texture = fpv/fpv_drone_pwhite_mred,
+        scale = 0.9,
+        attachment Bip01_Prop2
+        {
+            offset = 0.0 0.0 0.0,
+            rotate = 0.0 0.0 0.0,
+        }
+    }
+    model FPVDelivery7BareHeld_bpink_pwhite_morange
+    {
+        mesh = fpv/variants/Delivery7_nobattery_props_pink,
+        texture = fpv/fpv_drone_pwhite_morange,
+        scale = 0.9,
+        attachment Bip01_Prop2
+        {
+            offset = 0.0 0.0 0.0,
+            rotate = 0.0 0.0 0.0,
+        }
+    }
+    model FPVDelivery7BareHeld_bpink_pblue_mblack
+    {
+        mesh = fpv/variants/Delivery7_nobattery_props_pink,
+        texture = fpv/fpv_drone_pblue_mblack,
+        scale = 0.9,
+        attachment Bip01_Prop2
+        {
+            offset = 0.0 0.0 0.0,
+            rotate = 0.0 0.0 0.0,
+        }
+    }
+    model FPVDelivery7BareHeld_bpink_pblue_mgrey
+    {
+        mesh = fpv/variants/Delivery7_nobattery_props_pink,
+        texture = fpv/fpv_drone_pblue_mgrey,
+        scale = 0.9,
+        attachment Bip01_Prop2
+        {
+            offset = 0.0 0.0 0.0,
+            rotate = 0.0 0.0 0.0,
+        }
+    }
+    model FPVDelivery7BareHeld_bpink_pblue_mwhite
+    {
+        mesh = fpv/variants/Delivery7_nobattery_props_pink,
+        texture = fpv/fpv_drone_pblue_mwhite,
+        scale = 0.9,
+        attachment Bip01_Prop2
+        {
+            offset = 0.0 0.0 0.0,
+            rotate = 0.0 0.0 0.0,
+        }
+    }
+    model FPVDelivery7BareHeld_bpink_pblue_mblue
+    {
+        mesh = fpv/variants/Delivery7_nobattery_props_pink,
+        texture = fpv/fpv_drone_pblue_mblue,
+        scale = 0.9,
+        attachment Bip01_Prop2
+        {
+            offset = 0.0 0.0 0.0,
+            rotate = 0.0 0.0 0.0,
+        }
+    }
+    model FPVDelivery7BareHeld_bpink_pblue_mgreen
+    {
+        mesh = fpv/variants/Delivery7_nobattery_props_pink,
+        texture = fpv/fpv_drone_pblue_mgreen,
+        scale = 0.9,
+        attachment Bip01_Prop2
+        {
+            offset = 0.0 0.0 0.0,
+            rotate = 0.0 0.0 0.0,
+        }
+    }
+    model FPVDelivery7BareHeld_bpink_pblue_mred
+    {
+        mesh = fpv/variants/Delivery7_nobattery_props_pink,
+        texture = fpv/fpv_drone_pblue_mred,
+        scale = 0.9,
+        attachment Bip01_Prop2
+        {
+            offset = 0.0 0.0 0.0,
+            rotate = 0.0 0.0 0.0,
+        }
+    }
+    model FPVDelivery7BareHeld_bpink_pblue_morange
+    {
+        mesh = fpv/variants/Delivery7_nobattery_props_pink,
+        texture = fpv/fpv_drone_pblue_morange,
+        scale = 0.9,
+        attachment Bip01_Prop2
+        {
+            offset = 0.0 0.0 0.0,
+            rotate = 0.0 0.0 0.0,
+        }
+    }
+    model FPVDelivery7BareHeld_bpink_pgreen_mblack
+    {
+        mesh = fpv/variants/Delivery7_nobattery_props_pink,
+        texture = fpv/fpv_drone_pgreen_mblack,
+        scale = 0.9,
+        attachment Bip01_Prop2
+        {
+            offset = 0.0 0.0 0.0,
+            rotate = 0.0 0.0 0.0,
+        }
+    }
+    model FPVDelivery7BareHeld_bpink_pgreen_mgrey
+    {
+        mesh = fpv/variants/Delivery7_nobattery_props_pink,
+        texture = fpv/fpv_drone_pgreen_mgrey,
+        scale = 0.9,
+        attachment Bip01_Prop2
+        {
+            offset = 0.0 0.0 0.0,
+            rotate = 0.0 0.0 0.0,
+        }
+    }
+    model FPVDelivery7BareHeld_bpink_pgreen_mwhite
+    {
+        mesh = fpv/variants/Delivery7_nobattery_props_pink,
+        texture = fpv/fpv_drone_pgreen_mwhite,
+        scale = 0.9,
+        attachment Bip01_Prop2
+        {
+            offset = 0.0 0.0 0.0,
+            rotate = 0.0 0.0 0.0,
+        }
+    }
+    model FPVDelivery7BareHeld_bpink_pgreen_mblue
+    {
+        mesh = fpv/variants/Delivery7_nobattery_props_pink,
+        texture = fpv/fpv_drone_pgreen_mblue,
+        scale = 0.9,
+        attachment Bip01_Prop2
+        {
+            offset = 0.0 0.0 0.0,
+            rotate = 0.0 0.0 0.0,
+        }
+    }
+    model FPVDelivery7BareHeld_bpink_pgreen_mgreen
+    {
+        mesh = fpv/variants/Delivery7_nobattery_props_pink,
+        texture = fpv/fpv_drone_pgreen_mgreen,
+        scale = 0.9,
+        attachment Bip01_Prop2
+        {
+            offset = 0.0 0.0 0.0,
+            rotate = 0.0 0.0 0.0,
+        }
+    }
+    model FPVDelivery7BareHeld_bpink_pgreen_mred
+    {
+        mesh = fpv/variants/Delivery7_nobattery_props_pink,
+        texture = fpv/fpv_drone_pgreen_mred,
+        scale = 0.9,
+        attachment Bip01_Prop2
+        {
+            offset = 0.0 0.0 0.0,
+            rotate = 0.0 0.0 0.0,
+        }
+    }
+    model FPVDelivery7BareHeld_bpink_pgreen_morange
+    {
+        mesh = fpv/variants/Delivery7_nobattery_props_pink,
+        texture = fpv/fpv_drone_pgreen_morange,
+        scale = 0.9,
+        attachment Bip01_Prop2
+        {
+            offset = 0.0 0.0 0.0,
+            rotate = 0.0 0.0 0.0,
+        }
+    }
+    model FPVDelivery7BareHeld_bpink_pred_mblack
+    {
+        mesh = fpv/variants/Delivery7_nobattery_props_pink,
+        texture = fpv/fpv_drone_pred_mblack,
+        scale = 0.9,
+        attachment Bip01_Prop2
+        {
+            offset = 0.0 0.0 0.0,
+            rotate = 0.0 0.0 0.0,
+        }
+    }
+    model FPVDelivery7BareHeld_bpink_pred_mgrey
+    {
+        mesh = fpv/variants/Delivery7_nobattery_props_pink,
+        texture = fpv/fpv_drone_pred_mgrey,
+        scale = 0.9,
+        attachment Bip01_Prop2
+        {
+            offset = 0.0 0.0 0.0,
+            rotate = 0.0 0.0 0.0,
+        }
+    }
+    model FPVDelivery7BareHeld_bpink_pred_mwhite
+    {
+        mesh = fpv/variants/Delivery7_nobattery_props_pink,
+        texture = fpv/fpv_drone_pred_mwhite,
+        scale = 0.9,
+        attachment Bip01_Prop2
+        {
+            offset = 0.0 0.0 0.0,
+            rotate = 0.0 0.0 0.0,
+        }
+    }
+    model FPVDelivery7BareHeld_bpink_pred_mblue
+    {
+        mesh = fpv/variants/Delivery7_nobattery_props_pink,
+        texture = fpv/fpv_drone_pred_mblue,
+        scale = 0.9,
+        attachment Bip01_Prop2
+        {
+            offset = 0.0 0.0 0.0,
+            rotate = 0.0 0.0 0.0,
+        }
+    }
+    model FPVDelivery7BareHeld_bpink_pred_mgreen
+    {
+        mesh = fpv/variants/Delivery7_nobattery_props_pink,
+        texture = fpv/fpv_drone_pred_mgreen,
+        scale = 0.9,
+        attachment Bip01_Prop2
+        {
+            offset = 0.0 0.0 0.0,
+            rotate = 0.0 0.0 0.0,
+        }
+    }
+    model FPVDelivery7BareHeld_bpink_pred_mred
+    {
+        mesh = fpv/variants/Delivery7_nobattery_props_pink,
+        texture = fpv/fpv_drone_pred_mred,
+        scale = 0.9,
+        attachment Bip01_Prop2
+        {
+            offset = 0.0 0.0 0.0,
+            rotate = 0.0 0.0 0.0,
+        }
+    }
+    model FPVDelivery7BareHeld_bpink_pred_morange
+    {
+        mesh = fpv/variants/Delivery7_nobattery_props_pink,
+        texture = fpv/fpv_drone_pred_morange,
+        scale = 0.9,
+        attachment Bip01_Prop2
+        {
+            offset = 0.0 0.0 0.0,
+            rotate = 0.0 0.0 0.0,
+        }
+    }
+    model FPVDelivery7BareHeld_bpink_porange_mblack
+    {
+        mesh = fpv/variants/Delivery7_nobattery_props_pink,
+        texture = fpv/fpv_drone_porange_mblack,
+        scale = 0.9,
+        attachment Bip01_Prop2
+        {
+            offset = 0.0 0.0 0.0,
+            rotate = 0.0 0.0 0.0,
+        }
+    }
+    model FPVDelivery7BareHeld_bpink_porange_mgrey
+    {
+        mesh = fpv/variants/Delivery7_nobattery_props_pink,
+        texture = fpv/fpv_drone_porange_mgrey,
+        scale = 0.9,
+        attachment Bip01_Prop2
+        {
+            offset = 0.0 0.0 0.0,
+            rotate = 0.0 0.0 0.0,
+        }
+    }
+    model FPVDelivery7BareHeld_bpink_porange_mwhite
+    {
+        mesh = fpv/variants/Delivery7_nobattery_props_pink,
+        texture = fpv/fpv_drone_porange_mwhite,
+        scale = 0.9,
+        attachment Bip01_Prop2
+        {
+            offset = 0.0 0.0 0.0,
+            rotate = 0.0 0.0 0.0,
+        }
+    }
+    model FPVDelivery7BareHeld_bpink_porange_mblue
+    {
+        mesh = fpv/variants/Delivery7_nobattery_props_pink,
+        texture = fpv/fpv_drone_porange_mblue,
+        scale = 0.9,
+        attachment Bip01_Prop2
+        {
+            offset = 0.0 0.0 0.0,
+            rotate = 0.0 0.0 0.0,
+        }
+    }
+    model FPVDelivery7BareHeld_bpink_porange_mgreen
+    {
+        mesh = fpv/variants/Delivery7_nobattery_props_pink,
+        texture = fpv/fpv_drone_porange_mgreen,
+        scale = 0.9,
+        attachment Bip01_Prop2
+        {
+            offset = 0.0 0.0 0.0,
+            rotate = 0.0 0.0 0.0,
+        }
+    }
+    model FPVDelivery7BareHeld_bpink_porange_mred
+    {
+        mesh = fpv/variants/Delivery7_nobattery_props_pink,
+        texture = fpv/fpv_drone_porange_mred,
+        scale = 0.9,
+        attachment Bip01_Prop2
+        {
+            offset = 0.0 0.0 0.0,
+            rotate = 0.0 0.0 0.0,
+        }
+    }
+    model FPVDelivery7BareHeld_bpink_porange_morange
+    {
+        mesh = fpv/variants/Delivery7_nobattery_props_pink,
         texture = fpv/fpv_drone_porange_morange,
         scale = 0.9,
         attachment Bip01_Prop2
@@ -10095,6 +11795,18 @@ module Base
         texture = fpv/fpv_drone_porange_morange,
         scale = 1.1,
     }
+    model FPVDelivery7Parked_bblue
+    {
+        mesh = fpv/variants/Delivery7_props_blue,
+        texture = fpv/fpv_drone,
+        scale = 0.9,
+    }
+    model FPVDelivery7Parked_bpink
+    {
+        mesh = fpv/variants/Delivery7_props_pink,
+        texture = fpv/fpv_drone,
+        scale = 0.9,
+    }
     model FPVDelivery7Parked_pblack_mblack
     {
         mesh = fpv/variants/Delivery7_props,
@@ -10388,6 +12100,616 @@ module Base
         mesh = fpv/variants/Delivery7_props,
         texture = fpv/fpv_drone_porange_morange,
         scale = 0.9,
+    }
+    model FPVDelivery7Parked_bblue_pblack_mblack
+    {
+        mesh = fpv/variants/Delivery7_props_blue,
+        texture = fpv/fpv_drone_pblack_mblack,
+        scale = 0.9,
+    }
+    model FPVDelivery7Parked_bblue_pblack_mgrey
+    {
+        mesh = fpv/variants/Delivery7_props_blue,
+        texture = fpv/fpv_drone_pblack_mgrey,
+        scale = 0.9,
+    }
+    model FPVDelivery7Parked_bblue_pblack_mwhite
+    {
+        mesh = fpv/variants/Delivery7_props_blue,
+        texture = fpv/fpv_drone_pblack_mwhite,
+        scale = 0.9,
+    }
+    model FPVDelivery7Parked_bblue_pblack_mblue
+    {
+        mesh = fpv/variants/Delivery7_props_blue,
+        texture = fpv/fpv_drone_pblack_mblue,
+        scale = 0.9,
+    }
+    model FPVDelivery7Parked_bblue_pblack_mgreen
+    {
+        mesh = fpv/variants/Delivery7_props_blue,
+        texture = fpv/fpv_drone_pblack_mgreen,
+        scale = 0.9,
+    }
+    model FPVDelivery7Parked_bblue_pblack_mred
+    {
+        mesh = fpv/variants/Delivery7_props_blue,
+        texture = fpv/fpv_drone_pblack_mred,
+        scale = 0.9,
+    }
+    model FPVDelivery7Parked_bblue_pblack_morange
+    {
+        mesh = fpv/variants/Delivery7_props_blue,
+        texture = fpv/fpv_drone_pblack_morange,
+        scale = 0.9,
+    }
+    model FPVDelivery7Parked_bblue_pgrey_mblack
+    {
+        mesh = fpv/variants/Delivery7_props_blue,
+        texture = fpv/fpv_drone_pgrey_mblack,
+        scale = 0.9,
+    }
+    model FPVDelivery7Parked_bblue_pgrey_mgrey
+    {
+        mesh = fpv/variants/Delivery7_props_blue,
+        texture = fpv/fpv_drone_pgrey_mgrey,
+        scale = 0.9,
+    }
+    model FPVDelivery7Parked_bblue_pgrey_mwhite
+    {
+        mesh = fpv/variants/Delivery7_props_blue,
+        texture = fpv/fpv_drone_pgrey_mwhite,
+        scale = 0.9,
+    }
+    model FPVDelivery7Parked_bblue_pgrey_mblue
+    {
+        mesh = fpv/variants/Delivery7_props_blue,
+        texture = fpv/fpv_drone_pgrey_mblue,
+        scale = 0.9,
+    }
+    model FPVDelivery7Parked_bblue_pgrey_mgreen
+    {
+        mesh = fpv/variants/Delivery7_props_blue,
+        texture = fpv/fpv_drone_pgrey_mgreen,
+        scale = 0.9,
+    }
+    model FPVDelivery7Parked_bblue_pgrey_mred
+    {
+        mesh = fpv/variants/Delivery7_props_blue,
+        texture = fpv/fpv_drone_pgrey_mred,
+        scale = 0.9,
+    }
+    model FPVDelivery7Parked_bblue_pgrey_morange
+    {
+        mesh = fpv/variants/Delivery7_props_blue,
+        texture = fpv/fpv_drone_pgrey_morange,
+        scale = 0.9,
+    }
+    model FPVDelivery7Parked_bblue_pwhite_mblack
+    {
+        mesh = fpv/variants/Delivery7_props_blue,
+        texture = fpv/fpv_drone_pwhite_mblack,
+        scale = 0.9,
+    }
+    model FPVDelivery7Parked_bblue_pwhite_mgrey
+    {
+        mesh = fpv/variants/Delivery7_props_blue,
+        texture = fpv/fpv_drone_pwhite_mgrey,
+        scale = 0.9,
+    }
+    model FPVDelivery7Parked_bblue_pwhite_mwhite
+    {
+        mesh = fpv/variants/Delivery7_props_blue,
+        texture = fpv/fpv_drone_pwhite_mwhite,
+        scale = 0.9,
+    }
+    model FPVDelivery7Parked_bblue_pwhite_mblue
+    {
+        mesh = fpv/variants/Delivery7_props_blue,
+        texture = fpv/fpv_drone_pwhite_mblue,
+        scale = 0.9,
+    }
+    model FPVDelivery7Parked_bblue_pwhite_mgreen
+    {
+        mesh = fpv/variants/Delivery7_props_blue,
+        texture = fpv/fpv_drone_pwhite_mgreen,
+        scale = 0.9,
+    }
+    model FPVDelivery7Parked_bblue_pwhite_mred
+    {
+        mesh = fpv/variants/Delivery7_props_blue,
+        texture = fpv/fpv_drone_pwhite_mred,
+        scale = 0.9,
+    }
+    model FPVDelivery7Parked_bblue_pwhite_morange
+    {
+        mesh = fpv/variants/Delivery7_props_blue,
+        texture = fpv/fpv_drone_pwhite_morange,
+        scale = 0.9,
+    }
+    model FPVDelivery7Parked_bblue_pblue_mblack
+    {
+        mesh = fpv/variants/Delivery7_props_blue,
+        texture = fpv/fpv_drone_pblue_mblack,
+        scale = 0.9,
+    }
+    model FPVDelivery7Parked_bblue_pblue_mgrey
+    {
+        mesh = fpv/variants/Delivery7_props_blue,
+        texture = fpv/fpv_drone_pblue_mgrey,
+        scale = 0.9,
+    }
+    model FPVDelivery7Parked_bblue_pblue_mwhite
+    {
+        mesh = fpv/variants/Delivery7_props_blue,
+        texture = fpv/fpv_drone_pblue_mwhite,
+        scale = 0.9,
+    }
+    model FPVDelivery7Parked_bblue_pblue_mblue
+    {
+        mesh = fpv/variants/Delivery7_props_blue,
+        texture = fpv/fpv_drone_pblue_mblue,
+        scale = 0.9,
+    }
+    model FPVDelivery7Parked_bblue_pblue_mgreen
+    {
+        mesh = fpv/variants/Delivery7_props_blue,
+        texture = fpv/fpv_drone_pblue_mgreen,
+        scale = 0.9,
+    }
+    model FPVDelivery7Parked_bblue_pblue_mred
+    {
+        mesh = fpv/variants/Delivery7_props_blue,
+        texture = fpv/fpv_drone_pblue_mred,
+        scale = 0.9,
+    }
+    model FPVDelivery7Parked_bblue_pblue_morange
+    {
+        mesh = fpv/variants/Delivery7_props_blue,
+        texture = fpv/fpv_drone_pblue_morange,
+        scale = 0.9,
+    }
+    model FPVDelivery7Parked_bblue_pgreen_mblack
+    {
+        mesh = fpv/variants/Delivery7_props_blue,
+        texture = fpv/fpv_drone_pgreen_mblack,
+        scale = 0.9,
+    }
+    model FPVDelivery7Parked_bblue_pgreen_mgrey
+    {
+        mesh = fpv/variants/Delivery7_props_blue,
+        texture = fpv/fpv_drone_pgreen_mgrey,
+        scale = 0.9,
+    }
+    model FPVDelivery7Parked_bblue_pgreen_mwhite
+    {
+        mesh = fpv/variants/Delivery7_props_blue,
+        texture = fpv/fpv_drone_pgreen_mwhite,
+        scale = 0.9,
+    }
+    model FPVDelivery7Parked_bblue_pgreen_mblue
+    {
+        mesh = fpv/variants/Delivery7_props_blue,
+        texture = fpv/fpv_drone_pgreen_mblue,
+        scale = 0.9,
+    }
+    model FPVDelivery7Parked_bblue_pgreen_mgreen
+    {
+        mesh = fpv/variants/Delivery7_props_blue,
+        texture = fpv/fpv_drone_pgreen_mgreen,
+        scale = 0.9,
+    }
+    model FPVDelivery7Parked_bblue_pgreen_mred
+    {
+        mesh = fpv/variants/Delivery7_props_blue,
+        texture = fpv/fpv_drone_pgreen_mred,
+        scale = 0.9,
+    }
+    model FPVDelivery7Parked_bblue_pgreen_morange
+    {
+        mesh = fpv/variants/Delivery7_props_blue,
+        texture = fpv/fpv_drone_pgreen_morange,
+        scale = 0.9,
+    }
+    model FPVDelivery7Parked_bblue_pred_mblack
+    {
+        mesh = fpv/variants/Delivery7_props_blue,
+        texture = fpv/fpv_drone_pred_mblack,
+        scale = 0.9,
+    }
+    model FPVDelivery7Parked_bblue_pred_mgrey
+    {
+        mesh = fpv/variants/Delivery7_props_blue,
+        texture = fpv/fpv_drone_pred_mgrey,
+        scale = 0.9,
+    }
+    model FPVDelivery7Parked_bblue_pred_mwhite
+    {
+        mesh = fpv/variants/Delivery7_props_blue,
+        texture = fpv/fpv_drone_pred_mwhite,
+        scale = 0.9,
+    }
+    model FPVDelivery7Parked_bblue_pred_mblue
+    {
+        mesh = fpv/variants/Delivery7_props_blue,
+        texture = fpv/fpv_drone_pred_mblue,
+        scale = 0.9,
+    }
+    model FPVDelivery7Parked_bblue_pred_mgreen
+    {
+        mesh = fpv/variants/Delivery7_props_blue,
+        texture = fpv/fpv_drone_pred_mgreen,
+        scale = 0.9,
+    }
+    model FPVDelivery7Parked_bblue_pred_mred
+    {
+        mesh = fpv/variants/Delivery7_props_blue,
+        texture = fpv/fpv_drone_pred_mred,
+        scale = 0.9,
+    }
+    model FPVDelivery7Parked_bblue_pred_morange
+    {
+        mesh = fpv/variants/Delivery7_props_blue,
+        texture = fpv/fpv_drone_pred_morange,
+        scale = 0.9,
+    }
+    model FPVDelivery7Parked_bblue_porange_mblack
+    {
+        mesh = fpv/variants/Delivery7_props_blue,
+        texture = fpv/fpv_drone_porange_mblack,
+        scale = 0.9,
+    }
+    model FPVDelivery7Parked_bblue_porange_mgrey
+    {
+        mesh = fpv/variants/Delivery7_props_blue,
+        texture = fpv/fpv_drone_porange_mgrey,
+        scale = 0.9,
+    }
+    model FPVDelivery7Parked_bblue_porange_mwhite
+    {
+        mesh = fpv/variants/Delivery7_props_blue,
+        texture = fpv/fpv_drone_porange_mwhite,
+        scale = 0.9,
+    }
+    model FPVDelivery7Parked_bblue_porange_mblue
+    {
+        mesh = fpv/variants/Delivery7_props_blue,
+        texture = fpv/fpv_drone_porange_mblue,
+        scale = 0.9,
+    }
+    model FPVDelivery7Parked_bblue_porange_mgreen
+    {
+        mesh = fpv/variants/Delivery7_props_blue,
+        texture = fpv/fpv_drone_porange_mgreen,
+        scale = 0.9,
+    }
+    model FPVDelivery7Parked_bblue_porange_mred
+    {
+        mesh = fpv/variants/Delivery7_props_blue,
+        texture = fpv/fpv_drone_porange_mred,
+        scale = 0.9,
+    }
+    model FPVDelivery7Parked_bblue_porange_morange
+    {
+        mesh = fpv/variants/Delivery7_props_blue,
+        texture = fpv/fpv_drone_porange_morange,
+        scale = 0.9,
+    }
+    model FPVDelivery7Parked_bpink_pblack_mblack
+    {
+        mesh = fpv/variants/Delivery7_props_pink,
+        texture = fpv/fpv_drone_pblack_mblack,
+        scale = 0.9,
+    }
+    model FPVDelivery7Parked_bpink_pblack_mgrey
+    {
+        mesh = fpv/variants/Delivery7_props_pink,
+        texture = fpv/fpv_drone_pblack_mgrey,
+        scale = 0.9,
+    }
+    model FPVDelivery7Parked_bpink_pblack_mwhite
+    {
+        mesh = fpv/variants/Delivery7_props_pink,
+        texture = fpv/fpv_drone_pblack_mwhite,
+        scale = 0.9,
+    }
+    model FPVDelivery7Parked_bpink_pblack_mblue
+    {
+        mesh = fpv/variants/Delivery7_props_pink,
+        texture = fpv/fpv_drone_pblack_mblue,
+        scale = 0.9,
+    }
+    model FPVDelivery7Parked_bpink_pblack_mgreen
+    {
+        mesh = fpv/variants/Delivery7_props_pink,
+        texture = fpv/fpv_drone_pblack_mgreen,
+        scale = 0.9,
+    }
+    model FPVDelivery7Parked_bpink_pblack_mred
+    {
+        mesh = fpv/variants/Delivery7_props_pink,
+        texture = fpv/fpv_drone_pblack_mred,
+        scale = 0.9,
+    }
+    model FPVDelivery7Parked_bpink_pblack_morange
+    {
+        mesh = fpv/variants/Delivery7_props_pink,
+        texture = fpv/fpv_drone_pblack_morange,
+        scale = 0.9,
+    }
+    model FPVDelivery7Parked_bpink_pgrey_mblack
+    {
+        mesh = fpv/variants/Delivery7_props_pink,
+        texture = fpv/fpv_drone_pgrey_mblack,
+        scale = 0.9,
+    }
+    model FPVDelivery7Parked_bpink_pgrey_mgrey
+    {
+        mesh = fpv/variants/Delivery7_props_pink,
+        texture = fpv/fpv_drone_pgrey_mgrey,
+        scale = 0.9,
+    }
+    model FPVDelivery7Parked_bpink_pgrey_mwhite
+    {
+        mesh = fpv/variants/Delivery7_props_pink,
+        texture = fpv/fpv_drone_pgrey_mwhite,
+        scale = 0.9,
+    }
+    model FPVDelivery7Parked_bpink_pgrey_mblue
+    {
+        mesh = fpv/variants/Delivery7_props_pink,
+        texture = fpv/fpv_drone_pgrey_mblue,
+        scale = 0.9,
+    }
+    model FPVDelivery7Parked_bpink_pgrey_mgreen
+    {
+        mesh = fpv/variants/Delivery7_props_pink,
+        texture = fpv/fpv_drone_pgrey_mgreen,
+        scale = 0.9,
+    }
+    model FPVDelivery7Parked_bpink_pgrey_mred
+    {
+        mesh = fpv/variants/Delivery7_props_pink,
+        texture = fpv/fpv_drone_pgrey_mred,
+        scale = 0.9,
+    }
+    model FPVDelivery7Parked_bpink_pgrey_morange
+    {
+        mesh = fpv/variants/Delivery7_props_pink,
+        texture = fpv/fpv_drone_pgrey_morange,
+        scale = 0.9,
+    }
+    model FPVDelivery7Parked_bpink_pwhite_mblack
+    {
+        mesh = fpv/variants/Delivery7_props_pink,
+        texture = fpv/fpv_drone_pwhite_mblack,
+        scale = 0.9,
+    }
+    model FPVDelivery7Parked_bpink_pwhite_mgrey
+    {
+        mesh = fpv/variants/Delivery7_props_pink,
+        texture = fpv/fpv_drone_pwhite_mgrey,
+        scale = 0.9,
+    }
+    model FPVDelivery7Parked_bpink_pwhite_mwhite
+    {
+        mesh = fpv/variants/Delivery7_props_pink,
+        texture = fpv/fpv_drone_pwhite_mwhite,
+        scale = 0.9,
+    }
+    model FPVDelivery7Parked_bpink_pwhite_mblue
+    {
+        mesh = fpv/variants/Delivery7_props_pink,
+        texture = fpv/fpv_drone_pwhite_mblue,
+        scale = 0.9,
+    }
+    model FPVDelivery7Parked_bpink_pwhite_mgreen
+    {
+        mesh = fpv/variants/Delivery7_props_pink,
+        texture = fpv/fpv_drone_pwhite_mgreen,
+        scale = 0.9,
+    }
+    model FPVDelivery7Parked_bpink_pwhite_mred
+    {
+        mesh = fpv/variants/Delivery7_props_pink,
+        texture = fpv/fpv_drone_pwhite_mred,
+        scale = 0.9,
+    }
+    model FPVDelivery7Parked_bpink_pwhite_morange
+    {
+        mesh = fpv/variants/Delivery7_props_pink,
+        texture = fpv/fpv_drone_pwhite_morange,
+        scale = 0.9,
+    }
+    model FPVDelivery7Parked_bpink_pblue_mblack
+    {
+        mesh = fpv/variants/Delivery7_props_pink,
+        texture = fpv/fpv_drone_pblue_mblack,
+        scale = 0.9,
+    }
+    model FPVDelivery7Parked_bpink_pblue_mgrey
+    {
+        mesh = fpv/variants/Delivery7_props_pink,
+        texture = fpv/fpv_drone_pblue_mgrey,
+        scale = 0.9,
+    }
+    model FPVDelivery7Parked_bpink_pblue_mwhite
+    {
+        mesh = fpv/variants/Delivery7_props_pink,
+        texture = fpv/fpv_drone_pblue_mwhite,
+        scale = 0.9,
+    }
+    model FPVDelivery7Parked_bpink_pblue_mblue
+    {
+        mesh = fpv/variants/Delivery7_props_pink,
+        texture = fpv/fpv_drone_pblue_mblue,
+        scale = 0.9,
+    }
+    model FPVDelivery7Parked_bpink_pblue_mgreen
+    {
+        mesh = fpv/variants/Delivery7_props_pink,
+        texture = fpv/fpv_drone_pblue_mgreen,
+        scale = 0.9,
+    }
+    model FPVDelivery7Parked_bpink_pblue_mred
+    {
+        mesh = fpv/variants/Delivery7_props_pink,
+        texture = fpv/fpv_drone_pblue_mred,
+        scale = 0.9,
+    }
+    model FPVDelivery7Parked_bpink_pblue_morange
+    {
+        mesh = fpv/variants/Delivery7_props_pink,
+        texture = fpv/fpv_drone_pblue_morange,
+        scale = 0.9,
+    }
+    model FPVDelivery7Parked_bpink_pgreen_mblack
+    {
+        mesh = fpv/variants/Delivery7_props_pink,
+        texture = fpv/fpv_drone_pgreen_mblack,
+        scale = 0.9,
+    }
+    model FPVDelivery7Parked_bpink_pgreen_mgrey
+    {
+        mesh = fpv/variants/Delivery7_props_pink,
+        texture = fpv/fpv_drone_pgreen_mgrey,
+        scale = 0.9,
+    }
+    model FPVDelivery7Parked_bpink_pgreen_mwhite
+    {
+        mesh = fpv/variants/Delivery7_props_pink,
+        texture = fpv/fpv_drone_pgreen_mwhite,
+        scale = 0.9,
+    }
+    model FPVDelivery7Parked_bpink_pgreen_mblue
+    {
+        mesh = fpv/variants/Delivery7_props_pink,
+        texture = fpv/fpv_drone_pgreen_mblue,
+        scale = 0.9,
+    }
+    model FPVDelivery7Parked_bpink_pgreen_mgreen
+    {
+        mesh = fpv/variants/Delivery7_props_pink,
+        texture = fpv/fpv_drone_pgreen_mgreen,
+        scale = 0.9,
+    }
+    model FPVDelivery7Parked_bpink_pgreen_mred
+    {
+        mesh = fpv/variants/Delivery7_props_pink,
+        texture = fpv/fpv_drone_pgreen_mred,
+        scale = 0.9,
+    }
+    model FPVDelivery7Parked_bpink_pgreen_morange
+    {
+        mesh = fpv/variants/Delivery7_props_pink,
+        texture = fpv/fpv_drone_pgreen_morange,
+        scale = 0.9,
+    }
+    model FPVDelivery7Parked_bpink_pred_mblack
+    {
+        mesh = fpv/variants/Delivery7_props_pink,
+        texture = fpv/fpv_drone_pred_mblack,
+        scale = 0.9,
+    }
+    model FPVDelivery7Parked_bpink_pred_mgrey
+    {
+        mesh = fpv/variants/Delivery7_props_pink,
+        texture = fpv/fpv_drone_pred_mgrey,
+        scale = 0.9,
+    }
+    model FPVDelivery7Parked_bpink_pred_mwhite
+    {
+        mesh = fpv/variants/Delivery7_props_pink,
+        texture = fpv/fpv_drone_pred_mwhite,
+        scale = 0.9,
+    }
+    model FPVDelivery7Parked_bpink_pred_mblue
+    {
+        mesh = fpv/variants/Delivery7_props_pink,
+        texture = fpv/fpv_drone_pred_mblue,
+        scale = 0.9,
+    }
+    model FPVDelivery7Parked_bpink_pred_mgreen
+    {
+        mesh = fpv/variants/Delivery7_props_pink,
+        texture = fpv/fpv_drone_pred_mgreen,
+        scale = 0.9,
+    }
+    model FPVDelivery7Parked_bpink_pred_mred
+    {
+        mesh = fpv/variants/Delivery7_props_pink,
+        texture = fpv/fpv_drone_pred_mred,
+        scale = 0.9,
+    }
+    model FPVDelivery7Parked_bpink_pred_morange
+    {
+        mesh = fpv/variants/Delivery7_props_pink,
+        texture = fpv/fpv_drone_pred_morange,
+        scale = 0.9,
+    }
+    model FPVDelivery7Parked_bpink_porange_mblack
+    {
+        mesh = fpv/variants/Delivery7_props_pink,
+        texture = fpv/fpv_drone_porange_mblack,
+        scale = 0.9,
+    }
+    model FPVDelivery7Parked_bpink_porange_mgrey
+    {
+        mesh = fpv/variants/Delivery7_props_pink,
+        texture = fpv/fpv_drone_porange_mgrey,
+        scale = 0.9,
+    }
+    model FPVDelivery7Parked_bpink_porange_mwhite
+    {
+        mesh = fpv/variants/Delivery7_props_pink,
+        texture = fpv/fpv_drone_porange_mwhite,
+        scale = 0.9,
+    }
+    model FPVDelivery7Parked_bpink_porange_mblue
+    {
+        mesh = fpv/variants/Delivery7_props_pink,
+        texture = fpv/fpv_drone_porange_mblue,
+        scale = 0.9,
+    }
+    model FPVDelivery7Parked_bpink_porange_mgreen
+    {
+        mesh = fpv/variants/Delivery7_props_pink,
+        texture = fpv/fpv_drone_porange_mgreen,
+        scale = 0.9,
+    }
+    model FPVDelivery7Parked_bpink_porange_mred
+    {
+        mesh = fpv/variants/Delivery7_props_pink,
+        texture = fpv/fpv_drone_porange_mred,
+        scale = 0.9,
+    }
+    model FPVDelivery7Parked_bpink_porange_morange
+    {
+        mesh = fpv/variants/Delivery7_props_pink,
+        texture = fpv/fpv_drone_porange_morange,
+        scale = 0.9,
+    }
+    model FPVDelivery7Held_bblue
+    {
+        mesh = fpv/variants/Delivery7_props_blue,
+        texture = fpv/fpv_drone,
+        scale = 0.9,
+        attachment Bip01_Prop2
+        {
+            offset = 0.0 0.0 0.0,
+            rotate = 0.0 0.0 0.0,
+        }
+    }
+    model FPVDelivery7Held_bpink
+    {
+        mesh = fpv/variants/Delivery7_props_pink,
+        texture = fpv/fpv_drone,
+        scale = 0.9,
+        attachment Bip01_Prop2
+        {
+            offset = 0.0 0.0 0.0,
+            rotate = 0.0 0.0 0.0,
+        }
     }
     model FPVDelivery7Held_pblack_mblack
     {
@@ -10928,6 +13250,1096 @@ module Base
             rotate = 0.0 0.0 0.0,
         }
     }
+    model FPVDelivery7Held_bblue_pblack_mblack
+    {
+        mesh = fpv/variants/Delivery7_props_blue,
+        texture = fpv/fpv_drone_pblack_mblack,
+        scale = 0.9,
+        attachment Bip01_Prop2
+        {
+            offset = 0.0 0.0 0.0,
+            rotate = 0.0 0.0 0.0,
+        }
+    }
+    model FPVDelivery7Held_bblue_pblack_mgrey
+    {
+        mesh = fpv/variants/Delivery7_props_blue,
+        texture = fpv/fpv_drone_pblack_mgrey,
+        scale = 0.9,
+        attachment Bip01_Prop2
+        {
+            offset = 0.0 0.0 0.0,
+            rotate = 0.0 0.0 0.0,
+        }
+    }
+    model FPVDelivery7Held_bblue_pblack_mwhite
+    {
+        mesh = fpv/variants/Delivery7_props_blue,
+        texture = fpv/fpv_drone_pblack_mwhite,
+        scale = 0.9,
+        attachment Bip01_Prop2
+        {
+            offset = 0.0 0.0 0.0,
+            rotate = 0.0 0.0 0.0,
+        }
+    }
+    model FPVDelivery7Held_bblue_pblack_mblue
+    {
+        mesh = fpv/variants/Delivery7_props_blue,
+        texture = fpv/fpv_drone_pblack_mblue,
+        scale = 0.9,
+        attachment Bip01_Prop2
+        {
+            offset = 0.0 0.0 0.0,
+            rotate = 0.0 0.0 0.0,
+        }
+    }
+    model FPVDelivery7Held_bblue_pblack_mgreen
+    {
+        mesh = fpv/variants/Delivery7_props_blue,
+        texture = fpv/fpv_drone_pblack_mgreen,
+        scale = 0.9,
+        attachment Bip01_Prop2
+        {
+            offset = 0.0 0.0 0.0,
+            rotate = 0.0 0.0 0.0,
+        }
+    }
+    model FPVDelivery7Held_bblue_pblack_mred
+    {
+        mesh = fpv/variants/Delivery7_props_blue,
+        texture = fpv/fpv_drone_pblack_mred,
+        scale = 0.9,
+        attachment Bip01_Prop2
+        {
+            offset = 0.0 0.0 0.0,
+            rotate = 0.0 0.0 0.0,
+        }
+    }
+    model FPVDelivery7Held_bblue_pblack_morange
+    {
+        mesh = fpv/variants/Delivery7_props_blue,
+        texture = fpv/fpv_drone_pblack_morange,
+        scale = 0.9,
+        attachment Bip01_Prop2
+        {
+            offset = 0.0 0.0 0.0,
+            rotate = 0.0 0.0 0.0,
+        }
+    }
+    model FPVDelivery7Held_bblue_pgrey_mblack
+    {
+        mesh = fpv/variants/Delivery7_props_blue,
+        texture = fpv/fpv_drone_pgrey_mblack,
+        scale = 0.9,
+        attachment Bip01_Prop2
+        {
+            offset = 0.0 0.0 0.0,
+            rotate = 0.0 0.0 0.0,
+        }
+    }
+    model FPVDelivery7Held_bblue_pgrey_mgrey
+    {
+        mesh = fpv/variants/Delivery7_props_blue,
+        texture = fpv/fpv_drone_pgrey_mgrey,
+        scale = 0.9,
+        attachment Bip01_Prop2
+        {
+            offset = 0.0 0.0 0.0,
+            rotate = 0.0 0.0 0.0,
+        }
+    }
+    model FPVDelivery7Held_bblue_pgrey_mwhite
+    {
+        mesh = fpv/variants/Delivery7_props_blue,
+        texture = fpv/fpv_drone_pgrey_mwhite,
+        scale = 0.9,
+        attachment Bip01_Prop2
+        {
+            offset = 0.0 0.0 0.0,
+            rotate = 0.0 0.0 0.0,
+        }
+    }
+    model FPVDelivery7Held_bblue_pgrey_mblue
+    {
+        mesh = fpv/variants/Delivery7_props_blue,
+        texture = fpv/fpv_drone_pgrey_mblue,
+        scale = 0.9,
+        attachment Bip01_Prop2
+        {
+            offset = 0.0 0.0 0.0,
+            rotate = 0.0 0.0 0.0,
+        }
+    }
+    model FPVDelivery7Held_bblue_pgrey_mgreen
+    {
+        mesh = fpv/variants/Delivery7_props_blue,
+        texture = fpv/fpv_drone_pgrey_mgreen,
+        scale = 0.9,
+        attachment Bip01_Prop2
+        {
+            offset = 0.0 0.0 0.0,
+            rotate = 0.0 0.0 0.0,
+        }
+    }
+    model FPVDelivery7Held_bblue_pgrey_mred
+    {
+        mesh = fpv/variants/Delivery7_props_blue,
+        texture = fpv/fpv_drone_pgrey_mred,
+        scale = 0.9,
+        attachment Bip01_Prop2
+        {
+            offset = 0.0 0.0 0.0,
+            rotate = 0.0 0.0 0.0,
+        }
+    }
+    model FPVDelivery7Held_bblue_pgrey_morange
+    {
+        mesh = fpv/variants/Delivery7_props_blue,
+        texture = fpv/fpv_drone_pgrey_morange,
+        scale = 0.9,
+        attachment Bip01_Prop2
+        {
+            offset = 0.0 0.0 0.0,
+            rotate = 0.0 0.0 0.0,
+        }
+    }
+    model FPVDelivery7Held_bblue_pwhite_mblack
+    {
+        mesh = fpv/variants/Delivery7_props_blue,
+        texture = fpv/fpv_drone_pwhite_mblack,
+        scale = 0.9,
+        attachment Bip01_Prop2
+        {
+            offset = 0.0 0.0 0.0,
+            rotate = 0.0 0.0 0.0,
+        }
+    }
+    model FPVDelivery7Held_bblue_pwhite_mgrey
+    {
+        mesh = fpv/variants/Delivery7_props_blue,
+        texture = fpv/fpv_drone_pwhite_mgrey,
+        scale = 0.9,
+        attachment Bip01_Prop2
+        {
+            offset = 0.0 0.0 0.0,
+            rotate = 0.0 0.0 0.0,
+        }
+    }
+    model FPVDelivery7Held_bblue_pwhite_mwhite
+    {
+        mesh = fpv/variants/Delivery7_props_blue,
+        texture = fpv/fpv_drone_pwhite_mwhite,
+        scale = 0.9,
+        attachment Bip01_Prop2
+        {
+            offset = 0.0 0.0 0.0,
+            rotate = 0.0 0.0 0.0,
+        }
+    }
+    model FPVDelivery7Held_bblue_pwhite_mblue
+    {
+        mesh = fpv/variants/Delivery7_props_blue,
+        texture = fpv/fpv_drone_pwhite_mblue,
+        scale = 0.9,
+        attachment Bip01_Prop2
+        {
+            offset = 0.0 0.0 0.0,
+            rotate = 0.0 0.0 0.0,
+        }
+    }
+    model FPVDelivery7Held_bblue_pwhite_mgreen
+    {
+        mesh = fpv/variants/Delivery7_props_blue,
+        texture = fpv/fpv_drone_pwhite_mgreen,
+        scale = 0.9,
+        attachment Bip01_Prop2
+        {
+            offset = 0.0 0.0 0.0,
+            rotate = 0.0 0.0 0.0,
+        }
+    }
+    model FPVDelivery7Held_bblue_pwhite_mred
+    {
+        mesh = fpv/variants/Delivery7_props_blue,
+        texture = fpv/fpv_drone_pwhite_mred,
+        scale = 0.9,
+        attachment Bip01_Prop2
+        {
+            offset = 0.0 0.0 0.0,
+            rotate = 0.0 0.0 0.0,
+        }
+    }
+    model FPVDelivery7Held_bblue_pwhite_morange
+    {
+        mesh = fpv/variants/Delivery7_props_blue,
+        texture = fpv/fpv_drone_pwhite_morange,
+        scale = 0.9,
+        attachment Bip01_Prop2
+        {
+            offset = 0.0 0.0 0.0,
+            rotate = 0.0 0.0 0.0,
+        }
+    }
+    model FPVDelivery7Held_bblue_pblue_mblack
+    {
+        mesh = fpv/variants/Delivery7_props_blue,
+        texture = fpv/fpv_drone_pblue_mblack,
+        scale = 0.9,
+        attachment Bip01_Prop2
+        {
+            offset = 0.0 0.0 0.0,
+            rotate = 0.0 0.0 0.0,
+        }
+    }
+    model FPVDelivery7Held_bblue_pblue_mgrey
+    {
+        mesh = fpv/variants/Delivery7_props_blue,
+        texture = fpv/fpv_drone_pblue_mgrey,
+        scale = 0.9,
+        attachment Bip01_Prop2
+        {
+            offset = 0.0 0.0 0.0,
+            rotate = 0.0 0.0 0.0,
+        }
+    }
+    model FPVDelivery7Held_bblue_pblue_mwhite
+    {
+        mesh = fpv/variants/Delivery7_props_blue,
+        texture = fpv/fpv_drone_pblue_mwhite,
+        scale = 0.9,
+        attachment Bip01_Prop2
+        {
+            offset = 0.0 0.0 0.0,
+            rotate = 0.0 0.0 0.0,
+        }
+    }
+    model FPVDelivery7Held_bblue_pblue_mblue
+    {
+        mesh = fpv/variants/Delivery7_props_blue,
+        texture = fpv/fpv_drone_pblue_mblue,
+        scale = 0.9,
+        attachment Bip01_Prop2
+        {
+            offset = 0.0 0.0 0.0,
+            rotate = 0.0 0.0 0.0,
+        }
+    }
+    model FPVDelivery7Held_bblue_pblue_mgreen
+    {
+        mesh = fpv/variants/Delivery7_props_blue,
+        texture = fpv/fpv_drone_pblue_mgreen,
+        scale = 0.9,
+        attachment Bip01_Prop2
+        {
+            offset = 0.0 0.0 0.0,
+            rotate = 0.0 0.0 0.0,
+        }
+    }
+    model FPVDelivery7Held_bblue_pblue_mred
+    {
+        mesh = fpv/variants/Delivery7_props_blue,
+        texture = fpv/fpv_drone_pblue_mred,
+        scale = 0.9,
+        attachment Bip01_Prop2
+        {
+            offset = 0.0 0.0 0.0,
+            rotate = 0.0 0.0 0.0,
+        }
+    }
+    model FPVDelivery7Held_bblue_pblue_morange
+    {
+        mesh = fpv/variants/Delivery7_props_blue,
+        texture = fpv/fpv_drone_pblue_morange,
+        scale = 0.9,
+        attachment Bip01_Prop2
+        {
+            offset = 0.0 0.0 0.0,
+            rotate = 0.0 0.0 0.0,
+        }
+    }
+    model FPVDelivery7Held_bblue_pgreen_mblack
+    {
+        mesh = fpv/variants/Delivery7_props_blue,
+        texture = fpv/fpv_drone_pgreen_mblack,
+        scale = 0.9,
+        attachment Bip01_Prop2
+        {
+            offset = 0.0 0.0 0.0,
+            rotate = 0.0 0.0 0.0,
+        }
+    }
+    model FPVDelivery7Held_bblue_pgreen_mgrey
+    {
+        mesh = fpv/variants/Delivery7_props_blue,
+        texture = fpv/fpv_drone_pgreen_mgrey,
+        scale = 0.9,
+        attachment Bip01_Prop2
+        {
+            offset = 0.0 0.0 0.0,
+            rotate = 0.0 0.0 0.0,
+        }
+    }
+    model FPVDelivery7Held_bblue_pgreen_mwhite
+    {
+        mesh = fpv/variants/Delivery7_props_blue,
+        texture = fpv/fpv_drone_pgreen_mwhite,
+        scale = 0.9,
+        attachment Bip01_Prop2
+        {
+            offset = 0.0 0.0 0.0,
+            rotate = 0.0 0.0 0.0,
+        }
+    }
+    model FPVDelivery7Held_bblue_pgreen_mblue
+    {
+        mesh = fpv/variants/Delivery7_props_blue,
+        texture = fpv/fpv_drone_pgreen_mblue,
+        scale = 0.9,
+        attachment Bip01_Prop2
+        {
+            offset = 0.0 0.0 0.0,
+            rotate = 0.0 0.0 0.0,
+        }
+    }
+    model FPVDelivery7Held_bblue_pgreen_mgreen
+    {
+        mesh = fpv/variants/Delivery7_props_blue,
+        texture = fpv/fpv_drone_pgreen_mgreen,
+        scale = 0.9,
+        attachment Bip01_Prop2
+        {
+            offset = 0.0 0.0 0.0,
+            rotate = 0.0 0.0 0.0,
+        }
+    }
+    model FPVDelivery7Held_bblue_pgreen_mred
+    {
+        mesh = fpv/variants/Delivery7_props_blue,
+        texture = fpv/fpv_drone_pgreen_mred,
+        scale = 0.9,
+        attachment Bip01_Prop2
+        {
+            offset = 0.0 0.0 0.0,
+            rotate = 0.0 0.0 0.0,
+        }
+    }
+    model FPVDelivery7Held_bblue_pgreen_morange
+    {
+        mesh = fpv/variants/Delivery7_props_blue,
+        texture = fpv/fpv_drone_pgreen_morange,
+        scale = 0.9,
+        attachment Bip01_Prop2
+        {
+            offset = 0.0 0.0 0.0,
+            rotate = 0.0 0.0 0.0,
+        }
+    }
+    model FPVDelivery7Held_bblue_pred_mblack
+    {
+        mesh = fpv/variants/Delivery7_props_blue,
+        texture = fpv/fpv_drone_pred_mblack,
+        scale = 0.9,
+        attachment Bip01_Prop2
+        {
+            offset = 0.0 0.0 0.0,
+            rotate = 0.0 0.0 0.0,
+        }
+    }
+    model FPVDelivery7Held_bblue_pred_mgrey
+    {
+        mesh = fpv/variants/Delivery7_props_blue,
+        texture = fpv/fpv_drone_pred_mgrey,
+        scale = 0.9,
+        attachment Bip01_Prop2
+        {
+            offset = 0.0 0.0 0.0,
+            rotate = 0.0 0.0 0.0,
+        }
+    }
+    model FPVDelivery7Held_bblue_pred_mwhite
+    {
+        mesh = fpv/variants/Delivery7_props_blue,
+        texture = fpv/fpv_drone_pred_mwhite,
+        scale = 0.9,
+        attachment Bip01_Prop2
+        {
+            offset = 0.0 0.0 0.0,
+            rotate = 0.0 0.0 0.0,
+        }
+    }
+    model FPVDelivery7Held_bblue_pred_mblue
+    {
+        mesh = fpv/variants/Delivery7_props_blue,
+        texture = fpv/fpv_drone_pred_mblue,
+        scale = 0.9,
+        attachment Bip01_Prop2
+        {
+            offset = 0.0 0.0 0.0,
+            rotate = 0.0 0.0 0.0,
+        }
+    }
+    model FPVDelivery7Held_bblue_pred_mgreen
+    {
+        mesh = fpv/variants/Delivery7_props_blue,
+        texture = fpv/fpv_drone_pred_mgreen,
+        scale = 0.9,
+        attachment Bip01_Prop2
+        {
+            offset = 0.0 0.0 0.0,
+            rotate = 0.0 0.0 0.0,
+        }
+    }
+    model FPVDelivery7Held_bblue_pred_mred
+    {
+        mesh = fpv/variants/Delivery7_props_blue,
+        texture = fpv/fpv_drone_pred_mred,
+        scale = 0.9,
+        attachment Bip01_Prop2
+        {
+            offset = 0.0 0.0 0.0,
+            rotate = 0.0 0.0 0.0,
+        }
+    }
+    model FPVDelivery7Held_bblue_pred_morange
+    {
+        mesh = fpv/variants/Delivery7_props_blue,
+        texture = fpv/fpv_drone_pred_morange,
+        scale = 0.9,
+        attachment Bip01_Prop2
+        {
+            offset = 0.0 0.0 0.0,
+            rotate = 0.0 0.0 0.0,
+        }
+    }
+    model FPVDelivery7Held_bblue_porange_mblack
+    {
+        mesh = fpv/variants/Delivery7_props_blue,
+        texture = fpv/fpv_drone_porange_mblack,
+        scale = 0.9,
+        attachment Bip01_Prop2
+        {
+            offset = 0.0 0.0 0.0,
+            rotate = 0.0 0.0 0.0,
+        }
+    }
+    model FPVDelivery7Held_bblue_porange_mgrey
+    {
+        mesh = fpv/variants/Delivery7_props_blue,
+        texture = fpv/fpv_drone_porange_mgrey,
+        scale = 0.9,
+        attachment Bip01_Prop2
+        {
+            offset = 0.0 0.0 0.0,
+            rotate = 0.0 0.0 0.0,
+        }
+    }
+    model FPVDelivery7Held_bblue_porange_mwhite
+    {
+        mesh = fpv/variants/Delivery7_props_blue,
+        texture = fpv/fpv_drone_porange_mwhite,
+        scale = 0.9,
+        attachment Bip01_Prop2
+        {
+            offset = 0.0 0.0 0.0,
+            rotate = 0.0 0.0 0.0,
+        }
+    }
+    model FPVDelivery7Held_bblue_porange_mblue
+    {
+        mesh = fpv/variants/Delivery7_props_blue,
+        texture = fpv/fpv_drone_porange_mblue,
+        scale = 0.9,
+        attachment Bip01_Prop2
+        {
+            offset = 0.0 0.0 0.0,
+            rotate = 0.0 0.0 0.0,
+        }
+    }
+    model FPVDelivery7Held_bblue_porange_mgreen
+    {
+        mesh = fpv/variants/Delivery7_props_blue,
+        texture = fpv/fpv_drone_porange_mgreen,
+        scale = 0.9,
+        attachment Bip01_Prop2
+        {
+            offset = 0.0 0.0 0.0,
+            rotate = 0.0 0.0 0.0,
+        }
+    }
+    model FPVDelivery7Held_bblue_porange_mred
+    {
+        mesh = fpv/variants/Delivery7_props_blue,
+        texture = fpv/fpv_drone_porange_mred,
+        scale = 0.9,
+        attachment Bip01_Prop2
+        {
+            offset = 0.0 0.0 0.0,
+            rotate = 0.0 0.0 0.0,
+        }
+    }
+    model FPVDelivery7Held_bblue_porange_morange
+    {
+        mesh = fpv/variants/Delivery7_props_blue,
+        texture = fpv/fpv_drone_porange_morange,
+        scale = 0.9,
+        attachment Bip01_Prop2
+        {
+            offset = 0.0 0.0 0.0,
+            rotate = 0.0 0.0 0.0,
+        }
+    }
+    model FPVDelivery7Held_bpink_pblack_mblack
+    {
+        mesh = fpv/variants/Delivery7_props_pink,
+        texture = fpv/fpv_drone_pblack_mblack,
+        scale = 0.9,
+        attachment Bip01_Prop2
+        {
+            offset = 0.0 0.0 0.0,
+            rotate = 0.0 0.0 0.0,
+        }
+    }
+    model FPVDelivery7Held_bpink_pblack_mgrey
+    {
+        mesh = fpv/variants/Delivery7_props_pink,
+        texture = fpv/fpv_drone_pblack_mgrey,
+        scale = 0.9,
+        attachment Bip01_Prop2
+        {
+            offset = 0.0 0.0 0.0,
+            rotate = 0.0 0.0 0.0,
+        }
+    }
+    model FPVDelivery7Held_bpink_pblack_mwhite
+    {
+        mesh = fpv/variants/Delivery7_props_pink,
+        texture = fpv/fpv_drone_pblack_mwhite,
+        scale = 0.9,
+        attachment Bip01_Prop2
+        {
+            offset = 0.0 0.0 0.0,
+            rotate = 0.0 0.0 0.0,
+        }
+    }
+    model FPVDelivery7Held_bpink_pblack_mblue
+    {
+        mesh = fpv/variants/Delivery7_props_pink,
+        texture = fpv/fpv_drone_pblack_mblue,
+        scale = 0.9,
+        attachment Bip01_Prop2
+        {
+            offset = 0.0 0.0 0.0,
+            rotate = 0.0 0.0 0.0,
+        }
+    }
+    model FPVDelivery7Held_bpink_pblack_mgreen
+    {
+        mesh = fpv/variants/Delivery7_props_pink,
+        texture = fpv/fpv_drone_pblack_mgreen,
+        scale = 0.9,
+        attachment Bip01_Prop2
+        {
+            offset = 0.0 0.0 0.0,
+            rotate = 0.0 0.0 0.0,
+        }
+    }
+    model FPVDelivery7Held_bpink_pblack_mred
+    {
+        mesh = fpv/variants/Delivery7_props_pink,
+        texture = fpv/fpv_drone_pblack_mred,
+        scale = 0.9,
+        attachment Bip01_Prop2
+        {
+            offset = 0.0 0.0 0.0,
+            rotate = 0.0 0.0 0.0,
+        }
+    }
+    model FPVDelivery7Held_bpink_pblack_morange
+    {
+        mesh = fpv/variants/Delivery7_props_pink,
+        texture = fpv/fpv_drone_pblack_morange,
+        scale = 0.9,
+        attachment Bip01_Prop2
+        {
+            offset = 0.0 0.0 0.0,
+            rotate = 0.0 0.0 0.0,
+        }
+    }
+    model FPVDelivery7Held_bpink_pgrey_mblack
+    {
+        mesh = fpv/variants/Delivery7_props_pink,
+        texture = fpv/fpv_drone_pgrey_mblack,
+        scale = 0.9,
+        attachment Bip01_Prop2
+        {
+            offset = 0.0 0.0 0.0,
+            rotate = 0.0 0.0 0.0,
+        }
+    }
+    model FPVDelivery7Held_bpink_pgrey_mgrey
+    {
+        mesh = fpv/variants/Delivery7_props_pink,
+        texture = fpv/fpv_drone_pgrey_mgrey,
+        scale = 0.9,
+        attachment Bip01_Prop2
+        {
+            offset = 0.0 0.0 0.0,
+            rotate = 0.0 0.0 0.0,
+        }
+    }
+    model FPVDelivery7Held_bpink_pgrey_mwhite
+    {
+        mesh = fpv/variants/Delivery7_props_pink,
+        texture = fpv/fpv_drone_pgrey_mwhite,
+        scale = 0.9,
+        attachment Bip01_Prop2
+        {
+            offset = 0.0 0.0 0.0,
+            rotate = 0.0 0.0 0.0,
+        }
+    }
+    model FPVDelivery7Held_bpink_pgrey_mblue
+    {
+        mesh = fpv/variants/Delivery7_props_pink,
+        texture = fpv/fpv_drone_pgrey_mblue,
+        scale = 0.9,
+        attachment Bip01_Prop2
+        {
+            offset = 0.0 0.0 0.0,
+            rotate = 0.0 0.0 0.0,
+        }
+    }
+    model FPVDelivery7Held_bpink_pgrey_mgreen
+    {
+        mesh = fpv/variants/Delivery7_props_pink,
+        texture = fpv/fpv_drone_pgrey_mgreen,
+        scale = 0.9,
+        attachment Bip01_Prop2
+        {
+            offset = 0.0 0.0 0.0,
+            rotate = 0.0 0.0 0.0,
+        }
+    }
+    model FPVDelivery7Held_bpink_pgrey_mred
+    {
+        mesh = fpv/variants/Delivery7_props_pink,
+        texture = fpv/fpv_drone_pgrey_mred,
+        scale = 0.9,
+        attachment Bip01_Prop2
+        {
+            offset = 0.0 0.0 0.0,
+            rotate = 0.0 0.0 0.0,
+        }
+    }
+    model FPVDelivery7Held_bpink_pgrey_morange
+    {
+        mesh = fpv/variants/Delivery7_props_pink,
+        texture = fpv/fpv_drone_pgrey_morange,
+        scale = 0.9,
+        attachment Bip01_Prop2
+        {
+            offset = 0.0 0.0 0.0,
+            rotate = 0.0 0.0 0.0,
+        }
+    }
+    model FPVDelivery7Held_bpink_pwhite_mblack
+    {
+        mesh = fpv/variants/Delivery7_props_pink,
+        texture = fpv/fpv_drone_pwhite_mblack,
+        scale = 0.9,
+        attachment Bip01_Prop2
+        {
+            offset = 0.0 0.0 0.0,
+            rotate = 0.0 0.0 0.0,
+        }
+    }
+    model FPVDelivery7Held_bpink_pwhite_mgrey
+    {
+        mesh = fpv/variants/Delivery7_props_pink,
+        texture = fpv/fpv_drone_pwhite_mgrey,
+        scale = 0.9,
+        attachment Bip01_Prop2
+        {
+            offset = 0.0 0.0 0.0,
+            rotate = 0.0 0.0 0.0,
+        }
+    }
+    model FPVDelivery7Held_bpink_pwhite_mwhite
+    {
+        mesh = fpv/variants/Delivery7_props_pink,
+        texture = fpv/fpv_drone_pwhite_mwhite,
+        scale = 0.9,
+        attachment Bip01_Prop2
+        {
+            offset = 0.0 0.0 0.0,
+            rotate = 0.0 0.0 0.0,
+        }
+    }
+    model FPVDelivery7Held_bpink_pwhite_mblue
+    {
+        mesh = fpv/variants/Delivery7_props_pink,
+        texture = fpv/fpv_drone_pwhite_mblue,
+        scale = 0.9,
+        attachment Bip01_Prop2
+        {
+            offset = 0.0 0.0 0.0,
+            rotate = 0.0 0.0 0.0,
+        }
+    }
+    model FPVDelivery7Held_bpink_pwhite_mgreen
+    {
+        mesh = fpv/variants/Delivery7_props_pink,
+        texture = fpv/fpv_drone_pwhite_mgreen,
+        scale = 0.9,
+        attachment Bip01_Prop2
+        {
+            offset = 0.0 0.0 0.0,
+            rotate = 0.0 0.0 0.0,
+        }
+    }
+    model FPVDelivery7Held_bpink_pwhite_mred
+    {
+        mesh = fpv/variants/Delivery7_props_pink,
+        texture = fpv/fpv_drone_pwhite_mred,
+        scale = 0.9,
+        attachment Bip01_Prop2
+        {
+            offset = 0.0 0.0 0.0,
+            rotate = 0.0 0.0 0.0,
+        }
+    }
+    model FPVDelivery7Held_bpink_pwhite_morange
+    {
+        mesh = fpv/variants/Delivery7_props_pink,
+        texture = fpv/fpv_drone_pwhite_morange,
+        scale = 0.9,
+        attachment Bip01_Prop2
+        {
+            offset = 0.0 0.0 0.0,
+            rotate = 0.0 0.0 0.0,
+        }
+    }
+    model FPVDelivery7Held_bpink_pblue_mblack
+    {
+        mesh = fpv/variants/Delivery7_props_pink,
+        texture = fpv/fpv_drone_pblue_mblack,
+        scale = 0.9,
+        attachment Bip01_Prop2
+        {
+            offset = 0.0 0.0 0.0,
+            rotate = 0.0 0.0 0.0,
+        }
+    }
+    model FPVDelivery7Held_bpink_pblue_mgrey
+    {
+        mesh = fpv/variants/Delivery7_props_pink,
+        texture = fpv/fpv_drone_pblue_mgrey,
+        scale = 0.9,
+        attachment Bip01_Prop2
+        {
+            offset = 0.0 0.0 0.0,
+            rotate = 0.0 0.0 0.0,
+        }
+    }
+    model FPVDelivery7Held_bpink_pblue_mwhite
+    {
+        mesh = fpv/variants/Delivery7_props_pink,
+        texture = fpv/fpv_drone_pblue_mwhite,
+        scale = 0.9,
+        attachment Bip01_Prop2
+        {
+            offset = 0.0 0.0 0.0,
+            rotate = 0.0 0.0 0.0,
+        }
+    }
+    model FPVDelivery7Held_bpink_pblue_mblue
+    {
+        mesh = fpv/variants/Delivery7_props_pink,
+        texture = fpv/fpv_drone_pblue_mblue,
+        scale = 0.9,
+        attachment Bip01_Prop2
+        {
+            offset = 0.0 0.0 0.0,
+            rotate = 0.0 0.0 0.0,
+        }
+    }
+    model FPVDelivery7Held_bpink_pblue_mgreen
+    {
+        mesh = fpv/variants/Delivery7_props_pink,
+        texture = fpv/fpv_drone_pblue_mgreen,
+        scale = 0.9,
+        attachment Bip01_Prop2
+        {
+            offset = 0.0 0.0 0.0,
+            rotate = 0.0 0.0 0.0,
+        }
+    }
+    model FPVDelivery7Held_bpink_pblue_mred
+    {
+        mesh = fpv/variants/Delivery7_props_pink,
+        texture = fpv/fpv_drone_pblue_mred,
+        scale = 0.9,
+        attachment Bip01_Prop2
+        {
+            offset = 0.0 0.0 0.0,
+            rotate = 0.0 0.0 0.0,
+        }
+    }
+    model FPVDelivery7Held_bpink_pblue_morange
+    {
+        mesh = fpv/variants/Delivery7_props_pink,
+        texture = fpv/fpv_drone_pblue_morange,
+        scale = 0.9,
+        attachment Bip01_Prop2
+        {
+            offset = 0.0 0.0 0.0,
+            rotate = 0.0 0.0 0.0,
+        }
+    }
+    model FPVDelivery7Held_bpink_pgreen_mblack
+    {
+        mesh = fpv/variants/Delivery7_props_pink,
+        texture = fpv/fpv_drone_pgreen_mblack,
+        scale = 0.9,
+        attachment Bip01_Prop2
+        {
+            offset = 0.0 0.0 0.0,
+            rotate = 0.0 0.0 0.0,
+        }
+    }
+    model FPVDelivery7Held_bpink_pgreen_mgrey
+    {
+        mesh = fpv/variants/Delivery7_props_pink,
+        texture = fpv/fpv_drone_pgreen_mgrey,
+        scale = 0.9,
+        attachment Bip01_Prop2
+        {
+            offset = 0.0 0.0 0.0,
+            rotate = 0.0 0.0 0.0,
+        }
+    }
+    model FPVDelivery7Held_bpink_pgreen_mwhite
+    {
+        mesh = fpv/variants/Delivery7_props_pink,
+        texture = fpv/fpv_drone_pgreen_mwhite,
+        scale = 0.9,
+        attachment Bip01_Prop2
+        {
+            offset = 0.0 0.0 0.0,
+            rotate = 0.0 0.0 0.0,
+        }
+    }
+    model FPVDelivery7Held_bpink_pgreen_mblue
+    {
+        mesh = fpv/variants/Delivery7_props_pink,
+        texture = fpv/fpv_drone_pgreen_mblue,
+        scale = 0.9,
+        attachment Bip01_Prop2
+        {
+            offset = 0.0 0.0 0.0,
+            rotate = 0.0 0.0 0.0,
+        }
+    }
+    model FPVDelivery7Held_bpink_pgreen_mgreen
+    {
+        mesh = fpv/variants/Delivery7_props_pink,
+        texture = fpv/fpv_drone_pgreen_mgreen,
+        scale = 0.9,
+        attachment Bip01_Prop2
+        {
+            offset = 0.0 0.0 0.0,
+            rotate = 0.0 0.0 0.0,
+        }
+    }
+    model FPVDelivery7Held_bpink_pgreen_mred
+    {
+        mesh = fpv/variants/Delivery7_props_pink,
+        texture = fpv/fpv_drone_pgreen_mred,
+        scale = 0.9,
+        attachment Bip01_Prop2
+        {
+            offset = 0.0 0.0 0.0,
+            rotate = 0.0 0.0 0.0,
+        }
+    }
+    model FPVDelivery7Held_bpink_pgreen_morange
+    {
+        mesh = fpv/variants/Delivery7_props_pink,
+        texture = fpv/fpv_drone_pgreen_morange,
+        scale = 0.9,
+        attachment Bip01_Prop2
+        {
+            offset = 0.0 0.0 0.0,
+            rotate = 0.0 0.0 0.0,
+        }
+    }
+    model FPVDelivery7Held_bpink_pred_mblack
+    {
+        mesh = fpv/variants/Delivery7_props_pink,
+        texture = fpv/fpv_drone_pred_mblack,
+        scale = 0.9,
+        attachment Bip01_Prop2
+        {
+            offset = 0.0 0.0 0.0,
+            rotate = 0.0 0.0 0.0,
+        }
+    }
+    model FPVDelivery7Held_bpink_pred_mgrey
+    {
+        mesh = fpv/variants/Delivery7_props_pink,
+        texture = fpv/fpv_drone_pred_mgrey,
+        scale = 0.9,
+        attachment Bip01_Prop2
+        {
+            offset = 0.0 0.0 0.0,
+            rotate = 0.0 0.0 0.0,
+        }
+    }
+    model FPVDelivery7Held_bpink_pred_mwhite
+    {
+        mesh = fpv/variants/Delivery7_props_pink,
+        texture = fpv/fpv_drone_pred_mwhite,
+        scale = 0.9,
+        attachment Bip01_Prop2
+        {
+            offset = 0.0 0.0 0.0,
+            rotate = 0.0 0.0 0.0,
+        }
+    }
+    model FPVDelivery7Held_bpink_pred_mblue
+    {
+        mesh = fpv/variants/Delivery7_props_pink,
+        texture = fpv/fpv_drone_pred_mblue,
+        scale = 0.9,
+        attachment Bip01_Prop2
+        {
+            offset = 0.0 0.0 0.0,
+            rotate = 0.0 0.0 0.0,
+        }
+    }
+    model FPVDelivery7Held_bpink_pred_mgreen
+    {
+        mesh = fpv/variants/Delivery7_props_pink,
+        texture = fpv/fpv_drone_pred_mgreen,
+        scale = 0.9,
+        attachment Bip01_Prop2
+        {
+            offset = 0.0 0.0 0.0,
+            rotate = 0.0 0.0 0.0,
+        }
+    }
+    model FPVDelivery7Held_bpink_pred_mred
+    {
+        mesh = fpv/variants/Delivery7_props_pink,
+        texture = fpv/fpv_drone_pred_mred,
+        scale = 0.9,
+        attachment Bip01_Prop2
+        {
+            offset = 0.0 0.0 0.0,
+            rotate = 0.0 0.0 0.0,
+        }
+    }
+    model FPVDelivery7Held_bpink_pred_morange
+    {
+        mesh = fpv/variants/Delivery7_props_pink,
+        texture = fpv/fpv_drone_pred_morange,
+        scale = 0.9,
+        attachment Bip01_Prop2
+        {
+            offset = 0.0 0.0 0.0,
+            rotate = 0.0 0.0 0.0,
+        }
+    }
+    model FPVDelivery7Held_bpink_porange_mblack
+    {
+        mesh = fpv/variants/Delivery7_props_pink,
+        texture = fpv/fpv_drone_porange_mblack,
+        scale = 0.9,
+        attachment Bip01_Prop2
+        {
+            offset = 0.0 0.0 0.0,
+            rotate = 0.0 0.0 0.0,
+        }
+    }
+    model FPVDelivery7Held_bpink_porange_mgrey
+    {
+        mesh = fpv/variants/Delivery7_props_pink,
+        texture = fpv/fpv_drone_porange_mgrey,
+        scale = 0.9,
+        attachment Bip01_Prop2
+        {
+            offset = 0.0 0.0 0.0,
+            rotate = 0.0 0.0 0.0,
+        }
+    }
+    model FPVDelivery7Held_bpink_porange_mwhite
+    {
+        mesh = fpv/variants/Delivery7_props_pink,
+        texture = fpv/fpv_drone_porange_mwhite,
+        scale = 0.9,
+        attachment Bip01_Prop2
+        {
+            offset = 0.0 0.0 0.0,
+            rotate = 0.0 0.0 0.0,
+        }
+    }
+    model FPVDelivery7Held_bpink_porange_mblue
+    {
+        mesh = fpv/variants/Delivery7_props_pink,
+        texture = fpv/fpv_drone_porange_mblue,
+        scale = 0.9,
+        attachment Bip01_Prop2
+        {
+            offset = 0.0 0.0 0.0,
+            rotate = 0.0 0.0 0.0,
+        }
+    }
+    model FPVDelivery7Held_bpink_porange_mgreen
+    {
+        mesh = fpv/variants/Delivery7_props_pink,
+        texture = fpv/fpv_drone_porange_mgreen,
+        scale = 0.9,
+        attachment Bip01_Prop2
+        {
+            offset = 0.0 0.0 0.0,
+            rotate = 0.0 0.0 0.0,
+        }
+    }
+    model FPVDelivery7Held_bpink_porange_mred
+    {
+        mesh = fpv/variants/Delivery7_props_pink,
+        texture = fpv/fpv_drone_porange_mred,
+        scale = 0.9,
+        attachment Bip01_Prop2
+        {
+            offset = 0.0 0.0 0.0,
+            rotate = 0.0 0.0 0.0,
+        }
+    }
+    model FPVDelivery7Held_bpink_porange_morange
+    {
+        mesh = fpv/variants/Delivery7_props_pink,
+        texture = fpv/fpv_drone_porange_morange,
+        scale = 0.9,
+        attachment Bip01_Prop2
+        {
+            offset = 0.0 0.0 0.0,
+            rotate = 0.0 0.0 0.0,
+        }
+    }
+    model FPVDelivery7ChargedParked_bblue
+    {
+        mesh = fpv/variants/Delivery7Charged_props_blue,
+        texture = fpv/fpv_drone,
+        scale = 0.9,
+    }
+    model FPVDelivery7ChargedParked_bpink
+    {
+        mesh = fpv/variants/Delivery7Charged_props_pink,
+        texture = fpv/fpv_drone,
+        scale = 0.9,
+    }
     model FPVDelivery7ChargedParked_pblack_mblack
     {
         mesh = fpv/variants/Delivery7Charged_props,
@@ -11221,6 +14633,616 @@ module Base
         mesh = fpv/variants/Delivery7Charged_props,
         texture = fpv/fpv_drone_porange_morange,
         scale = 0.9,
+    }
+    model FPVDelivery7ChargedParked_bblue_pblack_mblack
+    {
+        mesh = fpv/variants/Delivery7Charged_props_blue,
+        texture = fpv/fpv_drone_pblack_mblack,
+        scale = 0.9,
+    }
+    model FPVDelivery7ChargedParked_bblue_pblack_mgrey
+    {
+        mesh = fpv/variants/Delivery7Charged_props_blue,
+        texture = fpv/fpv_drone_pblack_mgrey,
+        scale = 0.9,
+    }
+    model FPVDelivery7ChargedParked_bblue_pblack_mwhite
+    {
+        mesh = fpv/variants/Delivery7Charged_props_blue,
+        texture = fpv/fpv_drone_pblack_mwhite,
+        scale = 0.9,
+    }
+    model FPVDelivery7ChargedParked_bblue_pblack_mblue
+    {
+        mesh = fpv/variants/Delivery7Charged_props_blue,
+        texture = fpv/fpv_drone_pblack_mblue,
+        scale = 0.9,
+    }
+    model FPVDelivery7ChargedParked_bblue_pblack_mgreen
+    {
+        mesh = fpv/variants/Delivery7Charged_props_blue,
+        texture = fpv/fpv_drone_pblack_mgreen,
+        scale = 0.9,
+    }
+    model FPVDelivery7ChargedParked_bblue_pblack_mred
+    {
+        mesh = fpv/variants/Delivery7Charged_props_blue,
+        texture = fpv/fpv_drone_pblack_mred,
+        scale = 0.9,
+    }
+    model FPVDelivery7ChargedParked_bblue_pblack_morange
+    {
+        mesh = fpv/variants/Delivery7Charged_props_blue,
+        texture = fpv/fpv_drone_pblack_morange,
+        scale = 0.9,
+    }
+    model FPVDelivery7ChargedParked_bblue_pgrey_mblack
+    {
+        mesh = fpv/variants/Delivery7Charged_props_blue,
+        texture = fpv/fpv_drone_pgrey_mblack,
+        scale = 0.9,
+    }
+    model FPVDelivery7ChargedParked_bblue_pgrey_mgrey
+    {
+        mesh = fpv/variants/Delivery7Charged_props_blue,
+        texture = fpv/fpv_drone_pgrey_mgrey,
+        scale = 0.9,
+    }
+    model FPVDelivery7ChargedParked_bblue_pgrey_mwhite
+    {
+        mesh = fpv/variants/Delivery7Charged_props_blue,
+        texture = fpv/fpv_drone_pgrey_mwhite,
+        scale = 0.9,
+    }
+    model FPVDelivery7ChargedParked_bblue_pgrey_mblue
+    {
+        mesh = fpv/variants/Delivery7Charged_props_blue,
+        texture = fpv/fpv_drone_pgrey_mblue,
+        scale = 0.9,
+    }
+    model FPVDelivery7ChargedParked_bblue_pgrey_mgreen
+    {
+        mesh = fpv/variants/Delivery7Charged_props_blue,
+        texture = fpv/fpv_drone_pgrey_mgreen,
+        scale = 0.9,
+    }
+    model FPVDelivery7ChargedParked_bblue_pgrey_mred
+    {
+        mesh = fpv/variants/Delivery7Charged_props_blue,
+        texture = fpv/fpv_drone_pgrey_mred,
+        scale = 0.9,
+    }
+    model FPVDelivery7ChargedParked_bblue_pgrey_morange
+    {
+        mesh = fpv/variants/Delivery7Charged_props_blue,
+        texture = fpv/fpv_drone_pgrey_morange,
+        scale = 0.9,
+    }
+    model FPVDelivery7ChargedParked_bblue_pwhite_mblack
+    {
+        mesh = fpv/variants/Delivery7Charged_props_blue,
+        texture = fpv/fpv_drone_pwhite_mblack,
+        scale = 0.9,
+    }
+    model FPVDelivery7ChargedParked_bblue_pwhite_mgrey
+    {
+        mesh = fpv/variants/Delivery7Charged_props_blue,
+        texture = fpv/fpv_drone_pwhite_mgrey,
+        scale = 0.9,
+    }
+    model FPVDelivery7ChargedParked_bblue_pwhite_mwhite
+    {
+        mesh = fpv/variants/Delivery7Charged_props_blue,
+        texture = fpv/fpv_drone_pwhite_mwhite,
+        scale = 0.9,
+    }
+    model FPVDelivery7ChargedParked_bblue_pwhite_mblue
+    {
+        mesh = fpv/variants/Delivery7Charged_props_blue,
+        texture = fpv/fpv_drone_pwhite_mblue,
+        scale = 0.9,
+    }
+    model FPVDelivery7ChargedParked_bblue_pwhite_mgreen
+    {
+        mesh = fpv/variants/Delivery7Charged_props_blue,
+        texture = fpv/fpv_drone_pwhite_mgreen,
+        scale = 0.9,
+    }
+    model FPVDelivery7ChargedParked_bblue_pwhite_mred
+    {
+        mesh = fpv/variants/Delivery7Charged_props_blue,
+        texture = fpv/fpv_drone_pwhite_mred,
+        scale = 0.9,
+    }
+    model FPVDelivery7ChargedParked_bblue_pwhite_morange
+    {
+        mesh = fpv/variants/Delivery7Charged_props_blue,
+        texture = fpv/fpv_drone_pwhite_morange,
+        scale = 0.9,
+    }
+    model FPVDelivery7ChargedParked_bblue_pblue_mblack
+    {
+        mesh = fpv/variants/Delivery7Charged_props_blue,
+        texture = fpv/fpv_drone_pblue_mblack,
+        scale = 0.9,
+    }
+    model FPVDelivery7ChargedParked_bblue_pblue_mgrey
+    {
+        mesh = fpv/variants/Delivery7Charged_props_blue,
+        texture = fpv/fpv_drone_pblue_mgrey,
+        scale = 0.9,
+    }
+    model FPVDelivery7ChargedParked_bblue_pblue_mwhite
+    {
+        mesh = fpv/variants/Delivery7Charged_props_blue,
+        texture = fpv/fpv_drone_pblue_mwhite,
+        scale = 0.9,
+    }
+    model FPVDelivery7ChargedParked_bblue_pblue_mblue
+    {
+        mesh = fpv/variants/Delivery7Charged_props_blue,
+        texture = fpv/fpv_drone_pblue_mblue,
+        scale = 0.9,
+    }
+    model FPVDelivery7ChargedParked_bblue_pblue_mgreen
+    {
+        mesh = fpv/variants/Delivery7Charged_props_blue,
+        texture = fpv/fpv_drone_pblue_mgreen,
+        scale = 0.9,
+    }
+    model FPVDelivery7ChargedParked_bblue_pblue_mred
+    {
+        mesh = fpv/variants/Delivery7Charged_props_blue,
+        texture = fpv/fpv_drone_pblue_mred,
+        scale = 0.9,
+    }
+    model FPVDelivery7ChargedParked_bblue_pblue_morange
+    {
+        mesh = fpv/variants/Delivery7Charged_props_blue,
+        texture = fpv/fpv_drone_pblue_morange,
+        scale = 0.9,
+    }
+    model FPVDelivery7ChargedParked_bblue_pgreen_mblack
+    {
+        mesh = fpv/variants/Delivery7Charged_props_blue,
+        texture = fpv/fpv_drone_pgreen_mblack,
+        scale = 0.9,
+    }
+    model FPVDelivery7ChargedParked_bblue_pgreen_mgrey
+    {
+        mesh = fpv/variants/Delivery7Charged_props_blue,
+        texture = fpv/fpv_drone_pgreen_mgrey,
+        scale = 0.9,
+    }
+    model FPVDelivery7ChargedParked_bblue_pgreen_mwhite
+    {
+        mesh = fpv/variants/Delivery7Charged_props_blue,
+        texture = fpv/fpv_drone_pgreen_mwhite,
+        scale = 0.9,
+    }
+    model FPVDelivery7ChargedParked_bblue_pgreen_mblue
+    {
+        mesh = fpv/variants/Delivery7Charged_props_blue,
+        texture = fpv/fpv_drone_pgreen_mblue,
+        scale = 0.9,
+    }
+    model FPVDelivery7ChargedParked_bblue_pgreen_mgreen
+    {
+        mesh = fpv/variants/Delivery7Charged_props_blue,
+        texture = fpv/fpv_drone_pgreen_mgreen,
+        scale = 0.9,
+    }
+    model FPVDelivery7ChargedParked_bblue_pgreen_mred
+    {
+        mesh = fpv/variants/Delivery7Charged_props_blue,
+        texture = fpv/fpv_drone_pgreen_mred,
+        scale = 0.9,
+    }
+    model FPVDelivery7ChargedParked_bblue_pgreen_morange
+    {
+        mesh = fpv/variants/Delivery7Charged_props_blue,
+        texture = fpv/fpv_drone_pgreen_morange,
+        scale = 0.9,
+    }
+    model FPVDelivery7ChargedParked_bblue_pred_mblack
+    {
+        mesh = fpv/variants/Delivery7Charged_props_blue,
+        texture = fpv/fpv_drone_pred_mblack,
+        scale = 0.9,
+    }
+    model FPVDelivery7ChargedParked_bblue_pred_mgrey
+    {
+        mesh = fpv/variants/Delivery7Charged_props_blue,
+        texture = fpv/fpv_drone_pred_mgrey,
+        scale = 0.9,
+    }
+    model FPVDelivery7ChargedParked_bblue_pred_mwhite
+    {
+        mesh = fpv/variants/Delivery7Charged_props_blue,
+        texture = fpv/fpv_drone_pred_mwhite,
+        scale = 0.9,
+    }
+    model FPVDelivery7ChargedParked_bblue_pred_mblue
+    {
+        mesh = fpv/variants/Delivery7Charged_props_blue,
+        texture = fpv/fpv_drone_pred_mblue,
+        scale = 0.9,
+    }
+    model FPVDelivery7ChargedParked_bblue_pred_mgreen
+    {
+        mesh = fpv/variants/Delivery7Charged_props_blue,
+        texture = fpv/fpv_drone_pred_mgreen,
+        scale = 0.9,
+    }
+    model FPVDelivery7ChargedParked_bblue_pred_mred
+    {
+        mesh = fpv/variants/Delivery7Charged_props_blue,
+        texture = fpv/fpv_drone_pred_mred,
+        scale = 0.9,
+    }
+    model FPVDelivery7ChargedParked_bblue_pred_morange
+    {
+        mesh = fpv/variants/Delivery7Charged_props_blue,
+        texture = fpv/fpv_drone_pred_morange,
+        scale = 0.9,
+    }
+    model FPVDelivery7ChargedParked_bblue_porange_mblack
+    {
+        mesh = fpv/variants/Delivery7Charged_props_blue,
+        texture = fpv/fpv_drone_porange_mblack,
+        scale = 0.9,
+    }
+    model FPVDelivery7ChargedParked_bblue_porange_mgrey
+    {
+        mesh = fpv/variants/Delivery7Charged_props_blue,
+        texture = fpv/fpv_drone_porange_mgrey,
+        scale = 0.9,
+    }
+    model FPVDelivery7ChargedParked_bblue_porange_mwhite
+    {
+        mesh = fpv/variants/Delivery7Charged_props_blue,
+        texture = fpv/fpv_drone_porange_mwhite,
+        scale = 0.9,
+    }
+    model FPVDelivery7ChargedParked_bblue_porange_mblue
+    {
+        mesh = fpv/variants/Delivery7Charged_props_blue,
+        texture = fpv/fpv_drone_porange_mblue,
+        scale = 0.9,
+    }
+    model FPVDelivery7ChargedParked_bblue_porange_mgreen
+    {
+        mesh = fpv/variants/Delivery7Charged_props_blue,
+        texture = fpv/fpv_drone_porange_mgreen,
+        scale = 0.9,
+    }
+    model FPVDelivery7ChargedParked_bblue_porange_mred
+    {
+        mesh = fpv/variants/Delivery7Charged_props_blue,
+        texture = fpv/fpv_drone_porange_mred,
+        scale = 0.9,
+    }
+    model FPVDelivery7ChargedParked_bblue_porange_morange
+    {
+        mesh = fpv/variants/Delivery7Charged_props_blue,
+        texture = fpv/fpv_drone_porange_morange,
+        scale = 0.9,
+    }
+    model FPVDelivery7ChargedParked_bpink_pblack_mblack
+    {
+        mesh = fpv/variants/Delivery7Charged_props_pink,
+        texture = fpv/fpv_drone_pblack_mblack,
+        scale = 0.9,
+    }
+    model FPVDelivery7ChargedParked_bpink_pblack_mgrey
+    {
+        mesh = fpv/variants/Delivery7Charged_props_pink,
+        texture = fpv/fpv_drone_pblack_mgrey,
+        scale = 0.9,
+    }
+    model FPVDelivery7ChargedParked_bpink_pblack_mwhite
+    {
+        mesh = fpv/variants/Delivery7Charged_props_pink,
+        texture = fpv/fpv_drone_pblack_mwhite,
+        scale = 0.9,
+    }
+    model FPVDelivery7ChargedParked_bpink_pblack_mblue
+    {
+        mesh = fpv/variants/Delivery7Charged_props_pink,
+        texture = fpv/fpv_drone_pblack_mblue,
+        scale = 0.9,
+    }
+    model FPVDelivery7ChargedParked_bpink_pblack_mgreen
+    {
+        mesh = fpv/variants/Delivery7Charged_props_pink,
+        texture = fpv/fpv_drone_pblack_mgreen,
+        scale = 0.9,
+    }
+    model FPVDelivery7ChargedParked_bpink_pblack_mred
+    {
+        mesh = fpv/variants/Delivery7Charged_props_pink,
+        texture = fpv/fpv_drone_pblack_mred,
+        scale = 0.9,
+    }
+    model FPVDelivery7ChargedParked_bpink_pblack_morange
+    {
+        mesh = fpv/variants/Delivery7Charged_props_pink,
+        texture = fpv/fpv_drone_pblack_morange,
+        scale = 0.9,
+    }
+    model FPVDelivery7ChargedParked_bpink_pgrey_mblack
+    {
+        mesh = fpv/variants/Delivery7Charged_props_pink,
+        texture = fpv/fpv_drone_pgrey_mblack,
+        scale = 0.9,
+    }
+    model FPVDelivery7ChargedParked_bpink_pgrey_mgrey
+    {
+        mesh = fpv/variants/Delivery7Charged_props_pink,
+        texture = fpv/fpv_drone_pgrey_mgrey,
+        scale = 0.9,
+    }
+    model FPVDelivery7ChargedParked_bpink_pgrey_mwhite
+    {
+        mesh = fpv/variants/Delivery7Charged_props_pink,
+        texture = fpv/fpv_drone_pgrey_mwhite,
+        scale = 0.9,
+    }
+    model FPVDelivery7ChargedParked_bpink_pgrey_mblue
+    {
+        mesh = fpv/variants/Delivery7Charged_props_pink,
+        texture = fpv/fpv_drone_pgrey_mblue,
+        scale = 0.9,
+    }
+    model FPVDelivery7ChargedParked_bpink_pgrey_mgreen
+    {
+        mesh = fpv/variants/Delivery7Charged_props_pink,
+        texture = fpv/fpv_drone_pgrey_mgreen,
+        scale = 0.9,
+    }
+    model FPVDelivery7ChargedParked_bpink_pgrey_mred
+    {
+        mesh = fpv/variants/Delivery7Charged_props_pink,
+        texture = fpv/fpv_drone_pgrey_mred,
+        scale = 0.9,
+    }
+    model FPVDelivery7ChargedParked_bpink_pgrey_morange
+    {
+        mesh = fpv/variants/Delivery7Charged_props_pink,
+        texture = fpv/fpv_drone_pgrey_morange,
+        scale = 0.9,
+    }
+    model FPVDelivery7ChargedParked_bpink_pwhite_mblack
+    {
+        mesh = fpv/variants/Delivery7Charged_props_pink,
+        texture = fpv/fpv_drone_pwhite_mblack,
+        scale = 0.9,
+    }
+    model FPVDelivery7ChargedParked_bpink_pwhite_mgrey
+    {
+        mesh = fpv/variants/Delivery7Charged_props_pink,
+        texture = fpv/fpv_drone_pwhite_mgrey,
+        scale = 0.9,
+    }
+    model FPVDelivery7ChargedParked_bpink_pwhite_mwhite
+    {
+        mesh = fpv/variants/Delivery7Charged_props_pink,
+        texture = fpv/fpv_drone_pwhite_mwhite,
+        scale = 0.9,
+    }
+    model FPVDelivery7ChargedParked_bpink_pwhite_mblue
+    {
+        mesh = fpv/variants/Delivery7Charged_props_pink,
+        texture = fpv/fpv_drone_pwhite_mblue,
+        scale = 0.9,
+    }
+    model FPVDelivery7ChargedParked_bpink_pwhite_mgreen
+    {
+        mesh = fpv/variants/Delivery7Charged_props_pink,
+        texture = fpv/fpv_drone_pwhite_mgreen,
+        scale = 0.9,
+    }
+    model FPVDelivery7ChargedParked_bpink_pwhite_mred
+    {
+        mesh = fpv/variants/Delivery7Charged_props_pink,
+        texture = fpv/fpv_drone_pwhite_mred,
+        scale = 0.9,
+    }
+    model FPVDelivery7ChargedParked_bpink_pwhite_morange
+    {
+        mesh = fpv/variants/Delivery7Charged_props_pink,
+        texture = fpv/fpv_drone_pwhite_morange,
+        scale = 0.9,
+    }
+    model FPVDelivery7ChargedParked_bpink_pblue_mblack
+    {
+        mesh = fpv/variants/Delivery7Charged_props_pink,
+        texture = fpv/fpv_drone_pblue_mblack,
+        scale = 0.9,
+    }
+    model FPVDelivery7ChargedParked_bpink_pblue_mgrey
+    {
+        mesh = fpv/variants/Delivery7Charged_props_pink,
+        texture = fpv/fpv_drone_pblue_mgrey,
+        scale = 0.9,
+    }
+    model FPVDelivery7ChargedParked_bpink_pblue_mwhite
+    {
+        mesh = fpv/variants/Delivery7Charged_props_pink,
+        texture = fpv/fpv_drone_pblue_mwhite,
+        scale = 0.9,
+    }
+    model FPVDelivery7ChargedParked_bpink_pblue_mblue
+    {
+        mesh = fpv/variants/Delivery7Charged_props_pink,
+        texture = fpv/fpv_drone_pblue_mblue,
+        scale = 0.9,
+    }
+    model FPVDelivery7ChargedParked_bpink_pblue_mgreen
+    {
+        mesh = fpv/variants/Delivery7Charged_props_pink,
+        texture = fpv/fpv_drone_pblue_mgreen,
+        scale = 0.9,
+    }
+    model FPVDelivery7ChargedParked_bpink_pblue_mred
+    {
+        mesh = fpv/variants/Delivery7Charged_props_pink,
+        texture = fpv/fpv_drone_pblue_mred,
+        scale = 0.9,
+    }
+    model FPVDelivery7ChargedParked_bpink_pblue_morange
+    {
+        mesh = fpv/variants/Delivery7Charged_props_pink,
+        texture = fpv/fpv_drone_pblue_morange,
+        scale = 0.9,
+    }
+    model FPVDelivery7ChargedParked_bpink_pgreen_mblack
+    {
+        mesh = fpv/variants/Delivery7Charged_props_pink,
+        texture = fpv/fpv_drone_pgreen_mblack,
+        scale = 0.9,
+    }
+    model FPVDelivery7ChargedParked_bpink_pgreen_mgrey
+    {
+        mesh = fpv/variants/Delivery7Charged_props_pink,
+        texture = fpv/fpv_drone_pgreen_mgrey,
+        scale = 0.9,
+    }
+    model FPVDelivery7ChargedParked_bpink_pgreen_mwhite
+    {
+        mesh = fpv/variants/Delivery7Charged_props_pink,
+        texture = fpv/fpv_drone_pgreen_mwhite,
+        scale = 0.9,
+    }
+    model FPVDelivery7ChargedParked_bpink_pgreen_mblue
+    {
+        mesh = fpv/variants/Delivery7Charged_props_pink,
+        texture = fpv/fpv_drone_pgreen_mblue,
+        scale = 0.9,
+    }
+    model FPVDelivery7ChargedParked_bpink_pgreen_mgreen
+    {
+        mesh = fpv/variants/Delivery7Charged_props_pink,
+        texture = fpv/fpv_drone_pgreen_mgreen,
+        scale = 0.9,
+    }
+    model FPVDelivery7ChargedParked_bpink_pgreen_mred
+    {
+        mesh = fpv/variants/Delivery7Charged_props_pink,
+        texture = fpv/fpv_drone_pgreen_mred,
+        scale = 0.9,
+    }
+    model FPVDelivery7ChargedParked_bpink_pgreen_morange
+    {
+        mesh = fpv/variants/Delivery7Charged_props_pink,
+        texture = fpv/fpv_drone_pgreen_morange,
+        scale = 0.9,
+    }
+    model FPVDelivery7ChargedParked_bpink_pred_mblack
+    {
+        mesh = fpv/variants/Delivery7Charged_props_pink,
+        texture = fpv/fpv_drone_pred_mblack,
+        scale = 0.9,
+    }
+    model FPVDelivery7ChargedParked_bpink_pred_mgrey
+    {
+        mesh = fpv/variants/Delivery7Charged_props_pink,
+        texture = fpv/fpv_drone_pred_mgrey,
+        scale = 0.9,
+    }
+    model FPVDelivery7ChargedParked_bpink_pred_mwhite
+    {
+        mesh = fpv/variants/Delivery7Charged_props_pink,
+        texture = fpv/fpv_drone_pred_mwhite,
+        scale = 0.9,
+    }
+    model FPVDelivery7ChargedParked_bpink_pred_mblue
+    {
+        mesh = fpv/variants/Delivery7Charged_props_pink,
+        texture = fpv/fpv_drone_pred_mblue,
+        scale = 0.9,
+    }
+    model FPVDelivery7ChargedParked_bpink_pred_mgreen
+    {
+        mesh = fpv/variants/Delivery7Charged_props_pink,
+        texture = fpv/fpv_drone_pred_mgreen,
+        scale = 0.9,
+    }
+    model FPVDelivery7ChargedParked_bpink_pred_mred
+    {
+        mesh = fpv/variants/Delivery7Charged_props_pink,
+        texture = fpv/fpv_drone_pred_mred,
+        scale = 0.9,
+    }
+    model FPVDelivery7ChargedParked_bpink_pred_morange
+    {
+        mesh = fpv/variants/Delivery7Charged_props_pink,
+        texture = fpv/fpv_drone_pred_morange,
+        scale = 0.9,
+    }
+    model FPVDelivery7ChargedParked_bpink_porange_mblack
+    {
+        mesh = fpv/variants/Delivery7Charged_props_pink,
+        texture = fpv/fpv_drone_porange_mblack,
+        scale = 0.9,
+    }
+    model FPVDelivery7ChargedParked_bpink_porange_mgrey
+    {
+        mesh = fpv/variants/Delivery7Charged_props_pink,
+        texture = fpv/fpv_drone_porange_mgrey,
+        scale = 0.9,
+    }
+    model FPVDelivery7ChargedParked_bpink_porange_mwhite
+    {
+        mesh = fpv/variants/Delivery7Charged_props_pink,
+        texture = fpv/fpv_drone_porange_mwhite,
+        scale = 0.9,
+    }
+    model FPVDelivery7ChargedParked_bpink_porange_mblue
+    {
+        mesh = fpv/variants/Delivery7Charged_props_pink,
+        texture = fpv/fpv_drone_porange_mblue,
+        scale = 0.9,
+    }
+    model FPVDelivery7ChargedParked_bpink_porange_mgreen
+    {
+        mesh = fpv/variants/Delivery7Charged_props_pink,
+        texture = fpv/fpv_drone_porange_mgreen,
+        scale = 0.9,
+    }
+    model FPVDelivery7ChargedParked_bpink_porange_mred
+    {
+        mesh = fpv/variants/Delivery7Charged_props_pink,
+        texture = fpv/fpv_drone_porange_mred,
+        scale = 0.9,
+    }
+    model FPVDelivery7ChargedParked_bpink_porange_morange
+    {
+        mesh = fpv/variants/Delivery7Charged_props_pink,
+        texture = fpv/fpv_drone_porange_morange,
+        scale = 0.9,
+    }
+    model FPVDelivery7ChargedHeld_bblue
+    {
+        mesh = fpv/variants/Delivery7Charged_props_blue,
+        texture = fpv/fpv_drone,
+        scale = 0.9,
+        attachment Bip01_Prop2
+        {
+            offset = 0.0 0.0 0.0,
+            rotate = 0.0 0.0 0.0,
+        }
+    }
+    model FPVDelivery7ChargedHeld_bpink
+    {
+        mesh = fpv/variants/Delivery7Charged_props_pink,
+        texture = fpv/fpv_drone,
+        scale = 0.9,
+        attachment Bip01_Prop2
+        {
+            offset = 0.0 0.0 0.0,
+            rotate = 0.0 0.0 0.0,
+        }
     }
     model FPVDelivery7ChargedHeld_pblack_mblack
     {
@@ -11753,6 +15775,1084 @@ module Base
     model FPVDelivery7ChargedHeld_porange_morange
     {
         mesh = fpv/variants/Delivery7Charged_props,
+        texture = fpv/fpv_drone_porange_morange,
+        scale = 0.9,
+        attachment Bip01_Prop2
+        {
+            offset = 0.0 0.0 0.0,
+            rotate = 0.0 0.0 0.0,
+        }
+    }
+    model FPVDelivery7ChargedHeld_bblue_pblack_mblack
+    {
+        mesh = fpv/variants/Delivery7Charged_props_blue,
+        texture = fpv/fpv_drone_pblack_mblack,
+        scale = 0.9,
+        attachment Bip01_Prop2
+        {
+            offset = 0.0 0.0 0.0,
+            rotate = 0.0 0.0 0.0,
+        }
+    }
+    model FPVDelivery7ChargedHeld_bblue_pblack_mgrey
+    {
+        mesh = fpv/variants/Delivery7Charged_props_blue,
+        texture = fpv/fpv_drone_pblack_mgrey,
+        scale = 0.9,
+        attachment Bip01_Prop2
+        {
+            offset = 0.0 0.0 0.0,
+            rotate = 0.0 0.0 0.0,
+        }
+    }
+    model FPVDelivery7ChargedHeld_bblue_pblack_mwhite
+    {
+        mesh = fpv/variants/Delivery7Charged_props_blue,
+        texture = fpv/fpv_drone_pblack_mwhite,
+        scale = 0.9,
+        attachment Bip01_Prop2
+        {
+            offset = 0.0 0.0 0.0,
+            rotate = 0.0 0.0 0.0,
+        }
+    }
+    model FPVDelivery7ChargedHeld_bblue_pblack_mblue
+    {
+        mesh = fpv/variants/Delivery7Charged_props_blue,
+        texture = fpv/fpv_drone_pblack_mblue,
+        scale = 0.9,
+        attachment Bip01_Prop2
+        {
+            offset = 0.0 0.0 0.0,
+            rotate = 0.0 0.0 0.0,
+        }
+    }
+    model FPVDelivery7ChargedHeld_bblue_pblack_mgreen
+    {
+        mesh = fpv/variants/Delivery7Charged_props_blue,
+        texture = fpv/fpv_drone_pblack_mgreen,
+        scale = 0.9,
+        attachment Bip01_Prop2
+        {
+            offset = 0.0 0.0 0.0,
+            rotate = 0.0 0.0 0.0,
+        }
+    }
+    model FPVDelivery7ChargedHeld_bblue_pblack_mred
+    {
+        mesh = fpv/variants/Delivery7Charged_props_blue,
+        texture = fpv/fpv_drone_pblack_mred,
+        scale = 0.9,
+        attachment Bip01_Prop2
+        {
+            offset = 0.0 0.0 0.0,
+            rotate = 0.0 0.0 0.0,
+        }
+    }
+    model FPVDelivery7ChargedHeld_bblue_pblack_morange
+    {
+        mesh = fpv/variants/Delivery7Charged_props_blue,
+        texture = fpv/fpv_drone_pblack_morange,
+        scale = 0.9,
+        attachment Bip01_Prop2
+        {
+            offset = 0.0 0.0 0.0,
+            rotate = 0.0 0.0 0.0,
+        }
+    }
+    model FPVDelivery7ChargedHeld_bblue_pgrey_mblack
+    {
+        mesh = fpv/variants/Delivery7Charged_props_blue,
+        texture = fpv/fpv_drone_pgrey_mblack,
+        scale = 0.9,
+        attachment Bip01_Prop2
+        {
+            offset = 0.0 0.0 0.0,
+            rotate = 0.0 0.0 0.0,
+        }
+    }
+    model FPVDelivery7ChargedHeld_bblue_pgrey_mgrey
+    {
+        mesh = fpv/variants/Delivery7Charged_props_blue,
+        texture = fpv/fpv_drone_pgrey_mgrey,
+        scale = 0.9,
+        attachment Bip01_Prop2
+        {
+            offset = 0.0 0.0 0.0,
+            rotate = 0.0 0.0 0.0,
+        }
+    }
+    model FPVDelivery7ChargedHeld_bblue_pgrey_mwhite
+    {
+        mesh = fpv/variants/Delivery7Charged_props_blue,
+        texture = fpv/fpv_drone_pgrey_mwhite,
+        scale = 0.9,
+        attachment Bip01_Prop2
+        {
+            offset = 0.0 0.0 0.0,
+            rotate = 0.0 0.0 0.0,
+        }
+    }
+    model FPVDelivery7ChargedHeld_bblue_pgrey_mblue
+    {
+        mesh = fpv/variants/Delivery7Charged_props_blue,
+        texture = fpv/fpv_drone_pgrey_mblue,
+        scale = 0.9,
+        attachment Bip01_Prop2
+        {
+            offset = 0.0 0.0 0.0,
+            rotate = 0.0 0.0 0.0,
+        }
+    }
+    model FPVDelivery7ChargedHeld_bblue_pgrey_mgreen
+    {
+        mesh = fpv/variants/Delivery7Charged_props_blue,
+        texture = fpv/fpv_drone_pgrey_mgreen,
+        scale = 0.9,
+        attachment Bip01_Prop2
+        {
+            offset = 0.0 0.0 0.0,
+            rotate = 0.0 0.0 0.0,
+        }
+    }
+    model FPVDelivery7ChargedHeld_bblue_pgrey_mred
+    {
+        mesh = fpv/variants/Delivery7Charged_props_blue,
+        texture = fpv/fpv_drone_pgrey_mred,
+        scale = 0.9,
+        attachment Bip01_Prop2
+        {
+            offset = 0.0 0.0 0.0,
+            rotate = 0.0 0.0 0.0,
+        }
+    }
+    model FPVDelivery7ChargedHeld_bblue_pgrey_morange
+    {
+        mesh = fpv/variants/Delivery7Charged_props_blue,
+        texture = fpv/fpv_drone_pgrey_morange,
+        scale = 0.9,
+        attachment Bip01_Prop2
+        {
+            offset = 0.0 0.0 0.0,
+            rotate = 0.0 0.0 0.0,
+        }
+    }
+    model FPVDelivery7ChargedHeld_bblue_pwhite_mblack
+    {
+        mesh = fpv/variants/Delivery7Charged_props_blue,
+        texture = fpv/fpv_drone_pwhite_mblack,
+        scale = 0.9,
+        attachment Bip01_Prop2
+        {
+            offset = 0.0 0.0 0.0,
+            rotate = 0.0 0.0 0.0,
+        }
+    }
+    model FPVDelivery7ChargedHeld_bblue_pwhite_mgrey
+    {
+        mesh = fpv/variants/Delivery7Charged_props_blue,
+        texture = fpv/fpv_drone_pwhite_mgrey,
+        scale = 0.9,
+        attachment Bip01_Prop2
+        {
+            offset = 0.0 0.0 0.0,
+            rotate = 0.0 0.0 0.0,
+        }
+    }
+    model FPVDelivery7ChargedHeld_bblue_pwhite_mwhite
+    {
+        mesh = fpv/variants/Delivery7Charged_props_blue,
+        texture = fpv/fpv_drone_pwhite_mwhite,
+        scale = 0.9,
+        attachment Bip01_Prop2
+        {
+            offset = 0.0 0.0 0.0,
+            rotate = 0.0 0.0 0.0,
+        }
+    }
+    model FPVDelivery7ChargedHeld_bblue_pwhite_mblue
+    {
+        mesh = fpv/variants/Delivery7Charged_props_blue,
+        texture = fpv/fpv_drone_pwhite_mblue,
+        scale = 0.9,
+        attachment Bip01_Prop2
+        {
+            offset = 0.0 0.0 0.0,
+            rotate = 0.0 0.0 0.0,
+        }
+    }
+    model FPVDelivery7ChargedHeld_bblue_pwhite_mgreen
+    {
+        mesh = fpv/variants/Delivery7Charged_props_blue,
+        texture = fpv/fpv_drone_pwhite_mgreen,
+        scale = 0.9,
+        attachment Bip01_Prop2
+        {
+            offset = 0.0 0.0 0.0,
+            rotate = 0.0 0.0 0.0,
+        }
+    }
+    model FPVDelivery7ChargedHeld_bblue_pwhite_mred
+    {
+        mesh = fpv/variants/Delivery7Charged_props_blue,
+        texture = fpv/fpv_drone_pwhite_mred,
+        scale = 0.9,
+        attachment Bip01_Prop2
+        {
+            offset = 0.0 0.0 0.0,
+            rotate = 0.0 0.0 0.0,
+        }
+    }
+    model FPVDelivery7ChargedHeld_bblue_pwhite_morange
+    {
+        mesh = fpv/variants/Delivery7Charged_props_blue,
+        texture = fpv/fpv_drone_pwhite_morange,
+        scale = 0.9,
+        attachment Bip01_Prop2
+        {
+            offset = 0.0 0.0 0.0,
+            rotate = 0.0 0.0 0.0,
+        }
+    }
+    model FPVDelivery7ChargedHeld_bblue_pblue_mblack
+    {
+        mesh = fpv/variants/Delivery7Charged_props_blue,
+        texture = fpv/fpv_drone_pblue_mblack,
+        scale = 0.9,
+        attachment Bip01_Prop2
+        {
+            offset = 0.0 0.0 0.0,
+            rotate = 0.0 0.0 0.0,
+        }
+    }
+    model FPVDelivery7ChargedHeld_bblue_pblue_mgrey
+    {
+        mesh = fpv/variants/Delivery7Charged_props_blue,
+        texture = fpv/fpv_drone_pblue_mgrey,
+        scale = 0.9,
+        attachment Bip01_Prop2
+        {
+            offset = 0.0 0.0 0.0,
+            rotate = 0.0 0.0 0.0,
+        }
+    }
+    model FPVDelivery7ChargedHeld_bblue_pblue_mwhite
+    {
+        mesh = fpv/variants/Delivery7Charged_props_blue,
+        texture = fpv/fpv_drone_pblue_mwhite,
+        scale = 0.9,
+        attachment Bip01_Prop2
+        {
+            offset = 0.0 0.0 0.0,
+            rotate = 0.0 0.0 0.0,
+        }
+    }
+    model FPVDelivery7ChargedHeld_bblue_pblue_mblue
+    {
+        mesh = fpv/variants/Delivery7Charged_props_blue,
+        texture = fpv/fpv_drone_pblue_mblue,
+        scale = 0.9,
+        attachment Bip01_Prop2
+        {
+            offset = 0.0 0.0 0.0,
+            rotate = 0.0 0.0 0.0,
+        }
+    }
+    model FPVDelivery7ChargedHeld_bblue_pblue_mgreen
+    {
+        mesh = fpv/variants/Delivery7Charged_props_blue,
+        texture = fpv/fpv_drone_pblue_mgreen,
+        scale = 0.9,
+        attachment Bip01_Prop2
+        {
+            offset = 0.0 0.0 0.0,
+            rotate = 0.0 0.0 0.0,
+        }
+    }
+    model FPVDelivery7ChargedHeld_bblue_pblue_mred
+    {
+        mesh = fpv/variants/Delivery7Charged_props_blue,
+        texture = fpv/fpv_drone_pblue_mred,
+        scale = 0.9,
+        attachment Bip01_Prop2
+        {
+            offset = 0.0 0.0 0.0,
+            rotate = 0.0 0.0 0.0,
+        }
+    }
+    model FPVDelivery7ChargedHeld_bblue_pblue_morange
+    {
+        mesh = fpv/variants/Delivery7Charged_props_blue,
+        texture = fpv/fpv_drone_pblue_morange,
+        scale = 0.9,
+        attachment Bip01_Prop2
+        {
+            offset = 0.0 0.0 0.0,
+            rotate = 0.0 0.0 0.0,
+        }
+    }
+    model FPVDelivery7ChargedHeld_bblue_pgreen_mblack
+    {
+        mesh = fpv/variants/Delivery7Charged_props_blue,
+        texture = fpv/fpv_drone_pgreen_mblack,
+        scale = 0.9,
+        attachment Bip01_Prop2
+        {
+            offset = 0.0 0.0 0.0,
+            rotate = 0.0 0.0 0.0,
+        }
+    }
+    model FPVDelivery7ChargedHeld_bblue_pgreen_mgrey
+    {
+        mesh = fpv/variants/Delivery7Charged_props_blue,
+        texture = fpv/fpv_drone_pgreen_mgrey,
+        scale = 0.9,
+        attachment Bip01_Prop2
+        {
+            offset = 0.0 0.0 0.0,
+            rotate = 0.0 0.0 0.0,
+        }
+    }
+    model FPVDelivery7ChargedHeld_bblue_pgreen_mwhite
+    {
+        mesh = fpv/variants/Delivery7Charged_props_blue,
+        texture = fpv/fpv_drone_pgreen_mwhite,
+        scale = 0.9,
+        attachment Bip01_Prop2
+        {
+            offset = 0.0 0.0 0.0,
+            rotate = 0.0 0.0 0.0,
+        }
+    }
+    model FPVDelivery7ChargedHeld_bblue_pgreen_mblue
+    {
+        mesh = fpv/variants/Delivery7Charged_props_blue,
+        texture = fpv/fpv_drone_pgreen_mblue,
+        scale = 0.9,
+        attachment Bip01_Prop2
+        {
+            offset = 0.0 0.0 0.0,
+            rotate = 0.0 0.0 0.0,
+        }
+    }
+    model FPVDelivery7ChargedHeld_bblue_pgreen_mgreen
+    {
+        mesh = fpv/variants/Delivery7Charged_props_blue,
+        texture = fpv/fpv_drone_pgreen_mgreen,
+        scale = 0.9,
+        attachment Bip01_Prop2
+        {
+            offset = 0.0 0.0 0.0,
+            rotate = 0.0 0.0 0.0,
+        }
+    }
+    model FPVDelivery7ChargedHeld_bblue_pgreen_mred
+    {
+        mesh = fpv/variants/Delivery7Charged_props_blue,
+        texture = fpv/fpv_drone_pgreen_mred,
+        scale = 0.9,
+        attachment Bip01_Prop2
+        {
+            offset = 0.0 0.0 0.0,
+            rotate = 0.0 0.0 0.0,
+        }
+    }
+    model FPVDelivery7ChargedHeld_bblue_pgreen_morange
+    {
+        mesh = fpv/variants/Delivery7Charged_props_blue,
+        texture = fpv/fpv_drone_pgreen_morange,
+        scale = 0.9,
+        attachment Bip01_Prop2
+        {
+            offset = 0.0 0.0 0.0,
+            rotate = 0.0 0.0 0.0,
+        }
+    }
+    model FPVDelivery7ChargedHeld_bblue_pred_mblack
+    {
+        mesh = fpv/variants/Delivery7Charged_props_blue,
+        texture = fpv/fpv_drone_pred_mblack,
+        scale = 0.9,
+        attachment Bip01_Prop2
+        {
+            offset = 0.0 0.0 0.0,
+            rotate = 0.0 0.0 0.0,
+        }
+    }
+    model FPVDelivery7ChargedHeld_bblue_pred_mgrey
+    {
+        mesh = fpv/variants/Delivery7Charged_props_blue,
+        texture = fpv/fpv_drone_pred_mgrey,
+        scale = 0.9,
+        attachment Bip01_Prop2
+        {
+            offset = 0.0 0.0 0.0,
+            rotate = 0.0 0.0 0.0,
+        }
+    }
+    model FPVDelivery7ChargedHeld_bblue_pred_mwhite
+    {
+        mesh = fpv/variants/Delivery7Charged_props_blue,
+        texture = fpv/fpv_drone_pred_mwhite,
+        scale = 0.9,
+        attachment Bip01_Prop2
+        {
+            offset = 0.0 0.0 0.0,
+            rotate = 0.0 0.0 0.0,
+        }
+    }
+    model FPVDelivery7ChargedHeld_bblue_pred_mblue
+    {
+        mesh = fpv/variants/Delivery7Charged_props_blue,
+        texture = fpv/fpv_drone_pred_mblue,
+        scale = 0.9,
+        attachment Bip01_Prop2
+        {
+            offset = 0.0 0.0 0.0,
+            rotate = 0.0 0.0 0.0,
+        }
+    }
+    model FPVDelivery7ChargedHeld_bblue_pred_mgreen
+    {
+        mesh = fpv/variants/Delivery7Charged_props_blue,
+        texture = fpv/fpv_drone_pred_mgreen,
+        scale = 0.9,
+        attachment Bip01_Prop2
+        {
+            offset = 0.0 0.0 0.0,
+            rotate = 0.0 0.0 0.0,
+        }
+    }
+    model FPVDelivery7ChargedHeld_bblue_pred_mred
+    {
+        mesh = fpv/variants/Delivery7Charged_props_blue,
+        texture = fpv/fpv_drone_pred_mred,
+        scale = 0.9,
+        attachment Bip01_Prop2
+        {
+            offset = 0.0 0.0 0.0,
+            rotate = 0.0 0.0 0.0,
+        }
+    }
+    model FPVDelivery7ChargedHeld_bblue_pred_morange
+    {
+        mesh = fpv/variants/Delivery7Charged_props_blue,
+        texture = fpv/fpv_drone_pred_morange,
+        scale = 0.9,
+        attachment Bip01_Prop2
+        {
+            offset = 0.0 0.0 0.0,
+            rotate = 0.0 0.0 0.0,
+        }
+    }
+    model FPVDelivery7ChargedHeld_bblue_porange_mblack
+    {
+        mesh = fpv/variants/Delivery7Charged_props_blue,
+        texture = fpv/fpv_drone_porange_mblack,
+        scale = 0.9,
+        attachment Bip01_Prop2
+        {
+            offset = 0.0 0.0 0.0,
+            rotate = 0.0 0.0 0.0,
+        }
+    }
+    model FPVDelivery7ChargedHeld_bblue_porange_mgrey
+    {
+        mesh = fpv/variants/Delivery7Charged_props_blue,
+        texture = fpv/fpv_drone_porange_mgrey,
+        scale = 0.9,
+        attachment Bip01_Prop2
+        {
+            offset = 0.0 0.0 0.0,
+            rotate = 0.0 0.0 0.0,
+        }
+    }
+    model FPVDelivery7ChargedHeld_bblue_porange_mwhite
+    {
+        mesh = fpv/variants/Delivery7Charged_props_blue,
+        texture = fpv/fpv_drone_porange_mwhite,
+        scale = 0.9,
+        attachment Bip01_Prop2
+        {
+            offset = 0.0 0.0 0.0,
+            rotate = 0.0 0.0 0.0,
+        }
+    }
+    model FPVDelivery7ChargedHeld_bblue_porange_mblue
+    {
+        mesh = fpv/variants/Delivery7Charged_props_blue,
+        texture = fpv/fpv_drone_porange_mblue,
+        scale = 0.9,
+        attachment Bip01_Prop2
+        {
+            offset = 0.0 0.0 0.0,
+            rotate = 0.0 0.0 0.0,
+        }
+    }
+    model FPVDelivery7ChargedHeld_bblue_porange_mgreen
+    {
+        mesh = fpv/variants/Delivery7Charged_props_blue,
+        texture = fpv/fpv_drone_porange_mgreen,
+        scale = 0.9,
+        attachment Bip01_Prop2
+        {
+            offset = 0.0 0.0 0.0,
+            rotate = 0.0 0.0 0.0,
+        }
+    }
+    model FPVDelivery7ChargedHeld_bblue_porange_mred
+    {
+        mesh = fpv/variants/Delivery7Charged_props_blue,
+        texture = fpv/fpv_drone_porange_mred,
+        scale = 0.9,
+        attachment Bip01_Prop2
+        {
+            offset = 0.0 0.0 0.0,
+            rotate = 0.0 0.0 0.0,
+        }
+    }
+    model FPVDelivery7ChargedHeld_bblue_porange_morange
+    {
+        mesh = fpv/variants/Delivery7Charged_props_blue,
+        texture = fpv/fpv_drone_porange_morange,
+        scale = 0.9,
+        attachment Bip01_Prop2
+        {
+            offset = 0.0 0.0 0.0,
+            rotate = 0.0 0.0 0.0,
+        }
+    }
+    model FPVDelivery7ChargedHeld_bpink_pblack_mblack
+    {
+        mesh = fpv/variants/Delivery7Charged_props_pink,
+        texture = fpv/fpv_drone_pblack_mblack,
+        scale = 0.9,
+        attachment Bip01_Prop2
+        {
+            offset = 0.0 0.0 0.0,
+            rotate = 0.0 0.0 0.0,
+        }
+    }
+    model FPVDelivery7ChargedHeld_bpink_pblack_mgrey
+    {
+        mesh = fpv/variants/Delivery7Charged_props_pink,
+        texture = fpv/fpv_drone_pblack_mgrey,
+        scale = 0.9,
+        attachment Bip01_Prop2
+        {
+            offset = 0.0 0.0 0.0,
+            rotate = 0.0 0.0 0.0,
+        }
+    }
+    model FPVDelivery7ChargedHeld_bpink_pblack_mwhite
+    {
+        mesh = fpv/variants/Delivery7Charged_props_pink,
+        texture = fpv/fpv_drone_pblack_mwhite,
+        scale = 0.9,
+        attachment Bip01_Prop2
+        {
+            offset = 0.0 0.0 0.0,
+            rotate = 0.0 0.0 0.0,
+        }
+    }
+    model FPVDelivery7ChargedHeld_bpink_pblack_mblue
+    {
+        mesh = fpv/variants/Delivery7Charged_props_pink,
+        texture = fpv/fpv_drone_pblack_mblue,
+        scale = 0.9,
+        attachment Bip01_Prop2
+        {
+            offset = 0.0 0.0 0.0,
+            rotate = 0.0 0.0 0.0,
+        }
+    }
+    model FPVDelivery7ChargedHeld_bpink_pblack_mgreen
+    {
+        mesh = fpv/variants/Delivery7Charged_props_pink,
+        texture = fpv/fpv_drone_pblack_mgreen,
+        scale = 0.9,
+        attachment Bip01_Prop2
+        {
+            offset = 0.0 0.0 0.0,
+            rotate = 0.0 0.0 0.0,
+        }
+    }
+    model FPVDelivery7ChargedHeld_bpink_pblack_mred
+    {
+        mesh = fpv/variants/Delivery7Charged_props_pink,
+        texture = fpv/fpv_drone_pblack_mred,
+        scale = 0.9,
+        attachment Bip01_Prop2
+        {
+            offset = 0.0 0.0 0.0,
+            rotate = 0.0 0.0 0.0,
+        }
+    }
+    model FPVDelivery7ChargedHeld_bpink_pblack_morange
+    {
+        mesh = fpv/variants/Delivery7Charged_props_pink,
+        texture = fpv/fpv_drone_pblack_morange,
+        scale = 0.9,
+        attachment Bip01_Prop2
+        {
+            offset = 0.0 0.0 0.0,
+            rotate = 0.0 0.0 0.0,
+        }
+    }
+    model FPVDelivery7ChargedHeld_bpink_pgrey_mblack
+    {
+        mesh = fpv/variants/Delivery7Charged_props_pink,
+        texture = fpv/fpv_drone_pgrey_mblack,
+        scale = 0.9,
+        attachment Bip01_Prop2
+        {
+            offset = 0.0 0.0 0.0,
+            rotate = 0.0 0.0 0.0,
+        }
+    }
+    model FPVDelivery7ChargedHeld_bpink_pgrey_mgrey
+    {
+        mesh = fpv/variants/Delivery7Charged_props_pink,
+        texture = fpv/fpv_drone_pgrey_mgrey,
+        scale = 0.9,
+        attachment Bip01_Prop2
+        {
+            offset = 0.0 0.0 0.0,
+            rotate = 0.0 0.0 0.0,
+        }
+    }
+    model FPVDelivery7ChargedHeld_bpink_pgrey_mwhite
+    {
+        mesh = fpv/variants/Delivery7Charged_props_pink,
+        texture = fpv/fpv_drone_pgrey_mwhite,
+        scale = 0.9,
+        attachment Bip01_Prop2
+        {
+            offset = 0.0 0.0 0.0,
+            rotate = 0.0 0.0 0.0,
+        }
+    }
+    model FPVDelivery7ChargedHeld_bpink_pgrey_mblue
+    {
+        mesh = fpv/variants/Delivery7Charged_props_pink,
+        texture = fpv/fpv_drone_pgrey_mblue,
+        scale = 0.9,
+        attachment Bip01_Prop2
+        {
+            offset = 0.0 0.0 0.0,
+            rotate = 0.0 0.0 0.0,
+        }
+    }
+    model FPVDelivery7ChargedHeld_bpink_pgrey_mgreen
+    {
+        mesh = fpv/variants/Delivery7Charged_props_pink,
+        texture = fpv/fpv_drone_pgrey_mgreen,
+        scale = 0.9,
+        attachment Bip01_Prop2
+        {
+            offset = 0.0 0.0 0.0,
+            rotate = 0.0 0.0 0.0,
+        }
+    }
+    model FPVDelivery7ChargedHeld_bpink_pgrey_mred
+    {
+        mesh = fpv/variants/Delivery7Charged_props_pink,
+        texture = fpv/fpv_drone_pgrey_mred,
+        scale = 0.9,
+        attachment Bip01_Prop2
+        {
+            offset = 0.0 0.0 0.0,
+            rotate = 0.0 0.0 0.0,
+        }
+    }
+    model FPVDelivery7ChargedHeld_bpink_pgrey_morange
+    {
+        mesh = fpv/variants/Delivery7Charged_props_pink,
+        texture = fpv/fpv_drone_pgrey_morange,
+        scale = 0.9,
+        attachment Bip01_Prop2
+        {
+            offset = 0.0 0.0 0.0,
+            rotate = 0.0 0.0 0.0,
+        }
+    }
+    model FPVDelivery7ChargedHeld_bpink_pwhite_mblack
+    {
+        mesh = fpv/variants/Delivery7Charged_props_pink,
+        texture = fpv/fpv_drone_pwhite_mblack,
+        scale = 0.9,
+        attachment Bip01_Prop2
+        {
+            offset = 0.0 0.0 0.0,
+            rotate = 0.0 0.0 0.0,
+        }
+    }
+    model FPVDelivery7ChargedHeld_bpink_pwhite_mgrey
+    {
+        mesh = fpv/variants/Delivery7Charged_props_pink,
+        texture = fpv/fpv_drone_pwhite_mgrey,
+        scale = 0.9,
+        attachment Bip01_Prop2
+        {
+            offset = 0.0 0.0 0.0,
+            rotate = 0.0 0.0 0.0,
+        }
+    }
+    model FPVDelivery7ChargedHeld_bpink_pwhite_mwhite
+    {
+        mesh = fpv/variants/Delivery7Charged_props_pink,
+        texture = fpv/fpv_drone_pwhite_mwhite,
+        scale = 0.9,
+        attachment Bip01_Prop2
+        {
+            offset = 0.0 0.0 0.0,
+            rotate = 0.0 0.0 0.0,
+        }
+    }
+    model FPVDelivery7ChargedHeld_bpink_pwhite_mblue
+    {
+        mesh = fpv/variants/Delivery7Charged_props_pink,
+        texture = fpv/fpv_drone_pwhite_mblue,
+        scale = 0.9,
+        attachment Bip01_Prop2
+        {
+            offset = 0.0 0.0 0.0,
+            rotate = 0.0 0.0 0.0,
+        }
+    }
+    model FPVDelivery7ChargedHeld_bpink_pwhite_mgreen
+    {
+        mesh = fpv/variants/Delivery7Charged_props_pink,
+        texture = fpv/fpv_drone_pwhite_mgreen,
+        scale = 0.9,
+        attachment Bip01_Prop2
+        {
+            offset = 0.0 0.0 0.0,
+            rotate = 0.0 0.0 0.0,
+        }
+    }
+    model FPVDelivery7ChargedHeld_bpink_pwhite_mred
+    {
+        mesh = fpv/variants/Delivery7Charged_props_pink,
+        texture = fpv/fpv_drone_pwhite_mred,
+        scale = 0.9,
+        attachment Bip01_Prop2
+        {
+            offset = 0.0 0.0 0.0,
+            rotate = 0.0 0.0 0.0,
+        }
+    }
+    model FPVDelivery7ChargedHeld_bpink_pwhite_morange
+    {
+        mesh = fpv/variants/Delivery7Charged_props_pink,
+        texture = fpv/fpv_drone_pwhite_morange,
+        scale = 0.9,
+        attachment Bip01_Prop2
+        {
+            offset = 0.0 0.0 0.0,
+            rotate = 0.0 0.0 0.0,
+        }
+    }
+    model FPVDelivery7ChargedHeld_bpink_pblue_mblack
+    {
+        mesh = fpv/variants/Delivery7Charged_props_pink,
+        texture = fpv/fpv_drone_pblue_mblack,
+        scale = 0.9,
+        attachment Bip01_Prop2
+        {
+            offset = 0.0 0.0 0.0,
+            rotate = 0.0 0.0 0.0,
+        }
+    }
+    model FPVDelivery7ChargedHeld_bpink_pblue_mgrey
+    {
+        mesh = fpv/variants/Delivery7Charged_props_pink,
+        texture = fpv/fpv_drone_pblue_mgrey,
+        scale = 0.9,
+        attachment Bip01_Prop2
+        {
+            offset = 0.0 0.0 0.0,
+            rotate = 0.0 0.0 0.0,
+        }
+    }
+    model FPVDelivery7ChargedHeld_bpink_pblue_mwhite
+    {
+        mesh = fpv/variants/Delivery7Charged_props_pink,
+        texture = fpv/fpv_drone_pblue_mwhite,
+        scale = 0.9,
+        attachment Bip01_Prop2
+        {
+            offset = 0.0 0.0 0.0,
+            rotate = 0.0 0.0 0.0,
+        }
+    }
+    model FPVDelivery7ChargedHeld_bpink_pblue_mblue
+    {
+        mesh = fpv/variants/Delivery7Charged_props_pink,
+        texture = fpv/fpv_drone_pblue_mblue,
+        scale = 0.9,
+        attachment Bip01_Prop2
+        {
+            offset = 0.0 0.0 0.0,
+            rotate = 0.0 0.0 0.0,
+        }
+    }
+    model FPVDelivery7ChargedHeld_bpink_pblue_mgreen
+    {
+        mesh = fpv/variants/Delivery7Charged_props_pink,
+        texture = fpv/fpv_drone_pblue_mgreen,
+        scale = 0.9,
+        attachment Bip01_Prop2
+        {
+            offset = 0.0 0.0 0.0,
+            rotate = 0.0 0.0 0.0,
+        }
+    }
+    model FPVDelivery7ChargedHeld_bpink_pblue_mred
+    {
+        mesh = fpv/variants/Delivery7Charged_props_pink,
+        texture = fpv/fpv_drone_pblue_mred,
+        scale = 0.9,
+        attachment Bip01_Prop2
+        {
+            offset = 0.0 0.0 0.0,
+            rotate = 0.0 0.0 0.0,
+        }
+    }
+    model FPVDelivery7ChargedHeld_bpink_pblue_morange
+    {
+        mesh = fpv/variants/Delivery7Charged_props_pink,
+        texture = fpv/fpv_drone_pblue_morange,
+        scale = 0.9,
+        attachment Bip01_Prop2
+        {
+            offset = 0.0 0.0 0.0,
+            rotate = 0.0 0.0 0.0,
+        }
+    }
+    model FPVDelivery7ChargedHeld_bpink_pgreen_mblack
+    {
+        mesh = fpv/variants/Delivery7Charged_props_pink,
+        texture = fpv/fpv_drone_pgreen_mblack,
+        scale = 0.9,
+        attachment Bip01_Prop2
+        {
+            offset = 0.0 0.0 0.0,
+            rotate = 0.0 0.0 0.0,
+        }
+    }
+    model FPVDelivery7ChargedHeld_bpink_pgreen_mgrey
+    {
+        mesh = fpv/variants/Delivery7Charged_props_pink,
+        texture = fpv/fpv_drone_pgreen_mgrey,
+        scale = 0.9,
+        attachment Bip01_Prop2
+        {
+            offset = 0.0 0.0 0.0,
+            rotate = 0.0 0.0 0.0,
+        }
+    }
+    model FPVDelivery7ChargedHeld_bpink_pgreen_mwhite
+    {
+        mesh = fpv/variants/Delivery7Charged_props_pink,
+        texture = fpv/fpv_drone_pgreen_mwhite,
+        scale = 0.9,
+        attachment Bip01_Prop2
+        {
+            offset = 0.0 0.0 0.0,
+            rotate = 0.0 0.0 0.0,
+        }
+    }
+    model FPVDelivery7ChargedHeld_bpink_pgreen_mblue
+    {
+        mesh = fpv/variants/Delivery7Charged_props_pink,
+        texture = fpv/fpv_drone_pgreen_mblue,
+        scale = 0.9,
+        attachment Bip01_Prop2
+        {
+            offset = 0.0 0.0 0.0,
+            rotate = 0.0 0.0 0.0,
+        }
+    }
+    model FPVDelivery7ChargedHeld_bpink_pgreen_mgreen
+    {
+        mesh = fpv/variants/Delivery7Charged_props_pink,
+        texture = fpv/fpv_drone_pgreen_mgreen,
+        scale = 0.9,
+        attachment Bip01_Prop2
+        {
+            offset = 0.0 0.0 0.0,
+            rotate = 0.0 0.0 0.0,
+        }
+    }
+    model FPVDelivery7ChargedHeld_bpink_pgreen_mred
+    {
+        mesh = fpv/variants/Delivery7Charged_props_pink,
+        texture = fpv/fpv_drone_pgreen_mred,
+        scale = 0.9,
+        attachment Bip01_Prop2
+        {
+            offset = 0.0 0.0 0.0,
+            rotate = 0.0 0.0 0.0,
+        }
+    }
+    model FPVDelivery7ChargedHeld_bpink_pgreen_morange
+    {
+        mesh = fpv/variants/Delivery7Charged_props_pink,
+        texture = fpv/fpv_drone_pgreen_morange,
+        scale = 0.9,
+        attachment Bip01_Prop2
+        {
+            offset = 0.0 0.0 0.0,
+            rotate = 0.0 0.0 0.0,
+        }
+    }
+    model FPVDelivery7ChargedHeld_bpink_pred_mblack
+    {
+        mesh = fpv/variants/Delivery7Charged_props_pink,
+        texture = fpv/fpv_drone_pred_mblack,
+        scale = 0.9,
+        attachment Bip01_Prop2
+        {
+            offset = 0.0 0.0 0.0,
+            rotate = 0.0 0.0 0.0,
+        }
+    }
+    model FPVDelivery7ChargedHeld_bpink_pred_mgrey
+    {
+        mesh = fpv/variants/Delivery7Charged_props_pink,
+        texture = fpv/fpv_drone_pred_mgrey,
+        scale = 0.9,
+        attachment Bip01_Prop2
+        {
+            offset = 0.0 0.0 0.0,
+            rotate = 0.0 0.0 0.0,
+        }
+    }
+    model FPVDelivery7ChargedHeld_bpink_pred_mwhite
+    {
+        mesh = fpv/variants/Delivery7Charged_props_pink,
+        texture = fpv/fpv_drone_pred_mwhite,
+        scale = 0.9,
+        attachment Bip01_Prop2
+        {
+            offset = 0.0 0.0 0.0,
+            rotate = 0.0 0.0 0.0,
+        }
+    }
+    model FPVDelivery7ChargedHeld_bpink_pred_mblue
+    {
+        mesh = fpv/variants/Delivery7Charged_props_pink,
+        texture = fpv/fpv_drone_pred_mblue,
+        scale = 0.9,
+        attachment Bip01_Prop2
+        {
+            offset = 0.0 0.0 0.0,
+            rotate = 0.0 0.0 0.0,
+        }
+    }
+    model FPVDelivery7ChargedHeld_bpink_pred_mgreen
+    {
+        mesh = fpv/variants/Delivery7Charged_props_pink,
+        texture = fpv/fpv_drone_pred_mgreen,
+        scale = 0.9,
+        attachment Bip01_Prop2
+        {
+            offset = 0.0 0.0 0.0,
+            rotate = 0.0 0.0 0.0,
+        }
+    }
+    model FPVDelivery7ChargedHeld_bpink_pred_mred
+    {
+        mesh = fpv/variants/Delivery7Charged_props_pink,
+        texture = fpv/fpv_drone_pred_mred,
+        scale = 0.9,
+        attachment Bip01_Prop2
+        {
+            offset = 0.0 0.0 0.0,
+            rotate = 0.0 0.0 0.0,
+        }
+    }
+    model FPVDelivery7ChargedHeld_bpink_pred_morange
+    {
+        mesh = fpv/variants/Delivery7Charged_props_pink,
+        texture = fpv/fpv_drone_pred_morange,
+        scale = 0.9,
+        attachment Bip01_Prop2
+        {
+            offset = 0.0 0.0 0.0,
+            rotate = 0.0 0.0 0.0,
+        }
+    }
+    model FPVDelivery7ChargedHeld_bpink_porange_mblack
+    {
+        mesh = fpv/variants/Delivery7Charged_props_pink,
+        texture = fpv/fpv_drone_porange_mblack,
+        scale = 0.9,
+        attachment Bip01_Prop2
+        {
+            offset = 0.0 0.0 0.0,
+            rotate = 0.0 0.0 0.0,
+        }
+    }
+    model FPVDelivery7ChargedHeld_bpink_porange_mgrey
+    {
+        mesh = fpv/variants/Delivery7Charged_props_pink,
+        texture = fpv/fpv_drone_porange_mgrey,
+        scale = 0.9,
+        attachment Bip01_Prop2
+        {
+            offset = 0.0 0.0 0.0,
+            rotate = 0.0 0.0 0.0,
+        }
+    }
+    model FPVDelivery7ChargedHeld_bpink_porange_mwhite
+    {
+        mesh = fpv/variants/Delivery7Charged_props_pink,
+        texture = fpv/fpv_drone_porange_mwhite,
+        scale = 0.9,
+        attachment Bip01_Prop2
+        {
+            offset = 0.0 0.0 0.0,
+            rotate = 0.0 0.0 0.0,
+        }
+    }
+    model FPVDelivery7ChargedHeld_bpink_porange_mblue
+    {
+        mesh = fpv/variants/Delivery7Charged_props_pink,
+        texture = fpv/fpv_drone_porange_mblue,
+        scale = 0.9,
+        attachment Bip01_Prop2
+        {
+            offset = 0.0 0.0 0.0,
+            rotate = 0.0 0.0 0.0,
+        }
+    }
+    model FPVDelivery7ChargedHeld_bpink_porange_mgreen
+    {
+        mesh = fpv/variants/Delivery7Charged_props_pink,
+        texture = fpv/fpv_drone_porange_mgreen,
+        scale = 0.9,
+        attachment Bip01_Prop2
+        {
+            offset = 0.0 0.0 0.0,
+            rotate = 0.0 0.0 0.0,
+        }
+    }
+    model FPVDelivery7ChargedHeld_bpink_porange_mred
+    {
+        mesh = fpv/variants/Delivery7Charged_props_pink,
+        texture = fpv/fpv_drone_porange_mred,
+        scale = 0.9,
+        attachment Bip01_Prop2
+        {
+            offset = 0.0 0.0 0.0,
+            rotate = 0.0 0.0 0.0,
+        }
+    }
+    model FPVDelivery7ChargedHeld_bpink_porange_morange
+    {
+        mesh = fpv/variants/Delivery7Charged_props_pink,
         texture = fpv/fpv_drone_porange_morange,
         scale = 0.9,
         attachment Bip01_Prop2

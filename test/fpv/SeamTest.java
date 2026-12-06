@@ -414,6 +414,21 @@ public final class SeamTest {
                 for (String m : colours) { tails++; if (!models.contains(n + "_p" + p + "_m" + m)) missing.add("model " + n + "_p" + p + "_m" + m); }
         seen += tails;
         check(drones.size() + " drones and " + (painted.size() - 2 * drones.size()) + " on bags in all 49 colours", drones.size() >= 9 && tails > 1000);
+        // A Delivery in a blue or pink lunchbox (DVD 06.12.2026): <model>_b<body>, then the 49 again.
+        int boxes = 0;
+        for (String d : drones) {
+            if (!d.startsWith("FPVDelivery7")) continue;
+            for (String where : new String[] { "Parked", "Held" })
+                for (String b : new String[] { "_bblue", "_bpink" }) {
+                    String n = d + where + b;
+                    boxes++;
+                    if (!models.contains(n)) missing.add("model " + n);
+                    for (String p : colours)
+                        for (String m : colours) if (!models.contains(n + "_p" + p + "_m" + m)) missing.add("model " + n + "_p" + p + "_m" + m);
+                }
+        }
+        seen += boxes;
+        check(boxes + " Delivery models in a blue and a pink lunchbox, and in all 49 colours each", boxes == 12);
         check(seen + " models, textures, worn things and items are named and all there"
                 + (missing.isEmpty() ? "" : " - MISSING " + missing), missing.isEmpty() && seen > 60);
     }

@@ -25,11 +25,28 @@ FPVLooks.DRONES = { ["Base.FPVBleatley"] = true, ["Base.FPVTablas"] = true, ["Ba
 --- Paint it: what = "prop" or "motor", color one of COLORS or nil for the factory look.
 function FPVLooks.paint(drone, what, color)
     local md = drone:getModData()
-    if what == "prop" then md.fpvPropColor = color else md.fpvMotorColor = color end
+    if what == "prop" then md.fpvPropColor = color
+    elseif what == "body" then md.fpvBodyColor = color
+    else md.fpvMotorColor = color end
     if FPVDrone.dress then FPVDrone.dress(drone) end
 end
 
 local function colorName(c) return getText("UI_FPV_Color_" .. c) end
+
+--- The Delivery's body is a lunchbox, and the game has three (DVD 06.12.2026): green, which it is
+--- made as, blue and pink. Green is nil, the factory look.
+FPVLooks.BODIES = { "blue", "pink" }
+
+local function bodyMenu(context, parent, drone, now)
+    local sub = ISContextMenu:getNew(context)
+    context:addSubMenu(parent, sub)
+    local green = sub:addOption(getText("UI_FPV_Body_green"), drone, FPVLooks.paint, "body", nil)
+    if now == nil then green.notAvailable = true end
+    for _, c in ipairs(FPVLooks.BODIES) do
+        local o = sub:addOption(getText("UI_FPV_Body_" .. c), drone, FPVLooks.paint, "body", c)
+        if c == now then o.notAvailable = true end
+    end
+end
 
 local function colorMenu(context, parent, drone, what, now)
     local sub = ISContextMenu:getNew(context)
@@ -53,6 +70,10 @@ function FPVLooks.droneMenu(context, drone)
     local motors = sub:addOption(getText("UI_FPV_LooksMotors", md.fpvMotorColor and colorName(md.fpvMotorColor)
             or getText("UI_FPV_LooksFactory")), nil, nil)
     colorMenu(sub, motors, drone, "motor", md.fpvMotorColor)
+    if drone:getFullType() == "Base.FPVDelivery7" then
+        local body = sub:addOption(getText("UI_FPV_LooksBody", getText("UI_FPV_Body_" .. (md.fpvBodyColor or "green"))), nil, nil)
+        bodyMenu(sub, body, drone, md.fpvBodyColor)
+    end
 end
 
 function FPVLooks.inventoryMenu(playerNum, context, items)

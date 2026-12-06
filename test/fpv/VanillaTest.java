@@ -72,6 +72,35 @@ public final class VanillaTest {
         boolean within = true;
         for (int k = 0; k < 3; k++) within &= lo[k] > blo[k] && hi[k] < bhi[k] && hi[k] - lo[k] > 0.02;
         check("the lunchbox sticker is a cover on the Delivery's body, its picture on it", inPicture && within);
+        // Blue and pink (DVD 06.12.2026): the game's two other lunchboxes are there, their sticker
+        // has the green one's shape, and the body in them is the same body with only its lid's
+        // picture elsewhere - the modeller's 48 faces.
+        // The modeller's squares on the 512 atlas: blue at x 330, pink at 360, 29 x 22 from y 441.
+        Map<String, Integer> square = Map.of("blue", 330, "pink", 360);
+        for (String c : new String[] { "blue", "pink" }) {
+            check("the game's " + c + " lunchbox picture is there", new File(game, Vanilla.LIDS.get(c)).isFile());
+            for (String shape : new String[] { "body", "open" }) {
+                float[] mine = parts.get("delivery7." + shape + "_" + c), green = parts.get("delivery7." + shape);
+                int moved = 0;
+                boolean same = mine != null && mine.length == green.length, onSquare = true;
+                for (int i = 0; same && i < mine.length; i += 8) {
+                    for (int k = 0; k < 6; k++) same &= mine[i + k] == green[i + k];
+                    if (mine[i + 6] == green[i + 6] && mine[i + 7] == green[i + 7]) continue;
+                    moved++;
+                    double x = mine[i + 6] * 512, y = mine[i + 7] * 512;
+                    onSquare &= x >= square.get(c) - 0.5 && x <= square.get(c) + 29.5 && y >= 440.5 && y <= 463.5;
+                }
+                check("the Delivery's " + shape + " in " + c + " is the green one, its lid on the " + c + " square, "
+                        + moved / 3 + " triangles", same && onSquare && moved >= 3 * 48);
+            }
+        }
+        float[] box = parts.get("delivery7.lid_box");
+        boolean boxIn = box != null && box.length == lid.length;
+        for (int i = 0; boxIn && i < box.length; i += 8) {
+            for (int k = 0; k < 3; k++) boxIn &= Math.abs(box[i + k] - lid[i + k]) < 1e-4;
+            boxIn &= box[i + 6] >= 0 && box[i + 6] <= 1 && box[i + 7] >= 0 && box[i + 7] <= 1;
+        }
+        check("the blue and pink lunchboxes' sticker sits where the green one's does, its picture on it", boxIn);
         System.out.println("VanillaTest: " + checks + " checks passed");
     }
 

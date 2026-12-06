@@ -18,6 +18,10 @@ LOOKS = ['FPVBleatley', 'FPVBleatleyKamikaze', 'FPVBleatleyBare', 'FPVTablas', '
          'FPVPillBody', 'FPVPillBodyBare', 'FPVDelivery7', 'FPVDelivery7Bare',
          'FPVDelivery7Charged']
 WANTED = set(l + s for l in LOOKS for s in ('Parked', 'Held'))
+# The Delivery's lunchbox in the game's other two colours (DVD 06.12.2026): the modeller's
+# <mesh>_<body> has the lid's UV on that colour's square of the same atlas. <model>_b<body>, then
+# the propeller and motor colours after it, as FPVDrone.colorTail names them.
+BODIES = ['blue', 'pink']
 
 
 def blocks():
@@ -40,11 +44,20 @@ def main():
         atlas = 'fpv/fpv_back' if back else 'fpv/fpv_drone'
         if ('texture = %s,' % atlas) not in body:
             continue
-        for p in COLORS:
-            for m in COLORS:
-                b = body.replace('texture = %s,' % atlas, 'texture = %s_p%s_m%s,' % (atlas, p, m))
-                out.append('    model %s_p%s_m%s\n    {%s    }' % (name, p, m, b))
+        shapes = [(name, body)]
+        if name.startswith('FPVDelivery7'):
+            for c in BODIES:
+                own, n = re.subn(r'(mesh = fpv/variants/\w+),', r'\1_%s,' % c, body)
+                assert n == 1, name
+                out.append('    model %s_b%s\n    {%s    }' % (name, c, own))
                 made += 1
+                shapes.append(('%s_b%s' % (name, c), own))
+        for shape, b0 in shapes:
+            for p in COLORS:
+                for m in COLORS:
+                    b = b0.replace('texture = %s,' % atlas, 'texture = %s_p%s_m%s,' % (atlas, p, m))
+                    out.append('    model %s_p%s_m%s\n    {%s    }' % (shape, p, m, b))
+                    made += 1
     out.append('}')
     io.open(os.path.join(SCRIPTS, 'FPVDrone_looks.txt'), 'w', encoding='utf-8', newline='\n').write('\n'.join(out) + '\n')
     print('wrote', made, 'models')

@@ -518,6 +518,17 @@ public final class LuaSmokeTest {
                 + "FPVLooks.paint(drone, 'motor', nil) local factory = floor == 'FPVTablasParked' "
                 + "__looks = (offered and red and painted and half and factory) and 1 or 0 if __looks == 0 then print('looks:', #names, offered, red, painted, half, factory, floor) end", "looks");
         check("the Looks menu offers seven colours and the factory look for propellers and motors, and the drone wears them", is("__looks", 1));
+        // The Delivery's lunchbox, green, blue or pink (DVD 06.12.2026): offered on it alone, and worn.
+        run("local md = {} local floor, flies local drone = { getFullType = function() return 'Base.FPVDelivery7' end, getModData = function() return md end, "
+                + "  setWorldStaticModel = function(_, m) floor = m end, setStaticModel = function() end } "
+                + "local names = {} local function menu() local m = {} m.addOption = function(_, name) local o = { name = name } names[#names + 1] = name return o end "
+                + "  m.addSubMenu = function() end return m end ISContextMenu = { getNew = function() return menu() end } "
+                + "FPVLooks.droneMenu(menu(), drone) local offered = #names == 3 + 2 * 8 + 1 + 3 "
+                + "FPVLooks.paint(drone, 'body', 'pink') local pink = floor == 'FPVDelivery7Parked_bpink' "
+                + "FPVLooks.paint(drone, 'prop', 'red') local both = floor == 'FPVDelivery7Parked_bpink_pred_mgrey' "
+                + "FPVLooks.paint(drone, 'body', nil) local green = floor == 'FPVDelivery7Parked_pred_mgrey' "
+                + "__box = (offered and pink and both and green) and 1 or 0 if __box == 0 then print('box:', #names, offered, pink, both, green, floor) end", "box");
+        check("a Delivery's lunchbox is green, blue or pink from the Looks menu, and the drone wears it", is("__box", 1));
         // The crafts (DVD 28.11.2026): put together without a pack; taken apart, the pack with what
         // was left in it and the charge taped on go to the pilot. And the loot goes into the lists.
         run("local function drain(t) local it, md = { delta = 1 }, {} it.getFullType = function() return t end it.getModData = function() return md end "

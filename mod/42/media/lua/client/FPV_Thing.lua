@@ -287,7 +287,7 @@ local function become(item)
     FPVDrone.flyingType = string.gsub(item:getFullType(), "^Base%.", "")
     -- Its colours, from the Looks menu (FPV_Looks.lua).
     local md = item:getModData()
-    pcall(function() FPVDroneJ.looks(md.fpvPropColor or "", md.fpvMotorColor or "") end)
+    pcall(function() FPVDroneJ.looks(md.fpvPropColor or "", md.fpvMotorColor or "", md.fpvBodyColor or "") end)
     local key = KINDS[item:getFullType()]
     pcall(FPVDrone.restoreCamera, getPlayer(), key)
     if key == FPVDrone.flownAs then return end
@@ -355,10 +355,13 @@ end
 
 --- The colours from the Looks menu as a model name's tail (tools/looks.py made the models):
 --- "" for the factory look, else _p<propellers>_m<motors>; one left at factory is black or grey.
+--- A Delivery in another lunchbox has _b<body> first (DVD 06.12.2026, tools/looks.py).
 function FPVDrone.colorTail(item)
     local md = item and item:getModData()
-    if not md or (not md.fpvPropColor and not md.fpvMotorColor) then return "" end
-    return "_p" .. (md.fpvPropColor or "black") .. "_m" .. (md.fpvMotorColor or "grey")
+    if not md then return "" end
+    local body = md.fpvBodyColor and ("_b" .. md.fpvBodyColor) or ""
+    if not md.fpvPropColor and not md.fpvMotorColor then return body end
+    return body .. "_p" .. (md.fpvPropColor or "black") .. "_m" .. (md.fpvMotorColor or "grey")
 end
 
 function FPVDrone.dress(item)

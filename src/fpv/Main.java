@@ -34,10 +34,10 @@ public final class Main {
      * and a version that lies is worse than no version at all.
      */
     /** Series and build count, written here by build.ps1. Do not edit by hand. */
-    public static final String VERSION = "0.5.348";
+    public static final String VERSION = "0.5.349";
 
     /** The commit it was built from, with a + if the working copy had changes. */
-    public static final String BUILD = "5dc4e36+";
+    public static final String BUILD = "928df04+";
     private static boolean attached;
 
     public static void main(String[] args) {
@@ -320,12 +320,14 @@ public final class Main {
         try { Drone.hang((int) Math.round(num(kind))); } catch (Throwable t) { error("hang", t); }
     }
 
-    /** The drone's looks, from its Looks menu: the propellers' colour, "" for the factory look. */
-    public static void looks(Object prop, Object motor) {
+    /** The drone's looks, from its Looks menu: propellers, motors and a Delivery's lunchbox, "" for the factory look. */
+    public static void looks(Object prop, Object motor, Object body) {
         try {
             String p = prop == null ? "" : prop.toString(), m = motor == null ? "" : motor.toString();
+            String b = body == null ? "" : body.toString();
             Airframe.propColour = p.isEmpty() ? null : p;
             Airframe.motorColour = m.isEmpty() ? null : m;
+            Airframe.bodyColour = b.isEmpty() ? null : b;
         } catch (Throwable t) { error("looks", t); }
     }
 
