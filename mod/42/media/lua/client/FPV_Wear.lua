@@ -45,7 +45,15 @@ local function goggles(p, down)
     else FPVWear.swap(p, "Base.FPVGogglesDown", "Base.FPVGoggles") end
 end
 
+--- Crouched at the radio (DVD 06.12.2026, the modeller's _sneak clips): the body leans 35 degrees
+--- and the hands stay upright before the chest, so a transmitter on the strap - fixed to the
+--- spine - was down at the hips and the arms went round behind to it. Crouched, the worn one is
+--- taken off and the one in the hands is drawn on Bip01_Prop1, where the clips hold it.
+--- { item = the worn one taken off, held = whether it is the one in the hands } while it lasts.
+local low
+
 local function radio(p, held)
+    if low then low.held = held return end
     if held then FPVWear.swap(p, "Base.FPVController", "Base.FPVControllerHeld")
     else FPVWear.swap(p, "Base.FPVControllerHeld", "Base.FPVController") end
 end
@@ -99,6 +107,7 @@ end
 
 function ISFPVPilot:onPart()
     self.part, self.until_ = "on", getTimestampMs() + 2300
+    self.lowHand = false
     pcall(function() self:setOverrideHandModels(nil, nil) end)
     self:setActionAnim("FPV_Start")
 end
@@ -114,6 +123,7 @@ end
 function ISFPVPilot:letGo()
     if self.gone then return end
     self.gone = true
+    self.lowHand = false
     pcall(function() self:setOverrideHandModels(nil, nil) end)
     -- Up it goes, and the picture stays the character's until the goggles come down: put it down,
     -- take the radio, goggles on, and the camera is in the drone (DVD 05.12.2026). The goggles
@@ -139,6 +149,7 @@ end
 
 function ISFPVPilot:update()
     local now, flying = getTimestampMs(), FPVDroneJ.flying()
+    pcall(self.crouch, self)
     if self.part == "first" and now >= self.until_ then
         goggles(self.character, true)
         self:launchClip()
@@ -161,7 +172,40 @@ function ISFPVPilot:update()
     end
 end
 
+--- Up again: the worn one back on, as it now is - on the strap or in the hands.
+local function standUp(p)
+    if not low then return end
+    local l = low
+    low = nil
+    p:setWornItem(l.item:getBodyLocation(), l.item)
+    radio(p, l.held)
+    triggerEvent("OnClothingUpdated", p)
+end
+
+--- Each tick of the action: crouched or not, and the transmitter where the hands are.
+function ISFPVPilot:crouch()
+    local p = self.character
+    local want = p:isSneaking() and (self.part == "on" or self.part == "flying" or self.part == "off")
+    if want and not low then
+        local item = FPVWear.worn(p, "Base.FPVControllerHeld") or FPVWear.worn(p, "Base.FPVController")
+        if not item then return end
+        low = { item = item, held = item:getFullType() == "Base.FPVControllerHeld" }
+        p:removeWornItem(item, false)
+        triggerEvent("OnClothingUpdated", p)
+    elseif not want and low then
+        standUp(p)
+        self.lowHand = false
+        pcall(function() self:setOverrideHandModels(nil, nil) end)
+    end
+    -- Again whenever something else emptied the hands (onPart, letGo).
+    if low and not self.lowHand then
+        self.lowHand = true
+        pcall(function() self:setOverrideHandModelsString("FPVControllerHand", nil) end)
+    end
+end
+
 local function undressed(p)
+    standUp(p)
     goggles(p, false)
     radio(p, false)
 end

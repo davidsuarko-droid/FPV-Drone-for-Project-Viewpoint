@@ -518,6 +518,19 @@ public final class LuaSmokeTest {
                 + "FPVLooks.paint(drone, 'motor', nil) local factory = floor == 'FPVTablasParked' "
                 + "__looks = (offered and red and painted and half and factory) and 1 or 0 if __looks == 0 then print('looks:', #names, offered, red, painted, half, factory, floor) end", "looks");
         check("the Looks menu offers seven colours and the factory look for propellers and motors, and the drone wears them", is("__looks", 1));
+        // Crouched at the radio its hands hold it upright, so the strap's comes off and one is drawn
+        // in them; up again, the worn one goes back on as it now is (DVD 06.12.2026).
+        run("local radio = { getFullType = function() return 'Base.FPVControllerHeld' end, getBodyLocation = function() return 'fpvdrone:strap' end } "
+                + "local worn = { radio } local low, hand, back = true, nil, nil "
+                + "local p = { isSneaking = function() return low end, "
+                + "  getWornItems = function() return { size = function() return #worn end, get = function(_, i) return { getItem = function() return worn[i + 1] end } end } end, "
+                + "  removeWornItem = function(_, it) worn = {} end, setWornItem = function(_, loc, it) back = loc worn = { it } end } "
+                + "local a = setmetatable({ character = p, part = 'flying', setOverrideHandModelsString = function(_, m) hand = m end, "
+                + "  setOverrideHandModels = function() hand = nil end }, { __index = ISFPVPilot }) "
+                + "a:crouch() local down = #worn == 0 and hand == 'FPVControllerHand' "
+                + "low = false a:crouch() local up = #worn == 1 and worn[1] == radio and back == 'fpvdrone:strap' and hand == nil "
+                + "__crouch = (down and up) and 1 or 0 if __crouch == 0 then print('crouch:', down, up, #worn, hand, back) end", "crouch");
+        check("crouched at the radio, it is in the hands and off the strap; up again, back on", is("__crouch", 1));
         // The mod's right-click options go to the top of the menu, not under the game's (DVD 06.12.2026).
         run("local ctx = { options = { { id = 1, name = 'Grab' }, { id = 2, name = 'Walk to' } } } "
                 + "ctx.addOption = function(self, n) local o = { id = #self.options + 1, name = n } self.options[#self.options + 1] = o return o end "

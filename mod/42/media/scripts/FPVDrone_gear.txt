@@ -22,6 +22,14 @@ module Base
         scale = 0.9,
     }
 
+    /* In the hands while crouched, on Bip01_Prop1 where the _sneak clips hold it (DVD 06.12.2026). */
+    model FPVControllerHand
+    {
+        mesh = fpv/gear/Controller,
+        texture = fpv/fpv_gear,
+        scale = 0.75,
+    }
+
     model FPVTablasParked
     {
         mesh = fpv/variants/Tablas_props,
