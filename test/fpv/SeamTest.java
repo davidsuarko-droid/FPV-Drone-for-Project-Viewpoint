@@ -308,6 +308,10 @@ public final class SeamTest {
             if (k != null && k.find()) needs = Math.max(needs, Integer.parseInt(k.group(1)));
         }
         check("the drone pilot's Electricity " + has + " makes all it knows, up to " + needs, has >= needs && needs >= 3 && has < 5);
+        // Its own icon, the modeller's (DVD 06.12.2026: "Подходит"), named by its path in the mod.
+        java.util.regex.Matcher icon = java.util.regex.Pattern.compile("IconPathName = media/([^,]+),").matcher(prof);
+        check("the drone pilot has its own icon, and it is there",
+                icon.find() && Files.isRegularFile(Path.of("mod", "42", "media").resolve(icon.group(1))));
         // Three steps of Electricity (DVD 30.11.2026): each craft to learn asks a level and comes on
         // its own higher up, and a magazine teaches no craft above its own step.
         Map<String, Integer> asks = new HashMap<>();

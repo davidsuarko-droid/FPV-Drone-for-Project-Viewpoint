@@ -12,7 +12,7 @@ module Base
         Cost = -2,
         UIName = UI_prof_FPVDronePilot,
         UIDescription = UI_profdesc_FPVDronePilot,
-        IconPathName = profession_electrician,
+        IconPathName = media/ui/profession_fpvpilot.png,
         XPBoosts = Electricity=3,
         GrantedRecipes = AssembleFPVTablas;AssembleFPVPillBody;MakeFPVFrameTablas;MakeFPVFramePillBody;DismantleForFPVMotorWhoop;MakeFPVCameraWhoop;MakeFPVAntennaWhoop;MakeFPVController;MakeFPVGoggles;AssembleFPVBleatley;MakeFPVFrameBleatley;DismantleForFPVMotor;MakeFPVCamera;MakeFPVAntenna;MakeFPVPack5,
     }
