@@ -288,6 +288,17 @@ public final class SeamTest {
         int boxes = 0; boolean empty = true;
         while (box.find()) { boxes++; empty &= box.group(2).contains("IsEmpty"); }
         check("the Delivery's frame takes a lunchbox, and only an empty one", boxes == 1 && empty);
+        // The drone pilot (DVD 06.12.2026): knows the whoops, the 5", radio and goggles without a
+        // magazine, not the Delivery; registered under the name its script gives it.
+        String prof = Files.readString(Path.of("mod", "42", "media", "scripts", "FPVDrone_profession.txt"));
+        java.util.regex.Matcher g = java.util.regex.Pattern.compile("GrantedRecipes = ([^,]+),").matcher(prof);
+        List<String> granted = g.find() ? List.of(g.group(1).split(";")) : List.of();
+        String reg = Files.readString(Path.of("mod", "42", "media", "registries.lua"));
+        check("the drone pilot knows the whoops, the 5\", radio and goggles, not the Delivery, and is registered",
+                !granted.isEmpty() && crafts.containsAll(granted)
+                && granted.containsAll(List.of("MakeFPVController", "MakeFPVGoggles", "AssembleFPVBleatley", "AssembleFPVTablas"))
+                && !granted.contains("AssembleFPVDelivery7")
+                && reg.contains("\"fpvdrone:dronepilot\"") && prof.contains("CharacterProfession = fpvdrone:dronepilot,"));
         // Three steps of Electricity (DVD 30.11.2026): each craft to learn asks a level and comes on
         // its own higher up, and a magazine teaches no craft above its own step.
         Map<String, Integer> asks = new HashMap<>();

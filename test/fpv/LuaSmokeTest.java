@@ -59,6 +59,7 @@ public final class LuaSmokeTest {
         "mod/42/media/lua/client/FPV_Boom.lua",
         "mod/42/media/lua/shared/FPV_BackData.lua",
         "mod/42/media/lua/shared/FPV_Gear.lua",
+        "mod/42/media/lua/shared/FPV_Start.lua",
         "mod/42/media/lua/client/FPV_Thing.lua",
         "mod/42/media/lua/client/FPV_Wear.lua",
         "mod/42/media/lua/client/FPV_Tape.lua",
@@ -531,6 +532,14 @@ public final class LuaSmokeTest {
                 + "low = false a:crouch() local up = #worn == 1 and worn[1] == radio and back == 'fpvdrone:strap' and hand == nil "
                 + "__crouch = (down and up) and 1 or 0 if __crouch == 0 then print('crouch:', down, up, #worn, hand, back) end", "crouch");
         check("crouched at the radio, it is in the hands and off the strap; up again, back on", is("__crouch", 1));
+        // The drone pilot starts with the 5", a pack, goggles, radio and a screwdriver; nobody else does (DVD 06.12.2026).
+        run("local got, who = {}, 'fpvdrone:dronepilot' CharacterProfession = { get = function(id) return id end } "
+                + "local p = { getDescriptor = function() return { isCharacterProfession = function(_, x) return x == who end } end, "
+                + "  getInventory = function() return { AddItem = function(_, t) got[#got + 1] = t end } end } "
+                + "local n = FPVStart.kit(p) local kit = n == 5 and got[1] == 'Base.FPVBleatley' and got[3] == 'Base.FPVGoggles' and got[4] == 'Base.FPVController' "
+                + "who = 'base:electrician' got = {} local other = FPVStart.kit(p) == 0 and #got == 0 "
+                + "__kit = (kit and other) and 1 or 0", "kit");
+        check("the drone pilot starts with the 5\" and the gear, an electrician without", is("__kit", 1));
         // The mod's right-click options go to the top of the menu, not under the game's (DVD 06.12.2026).
         run("local ctx = { options = { { id = 1, name = 'Grab' }, { id = 2, name = 'Walk to' } } } "
                 + "ctx.addOption = function(self, n) local o = { id = #self.options + 1, name = n } self.options[#self.options + 1] = o return o end "

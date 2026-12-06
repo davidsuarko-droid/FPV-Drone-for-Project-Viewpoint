@@ -27,7 +27,7 @@ module Base
     {
         mesh = fpv/gear/Controller,
         texture = fpv/fpv_gear,
-        scale = 0.75,
+        scale = 0.5775,   /* the modeller: 0.75 of the metre model, over 1.2987 m a bone unit */
     }
 
     model FPVTablasParked

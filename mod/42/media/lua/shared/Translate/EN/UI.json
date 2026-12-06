@@ -263,6 +263,8 @@
     "UI_FPV_Body_green": "Green",
     "UI_FPV_Body_blue": "Blue",
     "UI_FPV_Body_pink": "Pink",
+    "UI_prof_FPVDronePilot": "Drone Pilot",
+    "UI_profdesc_FPVDronePilot": "A hobbyist: flew FPV for fun and built and mended their own 5-inch. Starts with it, the goggles and the radio. Knows how to build whoops and the 5\", the radio and the goggles.",
     "UI_FPV_Connect": "Connect Transmitter: %1",
     "UI_FPV_LetGo": "Disconnect Transmitter: %1",
     "UI_FPV_Connected": "Transmitter connected: %1",
