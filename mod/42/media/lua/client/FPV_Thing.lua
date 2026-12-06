@@ -378,6 +378,13 @@ function FPVDrone.dress(item)
         if p:getPrimaryHandItem() == item or p:getSecondaryHandItem() == item then p:resetEquippedHandsModels() end
         if item.getAttachedSlot and item:getAttachedSlot() ~= -1 then p:resetModelNextFrame() end
     end)
+    -- One lying on the floor is drawn once into the square's picture and kept (B42's render
+    -- chunks): the square is told it changed, as the game does for what it moves. Without this
+    -- a colour or a charge put on a drone on the floor did not show (DVD 06.12.2026).
+    pcall(function()
+        local w = item.getWorldItem and item:getWorldItem()
+        if w then w:invalidateRenderChunkLevel(FBORenderChunk.DIRTY_ITEM_MODIFY) end
+    end)
 end
 
 function FPVDrone.charged(item, kind)

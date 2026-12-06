@@ -311,6 +311,14 @@ public final class LuaSmokeTest {
         check("a charge taped on a drone in the hands shows on it at once: " + rawget.invoke(env, "__dressed"),
                 "FPVBleatleyKamikazeParked FPVBleatleyKamikazeHeld 1 0".equals(rawget.invoke(env, "__dressed")));
 
+        // One lying on the floor is redrawn: B42 keeps a square's picture until told (DVD 06.12.2026).
+        run("local md, flags = { fpvPropColor = 'red' }, nil FBORenderChunk = { DIRTY_ITEM_MODIFY = 16 } "
+                + "local d = { getFullType = function() return 'Base.FPVTablas' end, getModData = function() return md end, "
+                + "  setWorldStaticModel = function() end, setStaticModel = function() end, getAttachedSlot = function() return -1 end, "
+                + "  getWorldItem = function() return { invalidateRenderChunkLevel = function(_, f) flags = f end } end } "
+                + "FPVDrone.dress(d) __floor = flags", "floor");
+        check("a drone lying on the floor shows a new colour or charge at once", is("__floor", 16));
+
         // A Delivery 7" with a charge in its jaws has its own look on the floor and in the hand.
         run("local md = {} local d = { getFullType = function() return 'Base.FPVDelivery7' end, getModData = function() return md end } "
                 + "local plain = FPVDrone.look(d) md.fpvCharge = 4 local charged = FPVDrone.look(d) "
