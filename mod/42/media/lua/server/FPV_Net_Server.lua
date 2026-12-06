@@ -9,21 +9,113 @@
 -- SPDX-License-Identifier: GPL-3.0-or-later
 
 --[[
-    Passing drone positions between players.
+    Passing drone positions between players (DVD 07.12.2026: ten drones up at once, in
+    different places, and nobody loaded with what is far from them).
 
     The server does not simulate anything here - the drone is flown on its owner's machine - it
-    only stamps who a message came from and passes it on, so a client cannot claim to be someone
-    else's drone. Everything is relayed to everyone: the clients work out for themselves what is
-    close enough to hear, and a position ten times a second is far cheaper than the vehicles the
-    game already syncs.
+    stamps who a message came from, so a client cannot claim to be someone else's drone, and
+    passes it on only to those it matters to:
+
+      * within NEAR squares of a player, or of that player's own drone in the air (a pilot sees
+        from their drone, not from where they stand), every message: ten a second;
+      * within FAR, one message in FAR_EVERY: twice a second, enough to hear it and see it go by;
+      * further, nothing. The client forgets a drone it has not heard of for three seconds.
+
+    Ten drones near ten players is then a hundred small messages a second each way at most, and
+    a drone over the other side of the map costs a player nothing. A client sending faster than
+    an honest one is cut back to the honest rate, and what it sends must be numbers. What a
+    drone looks like (look) the pilot sends when it changes; it is kept here and given to each
+    player once, when the drone comes near them.
 --]]
 
+FPVNetServer = FPVNetServer or {}
+
 local MODULE = "FPVDrone"
+local NEAR, FAR, FAR_EVERY = 60, 150, 5
+local FASTEST = 80              -- ms between one pilot's messages; theirs come every 100
+local BANG_EVERY = 300          -- and between their crashes
+local QUIET = 3000              -- ms without a word from a drone and it is not in the air
+
+--- By pilot: { x, y, at, n, look, told = { [player] = at }, bang }.
+FPVNetServer.drones = FPVNetServer.drones or {}
+local drones = FPVNetServer.drones
+
+local function number(v) return type(v) == "number" and v - v == 0 end      -- not NaN, not infinite
+
+local function players()
+    local list, out = getOnlinePlayers(), {}
+    if not list then return out end
+    for i = 0, list:size() - 1 do out[#out + 1] = list:get(i) end
+    return out
+end
+
+--- How far a drone at x, y is from player p, or from p's own drone in the air if that is nearer.
+function FPVNetServer.away(p, x, y, now)
+    local d = math.max(math.abs(p:getX() - x), math.abs(p:getY() - y))
+    local own = drones[p:getUsername()]
+    if own and now - own.at < QUIET then
+        d = math.min(d, math.max(math.abs(own.x - x), math.abs(own.y - y)))
+    end
+    return d
+end
+
+function FPVNetServer.command(module, command, player, args, now)
+    if module ~= MODULE or not player then return end
+    local owner = player:getUsername()
+    if not owner then return end
+    args = type(args) == "table" and args or {}
+    local d = drones[owner]
+
+    if command == "gone" then
+        drones[owner] = nil
+        sendServerCommand(MODULE, "gone", { owner = owner })       -- rare, and to all who may have it
+        return
+    end
+    if command ~= "state" and command ~= "bang" then return end
+    if not (number(args.x) and number(args.y) and number(args.z)) then return end
+
+    if command == "bang" then
+        if d and d.bang and now - d.bang < BANG_EVERY then return end
+        if d then d.bang = now end
+        local out = { owner = owner, x = args.x, y = args.y, z = args.z }
+        for _, p in ipairs(players()) do
+            if p ~= player and FPVNetServer.away(p, args.x, args.y, now) <= FAR then
+                sendServerCommand(p, MODULE, "bang", out)
+            end
+        end
+        return
+    end
+
+    if d and now - d.at < FASTEST then return end
+    if not d or now - d.at >= QUIET then
+        d = { told = {}, n = 0, look = d and d.look }
+        drones[owner] = d
+    end
+    d.x, d.y, d.at, d.n = args.x, args.y, now, d.n + 1
+    if type(args.look) == "string" and args.look ~= d.look then d.look, d.told = args.look, {} end
+
+    local out = {
+        owner = owner, x = args.x, y = args.y, z = args.z,
+        throttle = number(args.throttle) and args.throttle or 0, armed = args.armed == 1 and 1 or 0,
+        kind = type(args.kind) == "string" and args.kind or nil,
+        pose = type(args.pose) == "string" and #args.pose < 64 and args.pose or nil,
+    }
+    for _, p in ipairs(players()) do
+        if p ~= player then
+            local away = FPVNetServer.away(p, args.x, args.y, now)
+            if away <= NEAR or (away <= FAR and d.n % FAR_EVERY == 0) then
+                local name = p:getUsername()
+                -- Told the look, unless it has been out of their hearing long enough to be forgotten.
+                local told = d.told[name]
+                out.look = (d.look and (not told or now - told >= QUIET)) and d.look or nil
+                d.told[name] = now
+                sendServerCommand(p, MODULE, "state", out)
+            end
+        end
+    end
+end
 
 Events.OnClientCommand.Add(function(module, command, player, args)
-    if module ~= MODULE or not player then return end
-    if command ~= "state" and command ~= "gone" and command ~= "bang" then return end
-    args = args or {}
-    args.owner = player:getUsername()           -- stamped here, never taken from the client
-    sendServerCommand(MODULE, command, args)
+    if module ~= MODULE then return end
+    FPVNetServer.command(module, command, player, args, getTimestampMs())
 end)

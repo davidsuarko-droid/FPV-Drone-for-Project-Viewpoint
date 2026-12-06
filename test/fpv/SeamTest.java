@@ -569,7 +569,7 @@ public final class SeamTest {
     /** The game's own globals and Lua's, as the mod uses them. Add to it when a new one is used. */
     private static final java.util.Set<String> GLOBALS = java.util.Set.of(
             "addSound", "getWorldSoundManager", "getCell", "getClimateManager", "getCore", "getFileReader",
-            "getFileWriter", "getPlayer", "getTexture", "getText", "getTimestampMs",
+            "getFileWriter", "getOnlinePlayers", "getPlayer", "getTexture", "getText", "getTimestampMs",
             "triggerEvent", "instanceof", "getPlayerHotbar", "getScriptManager",
             "getGameTime", "getWorld", "instanceItem", "getRandomUUID", "sendRemoveItemFromContainer", "isClient", "isKeyDown", "getMouseX", "setMouseXY", "isMouseButtonDown", "getItemNameFromFullType", "reloadLuaFile", "addXp", "getSpecificPlayer", "getTextOrNull", "addVehicleDebug", "ipairs",
             "getTextManager", "table", "math", "string", "HaloTextHelper",

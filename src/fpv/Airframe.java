@@ -182,10 +182,14 @@ final class Airframe {
     }
 
     private static void frame(DrawContext c) {
-        if (failures >= 3 || !Drone.flying()) return;
+        boolean mine = Drone.flying();
+        if (failures >= 3 || (!mine && Others.all.isEmpty())) return;
         try {
             if (program == null) build(c.gpu());
-            draw(c);
+            double dt = Math.max(0, Math.min(0.1, c.view().seconds() - lastSeconds));
+            lastSeconds = c.view().seconds();
+            if (mine) draw(c, dt);
+            others(c, dt);
         } catch (Throwable t) {
             forget();
             failures++;
@@ -275,12 +279,10 @@ final class Airframe {
         }
     }
 
-    private static void draw(DrawContext c) {
+    private static void draw(DrawContext c, double dt) {
         FrameView v = c.view();
         Quad q = Drone.quad;
         boolean goggles = !Drone.watching();
-        double dt = Math.max(0, Math.min(0.1, v.seconds() - lastSeconds));
-        lastSeconds = v.seconds();
 
         double x = v.sceneOrigin().x() - Drone.droneSquareX();
         double z = v.sceneOrigin().y() - Drone.droneSquareY();
@@ -294,48 +296,88 @@ final class Airframe {
                     v.eye().x() - x, v.eye().y() - y, v.eye().z() - z));
         }
         String f = mesh.containsKey(frame + ".body") ? frame : "bleatley";
-        float[] cam = blocks.get(f + ".camera"), hubs = blocks.get(f + ".hubs");
+        float[] cam = blocks.get(f + ".camera");
         float scale = blocks.get(f + ".scale")[0] / HONEST;
-        float[] body = goggles ? fromLens(q.camAngle, cam[1], cam[2]) : matrix(q, x, y, z, scale);
-        if (!goggles) {
-            // Drawn bigger than it flies, so what hangs low - the Delivery's legs, a whoop's ducts -
-            // went into the floor the drone stands on at 4 cm (DVD 27.11.2026: "ножки в земле").
-            // Lifted along its own up by what reaches below that, so it stands on them.
-            float[] b = blocks.get(f + ".body");
-            float low = 0;
-            for (int i = 2; i < b.length; i += 8) low = Math.min(low, b[i]);
-            float lift = Math.max(0, -low * scale - 0.04f) / scale;
-            for (int r = 0; r < 3; r++) body[12 + r] += body[8 + r] * lift;
-        }
+        float[] body = goggles ? fromLens(q.camAngle, cam[1], cam[2]) : stand(f, matrix(q.q, x, y, z, scale), scale);
 
         program.setMatrix("uView", goggles ? IDENTITY : v.view()).setMatrix("uProj", v.projection())
                .set("uLight", light).set("uTime", (float) (v.seconds() % 60))
                .set("uNear", goggles ? 1f : 0f);
         String hung = Drone.payload() > 0 ? Vanilla.name(Drone.charge.kind) : null;
-        if (!goggles) {
-            boolean open = f.equals("delivery7") && hung == null;
-            String motors = motorColour;
-            GpuTexture bodySkin = motors == null ? null : colourSkin.get("body" + motors);
-            // A blue or pink lunchbox: its own body (the lid on that colour's square of the atlas)
-            // and the game's sticker for it; a frame without one is drawn as it is.
-            String box = bodyColour, shape = f + (open ? ".open" : ".body");
-            if (box != null && mesh.containsKey(shape + "_" + box)) shape += "_" + box;
-            else box = null;
-            part(c, shape, body, 1, bodySkin != null ? bodySkin : skin, 0);
-            GpuTexture sticker = lidSkin.get(box == null ? "green" : box);
-            if (sticker != null) part(c, f + (box == null ? ".lid" : ".lid_box"), body, 1, sticker, 0);
-            String where = f.equals("delivery7") ? "delivery7." : f.equals("bleatley") ? "kamikaze." : null;
-            if (hung != null && where != null && chargeSkin.containsKey(hung)) {
-                if (where.equals("kamikaze.")) part(c, "harness." + hung, body, 1, skin, 0);
-                part(c, "charge." + where + hung, body, 1, chargeSkin.get(hung), 0);
-            }
+        if (!goggles) outside(c, f, body, hung, motorColour, bodyColour);
+        double[] turns = new double[4];
+        for (int i = 0; i < 4; i++) turns[i] = q.armed ? q.motor[MOTOR[i]] : 0;
+        props(c, f, body, turns, angle, propColour, dt);
+    }
+
+    /**
+     * Other players' drones (Others), from where word of them puts them. Only from outside: their
+     * goggles are their own. Not one of them in sight costs a look at an empty map.
+     */
+    private static void others(DrawContext c, double dt) {
+        if (Others.all.isEmpty()) return;
+        FrameView v = c.view();
+        double now = Others.now();
+        program.setMatrix("uView", v.view()).setMatrix("uProj", v.projection())
+               .set("uTime", (float) (v.seconds() % 60)).set("uNear", 0f);
+        double[] turns = new double[4];
+        for (Map.Entry<String, Others.One> e : Others.all.entrySet()) {
+            Others.One o = e.getValue();
+            Others.Pose p = Others.at(e.getKey(), o, now);
+            if (p == null) continue;
+            Others.Look l = o.look;
+            String f = mesh.containsKey(l.frame() + ".body") ? l.frame() : "bleatley";
+            float scale = blocks.get(f + ".scale")[0] / HONEST;
+            double x = v.sceneOrigin().x() - p.x(), z = v.sceneOrigin().y() - p.y();
+            double y = (p.level() - v.sceneOrigin().z()) * Drone.LEVEL_M;
+            float[] body = stand(f, matrix(p.q(), x, y, z, scale), scale);
+            program.set("uLight", o.light);
+            outside(c, f, body, l.hung(), l.motor(), l.body());
+            java.util.Arrays.fill(turns, p.spin());
+            props(c, f, body, turns, o.angle, l.prop(), dt);
         }
+    }
+
+    /**
+     * Drawn bigger than it flies, so what hangs low - the Delivery's legs, a whoop's ducts - went
+     * into the floor the drone stands on at 4 cm (DVD 27.11.2026: "ножки в земле"). Lifted along
+     * its own up by what reaches below that, so it stands on them.
+     */
+    private static float[] stand(String f, float[] body, float scale) {
+        float[] b = blocks.get(f + ".body");
+        float low = 0;
+        for (int i = 2; i < b.length; i += 8) low = Math.min(low, b[i]);
+        float lift = Math.max(0, -low * scale - 0.04f) / scale;
+        for (int r = 0; r < 3; r++) body[12 + r] += body[8 + r] * lift;
+        return body;
+    }
+
+    /** The frame, its sticker and what hangs under it, as seen from outside. */
+    private static void outside(DrawContext c, String f, float[] body, String hung, String motors, String boxColour) {
+        boolean open = f.equals("delivery7") && hung == null;
+        GpuTexture bodySkin = motors == null ? null : colourSkin.get("body" + motors);
+        // A blue or pink lunchbox: its own body (the lid on that colour's square of the atlas)
+        // and the game's sticker for it; a frame without one is drawn as it is.
+        String box = boxColour, shape = f + (open ? ".open" : ".body");
+        if (box != null && mesh.containsKey(shape + "_" + box)) shape += "_" + box;
+        else box = null;
+        part(c, shape, body, 1, bodySkin != null ? bodySkin : skin, 0);
+        GpuTexture sticker = lidSkin.get(box == null ? "green" : box);
+        if (sticker != null) part(c, f + (box == null ? ".lid" : ".lid_box"), body, 1, sticker, 0);
+        String where = f.equals("delivery7") ? "delivery7." : f.equals("bleatley") ? "kamikaze." : null;
+        if (hung != null && where != null && chargeSkin.containsKey(hung)) {
+            if (where.equals("kamikaze.")) part(c, "harness." + hung, body, 1, skin, 0);
+            part(c, "charge." + where + hung, body, 1, chargeSkin.get(hung), 0);
+        }
+    }
+
+    /** The four propellers, each turned by how fast its motor goes (0..1), blurred into a disc when fast. */
+    private static void props(DrawContext c, String f, float[] body, double[] turns, double[] angle, String colour, double dt) {
+        float[] hubs = blocks.get(f + ".hubs");
         for (int i = 0; i < 4; i++) {
-            double turns = q.armed ? q.motor[MOTOR[i]] : 0;
-            angle[i] = (angle[i] + SPIN[i] * turns * TURNS_A_SECOND * 2 * Math.PI * dt) % (2 * Math.PI);
-            boolean blur = turns > BLUR_FROM;
+            angle[i] = (angle[i] + SPIN[i] * turns[i] * TURNS_A_SECOND * 2 * Math.PI * dt) % (2 * Math.PI);
+            boolean blur = turns[i] > BLUR_FROM;
             double[] at = { hubs[i * 3], hubs[i * 3 + 1], hubs[i * 3 + 2] };
-            String colour = propColour;
             GpuTexture own = colour == null ? null : colourSkin.get((blur ? "disc" : "prop") + colour);
             part(c, f + (blur ? ".disc" : ".prop") + i, hub(body, at, angle[i]), blur ? 0.55f : 1,
                     own != null ? own : blur ? blurSkin : skin, blur ? 1 : 0);
@@ -353,8 +395,8 @@ final class Airframe {
      * Drone space (right, nose, up) into the scene, by columns. The flight model speaks east,
      * north, up; the scene speaks west, up, north.
      */
-    static float[] matrix(Quad q, double x, double y, double z, float scale) {
-        double[] nose = q.bodyAxis(0), left = q.bodyAxis(1), up = q.bodyAxis(2);
+    static float[] matrix(double[] q, double x, double y, double z, float scale) {
+        double[] nose = Quad.axisOf(q, 0), left = Quad.axisOf(q, 1), up = Quad.axisOf(q, 2);
         double[][] col = { { -left[0], -left[1], -left[2] }, nose, up };
         float[] m = new float[16];
         for (int k = 0; k < 3; k++) {

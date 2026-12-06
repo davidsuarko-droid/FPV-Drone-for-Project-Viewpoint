@@ -14,17 +14,28 @@
     Only in a game with other people: in single player every function here returns immediately,
     and the sound comes straight from the flight model as before.
 
-    What travels is the least that is useful - where it is, how hard it is working, whether it
-    is armed - ten times a second. The drone is flown and simulated entirely on its owner's
-    machine; everyone else only ever hears it, so nothing here needs to be authoritative and a
-    dropped packet costs nothing but a moment of a steady note.
+    The drone is flown and simulated entirely on its owner's machine; everyone else hears it
+    (FPVSound) and, with the Java side running, sees it (fpv.Others, drawn by fpv.Airframe).
+    What travels is where it is, how hard it is working, how it leans: ten times a second while
+    it moves, once a second while it stands still, so a landed drone does not cost a hundred
+    messages a minute for nothing. What it looks like goes only when it changes; the server keeps
+    it and gives it once to each who comes near (FPV_Net_Server.lua). Nothing here needs to be
+    authoritative and a dropped packet costs nothing but a moment of a steady note.
 --]]
 
 FPVNet = FPVNet or {}
 
 local MODULE = "FPVDrone"
-local EVERY = 100               -- ms between updates: plenty for a sound, cheap on the wire
-local lastSent = 0
+local EVERY = 100               -- ms between updates while it moves
+local STILL = 1000              -- and while it does not: fpv.Others forgets it after 3 s of nothing
+local lastSent, lastKey, lastLook = 0, nil, nil
+
+--- This client's drone as fpv.Others draws it: the lean and propellers, and the look; nil, nil without the Java side.
+local function wire()
+    local ok, w = pcall(function() return FPVDroneJ and FPVDroneJ.wire and FPVDroneJ.wire() end)
+    if not ok or type(w) ~= "string" then return nil, nil end
+    return w:match("^([^;]+);(.+)$")
+end
 
 --- Called every frame by the OSD with your own drone's state, or nil when it is not out.
 function FPVNet.mine(s)
@@ -32,17 +43,31 @@ function FPVNet.mine(s)
     local now = getTimestampMs()
     if s == nil then
         if lastSent ~= 0 then
-            lastSent = 0
+            lastSent, lastKey, lastLook = 0, nil, nil
             sendClientCommand(MODULE, "gone", {})
         end
         return
     end
     if now - lastSent < EVERY then return end
-    lastSent = now
-    sendClientCommand(MODULE, "state", {
+    local pose, look = wire()
+    local key = string.format("%.2f %.2f %.2f %.0f %s", s.x, s.y, s.z, s.throttle or 0, pose or "")
+    if key == lastKey and now - lastSent < STILL then return end
+    lastSent, lastKey = now, key
+    local args = {
         x = s.x, y = s.y, z = s.z, throttle = s.throttle,
-        armed = s.armed and 1 or 0, kind = s.kind,
-    })
+        armed = s.armed and 1 or 0, kind = s.kind, pose = pose,
+    }
+    if look ~= lastLook then args.look, lastLook = look, look end
+    sendClientCommand(MODULE, "state", args)
+end
+
+--- How light it is where someone's drone is, 0..1, or nil where this client has no square there.
+function FPVNet.light(x, y, z)
+    local ok, l = pcall(function()
+        local sq = getCell():getGridSquare(math.floor(x), math.floor(y), math.floor(z))
+        return sq and sq:getLightLevel(0)
+    end)
+    return ok and type(l) == "number" and l or nil
 end
 
 FPVHook.on("OnServerCommand", "FPV_Net.OnServerCommand", function(module, command, args)
@@ -52,12 +77,17 @@ FPVHook.on("OnServerCommand", "FPV_Net.OnServerCommand", function(module, comman
     local me = getPlayer()
     if me and owner == me:getUsername() then return end     -- ours is fed directly, not round trip
     if command == "state" then
+        local x, y, z = args.x or 0, args.y or 0, args.z or 0
         FPVSound.seen(owner, {
-            x = args.x or 0, y = args.y or 0, z = args.z or 0,
+            x = x, y = y, z = z,
             throttle = args.throttle or 0, armed = args.armed == 1, kind = args.kind,
         })
+        if args.pose and FPVDroneJ and FPVDroneJ.other then
+            FPVDroneJ.other(owner, x, y, z, args.pose, args.look, FPVNet.light(x, y, z))
+        end
     elseif command == "gone" then
         FPVSound.gone(owner)
+        if FPVDroneJ and FPVDroneJ.otherGone then FPVDroneJ.otherGone(owner) end
     elseif command == "bang" then
         FPVSound.bang(args.x or 0, args.y or 0, args.z or 0)
     end

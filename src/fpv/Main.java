@@ -34,10 +34,10 @@ public final class Main {
      * and a version that lies is worse than no version at all.
      */
     /** Series and build count, written here by build.ps1. Do not edit by hand. */
-    public static final String VERSION = "0.5.358";
+    public static final String VERSION = "0.5.359";
 
     /** The commit it was built from, with a + if the working copy had changes. */
-    public static final String BUILD = "ad4d06c+";
+    public static final String BUILD = "7305e71+";
     private static boolean attached;
 
     public static void main(String[] args) {
@@ -329,6 +329,32 @@ public final class Main {
             Airframe.motorColour = m.isEmpty() ? null : m;
             Airframe.bodyColour = b.isEmpty() ? null : b;
         } catch (Throwable t) { error("looks", t); }
+    }
+
+    /** This client's drone as other players see it (FPV_Net.lua): lean, propellers, then its look. "" on the ground. */
+    public static String wire() {
+        try {
+            if (!attached || !Drone.flying()) return "";
+            Quad q = Drone.quad;
+            double spin = 0;
+            if (q.armed) for (double m : q.motor) spin += m / 4;
+            String hung = Drone.payload() > 0 ? Vanilla.name(Drone.charge.kind) : null;
+            return Others.wire(q.q, spin, Airframe.frame, Airframe.propColour, Airframe.motorColour, Airframe.bodyColour, hung);
+        } catch (Throwable t) { return ""; }
+    }
+
+    /** Word of another player's drone (FPV_Net.lua): x, y in squares, level in storeys; look nil when unchanged. */
+    public static void other(Object owner, Object x, Object y, Object level, Object pose, Object look, Object light) {
+        try {
+            if (owner == null) return;
+            Others.heard(owner.toString(), num(x), num(y), num(level), pose == null ? null : pose.toString(),
+                    look == null ? null : look.toString(), light instanceof Number ? num(light) : Double.NaN, Others.now());
+        } catch (Throwable t) { error("other", t); }
+    }
+
+    /** Another player's drone came down or its pilot left. */
+    public static void otherGone(Object owner) {
+        try { Others.gone(owner == null ? null : owner.toString()); } catch (Throwable t) { error("otherGone", t); }
     }
 
     /** Which drone goes up, as fpv.Airframe draws it: bleatley, tablas, pillbody or delivery7. */

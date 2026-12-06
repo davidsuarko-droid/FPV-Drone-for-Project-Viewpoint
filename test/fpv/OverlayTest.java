@@ -100,6 +100,7 @@ public final class OverlayTest {
                 parts.get("tablas.hubs")[0] < 0.05 && parts.get("bleatley.hubs")[0] > 0.08);
 
         theLensPutsThingsWhereItShould();
+        othersGlideFromWordToWord();
         int flash = 0, late = 0, under = 0;
         double far = 0;
         for (int i = 0; i < Blast.PIECES; i++) {
@@ -133,27 +134,62 @@ public final class OverlayTest {
 
         Quad q = new Quad();
         q.reset(0, 0, 0, 0);                                    // level, nose east
-        float[] m = Airframe.matrix(q, 1, 2, 3, 1);
+        float[] m = Airframe.matrix(q.q, 1, 2, 3, 1);
         check("level and facing east, the nose points east", near(m[4], -1) && near(m[5], 0) && near(m[6], 0));
         check("its right is south, which is the scene's -z", near(m[0], 0) && near(m[2], -1));
         check("its up is up", near(m[9], 1));
         check("and it stands where it is", m[12] == 1 && m[13] == 2 && m[14] == 3);
 
         q.reset(0, 0, 0, 90);                                   // Viewpoint yaw 90 is south
-        m = Airframe.matrix(q, 0, 0, 0, 1);
+        m = Airframe.matrix(q.q, 0, 0, 0, 1);
         check("facing south, the nose points south", near(m[6], -1) && near(m[4], 0));
 
         // Upside down: half a turn about the nose.
         q.reset(0, 0, 0, 0);
         q.q = new double[] { 0, 1, 0, 0 };
-        m = Airframe.matrix(q, 0, 0, 0, 1);
+        m = Airframe.matrix(q.q, 0, 0, 0, 1);
         check("flown upside down, it is drawn upside down", near(m[9], -1) && near(m[4], -1));
 
         q.reset(0, 0, 0, 0);
-        float[] h = Airframe.hub(Airframe.matrix(q, 0, 0, 0, 1), Airframe.HUB[0], 1.0);
+        float[] h = Airframe.hub(Airframe.matrix(q.q, 0, 0, 0, 1), Airframe.HUB[0], 1.0);
         check("the first propeller is front right: " + -h[12] + " east, " + -h[14] + " south",
                 h[12] < -0.07 && h[14] < -0.08);
         check("and turns about the drone's own up", near(h[9], 1) && near(h[5], 0));
+    }
+
+    /** Other players' drones (Others): drawn one gap behind, and gone when no word comes. */
+    private static void othersGlideFromWordToWord() {
+        Others.all.clear();
+        Others.heard("a", 10, 20, 0, "1,0,0,0,0.5", "delivery7,red,,blue,", 0.5, 100.0);
+        Others.One o = Others.all.get("a");
+        Others.Pose p = Others.at("a", o, 100.05);
+        check("seen first, it is where word puts it", p != null && p.x() == 10 && p.y() == 20);
+        check("and looks as it was told: " + o.look, "delivery7".equals(o.look.frame()) && "red".equals(o.look.prop())
+                && o.look.motor() == null && "blue".equals(o.look.body()) && o.look.hung() == null);
+        Others.heard("a", 11, 20, 0, "0,0,0,1,1", null, Double.NaN, 100.1);
+        p = Others.at("a", o, 100.15);
+        check("word a tenth later, and half a tenth on it is half way there: " + (p == null ? null : p.x()),
+                p != null && near(p.x(), 10.5) && near(p.spin(), 0.75));
+        check("its lean half way round, and still a lean", p != null && near(p.q()[0], Math.sqrt(0.5)) && near(p.q()[3], Math.sqrt(0.5)));
+        check("a word without a look keeps the look it had", "delivery7".equals(o.look.frame()));
+        p = Others.at("a", o, 101);
+        check("no word since, and it waits where it was last told", p != null && p.x() == 11);
+        Others.heard("c", 0, 0, 0, "1,0,0,0,0", null, 1, 100.0);
+        Others.heard("c", 0, 0, 0, "-0.7071,0,0,-0.7071,0", null, 1, 100.1);     // a quarter turn, written minus
+        Others.Pose c = Others.at("c", Others.all.get("c"), 100.15);
+        check("a minus lean is the same lean: half way is an eighth of a turn, not the long way round",
+                c != null && near(Math.abs(c.q()[0]), Math.cos(Math.PI / 8)));
+        Others.gone("c");
+        check("what is not a pose is nothing", Others.pose("1,0,0") == null && Others.pose("0,0,0,0,1") == null
+                && Others.pose("1,0,0,x,1") == null && Others.look(",,,,") == null);
+        check("three seconds without word and it is gone", Others.at("a", o, 103.2) == null && !Others.all.containsKey("a"));
+        Others.heard("b", 1, 1, 0, "1,0,0,0,0", null, 1, 200);
+        Others.gone("b");
+        check("and gone at once when its pilot says so", Others.all.isEmpty());
+        String w = Others.wire(new double[] { 1, 0, 0, 0 }, 0.5, "tablas", null, "red", null, null);
+        double[] back = Others.pose(w.split(";")[0]);
+        check("what goes out comes back in: " + w, back != null && back[0] == 1 && back[4] == 0.5
+                && Others.look(w.split(";")[1]).frame().equals("tablas") && "red".equals(Others.look(w.split(";")[1]).motor()));
     }
 
     private static void theLensPutsThingsWhereItShould() {

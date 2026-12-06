@@ -401,6 +401,31 @@ public final class LuaSmokeTest {
         check("each drone has its own motors, and changes them when it is another drone", is("__motors", 1));
         check("and over the wire too", is("__wire", 1));
 
+        // What goes over the wire, and how often (DVD 07.12.2026: ten in the air, not a flood).
+        run("local send, client, clock, J = sendClientCommand, isClient, getTimestampMs, FPVDroneJ "
+                + "local sent, heard, left = {}, nil, nil local now = 0 "
+                + "isClient = function() return true end getTimestampMs = function() return now end "
+                + "sendClientCommand = function(_, cmd, args) table.insert(sent, { cmd = cmd, look = args.look, pose = args.pose }) end "
+                + "FPVDroneJ = { wire = function() return '1.000,0.000,0.000,0.000,0.50;bleatley,red,,,' end, "
+                + "  other = function(o, x, y, z, pose, look) heard = { o, pose, look } end, otherGone = function(o) left = o end } "
+                + "local s = { x = 1, y = 2, z = 0, throttle = 40, armed = true, kind = 'FPVBleatley' } "
+                + "FPVNet.mine(nil) sent = {} "
+                + "now = 1000 FPVNet.mine(s) now = 1100 FPVNet.mine(s) now = 1500 FPVNet.mine(s) "
+                + "local still = #sent == 1 and sent[1].pose == '1.000,0.000,0.000,0.000,0.50' and sent[1].look == 'bleatley,red,,,' "
+                + "now = 2000 FPVNet.mine(s) local alive = #sent == 2 and sent[2].look == nil "
+                + "s.x = 1.5 now = 2100 FPVNet.mine(s) local moving = #sent == 3 "
+                + "now = 2150 s.x = 2 FPVNet.mine(s) local paced = #sent == 3 "
+                + "for _, h in ipairs(__handlers) do if h.name == 'OnServerCommand' then "
+                + "  h.fn('FPVDrone', 'state', { owner = 'other', x = 5, y = 5, z = 0, throttle = 10, armed = 0, pose = 'p', look = 'l' }) "
+                + "  h.fn('FPVDrone', 'gone', { owner = 'other' }) end end "
+                + "local seen = heard and heard[1] == 'other' and heard[2] == 'p' and heard[3] == 'l' and left == 'other' "
+                + "FPVNet.mine(nil) "
+                + "sendClientCommand, isClient, getTimestampMs, FPVDroneJ = send, client, clock, J "
+                + "__pace = (still and alive and moving and paced and seen) and 1 or 0 "
+                + "if __pace == 0 then print('pace:', still, alive, moving, paced, seen, #sent) end", "pace");
+        check("a drone standing still is told once a second, a moving one ten times, its look when it changes, "
+                + "and another's reaches the Java side to be drawn", is("__pace", 1));
+
         run("local n = FPVDrone.nextPayload "
                 + "__load = (n(0, false) == 1 and n(1, false) == 0 and n(2, false) == 0 "
                 + "and n(0, true) == 0 and n(1, true) == 2 and n(2, true) == 1) and 1 or 0", "F6");
@@ -597,6 +622,32 @@ public final class LuaSmokeTest {
                 + "for i = 1, #shop - 1, 2 do if shop[i] == 'Base.FPVTablas' and shop[i + 1] == FPVLoot.ElectronicStoreMisc.FPVTablas then found = true end end "
                 + "__loot = (found and shop[1] == 'Remote' and #shop % 2 == 0 and #ProceduralDistributions.list.GarageTools.items > 0) and 1 or 0", "loot");
         check("the drones and their parts go into the game's loot lists, after what is there, two by two", is("__loot", 1));
+
+        // The server's relay (DVD 07.12.2026: ten drones at once, and nothing for those far off).
+        run("local function man(name, x) return { getUsername = function() return name end, getX = function() return x end, getY = function() return 0 end } end "
+                + "local A, B, C, D, E = man('A', 0), man('B', 30), man('C', 100), man('D', 500), man('E', 520) "
+                + "getOnlinePlayers = function() local l = { A, B, C, D, E } return { size = function() return #l end, get = function(_, i) return l[i + 1] end } end "
+                + "__got = {} sendServerCommand = function(a, b, c, d) local to = d and a:getUsername() or 'all' local args = d or c "
+                + "  __got[to] = __got[to] or {} table.insert(__got[to], { cmd = d and c or b, look = args.look, owner = args.owner }) end", "relay stubs");
+        run(Files.readString(root.resolve("mod/42/media/lua/server/FPV_Net_Server.lua"), StandardCharsets.UTF_8), "FPV_Net_Server");
+        run("local S = FPVNetServer local A = getOnlinePlayers():get(0) local E = getOnlinePlayers():get(4) "
+                + "local got = __got local function n(who) return #(got[who] or {}) end "
+                + "for i = 1, 10 do S.command('FPVDrone', 'state', A, { x = 0, y = 0, z = 0, owner = 'evil', pose = '1,0,0,0,0.5', look = 'bleatley,red,,,' }, i * 100) end "
+                + "local near, far, none = n('B') == 10, n('C') == 2, n('D') == 0 "
+                + "local stamped = got.B[1].owner == 'A' "
+                + "local once = got.B[1].look == 'bleatley,red,,,' and got.B[2].look == nil and got.C[1].look == 'bleatley,red,,,' "
+                + "S.command('FPVDrone', 'state', A, { x = 0, y = 0, z = 0 }, 1050) local fast = n('B') == 10 "
+                + "S.command('FPVDrone', 'state', A, { x = 0, y = 0, z = 0, look = 'bleatley,blue,,,' }, 1100) "
+                + "local changed = got.B[11].look == 'bleatley,blue,,,' "
+                + "S.command('FPVDrone', 'state', A, { x = 'no', y = 0, z = 0 }, 1300) local junk = n('B') == 11 "
+                + "S.command('FPVDrone', 'state', E, { x = 10, y = 0, z = 0 }, 1300) "
+                + "S.command('FPVDrone', 'state', A, { x = 0, y = 0, z = 0 }, 1400) local fromDrone = n('E') == 1 "
+                + "__relay = (near and far and none and stamped and once and fast and changed and junk and fromDrone) and 1 or 0 "
+                + "if __relay == 0 then print('relay:', near, far, none, stamped, once, fast, changed, junk, fromDrone, n('B'), n('C'), n('E')) end "
+                + "getOnlinePlayers, sendServerCommand = nil, nil", "relay");
+        check("a drone is told every time to those near it, now and then to those further, not at all past that, "
+                + "from its pilot and no one else, its look once, too fast and not numbers dropped, a pilot near by their own drone",
+                is("__relay", 1));
         // The bench reads a file again while the game runs (DVD 27.11.2026): its hooks are not doubled,
         // and the game's event calls the code that was read last.
         run("__before = #__handlers", "count");
