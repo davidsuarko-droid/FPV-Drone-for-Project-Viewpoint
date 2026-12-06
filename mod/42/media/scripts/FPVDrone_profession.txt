@@ -1,6 +1,6 @@
 /*
  * The drone pilot (DVD 06.12.2026): flew FPV for the fun of it, built and mended their own 5".
- * Far less Electricity than an electrician, but the whoops, the 5", the radio and the goggles
+ * Electricity 3 (DVD: enough for the 5"), well under an electrician's 5, but the whoops, the 5", the radio and the goggles
  * are known without a magazine; the Delivery 7" is still the secret magazine's. Starts with the
  * 5" they flew, the goggles and the radio (FPV_Start.lua). The Electrician learns none of it.
  */
@@ -13,7 +13,7 @@ module Base
         UIName = UI_prof_FPVDronePilot,
         UIDescription = UI_profdesc_FPVDronePilot,
         IconPathName = profession_electrician,
-        XPBoosts = Electricity=2,
+        XPBoosts = Electricity=3,
         GrantedRecipes = AssembleFPVTablas;AssembleFPVPillBody;MakeFPVFrameTablas;MakeFPVFramePillBody;DismantleForFPVMotorWhoop;MakeFPVCameraWhoop;MakeFPVAntennaWhoop;MakeFPVController;MakeFPVGoggles;AssembleFPVBleatley;MakeFPVFrameBleatley;DismantleForFPVMotor;MakeFPVCamera;MakeFPVAntenna;MakeFPVPack5,
     }
 }

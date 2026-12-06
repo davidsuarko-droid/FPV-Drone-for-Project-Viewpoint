@@ -299,6 +299,15 @@ public final class SeamTest {
                 && granted.containsAll(List.of("MakeFPVController", "MakeFPVGoggles", "AssembleFPVBleatley", "AssembleFPVTablas"))
                 && !granted.contains("AssembleFPVDelivery7")
                 && reg.contains("\"fpvdrone:dronepilot\"") && prof.contains("CharacterProfession = fpvdrone:dronepilot,"));
+        // And has the Electricity to make all of it from the start (DVD 06.12.2026: 3, for the 5").
+        java.util.regex.Matcher el = java.util.regex.Pattern.compile("XPBoosts = Electricity=(\\d+),").matcher(prof);
+        int has = el.find() ? Integer.parseInt(el.group(1)) : 0, needs = 0;
+        for (String r : granted) {
+            java.util.regex.Matcher b = java.util.regex.Pattern.compile("(?s)craftRecipe " + r + "\\s*\\{(.*?)\\n    \\}").matcher(recipes);
+            java.util.regex.Matcher k = b.find() ? java.util.regex.Pattern.compile("SkillRequired = Electricity:(\\d+)").matcher(b.group(1)) : null;
+            if (k != null && k.find()) needs = Math.max(needs, Integer.parseInt(k.group(1)));
+        }
+        check("the drone pilot's Electricity " + has + " makes all it knows, up to " + needs, has >= needs && needs >= 3 && has < 5);
         // Three steps of Electricity (DVD 30.11.2026): each craft to learn asks a level and comes on
         // its own higher up, and a magazine teaches no craft above its own step.
         Map<String, Integer> asks = new HashMap<>();
