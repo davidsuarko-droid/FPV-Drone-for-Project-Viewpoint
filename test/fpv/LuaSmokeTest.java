@@ -319,6 +319,12 @@ public final class LuaSmokeTest {
                 + "FPVDrone.dress(d) __floor = flags", "floor");
         check("a drone lying on the floor shows a new colour or charge at once", is("__floor", 16));
 
+        // The Delivery's build lets its charge go; a 5" flown after it has to be one again (DVD 06.12.2026).
+        run("local function as(k) for i, b in ipairs(FPVDebug.builds) do if b.key == k then FPVDebug.build(i) end end end "
+                + "as('UI_FPV_BuildHeavy') __heavy = FPVDrone.flownAs == 'UI_FPV_BuildHeavy' and 1 or 0 "
+                + "as('UI_FPV_BuildStock')", "heavy");
+        check("a Kamikaze flown after a Delivery goes off with its charge, not drops it", is("__heavy", 1));
+
         // A Delivery 7" with a charge in its jaws has its own look on the floor and in the hand.
         run("local md = {} local d = { getFullType = function() return 'Base.FPVDelivery7' end, getModData = function() return md end } "
                 + "local plain = FPVDrone.look(d) md.fpvCharge = 4 local charged = FPVDrone.look(d) "

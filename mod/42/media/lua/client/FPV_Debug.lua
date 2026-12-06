@@ -186,7 +186,10 @@ function FPVDebug.build(i)
     local clamped = FPVDroneJ.applySpec(b.spec)
     FPVDebug.lastBuild = i
     FPVDrone = FPVDrone or {}
-    FPVDrone.flownAs = b.key == "UI_FPV_BuildWhoop" and b.key or "UI_FPV_BuildStock"
+    -- Junk is a 5" too, so a 5" after it keeps it. Heavy is the Delivery's and lets its charge go:
+    -- kept as "Stock", it was never taken off, and a Kamikaze flown after a Delivery dropped its
+    -- bomb instead of going off with it (DVD 06.12.2026).
+    FPVDrone.flownAs = b.key == "UI_FPV_BuildJunk" and "UI_FPV_BuildStock" or b.key
     FPVDebug.setDropper(b.key == "UI_FPV_BuildHeavy")
     -- Asked rather than worked out here: the screen has no model of its own, and this is the
     -- same call the build page uses.
