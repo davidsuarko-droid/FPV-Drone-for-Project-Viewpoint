@@ -518,6 +518,13 @@ public final class LuaSmokeTest {
                 + "FPVLooks.paint(drone, 'motor', nil) local factory = floor == 'FPVTablasParked' "
                 + "__looks = (offered and red and painted and half and factory) and 1 or 0 if __looks == 0 then print('looks:', #names, offered, red, painted, half, factory, floor) end", "looks");
         check("the Looks menu offers seven colours and the factory look for propellers and motors, and the drone wears them", is("__looks", 1));
+        // The mod's right-click options go to the top of the menu, not under the game's (DVD 06.12.2026).
+        run("local ctx = { options = { { id = 1, name = 'Grab' }, { id = 2, name = 'Walk to' } } } "
+                + "ctx.addOption = function(self, n) local o = { id = #self.options + 1, name = n } self.options[#self.options + 1] = o return o end "
+                + "FPVHook.on('OnFillWorldObjectContextMenu', 'test.lift', function(_, c) c:addOption('Fly') c:addOption('Pack') end) "
+                + "__handlers[#__handlers].fn(0, ctx, {}, false) local o = ctx.options "
+                + "__lift = (o[1].name == 'Fly' and o[2].name == 'Pack' and o[3].name == 'Grab' and o[4].name == 'Walk to' and o[3].id == 3) and 1 or 0", "lift");
+        check("the mod's options are at the top of a right-click menu, the game's under them", is("__lift", 1));
         // The Delivery's lunchbox, green, blue or pink (DVD 06.12.2026): offered on it alone, and worn.
         run("local md = {} local floor, flies local drone = { getFullType = function() return 'Base.FPVDelivery7' end, getModData = function() return md end, "
                 + "  setWorldStaticModel = function(_, m) floor = m end, setStaticModel = function() end } "
