@@ -64,6 +64,9 @@ function FPVPack.describe(item)
         parts[#parts + 1] = getText("UI_FPV_PackLeft", pct(soc))
     elseif isDrone(item) then
         parts[#parts + 1] = soc and getText("UI_FPV_PackOn", pct(soc)) or getText("UI_FPV_PackNone")
+        -- Whose it is, on a server (FPV_Thing_Server.lua).
+        local who = item:getModData().fpvPilot
+        if who and isClient() then parts[#parts + 1] = getText("UI_FPV_PilotIs", who) end
         local kind = item:getModData().fpvCharge or 0
         if kind > 0 and FPVTape and FPVTape.KINDS[kind] then
             parts[#parts + 1] = getText("UI_FPV_ChargeOn", getItemNameFromFullType(FPVTape.KINDS[kind]))

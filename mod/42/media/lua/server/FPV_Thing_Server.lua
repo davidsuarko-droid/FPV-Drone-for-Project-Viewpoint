@@ -72,9 +72,11 @@ function FPVThingServer.flat(md)
     return out
 end
 
-local function describe(item, id)
+--- owner: the pilot it flies for from now on, written on it (fpvPilot): another player's side
+--- does not take it up by chance (FPV_Thing.lua, othersOn), and this does not let them.
+local function describe(item, id, owner)
     local md = FPVThingServer.flat(item:getModData())
-    md.fpvId = id
+    md.fpvId, md.fpvPilot = id, owner
     return { id = id, type = item:getFullType(), md = md, cond = item:getCondition(),
              name = item:isCustomName() and item:getName() or nil }
 end
@@ -222,7 +224,7 @@ function FPVThingServer.command(command, player, args)
         if not (id and number(args.iid)) then return end
         local item = player:getInventory():getItemWithIDRecursiv(args.iid)
         if not (item and KINDS[item:getFullType()]) then return end
-        b.air[owner] = describe(item, id)
+        b.air[owner] = describe(item, id, owner)
         -- Out of the hands and off the belt in the server's copy too, as the client did in its own.
         pcall(function() player:removeFromHands(item) end)
         pcall(function() player:removeAttachedItem(item) end)
@@ -244,11 +246,13 @@ function FPVThingServer.command(command, player, args)
         local sq = getCell():getGridSquare(args.x, args.y, args.z)
         local obj = onFloor(sq, id, nil)
         if not obj then return end
+        local who = obj:getItem():getModData().fpvPilot
+        if who and who ~= owner then return end
         local l = b.landed[owner]
         -- The same drone left lying elsewhere, flown from where the client had no square for it,
         -- and since landed again: this one is only taken away.
         local old = l and l.d.id == id and not (l.x == args.x and l.y == args.y and l.z == args.z)
-        if not old then b.air[owner] = describe(obj:getItem(), id) end
+        if not old then b.air[owner] = describe(obj:getItem(), id, owner) end
         sq:transmitRemoveItemFromSquare(obj)
         pcall(function() obj:getItem():setWorldItem(nil) end)
 
@@ -264,6 +268,7 @@ function FPVThingServer.command(command, player, args)
         local cond = number(args.cond) and math.min(args.cond, was.cond or args.cond) or was.cond
         local d = { id = id, type = was.type, md = FPVThingServer.flat(args.md), cond = cond,
                     name = type(args.name) == "string" and #args.name < 128 and args.name or nil }
+        d.md.fpvPilot = owner
         local x, y, z = math.floor(args.x), math.floor(args.y), math.floor(args.z)
         b.air[owner] = nil
         b.landed[owner] = { d = d, x = x, y = y, z = z }
@@ -277,6 +282,7 @@ function FPVThingServer.command(command, player, args)
         local d = was
         if id == was.id and type(args.md) == "table" then
             d = { id = was.id, type = was.type, md = FPVThingServer.flat(args.md), cond = was.cond, name = was.name }
+            d.md.fpvPilot = owner
         end
         b.air[owner] = nil
         local item = make(d)

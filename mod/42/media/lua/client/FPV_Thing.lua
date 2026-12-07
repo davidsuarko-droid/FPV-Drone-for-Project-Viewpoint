@@ -448,6 +448,16 @@ local function takeOut(p, item)
     from:DoRemoveItem(item)
 end
 
+--- Someone else's drone, on a server: the pilot it last flew for is not this one (FPV_Thing_Server
+--- writes it down). Not taken by chance, nor connected to from the menu (DVD 07.12.2026: players
+--- must not get each other's drones by accident). One in the bag can be flown: it is in hand. In
+--- single player every drone is the player's.
+local function othersOn(item)
+    if not isClient() then return false end
+    local who = item:getModData().fpvPilot
+    return who ~= nil and who ~= getPlayer():getUsername()
+end
+
 --- The nearest drone lying about, and where.
 local function nearest(p)
     local px, py, pz = math.floor(p:getX()), math.floor(p:getY()), math.floor(p:getZ())
@@ -457,10 +467,12 @@ local function nearest(p)
             local d = dx * dx + dy * dy
             local sq = getCell():getGridSquare(px + dx, py + dy, pz)
             for _, obj in ipairs(dronesOn(sq)) do
-                -- The one picked from the menu wins at any distance within reach.
-                local picked = FPVDrone.want and obj:getItem():getModData().fpvId == FPVDrone.want
-                if picked then return obj, sq end
-                if not bestD or d < bestD then best, bestSq, bestD = obj, sq, d end
+                if not othersOn(obj:getItem()) then
+                    -- The one picked from the menu wins at any distance within reach.
+                    local picked = FPVDrone.want and obj:getItem():getModData().fpvId == FPVDrone.want
+                    if picked then return obj, sq end
+                    if not bestD or d < bestD then best, bestSq, bestD = obj, sq, d end
+                end
             end
         end
     end
@@ -644,6 +656,10 @@ end
 local function connectOption(context, item, obj, sq)
     if (lying and obj and lying.id == item:getModData().fpvId)
             or (not obj and FPVDrone.want and FPVDrone.want == item:getModData().fpvId) then return end
+    if obj and othersOn(item) then
+        context:addOption(getText("UI_FPV_Theirs", item:getModData().fpvPilot), nil).notAvailable = true
+        return
+    end
     context:addOption(getText("UI_FPV_Connect", item:getDisplayName()), item,
             function(it) ISTimedActionQueue.add(ISFPVPair:new(getPlayer(), it, obj, sq)) end)
 end

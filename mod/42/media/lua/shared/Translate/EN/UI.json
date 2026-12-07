@@ -270,6 +270,8 @@
     "UI_FPV_Connect": "Connect Transmitter: %1",
     "UI_FPV_LetGo": "Disconnect Transmitter: %1",
     "UI_FPV_Connected": "Transmitter connected: %1",
+    "UI_FPV_Theirs": "%1's drone: cannot connect",
+    "UI_FPV_PilotIs": "Pilot: %1.",
     "UI_FPV_TheDrone": "the drone",
     "UI_FPV_RadioTo": "Connected: %1, %2 m away.",
     "UI_FPV_RadioCarried": "Connected: %1 (carried).",

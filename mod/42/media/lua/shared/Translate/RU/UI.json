@@ -270,6 +270,8 @@
     "UI_FPV_Connect": "Подключить пульт: %1",
     "UI_FPV_LetGo": "Отключить пульт: %1",
     "UI_FPV_Connected": "Пульт подключён: %1",
+    "UI_FPV_Theirs": "Дрон игрока %1: подключиться нельзя",
+    "UI_FPV_PilotIs": "Пилот: %1.",
     "UI_FPV_TheDrone": "дрон",
     "UI_FPV_RadioTo": "Подключён: %1, %2 м.",
     "UI_FPV_RadioCarried": "Подключён: %1 (с собой).",

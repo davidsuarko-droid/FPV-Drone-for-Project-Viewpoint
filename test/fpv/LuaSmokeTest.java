@@ -951,7 +951,7 @@ public final class LuaSmokeTest {
                 "local dressWas, dressed = FPVDrone.dress, {} FPVDrone.dress = function(i) dressed[i] = true dressWas(i) end",
                 "FPVDrone.wake() __byHand = false",
                 "local mine = newItem() bag = { mine } FPVDrone.sendUp(p, 0) tick()",
-                "ok('out of the bag, the server has it in the air', fly and #bag == 0 and B.air.pilot and B.air.pilot.id == 'id1')",
+                "ok('out of the bag, the server has it in the air', fly and #bag == 0 and B.air.pilot and B.air.pilot.id == 'id1' and B.air.pilot.md.fpvPilot == 'pilot')",
                 "mine:setCondition(90) J.packSoc = function() return 0.5 end",
                 "fly = false at = '12.5,13.5,0,90,10.0,20.0,30.0,0.010' tick()",
                 "local s = square(12, 13, 0) local down = s.on[1] and s.on[1]:getItem()",
@@ -975,9 +975,19 @@ public final class LuaSmokeTest {
                 "ok('and only plain small things written on it, under its own number', fm and fm:getModData().kept == 1 and fm:getModData().big == nil and fm:getModData().fpvId == 'id1')",
                 "square(30, 30, 0).on = {} fly = true at = '' B.air.pilot = { id = 'id1', type = 'Base.FPVBleatley', md = { fpvId = 'id1' }, cond = 90 }",
                 "kept.fpvAir = { fpvId = 'id1', fpvSoc = 0.25 } FPVDrone.wake()",
-                "ok('left in the air, the server gives it back into the bag, newest as kept', #bag == 1 and bag[1]:getModData().fpvSoc == 0.25 and not B.air.pilot and not kept.fpvAir)",
+                "ok('left in the air, the server gives it back into the bag, newest as kept, and whose', #bag == 1 and bag[1]:getModData().fpvSoc == 0.25 and bag[1]:getModData().fpvPilot == 'pilot' and not B.air.pilot and not kept.fpvAir)",
                 "FPVDrone.sendUp(p, 0) tick() fly = false at = '' tick() ok('blown up, the server forgets it', not B.air.pilot)",
                 "ok('and the client never put or took a thing on a floor itself', not __byHand) FPVDrone.dress = dressWas",
+                // bound to its pilot: another player's lying drone is not taken by chance
+                "ok('the one put down knows whose it is', down:getModData().fpvPilot == 'pilot' and fm:getModData().fpvPilot == 'pilot')",
+                "local riv = newItem() riv:getModData().fpvId = 'r1' riv:getModData().fpvPilot = 'rival' onServer = true square(11, 11, 0):AddWorldInventoryItem(riv, 0.5, 0.5) onServer = false",
+                "FPVDrone.sendUp(p, 0) tick() ok('a drone of another player is not flown from the floor', not fly and not B.air.pilot and #square(11, 11, 0).on == 1)",
+                "onServer = true FPVThingServer.command('lift', p, { id = 'r1', x = 11, y = 11, z = 0 }) onServer = false",
+                "ok('nor taken up by the server if asked for', not B.air.pilot and #square(11, 11, 0).on == 1)",
+                "isClient = function() return false end FPVDrone.sendUp(p, 0) isClient = function() return not onServer end",
+                "ok('in single player every drone is the player own', fly) fly = false at = '' square(11, 11, 0).on = {}",
+                "riv:getModData().fpvPilot = 'pilot' bag = {} onServer = true square(11, 11, 0):AddWorldInventoryItem(riv, 0.5, 0.5) onServer = false",
+                "FPVDrone.sendUp(p, 0) tick() ok('but one of the pilot is', fly and B.air.pilot and B.air.pilot.id == 'r1') fly = false at = '' tick() square(11, 11, 0).on = {}",
                 // the pack, a charge and a repair: the server does them to its own copies and says how the drone is now
                 "local heard = {} local sendWas, onlineWas, tagWas, xpWas = sendServerCommand, getOnlinePlayers, ItemTag, addXp",
                 "ItemTag = { SCREWDRIVER = 'screwdriver' } addXp = function() end p.getPerkLevel = function() return 0 end",
@@ -1039,7 +1049,7 @@ public final class LuaSmokeTest {
                 "getCell, getPlayer, instanceItem, getRandomUUID, isClient, sendClientCommand, FPVDroneJ, ModData = was[1], was[2], was[3], was[4], was[5], was[6], was[7], was[8]"),
             "the drone as a thing on a server");
         check("on a server the client asks and the server takes the drone out of the bag, puts it down, takes it up and gives it back, "
-                + "waits for a square it has not got, and lands only the pilot's own; puts a pack and a charge on and off, mends and paints, and says so, and swaps goggles and transmitter: " + rawget.invoke(env, "__mpThing"),
+                + "waits for a square it has not got, and lands only the pilot's own; puts a pack and a charge on and off, mends and paints, and says so, and swaps goggles and transmitter, and keeps each drone to its pilot: " + rawget.invoke(env, "__mpThing"),
                 "".equals(rawget.invoke(env, "__mpThing")));
 
         // The setup window, opened and drawn.
