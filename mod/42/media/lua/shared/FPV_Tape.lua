@@ -20,6 +20,7 @@
 ]]
 
 require "TimedActions/ISBaseTimedAction"
+require "FPV_Hook"                  -- shared/ is read A to Z: the hook may not be there yet
 
 -- Here in shared/: on a server the server does it (docs/multiplayer.md, stage 2).
 

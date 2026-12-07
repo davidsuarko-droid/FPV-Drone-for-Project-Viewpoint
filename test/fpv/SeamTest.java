@@ -63,6 +63,7 @@ public final class SeamTest {
         if (args.length > 0) theCraftsAndTheLootNameWhatThereIs(Path.of(args[0]), lua);
         everyDefaultMatchesTheCode();
         everyHookTargetIsDeclared();
+        sharedFilesAskForWhatTheyUse(lua);
         System.out.println("SeamTest: " + checks + " checks passed");
     }
 
@@ -649,6 +650,22 @@ public final class SeamTest {
             }
         }
         return all.toString();
+    }
+
+    /**
+     * The game reads shared/ A to Z, and a file that hooks in as it is read needs FPV_Hook there
+     * first: FPV_Craft comes before FPV_Hook and found nothing, so it asks (0.5.366, stage 2).
+     */
+    private static void sharedFilesAskForWhatTheyUse(Path lua) throws Exception {
+        java.util.List<String> bad = new java.util.ArrayList<>();
+        try (var files = Files.list(lua.resolve("shared"))) {
+            for (Path f : (Iterable<Path>) files.filter(x -> x.toString().endsWith(".lua"))::iterator) {
+                String name = f.getFileName().toString();
+                String text = Files.readString(f);
+                if (!name.equals("FPV_Hook.lua") && text.contains("FPVHook.on(") && !text.contains("require \"FPV_Hook\"")) bad.add(name);
+            }
+        }
+        check("every file in shared/ that hooks in asks for FPV_Hook first " + bad, bad.isEmpty());
     }
 
     private static void check(String what, boolean ok) {

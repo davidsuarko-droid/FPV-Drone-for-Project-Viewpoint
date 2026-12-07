@@ -16,6 +16,8 @@
      the hand and on the backpack follow when the modeller's 49 atlases are in.
 ]]
 
+require "FPV_Hook"                  -- shared/ is read A to Z: the hook may not be there yet
+
 -- Here in shared/: on a server the server paints its own copy (docs/multiplayer.md, stage 2).
 
 FPVLooks = FPVLooks or {}

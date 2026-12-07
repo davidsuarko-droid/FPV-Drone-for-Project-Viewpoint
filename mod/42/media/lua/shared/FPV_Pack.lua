@@ -21,6 +21,7 @@
 ]]
 
 require "TimedActions/ISBaseTimedAction"
+require "FPV_Hook"                  -- shared/ is read A to Z: the hook may not be there yet
 
 -- Here in shared/ (docs/multiplayer.md, stage 2): on a server the server does it, and a recipe
 -- that takes a drone apart is done there too. What only a player's screen needs stays off it.

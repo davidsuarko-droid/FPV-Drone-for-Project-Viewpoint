@@ -16,6 +16,7 @@
 ]]
 
 require "TimedActions/ISBaseTimedAction"
+require "FPV_Hook"                  -- shared/ is read A to Z: the hook may not be there yet
 
 -- Here in shared/, as the packs and the tape are: on a server a recipe is done on the server
 -- (ISHandcraftAction:complete), and it calls these by name there.
