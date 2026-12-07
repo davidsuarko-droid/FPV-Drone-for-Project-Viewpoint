@@ -36,6 +36,8 @@ FPVThingServer = FPVThingServer or {}
 
 local MODULE = "FPVDrone"
 local LIFT_REACH = 200          -- squares from the pilot: what their client can have in view
+local HANDS = 3                 -- squares: a drone worked on is walked up to first
+local FAR = 150                 -- squares: who is told how a drone on a floor is now, as FPV_Net_Server
 local RETRY = 1000              -- ms between looks for the square a landing waits for
 local KINDS = { ["Base.FPVBleatley"] = true, ["Base.FPVTablas"] = true,
                 ["Base.FPVPillBody"] = true, ["Base.FPVDelivery7"] = true }
@@ -87,13 +89,99 @@ local function make(d)
     return item
 end
 
-local function onFloor(sq, id)
+--- The drone with this number on a square. One put down by hand may not know a number the
+--- player's side gave it (FPV_Thing.lua, idOf): the first of that kind without one is it, and now does.
+local function onFloor(sq, id, kind)
     local objs = sq and sq:getWorldObjects()
+    local none
     for i = 0, (objs and objs:size() or 0) - 1 do
         local o = objs:get(i)
         local item = o and o.getItem and o:getItem()
-        if item and KINDS[item:getFullType()] and item:getModData().fpvId == id then return o end
+        if item and KINDS[item:getFullType()] then
+            local md = item:getModData()
+            if md.fpvId == id then return o end
+            if not none and not md.fpvId and item:getFullType() == kind then none = o end
+        end
     end
+    if none then none:getItem():getModData().fpvId = id end
+    return none
+end
+
+--- The drone a player asks about: in their things by the game's number, or on a floor in reach.
+local function droneOf(player, a)
+    if number(a.iid) then
+        local item = player:getInventory():getItemWithIDRecursiv(a.iid)
+        return item and KINDS[item:getFullType()] and item or nil
+    end
+    if not (type(a.id) == "string" and number(a.x) and number(a.y) and number(a.z)) then return nil end
+    if math.max(math.abs(player:getX() - a.x), math.abs(player:getY() - a.y)) > HANDS then return nil end
+    local obj = onFloor(getCell():getGridSquare(a.x, a.y, a.z), a.id, a.type)
+    return obj and obj:getItem(), obj
+end
+
+--- Something of theirs, by the game's number, of a kind it has to be.
+local function theirs(player, iid, kind)
+    if not (number(iid) and kind) then return nil end
+    local item = player:getInventory():getItemWithIDRecursiv(iid)
+    return item and item:getFullType() == kind and item or nil
+end
+
+--- How the drone is now, to whoever has a copy of it: the player whose bag it is in, or all near
+--- the floor it lies on (FPV_Thing.lua, FPVDrone.told).
+function FPVThingServer.tell(player, drone, obj)
+    local out = { md = FPVThingServer.flat(drone:getModData()), cond = drone:getCondition() }
+    if not obj then
+        out.iid = drone:getID()
+        sendServerCommand(player, MODULE, "drone", out)
+        return
+    end
+    local sq = obj:getSquare()
+    out.id, out.x, out.y, out.z = drone:getModData().fpvId, sq:getX(), sq:getY(), sq:getZ()
+    local list = getOnlinePlayers()
+    for i = 0, (list and list:size() or 0) - 1 do
+        local p = list:get(i)
+        if math.max(math.abs(p:getX() - out.x), math.abs(p:getY() - out.y)) <= FAR then
+            sendServerCommand(p, MODULE, "drone", out)
+        end
+    end
+end
+
+--- The pack on and off, a charge on and off, a go of mending: the same work as in single player
+--- (FPV_Pack, FPV_Tape, FPV_Craft), done here to the server's own copies, and only what may be.
+function FPVThingServer.work(command, player, args)
+    local drone, obj = droneOf(player, args)
+    if not drone then return end
+    local md = drone:getModData()
+    if command == "pack" then
+        if args.pack == nil then
+            if FPVPack.soc(drone) == nil then return end
+            FPVPack.takeOff(player, drone)
+        else
+            local pack = theirs(player, args.pack, FPVPack.FOR[drone:getFullType()])
+            if not pack or FPVPack.soc(drone) ~= nil then return end
+            FPVPack.putOn(player, drone, pack)
+        end
+    elseif command == "tape" then
+        local how = FPVTape.DRONES[drone:getFullType()]
+        if not how then return end
+        if args.charge == nil then
+            if (md.fpvCharge or 0) == 0 then return end
+            FPVTape.done(player, drone, nil, 0, 0)
+        else
+            local k = args.kind
+            local charge = number(k) and theirs(player, args.charge, FPVTape.KINDS[k])
+            if not charge or (md.fpvCharge or 0) > 0 then return end
+            local goes = how == "tape" and FPVTape.tapeFor(k) or 0
+            if FPVTape.tapeHas(player) < goes then return end
+            FPVTape.done(player, drone, charge, k, goes)
+        end
+    elseif command == "repair" then
+        if drone:getCondition() >= drone:getConditionMax() then return end
+        if not FPVCraft.repairOnce(player, drone) then return end
+    else
+        return
+    end
+    FPVThingServer.tell(player, drone, obj)
 end
 
 --- The landing waiting for this pilot, put down if its square is there. True when it was.
@@ -149,7 +237,7 @@ function FPVThingServer.command(command, player, args)
         end
         if math.max(math.abs(player:getX() - args.x), math.abs(player:getY() - args.y)) > LIFT_REACH then return end
         local sq = getCell():getGridSquare(args.x, args.y, args.z)
-        local obj = onFloor(sq, id)
+        local obj = onFloor(sq, id, nil)
         if not obj then return end
         local l = b.landed[owner]
         -- The same drone left lying elsewhere, flown from where the client had no square for it,
@@ -193,6 +281,9 @@ function FPVThingServer.command(command, player, args)
 
     elseif command == "lost" then
         b.air[owner] = nil
+
+    elseif command == "pack" or command == "tape" or command == "repair" then
+        FPVThingServer.work(command, player, args)
     end
 end
 

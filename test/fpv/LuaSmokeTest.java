@@ -62,10 +62,10 @@ public final class LuaSmokeTest {
         "mod/42/media/lua/shared/FPV_Start.lua",
         "mod/42/media/lua/client/FPV_Thing.lua",
         "mod/42/media/lua/client/FPV_Wear.lua",
-        "mod/42/media/lua/client/FPV_Tape.lua",
-        "mod/42/media/lua/client/FPV_Pack.lua",
+        "mod/42/media/lua/shared/FPV_Tape.lua",
+        "mod/42/media/lua/shared/FPV_Pack.lua",
         "mod/42/media/lua/client/FPV_Looks.lua",
-        "mod/42/media/lua/client/FPV_Craft.lua",
+        "mod/42/media/lua/shared/FPV_Craft.lua",
         "mod/42/media/lua/client/FPV_SelfTest.lua",
     };
 
@@ -650,13 +650,16 @@ public final class LuaSmokeTest {
                 + "local cond, md = 90, {} local drone = { getModData = function() return md end, getCondition = function() return cond end, getConditionMax = function() return 100 end, setCondition = function(_, c) cond = c end } "
                 + "FPVCraft.wear(drone, p, 6) local slow = cond == 87 "
                 + "local pieces = 2 local piece = { getContainer = function() return { DoRemoveItem = function() pieces = pieces - 1 end } end } "
-                + "p.getInventory = function() return { getFirstTypeRecurse = function(_, t) return t == 'ElectronicsScrap' and pieces > 0 and piece or nil end } end "
-                + "cond = 70 local one = FPVCraft.repairOnce(p, drone) and cond == 84 "
+                + "local driver = nil ItemTag = { SCREWDRIVER = 'screwdriver' } "
+                + "p.getInventory = function() return { getFirstTypeRecurse = function(_, t) return t == 'ElectronicsScrap' and pieces > 0 and piece or nil end, "
+                + "  getFirstTagEvalRecurse = function(_, tag) return tag == 'screwdriver' and driver or nil end } end "
+                + "cond = 70 local noDriver = not FPVCraft.repairOnce(p, drone) and cond == 70 and pieces == 2 driver = {} "
+                + "local one = FPVCraft.repairOnce(p, drone) and cond == 84 "
                 + "cond = 95 FPVCraft.repairOnce(p, drone) local capped = cond == 100 and pieces == 0 and xp == 10 "
                 + "local none = not FPVCraft.repairOnce(p, drone) "
-                + "__repair = (slow and one and capped and none) and 1 or 0 if __repair == 0 then print('repair:', slow, one, capped, none, cond, pieces, xp) end "
-                + "Perks, addXp = nil, nil", "repair");
-        check("Maintenance makes the wear slower, and a piece of scrap repairs more with Electricity, never past whole", is("__repair", 1));
+                + "__repair = (slow and noDriver and one and capped and none) and 1 or 0 if __repair == 0 then print('repair:', slow, one, capped, none, cond, pieces, xp) end "
+                + "Perks, addXp, ItemTag = nil, nil, nil", "repair");
+        check("Maintenance makes the wear slower, and a piece of scrap repairs more with Electricity, never past whole, and not without a screwdriver", is("__repair", 1));
         run("local was = require require = function() end ProceduralDistributions = { list = { ElectronicStoreMisc = { items = { 'Remote', 20 } }, GarageTools = { items = {} } } }", "loot stubs");
         run(Files.readString(root.resolve("mod/42/media/lua/server/Items/FPV_Distributions.lua"), StandardCharsets.UTF_8), "FPV_Distributions");
         run("local shop = ProceduralDistributions.list.ElectronicStoreMisc.items local found = false "
@@ -714,7 +717,7 @@ public final class LuaSmokeTest {
         // The bench reads a file again while the game runs (DVD 27.11.2026): its hooks are not doubled,
         // and the game's event calls the code that was read last.
         run("__before = #__handlers", "count");
-        run(Files.readString(root.resolve("mod/42/media/lua/client/FPV_Tape.lua"), StandardCharsets.UTF_8), "FPV_Tape again");
+        run(Files.readString(root.resolve("mod/42/media/lua/shared/FPV_Tape.lua"), StandardCharsets.UTF_8), "FPV_Tape again");
         run("local was = FPVTape.inventoryMenu local got FPVTape.inventoryMenu = function() got = true end "
                 + "for _, h in ipairs(__handlers) do if h.name == 'OnFillInventoryObjectContextMenu' then h.fn(0, {}, {}) end end "
                 + "FPVTape.inventoryMenu = was __reread = (#__handlers == __before and got) and 1 or 0", "reread");
@@ -904,7 +907,8 @@ public final class LuaSmokeTest {
                 "  it.getName = function() return it.name or 'plain' end it.setName = function(_, x) it.name = x end",
                 "  it.isCustomName = function() return custom end it.setCustomName = function(_, c) custom = c end it.getDisplayName = function() return 'drone' end",
                 "  it.setWorldXRotation = function(_, d) it.rx = d end it.setWorldYRotation = function(_, d) it.ry = d end it.setWorldZRotation = function(_, d) it.rz = d end",
-                "  it.setWorldItem = function() end it.getAttachedSlot = function() return -1 end",
+                "  it.setWorldItem = function() end it.getAttachedSlot = function() return -1 end it.syncItemFields = function() end",
+                "  it.setUsedDelta = function(_, v) it.delta = v end it.getCurrentUsesFloat = function() return it.delta or 1 end it.getCurrentUses = function() return 0 end",
                 "  it.getContainer = function() for _, v in ipairs(bag) do if v == it then return { DoRemoveItem = function(_, x) without(bag, x) end } end end end",
                 "  return it end",
                 "instanceItem = function(k) return newItem(k) end",
@@ -918,7 +922,10 @@ public final class LuaSmokeTest {
                 "    s.on[#s.on + 1] = { getItem = function() return item end, getWorldPosX = function() return x + dx end, getWorldPosY = function() return y + dy end } end }",
                 "  return squares[k] end",
                 "getCell = function() return { getGridSquare = function(_, x, y, z) if onServer and dark[x .. ',' .. y] then return nil end return square(x, y, z) end } end",
-                "local inv = { getAllTypeRecurse = function() return list(bag) end, AddItem = function(_, i) bag[#bag + 1] = i end,",
+                "local function ofType(t) local o = {} for _, v in ipairs(bag) do if v:getFullType() == t then o[#o + 1] = v end end return o end",
+                "local inv = { getAllTypeRecurse = function(_, t) return list(ofType(t)) end, AddItem = function(_, i) if type(i) == 'string' then i = newItem(i) end bag[#bag + 1] = i return i end,",
+                "  getFirstTypeRecurse = function(_, t) return ofType('Base.' .. t)[1] or ofType(t)[1] end,",
+                "  getFirstTagEvalRecurse = function(_, tag) return tag == 'screwdriver' and ofType('Base.Screwdriver')[1] or nil end,",
                 "  getItemWithIDRecursiv = function(_, n) for _, v in ipairs(bag) do if v:getID() == n then return v end end end }",
                 "local p = { getModData = function() return kept end, getX = function() return 10.5 end, getY = function() return 10.5 end, getZ = function() return 0 end, getPlayerNum = function() return 0 end,",
                 "  isPrimaryHandItem = function() return false end, isSecondaryHandItem = function() return false end, getUsername = function() return 'pilot' end,",
@@ -971,11 +978,55 @@ public final class LuaSmokeTest {
                 "ok('left in the air, the server gives it back into the bag, newest as kept', #bag == 1 and bag[1]:getModData().fpvSoc == 0.25 and not B.air.pilot and not kept.fpvAir)",
                 "FPVDrone.sendUp(p, 0) tick() fly = false at = '' tick() ok('blown up, the server forgets it', not B.air.pilot)",
                 "ok('and the client never put or took a thing on a floor itself', not __byHand) FPVDrone.dress = dressWas",
+                // the pack, a charge and a repair: the server does them to its own copies and says how the drone is now
+                "local heard = {} local sendWas, onlineWas, tagWas, xpWas = sendServerCommand, getOnlinePlayers, ItemTag, addXp",
+                "ItemTag = { SCREWDRIVER = 'screwdriver' } addXp = function() end p.getPerkLevel = function() return 0 end",
+                "getOnlinePlayers = function() return list({ p }) end local sent = {} local sendAddWas = sendAddItemToContainer sendAddItemToContainer = function(_, i) sent[i] = true end",
+                "sendServerCommand = function(a, b, c, d) local cmd, args = d and c or b, d or c if cmd == 'drone' then heard[#heard + 1] = args FPVDrone.told(copy(args)) end end",
+                "local function count(t) return #ofType(t) end",
+                "local d = newItem() d:getModData().fpvSoc = 0.7 bag = { d }",
+                "ISFPVPack:new(p, d, nil):perform()",
+                "local pk = ofType('Base.FPVPack5')[1]",
+                "ok('the pack off a drone in the bag, by the server: one pack, with what was left', count('Base.FPVPack5') == 1 and sent[pk] and pk.delta == 0.7 and d:getModData().fpvNoPack == true and #heard == 1 and heard[1].iid == d:getID())",
+                "FPVDrone.ask('pack', d, { pack = d:getID() }) ok('only a pack goes on as a pack', d:getModData().fpvNoPack == true and #heard == 1)",
+                "FPVDrone.ask('pack', d) ok('and none comes off a drone that has none', count('Base.FPVPack5') == 1 and #heard == 1)",
+                "ISFPVPack:new(p, d, pk):perform()",
+                "ok('and on again', count('Base.FPVPack5') == 0 and not d:getModData().fpvNoPack and d:getModData().fpvSoc == 0.7 and #heard == 2)",
+                "local f = newItem('Base.FPVDelivery7') onServer = true square(11, 10, 0):AddWorldInventoryItem(f, 0.5, 0.5) onServer = false",
+                "local fo = square(11, 10, 0).on[1] fo.getSquare = function() return square(11, 10, 0) end f.getWorldItem = function() return fo end",
+                "local bomb, bomb2 = newItem('Base.PipeBomb'), newItem('Base.PipeBomb') bag[#bag + 1] = bomb",
+                "ISFPVTape:new(p, f, bomb, 1):perform()",
+                "ok('a charge into the jaws of one on the floor, by the server, and those near told', f:getModData().fpvCharge == 1 and count('Base.PipeBomb') == 0 and #heard == 3 and heard[3].id == f:getModData().fpvId)",
+                "bag[#bag + 1] = bomb2 ISFPVTape:new(p, f, bomb2, 1):perform() ok('one charge at a time', count('Base.PipeBomb') == 1 and #heard == 3)",
+                "without(bag, bomb2) ISFPVTape:new(p, f, nil, 0):perform()",
+                "local back = ofType('Base.PipeBomb')[1] ok('and out again, back in the bag once', (f:getModData().fpvCharge or 0) == 0 and count('Base.PipeBomb') == 1 and sent[back])",
+                "onServer = true square(30, 30, 0):AddWorldInventoryItem(newItem('Base.FPVDelivery7'), 0.5, 0.5) onServer = false",
+                "local far = square(30, 30, 0).on[#square(30, 30, 0).on] far.getSquare = function() return square(30, 30, 0) end far:getItem().getWorldItem = function() return far end",
+                "ISFPVTape:new(p, far:getItem(), ofType('Base.PipeBomb')[1], 1):perform()",
+                "ok('not to one out of reach', count('Base.PipeBomb') == 1 and #heard == 4)",
+                "d:setCondition(50) for _ = 1, 2 do bag[#bag + 1] = newItem('Base.ElectronicsScrap') end bag[#bag + 1] = newItem('Base.Screwdriver')",
+                "local again ISTimedActionQueue.addAfter = function() again = true end",
+                "ISFPVRepair:new(p, d):perform() ISTimedActionQueue.addAfter = nil",
+                "ok('a go of mending, by the server, one a click', d:getCondition() == 60 and count('Base.ElectronicsScrap') == 1 and #heard == 5 and not again)",
+                "local md = d:getModData() md.fpvNoPack = true md.fpvSoc = nil",
+                "FPVDrone.told({ iid = d:getID(), md = { fpvId = md.fpvId, fpvSoc = 0.3 }, cond = 77 })",
+                "ok('told how it is, this side makes its copy the same, what is gone gone', md.fpvNoPack == nil and md.fpvSoc == 0.3 and d:getCondition() == 77)",
+                "local g = newItem('Base.FPVDelivery7') onServer = true square(10, 11, 0):AddWorldInventoryItem(g, 0.5, 0.5) onServer = false",
+                "onServer = true FPVThingServer.command('tape', p, { id = 'fresh', type = 'Base.FPVDelivery7', x = 10, y = 11, z = 0 }) onServer = false",
+                "ok('one put down by hand is known by the number the player gave it', g:getModData().fpvId == 'fresh')",
+                // a dedicated server reads shared/ and server/ only: no FPVDrone, no screen
+                "local droneWas, serverWas = FPVDrone, isServer FPVDrone, isServer = nil, function() return true end",
+                "local h, tipped = newItem(), false h:getModData().fpvCharge = 1 h:getModData().fpvSoc = 0.5 h.setTooltip = function() tipped = true end bag = { h }",
+                "local okRun = pcall(function() FPVCraft.dismantled({ getAllConsumedItems = function() return list({ h }) end }, p) FPVCraft.assembled({ getAllCreatedItems = function() return list({ h }) end }, p) end)",
+                "FPVDrone, isServer = droneWas, serverWas",
+                "ok('taken apart on a server, its pack and charge come back without the player side', okRun and not tipped and count('Base.FPVPack5') == 1 and count('Base.PipeBomb') == 1 and h:getModData().fpvNoPack == true)",
+                "sendAddItemToContainer = sendAddWas",
+                "sendServerCommand, getOnlinePlayers, ItemTag, addXp = sendWas, onlineWas, tagWas, xpWas",
                 "__mpThing = table.concat(R, ', ')",
                 "getCell, getPlayer, instanceItem, getRandomUUID, isClient, sendClientCommand, FPVDroneJ, ModData = was[1], was[2], was[3], was[4], was[5], was[6], was[7], was[8]"),
             "the drone as a thing on a server");
         check("on a server the client asks and the server takes the drone out of the bag, puts it down, takes it up and gives it back, "
-                + "waits for a square it has not got, and lands only the pilot's own: " + rawget.invoke(env, "__mpThing"),
+                + "waits for a square it has not got, and lands only the pilot's own; puts a pack and a charge on and off and mends, and says so: " + rawget.invoke(env, "__mpThing"),
                 "".equals(rawget.invoke(env, "__mpThing")));
 
         // The setup window, opened and drawn.

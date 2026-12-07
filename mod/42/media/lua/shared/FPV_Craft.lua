@@ -15,9 +15,12 @@
      it) and the charge taped to it to the pilot, as "Снять аккумулятор" and "Отмотать" do.
 ]]
 
+require "TimedActions/ISBaseTimedAction"
+
+-- Here in shared/, as the packs and the tape are: on a server a recipe is done on the server
+-- (ISHandcraftAction:complete), and it calls these by name there.
 FPVCraft = FPVCraft or {}
 
--- ponytail: here in client/, as the packs and the tape are; a dedicated server would need them in shared/.
 function FPVCraft.assembled(data, character)
     local made = data:getAllCreatedItems()
     for i = 0, made:size() - 1 do
@@ -25,7 +28,7 @@ function FPVCraft.assembled(data, character)
         if FPVPack.FOR[drone:getFullType()] then
             drone:getModData().fpvNoPack = true
             FPVPack.describe(drone)
-            if FPVDrone.dress then FPVDrone.dress(drone) end
+            if FPVDrone and FPVDrone.dress then FPVDrone.dress(drone) end
         end
     end
 end
@@ -38,7 +41,9 @@ function FPVCraft.dismantled(data, character)
             FPVPack.takeOff(character, drone)
             local md = drone:getModData()
             local charge = FPVTape.KINDS[md.fpvCharge or 0]
-            if charge then character:getInventory():AddItem(charge) end
+            local inv = character:getInventory()
+            local back = charge and inv:AddItem(charge)
+            if back then sendAddItemToContainer(inv, back) end
             md.fpvCharge = 0
         end
     end
@@ -85,8 +90,10 @@ function ISFPVRepair:waitToStart() return false end
 function ISFPVRepair:start() pcall(function() self:setActionAnim(CharacterActionAnims.Craft) end) end
 --- One piece of scrap a go, as the game's generator repair; again while there is scrap and wear.
 function ISFPVRepair:perform()
-    FPVCraft.repairOnce(self.character, self.drone)
-    if self.drone:getCondition() < self.drone:getConditionMax() and scrap(self.character) then
+    -- On a server the server mends it and says so (FPV_Thing_Server.lua): one go a click there,
+    -- as what is left to mend is known only when it has said.
+    if isClient() then FPVDrone.ask("repair", self.drone) else FPVCraft.repairOnce(self.character, self.drone) end
+    if not isClient() and self.drone:getCondition() < self.drone:getConditionMax() and scrap(self.character) then
         ISTimedActionQueue.addAfter(self, ISFPVRepair:new(self.character, self.drone))
     end
     ISBaseTimedAction.perform(self)
@@ -94,9 +101,12 @@ end
 
 function FPVCraft.repairOnce(p, drone)
     local piece = scrap(p)
-    if not piece then return false end
+    if not piece or not screwdriver(p) then return false end
     local from = piece:getContainer()
-    if from then from:DoRemoveItem(piece) end
+    if from then
+        sendRemoveItemFromContainer(from, piece)
+        from:DoRemoveItem(piece)
+    end
     drone:setCondition(math.min(drone:getConditionMax(), drone:getCondition() + FPVCraft.repairPoints(p)))
     pcall(function() addXp(p, Perks.Electricity, 5) end)
     return true
@@ -123,7 +133,9 @@ function FPVCraft.inventoryMenu(playerNum, context, items)
     end
 end
 
-FPVHook.on("OnFillInventoryObjectContextMenu", "FPV_Craft.inventory", function(...) pcall(FPVCraft.inventoryMenu, ...) end)
+if not isServer() then
+    FPVHook.on("OnFillInventoryObjectContextMenu", "FPV_Craft.inventory", function(...) pcall(FPVCraft.inventoryMenu, ...) end)
+end
 
 -- ---------------------------------------------------------------- the bench: a kit for each drone
 

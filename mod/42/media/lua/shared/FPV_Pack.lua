@@ -20,6 +20,11 @@
      charges them; the Battery Charger mod's stations take them too.
 ]]
 
+require "TimedActions/ISBaseTimedAction"
+
+-- Here in shared/ (docs/multiplayer.md, stage 2): on a server the server does it, and a recipe
+-- that takes a drone apart is done there too. What only a player's screen needs stays off it.
+
 FPVPack = FPVPack or {}
 
 --- Which pack each drone takes.
@@ -50,7 +55,7 @@ end
 
 --- The hover text: what the item is, and how full, and what is taped on.
 function FPVPack.describe(item)
-    if not item or not item.setTooltip then return end
+    if isServer() or not item or not item.setTooltip then return end
     local base = getTextOrNull("Tooltip_" .. string.gsub(item:getFullType(), "^Base%.", "")) or ""
     local parts = { base }
     local soc = FPVPack.soc(item)
@@ -74,13 +79,17 @@ end
 function FPVPack.takeOff(p, drone)
     local soc = FPVPack.soc(drone)
     if soc == nil then return nil end
-    local pack = p:getInventory():AddItem(FPVPack.FOR[drone:getFullType()])
-    if pack then FPVPack.setSoc(pack, soc) end
+    local inv = p:getInventory()
+    local pack = inv:AddItem(FPVPack.FOR[drone:getFullType()])
+    if pack then
+        FPVPack.setSoc(pack, soc)
+        sendAddItemToContainer(inv, pack)          -- on a server, to the player; else nothing
+    end
     local md = drone:getModData()
     md.fpvNoPack, md.fpvSoc, md.fpvPackDirty = true, nil, nil
     FPVPack.describe(drone)
-    if FPVDrone.dress then FPVDrone.dress(drone) end
-    if FPVDrone.packChanged then FPVDrone.packChanged(drone) end
+    if FPVDrone and FPVDrone.dress then FPVDrone.dress(drone) end
+    if FPVDrone and FPVDrone.packChanged then FPVDrone.packChanged(drone) end
     return pack
 end
 
@@ -88,14 +97,14 @@ function FPVPack.putOn(p, drone, pack)
     local soc = FPVPack.soc(pack)
     local from = pack:getContainer()
     if from then
-        if isClient() then sendRemoveItemFromContainer(from, pack) end
+        sendRemoveItemFromContainer(from, pack)
         from:DoRemoveItem(pack)
     end
     local md = drone:getModData()
     md.fpvNoPack, md.fpvSoc, md.fpvPackDirty = nil, soc, true
     FPVPack.describe(drone)
-    if FPVDrone.dress then FPVDrone.dress(drone) end
-    if FPVDrone.packChanged then FPVDrone.packChanged(drone) end
+    if FPVDrone and FPVDrone.dress then FPVDrone.dress(drone) end
+    if FPVDrone and FPVDrone.packChanged then FPVDrone.packChanged(drone) end
 end
 
 ISFPVPack = ISBaseTimedAction:derive("ISFPVPack")
@@ -114,7 +123,9 @@ end
 function ISFPVPack:waitToStart() return false end
 function ISFPVPack:start() pcall(function() self:setActionAnim(CharacterActionAnims.Craft) end) end
 function ISFPVPack:perform()
-    if self.pack then FPVPack.putOn(self.character, self.drone, self.pack)
+    -- On a server the server does it, and says how the drone is now (FPV_Thing_Server.lua).
+    if isClient() then FPVDrone.ask("pack", self.drone, { pack = self.pack and self.pack:getID() })
+    elseif self.pack then FPVPack.putOn(self.character, self.drone, self.pack)
     else FPVPack.takeOff(self.character, self.drone) end
     ISBaseTimedAction.perform(self)
 end
@@ -209,9 +220,11 @@ function FPVPack.describeAll(p)
     end
 end
 
-FPVHook.on("OnFillInventoryObjectContextMenu", "FPV_Pack.inventory", function(...) pcall(FPVPack.inventoryMenu, ...) end)
-FPVHook.on("OnFillWorldObjectContextMenu", "FPV_Pack.world", function(...) pcall(FPVPack.worldMenu, ...) end)
-FPVHook.on("OnGameStart", "FPV_Pack.OnGameStart", function()
-    pcall(FPVPack.describeAll, getPlayer())
-    pcall(FPVPack.befriendBatteryCharger)
-end)
+if not isServer() then
+    FPVHook.on("OnFillInventoryObjectContextMenu", "FPV_Pack.inventory", function(...) pcall(FPVPack.inventoryMenu, ...) end)
+    FPVHook.on("OnFillWorldObjectContextMenu", "FPV_Pack.world", function(...) pcall(FPVPack.worldMenu, ...) end)
+    FPVHook.on("OnGameStart", "FPV_Pack.OnGameStart", function()
+        pcall(FPVPack.describeAll, getPlayer())
+        pcall(FPVPack.befriendBatteryCharger)
+    end)
+end

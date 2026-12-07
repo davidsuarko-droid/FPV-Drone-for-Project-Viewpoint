@@ -342,6 +342,9 @@ getText = function(key) return key end
 getTextOrNull = function(key) return key end
 getTimestampMs = function() return 1000 end
 isClient = no
+isServer = no
+sendAddItemToContainer = nothing
+sendRemoveItemFromContainer = sendRemoveItemFromContainer or nothing
 isKeyDown = no
 getMouseX = function() return __mouseX or 800 end
 isMouseButtonDown = function(b) return __click == b end

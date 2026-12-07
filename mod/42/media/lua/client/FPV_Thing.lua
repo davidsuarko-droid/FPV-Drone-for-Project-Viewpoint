@@ -45,7 +45,12 @@ local MODULE = "FPVDrone"
 --- Whose number it is. Not the game's item ID: that one changes whenever an item is made anew.
 local function idOf(item)
     local md = item:getModData()
-    md.fpvId = md.fpvId or getRandomUUID()
+    if not md.fpvId then
+        md.fpvId = getRandomUUID()
+        -- On a server its copy has to know it by the same number (in the bag; on a floor the
+        -- server finds it anyway, see FPV_Thing_Server.lua).
+        if isClient() then pcall(function() item:syncItemFields() end) end
+    end
     return md.fpvId
 end
 
@@ -685,6 +690,51 @@ function FPVDrone.radioTip(p)
         end
     end
 end
+
+--- On a server: ask it to do this to the drone, in the bag or on a floor (pack, tape, repair).
+--- It does it to its own copy and says how the drone is now: FPVDrone.told.
+function FPVDrone.ask(command, drone, args)
+    args = args or {}
+    local wi = drone.getWorldItem and drone:getWorldItem()
+    local sq = wi and wi:getSquare()
+    if sq then
+        args.id, args.type, args.x, args.y, args.z = idOf(drone), drone:getFullType(), sq:getX(), sq:getY(), sq:getZ()
+    else
+        args.iid = drone:getID()
+    end
+    sendClientCommand(MODULE, command, args)
+end
+
+--- The server says how a drone is now: this side's copy is made the same, named for what hangs
+--- under it, dressed, and Java told if it is the one lying connected.
+function FPVDrone.told(args)
+    local item
+    if type(args.iid) == "number" then
+        item = getPlayer():getInventory():getItemWithIDRecursiv(args.iid)
+    elseif type(args.id) == "string" then
+        local sq = getCell():getGridSquare(args.x, args.y, args.z)
+        local obj = sq and lyingOn(sq, args.id)
+        item = obj and obj:getItem()
+    end
+    if not ours(item) or type(args.md) ~= "table" then return end
+    local md = item:getModData()
+    for k, v in pairs(md) do
+        if type(v) ~= "table" and args.md[k] == nil then md[k] = nil end
+    end
+    for k, v in pairs(args.md) do md[k] = v end
+    if type(args.cond) == "number" then item:setCondition(args.cond) end
+    FPVDrone.rename(item, md.fpvCharge)
+    FPVDrone.dress(item)
+    if FPVPack then FPVPack.describe(item) end
+    FPVDrone.packChanged(item)
+    if lying and lying.id == md.fpvId and not FPVDroneJ.flying() and FPVDroneJ.hang then FPVDroneJ.hang(md.fpvCharge or 0) end
+    -- Its name is this side's words: the server's copy is told it.
+    if args.iid then pcall(function() item:syncItemFields() end) end
+end
+
+FPVHook.on("OnServerCommand", "FPV_Thing.OnServerCommand", function(module, command, args)
+    if module == MODULE and command == "drone" and type(args) == "table" then pcall(FPVDrone.told, args) end
+end)
 
 FPVHook.on("OnFillWorldObjectContextMenu", "FPV_Thing.OnFillWorldObjectContextMenu", function(...) pcall(FPVDrone.worldMenu, ...) end)
 FPVHook.on("OnFillInventoryObjectContextMenu", "FPV_Thing.OnFillInventoryObjectContextMenu", function(...) pcall(FPVDrone.inventoryMenu, ...) end)

@@ -19,6 +19,10 @@
      number, which FPV_Thing hands to Java before it goes up and writes back when it comes down.
 ]]
 
+require "TimedActions/ISBaseTimedAction"
+
+-- Here in shared/: on a server the server does it (docs/multiplayer.md, stage 2).
+
 FPVTape = FPVTape or {}
 
 --- The game's items that can go on a drone, by Payload.KINDS number. The siren is a craft of its own.
@@ -108,24 +112,39 @@ end
 
 function ISFPVTape:perform()
     pcall(function() if self.sound then self.character:stopOrTriggerSound(self.sound) end end)
-    FPVTape.done(self.character, self.drone, self.charge, self.kind, self.goes)
+    if isClient() then
+        FPVDrone.ask("tape", self.drone, { charge = self.charge and self.charge:getID(), kind = self.kind })
+    else
+        FPVTape.done(self.character, self.drone, self.charge, self.kind, self.goes)
+    end
     ISBaseTimedAction.perform(self)
 end
 
 --- The work itself, apart from the waiting, so it can be checked without a game.
+--- What is on it now. The name and the model are the player's side's (FPV_Thing); the server
+--- only writes it down, and each player's side names and dresses it when told.
+local function charged(drone, kind)
+    drone:getModData().fpvCharge = kind
+    if FPVDrone and FPVDrone.charged then FPVDrone.charged(drone, kind) end
+end
+
 function FPVTape.done(p, drone, charge, kind, goes)
     if charge then
         local from = charge:getContainer()
         if from then
-            if isClient() then sendRemoveItemFromContainer(from, charge) end
+            sendRemoveItemFromContainer(from, charge)
             from:DoRemoveItem(charge)
         end
         useTape(p, goes)
-        FPVDrone.charged(drone, kind)
+        charged(drone, kind)
     else
         local had = chargeOn(drone)
-        if had > 0 and FPVTape.KINDS[had] then p:getInventory():AddItem(FPVTape.KINDS[had]) end
-        FPVDrone.charged(drone, 0)
+        if had > 0 and FPVTape.KINDS[had] then
+            local inv = p:getInventory()
+            local back = inv:AddItem(FPVTape.KINDS[had])
+            if back then sendAddItemToContainer(inv, back) end
+        end
+        charged(drone, 0)
     end
 end
 
@@ -227,5 +246,7 @@ function FPVTape.worldMenu(playerNum, context, worldobjects, test)
     end)
 end
 
-FPVHook.on("OnFillInventoryObjectContextMenu", "FPV_Tape.OnFillInventoryObjectContextMenu", function(...) pcall(FPVTape.inventoryMenu, ...) end)
-FPVHook.on("OnFillWorldObjectContextMenu", "FPV_Tape.OnFillWorldObjectContextMenu", function(...) pcall(FPVTape.worldMenu, ...) end)
+if not isServer() then
+    FPVHook.on("OnFillInventoryObjectContextMenu", "FPV_Tape.OnFillInventoryObjectContextMenu", function(...) pcall(FPVTape.inventoryMenu, ...) end)
+    FPVHook.on("OnFillWorldObjectContextMenu", "FPV_Tape.OnFillWorldObjectContextMenu", function(...) pcall(FPVTape.worldMenu, ...) end)
+end

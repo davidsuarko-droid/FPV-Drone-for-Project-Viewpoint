@@ -334,7 +334,7 @@ public final class SeamTest {
         check(asks.size() + " crafts ask a level and come on their own higher up, no magazine above its step" + (steps.isEmpty() ? "" : " - " + steps),
                 steps.isEmpty() && asks.size() >= 15);
         // The bench's kits hand out things there are.
-        String craft = Files.readString(lua.resolve(Path.of("client", "FPV_Craft.lua")));
+        String craft = Files.readString(lua.resolve(Path.of("shared", "FPV_Craft.lua")));
         Set<String> kit = new LinkedHashSet<>();
         add(kit, craft.substring(craft.indexOf("FPVCraft.KITS = {"), craft.indexOf("function FPVCraft.giveKit")), "\"(\\w+)\"");
         List<String> noSuch = new ArrayList<>();
