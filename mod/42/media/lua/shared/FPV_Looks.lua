@@ -16,6 +16,8 @@
      the hand and on the backpack follow when the modeller's 49 atlases are in.
 ]]
 
+-- Here in shared/: on a server the server paints its own copy (docs/multiplayer.md, stage 2).
+
 FPVLooks = FPVLooks or {}
 
 FPVLooks.COLORS = { "black", "grey", "white", "blue", "green", "red", "orange" }
@@ -24,11 +26,24 @@ FPVLooks.DRONES = { ["Base.FPVBleatley"] = true, ["Base.FPVTablas"] = true, ["Ba
 
 --- Paint it: what = "prop" or "motor", color one of COLORS or nil for the factory look.
 function FPVLooks.paint(drone, what, color)
+    -- On a server the server paints it and says so (FPV_Thing_Server.lua).
+    if isClient() then FPVDrone.ask("paint", drone, { what = what, color = color }) return end
     local md = drone:getModData()
     if what == "prop" then md.fpvPropColor = color
     elseif what == "body" then md.fpvBodyColor = color
     else md.fpvMotorColor = color end
-    if FPVDrone.dress then FPVDrone.dress(drone) end
+    if FPVDrone and FPVDrone.dress then FPVDrone.dress(drone) end
+end
+
+--- Whether that is a paint there is, for that part of that drone (nil, the factory look, always is).
+function FPVLooks.can(drone, what, color)
+    if what ~= "prop" and what ~= "motor" and what ~= "body" then return false end
+    if what == "body" and drone:getFullType() ~= "Base.FPVDelivery7" then return false end
+    if color == nil then return true end
+    for _, c in ipairs(what == "body" and FPVLooks.BODIES or FPVLooks.COLORS) do
+        if c == color then return true end
+    end
+    return false
 end
 
 local function colorName(c) return getText("UI_FPV_Color_" .. c) end
@@ -94,5 +109,7 @@ function FPVLooks.worldMenu(playerNum, context, worldobjects, test)
     end
 end
 
-FPVHook.on("OnFillInventoryObjectContextMenu", "FPV_Looks.inventory", function(...) pcall(FPVLooks.inventoryMenu, ...) end)
-FPVHook.on("OnFillWorldObjectContextMenu", "FPV_Looks.world", function(...) pcall(FPVLooks.worldMenu, ...) end)
+if not isServer() then
+    FPVHook.on("OnFillInventoryObjectContextMenu", "FPV_Looks.inventory", function(...) pcall(FPVLooks.inventoryMenu, ...) end)
+    FPVHook.on("OnFillWorldObjectContextMenu", "FPV_Looks.world", function(...) pcall(FPVLooks.worldMenu, ...) end)
+end

@@ -31,6 +31,11 @@ end
 function FPVWear.swap(p, from, to)
     local item = FPVWear.worn(p, from)
     if not item then return false end
+    -- On a server the server swaps them (FPV_Thing_Server.lua): one done here too would be two.
+    if isClient() then
+        sendClientCommand("FPVDrone", "swap", { from = from, to = to })
+        return true
+    end
     local new = ISClothingExtraAction.createItemNew(ISClothingExtraAction, item, instanceItem(to))
     p:removeWornItem(item, false)
     p:getInventory():Remove(item)

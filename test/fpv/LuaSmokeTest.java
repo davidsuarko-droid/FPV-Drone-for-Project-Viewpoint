@@ -64,7 +64,7 @@ public final class LuaSmokeTest {
         "mod/42/media/lua/client/FPV_Wear.lua",
         "mod/42/media/lua/shared/FPV_Tape.lua",
         "mod/42/media/lua/shared/FPV_Pack.lua",
-        "mod/42/media/lua/client/FPV_Looks.lua",
+        "mod/42/media/lua/shared/FPV_Looks.lua",
         "mod/42/media/lua/shared/FPV_Craft.lua",
         "mod/42/media/lua/client/FPV_SelfTest.lua",
     };
@@ -934,7 +934,7 @@ public final class LuaSmokeTest {
                 "getPlayer = function() return p end",
                 "local function copy(v) if type(v) ~= 'table' then return v end local o = {} for k, x in pairs(v) do",
                 "  if type(x) == 'table' and x.getFullType then error('an item over the wire') end o[k] = copy(x) end return o end",
-                "isClient = function() return true end",
+                "isClient = function() return not onServer end",
                 "sendAddItemToContainer = function() end sendRemoveItemFromContainer = function() end",
                 "sendClientCommand = function(m, c, a) onServer = true FPVThingServer.command(c, p, copy(a)) onServer = false end",
                 "local J = setmetatable({}, { __index = was[7] })",
@@ -1020,13 +1020,26 @@ public final class LuaSmokeTest {
                 "local okRun = pcall(function() FPVCraft.dismantled({ getAllConsumedItems = function() return list({ h }) end }, p) FPVCraft.assembled({ getAllCreatedItems = function() return list({ h }) end }, p) end)",
                 "FPVDrone, isServer = droneWas, serverWas",
                 "ok('taken apart on a server, its pack and charge come back without the player side', okRun and not tipped and count('Base.FPVPack5') == 1 and count('Base.PipeBomb') == 1 and h:getModData().fpvNoPack == true)",
+                // paint, and goggles and transmitter swapped, on a server too
+                "bag[#bag + 1] = d FPVLooks.paint(d, 'prop', 'red') ok('painted by the server', d:getModData().fpvPropColor == 'red' and #heard == 6)",
+                "FPVDrone.ask('paint', d, { what = 'prop', color = 'gold' }) FPVDrone.ask('paint', d, { what = 'body', color = 'blue' })",
+                "ok('only paints there are, and a body only on a Delivery', d:getModData().fpvPropColor == 'red' and d:getModData().fpvBodyColor == nil and #heard == 6)",
+                "local worn = {} local function wear(it) worn = { { getItem = function() return it end } } end",
+                "p.getWornItems = function() return list(worn) end p.removeWornItem = function() worn = {} end p.setWornItem = function(_, _, it) if not onServer then __wornHere = true end wear(it) end",
+                "inv.Remove = function(_, i) without(bag, i) end local clothWas, visWas = sendClothing, syncVisuals sendClothing = function() end syncVisuals = function() end",
+                "local gog = newItem('Base.FPVGoggles') gog.getBodyLocation = function() return 'eyes' end bag[#bag + 1] = gog wear(gog)",
+                "local instWas2 = instanceItem instanceItem = function(k) local it = newItem(k) it.getBodyLocation = function() return 'eyes' end return it end",
+                "FPVWear.swap(p, 'Base.FPVGoggles', 'Base.FPVGogglesDown')",
+                "ok('goggles down by the server, once', not __wornHere and count('Base.FPVGogglesDown') == 1 and count('Base.FPVGoggles') == 0 and worn[1]:getItem():getFullType() == 'Base.FPVGogglesDown')",
+                "ok('and only into what they are', not FPVThingServer.swap(p, 'Base.FPVGogglesDown', 'Base.PipeBomb') and count('Base.FPVGogglesDown') == 1)",
+                "instanceItem, sendClothing, syncVisuals = instWas2, clothWas, visWas",
                 "sendAddItemToContainer = sendAddWas",
                 "sendServerCommand, getOnlinePlayers, ItemTag, addXp = sendWas, onlineWas, tagWas, xpWas",
                 "__mpThing = table.concat(R, ', ')",
                 "getCell, getPlayer, instanceItem, getRandomUUID, isClient, sendClientCommand, FPVDroneJ, ModData = was[1], was[2], was[3], was[4], was[5], was[6], was[7], was[8]"),
             "the drone as a thing on a server");
         check("on a server the client asks and the server takes the drone out of the bag, puts it down, takes it up and gives it back, "
-                + "waits for a square it has not got, and lands only the pilot's own; puts a pack and a charge on and off and mends, and says so: " + rawget.invoke(env, "__mpThing"),
+                + "waits for a square it has not got, and lands only the pilot's own; puts a pack and a charge on and off, mends and paints, and says so, and swaps goggles and transmitter: " + rawget.invoke(env, "__mpThing"),
                 "".equals(rawget.invoke(env, "__mpThing")));
 
         // The setup window, opened and drawn.

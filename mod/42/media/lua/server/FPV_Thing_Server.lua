@@ -32,6 +32,8 @@
     where there are none yet waits here and is put down when the square is there.
 --]]
 
+require "TimedActions/ISClothingExtraAction"
+
 FPVThingServer = FPVThingServer or {}
 
 local MODULE = "FPVDrone"
@@ -178,6 +180,9 @@ function FPVThingServer.work(command, player, args)
     elseif command == "repair" then
         if drone:getCondition() >= drone:getConditionMax() then return end
         if not FPVCraft.repairOnce(player, drone) then return end
+    elseif command == "paint" then
+        if not FPVLooks.can(drone, args.what, args.color) then return end
+        FPVLooks.paint(drone, args.what, args.color)
     else
         return
     end
@@ -282,9 +287,39 @@ function FPVThingServer.command(command, player, args)
     elseif command == "lost" then
         b.air[owner] = nil
 
-    elseif command == "pack" or command == "tape" or command == "repair" then
+    elseif command == "pack" or command == "tape" or command == "repair" or command == "paint" then
         FPVThingServer.work(command, player, args)
+
+    elseif command == "swap" then
+        FPVThingServer.swap(player, args.from, args.to)
     end
+end
+
+--- Goggles up and down, the transmitter from the strap to the hands and back (FPV_Wear.lua): one
+--- worn thing for another, as the game's own ISClothingExtraAction:complete does it.
+local SWAPS = { ["Base.FPVGoggles"] = "Base.FPVGogglesDown", ["Base.FPVGogglesDown"] = "Base.FPVGoggles",
+                ["Base.FPVController"] = "Base.FPVControllerHeld", ["Base.FPVControllerHeld"] = "Base.FPVController" }
+
+function FPVThingServer.swap(player, from, to)
+    if type(from) ~= "string" or SWAPS[from] ~= to then return false end
+    local worn, item = player:getWornItems(), nil
+    for i = 0, worn:size() - 1 do
+        local it = worn:get(i):getItem()
+        if it and it:getFullType() == from then item = it break end
+    end
+    if not item then return false end
+    local inv = player:getInventory()
+    local new = ISClothingExtraAction.createItemNew(ISClothingExtraAction, item, instanceItem(to))
+    player:removeWornItem(item, false)
+    inv:Remove(item)
+    sendRemoveItemFromContainer(inv, item)
+    inv:AddItem(new)
+    sendAddItemToContainer(inv, new)
+    player:setWornItem(new:getBodyLocation(), new)
+    sendClothing(player, new:getBodyLocation(), new)
+    syncVisuals(player)
+    triggerEvent("OnClothingUpdated", player)
+    return true
 end
 
 local next = 0
