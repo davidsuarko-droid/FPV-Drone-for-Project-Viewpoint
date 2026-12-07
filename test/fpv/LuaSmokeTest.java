@@ -1061,13 +1061,24 @@ public final class LuaSmokeTest {
                 "ok('goggles down by the server, once', not __wornHere and count('Base.VFPVGogglesDown') == 1 and count('Base.VFPVGoggles') == 0 and worn[1]:getItem():getFullType() == 'Base.VFPVGogglesDown')",
                 "ok('and only into what they are', not VFPVThingServer.swap(p, 'Base.VFPVGogglesDown', 'Base.PipeBomb') and count('Base.VFPVGogglesDown') == 1)",
                 "instanceItem, sendClothing, syncVisuals = instWas2, clothWas, visWas",
+                // somebody else's in the bag: flown only once re-flashed, which is long, and timed by the server too
+                "for _, sq in pairs(squares) do sq.on = {} end local fb = newItem() fb:getModData().fpvId = 'f1' fb:getModData().fpvPilot = 'rival' bag = { fb } local h0, said = #heard, nil",
+                "local T, tsWas, haloWas = 0, getTimestampMs, p.setHaloNote getTimestampMs = function() return T end p.setHaloNote = function(_, t) said = t end",
+                "VFPVDrone.sendUp(p, 0) tick() ok('a drone of another player in the bag is not flown, and the pilot is told to re-flash it', not fly and #bag == 1 and not B.air.pilot and said == getText('UI_VFPV_FlashFirst'))",
+                "onServer = true VFPVThingServer.command('up', p, { id = 'f1', iid = fb:getID() }) onServer = false ok('nor taken up by the server if asked for', not B.air.pilot and #bag == 1)",
+                "VFPVDrone.ask('flash', fb) ok('not re-flashed without the long fiddling', fb:getModData().fpvPilot == 'rival')",
+                "local fl = ISVFPVFlash:new(p, fb) ok('re-flashing is ten times connecting', fl.maxTime == 10 * VFPVDrone.PAIR_TIME)",
+                "fl:start() T = 10000 fl:perform() ok('nor sooner than the server allows', fb:getModData().fpvPilot == 'rival')",
+                "fl:start() T = 40000 fl:perform() ok('then it is the pilot own, and they are told', fb:getModData().fpvPilot == 'pilot' and #heard > h0)",
+                "VFPVDrone.sendUp(p, 0) tick() ok('and it flies', fly and B.air.pilot and B.air.pilot.id == 'f1') fly = false at = '' tick()",
+                "getTimestampMs, p.setHaloNote = tsWas, haloWas",
                 "sendAddItemToContainer = sendAddWas",
                 "sendServerCommand, getOnlinePlayers, ItemTag, addXp = sendWas, onlineWas, tagWas, xpWas",
                 "__mpThing = table.concat(R, ', ')",
                 "getCell, getPlayer, instanceItem, getRandomUUID, isClient, sendClientCommand, VFPVDroneJ, ModData = was[1], was[2], was[3], was[4], was[5], was[6], was[7], was[8]"),
             "the drone as a thing on a server");
         check("on a server the client asks and the server takes the drone out of the bag, puts it down, takes it up and gives it back, "
-                + "waits for a square it has not got, and lands only the pilot's own; puts a pack and a charge on and off, mends and paints, and says so, and swaps goggles and transmitter, and keeps each drone to its pilot, brings it down when the pilot dies, and dresses the drones of others: " + rawget.invoke(env, "__mpThing"),
+                + "waits for a square it has not got, and lands only the pilot's own; puts a pack and a charge on and off, mends and paints, and says so, and swaps goggles and transmitter, and keeps each drone to its pilot until it is re-flashed, slowly, brings it down when the pilot dies, and dresses the drones of others: " + rawget.invoke(env, "__mpThing"),
                 "".equals(rawget.invoke(env, "__mpThing")));
 
         // The setup window, opened and drawn.

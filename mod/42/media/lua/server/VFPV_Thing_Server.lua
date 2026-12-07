@@ -41,6 +41,11 @@ local LIFT_REACH = 200          -- squares from the pilot: what their client can
 local HANDS = 3                 -- squares: a drone worked on is walked up to first
 local FAR = 150                 -- squares: who is told how a drone on a floor is now, as VFPV_Net_Server
 local RETRY = 1000              -- ms between looks for the square a landing waits for
+--- A drone of somebody else's is made one's own (fpvPilot) only after this long at it: the client's
+--- ISVFPVFlash is 30 s, and a client that says it is done sooner is not believed (DVD 08.12.2026:
+--- taking one is allowed, but re-flashing it takes far longer than connecting).
+local FLASH_MS = 25000
+VFPVThingServer.flashing = VFPVThingServer.flashing or {}
 local KINDS = { ["Base.VFPVBleatley"] = true, ["Base.VFPVTablas"] = true,
                 ["Base.VFPVPillBody"] = true, ["Base.VFPVDelivery7"] = true }
 
@@ -156,7 +161,19 @@ function VFPVThingServer.work(command, player, args)
     local drone, obj = droneOf(player, args)
     if not drone then return end
     local md = drone:getModData()
-    if command == "pack" then
+    if command == "flash" then
+        local owner = player:getUsername()
+        if not md.fpvPilot or md.fpvPilot == owner then return end
+        local key, now = tostring(md.fpvId or drone:getID()), getTimestampMs()
+        if args.start == 1 then
+            VFPVThingServer.flashing[owner] = { key = key, at = now }
+            return
+        end
+        local f = VFPVThingServer.flashing[owner]
+        if not (f and f.key == key and now - f.at >= FLASH_MS) then return end
+        VFPVThingServer.flashing[owner] = nil
+        md.fpvPilot = owner
+    elseif command == "pack" then
         if args.pack == nil then
             if VFPVPack.soc(drone) == nil then return end
             VFPVPack.takeOff(player, drone)
@@ -224,6 +241,9 @@ function VFPVThingServer.command(command, player, args)
         if not (id and number(args.iid)) then return end
         local item = player:getInventory():getItemWithIDRecursiv(args.iid)
         if not (item and KINDS[item:getFullType()]) then return end
+        -- Somebody else's flies only once re-flashed (flash).
+        local who = item:getModData().fpvPilot
+        if who and who ~= owner then return end
         b.air[owner] = describe(item, id, owner)
         -- Out of the hands and off the belt in the server's copy too, as the client did in its own.
         pcall(function() player:removeFromHands(item) end)
@@ -293,7 +313,8 @@ function VFPVThingServer.command(command, player, args)
     elseif command == "lost" then
         b.air[owner] = nil
 
-    elseif command == "pack" or command == "tape" or command == "repair" or command == "paint" then
+    elseif command == "pack" or command == "tape" or command == "repair" or command == "paint"
+            or command == "flash" then
         VFPVThingServer.work(command, player, args)
 
     elseif command == "swap" then

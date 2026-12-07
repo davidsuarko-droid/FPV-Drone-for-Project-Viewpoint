@@ -28,6 +28,15 @@ local KINDS = { ["Base.VFPVBleatley"] = "UI_VFPV_BuildStock", ["Base.VFPVTablas"
 local FRAMES = { ["Base.VFPVBleatley"] = "bleatley", ["Base.VFPVTablas"] = "tablas",
                  ["Base.VFPVPillBody"] = "pillbody", ["Base.VFPVDelivery7"] = "delivery7" }
 local function ours(item) return item and item.getFullType and KINDS[item:getFullType()] ~= nil end
+--- Someone else's drone, on a server: the pilot it last flew for is not this one (VFPV_Thing_Server
+--- writes it down). Not flown, nor connected to (DVD 07.12.2026: players must not get each other's
+--- drones by accident), until re-flashed, which takes long (ISVFPVFlash, DVD 08.12.2026). It can
+--- be picked up like any thing. In single player every drone is the player's.
+local function othersOn(item)
+    if not isClient() then return false end
+    local who = item:getModData().fpvPilot
+    return who ~= nil and who ~= getPlayer():getUsername()
+end
 local REACH = 8             -- squares: how far off a drone lying about can be connected to
 
 local air                   -- the item that is up, which is in nobody's container
@@ -253,7 +262,7 @@ function VFPVDrone.mine(p)
         for i = 0, (list and list:size() or 0) - 1 do
             local item = list:get(i)
             local id = item:getModData().fpvId
-            if ours(item) then
+            if ours(item) and not othersOn(item) then
                 if VFPVDrone.want and id == VFPVDrone.want then picked = item end
                 if p:isPrimaryHandItem(item) or p:isSecondaryHandItem(item) then hand = item end
                 if lastId and id == lastId then last = item end
@@ -491,16 +500,6 @@ local function takeOut(p, item)
     from:DoRemoveItem(item)
 end
 
---- Someone else's drone, on a server: the pilot it last flew for is not this one (VFPV_Thing_Server
---- writes it down). Not taken by chance, nor connected to from the menu (DVD 07.12.2026: players
---- must not get each other's drones by accident). One in the bag can be flown: it is in hand. In
---- single player every drone is the player's.
-local function othersOn(item)
-    if not isClient() then return false end
-    local who = item:getModData().fpvPilot
-    return who ~= nil and who ~= getPlayer():getUsername()
-end
-
 --- The nearest drone lying about, and where.
 local function nearest(p)
     local px, py, pz = math.floor(p:getX()), math.floor(p:getY()), math.floor(p:getZ())
@@ -610,7 +609,8 @@ function VFPVDrone.sendUp(p, yaw, how)
         return
     end
     print("[FPVDrone] no drone: none in the bag and none within " .. REACH .. " squares")
-    pcall(function() p:setHaloNote(getText("UI_VFPV_NoDrone"), 255, 200, 120, 300) end)
+    local why = VFPVDrone.foreignNear(p) and "UI_VFPV_FlashFirst" or "UI_VFPV_NoDrone"
+    pcall(function() p:setHaloNote(getText(why), 255, 200, 120, 300) end)
 end
 
 --- The drone in the hand goes, and the one connected to now stays lying where it is, let go of.
@@ -681,6 +681,46 @@ function VFPVDrone.connectedTo(p)
     return nil
 end
 
+--- Whether there is a drone of somebody else's in the bag or lying near: then the pilot is told it
+--- has to be re-flashed first, not that there is no drone.
+function VFPVDrone.foreignNear(p)
+    for kind in pairs(KINDS) do
+        local list = p:getInventory():getAllTypeRecurse(kind)
+        for i = 0, (list and list:size() or 0) - 1 do
+            if othersOn(list:get(i)) then return true end
+        end
+    end
+    local px, py, pz = math.floor(p:getX()), math.floor(p:getY()), math.floor(p:getZ())
+    for dx = -REACH, REACH do
+        for dy = -REACH, REACH do
+            for _, o in ipairs(dronesOn(getCell():getGridSquare(px + dx, py + dy, pz))) do
+                if othersOn(o:getItem()) then return true end
+            end
+        end
+    end
+    return false
+end
+
+--- Re-flashing somebody else's drone to one's own transmitter: ten times connecting (DVD 08.12.2026).
+VFPVDrone.FLASH_TIME = VFPVDrone.PAIR_TIME * 10
+
+--- Long fiddling with the drone's receiver; the server times it too and only then writes the pilot
+--- down (VFPV_Thing_Server.lua, flash). Then it is connected to, as after ISVFPVPair.
+ISVFPVFlash = ISBaseTimedAction:derive("ISVFPVFlash")
+function ISVFPVFlash:new(p, item, obj, sq)
+    local o = ISBaseTimedAction.new(self, p)
+    o.item, o.obj, o.sq, o.maxTime = item, obj, sq, VFPVDrone.FLASH_TIME
+    return o
+end
+function ISVFPVFlash:isValid() return not VFPVDroneJ.flying() end
+function ISVFPVFlash:waitToStart() return false end
+function ISVFPVFlash:start() VFPVDrone.ask("flash", self.item, { start = 1 }) end
+function ISVFPVFlash:perform()
+    VFPVDrone.ask("flash", self.item)
+    VFPVDrone.connect(self.item, self.obj, self.sq)
+    ISBaseTimedAction.perform(self)
+end
+
 --- A moment of fiddling with the transmitter, with the bar over the head, not at once.
 ISVFPVPair = ISBaseTimedAction:derive("ISVFPVPair")
 --- item nil: letting go.
@@ -699,8 +739,12 @@ end
 local function connectOption(context, item, obj, sq)
     if (lying and obj and lying.id == item:getModData().fpvId)
             or (not obj and VFPVDrone.want and VFPVDrone.want == item:getModData().fpvId) then return end
-    if obj and othersOn(item) then
-        context:addOption(getText("UI_VFPV_Theirs", item:getModData().fpvPilot), nil).notAvailable = true
+    if othersOn(item) then
+        context:addOption(getText("UI_VFPV_Flash", item:getDisplayName(), item:getModData().fpvPilot), item, function(it)
+            local p = getPlayer()
+            if sq and luautils and luautils.walkAdj and not luautils.walkAdj(p, sq, true) then return end
+            ISTimedActionQueue.add(ISVFPVFlash:new(p, it, obj, sq))
+        end)
         return
     end
     context:addOption(getText("UI_VFPV_Connect", item:getDisplayName()), item,
