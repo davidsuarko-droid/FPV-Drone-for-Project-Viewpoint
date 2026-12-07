@@ -38,6 +38,11 @@ local QUIET = 3000              -- ms without a word from a drone and it is not 
 local BOOM_EVERY = 200          -- ms between one pilot's booms: an alarm rings once a second
 local BOOM_REACH = 40           -- squares from the pilot or from where their drone last was
 local SEEN_FOR = 15000          -- how long where their drone was counts: a charge falls after it lands
+--- How far from its pilot a drone can be, in squares. Past the world the game keeps around a player
+--- (72 squares at the default chunk grid) there is nothing to fly in: further is a lie, and a
+--- lie about where a drone is would be a blast anywhere on the map (BOOM_REACH is counted from it).
+--- ponytail: a fixed number, not the pilot's radio range - that is a setting on their side.
+local MAX_AWAY = 300
 
 --- By pilot: { x, y, at, n, look, told = { [player] = at }, bang }.
 VFPVNetServer.drones = VFPVNetServer.drones or {}
@@ -80,6 +85,7 @@ function VFPVNetServer.command(module, command, player, args, now)
     end
     if command ~= "state" and command ~= "bang" and command ~= "boom" and command ~= "beep" then return end
     if not (number(args.x) and number(args.y) and number(args.z)) then return end
+    if math.max(math.abs(player:getX() - args.x), math.abs(player:getY() - args.y)) > MAX_AWAY then return end
 
     -- A blast, a dropped thing or an alarm, and a Beeper starting (VFPV_Boom.lua): what it does to
     -- the world is done here, where it stays done, and the others near are shown it. Only near

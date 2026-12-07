@@ -427,6 +427,49 @@ function VFPVDrone.dress(item)
     end)
 end
 
+--- On a server the model set on an item does not come with it (dress): another player's drone,
+--- lying here or in their hands or on their back, came over plain until the next login. Once a
+--- second the ones near are dressed here, each again only when how it looks has changed.
+--- ponytail: around the player's feet and on one level; around the drone too if it matters. What
+--- was dressed is forgotten once a minute, so the items gone are not held on to.
+local dressedAs, dressedSince = {}, 0
+local nextDress = 0
+local DRESS_REACH = 12
+local function dressOnce(item, who)
+    if not ours(item) then return end
+    local as = (VFPVDrone.look(item) or "") .. VFPVDrone.colorTail(item)
+    if dressedAs[item] == as then return end
+    dressedAs[item] = as
+    VFPVDrone.dress(item)
+    if who then pcall(function() who:resetEquippedHandsModels() who:resetModelNextFrame() end) end
+end
+
+function VFPVDrone.dressNear(now)
+    if not isClient() or now < nextDress then return end
+    nextDress = now + 1000
+    if now - dressedSince > 60000 then dressedAs, dressedSince = {}, now end
+    local p, cell = getPlayer(), getCell()
+    if not (p and cell) then return end
+    local px, py, pz = math.floor(p:getX()), math.floor(p:getY()), math.floor(p:getZ())
+    for dx = -DRESS_REACH, DRESS_REACH do
+        for dy = -DRESS_REACH, DRESS_REACH do
+            for _, o in ipairs(dronesOn(cell:getGridSquare(px + dx, py + dy, pz))) do dressOnce(o:getItem()) end
+        end
+    end
+    local list = getOnlinePlayers and getOnlinePlayers()
+    for i = 0, (list and list:size() or 0) - 1 do
+        local o = list:get(i)
+        if o ~= p then
+            pcall(function()
+                dressOnce(o:getPrimaryHandItem(), o)
+                dressOnce(o:getSecondaryHandItem(), o)
+                local att = o:getAttachedItems()
+                for j = 0, att:size() - 1 do dressOnce(att:get(j):getItem(), o) end
+            end)
+        end
+    end
+end
+
 function VFPVDrone.charged(item, kind)
     item:getModData().fpvCharge = kind
     VFPVDrone.rename(item, kind)
@@ -805,6 +848,13 @@ function VFPVDrone.sweep(radius)
     end
     return n
 end
+
+--- The pilot killed in the middle of a flight: the motors go off and it comes down where it was,
+--- and lies there like any landed drone (on a server, the server's), for whoever comes for it.
+--- It used to stay in the air with nobody flying it, and on a server was gone for good.
+VFPVHook.on("OnPlayerDeath", "VFPV_Thing.OnPlayerDeath", function(p)
+    if p == getPlayer() and VFPVDroneJ and VFPVDroneJ.flying() then VFPVDroneJ.land() end
+end)
 
 VFPVHook.on("OnGameStart", "VFPV_Thing.OnGameStart", function()
     if VFPVDroneJ then pcall(VFPVDrone.wake) end

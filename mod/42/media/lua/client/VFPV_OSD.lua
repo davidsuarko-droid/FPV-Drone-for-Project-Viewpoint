@@ -2090,6 +2090,7 @@ local function onTick()
     -- The drone lying on the floor, whoever put it there - a key, a switch on the transmitter,
     -- or the bench. One place, so the two paths cannot drift apart again.
     pcall(VFPVDrone.syncParked)
+    pcall(VFPVDrone.dressNear, getTimestampMs())
 
     -- Flying on the keyboard, WASD is the drone's and not the character's (DVD 27.11.2026: the
     -- character walked off while the drone was flown). fpvaddon.Hands meant to do this and is not

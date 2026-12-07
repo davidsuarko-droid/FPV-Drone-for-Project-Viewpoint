@@ -458,6 +458,13 @@ public final class LuaSmokeTest {
                 // Against the wall on the line y = 20, from x = 10.5: that one and the ones a step
                 // along it, and not the next row of the street.
                 + "__walls = 0 __opened = VFPVBoom.breach(getCell(), 10.5, 20.1, 2)", "a boom");
+        run("local wallsWas, opened, trapsWas, blastsWas, lightsWas = __walls, __opened, __traps, __blasts, __lights local owner, stranger = {}, {} "
+                + "SafeHouse = { getSafeHouse = function(sq) return { playerAllowed = function(_, who) return who == owner end } end } "
+                + "__walls = 0 local theirs = VFPVBoom.breach(getCell(), 10.5, 20.1, 2, stranger) "
+                + "__walls = 0 local own = VFPVBoom.breach(getCell(), 10.5, 20.1, 2, owner) "
+                + "__walls = 0 VFPVBoom.world(10.5, 20.1, 2, 1, stranger) local blast = __walls "
+                + "__traps, __blasts, __lights = trapsWas, blastsWas, lightsWas SafeHouse = nil __walls, __opened = wallsWas, opened __safe = (theirs == 0 and own == 5 and blast == 0) and 1 or 0", "safehouse");
+        check("a blast opens nothing in somebody else's safehouse, a drone's too, and its own as anywhere", is("__safe", 1));
         check("two booms are two explosions, shown and lit", is("__traps", 2) && is("__blasts", 2) && is("__lights", 2));
         check("a blast against a wall opens it and the next pieces of it, " + rawget.invoke(env, "__opened"),
                 is("__opened", 5) && is("__walls", 5));
@@ -669,7 +676,7 @@ public final class LuaSmokeTest {
 
         // The server's relay (DVD 07.12.2026: ten drones at once, and nothing for those far off).
         run("local function man(name, x) return { getUsername = function() return name end, getX = function() return x end, getY = function() return 0 end } end "
-                + "local A, B, C, D, E = man('A', 0), man('B', 30), man('C', 100), man('D', 500), man('E', 520) "
+                + "local A, B, C, D, E = man('A', 0), man('B', 30), man('C', 100), man('D', 500), man('E', 300) "
                 + "getOnlinePlayers = function() local l = { A, B, C, D, E } return { size = function() return #l end, get = function(_, i) return l[i + 1] end } end "
                 + "__got = {} sendServerCommand = function(a, b, c, d) local to = d and a:getUsername() or 'all' local args = d or c "
                 + "  __got[to] = __got[to] or {} table.insert(__got[to], { cmd = d and c or b, look = args.look, owner = args.owner }) end", "relay stubs");
@@ -684,14 +691,15 @@ public final class LuaSmokeTest {
                 + "S.command('VFPVDrone', 'state', A, { x = 0, y = 0, z = 0, look = 'bleatley,blue,,,' }, 1100) "
                 + "local changed = got.B[11].look == 'bleatley,blue,,,' "
                 + "S.command('VFPVDrone', 'state', A, { x = 'no', y = 0, z = 0 }, 1300) local junk = n('B') == 11 "
+                + "S.command('VFPVDrone', 'state', A, { x = 400, y = 0, z = 0 }, 1350) local tooFar = S.seen.A.x == 0 "
                 + "S.command('VFPVDrone', 'state', E, { x = 10, y = 0, z = 0 }, 1300) "
                 + "S.command('VFPVDrone', 'state', A, { x = 0, y = 0, z = 0 }, 1400) local fromDrone = n('E') == 1 "
                 + "local function own() local k, r = 0, nil for _, g in ipairs(got.A or {}) do if g.owner == 'A' then k, r = k + 1, g end end return k, r end "
                 + "local notBack = own() == 0 "
                 + "S.command('VFPVDrone', 'state', A, { x = 0, y = 0, z = 0, echo = 1 }, 1500) "
                 + "local k, r = own() local echo = k == 1 and r.look == 'bleatley,blue,,,' "
-                + "__relay = (near and far and none and stamped and once and fast and changed and junk and fromDrone and notBack and echo) and 1 or 0 "
-                + "if __relay == 0 then print('relay:', near, far, none, stamped, once, fast, changed, junk, fromDrone, notBack, echo, n('B'), n('C'), n('E')) end "
+                + "__relay = (near and far and none and stamped and once and fast and changed and junk and tooFar and fromDrone and notBack and echo) and 1 or 0 "
+                + "if __relay == 0 then print('relay:', near, far, none, stamped, once, fast, changed, junk, tooFar, fromDrone, notBack, echo, n('B'), n('C'), n('E')) end "
                 + "", "relay");
         // Booms on the server: done to the world there, shown to the others near, and only real ones.
         run("local S, A = VFPVNetServer, getOnlinePlayers():get(0) local was = VFPVBoom.world local did = {} "
@@ -712,7 +720,7 @@ public final class LuaSmokeTest {
                 is("__srvBoom", 1));
         check("a drone is told every time to those near it, now and then to those further, not at all past that, "
                 + "from its pilot and no one else, its look once, too fast and not numbers dropped, a pilot near by their own drone, "
-                + "and back to the pilot only for the echo",
+                + "and back to the pilot only for the echo, and nothing from a drone further from its pilot than the world goes",
                 is("__relay", 1));
         // The bench reads a file again while the game runs (DVD 27.11.2026): its hooks are not doubled,
         // and the game's event calls the code that was read last.
@@ -988,6 +996,16 @@ public final class LuaSmokeTest {
                 "ok('in single player every drone is the player own', fly) fly = false at = '' square(11, 11, 0).on = {}",
                 "riv:getModData().fpvPilot = 'pilot' bag = {} onServer = true square(11, 11, 0):AddWorldInventoryItem(riv, 0.5, 0.5) onServer = false",
                 "VFPVDrone.sendUp(p, 0) tick() ok('but one of the pilot is', fly and B.air.pilot and B.air.pilot.id == 'r1') fly = false at = '' tick() square(11, 11, 0).on = {}",
+                // the pilot killed in flight: it comes down where it is, not left up there with nobody
+                "local downed = 0 J.land = function() downed = downed + 1 end fly = true",
+                "VFPVHook.fn['VFPV_Thing.OnPlayerDeath']({}) VFPVHook.fn['VFPV_Thing.OnPlayerDeath'](p) fly = false VFPVHook.fn['VFPV_Thing.OnPlayerDeath'](p)",
+                "ok('the pilot killed in flight, it comes down; somebody else, or not flying, nothing', downed == 1)",
+                // another player's drone, come over plain: dressed here, once, and again when it changes
+                "local nd, dressWas2 = 0, VFPVDrone.dress VFPVDrone.dress = function(i) nd = nd + 1 end",
+                "local their = newItem() their:getModData().fpvId = 't1' their:getModData().fpvPilot = 'rival' onServer = true square(12, 12, 0):AddWorldInventoryItem(their, 0.5, 0.5) onServer = false",
+                "VFPVDrone.dressNear(100000) local first = nd == 1 their:getModData().fpvPropColor = 'red' VFPVDrone.dressNear(100500) local paced = nd == 1",
+                "VFPVDrone.dressNear(101100) local again = nd == 2 VFPVDrone.dressNear(102200) VFPVDrone.dress = dressWas2 square(12, 12, 0).on = {}",
+                "ok('another player drone lying near is dressed here, again when it is painted, once a second at most and not again for nothing', first and paced and again and nd == 2)",
                 // the pack, a charge and a repair: the server does them to its own copies and says how the drone is now
                 "local heard = {} local sendWas, onlineWas, tagWas, xpWas = sendServerCommand, getOnlinePlayers, ItemTag, addXp",
                 "ItemTag = { SCREWDRIVER = 'screwdriver' } addXp = function() end p.getPerkLevel = function() return 0 end",
@@ -1049,7 +1067,7 @@ public final class LuaSmokeTest {
                 "getCell, getPlayer, instanceItem, getRandomUUID, isClient, sendClientCommand, VFPVDroneJ, ModData = was[1], was[2], was[3], was[4], was[5], was[6], was[7], was[8]"),
             "the drone as a thing on a server");
         check("on a server the client asks and the server takes the drone out of the bag, puts it down, takes it up and gives it back, "
-                + "waits for a square it has not got, and lands only the pilot's own; puts a pack and a charge on and off, mends and paints, and says so, and swaps goggles and transmitter, and keeps each drone to its pilot: " + rawget.invoke(env, "__mpThing"),
+                + "waits for a square it has not got, and lands only the pilot's own; puts a pack and a charge on and off, mends and paints, and says so, and swaps goggles and transmitter, and keeps each drone to its pilot, brings it down when the pilot dies, and dresses the drones of others: " + rawget.invoke(env, "__mpThing"),
                 "".equals(rawget.invoke(env, "__mpThing")));
 
         // The setup window, opened and drawn.

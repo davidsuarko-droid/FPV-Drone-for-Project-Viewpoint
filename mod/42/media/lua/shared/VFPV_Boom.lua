@@ -60,14 +60,24 @@ end
 --- Holes. A corner piece is two walls in one object and goes as one.
 --- ponytail: what hangs on a wall stays hanging; the sledgehammer's way of taking it down is
 --- ISDestroyStuffAction.complete, when somebody minds.
-function VFPVBoom.breach(cell, x, y, z)
+--- Not in somebody else's safehouse (a server's, DVD 07.12.2026: no blowing up other players'
+--- bases): the walls, doors and glass of a safehouse are opened only for those it lets in, the
+--- same test the game's sledgehammer makes. The game's own blast and fire are as the game has
+--- them; who gets hurt it decides itself (Safety, non-PvP zones), as the pilot set it off.
+local function guarded(sq, who)
+    if not (who and SafeHouse and SafeHouse.getSafeHouse) then return false end
+    local ok, safe = pcall(SafeHouse.getSafeHouse, sq)
+    return ok and safe ~= nil and not safe:playerAllowed(who)
+end
+
+function VFPVBoom.breach(cell, x, y, z, who)
     local opened = 0
     local reach = math.ceil(VFPVBoom.DOORS)
     local bx, by = math.floor(x), math.floor(y)
     for dx = -reach, reach + 1 do
         for dy = -reach, reach + 1 do
             local sq = cell:getGridSquare(bx + dx, by + dy, z)
-            if sq then
+            if sq and not guarded(sq, who) then
                 for _, north in ipairs({ true, false }) do
                     local away = lineAway(bx + dx, by + dy, north, x, y)
                     if away <= VFPVBoom.DOORS then
@@ -204,7 +214,7 @@ function VFPVBoom.world(x, y, z, number, who)
         trap:place()
         trap:triggerExplosion()
     end)
-    local opened = kind.breach and VFPVBoom.breach(cell, x, y, l) or 0
+    local opened = kind.breach and VFPVBoom.breach(cell, x, y, l, who) or 0
     print(string.format("[FPVDrone] boom %s at %.2f,%.2f on %d: %s, %d walls opened", kind.item, x, y, l,
             ok and "exploded" or ("the game refused: " .. tostring(err)), opened))
 end
