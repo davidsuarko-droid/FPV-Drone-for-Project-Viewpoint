@@ -1,21 +1,21 @@
 /* Made by tools/gear.py. Change it there. */
 module Base
 {
-    model FPVGogglesOpen
+    model VFPVGogglesOpen
     {
         mesh = fpv/gear/Goggles_item_open,
         texture = fpv/fpv_gear,
         scale = 0.9,
     }
 
-    model FPVGogglesDown
+    model VFPVGogglesDown
     {
         mesh = fpv/gear/Goggles_item_closed,
         texture = fpv/fpv_gear,
         scale = 0.9,
     }
 
-    model FPVController
+    model VFPVController
     {
         mesh = fpv/gear/Controller,
         texture = fpv/fpv_gear,
@@ -23,21 +23,21 @@ module Base
     }
 
     /* In the hands while crouched, on Bip01_Prop1 where the _sneak clips hold it (DVD 06.12.2026). */
-    model FPVControllerHand
+    model VFPVControllerHand
     {
         mesh = fpv/gear/Controller,
         texture = fpv/fpv_gear,
         scale = 0.5775,   /* the modeller: 0.75 of the metre model, over 1.2987 m a bone unit */
     }
 
-    model FPVTablasParked
+    model VFPVTablasParked
     {
         mesh = fpv/variants/Tablas_props,
         texture = fpv/fpv_drone,
         scale = 1.1,
     }
 
-    model FPVPillBodyParked
+    model VFPVPillBodyParked
     {
         mesh = fpv/variants/PillBody_props,
         texture = fpv/fpv_drone,
@@ -47,297 +47,297 @@ module Base
     /* In the hand: the same mesh and size as on the floor, its centre on the palm. The hand
      * bone in FPV_HoldWhoopR/L stands where the drone sits, X right, Y up, Z the nose, so no
      * attachment offset is needed (the Blender session's hold clips, DVD 27.11.2026). */
-    model FPVTablasHeld
+    model VFPVTablasHeld
     {
         mesh = fpv/variants/Tablas_props,
         texture = fpv/fpv_drone,
         scale = 1.1,
     }
 
-    model FPVPillBodyHeld
+    model VFPVPillBodyHeld
     {
         mesh = fpv/variants/PillBody_props,
         texture = fpv/fpv_drone,
         scale = 1.1,
     }
 
-    model FPVModuleGreen
+    model VFPVModuleGreen
     {
         mesh = fpv/gear/fpv_module_green,
         texture = fpv/fpv_module_green,
         scale = 0.9,
     }
 
-    model FPVModuleYellow
+    model VFPVModuleYellow
     {
         mesh = fpv/gear/fpv_module_yellow,
         texture = fpv/fpv_module_yellow,
         scale = 0.9,
     }
 
-    model FPVModuleRed
+    model VFPVModuleRed
     {
         mesh = fpv/gear/fpv_module_red,
         texture = fpv/fpv_module_red,
         scale = 0.9,
     }
 
-    model FPVModuleBlue
+    model VFPVModuleBlue
     {
         mesh = fpv/gear/fpv_module_blue,
         texture = fpv/fpv_module_blue,
         scale = 0.9,
     }
 
-    model FPVBack_Bleatley_on_schoolbag
+    model VFPVBack_Bleatley_on_schoolbag
     {
         mesh = fpv/back/Bleatley_on_schoolbag,
         texture = fpv/fpv_back,
         scale = 0.6545,
     }
 
-    model FPVBack_Bleatley_on_hikingbag
+    model VFPVBack_Bleatley_on_hikingbag
     {
         mesh = fpv/back/Bleatley_on_hikingbag,
         texture = fpv/fpv_back,
         scale = 0.6545,
     }
 
-    model FPVBack_Bleatley_on_bighikingbag
+    model VFPVBack_Bleatley_on_bighikingbag
     {
         mesh = fpv/back/Bleatley_on_bighikingbag,
         texture = fpv/fpv_back,
         scale = 0.6545,
     }
 
-    model FPVBack_Bleatley_on_alice_pack
+    model VFPVBack_Bleatley_on_alice_pack
     {
         mesh = fpv/back/Bleatley_on_alice_pack,
         texture = fpv/fpv_back,
         scale = 0.6545,
     }
 
-    model FPVBack_Bleatley_on_hydrationbackpack
+    model VFPVBack_Bleatley_on_hydrationbackpack
     {
         mesh = fpv/back/Bleatley_on_hydrationbackpack,
         texture = fpv/fpv_back,
         scale = 0.6545,
     }
 
-    model FPVBack_Bleatley_on_crudeleatherbag
+    model VFPVBack_Bleatley_on_crudeleatherbag
     {
         mesh = fpv/back/Bleatley_on_crudeleatherbag,
         texture = fpv/fpv_back,
         scale = 0.6545,
     }
 
-    model FPVBack_Bleatley_on_duffelbag
+    model VFPVBack_Bleatley_on_duffelbag
     {
         mesh = fpv/back/Bleatley_on_duffelbag,
         texture = fpv/fpv_back,
         scale = 0.6545,
     }
 
-    model FPVBack_Bleatley_on_craftedframepack_small
+    model VFPVBack_Bleatley_on_craftedframepack_small
     {
         mesh = fpv/back/Bleatley_on_craftedframepack_small,
         texture = fpv/fpv_back,
         scale = 0.6545,
     }
 
-    model FPVBack_Bleatley_on_craftedframepack_lrg
+    model VFPVBack_Bleatley_on_craftedframepack_lrg
     {
         mesh = fpv/back/Bleatley_on_craftedframepack_lrg,
         texture = fpv/fpv_back,
         scale = 0.6545,
     }
 
-    model FPVBack_Bleatley_on_craftedframepack_lrg2
+    model VFPVBack_Bleatley_on_craftedframepack_lrg2
     {
         mesh = fpv/back/Bleatley_on_craftedframepack_lrg2,
         texture = fpv/fpv_back,
         scale = 0.6545,
     }
 
-    model FPVBack_Bleatley_on_craftedframepack_lrg3
+    model VFPVBack_Bleatley_on_craftedframepack_lrg3
     {
         mesh = fpv/back/Bleatley_on_craftedframepack_lrg3,
         texture = fpv/fpv_back,
         scale = 0.6545,
     }
 
-    model FPVBack_Bleatley_on_universal
+    model VFPVBack_Bleatley_on_universal
     {
         mesh = fpv/back/Bleatley_on_universal,
         texture = fpv/fpv_back,
         scale = 0.6545,
     }
 
-    model FPVBack_Bleatley_hang
+    model VFPVBack_Bleatley_hang
     {
         mesh = fpv/back/Bleatley_hang,
         texture = fpv/fpv_back,
         scale = 0.77,
     }
 
-    model FPVBack_Tablas_hang
+    model VFPVBack_Tablas_hang
     {
         mesh = fpv/back/Tablas_hang,
         texture = fpv/fpv_back,
         scale = 0.77,
     }
 
-    model FPVBack_PillBody_hang
+    model VFPVBack_PillBody_hang
     {
         mesh = fpv/back/PillBody_hang,
         texture = fpv/fpv_back,
         scale = 0.77,
     }
 
-    item FPVGoggles
+    item VFPVGoggles
     {
-        Tooltip = Tooltip_FPVGoggles,
+        Tooltip = Tooltip_VFPVGoggles,
         DisplayName = Goggles,
-        ClothingItem = FPV_Goggles_Open,
-        WorldStaticModel = FPVGogglesOpen,
-        ClothingItemExtra = Base.FPVGogglesDown,
-        ClothingItemExtraOption = FPVGogglesDown,
-        ClothingExtraSubmenu = FPVGogglesUp,
+        ClothingItem = VFPV_Goggles_Open,
+        WorldStaticModel = VFPVGogglesOpen,
+        ClothingItemExtra = Base.VFPVGogglesDown,
+        ClothingItemExtraOption = VFPVGogglesDown,
+        ClothingExtraSubmenu = VFPVGogglesUp,
         DisplayCategory = Electronics,
         ItemType = base:clothing,
         Weight = 0.4,
-        Icon = FPVGoggles,
+        Icon = VFPVGoggles,
         BloodLocation = Head,
         BodyLocation = base:maskeyes,
         CanHaveHoles = false,
         Cosmetic = true,
     }
 
-    item FPVGogglesDown
+    item VFPVGogglesDown
     {
-        Tooltip = Tooltip_FPVGoggles,
+        Tooltip = Tooltip_VFPVGoggles,
         DisplayName = Goggles (down),
-        ClothingItem = FPV_Goggles_Down,
-        WorldStaticModel = FPVGogglesDown,
-        ClothingItemExtra = Base.FPVGoggles,
-        ClothingItemExtraOption = FPVGogglesUp,
-        ClothingExtraSubmenu = FPVGogglesDown,
+        ClothingItem = VFPV_Goggles_Down,
+        WorldStaticModel = VFPVGogglesDown,
+        ClothingItemExtra = Base.VFPVGoggles,
+        ClothingItemExtraOption = VFPVGogglesUp,
+        ClothingExtraSubmenu = VFPVGogglesDown,
         DisplayCategory = Electronics,
         ItemType = base:clothing,
         Weight = 0.4,
-        Icon = FPVGoggles,
+        Icon = VFPVGoggles,
         BloodLocation = Head,
         BodyLocation = base:maskeyes,
         CanHaveHoles = false,
         Cosmetic = true,
     }
 
-    item FPVController
+    item VFPVController
     {
-        Tooltip = Tooltip_FPVController,
+        Tooltip = Tooltip_VFPVController,
         DisplayName = Controller,
-        ClothingItem = FPV_Controller_Strap,
+        ClothingItem = VFPV_Controller_Strap,
         DisplayCategory = Electronics,
         ItemType = base:clothing,
         Weight = 0.7,
-        Icon = FPVController,
+        Icon = VFPVController,
         BodyLocation = fpvdrone:strap,
         CanHaveHoles = false,
         Cosmetic = true,
-        WorldStaticModel = FPVController,
-        StaticModel = FPVController,
+        WorldStaticModel = VFPVController,
+        StaticModel = VFPVController,
     }
 
-    item FPVControllerHeld
+    item VFPVControllerHeld
     {
-        Tooltip = Tooltip_FPVController,
+        Tooltip = Tooltip_VFPVController,
         DisplayName = Controller,
-        ClothingItem = FPV_Controller_Held,
+        ClothingItem = VFPV_Controller_Held,
         DisplayCategory = Electronics,
         ItemType = base:clothing,
         Weight = 0.7,
-        Icon = FPVController,
+        Icon = VFPVController,
         BodyLocation = fpvdrone:strap,
         CanHaveHoles = false,
         Cosmetic = true,
-        WorldStaticModel = FPVController,
-        StaticModel = FPVController,
+        WorldStaticModel = VFPVController,
+        StaticModel = VFPVController,
     }
 
-    item FPVTablas
+    item VFPVTablas
     {
-        Tooltip = Tooltip_FPVTablas,
+        Tooltip = Tooltip_VFPVTablas,
         DisplayCategory = Electronics,
         ItemType = base:normal,
         DisplayName = Tablas,
         Weight = 0.05,
-        Icon = FPVTablas,
-        StaticModel = FPVTablasHeld,
-        WorldStaticModel = FPVTablasParked,
+        Icon = VFPVTablas,
+        StaticModel = VFPVTablasHeld,
+        WorldStaticModel = VFPVTablasParked,
         primaryAnimMask = fpvholdwhoop,
         secondaryAnimMask = fpvholdwhoop,
-        AttachmentType = FPVTablas,
+        AttachmentType = VFPVTablas,
         ConditionMax = 100,
         Tags = base:showcondition,
-        Researchablerecipes = AssembleFPVTablas;MakeFPVFrameTablas;DismantleForFPVMotorWhoop;MakeFPVCameraWhoop;MakeFPVAntennaWhoop,
+        Researchablerecipes = AssembleVFPVTablas;MakeVFPVFrameTablas;DismantleForVFPVMotorWhoop;MakeVFPVCameraWhoop;MakeVFPVAntennaWhoop,
     }
 
-    item FPVPillBody
+    item VFPVPillBody
     {
-        Tooltip = Tooltip_FPVPillBody,
+        Tooltip = Tooltip_VFPVPillBody,
         DisplayCategory = Electronics,
         ItemType = base:normal,
         DisplayName = PillBody,
         Weight = 0.05,
-        Icon = FPVPillBody,
-        StaticModel = FPVPillBodyHeld,
-        WorldStaticModel = FPVPillBodyParked,
+        Icon = VFPVPillBody,
+        StaticModel = VFPVPillBodyHeld,
+        WorldStaticModel = VFPVPillBodyParked,
         primaryAnimMask = fpvholdwhoop,
         secondaryAnimMask = fpvholdwhoop,
-        AttachmentType = FPVPillBody,
+        AttachmentType = VFPVPillBody,
         ConditionMax = 100,
         Tags = base:showcondition,
-        Researchablerecipes = AssembleFPVPillBody;MakeFPVFramePillBody;DismantleForFPVMotorWhoop;MakeFPVCameraWhoop;MakeFPVAntennaWhoop,
+        Researchablerecipes = AssembleVFPVPillBody;MakeVFPVFramePillBody;DismantleForVFPVMotorWhoop;MakeVFPVCameraWhoop;MakeVFPVAntennaWhoop,
     }
 
-    item FPVModuleGreen
+    item VFPVModuleGreen
     {
         DisplayCategory = Electronics,
         ItemType = base:normal,
         DisplayName = FPV Module (green),
         Weight = 0.02,
-        Icon = FPVModuleGreen,
-        WorldStaticModel = FPVModuleGreen,
+        Icon = VFPVModuleGreen,
+        WorldStaticModel = VFPVModuleGreen,
     }
 
-    item FPVModuleYellow
+    item VFPVModuleYellow
     {
         DisplayCategory = Electronics,
         ItemType = base:normal,
         DisplayName = FPV Module (yellow),
         Weight = 0.02,
-        Icon = FPVModuleYellow,
-        WorldStaticModel = FPVModuleYellow,
+        Icon = VFPVModuleYellow,
+        WorldStaticModel = VFPVModuleYellow,
     }
 
-    item FPVModuleRed
+    item VFPVModuleRed
     {
         DisplayCategory = Electronics,
         ItemType = base:normal,
         DisplayName = FPV Module (red),
         Weight = 0.02,
-        Icon = FPVModuleRed,
-        WorldStaticModel = FPVModuleRed,
+        Icon = VFPVModuleRed,
+        WorldStaticModel = VFPVModuleRed,
     }
 
-    item FPVModuleBlue
+    item VFPVModuleBlue
     {
         DisplayCategory = Electronics,
         ItemType = base:normal,
         DisplayName = FPV Module (blue),
         Weight = 0.02,
-        Icon = FPVModuleBlue,
-        WorldStaticModel = FPVModuleBlue,
+        Icon = VFPVModuleBlue,
+        WorldStaticModel = VFPVModuleBlue,
     }
 
 }

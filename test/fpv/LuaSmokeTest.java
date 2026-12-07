@@ -49,24 +49,24 @@ public final class LuaSmokeTest {
     private static int checks;
 
     private static final String[] FILES = {
-        "mod/42/media/lua/shared/FPV_Hook.lua",       // shared is read first, as in the game
-        "mod/42/media/lua/client/FPV_Glyphs.lua",
-        "mod/42/media/lua/client/FPV_Net.lua",
-        "mod/42/media/lua/client/FPV_Sound.lua",
-        "mod/42/media/lua/client/FPV_Debug.lua",
-        "mod/42/media/lua/client/FPV_Setup.lua",
-        "mod/42/media/lua/client/FPV_OSD.lua",
-        "mod/42/media/lua/shared/FPV_Boom.lua",
-        "mod/42/media/lua/shared/FPV_BackData.lua",
-        "mod/42/media/lua/shared/FPV_Gear.lua",
-        "mod/42/media/lua/shared/FPV_Start.lua",
-        "mod/42/media/lua/client/FPV_Thing.lua",
-        "mod/42/media/lua/client/FPV_Wear.lua",
-        "mod/42/media/lua/shared/FPV_Tape.lua",
-        "mod/42/media/lua/shared/FPV_Pack.lua",
-        "mod/42/media/lua/shared/FPV_Looks.lua",
-        "mod/42/media/lua/shared/FPV_Craft.lua",
-        "mod/42/media/lua/client/FPV_SelfTest.lua",
+        "mod/42/media/lua/shared/VFPV_Hook.lua",       // shared is read first, as in the game
+        "mod/42/media/lua/client/VFPV_Glyphs.lua",
+        "mod/42/media/lua/client/VFPV_Net.lua",
+        "mod/42/media/lua/client/VFPV_Sound.lua",
+        "mod/42/media/lua/client/VFPV_Debug.lua",
+        "mod/42/media/lua/client/VFPV_Setup.lua",
+        "mod/42/media/lua/client/VFPV_OSD.lua",
+        "mod/42/media/lua/shared/VFPV_Boom.lua",
+        "mod/42/media/lua/shared/VFPV_BackData.lua",
+        "mod/42/media/lua/shared/VFPV_Gear.lua",
+        "mod/42/media/lua/shared/VFPV_Start.lua",
+        "mod/42/media/lua/client/VFPV_Thing.lua",
+        "mod/42/media/lua/client/VFPV_Wear.lua",
+        "mod/42/media/lua/shared/VFPV_Tape.lua",
+        "mod/42/media/lua/shared/VFPV_Pack.lua",
+        "mod/42/media/lua/shared/VFPV_Looks.lua",
+        "mod/42/media/lua/shared/VFPV_Craft.lua",
+        "mod/42/media/lua/client/VFPV_SelfTest.lua",
     };
 
     private static Object thread;
@@ -134,7 +134,7 @@ public final class LuaSmokeTest {
 
         // The entry points the game calls. Everything that has gone wrong went wrong in one of
         // these, on the first frame, because something they reach for was not there.
-        Object osd = rawget.invoke(env, "FPVOsd");
+        Object osd = rawget.invoke(env, "VFPVOsd");
         check("the on-screen display is there after loading", osd != null);
 
         // And now the frame. This is where everything that got through got through: not in
@@ -144,7 +144,7 @@ public final class LuaSmokeTest {
                 "local list = __handlers or {}",
                 // The display first: it is what reads the telemetry, and until it has, the tick
                 // knows no place to look at and the whole gathering of the world is skipped.
-                "FPVOsd:new():render()",
+                "VFPVOsd:new():render()",
                 "for i = 1, 20 do",
                 "  local h = list[i]",
                 "  if h == nil then break end",
@@ -174,7 +174,7 @@ public final class LuaSmokeTest {
                 smashes instanceof Double && ((Double) smashes) == 2);
 
         run("__open = (__edges and #__edges == 100 and not string.find(__edges, '9')) and 1 or 0 "
-                + "local l = FPVDrone.isLanding "
+                + "local l = VFPVDrone.isLanding "
                 + "__landing = (l(9.75, 9.80, 30) and not l(9.75, 9.80, 900) and not l(9.0, 9.80, 30) "
                 + "and not l(9.85, 9.80, 30)) and 1 or 0", "stairs");
         check("the top of a flight is not a wall", is("__open", 1));
@@ -182,46 +182,46 @@ public final class LuaSmokeTest {
 
         run("local sq = getCell():getGridSquare(0, 0, 0) "
                 + "getClimateManager = function() return { getSnowStrength = function() return 7.5 end } end "
-                + "__plain = FPVDrone.snowAt(sq, 1, 2) "
+                + "__plain = VFPVDrone.snowAt(sq, 1, 2) "
                 + "DeepSnowJ = { groundDepth = function() return 0.8 end, trailMult = function() return 0.5 end } "
-                + "__deep = FPVDrone.snowAt(sq, 1, 2) DeepSnowJ = nil "
+                + "__deep = VFPVDrone.snowAt(sq, 1, 2) DeepSnowJ = nil "
                 + "__rings = 0 local add = addSound addSound = function() __rings = __rings + 1 end "
-                + "__beep = '10.5,20.5,1.0' FPVBoom.beeper() FPVBoom.beeper() addSound = add", "snow and the beeper");
+                + "__beep = '10.5,20.5,1.0' VFPVBoom.beeper() VFPVBoom.beeper() addSound = add", "snow and the beeper");
         check("Deep Snow says how deep, and without it the weather does: " + rawget.invoke(env, "__deep") + " "
                 + rawget.invoke(env, "__plain"), is("__deep", 0.4)
                 && Math.abs((Double) rawget.invoke(env, "__plain") - 0.3) < 1e-9);
         check("one press is one beep a second and not one a tick", is("__rings", 1));
 
         run("local got getWorldSoundManager = function() return { addSound = function(_, ...) got = { ... } end } end "
-                + "FPVDrone.motorNoise(10.7, 20.2, 1.4, 100) getWorldSoundManager = nil "
+                + "VFPVDrone.motorNoise(10.7, 20.2, 1.4, 100) getWorldSoundManager = nil "
                 + "__noise = (got and #got == 14 and got[2] == 10 and got[3] == 20 and got[4] == 1 and got[5] == 46 "
                 + "and got[7] == false and got[14] == true) and 1 or 0 "
                 + "__plainNoise = 0 local add = addSound addSound = function() __plainNoise = __plainNoise + 1 end "
-                + "FPVDrone.motorNoise(0, 0, 0, 50) addSound = add", "motor noise");
+                + "VFPVDrone.motorNoise(0, 0, 0, 50) addSound = add", "motor noise");
         check("full throttle is heard 46 squares off, and animals are told", is("__noise", 1));
         check("without the game's sound manager zombies still hear it", is("__plainNoise", 1));
-        run("local kb, isk, keys = Keyboard, isKeyDown, FPVDroneJ.keys "
+        run("local kb, isk, keys = Keyboard, isKeyDown, VFPVDroneJ.keys "
                 + "Keyboard = { KEY_W = 17, KEY_S = 31, KEY_A = 30, KEY_D = 32, KEY_SPACE = 57, KEY_C = 46, "
                 + "KEY_LEFT = 203, KEY_RIGHT = 205 } "
                 + "local codes = { ['FPV Forward'] = 17, ['FPV Back'] = 31, ['FPV Left'] = 30, ['FPV Right'] = 32, "
                 + "['FPV Up'] = 57, ['FPV Down'] = 46 } local bound = {} "
                 + "for _, row in ipairs(keyBinding) do if codes[row.value] then bound[row] = row.key row.key = codes[row.value] end end "
                 + "isKeyDown = function(k) return k == 17 or k == 57 end "
-                + "FPVDroneJ.keys = function(u, a, h, y) __kb = { u, a, h, y } end "
-                + "FPVDrone.keyboardSticks() __mouseX = 815 FPVDrone.keyboardSticks() "
+                + "VFPVDroneJ.keys = function(u, a, h, y) __kb = { u, a, h, y } end "
+                + "VFPVDrone.keyboardSticks() __mouseX = 815 VFPVDrone.keyboardSticks() "
                 + "__keyb = (__kb[1] == 1 and __kb[2] == 0 and __kb[3] == 1 and __kb[4] == 0 "
                 + "and __mouseX == 815) and 1 or 0 "
-                + "local fire = FPVDroneJ.fire __shots = 0 FPVDroneJ.fire = function() __shots = __shots + 1 end "
-                + "__click = 0 FPVDrone.keyboardSticks() FPVDrone.keyboardSticks() __click = nil FPVDrone.keyboardSticks() "
-                + "__click = 0 FPVDrone.keyboardSticks() __click = nil FPVDroneJ.fire = fire "
-                + "local pay, asked = FPVDroneJ.payload, {} FPVDroneJ.payload = function(v) asked[#asked + 1] = v end "
+                + "local fire = VFPVDroneJ.fire __shots = 0 VFPVDroneJ.fire = function() __shots = __shots + 1 end "
+                + "__click = 0 VFPVDrone.keyboardSticks() VFPVDrone.keyboardSticks() __click = nil VFPVDrone.keyboardSticks() "
+                + "__click = 0 VFPVDrone.keyboardSticks() __click = nil VFPVDroneJ.fire = fire "
+                + "local pay, asked = VFPVDroneJ.payload, {} VFPVDroneJ.payload = function(v) asked[#asked + 1] = v end "
                 + "local md, was = isMouseButtonDown, nil isMouseButtonDown = function(b) return b == 1 end "
-                + "FPVDrone.T().payload = 1 FPVDrone.keyboardSticks() FPVDrone.keyboardSticks() isMouseButtonDown = function() return false end FPVDrone.keyboardSticks() "
-                + "FPVDrone.T().payload = 2 isMouseButtonDown = function(b) return b == 1 end FPVDrone.keyboardSticks() "
+                + "VFPVDrone.T().payload = 1 VFPVDrone.keyboardSticks() VFPVDrone.keyboardSticks() isMouseButtonDown = function() return false end VFPVDrone.keyboardSticks() "
+                + "VFPVDrone.T().payload = 2 isMouseButtonDown = function(b) return b == 1 end VFPVDrone.keyboardSticks() "
                 + "__safety = (#asked == 2 and asked[1] == 2 and asked[2] == 1) and 1 or 0 "
-                + "isMouseButtonDown, FPVDroneJ.payload = md, pay FPVDrone.T().payload = nil "
+                + "isMouseButtonDown, VFPVDroneJ.payload = md, pay VFPVDrone.T().payload = nil "
                 + "for row, k in pairs(bound) do row.key = k end "
-                + "Keyboard, isKeyDown, FPVDroneJ.keys = kb, isk, keys", "keyboard");
+                + "Keyboard, isKeyDown, VFPVDroneJ.keys = kb, isk, keys", "keyboard");
         check("W is ahead, Space is up, and the cursor is left to Viewpoint (the mouse turns in Java)", is("__keyb", 1));
         check("on the keys the right button puts the charge's safety off, and on again", is("__safety", 1));
         check("a click fires once, held is not a second shot: " + rawget.invoke(env, "__shots"), is("__shots", 2));
@@ -242,9 +242,9 @@ public final class LuaSmokeTest {
         check("a zombie still works out its own alpha, updateAlpha(IFF), and can be given one",
                 alphaHook && zed.getMethod("setAlphaAndTarget", int.class, float.class) != null
                         && zed.getMethod("getX") != null && zed.getMethod("getZ") != null);
-        run("local was = FPVDebug.ghost() FPVDebug.ghostToggle() "
-                + "__ghost = (FPVDebug.ghost() ~= was and getPlayer():isGhostMode() == FPVDebug.ghost()) and 1 or 0 "
-                + "FPVDebug.ghostToggle()", "ghost");
+        run("local was = VFPVDebug.ghost() VFPVDebug.ghostToggle() "
+                + "__ghost = (VFPVDebug.ghost() ~= was and getPlayer():isGhostMode() == VFPVDebug.ghost()) and 1 or 0 "
+                + "VFPVDebug.ghostToggle()", "ghost");
         check("the bench's ghost is the game's own, on and off", is("__ghost", 1));
         boolean longest = false;
         for (java.lang.reflect.Method m : Class.forName("zombie.WorldSoundManager").getMethods()) {
@@ -259,28 +259,28 @@ public final class LuaSmokeTest {
                 + "getSurfaceOffsetNoTable = function() return off end } end "
                 + "local function sq(t) return { isSolidTrans = function() return true end, "
                 + "getObjects = function() return { size = function() return 1 end, get = function() return t end } end } end "
-                + "local a, ar = FPVDrone.furnitureAt(sq(thing('Table', 'S', 29.4)), 0.1, 0.1) "
-                + "local b, br = FPVDrone.furnitureAt(sq(thing('Office Chair', 'W', 0)), 0.5, 0.5) "
-                + "local c = FPVDrone.furnitureAt(sq(thing('Office Chair', 'W', 0)), 0.05, 0.5) "
-                + "local d, dr = FPVDrone.furnitureAt(sq(thing('Fridge', 'S', 0)), 0.5, 0.5) "
+                + "local a, ar = VFPVDrone.furnitureAt(sq(thing('Table', 'S', 29.4)), 0.1, 0.1) "
+                + "local b, br = VFPVDrone.furnitureAt(sq(thing('Office Chair', 'W', 0)), 0.5, 0.5) "
+                + "local c = VFPVDrone.furnitureAt(sq(thing('Office Chair', 'W', 0)), 0.05, 0.5) "
+                + "local d, dr = VFPVDrone.furnitureAt(sq(thing('Fridge', 'S', 0)), 0.5, 0.5) "
                 + "__stands = (math.abs(a - 0.75) < 0.01 and ar and b == 0.45 and br and c == nil and d == 0.95 and not dr) and 1 or 0",
                 "furniture");
         check("a table, a chair, the floor beside the chair, and a fridge", is("__stands", 1));
 
         // The backpack: every place on every kind of bag, for both bodies, with numbers on it.
         run("local n, bad = 0, 0 "
-                + "for bag, sexes in pairs(FPVBackData) do for place in pairs(FPVGear.PLACES) do "
+                + "for bag, sexes in pairs(VFPVBackData) do for place in pairs(VFPVGear.PLACES) do "
                 + "  for _, sex in ipairs({ 'M', 'F' }) do "
                 + "    if (sexes[sex] or sexes.M)[place] then n = n + 1 "
-                + "      local a = __attachments[sex .. FPVGear.slot(place, bag)] "
+                + "      local a = __attachments[sex .. VFPVGear.slot(place, bag)] "
                 + "      if not a or a.bone ~= 'Bip01_BackPack' or not a.at.x or not a.turn.z then bad = bad + 1 end end "
                 + "  end end end __hung, __unhung = n, bad "
-                + "__kinds = (FPVGear.kind('media\\\\models_X\\\\Skinned\\\\BackPacks\\\\M_SchoolBag') == 'schoolbag' "
-                + "  and FPVGear.kind('skinned/backpacks/F_Alice_Pack.fbx') == 'alice_pack' "
-                + "  and FPVGear.kind('skinned/backpacks/FemaleAlicepack') == 'alicepack' "
-                + "  and FPVGear.kind('Skinned/BackPacks/RoadsideDuffel_Male ') == 'roadsideduffel' "
-                + "  and FPVGear.kind('some/mod/Bag') == 'default' and FPVGear.kind(nil) == 'default' "
-                + "  and FPVGear.model('drone', 'schoolbag', true) == 'Base.FPVBack_Bleatley_on_schoolbag') and 1 or 0", "backpack");
+                + "__kinds = (VFPVGear.kind('media\\\\models_X\\\\Skinned\\\\BackPacks\\\\M_SchoolBag') == 'schoolbag' "
+                + "  and VFPVGear.kind('skinned/backpacks/F_Alice_Pack.fbx') == 'alice_pack' "
+                + "  and VFPVGear.kind('skinned/backpacks/FemaleAlicepack') == 'alicepack' "
+                + "  and VFPVGear.kind('Skinned/BackPacks/RoadsideDuffel_Male ') == 'roadsideduffel' "
+                + "  and VFPVGear.kind('some/mod/Bag') == 'default' and VFPVGear.kind(nil) == 'default' "
+                + "  and VFPVGear.model('drone', 'schoolbag', true) == 'Base.VFPVBack_Bleatley_on_schoolbag') and 1 or 0", "backpack");
         check("every place on every bag has an attachment on both bodies, " + rawget.invoke(env, "__hung"),
                 is("__unhung", 0) && (Double) rawget.invoke(env, "__hung") > 60);
         check("a bag is known by its model, and a stranger is the default", is("__kinds", 1));
@@ -291,52 +291,52 @@ public final class LuaSmokeTest {
                 + "local ctx = { addOption = function() got = {} return got end } "
                 + "local function item(t, at) return { getAttachmentType = function() return t end, getAttachedSlot = function() return at end } end "
                 + "local function ask(t, at) __menus, got = 0, nil ISHotbar.doMenuFromInventory(0, item(t, at), ctx) return __menus, got end "
-                + "local n, o = ask('FPVTablas', -1) local bare = n == 0 and o and o.notAvailable "
+                + "local n, o = ask('VFPVTablas', -1) local bare = n == 0 and o and o.notAvailable "
                 + "local other = ask('Knife', -1) == 1 and ask(nil, -1) == 1 "
-                + "local hung = ask('FPVTablas', 2) == 1 "
-                + "bar.availableSlot = { { def = { attachments = { FPVBleatley = 'x' } } } } "
-                + "local wrong = ask('FPVTablas', -1) == 0 local right = ask('FPVBleatley', -1) == 1 "
+                + "local hung = ask('VFPVTablas', 2) == 1 "
+                + "bar.availableSlot = { { def = { attachments = { VFPVBleatley = 'x' } } } } "
+                + "local wrong = ask('VFPVTablas', -1) == 0 local right = ask('VFPVBleatley', -1) == 1 "
                 + "getPlayerHotbar = hot __menu = (bare and other and hung and wrong and right) and 1 or 0", "menu");
         check("with nowhere to hang it the menu says a backpack is needed, and only then", is("__menu", 1));
 
         // A charge taped on a drone in the hands shows at once: the game builds a held model once
         // and keeps it, so the hands are asked to build theirs again (DVD 05.12.2026).
         run("local gp = getPlayer local md, world, held, hands, back = { fpvCharge = 2 }, nil, nil, 0, 0 "
-                + "local d = { getFullType = function() return 'Base.FPVBleatley' end, getModData = function() return md end, "
+                + "local d = { getFullType = function() return 'Base.VFPVBleatley' end, getModData = function() return md end, "
                 + "  setWorldStaticModel = function(_, m) world = m end, setStaticModel = function(_, m) held = m end, "
                 + "  getAttachedSlot = function() return -1 end } "
                 + "getPlayer = function() return { getPrimaryHandItem = function() return d end, getSecondaryHandItem = function() return nil end, "
                 + "  resetEquippedHandsModels = function() hands = hands + 1 end, resetModelNextFrame = function() back = back + 1 end } end "
-                + "FPVDrone.dress(d) getPlayer = gp "
+                + "VFPVDrone.dress(d) getPlayer = gp "
                 + "__dressed = world .. ' ' .. held .. ' ' .. hands .. ' ' .. back", "dress");
         check("a charge taped on a drone in the hands shows on it at once: " + rawget.invoke(env, "__dressed"),
-                "FPVBleatleyKamikazeParked FPVBleatleyKamikazeHeld 1 0".equals(rawget.invoke(env, "__dressed")));
+                "VFPVBleatleyKamikazeParked VFPVBleatleyKamikazeHeld 1 0".equals(rawget.invoke(env, "__dressed")));
 
         // One lying on the floor is redrawn: B42 keeps a square's picture until told (DVD 06.12.2026).
         run("local md, flags = { fpvPropColor = 'red' }, nil FBORenderChunk = { DIRTY_ITEM_MODIFY = 16 } "
-                + "local d = { getFullType = function() return 'Base.FPVTablas' end, getModData = function() return md end, "
+                + "local d = { getFullType = function() return 'Base.VFPVTablas' end, getModData = function() return md end, "
                 + "  setWorldStaticModel = function() end, setStaticModel = function() end, getAttachedSlot = function() return -1 end, "
                 + "  getWorldItem = function() return { invalidateRenderChunkLevel = function(_, f) flags = f end } end } "
-                + "FPVDrone.dress(d) __floor = flags", "floor");
+                + "VFPVDrone.dress(d) __floor = flags", "floor");
         check("a drone lying on the floor shows a new colour or charge at once", is("__floor", 16));
 
         // The Delivery's build lets its charge go; a 5" flown after it has to be one again (DVD 06.12.2026).
-        run("local function as(k) for i, b in ipairs(FPVDebug.builds) do if b.key == k then FPVDebug.build(i) end end end "
-                + "as('UI_FPV_BuildHeavy') __heavy = FPVDrone.flownAs == 'UI_FPV_BuildHeavy' and 1 or 0 "
-                + "as('UI_FPV_BuildStock')", "heavy");
+        run("local function as(k) for i, b in ipairs(VFPVDebug.builds) do if b.key == k then VFPVDebug.build(i) end end end "
+                + "as('UI_VFPV_BuildHeavy') __heavy = VFPVDrone.flownAs == 'UI_VFPV_BuildHeavy' and 1 or 0 "
+                + "as('UI_VFPV_BuildStock')", "heavy");
         check("a Kamikaze flown after a Delivery goes off with its charge, not drops it", is("__heavy", 1));
 
         // A Delivery 7" with a charge in its jaws has its own look on the floor and in the hand.
-        run("local md = {} local d = { getFullType = function() return 'Base.FPVDelivery7' end, getModData = function() return md end } "
-                + "local plain = FPVDrone.look(d) md.fpvCharge = 4 local charged = FPVDrone.look(d) "
-                + "md.fpvNoPack = true __d7 = plain .. ' ' .. charged .. ' ' .. FPVDrone.look(d)", "delivery look");
+        run("local md = {} local d = { getFullType = function() return 'Base.VFPVDelivery7' end, getModData = function() return md end } "
+                + "local plain = VFPVDrone.look(d) md.fpvCharge = 4 local charged = VFPVDrone.look(d) "
+                + "md.fpvNoPack = true __d7 = plain .. ' ' .. charged .. ' ' .. VFPVDrone.look(d)", "delivery look");
         check("a Delivery 7\" with a charge in its jaws looks it: " + rawget.invoke(env, "__d7"),
-                "FPVDelivery7 FPVDelivery7Charged FPVDelivery7Bare".equals(rawget.invoke(env, "__d7")));
+                "VFPVDelivery7 VFPVDelivery7Charged VFPVDelivery7Bare".equals(rawget.invoke(env, "__d7")));
 
         // The goggles: on the pilot the drone waits for them, without them it does not.
         run("local p = { items = {} } "
                 + "local function thing(full) return { getFullType = function() return full end, getBodyLocation = function() return full end } end "
-                + "local worn = { thing('Base.FPVGoggles'), thing('Base.FPVController') } "
+                + "local worn = { thing('Base.VFPVGoggles'), thing('Base.VFPVController') } "
                 + "p.getWornItems = function() return { size = function() return #worn end, "
                 + "  get = function(_, i) return { getItem = function() return worn[i + 1] end } end } end "
                 + "p.removeWornItem = function(_, item) local k = {} for _, w in ipairs(worn) do if w ~= item then k[#k + 1] = w end end worn = k end "
@@ -346,35 +346,35 @@ public final class LuaSmokeTest {
                 + "getPlayer = function() return p end triggerEvent = function() end "
                 + "local now = 1000 local clock = getTimestampMs getTimestampMs = function() return now end "
                 + "__went = 0 __anims = '' __flying = false "
-                + "FPVWear.out(function() __went = __went + 1 end) __before = __went "
+                + "VFPVWear.out(function() __went = __went + 1 end) __before = __went "
                 + "local a = __queued a:start() a:animEvent('FPV_goggles_closed') "
-                + "__down = FPVWear.worn(p, 'Base.FPVGogglesDown') and 1 or 0 "
+                + "__down = VFPVWear.worn(p, 'Base.VFPVGogglesDown') and 1 or 0 "
                 + "__flying = true now = 5000 a:update() a:update() __flying = false a:update() now = 9000 a:update() "
-                + "a:perform() __up = (FPVWear.worn(p, 'Base.FPVGoggles') and FPVWear.worn(p, 'Base.FPVController')) and 1 or 0 "
-                + "worn = {} __bare = 0 p.setHaloNote = function(_, t) __note = t end FPVWear.out(function() __bare = __bare + 1 end) "
+                + "a:perform() __up = (VFPVWear.worn(p, 'Base.VFPVGoggles') and VFPVWear.worn(p, 'Base.VFPVController')) and 1 or 0 "
+                + "worn = {} __bare = 0 p.setHaloNote = function(_, t) __note = t end VFPVWear.out(function() __bare = __bare + 1 end) "
                 + "instanceItem, getPlayer, getTimestampMs = made, player, clock", "goggles");
         check("with goggles on, the drone waits for them; with none it does not go at all, and says so",
-                is("__before", 0) && is("__bare", 0) && "UI_FPV_NeedGoggles".equals(rawget.invoke(env, "__note")));
+                is("__before", 0) && is("__bare", 0) && "UI_VFPV_NeedGoggles".equals(rawget.invoke(env, "__note")));
         check("down they go, and up again with the transmitter on its strap", is("__down", 1) && is("__up", 1));
         // How it leaves the pilot (DVD 27.11.2026): the clip first, and up on its event, once.
         run("local p = { getModData = function() return {} end, getWornItems = function() return { size = function() return 0 end } end } "
-                + "local was, player = FPVWear.missing, getPlayer FPVWear.missing = function() return nil end getPlayer = function() return p end "
+                + "local was, player = VFPVWear.missing, getPlayer VFPVWear.missing = function() return nil end getPlayer = function() return p end "
                 + "local now = 1000 local clock = getTimestampMs getTimestampMs = function() return now end "
-                + "local animsWas = __anims FPVWear.action = nil __anims = '' local went = 0 "
-                + "local eyes = true local eyesWas = FPVDroneJ.eyes FPVDroneJ.eyes = function(on) eyes = on end "
-                + "FPVWear.out(function() went = went + 1 end, { kind = 'whoop', side = 'L' }) local a = __queued a:start() "
-                + "FPVWear.out(function() went = went + 10 end, { kind = 'whoop', side = 'L' }) "
+                + "local animsWas = __anims VFPVWear.action = nil __anims = '' local went = 0 "
+                + "local eyes = true local eyesWas = VFPVDroneJ.eyes VFPVDroneJ.eyes = function(on) eyes = on end "
+                + "VFPVWear.out(function() went = went + 1 end, { kind = 'whoop', side = 'L' }) local a = __queued a:start() "
+                + "VFPVWear.out(function() went = went + 10 end, { kind = 'whoop', side = 'L' }) "
                 + "local thrown = __anims:find('FPV_Start') ~= nil and __anims:find('FPV_LaunchWhoop') == nil and went == 0 "
                 + "a:animEvent('FPV_goggles_closed') local once = went == 1 and eyes == true now = 3400 a:update() "
                 + "local flying = went == 1 eyes = nil "
-                + "a:perform() FPVWear.action = nil __anims = '' went = 0 now = 10000 "
-                + "FPVWear.out(function() went = went + 1 end, { kind = 'place5', side = 'R' }) a = __queued a:start() "
-                + "now = 11600 a:update() local placed = went == 1 and __anims:find('FPV_Place5R FPV_Start') ~= nil and eyes == false FPVDroneJ.eyes = eyesWas "
-                + "a:perform() FPVWear.action = nil went = 0 now = 20000 "
-                + "FPVWear.out(function() went = went + 1 end, { kind = 'place5', side = 'R' }) a = __queued a:start() a:stop() "
+                + "a:perform() VFPVWear.action = nil __anims = '' went = 0 now = 10000 "
+                + "VFPVWear.out(function() went = went + 1 end, { kind = 'place5', side = 'R' }) a = __queued a:start() "
+                + "now = 11600 a:update() local placed = went == 1 and __anims:find('FPV_Place5R FPV_Start') ~= nil and eyes == false VFPVDroneJ.eyes = eyesWas "
+                + "a:perform() VFPVWear.action = nil went = 0 now = 20000 "
+                + "VFPVWear.out(function() went = went + 1 end, { kind = 'place5', side = 'R' }) a = __queued a:start() a:stop() "
                 + "now = 30000 for _, h in ipairs(__handlers) do if h.name == 'OnTick' then pcall(h.fn) end end "
                 + "local stopped = went == 0 "
-                + "local after = __anims FPVWear.action = nil FPVWear.missing, getPlayer, getTimestampMs = was, player, clock __anims = animsWas "
+                + "local after = __anims VFPVWear.action = nil VFPVWear.missing, getPlayer, getTimestampMs = was, player, clock __anims = animsWas "
                 + "__launch = (thrown and once and flying and placed and stopped) and 1 or 0 "
                 + "if __launch == 0 then print('launch:', thrown, once, flying, placed, stopped, after) end", "launch");
         check("a whoop goes up off the palm as the goggles come down and a 5\" is put down first and the picture waits for the goggles, once, even pressed twice, not at all if stopped",
@@ -387,77 +387,77 @@ public final class LuaSmokeTest {
                 + "local e = { setPos = function() end, setPitch = function() end, setVolume = function() end, "
                 + "  playSoundLooped = function(_, name) song = name return 1 end, stopSound = function() off = (off or 0) + 1 end } "
                 + "getWorld = function() return { getFreeEmitter = function() return e end } end "
-                + "local function hear(kind) song = nil FPVSound.seen('x', { x = 5, y = 5, z = 0, throttle = 50, armed = true, kind = kind }) return song end "
-                + "local a = hear('FPVBleatley') == 'FPVDroneMotor' local same = hear('FPVBleatley') == nil and not off "
-                + "local b = hear('FPVTablas') == 'FPVDroneMotorWhoop' and off == 1 local c = hear('FPVPillBody') == nil "
-                + "local d = hear(nil) == 'FPVDroneMotor' FPVSound.gone('x') "
+                + "local function hear(kind) song = nil VFPVSound.seen('x', { x = 5, y = 5, z = 0, throttle = 50, armed = true, kind = kind }) return song end "
+                + "local a = hear('VFPVBleatley') == 'VFPVDroneMotor' local same = hear('VFPVBleatley') == nil and not off "
+                + "local b = hear('VFPVTablas') == 'VFPVDroneMotorWhoop' and off == 1 local c = hear('VFPVPillBody') == nil "
+                + "local d = hear(nil) == 'VFPVDroneMotor' VFPVSound.gone('x') "
                 + "local sent sendClientCommand = function(_, _, args) sent = args end isClient = function() return true end "
-                + "FPVNet.mine({ x = 1, y = 1, z = 0, throttle = 1, armed = true, kind = 'FPVTablas' }) "
+                + "VFPVNet.mine({ x = 1, y = 1, z = 0, throttle = 1, armed = true, kind = 'VFPVTablas' }) "
                 + "song = nil local args = sent args.owner = 'other' "
-                + "for _, h in ipairs(__handlers) do if h.name == 'OnServerCommand' then h.fn('FPVDrone', 'state', args) end end "
-                + "FPVSound.gone('other') local far = song == 'FPVDroneMotorWhoop' "
+                + "for _, h in ipairs(__handlers) do if h.name == 'OnServerCommand' then h.fn('VFPVDrone', 'state', args) end end "
+                + "VFPVSound.gone('other') local far = song == 'VFPVDroneMotorWhoop' "
                 + "getWorld, sendClientCommand, isClient = world, send, client "
                 + "__motors = (a and same and b and c and d) and 1 or 0 __wire = far and 1 or 0", "motors");
         check("each drone has its own motors, and changes them when it is another drone", is("__motors", 1));
         check("and over the wire too", is("__wire", 1));
 
         // What goes over the wire, and how often (DVD 07.12.2026: ten in the air, not a flood).
-        run("local send, client, clock, J = sendClientCommand, isClient, getTimestampMs, FPVDroneJ "
+        run("local send, client, clock, J = sendClientCommand, isClient, getTimestampMs, VFPVDroneJ "
                 + "local sent, heard, left = {}, nil, nil local now = 0 "
                 + "isClient = function() return true end getTimestampMs = function() return now end "
                 + "sendClientCommand = function(_, cmd, args) table.insert(sent, { cmd = cmd, look = args.look, pose = args.pose }) end "
-                + "FPVDroneJ = { wire = function() return '1.000,0.000,0.000,0.000,0.50;bleatley,red,,,' end, "
+                + "VFPVDroneJ = { wire = function() return '1.000,0.000,0.000,0.000,0.50;bleatley,red,,,' end, "
                 + "  other = function(o, x, y, z, pose, look) heard = { o, pose, look } end, otherGone = function(o) left = o end } "
-                + "local s = { x = 1, y = 2, z = 0, throttle = 40, armed = true, kind = 'FPVBleatley' } "
-                + "FPVNet.mine(nil) sent = {} "
-                + "now = 1000 FPVNet.mine(s) now = 1100 FPVNet.mine(s) now = 1500 FPVNet.mine(s) "
+                + "local s = { x = 1, y = 2, z = 0, throttle = 40, armed = true, kind = 'VFPVBleatley' } "
+                + "VFPVNet.mine(nil) sent = {} "
+                + "now = 1000 VFPVNet.mine(s) now = 1100 VFPVNet.mine(s) now = 1500 VFPVNet.mine(s) "
                 + "local still = #sent == 1 and sent[1].pose == '1.000,0.000,0.000,0.000,0.50' and sent[1].look == 'bleatley,red,,,' "
-                + "now = 2000 FPVNet.mine(s) local alive = #sent == 2 and sent[2].look == nil "
-                + "s.x = 1.5 now = 2100 FPVNet.mine(s) local moving = #sent == 3 "
-                + "now = 2150 s.x = 2 FPVNet.mine(s) local paced = #sent == 3 "
+                + "now = 2000 VFPVNet.mine(s) local alive = #sent == 2 and sent[2].look == nil "
+                + "s.x = 1.5 now = 2100 VFPVNet.mine(s) local moving = #sent == 3 "
+                + "now = 2150 s.x = 2 VFPVNet.mine(s) local paced = #sent == 3 "
                 + "for _, h in ipairs(__handlers) do if h.name == 'OnServerCommand' then "
-                + "  h.fn('FPVDrone', 'state', { owner = 'other', x = 5, y = 5, z = 0, throttle = 10, armed = 0, pose = 'p', look = 'l' }) "
-                + "  h.fn('FPVDrone', 'gone', { owner = 'other' }) end end "
+                + "  h.fn('VFPVDrone', 'state', { owner = 'other', x = 5, y = 5, z = 0, throttle = 10, armed = 0, pose = 'p', look = 'l' }) "
+                + "  h.fn('VFPVDrone', 'gone', { owner = 'other' }) end end "
                 + "local seen = heard and heard[1] == 'other' and heard[2] == 'p' and heard[3] == 'l' and left == 'other' "
-                + "FPVNet.mine(nil) "
-                + "sendClientCommand, isClient, getTimestampMs, FPVDroneJ = send, client, clock, J "
+                + "VFPVNet.mine(nil) "
+                + "sendClientCommand, isClient, getTimestampMs, VFPVDroneJ = send, client, clock, J "
                 + "__pace = (still and alive and moving and paced and seen) and 1 or 0 "
                 + "if __pace == 0 then print('pace:', still, alive, moving, paced, seen, #sent) end", "pace");
         check("a drone standing still is told once a second, a moving one ten times, its look when it changes, "
                 + "and another's reaches the Java side to be drawn", is("__pace", 1));
 
         // The echo (DVD 07.12.2026): no second player, so one's own drone comes back as another's.
-        run("local send, client, clock, J = sendClientCommand, isClient, getTimestampMs, FPVDroneJ "
+        run("local send, client, clock, J = sendClientCommand, isClient, getTimestampMs, VFPVDroneJ "
                 + "local sent, heard, left = 0, nil, nil local now = 5000 "
                 + "isClient = function() return false end getTimestampMs = function() return now end "
                 + "sendClientCommand = function() sent = sent + 1 end "
-                + "FPVDroneJ = { wire = function() return '1.000,0.000,0.000,0.000,0.50;bleatley,red,,,' end, "
+                + "VFPVDroneJ = { wire = function() return '1.000,0.000,0.000,0.000,0.50;bleatley,red,,,' end, "
                 + "  other = function(o, x, y, z, pose, look) heard = { o, x, look } end, otherGone = function(o) left = o end } "
                 + "local me = getPlayer() local name = me and me:getUsername() or 'me' "
-                + "local s = { x = 10, y = 2, z = 0, throttle = 40, armed = true, kind = 'FPVBleatley' } "
-                + "FPVNet.echo = false FPVNet.mine(s) local quiet = heard == nil and sent == 0 "
-                + "FPVNet.heard('state', { owner = name, x = 10, y = 2, z = 0, pose = 'p' }) local ownIgnored = heard == nil "
-                + "isClient = function() return true end FPVNet.mine(s) isClient = function() return false end "   // the look gone out already
-                + "FPVNet.echoToggle() now = 6000 FPVNet.mine(s) "
-                + "local back = heard and heard[1] == FPVNet.ECHO and heard[2] == 10 + FPVNet.ECHO_EAST and heard[3] == 'bleatley,red,,,' and sent == 1 "
-                + "FPVNet.echoToggle() local off = left == FPVNet.ECHO "
-                + "FPVNet.mine(nil) "
-                + "sendClientCommand, isClient, getTimestampMs, FPVDroneJ = send, client, clock, J "
+                + "local s = { x = 10, y = 2, z = 0, throttle = 40, armed = true, kind = 'VFPVBleatley' } "
+                + "VFPVNet.echo = false VFPVNet.mine(s) local quiet = heard == nil and sent == 0 "
+                + "VFPVNet.heard('state', { owner = name, x = 10, y = 2, z = 0, pose = 'p' }) local ownIgnored = heard == nil "
+                + "isClient = function() return true end VFPVNet.mine(s) isClient = function() return false end "   // the look gone out already
+                + "VFPVNet.echoToggle() now = 6000 VFPVNet.mine(s) "
+                + "local back = heard and heard[1] == VFPVNet.ECHO and heard[2] == 10 + VFPVNet.ECHO_EAST and heard[3] == 'bleatley,red,,,' and sent == 1 "
+                + "VFPVNet.echoToggle() local off = left == VFPVNet.ECHO "
+                + "VFPVNet.mine(nil) "
+                + "sendClientCommand, isClient, getTimestampMs, VFPVDroneJ = send, client, clock, J "
                 + "__echo = (quiet and ownIgnored and back and off) and 1 or 0 "
                 + "if __echo == 0 then print('echo:', quiet, ownIgnored, back, off) end", "echo");
         check("the echo puts one's own drone beside it as another's, without a server too, and takes it away when off",
                 is("__echo", 1));
 
-        run("local n = FPVDrone.nextPayload "
+        run("local n = VFPVDrone.nextPayload "
                 + "__load = (n(0, false) == 1 and n(1, false) == 0 and n(2, false) == 0 "
                 + "and n(0, true) == 0 and n(1, true) == 2 and n(2, true) == 1) and 1 or 0", "F6");
         check("F6 hangs it on the ground and makes it live in the air, and never loses it", is("__load", 1));
 
         run("__walls, __traps, __lights, __blasts = 0, 0, 0, 0 "
-                + "__booms = '10.500,20.100,2.010,1;-3.200,-4.900,0.000,4;1.0,1.0,0.0,8;' FPVBoom.tick() FPVBoom.tick() "
+                + "__booms = '10.500,20.100,2.010,1;-3.200,-4.900,0.000,4;1.0,1.0,0.0,8;' VFPVBoom.tick() VFPVBoom.tick() "
                 // Against the wall on the line y = 20, from x = 10.5: that one and the ones a step
                 // along it, and not the next row of the street.
-                + "__walls = 0 __opened = FPVBoom.breach(getCell(), 10.5, 20.1, 2)", "a boom");
+                + "__walls = 0 __opened = VFPVBoom.breach(getCell(), 10.5, 20.1, 2)", "a boom");
         check("two booms are two explosions, shown and lit", is("__traps", 2) && is("__blasts", 2) && is("__lights", 2));
         check("a blast against a wall opens it and the next pieces of it, " + rawget.invoke(env, "__opened"),
                 is("__opened", 5) && is("__walls", 5));
@@ -465,7 +465,7 @@ public final class LuaSmokeTest {
                 + "local real = getCell() "
                 + "getCell = function() return setmetatable({ getGridSquare = function(_, x, y, l) if l < 0 then return nil end return real:getGridSquare(x, y, l) end }, { __index = function(_, k) return function(_, ...) return real[k] and real[k](real, ...) end end }) end "
                 + "local trap = IsoTrap.new IsoTrap.new = function(...) put = put + 1 return trap(...) end "
-                + "FPVBoom.at(12646.79, 1602.65, -0.032, 1) "
+                + "VFPVBoom.at(12646.79, 1602.65, -0.032, 1) "
                 + "IsoTrap.new = trap getCell = cellWas __dip = put", "dip");
         check("a drone in a dip, a hand under nought, still goes off", is("__dip", 1));
         // An alarm: rings where it is, a sound that is over is started again, and dropped it lies there.
@@ -474,10 +474,10 @@ public final class LuaSmokeTest {
                 + "  isPlaying = function() return on end, stopSound = function() stopped = stopped + 1 end, stopAll = function() end } "
                 + "getWorld = function() return { getFreeEmitter = function() return e end } end "
                 + "getCell = function() return { getGridSquare = function() return { AddWorldInventoryItem = function(_, it, x, y, z) put = it end, getX = function() return 1 end, getY = function() return 1 end } end } end "
-                + "FPVBoom.at(5, 5, 0, 7) FPVBoom.at(5, 5, 0, 7) local loop = plays == 1 "
-                + "on = false FPVBoom.at(5, 5, 0, 7) local again = plays == 2 "
-                + "on = true FPVBoom.at(5, 5, 0, 8) local other = plays == 3 and stopped >= 1 "
-                + "local nothing = put == nil FPVBoom.at(5.5, 5.5, -0.03, 108) local lies = put ~= nil and plays == 3 "
+                + "VFPVBoom.at(5, 5, 0, 7) VFPVBoom.at(5, 5, 0, 7) local loop = plays == 1 "
+                + "on = false VFPVBoom.at(5, 5, 0, 7) local again = plays == 2 "
+                + "on = true VFPVBoom.at(5, 5, 0, 8) local other = plays == 3 and stopped >= 1 "
+                + "local nothing = put == nil VFPVBoom.at(5.5, 5.5, -0.03, 108) local lies = put ~= nil and plays == 3 "
                 + "getWorld, getCell = world, cell __ring = (loop and again and other and nothing and lies) and 1 or 0", "ring");
         check("an alarm goes on ringing, and dropped it lies there", is("__ring", 1));
         // On a server (DVD 07.12.2026: explosions for everyone): the client shows it and asks the
@@ -485,12 +485,12 @@ public final class LuaSmokeTest {
         run("__traps, __lights, __blasts = 0, 0, 0 "
                 + "local send, client, add, world = sendClientCommand, isClient, addSound, getWorld local asked, noise = nil, 0 "
                 + "sendClientCommand = function(_, cmd, args) asked = { cmd, args.kind } end isClient = function() return true end "
-                + "FPVBoom.at(10.5, 20.1, 2, 1) "
+                + "VFPVBoom.at(10.5, 20.1, 2, 1) "
                 + "local mine = asked and asked[1] == 'boom' and asked[2] == 1 and __traps == 0 and __blasts == 1 and __lights == 1 "
                 + "local e = { setPos = function() end, playSound = function() return 1 end, isPlaying = function() return false end, stopSound = function() end, stopAll = function() end } "
                 + "getWorld = function() return { getFreeEmitter = function() return e end } end "
                 + "addSound = function() noise = noise + 1 end "
-                + "for _, h in ipairs(__handlers) do if h.name == 'OnServerCommand' then h.fn('FPVDrone', 'boom', { owner = 'other', x = 5, y = 5, z = 0, kind = 7 }) end end "
+                + "for _, h in ipairs(__handlers) do if h.name == 'OnServerCommand' then h.fn('VFPVDrone', 'boom', { owner = 'other', x = 5, y = 5, z = 0, kind = 7 }) end end "
                 + "local theirs = noise == 0 and __traps == 0 "
                 + "sendClientCommand, isClient, addSound, getWorld = send, client, add, world "
                 + "__mpBoom = (mine and theirs) and 1 or 0 if __mpBoom == 0 then print('mpBoom:', mine, theirs, noise, __traps, __blasts, __lights) end", "mp boom");
@@ -498,8 +498,8 @@ public final class LuaSmokeTest {
                 is("__mpBoom", 1));
         run("local lit = { [3] = true } local cell = { getGridSquare = function(_, x, y, l) return { haveFire = function() return lit[x] and y == 3 and l == 0 end, "
                 + "getX = function() return x end, getY = function() return y end } end } "
-                + "local inIt, by, off = FPVDrone.fireAt(cell, 3.5, 3.5, 0), FPVDrone.fireAt(cell, 4.5, 3.5, 0), FPVDrone.fireAt(cell, 5.6, 3.5, 0) "
-                + "local over = FPVDrone.fireAt(cell, 3.5, 3.5, 0.99) "
+                + "local inIt, by, off = VFPVDrone.fireAt(cell, 3.5, 3.5, 0), VFPVDrone.fireAt(cell, 4.5, 3.5, 0), VFPVDrone.fireAt(cell, 5.6, 3.5, 0) "
+                + "local over = VFPVDrone.fireAt(cell, 3.5, 3.5, 0.99) "
                 + "__fire = (inIt > 0.95 and by > 0.4 and by < 0.6 and off == 0 and over < 0.05) and 1 or 0", "fire");
         check("fire is felt in it, less beside it, and not two squares or a storey away", is("__fire", 1));
         // A car at 10,20 with its nose to the east, 1.8 x 4.4 x 1.3, doing 36 km/h, as the game
@@ -509,7 +509,7 @@ public final class LuaSmokeTest {
                 + "getExtentsOffset = function() return vec(0, 0.2) end, getCenterOfMassOffset = function() return vec(0, 0.65, 0) end } end, "
                 + "getWorldPos = function(_, lx, ly, lz, out) out._x, out._y, out._z = 10 + lz, 20 + lx, 0 return out end, "
                 + "getZ = function() return 0 end, getCurrentSpeedKmHour = function() return 36 end } "
-                + "local line = FPVDrone.carFacts(car) "
+                + "local line = VFPVDrone.carFacts(car) "
                 + "__car = (line == '10.200,20.000,1.0000,0.0000,0.900,2.200,0.000,1.300,10.000,0.000') and 1 or 0 "
                 + "if __car == 0 then print('carFacts gave ' .. tostring(line)) end "
                 // a mod's car whose physics box is not its extents: the physics box, round its centre of mass
@@ -517,7 +517,7 @@ public final class LuaSmokeTest {
                 + "script.getPhysicsChassisShape = function() return vec(2.0, 1.5, 5.0) end "
                 + "script.getCenterOfMassOffset = function() return vec(0, 0.7, -0.3) end "
                 + "car.getScript = function() return script end "
-                + "local modded = FPVDrone.carFacts(car) "
+                + "local modded = VFPVDrone.carFacts(car) "
                 + "__car2 = (modded == '9.700,20.000,1.0000,0.0000,1.000,2.500,0.000,1.450,10.000,0.000') and 1 or 0 "
                 + "if __car2 == 0 then print('carFacts gave ' .. tostring(modded)) end", "car");
         check("a car is told to the flight model as a box turned by its nose, with its speed", is("__car", 1));
@@ -530,21 +530,21 @@ public final class LuaSmokeTest {
                 + "local inv = { getAllTypeRecurse = function(_, t) return list(t == 'Base.DuctTape' and { tape } or {}) end, "
                 + "  getFirstTypeRecurse = function(_, t) if t == 'Base.PipeBomb' then return bomb end end, AddItem = function(_, t) added = t end } "
                 + "local p = { getInventory = function() return inv end } "
-                + "local md, worldModel = {} local drone = { getModData = function() return md end, getFullType = function() return 'Base.FPVBleatley' end, getDisplayName = function() return 'Bleatley' end, "
+                + "local md, worldModel = {} local drone = { getModData = function() return md end, getFullType = function() return 'Base.VFPVBleatley' end, getDisplayName = function() return 'Bleatley' end, "
                 + "  setWorldStaticModel = function(_, m) worldModel = m end, setStaticModel = function() end } "
                 // the menu on the drone: the pipe bomb is offered, and with one go of tape it cannot be done
                 + "local opts = {} local function menu() return { addOption = function(_, name) local o = { name = name } opts[#opts + 1] = o return o end } end "
                 + "ISContextMenu = { getNew = function() return menu() end } ISWorldObjectContextMenu = { addToolTip = function() return {} end } "
                 + "local ctx = menu() ctx.addSubMenu = function() end "
-                + "tape.uses = 1 FPVTape.droneMenu(p, ctx, drone) "
+                + "tape.uses = 1 VFPVTape.droneMenu(p, ctx, drone) "
                 + "local offered = #opts == 2 and opts[2].name == 'Pipe Bomb' and opts[2].notAvailable == true "
-                + "tape.uses = 3 opts = {} FPVTape.droneMenu(p, ctx, drone) local can = opts[2] and not opts[2].notAvailable "
-                + "local has = FPVTape.tapeHas(p) "
-                + "FPVTape.done(p, drone, bomb, 1, FPVTape.tapeFor(1)) "
-                + "local on = md.fpvCharge == 1 and removed == bomb and tape.uses == 1 and worldModel == 'FPVBleatleyKamikazeParked' "
-                + "opts = {} FPVTape.droneMenu(p, ctx, drone) local offOffered = #opts == 1 "
-                + "FPVTape.done(p, drone, nil, 0, 0) "
-                + "local off = md.fpvCharge == 0 and added == 'Base.PipeBomb' and worldModel == 'FPVBleatleyParked' "
+                + "tape.uses = 3 opts = {} VFPVTape.droneMenu(p, ctx, drone) local can = opts[2] and not opts[2].notAvailable "
+                + "local has = VFPVTape.tapeHas(p) "
+                + "VFPVTape.done(p, drone, bomb, 1, VFPVTape.tapeFor(1)) "
+                + "local on = md.fpvCharge == 1 and removed == bomb and tape.uses == 1 and worldModel == 'VFPVBleatleyKamikazeParked' "
+                + "opts = {} VFPVTape.droneMenu(p, ctx, drone) local offOffered = #opts == 1 "
+                + "VFPVTape.done(p, drone, nil, 0, 0) "
+                + "local off = md.fpvCharge == 0 and added == 'Base.PipeBomb' and worldModel == 'VFPVBleatleyParked' "
                 + "__tape = (offered and can and has == 3 and on and offOffered and off) and 1 or 0 "
                 + "if __tape == 0 then print('tape: ', offered, can, has, on, offOffered, off) end", "tape");
         check("a pipe bomb is taped on with two goes of tape, and comes off back into the bag", is("__tape", 1));
@@ -554,44 +554,44 @@ public final class LuaSmokeTest {
                 + "  it.getCurrentUsesFloat = function() return it.delta end it.setUsedDelta = function(_, v) it.delta = v end "
                 + "  it.setTooltip = function(_, x) it.tip = x end it.getContainer = function() return { DoRemoveItem = function() end } end return it end "
                 + "local inv = { AddItem = function(_, t) return drain(t) end } local p = { getInventory = function() return inv end } "
-                + "local dmd, looks = { fpvSoc = 0.6 } local drone = { getFullType = function() return 'Base.FPVBleatley' end, getModData = function() return dmd end, setTooltip = function(it, x) it.tip = x end, "
+                + "local dmd, looks = { fpvSoc = 0.6 } local drone = { getFullType = function() return 'Base.VFPVBleatley' end, getModData = function() return dmd end, setTooltip = function(it, x) it.tip = x end, "
                 + "  setWorldStaticModel = function(_, m) looks = m end, setStaticModel = function() end } "
-                + "local pack = FPVPack.takeOff(p, drone) "
-                + "local off = pack and pack:getFullType() == 'Base.FPVPack5' and math.abs(FPVPack.soc(pack) - 0.6) < 1e-9 and dmd.fpvNoPack == true and FPVPack.soc(drone) == nil "
-                + "local said = drone.tip and drone.tip:find('UI_FPV_PackNone') ~= nil and looks == 'FPVBleatleyBareParked' "
-                + "local wmd = { fpvSoc = 0.4 } local whoop = { getFullType = function() return 'Base.FPVTablas' end, getModData = function() return wmd end, setTooltip = function() end, "
+                + "local pack = VFPVPack.takeOff(p, drone) "
+                + "local off = pack and pack:getFullType() == 'Base.VFPVPack5' and math.abs(VFPVPack.soc(pack) - 0.6) < 1e-9 and dmd.fpvNoPack == true and VFPVPack.soc(drone) == nil "
+                + "local said = drone.tip and drone.tip:find('UI_VFPV_PackNone') ~= nil and looks == 'VFPVBleatleyBareParked' "
+                + "local wmd = { fpvSoc = 0.4 } local whoop = { getFullType = function() return 'Base.VFPVTablas' end, getModData = function() return wmd end, setTooltip = function() end, "
                 + "  setWorldStaticModel = function() end, setStaticModel = function() end } "
-                + "local cell = FPVPack.takeOff(p, whoop) "
-                + "local battery = cell and cell:getFullType() == 'Base.Battery' and math.abs(FPVPack.soc(cell) - 0.4) < 1e-9 and cell.tip == nil "
-                + "FPVPack.setSoc(pack, 0.3) FPVPack.putOn(p, drone, pack) "
-                + "local on = dmd.fpvNoPack == nil and math.abs(dmd.fpvSoc - 0.3) < 1e-9 and dmd.fpvPackDirty == true and looks == 'FPVBleatleyParked' "
-                + "local bcWas = BC BC = { isBattery = function() return false end } local friends = FPVPack.befriendBatteryCharger() and BC.isBattery(pack) and not BC.isBattery(drone) BC = bcWas "
+                + "local cell = VFPVPack.takeOff(p, whoop) "
+                + "local battery = cell and cell:getFullType() == 'Base.Battery' and math.abs(VFPVPack.soc(cell) - 0.4) < 1e-9 and cell.tip == nil "
+                + "VFPVPack.setSoc(pack, 0.3) VFPVPack.putOn(p, drone, pack) "
+                + "local on = dmd.fpvNoPack == nil and math.abs(dmd.fpvSoc - 0.3) < 1e-9 and dmd.fpvPackDirty == true and looks == 'VFPVBleatleyParked' "
+                + "local bcWas = BC BC = { isBattery = function() return false end } local friends = VFPVPack.befriendBatteryCharger() and BC.isBattery(pack) and not BC.isBattery(drone) BC = bcWas "
                 + "__pack = (off and said and battery and on and friends) and 1 or 0 "
                 + "if __pack == 0 then print('pack:', off, said, battery, on, friends) end", "pack");
         check("a pack comes off with what it had, a Tinywhoop's is the game's battery, goes back on, and the Battery Charger takes it",
                 is("__pack", 1));
         // The Looks menu (DVD 28.11.2026): colours on the drone, offered from the menu, factory again.
-        run("local md = {} local floor local drone = { getFullType = function() return 'Base.FPVTablas' end, getModData = function() return md end, "
+        run("local md = {} local floor local drone = { getFullType = function() return 'Base.VFPVTablas' end, getModData = function() return md end, "
                 + "  setWorldStaticModel = function(_, m) floor = m end, setStaticModel = function() end } "
                 + "local names = {} local function menu() local m = {} m.addOption = function(_, name) local o = { name = name } names[#names + 1] = name return o end "
                 + "  m.addSubMenu = function() end return m end ISContextMenu = { getNew = function() return menu() end } "
-                + "FPVLooks.droneMenu(menu(), drone) local offered = #names == 3 + 2 * 8 "
-                + "FPVLooks.paint(drone, 'prop', 'red') local red = floor == 'FPVTablasParked_pred_mgrey' "
-                + "FPVLooks.paint(drone, 'motor', 'blue') local painted = md.fpvPropColor == 'red' and md.fpvMotorColor == 'blue' and floor == 'FPVTablasParked_pred_mblue' "
-                + "FPVLooks.paint(drone, 'prop', nil) local half = md.fpvPropColor == nil and floor == 'FPVTablasParked_pblack_mblue' "
-                + "FPVLooks.paint(drone, 'motor', nil) local factory = floor == 'FPVTablasParked' "
+                + "VFPVLooks.droneMenu(menu(), drone) local offered = #names == 3 + 2 * 8 "
+                + "VFPVLooks.paint(drone, 'prop', 'red') local red = floor == 'VFPVTablasParked_pred_mgrey' "
+                + "VFPVLooks.paint(drone, 'motor', 'blue') local painted = md.fpvPropColor == 'red' and md.fpvMotorColor == 'blue' and floor == 'VFPVTablasParked_pred_mblue' "
+                + "VFPVLooks.paint(drone, 'prop', nil) local half = md.fpvPropColor == nil and floor == 'VFPVTablasParked_pblack_mblue' "
+                + "VFPVLooks.paint(drone, 'motor', nil) local factory = floor == 'VFPVTablasParked' "
                 + "__looks = (offered and red and painted and half and factory) and 1 or 0 if __looks == 0 then print('looks:', #names, offered, red, painted, half, factory, floor) end", "looks");
         check("the Looks menu offers seven colours and the factory look for propellers and motors, and the drone wears them", is("__looks", 1));
         // Crouched at the radio its hands hold it upright, so the strap's comes off and one is drawn
         // in them; up again, the worn one goes back on as it now is (DVD 06.12.2026).
-        run("local radio = { getFullType = function() return 'Base.FPVControllerHeld' end, getBodyLocation = function() return 'fpvdrone:strap' end } "
+        run("local radio = { getFullType = function() return 'Base.VFPVControllerHeld' end, getBodyLocation = function() return 'fpvdrone:strap' end } "
                 + "local worn = { radio } local low, hand, back = true, nil, nil "
                 + "local p = { isSneaking = function() return low end, "
                 + "  getWornItems = function() return { size = function() return #worn end, get = function(_, i) return { getItem = function() return worn[i + 1] end } end } end, "
                 + "  removeWornItem = function(_, it) worn = {} end, setWornItem = function(_, loc, it) back = loc worn = { it } end } "
                 + "local a = setmetatable({ character = p, part = 'flying', setOverrideHandModelsString = function(_, m) hand = m end, "
-                + "  setOverrideHandModels = function() hand = nil end }, { __index = ISFPVPilot }) "
-                + "a:crouch() local down = #worn == 0 and hand == 'FPVControllerHand' "
+                + "  setOverrideHandModels = function() hand = nil end }, { __index = ISVFPVPilot }) "
+                + "a:crouch() local down = #worn == 0 and hand == 'VFPVControllerHand' "
                 + "low = false a:crouch() local up = #worn == 1 and worn[1] == radio and back == 'fpvdrone:strap' and hand == nil "
                 + "__crouch = (down and up) and 1 or 0 if __crouch == 0 then print('crouch:', down, up, #worn, hand, back) end", "crouch");
         check("crouched at the radio, it is in the hands and off the strap; up again, back on", is("__crouch", 1));
@@ -599,29 +599,29 @@ public final class LuaSmokeTest {
         run("local got, who = {}, 'fpvdrone:dronepilot' CharacterProfession = { get = function(id) return id end } "
                 + "local p = { getDescriptor = function() return { isCharacterProfession = function(_, x) return x == who end } end, "
                 + "  getInventory = function() return { AddItem = function(_, t) got[#got + 1] = t end } end } "
-                + "local n = FPVStart.kit(p) local kit = n == 5 and got[1] == 'Base.FPVBleatley' and got[3] == 'Base.FPVGoggles' and got[4] == 'Base.FPVController' "
-                + "who = 'base:electrician' got = {} local other = FPVStart.kit(p) == 0 and #got == 0 "
+                + "local n = VFPVStart.kit(p) local kit = n == 5 and got[1] == 'Base.VFPVBleatley' and got[3] == 'Base.VFPVGoggles' and got[4] == 'Base.VFPVController' "
+                + "who = 'base:electrician' got = {} local other = VFPVStart.kit(p) == 0 and #got == 0 "
                 + "who = 'fpvdrone:dronepilot' local client = isClient isClient = function() return true end "
-                + "local onClient = FPVStart.kit(p) == 0 and #got == 0 isClient = client "
+                + "local onClient = VFPVStart.kit(p) == 0 and #got == 0 isClient = client "
                 + "__kit = (kit and other) and 1 or 0 __kitServer = onClient and 1 or 0", "kit");
         check("the drone pilot starts with the 5\" and the gear, an electrician without", is("__kit", 1));
         check("and on a server it is the server that gives it, not the client", is("__kitServer", 1));
         // The mod's right-click options go to the top of the menu, not under the game's (DVD 06.12.2026).
         run("local ctx = { options = { { id = 1, name = 'Grab' }, { id = 2, name = 'Walk to' } } } "
                 + "ctx.addOption = function(self, n) local o = { id = #self.options + 1, name = n } self.options[#self.options + 1] = o return o end "
-                + "FPVHook.on('OnFillWorldObjectContextMenu', 'test.lift', function(_, c) c:addOption('Fly') c:addOption('Pack') end) "
+                + "VFPVHook.on('OnFillWorldObjectContextMenu', 'test.lift', function(_, c) c:addOption('Fly') c:addOption('Pack') end) "
                 + "__handlers[#__handlers].fn(0, ctx, {}, false) local o = ctx.options "
                 + "__lift = (o[1].name == 'Fly' and o[2].name == 'Pack' and o[3].name == 'Grab' and o[4].name == 'Walk to' and o[3].id == 3) and 1 or 0", "lift");
         check("the mod's options are at the top of a right-click menu, the game's under them", is("__lift", 1));
         // The Delivery's lunchbox, green, blue or pink (DVD 06.12.2026): offered on it alone, and worn.
-        run("local md = {} local floor, flies local drone = { getFullType = function() return 'Base.FPVDelivery7' end, getModData = function() return md end, "
+        run("local md = {} local floor, flies local drone = { getFullType = function() return 'Base.VFPVDelivery7' end, getModData = function() return md end, "
                 + "  setWorldStaticModel = function(_, m) floor = m end, setStaticModel = function() end } "
                 + "local names = {} local function menu() local m = {} m.addOption = function(_, name) local o = { name = name } names[#names + 1] = name return o end "
                 + "  m.addSubMenu = function() end return m end ISContextMenu = { getNew = function() return menu() end } "
-                + "FPVLooks.droneMenu(menu(), drone) local offered = #names == 3 + 2 * 8 + 1 + 3 "
-                + "FPVLooks.paint(drone, 'body', 'pink') local pink = floor == 'FPVDelivery7Parked_bpink' "
-                + "FPVLooks.paint(drone, 'prop', 'red') local both = floor == 'FPVDelivery7Parked_bpink_pred_mgrey' "
-                + "FPVLooks.paint(drone, 'body', nil) local green = floor == 'FPVDelivery7Parked_pred_mgrey' "
+                + "VFPVLooks.droneMenu(menu(), drone) local offered = #names == 3 + 2 * 8 + 1 + 3 "
+                + "VFPVLooks.paint(drone, 'body', 'pink') local pink = floor == 'VFPVDelivery7Parked_bpink' "
+                + "VFPVLooks.paint(drone, 'prop', 'red') local both = floor == 'VFPVDelivery7Parked_bpink_pred_mgrey' "
+                + "VFPVLooks.paint(drone, 'body', nil) local green = floor == 'VFPVDelivery7Parked_pred_mgrey' "
                 + "__box = (offered and pink and both and green) and 1 or 0 if __box == 0 then print('box:', #names, offered, pink, both, green, floor) end", "box");
         check("a Delivery's lunchbox is green, blue or pink from the Looks menu, and the drone wears it", is("__box", 1));
         // The crafts (DVD 28.11.2026): put together without a pack; taken apart, the pack with what
@@ -632,15 +632,15 @@ public final class LuaSmokeTest {
                 + "local function list(t) return { size = function() return #t end, get = function(_, i) return t[i + 1] end } end "
                 + "local got = {} local inv = { AddItem = function(_, t) local it = drain(t) got[#got + 1] = it return it end } "
                 + "local p = { getInventory = function() return inv end } "
-                + "local made = drain('Base.FPVBleatley') local junk = drain('Base.ElectronicsScrap') "
-                + "FPVCraft.assembled({ getAllCreatedItems = function() return list({ made, junk }) end }, p) "
-                + "local bare = made:getModData().fpvNoPack == true and FPVPack.soc(made) == nil and made.floor == 'FPVBleatleyBareParked' and junk:getModData().fpvNoPack == nil "
-                + "local old = drain('Base.FPVBleatley') old:getModData().fpvSoc = 0.4 old:getModData().fpvCharge = 1 "
-                + "FPVCraft.dismantled({ getAllConsumedItems = function() return list({ old }) end }, p) "
+                + "local made = drain('Base.VFPVBleatley') local junk = drain('Base.ElectronicsScrap') "
+                + "VFPVCraft.assembled({ getAllCreatedItems = function() return list({ made, junk }) end }, p) "
+                + "local bare = made:getModData().fpvNoPack == true and VFPVPack.soc(made) == nil and made.floor == 'VFPVBleatleyBareParked' and junk:getModData().fpvNoPack == nil "
+                + "local old = drain('Base.VFPVBleatley') old:getModData().fpvSoc = 0.4 old:getModData().fpvCharge = 1 "
+                + "VFPVCraft.dismantled({ getAllConsumedItems = function() return list({ old }) end }, p) "
                 + "local pack, bomb = got[1], got[2] "
-                + "local back = #got == 2 and pack:getFullType() == 'Base.FPVPack5' and math.abs(FPVPack.soc(pack) - 0.4) < 1e-9 and bomb:getFullType() == 'Base.PipeBomb' "
-                + "got = {} local empty = drain('Base.FPVTablas') empty:getModData().fpvNoPack = true "
-                + "FPVCraft.dismantled({ getAllConsumedItems = function() return list({ empty }) end }, p) local nothing = #got == 0 "
+                + "local back = #got == 2 and pack:getFullType() == 'Base.VFPVPack5' and math.abs(VFPVPack.soc(pack) - 0.4) < 1e-9 and bomb:getFullType() == 'Base.PipeBomb' "
+                + "got = {} local empty = drain('Base.VFPVTablas') empty:getModData().fpvNoPack = true "
+                + "VFPVCraft.dismantled({ getAllConsumedItems = function() return list({ empty }) end }, p) local nothing = #got == 0 "
                 + "__craft = (bare and back and nothing) and 1 or 0 if __craft == 0 then print('craft:', bare, back, nothing, made.floor) end", "craft");
         check("a drone put together has no pack, and one taken apart gives back its pack and its charge", is("__craft", 1));
         // Wear goes slower with Maintenance; a repair takes one piece of scrap a go, puts back more
@@ -648,22 +648,22 @@ public final class LuaSmokeTest {
         run("local lv = { M = 10, E = 4 } Perks = { Maintenance = 'M', Electricity = 'E' } local xp = 0 addXp = function(_, perk, n) if perk == 'E' then xp = xp + n end end "
                 + "local p = { getPerkLevel = function(_, k) return lv[k] end } "
                 + "local cond, md = 90, {} local drone = { getModData = function() return md end, getCondition = function() return cond end, getConditionMax = function() return 100 end, setCondition = function(_, c) cond = c end } "
-                + "FPVCraft.wear(drone, p, 6) local slow = cond == 87 "
+                + "VFPVCraft.wear(drone, p, 6) local slow = cond == 87 "
                 + "local pieces = 2 local piece = { getContainer = function() return { DoRemoveItem = function() pieces = pieces - 1 end } end } "
                 + "local driver = nil ItemTag = { SCREWDRIVER = 'screwdriver' } "
                 + "p.getInventory = function() return { getFirstTypeRecurse = function(_, t) return t == 'ElectronicsScrap' and pieces > 0 and piece or nil end, "
                 + "  getFirstTagEvalRecurse = function(_, tag) return tag == 'screwdriver' and driver or nil end } end "
-                + "cond = 70 local noDriver = not FPVCraft.repairOnce(p, drone) and cond == 70 and pieces == 2 driver = {} "
-                + "local one = FPVCraft.repairOnce(p, drone) and cond == 84 "
-                + "cond = 95 FPVCraft.repairOnce(p, drone) local capped = cond == 100 and pieces == 0 and xp == 10 "
-                + "local none = not FPVCraft.repairOnce(p, drone) "
+                + "cond = 70 local noDriver = not VFPVCraft.repairOnce(p, drone) and cond == 70 and pieces == 2 driver = {} "
+                + "local one = VFPVCraft.repairOnce(p, drone) and cond == 84 "
+                + "cond = 95 VFPVCraft.repairOnce(p, drone) local capped = cond == 100 and pieces == 0 and xp == 10 "
+                + "local none = not VFPVCraft.repairOnce(p, drone) "
                 + "__repair = (slow and noDriver and one and capped and none) and 1 or 0 if __repair == 0 then print('repair:', slow, one, capped, none, cond, pieces, xp) end "
                 + "Perks, addXp, ItemTag = nil, nil, nil", "repair");
         check("Maintenance makes the wear slower, and a piece of scrap repairs more with Electricity, never past whole, and not without a screwdriver", is("__repair", 1));
         run("local was = require require = function() end ProceduralDistributions = { list = { ElectronicStoreMisc = { items = { 'Remote', 20 } }, GarageTools = { items = {} } } }", "loot stubs");
-        run(Files.readString(root.resolve("mod/42/media/lua/server/Items/FPV_Distributions.lua"), StandardCharsets.UTF_8), "FPV_Distributions");
+        run(Files.readString(root.resolve("mod/42/media/lua/server/Items/VFPV_Distributions.lua"), StandardCharsets.UTF_8), "VFPV_Distributions");
         run("local shop = ProceduralDistributions.list.ElectronicStoreMisc.items local found = false "
-                + "for i = 1, #shop - 1, 2 do if shop[i] == 'Base.FPVTablas' and shop[i + 1] == FPVLoot.ElectronicStoreMisc.FPVTablas then found = true end end "
+                + "for i = 1, #shop - 1, 2 do if shop[i] == 'Base.VFPVTablas' and shop[i + 1] == VFPVLoot.ElectronicStoreMisc.VFPVTablas then found = true end end "
                 + "__loot = (found and shop[1] == 'Remote' and #shop % 2 == 0 and #ProceduralDistributions.list.GarageTools.items > 0) and 1 or 0", "loot");
         check("the drones and their parts go into the game's loot lists, after what is there, two by two", is("__loot", 1));
 
@@ -673,38 +673,38 @@ public final class LuaSmokeTest {
                 + "getOnlinePlayers = function() local l = { A, B, C, D, E } return { size = function() return #l end, get = function(_, i) return l[i + 1] end } end "
                 + "__got = {} sendServerCommand = function(a, b, c, d) local to = d and a:getUsername() or 'all' local args = d or c "
                 + "  __got[to] = __got[to] or {} table.insert(__got[to], { cmd = d and c or b, look = args.look, owner = args.owner }) end", "relay stubs");
-        run(Files.readString(root.resolve("mod/42/media/lua/server/FPV_Net_Server.lua"), StandardCharsets.UTF_8), "FPV_Net_Server");
-        run("local S = FPVNetServer local A = getOnlinePlayers():get(0) local E = getOnlinePlayers():get(4) "
+        run(Files.readString(root.resolve("mod/42/media/lua/server/VFPV_Net_Server.lua"), StandardCharsets.UTF_8), "VFPV_Net_Server");
+        run("local S = VFPVNetServer local A = getOnlinePlayers():get(0) local E = getOnlinePlayers():get(4) "
                 + "local got = __got local function n(who) return #(got[who] or {}) end "
-                + "for i = 1, 10 do S.command('FPVDrone', 'state', A, { x = 0, y = 0, z = 0, owner = 'evil', pose = '1,0,0,0,0.5', look = 'bleatley,red,,,' }, i * 100) end "
+                + "for i = 1, 10 do S.command('VFPVDrone', 'state', A, { x = 0, y = 0, z = 0, owner = 'evil', pose = '1,0,0,0,0.5', look = 'bleatley,red,,,' }, i * 100) end "
                 + "local near, far, none = n('B') == 10, n('C') == 2, n('D') == 0 "
                 + "local stamped = got.B[1].owner == 'A' "
                 + "local once = got.B[1].look == 'bleatley,red,,,' and got.B[2].look == nil and got.C[1].look == 'bleatley,red,,,' "
-                + "S.command('FPVDrone', 'state', A, { x = 0, y = 0, z = 0 }, 1050) local fast = n('B') == 10 "
-                + "S.command('FPVDrone', 'state', A, { x = 0, y = 0, z = 0, look = 'bleatley,blue,,,' }, 1100) "
+                + "S.command('VFPVDrone', 'state', A, { x = 0, y = 0, z = 0 }, 1050) local fast = n('B') == 10 "
+                + "S.command('VFPVDrone', 'state', A, { x = 0, y = 0, z = 0, look = 'bleatley,blue,,,' }, 1100) "
                 + "local changed = got.B[11].look == 'bleatley,blue,,,' "
-                + "S.command('FPVDrone', 'state', A, { x = 'no', y = 0, z = 0 }, 1300) local junk = n('B') == 11 "
-                + "S.command('FPVDrone', 'state', E, { x = 10, y = 0, z = 0 }, 1300) "
-                + "S.command('FPVDrone', 'state', A, { x = 0, y = 0, z = 0 }, 1400) local fromDrone = n('E') == 1 "
+                + "S.command('VFPVDrone', 'state', A, { x = 'no', y = 0, z = 0 }, 1300) local junk = n('B') == 11 "
+                + "S.command('VFPVDrone', 'state', E, { x = 10, y = 0, z = 0 }, 1300) "
+                + "S.command('VFPVDrone', 'state', A, { x = 0, y = 0, z = 0 }, 1400) local fromDrone = n('E') == 1 "
                 + "local function own() local k, r = 0, nil for _, g in ipairs(got.A or {}) do if g.owner == 'A' then k, r = k + 1, g end end return k, r end "
                 + "local notBack = own() == 0 "
-                + "S.command('FPVDrone', 'state', A, { x = 0, y = 0, z = 0, echo = 1 }, 1500) "
+                + "S.command('VFPVDrone', 'state', A, { x = 0, y = 0, z = 0, echo = 1 }, 1500) "
                 + "local k, r = own() local echo = k == 1 and r.look == 'bleatley,blue,,,' "
                 + "__relay = (near and far and none and stamped and once and fast and changed and junk and fromDrone and notBack and echo) and 1 or 0 "
                 + "if __relay == 0 then print('relay:', near, far, none, stamped, once, fast, changed, junk, fromDrone, notBack, echo, n('B'), n('C'), n('E')) end "
                 + "", "relay");
         // Booms on the server: done to the world there, shown to the others near, and only real ones.
-        run("local S, A = FPVNetServer, getOnlinePlayers():get(0) local was = FPVBoom.world local did = {} "
-                + "FPVBoom.world = function(x, y, z, k, who) did[#did + 1] = { k, who } end __got = {} "
+        run("local S, A = VFPVNetServer, getOnlinePlayers():get(0) local was = VFPVBoom.world local did = {} "
+                + "VFPVBoom.world = function(x, y, z, k, who) did[#did + 1] = { k, who } end __got = {} "
                 + "local function n(who) return #(__got[who] or {}) end "
-                + "S.command('FPVDrone', 'boom', A, { x = 25, y = 0, z = 0, kind = 1 }, 5000) "
+                + "S.command('VFPVDrone', 'boom', A, { x = 25, y = 0, z = 0, kind = 1 }, 5000) "
                 + "local done = #did == 1 and did[1][1] == 1 and did[1][2] == A and n('B') == 1 and n('C') == 1 and n('D') == 0 and n('A') == 0 "
-                + "S.command('FPVDrone', 'boom', A, { x = 25, y = 0, z = 0, kind = 1 }, 5100) local paced = #did == 1 "
-                + "S.command('FPVDrone', 'boom', A, { x = 25, y = 0, z = 0, kind = 55 }, 5400) local noKind = #did == 1 "
-                + "S.command('FPVDrone', 'boom', A, { x = 300, y = 0, z = 0, kind = 1 }, 5700) local farOff = #did == 1 "
-                + "S.command('FPVDrone', 'boom', A, { x = 25, y = 0, z = 0, kind = 107 }, 6000) local dropped = #did == 2 and did[2][1] == 107 "
-                + "S.command('FPVDrone', 'beep', A, { x = 25, y = 0, z = 0 }, 6300) local beep = #did == 2 and n('B') == 3 "
-                + "FPVBoom.world = was "
+                + "S.command('VFPVDrone', 'boom', A, { x = 25, y = 0, z = 0, kind = 1 }, 5100) local paced = #did == 1 "
+                + "S.command('VFPVDrone', 'boom', A, { x = 25, y = 0, z = 0, kind = 55 }, 5400) local noKind = #did == 1 "
+                + "S.command('VFPVDrone', 'boom', A, { x = 300, y = 0, z = 0, kind = 1 }, 5700) local farOff = #did == 1 "
+                + "S.command('VFPVDrone', 'boom', A, { x = 25, y = 0, z = 0, kind = 107 }, 6000) local dropped = #did == 2 and did[2][1] == 107 "
+                + "S.command('VFPVDrone', 'beep', A, { x = 25, y = 0, z = 0 }, 6300) local beep = #did == 2 and n('B') == 3 "
+                + "VFPVBoom.world = was "
                 + "__srvBoom = (done and paced and noKind and farOff and dropped and beep) and 1 or 0 "
                 + "if __srvBoom == 0 then print('srvBoom:', done, paced, noKind, farOff, dropped, beep, #did, n('B')) end "
                 + "getOnlinePlayers, sendServerCommand = nil, nil", "server boom");
@@ -717,23 +717,23 @@ public final class LuaSmokeTest {
         // The bench reads a file again while the game runs (DVD 27.11.2026): its hooks are not doubled,
         // and the game's event calls the code that was read last.
         run("__before = #__handlers", "count");
-        run(Files.readString(root.resolve("mod/42/media/lua/shared/FPV_Tape.lua"), StandardCharsets.UTF_8), "FPV_Tape again");
-        run("local was = FPVTape.inventoryMenu local got FPVTape.inventoryMenu = function() got = true end "
+        run(Files.readString(root.resolve("mod/42/media/lua/shared/VFPV_Tape.lua"), StandardCharsets.UTF_8), "VFPV_Tape again");
+        run("local was = VFPVTape.inventoryMenu local got VFPVTape.inventoryMenu = function() got = true end "
                 + "for _, h in ipairs(__handlers) do if h.name == 'OnFillInventoryObjectContextMenu' then h.fn(0, {}, {}) end end "
-                + "FPVTape.inventoryMenu = was __reread = (#__handlers == __before and got) and 1 or 0", "reread");
+                + "VFPVTape.inventoryMenu = was __reread = (#__handlers == __before and got) and 1 or 0", "reread");
         check("a file read again is not hooked in twice, and the newest code answers", is("__reread", 1));
         // Flying on the keyboard the character stays where it is, and walks again after (DVD 27.11.2026).
-        run("local J, fl, kb = FPVDroneJ, FPVDroneJ.flying, FPVDroneJ.keyboardMode "
+        run("local J, fl, kb = VFPVDroneJ, VFPVDroneJ.flying, VFPVDroneJ.keyboardMode "
                 + "local function tick() for _, h in ipairs(__handlers) do if h.name == 'OnTick' then pcall(h.fn) end end end "
                 + "J.flying = function() return true end J.keyboardMode = function() return true end tick() "
                 + "local held = getPlayer().blocked == true and getPlayer().ignored == true and getPlayer().facing ~= nil and getPlayer().facing[2] == 1 "
                 + "J.flying = function() return false end tick() local free = getPlayer().blocked == false "
                 + "J.flying, J.keyboardMode = fl, kb __still = (held and free) and 1 or 0", "still");
         check("flying on the keyboard the character does not walk or turn, and walks again after", is("__still", 1));
-        run("local n = 0 for _, d in ipairs(ISHotbarAttachDefinition) do if d.type:find('^FPV_') then n = n + 1 end end __slots = n", "slots");
-        run(Files.readString(root.resolve("mod/42/media/lua/client/FPV_Wear.lua"), StandardCharsets.UTF_8), "FPV_Wear again");
-        run("local n, named = 0, true for _, d in ipairs(ISHotbarAttachDefinition) do if d.type:find('^FPV_') then n = n + 1 "
-                + "named = named and d.name:find('^UI_FPV_SlotBag: UI_FPV_Slot_') ~= nil end end __slots2 = (n == __slots and n > 0 and named) and 1 or 0", "slots again");
+        run("local n = 0 for _, d in ipairs(ISHotbarAttachDefinition) do if d.type:find('^VFPV_') then n = n + 1 end end __slots = n", "slots");
+        run(Files.readString(root.resolve("mod/42/media/lua/client/VFPV_Wear.lua"), StandardCharsets.UTF_8), "VFPV_Wear again");
+        run("local n, named = 0, true for _, d in ipairs(ISHotbarAttachDefinition) do if d.type:find('^VFPV_') then n = n + 1 "
+                + "named = named and d.name:find('^UI_VFPV_SlotBag: UI_VFPV_Slot_') ~= nil end end __slots2 = (n == __slots and n > 0 and named) and 1 or 0", "slots again");
         check("the backpack's slots are named by the bag and what goes there, and not added twice", is("__slots2", 1));
 
         // One drone, and the same one: in the bag, in the air, on the floor, in the next session.
@@ -744,7 +744,7 @@ public final class LuaSmokeTest {
                 "local function list(t) return { size = function() return #t end, get = function(_, i) return t[i + 1] end } end",
                 "local function without(t, x) for i, v in ipairs(t) do if v == x then table.remove(t, i) return end end end",
                 "local function newItem(kind) made = made + 1 local it, md = {}, {}",
-                "  it.getFullType = function() return kind or 'Base.FPVBleatley' end it.getModData = function() return md end",
+                "  it.getFullType = function() return kind or 'Base.VFPVBleatley' end it.getModData = function() return md end",
                 "  it.getDisplayName = function() return kind or 'Bleatley' end",
                 "  it.setName = function(_, n) it.name = n end it.setCustomName = function(_, c) it.custom = c end",
                 "  it.setWorldXRotation = function(_, d) it.rx = d end it.setWorldYRotation = function(_, d) it.ry = d end it.setWorldZRotation = function(_, d) it.turn = d end",
@@ -764,22 +764,22 @@ public final class LuaSmokeTest {
                 "  getPrimaryHandItem = function() return nil end, getSecondaryHandItem = function() return nil end, removeFromHands = function() end, setHaloNote = function(_, t) __halo = t end,",
                 "  getInventory = function() return { getAllTypeRecurse = function() return list(bag) end, AddItem = function(_, i) bag[#bag + 1] = i end } end }",
                 "getPlayer = function() return p end",
-                "local J, wasJ = setmetatable({}, { __index = FPVDroneJ }), FPVDroneJ",
+                "local J, wasJ = setmetatable({}, { __index = VFPVDroneJ }), VFPVDroneJ",
                 "local fly, at, picked, carried, where = false, '', 0, nil, nil",
                 "J.flying = function() return fly end J.parkedAt = function() return at end J.state = function() return 'S' .. at end",
                 "J.pickedUp = function() picked = picked + 1 at = '' end J.carry = function(s) carried = s at = '' end",
                 "J.launch = function() fly = true end J.launchOn = function() fly = true end J.resume = function() fly = true at = '' end J.forget = function() fly = false at = '' end",
                 "J.lieAt = function(s) at = string.sub(s, 2) end J.lieHere = function(s, x, y, z) where = x .. ',' .. y .. ',' .. z at = where .. ',0,0,0,0,0' end",
-                "FPVDroneJ = J",
-                "local function tick() FPVDrone.syncParked() FPVDrone.syncParked() end",
+                "VFPVDroneJ = J",
+                "local function tick() VFPVDrone.syncParked() VFPVDrone.syncParked() end",
                 "local function onFloor() local n = 0 for _, s in pairs(squares) do n = n + #s.on end return n end",
                 "local R = {} local function ok(name, v) if not v then R[#R + 1] = name end end",
                 // nothing at all
-                "FPVDrone.wake() FPVDrone.sendUp(p, 0) tick() ok('nothing to fly', not fly and __halo == 'UI_FPV_NoDrone')",
+                "VFPVDrone.wake() VFPVDrone.sendUp(p, 0) tick() ok('nothing to fly', not fly and __halo == 'UI_VFPV_NoDrone')",
                 // the bag, the air, the floor
                 "local mine, other = newItem(), newItem() bag = { mine, other } made = 0",
                 "mine:getModData().fpvState = 'old'",
-                "FPVDrone.sendUp(p, 0) tick()",
+                "VFPVDrone.sendUp(p, 0) tick()",
                 "ok('out of the bag', fly and #bag == 1 and bag[1] == other and carried == 'old' and onFloor() == 0)",
                 "ok('kept for a crash', kept.fpvAir and kept.fpvAir.fpvId == 'id1')",
                 "fly = false at = '12.5,13.5,0,90,10.0,20.0,30.0,0.010' tick()",
@@ -787,122 +787,122 @@ public final class LuaSmokeTest {
                 "ok('the same one lies there', made == 0 and #s.on == 1 and s.on[1]:getItem() == mine and mine.turn == 20 and mine.rx == 10 and mine.ry == 30)",
                 "ok('with what it is', mine:getModData().fpvState == 'S' .. at and not kept.fpvAir and kept.fpvLies.id == 'id1')",
                 // up again from there, and down elsewhere
-                "FPVDrone.sendUp(p, 0) tick() ok('up from the floor', fly and onFloor() == 0 and #bag == 1)",
+                "VFPVDrone.sendUp(p, 0) tick() ok('up from the floor', fly and onFloor() == 0 and #bag == 1)",
                 "fly = false at = '14.5,13.5,0,0,0,0,0,0' tick() ok('still the same', made == 0 and square(14, 13, 0).on[1]:getItem() == mine and onFloor() == 1)",
                 // somebody else's drone dropped on the same square is not ours
                 "square(14, 13, 0).on[2] = { getItem = function() return other end }",
                 "without(square(14, 13, 0).on, square(14, 13, 0).on[1]) bag = { other, mine } tick()",
                 "ok('picked up', picked == 1 and at == '' and not kept.fpvLies)",
                 "square(14, 13, 0).on = {}",
-                "FPVDrone.sendUp(p, 0) tick() ok('the one flown last', #bag == 1 and bag[1] == other)",
+                "VFPVDrone.sendUp(p, 0) tick() ok('the one flown last', #bag == 1 and bag[1] == other)",
                 // the game is left in the air
-                "FPVDrone.wake() ok('it is in the bag', #bag == 2 and bag[2]:getModData().fpvId == 'id1' and not kept.fpvAir) mine = bag[2] made = 0",
+                "VFPVDrone.wake() ok('it is in the bag', #bag == 2 and bag[2]:getModData().fpvId == 'id1' and not kept.fpvAir) mine = bag[2] made = 0",
                 // and on the floor
-                "FPVDrone.sendUp(p, 0) tick() fly = false at = '12.5,13.5,0,90,10.0,20.0,30.0,0.010' tick()",
-                "local lay = at FPVDrone.wake() ok('it lies there after the restart', at == lay) tick() tick()",
+                "VFPVDrone.sendUp(p, 0) tick() fly = false at = '12.5,13.5,0,90,10.0,20.0,30.0,0.010' tick()",
+                "local lay = at VFPVDrone.wake() ok('it lies there after the restart', at == lay) tick() tick()",
                 "ok('and once', onFloor() == 1 and made == 0)",
-                "FPVDrone.sendUp(p, 0) tick() ok('and is flown from there', fly and onFloor() == 0 and made == 0)",
+                "VFPVDrone.sendUp(p, 0) tick() ok('and is flown from there', fly and onFloor() == 0 and made == 0)",
                 // taken while the game was closed
-                "fly = false at = lay tick() square(12, 13, 0).on = {} FPVDrone.wake() picked = 0 tick() ok('taken meanwhile', picked == 1 and onFloor() == 0 and made == 0)",
+                "fly = false at = lay tick() square(12, 13, 0).on = {} VFPVDrone.wake() picked = 0 tick() ok('taken meanwhile', picked == 1 and onFloor() == 0 and made == 0)",
                 // blown up
-                "FPVDrone.sendUp(p, 0) tick() fly = false at = '' tick() ok('blown up it is gone', not kept.fpvAir and onFloor() == 0 and #bag == 0)",
+                "VFPVDrone.sendUp(p, 0) tick() fly = false at = '' tick() ok('blown up it is gone', not kept.fpvAir and onFloor() == 0 and #bag == 0)",
                 // lying about, put there by hand
                 "local found = newItem() made = 0 square(11, 12, 0):AddWorldInventoryItem(found, 0.25, 0.5) ",
-                "FPVDrone.sendUp(p, 0) tick() ok('the one lying about', fly and where == '11.25,12.5,0' and onFloor() == 0)",
+                "VFPVDrone.sendUp(p, 0) tick() ok('the one lying about', fly and where == '11.25,12.5,0' and onFloor() == 0)",
                 "fly = false at = '11.5,12.5,0,0,0,0,0,0' tick() ok('is the one', square(11, 12, 0).on[1]:getItem() == found and made == 0)",
                 // connected to where there are no squares
-                "gone['11,12'] = true FPVDrone.sendUp(p, 0) tick() fly = false at = '20.5,20.5,0,0,0,0,0,0' tick()",
+                "gone['11,12'] = true VFPVDrone.sendUp(p, 0) tick() fly = false at = '20.5,20.5,0,0,0,0,0,0' tick()",
                 "ok('far off it lands under its own number', #square(20, 20, 0).on == 1 and square(20, 20, 0).on[1]:getItem():getModData().fpvId == found:getModData().fpvId)",
                 "gone = {} tick() ok('and is not left behind as well', onFloor() == 1)",
                 // the bench
-                "made = 0 fly = true at = '' FPVDebug.bombing = true tick() ok('the bench leaves mine alone', onFloor() == 1)",
+                "made = 0 fly = true at = '' VFPVDebug.bombing = true tick() ok('the bench leaves mine alone', onFloor() == 1)",
                 "fly = false at = '30.5,30.5,0,0,0,0,0,0' tick() ok('and puts its own down', onFloor() == 2 and made == 1)",
                 // a Tinywhoop on the floor and a 5\" in the bag, picked from the menu (DVD 27.11.2026)
-                "local build, built = FPVDebug.build, nil FPVDebug.build = function(i) built = FPVDebug.builds[i].key end",
-                "local wear = FPVWear.out FPVWear.out = function(go) go() end",
-                "local whoop, five = newItem('Base.FPVTablas'), newItem() square(9, 9, 0):AddWorldInventoryItem(whoop, 0.5, 0.5) bag = { five }",
+                "local build, built = VFPVDebug.build, nil VFPVDebug.build = function(i) built = VFPVDebug.builds[i].key end",
+                "local wear = VFPVWear.out VFPVWear.out = function(go) go() end",
+                "local whoop, five = newItem('Base.VFPVTablas'), newItem() square(9, 9, 0):AddWorldInventoryItem(whoop, 0.5, 0.5) bag = { five }",
                 "local opts = {} local ctx = { addOption = function(_, name, target) opts[#opts + 1] = target end }",
-                "FPVDrone.worldMenu(0, ctx, { { getSquare = function() return square(9, 9, 0) end } }, false)",
-                "FPVDrone.inventoryMenu(0, ctx, { { items = { five } } })",
+                "VFPVDrone.worldMenu(0, ctx, { { getSquare = function() return square(9, 9, 0) end } }, false)",
+                "VFPVDrone.inventoryMenu(0, ctx, { { items = { five } } })",
                 "ok('the menus offer the one on the floor and the one in the bag', #opts == 2 and opts[1] == whoop and opts[2] == five)",
-                "__halo = nil FPVDrone.connect(whoop, square(9, 9, 0).on[1], square(9, 9, 0)) tick()",
-                "ok('connecting from the menu flies nothing yet, and says so', not fly and at ~= '' and __halo == 'UI_FPV_Connected')",
-                "local radio = {} radio.setTooltip = function(_, t) radio.tip = t end bag[#bag + 1] = radio FPVDrone.radioTip(p) without(bag, radio)",
-                "ok('the transmitter says on its hover what it is connected to, and how far', radio.tip == 'Tooltip_FPVController UI_FPV_RadioTo')",
-                "FPVDrone.goOut() tick() ok('picked on the floor, it goes before the bag', fly and where == '9.5,9.5,0' and #bag == 1)",
-                "ok('and flies as a Tinywhoop', built == 'UI_FPV_BuildWhoop')",
+                "__halo = nil VFPVDrone.connect(whoop, square(9, 9, 0).on[1], square(9, 9, 0)) tick()",
+                "ok('connecting from the menu flies nothing yet, and says so', not fly and at ~= '' and __halo == 'UI_VFPV_Connected')",
+                "local radio = {} radio.setTooltip = function(_, t) radio.tip = t end bag[#bag + 1] = radio VFPVDrone.radioTip(p) without(bag, radio)",
+                "ok('the transmitter says on its hover what it is connected to, and how far', radio.tip == 'Tooltip_VFPVController UI_VFPV_RadioTo')",
+                "VFPVDrone.goOut() tick() ok('picked on the floor, it goes before the bag', fly and where == '9.5,9.5,0' and #bag == 1)",
+                "ok('and flies as a Tinywhoop', built == 'UI_VFPV_BuildWhoop')",
                 "fly = false at = '9.5,9.5,0,0,0,0,0,0' tick() built = nil",
-                "FPVDrone.flownAs = 'UI_FPV_BuildStock' FPVDrone.flyingType = nil FPVDrone.sendUp(p, 0) tick()",
-                "ok('the whoop lying connected goes up as a whoop, and sounds like one', built == 'UI_FPV_BuildWhoop' and FPVDrone.flyingType == 'FPVTablas')",
+                "VFPVDrone.flownAs = 'UI_VFPV_BuildStock' VFPVDrone.flyingType = nil VFPVDrone.sendUp(p, 0) tick()",
+                "ok('the whoop lying connected goes up as a whoop, and sounds like one', built == 'UI_VFPV_BuildWhoop' and VFPVDrone.flyingType == 'VFPVTablas')",
                 "fly = false at = '9.5,9.5,0,0,0,0,0,0' tick() built = nil",
-                "p.getPrimaryHandItem = function() return five end p.getSecondaryHandItem = function() return nil end FPVDrone.goOut() tick() p.getPrimaryHandItem = function() return nil end",
+                "p.getPrimaryHandItem = function() return five end p.getSecondaryHandItem = function() return nil end VFPVDrone.goOut() tick() p.getPrimaryHandItem = function() return nil end",
                 "ok('the 5\" in the hand goes, and the whoop lying connected stays lying', fly and #bag == 0 and square(9, 9, 0).on[1]:getItem() == whoop)",
-                "ok('and is a 5\" again', built == 'UI_FPV_BuildStock')",
-                "fly = false at = '' tick() built = nil bag = { newItem() } FPVDrone.sendUp(p, 0) tick() ok('a 5\" after a 5\" keeps its build', built == nil)",
+                "ok('and is a 5\" again', built == 'UI_VFPV_BuildStock')",
+                "fly = false at = '' tick() built = nil bag = { newItem() } VFPVDrone.sendUp(p, 0) tick() ok('a 5\" after a 5\" keeps its build', built == nil)",
                 "fly = false at = '' tick()",
                 // Java remembers one connected that this side has no note of: the hand still wins (DVD 04.12.2026)
-                "FPVDrone.letGo() bag = { five } at = '9.5,9.5,0,0,0,0,0,0' p.getPrimaryHandItem = function() return five end",
-                "FPVDrone.goOut() p.getPrimaryHandItem = function() return nil end",
+                "VFPVDrone.letGo() bag = { five } at = '9.5,9.5,0,0,0,0,0,0' p.getPrimaryHandItem = function() return five end",
+                "VFPVDrone.goOut() p.getPrimaryHandItem = function() return nil end",
                 "ok('the one in the hand goes even when only Java remembers one connected', fly and #bag == 0)",
                 "fly = false at = '' tick()",
-                "local a2, b2 = newItem(), newItem() bag = { a2, b2 } FPVDrone.connect(b2) FPVDrone.goOut() tick()",
+                "local a2, b2 = newItem(), newItem() bag = { a2, b2 } VFPVDrone.connect(b2) VFPVDrone.goOut() tick()",
                 "ok('connected to one in the bag, X takes that one', fly and #bag == 1 and bag[1] == a2)",
-                "fly = false at = '' tick() bag = { a2, b2 } FPVDrone.connect(b2)",
+                "fly = false at = '' tick() bag = { a2, b2 } VFPVDrone.connect(b2)",
                 "p.getPrimaryHandItem = function() return a2 end p.isPrimaryHandItem = function(_, i) return i == a2 end",
-                "FPVDrone.goOut() tick() p.getPrimaryHandItem = function() return nil end p.isPrimaryHandItem = function() return false end",
+                "VFPVDrone.goOut() tick() p.getPrimaryHandItem = function() return nil end p.isPrimaryHandItem = function() return false end",
                 "ok('but one in the hand goes before it', fly and #bag == 1 and bag[1] == b2)",
                 "fly = false at = '' tick() bag = {}",
                 // named for what hangs under it, and plain again without (DVD 27.11.2026)
-                "local named = newItem() bag = { named } FPVDrone.sendUp(p, 0) tick() J.loadKind = function() return 4 end",
-                "fly = false at = '40.5,40.5,0,0,0,0,0,0' tick() ok('landed with a Molotov it is named for it', named.name ~= nil and named.name ~= 'name of Base.FPVBleatley' and named.custom == true)",
-                "FPVDrone.sendUp(p, 0) tick() J.loadKind = function() return 0 end",
-                "fly = false at = '41.5,40.5,0,0,0,0,0,0' tick() ok('and plain again without', named.name == 'name of Base.FPVBleatley' and named.custom == false)",
-                "FPVDrone.sendUp(p, 0) tick() fly = false at = '' tick() J.loadKind = nil",
+                "local named = newItem() bag = { named } VFPVDrone.sendUp(p, 0) tick() J.loadKind = function() return 4 end",
+                "fly = false at = '40.5,40.5,0,0,0,0,0,0' tick() ok('landed with a Molotov it is named for it', named.name ~= nil and named.name ~= 'name of Base.VFPVBleatley' and named.custom == true)",
+                "VFPVDrone.sendUp(p, 0) tick() J.loadKind = function() return 0 end",
+                "fly = false at = '41.5,40.5,0,0,0,0,0,0' tick() ok('and plain again without', named.name == 'name of Base.VFPVBleatley' and named.custom == false)",
+                "VFPVDrone.sendUp(p, 0) tick() fly = false at = '' tick() J.loadKind = nil",
                 // a Tinywhoop in the hand goes up off the palm, a 5\" in the hand from the floor (DVD 27.11.2026)
-                "local palm, up = newItem('Base.FPVPillBody'), nil bag = { palm } p.isPrimaryHandItem = function(_, i) return i == palm end",
+                "local palm, up = newItem('Base.VFPVPillBody'), nil bag = { palm } p.isPrimaryHandItem = function(_, i) return i == palm end",
                 "J.launchFromHand = function(x, y, z, yaw, u) fly = true up = { x, y, u } end",
-                "FPVDrone.sendUp(p, 0) tick() ok('the whoop in the hand goes up off the palm, ahead of the chest', up and math.abs(up[1] - 10.85) < 1e-9 and up[2] == 10.5 and up[3] == 1.15)",
-                "fly = false at = '' tick() up = nil bag = { palm } p.isSneaking = function() return true end FPVDrone.sendUp(p, 0, { kind = 'whoop', side = 'L' }) tick() p.isSneaking = nil",
+                "VFPVDrone.sendUp(p, 0) tick() ok('the whoop in the hand goes up off the palm, ahead of the chest', up and math.abs(up[1] - 10.85) < 1e-9 and up[2] == 10.5 and up[3] == 1.15)",
+                "fly = false at = '' tick() up = nil bag = { palm } p.isSneaking = function() return true end VFPVDrone.sendUp(p, 0, { kind = 'whoop', side = 'L' }) tick() p.isSneaking = nil",
                 "ok('crouched, thrown with the left hand, from where that hand is', up and math.abs(up[1] - 11.016) < 1e-9 and math.abs(up[2] - 10.516) < 1e-9 and up[3] == 0.978)",
                 "fly = false at = '' tick() up = nil local held = newItem() bag = { held } p.isPrimaryHandItem = function(_, i) return i == held end",
-                "local how = FPVDrone.nextLaunch(p) local onWas = J.launchOn ok('a 5\" in the hand is put down with the right hand', how and how.kind == 'place5' and how.side == 'R')",
-                "FPVDrone.sendUp(p, 0) tick() ok('a 5\" in the hand goes from the floor', fly and up == nil)",
+                "local how = VFPVDrone.nextLaunch(p) local onWas = J.launchOn ok('a 5\" in the hand is put down with the right hand', how and how.kind == 'place5' and how.side == 'R')",
+                "VFPVDrone.sendUp(p, 0) tick() ok('a 5\" in the hand goes from the floor', fly and up == nil)",
                 "fly = false at = '' tick() bag = { held } local on J.launchOn = function(x, y, z, yaw) fly = true on = { x, y } end",
-                "FPVDrone.sendUp(p, 0, how) tick() ok('and goes up where it was put, ahead of the feet', on and math.abs(on[1] - 10.8) < 1e-9 and math.abs(on[2] - 10.6) < 1e-9)",
+                "VFPVDrone.sendUp(p, 0, how) tick() ok('and goes up where it was put, ahead of the feet', on and math.abs(on[1] - 10.8) < 1e-9 and math.abs(on[2] - 10.6) < 1e-9)",
                 "fly = false at = '' tick() p.isPrimaryHandItem = function() return false end J.launchFromHand = nil J.launchOn = onWas",
-                "fly = false at = '' tick() local bagged = newItem('Base.FPVTablas') bag = { bagged } p.isPrimaryHandItem = function() return false end",
-                "local fromBag = FPVDrone.nextLaunch(p) ok('a whoop in the bag is thrown from the hand too', fromBag and fromBag.kind == 'whoop' and fromBag.item == bagged)",
+                "fly = false at = '' tick() local bagged = newItem('Base.VFPVTablas') bag = { bagged } p.isPrimaryHandItem = function() return false end",
+                "local fromBag = VFPVDrone.nextLaunch(p) ok('a whoop in the bag is thrown from the hand too', fromBag and fromBag.kind == 'whoop' and fromBag.item == bagged)",
                 "ok('the last one flown is kept with the save', kept.fpvLast ~= nil)",
-                "fly = false at = '' tick() FPVDrone.want = nil local bare = newItem() bare:getModData().fpvNoPack = true bag = { bare } FPVDrone.sendUp(p, 0) tick()",
+                "fly = false at = '' tick() VFPVDrone.want = nil local bare = newItem() bare:getModData().fpvNoPack = true bag = { bare } VFPVDrone.sendUp(p, 0) tick()",
                 "ok('without a pack it does not go up', not fly and #bag == 1)",
                 "local fed bare:getModData().fpvNoPack = nil bare:getModData().fpvSoc = 0.4 bare:getModData().fpvPackDirty = true J.packTo = function(v) fed = v end",
-                "FPVDrone.sendUp(p, 0) tick() ok('a pack put on goes up with its own charge', fly and fed == 0.4 and not bare:getModData().fpvPackDirty)",
+                "VFPVDrone.sendUp(p, 0) tick() ok('a pack put on goes up with its own charge', fly and fed == 0.4 and not bare:getModData().fpvPackDirty)",
                 "fly = false at = '' tick() J.packTo = nil",
                 // worn by flying and crashing, and not up again broken (DVD 30.11.2026)
-                "local broke = newItem() broke.getCondition = function() return 0 end broke.getConditionMax = function() return 100 end bag = { broke } FPVDrone.sendUp(p, 0) tick()",
+                "local broke = newItem() broke.getCondition = function() return 0 end broke.getConditionMax = function() return 100 end bag = { broke } VFPVDrone.sendUp(p, 0) tick()",
                 "ok('broken it does not go up', not fly and #bag == 1)",
                 "local worn, cond = newItem(), 100 worn.getCondition = function() return cond end worn.getConditionMax = function() return 100 end worn.setCondition = function(_, c) cond = c end bag = { worn }",
-                "J.wear = function() return 6.3 end FPVDrone.sendUp(p, 0) tick() fly = false at = '42.5,40.5,0,0,0,0,0,0' tick() J.wear = nil",
+                "J.wear = function() return 6.3 end VFPVDrone.sendUp(p, 0) tick() fly = false at = '42.5,40.5,0,0,0,0,0,0' tick() J.wear = nil",
                 "ok('a crash and a little flying come off the drone when it lands, and the rest of a point waits', cond == 94 and math.abs(worn:getModData().fpvWear - 0.3) < 1e-9)",
-                "FPVDrone.sendUp(p, 0) tick() fly = false at = '' tick()",
-                "FPVDebug.build, FPVWear.out = build, wear",
+                "VFPVDrone.sendUp(p, 0) tick() fly = false at = '' tick()",
+                "VFPVDebug.build, VFPVWear.out = build, wear",
                 "__one = table.concat(R, ', ')",
-                "FPVDroneJ, getCell, getPlayer, instanceItem, getRandomUUID = wasJ, cellWas, playerWas, instWas, uuid"),
+                "VFPVDroneJ, getCell, getPlayer, instanceItem, getRandomUUID = wasJ, cellWas, playerWas, instWas, uuid"),
             "the one drone, from the bag to the air to the floor to the next session");
         check("one drone and the same one everywhere: " + rawget.invoke(env, "__one"), "".equals(rawget.invoke(env, "__one")));
 
         // The same drone on a server (docs/multiplayer.md, stage 2): the client asks, the server
         // moves the thing. Both run here; what goes between them is copied, as over the wire, and
         // the server sees only the squares it has.
-        run(Files.readString(root.resolve("mod/42/media/lua/server/FPV_Thing_Server.lua"), StandardCharsets.UTF_8), "FPV_Thing_Server");
+        run(Files.readString(root.resolve("mod/42/media/lua/server/VFPV_Thing_Server.lua"), StandardCharsets.UTF_8), "VFPV_Thing_Server");
         run(String.join("\n",
-                "local was = { getCell, getPlayer, instanceItem, getRandomUUID, isClient, sendClientCommand, FPVDroneJ, ModData }",
+                "local was = { getCell, getPlayer, instanceItem, getRandomUUID, isClient, sendClientCommand, VFPVDroneJ, ModData }",
                 "local store, squares, bag, kept, ids, iid = {}, {}, {}, {}, 0, 0 ModData = { getOrCreate = function(k) store[k] = store[k] or {} return store[k] end }",
                 "getRandomUUID = function() ids = ids + 1 return 'id' .. ids end",
                 "local function list(t) return { size = function() return #t end, get = function(_, i) return t[i + 1] end } end",
                 "local function without(t, x) for i, v in ipairs(t) do if v == x then table.remove(t, i) return end end end",
                 "local function newItem(kind) local it, md, cond, custom = {}, {}, 100, false iid = iid + 1 local n = iid",
-                "  it.getFullType = function() return kind or 'Base.FPVBleatley' end it.getModData = function() return md end it.getID = function() return n end",
+                "  it.getFullType = function() return kind or 'Base.VFPVBleatley' end it.getModData = function() return md end it.getID = function() return n end",
                 "  it.getCondition = function() return cond end it.getConditionMax = function() return 100 end it.setCondition = function(_, c) cond = c end",
                 "  it.getName = function() return it.name or 'plain' end it.setName = function(_, x) it.name = x end",
                 "  it.isCustomName = function() return custom end it.setCustomName = function(_, c) custom = c end it.getDisplayName = function() return 'drone' end",
@@ -936,21 +936,21 @@ public final class LuaSmokeTest {
                 "  if type(x) == 'table' and x.getFullType then error('an item over the wire') end o[k] = copy(x) end return o end",
                 "isClient = function() return not onServer end",
                 "sendAddItemToContainer = function() end sendRemoveItemFromContainer = function() end",
-                "sendClientCommand = function(m, c, a) onServer = true FPVThingServer.command(c, p, copy(a)) onServer = false end",
+                "sendClientCommand = function(m, c, a) onServer = true VFPVThingServer.command(c, p, copy(a)) onServer = false end",
                 "local J = setmetatable({}, { __index = was[7] })",
                 "local fly, at = false, ''",
                 "J.flying = function() return fly end J.parkedAt = function() return at end J.state = function() return 'S' .. at end",
                 "J.pickedUp = function() at = '' end J.carry = function() at = '' end J.launch = function() fly = true end",
                 "J.resume = function() fly = true at = '' end J.forget = function() fly = false at = '' end",
                 "J.lieAt = function(s) at = string.sub(s, 2) end J.lieHere = function(s, x, y, z) at = x .. ',' .. y .. ',' .. z .. ',0,0,0,0,0' end",
-                "FPVDroneJ = J",
-                "local B = FPVThingServer.book()",
-                "local function tick() FPVDrone.syncParked() FPVDrone.syncParked() end",
+                "VFPVDroneJ = J",
+                "local B = VFPVThingServer.book()",
+                "local function tick() VFPVDrone.syncParked() VFPVDrone.syncParked() end",
                 "local function onFloor() local n = 0 for _, s in pairs(squares) do n = n + #s.on end return n end",
                 "local R = {} local function ok(name, v) if not v then R[#R + 1] = name end end",
-                "local dressWas, dressed = FPVDrone.dress, {} FPVDrone.dress = function(i) dressed[i] = true dressWas(i) end",
-                "FPVDrone.wake() __byHand = false",
-                "local mine = newItem() bag = { mine } FPVDrone.sendUp(p, 0) tick()",
+                "local dressWas, dressed = VFPVDrone.dress, {} VFPVDrone.dress = function(i) dressed[i] = true dressWas(i) end",
+                "VFPVDrone.wake() __byHand = false",
+                "local mine = newItem() bag = { mine } VFPVDrone.sendUp(p, 0) tick()",
                 "ok('out of the bag, the server has it in the air', fly and #bag == 0 and B.air.pilot and B.air.pilot.id == 'id1' and B.air.pilot.md.fpvPilot == 'pilot')",
                 "mine:setCondition(90) J.packSoc = function() return 0.5 end",
                 "fly = false at = '12.5,13.5,0,90,10.0,20.0,30.0,0.010' tick()",
@@ -958,95 +958,95 @@ public final class LuaSmokeTest {
                 "ok('the server puts it down, its own copy, as it lay', #s.on == 1 and down ~= mine and down:getModData().fpvId == 'id1' and down.rx == 10 and down.rz == 20 and down.ry == 30)",
                 "ok('and dressed here, as the model does not come with it', dressed[down])",
                 "ok('as the flight left it', down:getCondition() == 90 and down:getModData().fpvSoc == 0.5 and not B.air.pilot and not B.waiting.pilot)",
-                "FPVDrone.sendUp(p, 0) tick() ok('up from the floor, taken off it by the server', fly and onFloor() == 0 and B.air.pilot.id == 'id1')",
+                "VFPVDrone.sendUp(p, 0) tick() ok('up from the floor, taken off it by the server', fly and onFloor() == 0 and B.air.pilot.id == 'id1')",
                 "dark['20,20'] = true fly = false at = '20.5,20.5,0,0,0,0,0,0' tick()",
                 "ok('where the server has no square it waits', onFloor() == 0 and B.waiting.pilot ~= nil)",
-                "FPVDrone.sendUp(p, 0) tick() ok('up again before it was ever put down', fly and not B.waiting.pilot and B.air.pilot.id == 'id1')",
-                "local function serverTick(now) onServer = true FPVThingServer.tick(now) onServer = false end",
+                "VFPVDrone.sendUp(p, 0) tick() ok('up again before it was ever put down', fly and not B.waiting.pilot and B.air.pilot.id == 'id1')",
+                "local function serverTick(now) onServer = true VFPVThingServer.tick(now) onServer = false end",
                 "fly = false at = '20.5,20.5,0,0,0,0,0,0' tick() serverTick(5000) ok('still waiting', onFloor() == 0)",
                 "dark = {} serverTick(9000) ok('and is put down when the square is there', #square(20, 20, 0).on == 1 and not B.waiting.pilot)",
-                "local function land(a) onServer = true FPVThingServer.command('land', p, a) onServer = false end",
-                "local forged = { id = 'evil', type = 'Base.FPVBleatley', x = 30, y = 30, z = 0, fx = 0, fy = 0, fz = 0, rx = 0, ry = 0, rz = 0, cond = 100 }",
-                "land(forged) forged.id = 'id1' forged.type = 'Base.FPVDelivery7' land(forged)",
+                "local function land(a) onServer = true VFPVThingServer.command('land', p, a) onServer = false end",
+                "local forged = { id = 'evil', type = 'Base.VFPVBleatley', x = 30, y = 30, z = 0, fx = 0, fy = 0, fz = 0, rx = 0, ry = 0, rz = 0, cond = 100 }",
+                "land(forged) forged.id = 'id1' forged.type = 'Base.VFPVDelivery7' land(forged)",
                 "ok('a drone the pilot never had, or of another kind, is not landed', #square(30, 30, 0).on == 0)",
-                "FPVDrone.sendUp(p, 0) tick() forged.type = 'Base.FPVBleatley' forged.cond = 100 forged.md = { fpvId = 'other', big = string.rep('a', 5000), kept = 1 } land(forged)",
+                "VFPVDrone.sendUp(p, 0) tick() forged.type = 'Base.VFPVBleatley' forged.cond = 100 forged.md = { fpvId = 'other', big = string.rep('a', 5000), kept = 1 } land(forged)",
                 "local fm = square(30, 30, 0).on[1] and square(30, 30, 0).on[1]:getItem()",
                 "ok('nor mended on the way down', fm and fm:getCondition() == 90)",
                 "ok('and only plain small things written on it, under its own number', fm and fm:getModData().kept == 1 and fm:getModData().big == nil and fm:getModData().fpvId == 'id1')",
-                "square(30, 30, 0).on = {} fly = true at = '' B.air.pilot = { id = 'id1', type = 'Base.FPVBleatley', md = { fpvId = 'id1' }, cond = 90 }",
-                "kept.fpvAir = { fpvId = 'id1', fpvSoc = 0.25 } FPVDrone.wake()",
+                "square(30, 30, 0).on = {} fly = true at = '' B.air.pilot = { id = 'id1', type = 'Base.VFPVBleatley', md = { fpvId = 'id1' }, cond = 90 }",
+                "kept.fpvAir = { fpvId = 'id1', fpvSoc = 0.25 } VFPVDrone.wake()",
                 "ok('left in the air, the server gives it back into the bag, newest as kept, and whose', #bag == 1 and bag[1]:getModData().fpvSoc == 0.25 and bag[1]:getModData().fpvPilot == 'pilot' and not B.air.pilot and not kept.fpvAir)",
-                "FPVDrone.sendUp(p, 0) tick() fly = false at = '' tick() ok('blown up, the server forgets it', not B.air.pilot)",
-                "ok('and the client never put or took a thing on a floor itself', not __byHand) FPVDrone.dress = dressWas",
+                "VFPVDrone.sendUp(p, 0) tick() fly = false at = '' tick() ok('blown up, the server forgets it', not B.air.pilot)",
+                "ok('and the client never put or took a thing on a floor itself', not __byHand) VFPVDrone.dress = dressWas",
                 // bound to its pilot: another player's lying drone is not taken by chance
                 "ok('the one put down knows whose it is', down:getModData().fpvPilot == 'pilot' and fm:getModData().fpvPilot == 'pilot')",
                 "local riv = newItem() riv:getModData().fpvId = 'r1' riv:getModData().fpvPilot = 'rival' onServer = true square(11, 11, 0):AddWorldInventoryItem(riv, 0.5, 0.5) onServer = false",
-                "FPVDrone.sendUp(p, 0) tick() ok('a drone of another player is not flown from the floor', not fly and not B.air.pilot and #square(11, 11, 0).on == 1)",
-                "onServer = true FPVThingServer.command('lift', p, { id = 'r1', x = 11, y = 11, z = 0 }) onServer = false",
+                "VFPVDrone.sendUp(p, 0) tick() ok('a drone of another player is not flown from the floor', not fly and not B.air.pilot and #square(11, 11, 0).on == 1)",
+                "onServer = true VFPVThingServer.command('lift', p, { id = 'r1', x = 11, y = 11, z = 0 }) onServer = false",
                 "ok('nor taken up by the server if asked for', not B.air.pilot and #square(11, 11, 0).on == 1)",
-                "isClient = function() return false end FPVDrone.sendUp(p, 0) isClient = function() return not onServer end",
+                "isClient = function() return false end VFPVDrone.sendUp(p, 0) isClient = function() return not onServer end",
                 "ok('in single player every drone is the player own', fly) fly = false at = '' square(11, 11, 0).on = {}",
                 "riv:getModData().fpvPilot = 'pilot' bag = {} onServer = true square(11, 11, 0):AddWorldInventoryItem(riv, 0.5, 0.5) onServer = false",
-                "FPVDrone.sendUp(p, 0) tick() ok('but one of the pilot is', fly and B.air.pilot and B.air.pilot.id == 'r1') fly = false at = '' tick() square(11, 11, 0).on = {}",
+                "VFPVDrone.sendUp(p, 0) tick() ok('but one of the pilot is', fly and B.air.pilot and B.air.pilot.id == 'r1') fly = false at = '' tick() square(11, 11, 0).on = {}",
                 // the pack, a charge and a repair: the server does them to its own copies and says how the drone is now
                 "local heard = {} local sendWas, onlineWas, tagWas, xpWas = sendServerCommand, getOnlinePlayers, ItemTag, addXp",
                 "ItemTag = { SCREWDRIVER = 'screwdriver' } addXp = function() end p.getPerkLevel = function() return 0 end",
                 "getOnlinePlayers = function() return list({ p }) end local sent = {} local sendAddWas = sendAddItemToContainer sendAddItemToContainer = function(_, i) sent[i] = true end",
-                "sendServerCommand = function(a, b, c, d) local cmd, args = d and c or b, d or c if cmd == 'drone' then heard[#heard + 1] = args FPVDrone.told(copy(args)) end end",
+                "sendServerCommand = function(a, b, c, d) local cmd, args = d and c or b, d or c if cmd == 'drone' then heard[#heard + 1] = args VFPVDrone.told(copy(args)) end end",
                 "local function count(t) return #ofType(t) end",
                 "local d = newItem() d:getModData().fpvSoc = 0.7 bag = { d }",
-                "ISFPVPack:new(p, d, nil):perform()",
-                "local pk = ofType('Base.FPVPack5')[1]",
-                "ok('the pack off a drone in the bag, by the server: one pack, with what was left', count('Base.FPVPack5') == 1 and sent[pk] and pk.delta == 0.7 and d:getModData().fpvNoPack == true and #heard == 1 and heard[1].iid == d:getID())",
-                "FPVDrone.ask('pack', d, { pack = d:getID() }) ok('only a pack goes on as a pack', d:getModData().fpvNoPack == true and #heard == 1)",
-                "FPVDrone.ask('pack', d) ok('and none comes off a drone that has none', count('Base.FPVPack5') == 1 and #heard == 1)",
-                "ISFPVPack:new(p, d, pk):perform()",
-                "ok('and on again', count('Base.FPVPack5') == 0 and not d:getModData().fpvNoPack and d:getModData().fpvSoc == 0.7 and #heard == 2)",
-                "local f = newItem('Base.FPVDelivery7') onServer = true square(11, 10, 0):AddWorldInventoryItem(f, 0.5, 0.5) onServer = false",
+                "ISVFPVPack:new(p, d, nil):perform()",
+                "local pk = ofType('Base.VFPVPack5')[1]",
+                "ok('the pack off a drone in the bag, by the server: one pack, with what was left', count('Base.VFPVPack5') == 1 and sent[pk] and pk.delta == 0.7 and d:getModData().fpvNoPack == true and #heard == 1 and heard[1].iid == d:getID())",
+                "VFPVDrone.ask('pack', d, { pack = d:getID() }) ok('only a pack goes on as a pack', d:getModData().fpvNoPack == true and #heard == 1)",
+                "VFPVDrone.ask('pack', d) ok('and none comes off a drone that has none', count('Base.VFPVPack5') == 1 and #heard == 1)",
+                "ISVFPVPack:new(p, d, pk):perform()",
+                "ok('and on again', count('Base.VFPVPack5') == 0 and not d:getModData().fpvNoPack and d:getModData().fpvSoc == 0.7 and #heard == 2)",
+                "local f = newItem('Base.VFPVDelivery7') onServer = true square(11, 10, 0):AddWorldInventoryItem(f, 0.5, 0.5) onServer = false",
                 "local fo = square(11, 10, 0).on[1] fo.getSquare = function() return square(11, 10, 0) end f.getWorldItem = function() return fo end",
                 "local bomb, bomb2 = newItem('Base.PipeBomb'), newItem('Base.PipeBomb') bag[#bag + 1] = bomb",
-                "ISFPVTape:new(p, f, bomb, 1):perform()",
+                "ISVFPVTape:new(p, f, bomb, 1):perform()",
                 "ok('a charge into the jaws of one on the floor, by the server, and those near told', f:getModData().fpvCharge == 1 and count('Base.PipeBomb') == 0 and #heard == 3 and heard[3].id == f:getModData().fpvId)",
-                "bag[#bag + 1] = bomb2 ISFPVTape:new(p, f, bomb2, 1):perform() ok('one charge at a time', count('Base.PipeBomb') == 1 and #heard == 3)",
-                "without(bag, bomb2) ISFPVTape:new(p, f, nil, 0):perform()",
+                "bag[#bag + 1] = bomb2 ISVFPVTape:new(p, f, bomb2, 1):perform() ok('one charge at a time', count('Base.PipeBomb') == 1 and #heard == 3)",
+                "without(bag, bomb2) ISVFPVTape:new(p, f, nil, 0):perform()",
                 "local back = ofType('Base.PipeBomb')[1] ok('and out again, back in the bag once', (f:getModData().fpvCharge or 0) == 0 and count('Base.PipeBomb') == 1 and sent[back])",
-                "onServer = true square(30, 30, 0):AddWorldInventoryItem(newItem('Base.FPVDelivery7'), 0.5, 0.5) onServer = false",
+                "onServer = true square(30, 30, 0):AddWorldInventoryItem(newItem('Base.VFPVDelivery7'), 0.5, 0.5) onServer = false",
                 "local far = square(30, 30, 0).on[#square(30, 30, 0).on] far.getSquare = function() return square(30, 30, 0) end far:getItem().getWorldItem = function() return far end",
-                "ISFPVTape:new(p, far:getItem(), ofType('Base.PipeBomb')[1], 1):perform()",
+                "ISVFPVTape:new(p, far:getItem(), ofType('Base.PipeBomb')[1], 1):perform()",
                 "ok('not to one out of reach', count('Base.PipeBomb') == 1 and #heard == 4)",
                 "d:setCondition(50) for _ = 1, 2 do bag[#bag + 1] = newItem('Base.ElectronicsScrap') end bag[#bag + 1] = newItem('Base.Screwdriver')",
                 "local again ISTimedActionQueue.addAfter = function() again = true end",
-                "ISFPVRepair:new(p, d):perform() ISTimedActionQueue.addAfter = nil",
+                "ISVFPVRepair:new(p, d):perform() ISTimedActionQueue.addAfter = nil",
                 "ok('a go of mending, by the server, one a click', d:getCondition() == 60 and count('Base.ElectronicsScrap') == 1 and #heard == 5 and not again)",
                 "local md = d:getModData() md.fpvNoPack = true md.fpvSoc = nil",
-                "FPVDrone.told({ iid = d:getID(), md = { fpvId = md.fpvId, fpvSoc = 0.3 }, cond = 77 })",
+                "VFPVDrone.told({ iid = d:getID(), md = { fpvId = md.fpvId, fpvSoc = 0.3 }, cond = 77 })",
                 "ok('told how it is, this side makes its copy the same, what is gone gone', md.fpvNoPack == nil and md.fpvSoc == 0.3 and d:getCondition() == 77)",
-                "local g = newItem('Base.FPVDelivery7') onServer = true square(10, 11, 0):AddWorldInventoryItem(g, 0.5, 0.5) onServer = false",
-                "onServer = true FPVThingServer.command('tape', p, { id = 'fresh', type = 'Base.FPVDelivery7', x = 10, y = 11, z = 0 }) onServer = false",
+                "local g = newItem('Base.VFPVDelivery7') onServer = true square(10, 11, 0):AddWorldInventoryItem(g, 0.5, 0.5) onServer = false",
+                "onServer = true VFPVThingServer.command('tape', p, { id = 'fresh', type = 'Base.VFPVDelivery7', x = 10, y = 11, z = 0 }) onServer = false",
                 "ok('one put down by hand is known by the number the player gave it', g:getModData().fpvId == 'fresh')",
-                // a dedicated server reads shared/ and server/ only: no FPVDrone, no screen
-                "local droneWas, serverWas = FPVDrone, isServer FPVDrone, isServer = nil, function() return true end",
+                // a dedicated server reads shared/ and server/ only: no VFPVDrone, no screen
+                "local droneWas, serverWas = VFPVDrone, isServer VFPVDrone, isServer = nil, function() return true end",
                 "local h, tipped = newItem(), false h:getModData().fpvCharge = 1 h:getModData().fpvSoc = 0.5 h.setTooltip = function() tipped = true end bag = { h }",
-                "local okRun = pcall(function() FPVCraft.dismantled({ getAllConsumedItems = function() return list({ h }) end }, p) FPVCraft.assembled({ getAllCreatedItems = function() return list({ h }) end }, p) end)",
-                "FPVDrone, isServer = droneWas, serverWas",
-                "ok('taken apart on a server, its pack and charge come back without the player side', okRun and not tipped and count('Base.FPVPack5') == 1 and count('Base.PipeBomb') == 1 and h:getModData().fpvNoPack == true)",
+                "local okRun = pcall(function() VFPVCraft.dismantled({ getAllConsumedItems = function() return list({ h }) end }, p) VFPVCraft.assembled({ getAllCreatedItems = function() return list({ h }) end }, p) end)",
+                "VFPVDrone, isServer = droneWas, serverWas",
+                "ok('taken apart on a server, its pack and charge come back without the player side', okRun and not tipped and count('Base.VFPVPack5') == 1 and count('Base.PipeBomb') == 1 and h:getModData().fpvNoPack == true)",
                 // paint, and goggles and transmitter swapped, on a server too
-                "bag[#bag + 1] = d FPVLooks.paint(d, 'prop', 'red') ok('painted by the server', d:getModData().fpvPropColor == 'red' and #heard == 6)",
-                "FPVDrone.ask('paint', d, { what = 'prop', color = 'gold' }) FPVDrone.ask('paint', d, { what = 'body', color = 'blue' })",
+                "bag[#bag + 1] = d VFPVLooks.paint(d, 'prop', 'red') ok('painted by the server', d:getModData().fpvPropColor == 'red' and #heard == 6)",
+                "VFPVDrone.ask('paint', d, { what = 'prop', color = 'gold' }) VFPVDrone.ask('paint', d, { what = 'body', color = 'blue' })",
                 "ok('only paints there are, and a body only on a Delivery', d:getModData().fpvPropColor == 'red' and d:getModData().fpvBodyColor == nil and #heard == 6)",
                 "local worn = {} local function wear(it) worn = { { getItem = function() return it end } } end",
                 "p.getWornItems = function() return list(worn) end p.removeWornItem = function() worn = {} end p.setWornItem = function(_, _, it) if not onServer then __wornHere = true end wear(it) end",
                 "inv.Remove = function(_, i) without(bag, i) end local clothWas, visWas = sendClothing, syncVisuals sendClothing = function() end syncVisuals = function() end",
-                "local gog = newItem('Base.FPVGoggles') gog.getBodyLocation = function() return 'eyes' end bag[#bag + 1] = gog wear(gog)",
+                "local gog = newItem('Base.VFPVGoggles') gog.getBodyLocation = function() return 'eyes' end bag[#bag + 1] = gog wear(gog)",
                 "local instWas2 = instanceItem instanceItem = function(k) local it = newItem(k) it.getBodyLocation = function() return 'eyes' end return it end",
-                "FPVWear.swap(p, 'Base.FPVGoggles', 'Base.FPVGogglesDown')",
-                "ok('goggles down by the server, once', not __wornHere and count('Base.FPVGogglesDown') == 1 and count('Base.FPVGoggles') == 0 and worn[1]:getItem():getFullType() == 'Base.FPVGogglesDown')",
-                "ok('and only into what they are', not FPVThingServer.swap(p, 'Base.FPVGogglesDown', 'Base.PipeBomb') and count('Base.FPVGogglesDown') == 1)",
+                "VFPVWear.swap(p, 'Base.VFPVGoggles', 'Base.VFPVGogglesDown')",
+                "ok('goggles down by the server, once', not __wornHere and count('Base.VFPVGogglesDown') == 1 and count('Base.VFPVGoggles') == 0 and worn[1]:getItem():getFullType() == 'Base.VFPVGogglesDown')",
+                "ok('and only into what they are', not VFPVThingServer.swap(p, 'Base.VFPVGogglesDown', 'Base.PipeBomb') and count('Base.VFPVGogglesDown') == 1)",
                 "instanceItem, sendClothing, syncVisuals = instWas2, clothWas, visWas",
                 "sendAddItemToContainer = sendAddWas",
                 "sendServerCommand, getOnlinePlayers, ItemTag, addXp = sendWas, onlineWas, tagWas, xpWas",
                 "__mpThing = table.concat(R, ', ')",
-                "getCell, getPlayer, instanceItem, getRandomUUID, isClient, sendClientCommand, FPVDroneJ, ModData = was[1], was[2], was[3], was[4], was[5], was[6], was[7], was[8]"),
+                "getCell, getPlayer, instanceItem, getRandomUUID, isClient, sendClientCommand, VFPVDroneJ, ModData = was[1], was[2], was[3], was[4], was[5], was[6], was[7], was[8]"),
             "the drone as a thing on a server");
         check("on a server the client asks and the server takes the drone out of the bag, puts it down, takes it up and gives it back, "
                 + "waits for a square it has not got, and lands only the pilot's own; puts a pack and a charge on and off, mends and paints, and says so, and swaps goggles and transmitter, and keeps each drone to its pilot: " + rawget.invoke(env, "__mpThing"),
@@ -1059,8 +1059,8 @@ public final class LuaSmokeTest {
         // So the window is opened here, every page of it is drawn twice against a real snapshot
         // and real checks, and every button on it is pressed. None of it needs the game.
         run(String.join("\n",
-                "FPVSetup.toggle()",
-                "local w = FPVSetup.instance",
+                "VFPVSetup.toggle()",
+                "local w = VFPVSetup.instance",
                 "if not w then error('the setup window did not open') end",
                 "for page = 1, 6 do",
                 "  w.page = page",
@@ -1093,7 +1093,7 @@ public final class LuaSmokeTest {
                 "onTab('hit')",
                 // Every airframe on the bench, however many there are: a count written out
                 // here would quietly stop covering the newest one.
-                "for i = 1, #FPVDebug.builds do onTab('build' .. i) end",
+                "for i = 1, #VFPVDebug.builds do onTab('build' .. i) end",
                 "for i = 1, 4 do onTab('mark' .. i); onTab('go' .. i) end",
                 "for i = 1, 4 do onTab('wx' .. i) end",
                 "for _, id in ipairs({ 'pack', 'uncrash', 'park', 'unpark', 'watch', 'watch', 'endless', 'endless', 'bomber' }) do onTab(id) end",
@@ -1106,19 +1106,19 @@ public final class LuaSmokeTest {
                 // The wizard: not started, started with nothing, and with one of each.
                 "w.page = 6",
                 "local answer, said = '', {}",
-                "local survey, apply, say = FPVDroneJ.survey, FPVDroneJ.surveyApply, w.sayRight",
-                "FPVDroneJ.survey = function() return answer end",
-                "FPVDroneJ.surveyApply = function() __applied = true end",
+                "local survey, apply, say = VFPVDroneJ.survey, VFPVDroneJ.surveyApply, w.sayRight",
+                "VFPVDroneJ.survey = function() return answer end",
+                "VFPVDroneJ.surveyApply = function() __applied = true end",
                 "w.sayRight = function(self, text, ...) said[text] = true return say(self, text, ...) end",
                 "w:render() hit('survey')",
                 "if w:press('surveyApply') then error('nothing found and it can be used') end",
                 "answer = 'on;' w:render() hit('survey') hit('surveyEnd')",
                 "if w:press('surveyApply') then error('nothing found and it can be used') end",
                 "answer = 'on;c,5,1,0,7;c,7,1,1,9;b,2,3,0,-1;' said = {} w:render()",
-                "__rest = (said[getText('UI_FPV_WizardDrop')] and said[getText('UI_FPV_WizardKey')]) and 1 or 0",
+                "__rest = (said[getText('UI_VFPV_WizardDrop')] and said[getText('UI_VFPV_WizardKey')]) and 1 or 0",
                 "hit('surveyApply')",
                 "__wizard = (__applied and w.page == 1) and 1 or 0",
-                "FPVDroneJ.survey, FPVDroneJ.surveyApply, w.sayRight = survey, apply, nil",
+                "VFPVDroneJ.survey, VFPVDroneJ.surveyApply, w.sayRight = survey, apply, nil",
                 "w:render()",
                 "w:onKeyRelease(Keyboard.KEY_DELETE)",
                 // Ten roles on three tabs: each tab shows its own and none of the others', so the
@@ -1134,12 +1134,12 @@ public final class LuaSmokeTest {
                 // a load cell whose list drops open and takes the press; delete; four kinds; nine
                 // numbers each between a minus and a plus. Every press goes to Java.
                 "local calls, jw = {}, {}",
-                "for _, k in ipairs({ 'rates', 'rateSelect', 'rateType', 'rateStep', 'rateSave', 'rateExists', 'rateRemove' }) do jw[k] = FPVDroneJ[k] end",
-                "FPVDroneJ.rates = function() return '1;kiss;Freestyle|Race;1.00,0.70,0.00,667;1.00,0.70,0.00,667;1.00,0.70,0.00,667;1' end",
+                "for _, k in ipairs({ 'rates', 'rateSelect', 'rateType', 'rateStep', 'rateSave', 'rateExists', 'rateRemove' }) do jw[k] = VFPVDroneJ[k] end",
+                "VFPVDroneJ.rates = function() return '1;kiss;Freestyle|Race;1.00,0.70,0.00,667;1.00,0.70,0.00,667;1.00,0.70,0.00,667;1' end",
                 "local function log(name) return function(...) calls[#calls + 1] = name .. '(' .. table.concat({ ... }, ',') .. ')' return true end end",
-                "FPVDroneJ.rateSelect, FPVDroneJ.rateType, FPVDroneJ.rateStep = log('select'), log('type'), log('step')",
-                "FPVDroneJ.rateSave, FPVDroneJ.rateRemove = log('save'), log('remove')",
-                "FPVDroneJ.rateExists = function(n) return n == 'Race' end",
+                "VFPVDroneJ.rateSelect, VFPVDroneJ.rateType, VFPVDroneJ.rateStep = log('select'), log('type'), log('step')",
+                "VFPVDroneJ.rateSave, VFPVDroneJ.rateRemove = log('save'), log('remove')",
+                "VFPVDroneJ.rateExists = function(n) return n == 'Race' end",
                 "local ask = w.confirm w.confirm = function(_, text, yes) calls[#calls + 1] = 'ask' yes() end",
                 "w.page = 2 w:render()",
                 "local first = w:typedName()",
@@ -1150,29 +1150,29 @@ public final class LuaSmokeTest {
                 "hit('rload') w:render()",
                 "if w.hits[1].id ~= 'rpick1' or w.hits[3].id ~= 'rclose' then error('the open list does not take the press first') end",
                 "hit('rclose') w:render() hit('rload') w:render() hit('rpick1') hit('rdel')",
-                "local r = FPVSetup.readRates(FPVDroneJ.rates())",
+                "local r = VFPVSetup.readRates(VFPVDroneJ.rates())",
                 "__ratesPage = first .. ' ' .. table.concat(calls, ' ') .. ' | ' .. blank .. ' ' .. tostring(r.dirty) .. ' ' .. tostring(w.rateOpen)",
-                "w.confirm = ask for k, f in pairs(jw) do FPVDroneJ[k] = f end",
+                "w.confirm = ask for k, f in pairs(jw) do VFPVDroneJ[k] = f end",
                 "w.page = 3",
                 "w:render(); hit('again'); w:render()",
                 // What to fly on, pressed round: any, each one plugged in, the keyboard, any.
                 "local seen = {}",
-                "for i = 1, 4 do w:render(); hit('device'); seen[i] = FPVDroneJ.pickedDevice() end",
+                "for i = 1, 4 do w:render(); hit('device'); seen[i] = VFPVDroneJ.pickedDevice() end",
                 "__devices = table.concat(seen, '>')",
-                "__gone = FPVSetup.nextDevice('Unplugged', 'EdgeTX|')",
+                "__gone = VFPVSetup.nextDevice('Unplugged', 'EdgeTX|')",
                 "w:onClose()",
                 // And now the same window in a game with no addon attached: Viewpoint not
                 // running, nothing to fly, every call answering an empty string. This is the
                 // case the pilot asked about, and the one that used to do nothing at all -
                 // F10 sat behind "is the addon attached", so in a plain game there was no
                 // window and no message saying why.
-                "local warm = FPVDroneJ",
-                "FPVDroneJ = setmetatable({",
+                "local warm = VFPVDroneJ",
+                "VFPVDroneJ = setmetatable({",
                 "  ready = function() return false end,",
                 "  version = function() return '0.0.cold' end,",
                 "}, { __index = function() return function() return '' end end })",
-                "FPVSetup.toggle()",
-                "local cold = FPVSetup.instance",
+                "VFPVSetup.toggle()",
+                "local cold = VFPVSetup.instance",
                 "if not cold then error('the window refused to open with no addon') end",
                 "for page = 1, 6 do cold.page = page; cold:render(); cold:render() end",
                 "cold.page = 1",
@@ -1181,10 +1181,10 @@ public final class LuaSmokeTest {
                 "if not cold:press('flip0') then error('no reverse box with no addon') end",
                 "cold:onCentre(); cold:onEnds(); cold:onSave(); cold:render()",
                 "cold:onClose()",
-                "FPVDroneJ = warm",
+                "VFPVDroneJ = warm",
                 "__coldOpened = true",
                 "__setupPages = 6",
-                "__setupClosed = FPVSetup.instance == nil"),
+                "__setupClosed = VFPVSetup.instance == nil"),
             "the setup window: open, draw every page, press every target, close");
         check("the device button goes round, any, the radio, the gamepad, the keyboard: " + rawget.invoke(env, "__devices"),
                 "RADIOMASTER SIM>Xbox Controller>keyboard>".equals(rawget.invoke(env, "__devices")));
@@ -1196,7 +1196,7 @@ public final class LuaSmokeTest {
                 Boolean.TRUE.equals(rawget.invoke(env, "__coldOpened")));
         check("the wizard is used only when it has found something, and says what is left without", is("__wizard", 1) && is("__rest", 1));
         check("the rates page saves under the typed name and asks before replacing, loads from a dropdown, deletes, picks the kind, steps the numbers: " + rawget.invoke(env, "__ratesPage"),
-                "Race type(1) step(0,0,1) step(2,2,-1) save(Cine) ask save(Race) select(0) remove() | UI_FPV_RatesNoName true false".equals(rawget.invoke(env, "__ratesPage")));
+                "Race type(1) step(0,0,1) step(2,2,-1) save(Cine) ask save(Race) select(0) remove() | UI_VFPV_RatesNoName true false".equals(rawget.invoke(env, "__ratesPage")));
         check("and closing it let go of the instance",
                 Boolean.TRUE.equals(rawget.invoke(env, "__setupClosed")));
 
@@ -1208,34 +1208,34 @@ public final class LuaSmokeTest {
         // outside the game. It is also the code that broke before, and broke in the way that
         // leaves nothing on the screen and nothing in the log worth reading.
         run(String.join("\n",
-                "local o = FPVOsd:new()",
+                "local o = VFPVOsd:new()",
                 "o:initialise()",
                 "o:instantiate()",
                 "o.width, o.height = 1920, 1080",
-                "FPVDebug.setHitboxes(true)",
+                "VFPVDebug.setHitboxes(true)",
                 "o:render()",
                 "o:render()",
-                "FPVDebug.setHitboxes(false)",
+                "VFPVDebug.setHitboxes(false)",
                 "o:render()",
-                "FPVDrone.syncParked(); FPVDrone.syncParked()",
+                "VFPVDrone.syncParked(); VFPVDrone.syncParked()",
                 "__osdDrawn = true"),
             "the goggles: three frames, with the collision view and the aiming marks");
 
         // What hangs there over the mode: absent, white hung, red live, on nobody's line, and no seconds
         // but a wick's.
         run(String.join("\n",
-                "local was, ready, draw = FPVDroneJ.telemetry, FPVGlyph.ready, FPVGlyph.draw",
+                "local was, ready, draw = VFPVDroneJ.telemetry, VFPVGlyph.ready, VFPVGlyph.draw",
                 "local names, vals = {'" + String.join("','", Drone.fieldNames()) + "'}, {}",
                 "for v in string.gmatch(was(), '([^,]+)') do if #vals < #names then table.insert(vals, v) end end",
                 "local seen",
-                "FPVGlyph.ready = function() return true end",
-                "FPVGlyph.draw = function(_, text, x, y, size, r, g, b) seen[text] = { y = y, size = size, g = g } end",
+                "VFPVGlyph.ready = function() return true end",
+                "VFPVGlyph.draw = function(_, text, x, y, size, r, g, b) seen[text] = { y = y, size = size, g = g } end",
                 "local function frame(set)",
                 "  seen = {}",
                 "  local l = {}",
                 "  for i, n in ipairs(names) do l[i] = tostring(set[n] or vals[i]) end",
-                "  FPVDroneJ.telemetry = function() return table.concat(l, ',') .. ',ok' end",
-                "  local o = FPVOsd:new() o:initialise() o:instantiate() o.width, o.height = 1920, 1080 o:render()",
+                "  VFPVDroneJ.telemetry = function() return table.concat(l, ',') .. ',ok' end",
+                "  local o = VFPVOsd:new() o:initialise() o:instantiate() o.width, o.height = 1920, 1080 o:render()",
                 "  return seen",
                 "end",
                 "local fly = { flying = 1, armed = 1, angle = 0, crashed = 0, armWait = 0, armNear = 0, fuse = -1, lit = 0, eyes = 1 }",
@@ -1251,40 +1251,40 @@ public final class LuaSmokeTest {
                 "__bomb = (bare.ACRO and not bare[it] and hung[it] and live[it] and said == 2",
                 "  and hung[it].g > 0.9 and live[it].g < 0.6) and 1 or 0",
                 "__rows = (over(hung, it, 'ACRO') and over(wick, 'BURNS 9.0S', it)) and 1 or 0",
-                "FPVDroneJ.telemetry, FPVGlyph.ready, FPVGlyph.draw = was, ready, draw"), "bomb");
+                "VFPVDroneJ.telemetry, VFPVGlyph.ready, VFPVGlyph.draw = was, ready, draw"), "bomb");
         check("the Payload over the mode, white hung and red live, and no seconds", is("__bomb", 1));
         check("and none of it is written across the line below", is("__rows", 1));
 
         // The readings over the drone's picture only, and that picture coming in through a
         // moment of static (DVD 05.12.2026: the pilot seen from behind with the whole OSD on).
         run(String.join("\n",
-                "local was, ready, draw, clock = FPVDroneJ.telemetry, FPVGlyph.ready, FPVGlyph.draw, getTimestampMs",
+                "local was, ready, draw, clock = VFPVDroneJ.telemetry, VFPVGlyph.ready, VFPVGlyph.draw, getTimestampMs",
                 "local names, vals = {'" + String.join("','", Drone.fieldNames()) + "'}, {}",
                 "for v in string.gmatch(was(), '([^,]+)') do if #vals < #names then table.insert(vals, v) end end",
                 "local now, glyphs, snow = 1000, 0, 0",
                 "getTimestampMs = function() return now end",
-                "FPVGlyph.ready = function() return true end",
-                "FPVGlyph.draw = function() glyphs = glyphs + 1 end",
-                "local o = FPVOsd:new() o:initialise() o:instantiate() o.width, o.height = 1920, 1080",
+                "VFPVGlyph.ready = function() return true end",
+                "VFPVGlyph.draw = function() glyphs = glyphs + 1 end",
+                "local o = VFPVOsd:new() o:initialise() o:instantiate() o.width, o.height = 1920, 1080",
                 "o.drawRect = function(_, x, y, w, h, a, r) if r == 0.06 and a > 0 then snow = snow + 1 end end",
                 "local function frame(eyes)",
                 "  glyphs, snow = 0, 0",
                 "  local l = {}",
                 "  for i, n in ipairs(names) do l[i] = tostring(n == 'eyes' and eyes or (n == 'flying' and 1) or vals[i]) end",
-                "  FPVDroneJ.telemetry = function() return table.concat(l, ',') .. ',ok' end",
+                "  VFPVDroneJ.telemetry = function() return table.concat(l, ',') .. ',ok' end",
                 "  o:render()",
                 "  return glyphs, snow",
                 "end",
                 "local g0, s0 = frame(0)",
                 "local gb, sb = frame(2)",
                 "local g1, s1 = frame(1)",
-                "now = now + FPVOsd.FEED_MS + 10",
+                "now = now + VFPVOsd.FEED_MS + 10",
                 "local g2, s2 = frame(1)",
                 "local g3, s3 = frame(2)",
                 "now = now + 3100",
                 "local g4, s4 = frame(2)",
                 "__feed = g0 .. ' ' .. (s0 > 0 and 'covered' or 'bare') .. ' ' .. gb .. ' ' .. (sb > 0 and 'covered' or 'bare') .. ' ' .. (g1 > 0 and 'on' or 'off') .. ' ' .. (s1 > 0 and 'snow' or 'clear') .. ' ' .. s2 .. ' ' .. (s3 > 0 and 'covered' or 'bare') .. ' ' .. g4 .. ' ' .. s4",
-                "FPVDroneJ.telemetry, FPVGlyph.ready, FPVGlyph.draw, getTimestampMs = was, ready, draw, clock"), "feed");
+                "VFPVDroneJ.telemetry, VFPVGlyph.ready, VFPVGlyph.draw, getTimestampMs = was, ready, draw, clock"), "feed");
         check("goggles going on: nothing drawn; down: only static until the picture is the drone's, then the readings and static gone in half a second, never covered past three seconds: " + rawget.invoke(env, "__feed"),
                 "0 bare 0 covered on snow 0 covered 0 0".equals(rawget.invoke(env, "__feed")));
         check("the goggles draw a frame outside the game",
@@ -1299,47 +1299,47 @@ public final class LuaSmokeTest {
         // missing right at the edge (DVD 04.12.2026, a link stuck at 25 %).
         run("local p = { getX = function() return 100 end, getY = function() return 50 end }\n"
           + "local function cell(edge) return { getGridSquare = function(_, x) return x < edge and {} or nil end } end\n"
-          + "__ahead = FPVDrone.worldAhead(cell(120), p, 101, 50) .. ' ' .. FPVDrone.worldAhead(cell(1e9), p, 101, 50)"
-          + " .. ' ' .. FPVDrone.worldAhead(cell(110), p, 101, 50)", "worldAhead");
+          + "__ahead = VFPVDrone.worldAhead(cell(120), p, 101, 50) .. ' ' .. VFPVDrone.worldAhead(cell(1e9), p, 101, 50)"
+          + " .. ' ' .. VFPVDrone.worldAhead(cell(110), p, 101, 50)", "worldAhead");
         Object ahead = rawget.invoke(env, "__ahead");
         check("the link's world edge is felt on the game's squares: " + ahead, "0.5625 1 0.25".equals(String.valueOf(ahead)));
 
         // Each kind of drone keeps its own camera tilt and lens (DVD 04.12.2026): what the 5" was
         // flown with is kept under its kind, and a Tinywhoop going up gets back what it had.
-        run("local md = { fpvCamera = { UI_FPV_BuildWhoop = '35.0,90.0' } }\n"
+        run("local md = { fpvCamera = { UI_VFPV_BuildWhoop = '35.0,90.0' } }\n"
           + "local p = { getModData = function() return md end }\n"
-          + "FPVDrone.cameraKind = 'UI_FPV_BuildStock' FPVDrone.keepCamera(p)\n"
-          + "local asked FPVDroneJ.tweakCamera = function(t, f) asked = t .. ',' .. f end\n"
-          + "FPVDrone.restoreCamera(p, 'UI_FPV_BuildWhoop') FPVDroneJ.tweakCamera = nil\n"
-          + "__camera = md.fpvCamera.UI_FPV_BuildStock .. ' ' .. tostring(asked) .. ' ' .. FPVDrone.cameraKind", "camera");
+          + "VFPVDrone.cameraKind = 'UI_VFPV_BuildStock' VFPVDrone.keepCamera(p)\n"
+          + "local asked VFPVDroneJ.tweakCamera = function(t, f) asked = t .. ',' .. f end\n"
+          + "VFPVDrone.restoreCamera(p, 'UI_VFPV_BuildWhoop') VFPVDroneJ.tweakCamera = nil\n"
+          + "__camera = md.fpvCamera.UI_VFPV_BuildStock .. ' ' .. tostring(asked) .. ' ' .. VFPVDrone.cameraKind", "camera");
         Object camera = rawget.invoke(env, "__camera");
         check("each kind of drone keeps its own camera tilt and lens: " + camera,
-                "25.0,100.0 10,-10 UI_FPV_BuildWhoop".equals(String.valueOf(camera)));
+                "25.0,100.0 10,-10 UI_VFPV_BuildWhoop".equals(String.valueOf(camera)));
 
         // The transmitter's menu lets go of the drone it is connected to (DVD 04.12.2026: a new one
         // meant to go up, the old one stuck far off), and only when one is connected.
-        run("local was, flew = __parked, __flying __flying = false FPVDrone.letGo() __parked = '1,2,0' local opts, forgot = {}, 0\n"
-          + "FPVDroneJ.forget = function() forgot = forgot + 1 end\n"
+        run("local was, flew = __parked, __flying __flying = false VFPVDrone.letGo() __parked = '1,2,0' local opts, forgot = {}, 0\n"
+          + "VFPVDroneJ.forget = function() forgot = forgot + 1 end\n"
           + "local ctx = { addOption = function(_, name, _, f) opts[#opts + 1] = { name, f } end }\n"
-          + "local radio = { getFullType = function() return 'Base.FPVController' end }\n"
-          + "FPVDrone.want = 'x' FPVDrone.inventoryMenu(0, ctx, { radio })\n"
+          + "local radio = { getFullType = function() return 'Base.VFPVController' end }\n"
+          + "VFPVDrone.want = 'x' VFPVDrone.inventoryMenu(0, ctx, { radio })\n"
           + "__queued = nil if opts[1] then opts[1][2](getPlayer()) end local before = forgot\n"
           + "if __queued then __queued:perform() end\n"
-          + "__parked = '' FPVDrone.inventoryMenu(0, ctx, { radio })\n"
-          + "__letGo = #opts .. ' ' .. tostring(opts[1] and opts[1][1]) .. ' ' .. before .. ' ' .. forgot .. ' ' .. tostring(FPVDrone.want)\n"
-          + "FPVDroneJ.forget = nil __flying = flew __parked = was", "letGo");
+          + "__parked = '' VFPVDrone.inventoryMenu(0, ctx, { radio })\n"
+          + "__letGo = #opts .. ' ' .. tostring(opts[1] and opts[1][1]) .. ' ' .. before .. ' ' .. forgot .. ' ' .. tostring(VFPVDrone.want)\n"
+          + "VFPVDroneJ.forget = nil __flying = flew __parked = was", "letGo");
         Object letGo = rawget.invoke(env, "__letGo");
         check("the transmitter's menu lets go of the connected drone after a moment, and is not there with none: " + letGo,
-                "1 UI_FPV_LetGo 0 1 nil".equals(String.valueOf(letGo)));
+                "1 UI_VFPV_LetGo 0 1 nil".equals(String.valueOf(letGo)));
 
         // A key another mod hides from the game still flies the drone, read off the keyboard itself
         // (DVD 04.12.2026: Advanced Movement keeps Space, its jump, from the game, and Space never climbed).
         run("local was, up = isKeyDown, nil\n"
           + "isKeyDown = function() return false end\n"
           + "rawset(Keyboard, 'isKeyDown', function(k) return k == Keyboard.KEY_SPACE end)\n"
-          + "FPVDroneJ.keys = function(t) up = t end\n"
-          + "FPVDrone.keyboardSticks()\n"
-          + "FPVDroneJ.keys = nil rawset(Keyboard, 'isKeyDown', function() return false end) isKeyDown = was\n"
+          + "VFPVDroneJ.keys = function(t) up = t end\n"
+          + "VFPVDrone.keyboardSticks()\n"
+          + "VFPVDroneJ.keys = nil rawset(Keyboard, 'isKeyDown', function() return false end) isKeyDown = was\n"
           + "__hiddenUp = up", "hiddenKey");
         check("Space flies the drone up even when another mod hides it from the game",
                 is("__hiddenUp", 1));
@@ -1367,7 +1367,7 @@ public final class LuaSmokeTest {
         for (String lang : new String[] { "EN", "RU" }) {
             Path f = root.resolve("mod/42/media/lua/shared/Translate").resolve(lang).resolve("UI.json");
             for (String l : Files.readAllLines(f, StandardCharsets.UTF_8))
-                if (l.matches("\\s*\"UI_FPV_(PackLeft|PackOn|PackNone|ChargeOn)\".*")
+                if (l.matches("\\s*\"UI_VFPV_(PackLeft|PackOn|PackNone|ChargeOn)\".*")
                         && java.util.regex.Pattern.compile("%(?!\\d)").matcher(l).find()) hover.add(lang + ": " + l.trim());
         }
         check("no text that goes into an item's tooltip has a percent sign: " + hover, hover.isEmpty());
@@ -1380,11 +1380,11 @@ public final class LuaSmokeTest {
         String ru = Files.readString(root.resolve("mod/42/media/lua/shared/Translate/RU/UI.json"), StandardCharsets.UTF_8);
         int told = 0;
         for (String f : new String[] { "items", "gear", "parts" }) {
-            String text = Files.readString(root.resolve("mod/42/media/scripts/FPVDrone_" + f + ".txt"), StandardCharsets.UTF_8);
+            String text = Files.readString(root.resolve("mod/42/media/scripts/VFPVDrone_" + f + ".txt"), StandardCharsets.UTF_8);
             java.util.regex.Matcher it = java.util.regex.Pattern.compile("(?s)\\n    item (\\w+)\\s*\\{(.*?)\\n    \\}").matcher(text);
             while (it.find()) {
                 String name = it.group(1);
-                if (name.startsWith("FPVModule") || name.startsWith("FPVMagazine")) continue;
+                if (name.startsWith("VFPVModule") || name.startsWith("VFPVMagazine")) continue;
                 java.util.regex.Matcher tip = java.util.regex.Pattern.compile("Tooltip = (\\w+),").matcher(it.group(2));
                 if (!tip.find()) { untold.add(name + " has none"); continue; }
                 String key = "\"" + tip.group(1) + "\": \"";
@@ -1403,9 +1403,9 @@ public final class LuaSmokeTest {
     }
 
     /**
-     * The scripts as the game reads them (DVD 04.12.2026: the world would not load, "MakeFPVAntenna
+     * The scripts as the game reads them (DVD 04.12.2026: the world would not load, "MakeVFPVAntenna
      * item not found"). A "/*" inside a comment, as in "items/*.fbx", leaves the game's comment
-     * stripper with the whole header still there, so FPVDrone_parts.txt was a block called "/* *"
+     * stripper with the whole header still there, so VFPVDrone_parts.txt was a block called "/* *"
      * rather than module Base and none of its items were Base ones. So: through the game's own
      * parser, every file is modules only, and every Base.FPV thing a script names is an item one
      * of them defines in module Base.
@@ -1440,13 +1440,13 @@ public final class LuaSmokeTest {
             }
         }
         check("every script file is modules only to the game's parser, not: " + notModules, notModules.isEmpty());
-        var ref = java.util.regex.Pattern.compile("Base\\.(FPV\\w+)").matcher(all);
+        var ref = java.util.regex.Pattern.compile("Base\\.(VFPV\\w+)").matcher(all);
         while (ref.find()) if (!defined.contains(ref.group(1))) missing.add(ref.group(1));
         check("every Base.FPV thing the scripts name is an item in module Base, missing: " + missing, missing.isEmpty());
         // DVD 04.12.2026: the packs charge in the game's own car battery charger, which takes what
         // is tagged a car battery - and nothing else of ours is, so no car takes a drone's pack.
         check("the 5\" and Delivery packs, and only they, are car batteries to the game's charger: " + carBatteries,
-                carBatteries.equals(java.util.Set.of("FPVPack5", "FPVPack7")));
+                carBatteries.equals(java.util.Set.of("VFPVPack5", "VFPVPack7")));
     }
 
     /**
@@ -1471,7 +1471,7 @@ public final class LuaSmokeTest {
         f[Drone.fieldNames().indexOf("eyes")] = "1";
         line = String.join(",", f);
         return "__flying = true __parked = '1234.500,5678.250,0,90,10.0,20.0,30.0,0.010'\n"
-             + "FPVDroneJ = setmetatable({\n"
+             + "VFPVDroneJ = setmetatable({\n"
              + "  ready = function() return true end,\n"
              + "  flying = function() return __flying end,\n"
              + "  version = function() return '0.0.test' end,\n"

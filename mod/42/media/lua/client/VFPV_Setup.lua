@@ -8,7 +8,7 @@
 --
 -- SPDX-License-Identifier: GPL-3.0-or-later
 
---[[ FPVCTL: the transmitter screen (F10 for now, the radio in the inventory later).
+--[[ VFPVCTL: the transmitter screen (F10 for now, the radio in the inventory later).
 
      The look is the one docs/radio-screen-prototype.html sets out: a program the character wrote
      himself in 1993, so it obeys what a text mode could do that year. One monospace font. Two
@@ -28,7 +28,7 @@
      small button at the end of a row.
 
      Every number on the screen is live and every one of them comes from the Java side (the
-     FPVDroneJ table): diagnostics() once a frame, checks() once a second, and nothing is computed
+     VFPVDroneJ table): diagnostics() once a frame, checks() once a second, and nothing is computed
      here. A setup screen that calculates anything of its own is a screen that can disagree with
      the drone.
 
@@ -43,17 +43,17 @@ local PAGE_CONTROL, PAGE_RATES, PAGE_CHECKS, PAGE_STATE, PAGE_DEBUG, PAGE_WIZARD
 ---
 --- Each has one of the mod's own item icons beside its name (DVD 05.12.2026, after Cheat Menu).
 local SECTIONS = {
-    { page = PAGE_CONTROL, key = "UI_FPV_PageControl", group = "UI_FPV_GroupRadio", icon = "FPVController" },
-    { page = PAGE_WIZARD,  key = "UI_FPV_PageWizard",  icon = "FPVMagazine" },
-    { page = PAGE_RATES,   key = "UI_FPV_PageRates",   icon = "FPVMotor5" },
-    { page = PAGE_CHECKS,  key = "UI_FPV_PageChecks",  icon = "FPVAntenna" },
-    { page = PAGE_STATE,   key = "UI_FPV_PageState",   group = "UI_FPV_GroupDrone", icon = "FPVBatteryBleatley" },
-    { page = PAGE_DEBUG,   key = "UI_FPV_PageDebug",   group = "UI_FPV_GroupBench", icon = "FPVBleatley" },
+    { page = PAGE_CONTROL, key = "UI_VFPV_PageControl", group = "UI_VFPV_GroupRadio", icon = "VFPVController" },
+    { page = PAGE_WIZARD,  key = "UI_VFPV_PageWizard",  icon = "VFPVMagazine" },
+    { page = PAGE_RATES,   key = "UI_VFPV_PageRates",   icon = "VFPVMotor5" },
+    { page = PAGE_CHECKS,  key = "UI_VFPV_PageChecks",  icon = "VFPVAntenna" },
+    { page = PAGE_STATE,   key = "UI_VFPV_PageState",   group = "UI_VFPV_GroupDrone", icon = "VFPVBatteryBleatley" },
+    { page = PAGE_DEBUG,   key = "UI_VFPV_PageDebug",   group = "UI_VFPV_GroupBench", icon = "VFPVBleatley" },
 }
 
 --- The control page in three tabs. All ten roles on one page ran off the bottom of the window,
 --- Drop over the key bar (DVD 05.12.2026).
-local TABS = { "UI_FPV_SecAxes", "UI_FPV_SecFlight", "UI_FPV_TabCamera" }
+local TABS = { "UI_VFPV_SecAxes", "UI_VFPV_SecFlight", "UI_VFPV_TabCamera" }
 
 --- The roles, in the order a pilot sets them up. `id` is what bind() and flip() take, `sec`
 --- starts a new section above the row.
@@ -65,16 +65,16 @@ local TABS = { "UI_FPV_SecAxes", "UI_FPV_SecFlight", "UI_FPV_TabCamera" }
 --- channel nobody could reassign, which is exactly the hole this screen exists to close. If the
 --- Java side turns out not to offer it yet, the row says so instead of pretending - see armOk.
 local ROLES = {
-    { id = 0, key = "UI_FPV_Throttle", axis = "thr",   note = "UI_FPV_ThrottleNote", tab = 1 },
-    { id = 1, key = "UI_FPV_Roll",     axis = "roll",  note = "UI_FPV_RollNote",     tab = 1 },
-    { id = 2, key = "UI_FPV_Pitch",    axis = "pitch", note = "UI_FPV_PitchNote",    tab = 1 },
-    { id = 3, key = "UI_FPV_Yaw",      axis = "yaw",   note = "UI_FPV_YawNote",      tab = 1 },
-    { id = 7, key = "UI_FPV_Arm",      src = "arm",    note = "UI_FPV_ArmHint",      tab = 2 },
-    { id = 4, key = "UI_FPV_Mode",     src = "mode",   note = "UI_FPV_ModeHint",     tab = 2 },
-    { id = 5, key = "UI_FPV_Goggles",  src = "toggle", note = "UI_FPV_GogglesHint",  tab = 2 },
-    { id = 6, key = "UI_FPV_Tilt",     src = "tilt",   note = "UI_FPV_TiltHint",     tab = 3, sec = "UI_FPV_SecCamera" },
-    { id = 9, key = "UI_FPV_Payload",  src = "payload", note = "UI_FPV_PayloadHint", tab = 3, sec = "UI_FPV_SecPayload" },
-    { id = 8, key = "UI_FPV_Drop",     src = "drop",   note = "UI_FPV_DropHint",     tab = 3 },
+    { id = 0, key = "UI_VFPV_Throttle", axis = "thr",   note = "UI_VFPV_ThrottleNote", tab = 1 },
+    { id = 1, key = "UI_VFPV_Roll",     axis = "roll",  note = "UI_VFPV_RollNote",     tab = 1 },
+    { id = 2, key = "UI_VFPV_Pitch",    axis = "pitch", note = "UI_VFPV_PitchNote",    tab = 1 },
+    { id = 3, key = "UI_VFPV_Yaw",      axis = "yaw",   note = "UI_VFPV_YawNote",      tab = 1 },
+    { id = 7, key = "UI_VFPV_Arm",      src = "arm",    note = "UI_VFPV_ArmHint",      tab = 2 },
+    { id = 4, key = "UI_VFPV_Mode",     src = "mode",   note = "UI_VFPV_ModeHint",     tab = 2 },
+    { id = 5, key = "UI_VFPV_Goggles",  src = "toggle", note = "UI_VFPV_GogglesHint",  tab = 2 },
+    { id = 6, key = "UI_VFPV_Tilt",     src = "tilt",   note = "UI_VFPV_TiltHint",     tab = 3, sec = "UI_VFPV_SecCamera" },
+    { id = 9, key = "UI_VFPV_Payload",  src = "payload", note = "UI_VFPV_PayloadHint", tab = 3, sec = "UI_VFPV_SecPayload" },
+    { id = 8, key = "UI_VFPV_Drop",     src = "drop",   note = "UI_VFPV_DropHint",     tab = 3 },
 }
 
 -- ---------------------------------------------------------------- the phosphor
@@ -102,7 +102,7 @@ local RW    = BOX_W - 506
 local TOP   = BAR + 14                -- the top of the frames
 local BOT   = H - BAR - 12            -- the bottom of them
 
-FPVSetup = ISPanel:derive("FPVSetup")
+VFPVSetup = ISPanel:derive("VFPVSetup")
 
 local function font()
     -- Small, not Code, and this is a change the prototype would not have made.
@@ -124,7 +124,7 @@ local function measure(s)
     return tm:MeasureStringX(font(), tostring(s or ""))
 end
 
-function FPVSetup:new()
+function VFPVSetup:new()
     local o = ISPanel.new(self, (getCore():getScreenWidth() - W) / 2,
                                 (getCore():getScreenHeight() - H) / 2, W, H)
     o.backgroundColor = { r = BG[1], g = BG[2], b = BG[3], a = 0.96 }
@@ -132,7 +132,7 @@ function FPVSetup:new()
     o.moveWithMouse = true
     o.page = PAGE_CONTROL
     o.tab = 1
-    o.note = getText("UI_FPV_Hint")
+    o.note = getText("UI_VFPV_Hint")
     o.checkLines = {}
     -- Every rectangle that can be pressed, rebuilt every frame. Rebuilding rather than keeping
     -- means a target can never outlive the thing it was drawn for.
@@ -159,7 +159,7 @@ end
 --- The snapshot as a table. Keys hold dots (`roll.out`), so they are read, never guessed.
 local function snapshot()
     local out = {}
-    for _, pair in ipairs((splitOn(FPVDroneJ.diagnostics(), ";"))) do
+    for _, pair in ipairs((splitOn(VFPVDroneJ.diagnostics(), ";"))) do
         local eq = string.find(pair, "=", 1, true)
         if eq and eq > 1 then
             out[string.sub(pair, 1, eq - 1)] = string.sub(pair, eq + 1)
@@ -183,26 +183,26 @@ end
 -- ---------------------------------------------------------------- what a text mode could draw
 
 --- Text in one of the two intensities.
-function FPVSetup:say(text, x, y, bright, alpha)
+function VFPVSetup:say(text, x, y, bright, alpha)
     local c = bright and HI or INK
     self:drawText(tostring(text), x, y, c[1], c[2], c[3], alpha or 1, font())
 end
 
-function FPVSetup:sayRight(text, x, y, bright, alpha)
+function VFPVSetup:sayRight(text, x, y, bright, alpha)
     local c = bright and HI or INK
     self:drawTextRight(tostring(text), x, y, c[1], c[2], c[3], alpha or 1, font())
 end
 
 --- A bar of the full width, written in the background colour on the ink: inverse video, which is
 --- the only emphasis a monochrome card had.
-function FPVSetup:inverse(x, y, w, h, left, right)
+function VFPVSetup:inverse(x, y, w, h, left, right)
     self:drawRect(x, y, w, h, 1, INK[1], INK[2], INK[3])
     if left then self:drawText(left, x + 8, y + 1, BG[1], BG[2], BG[3], 1, font()) end
     if right then self:drawTextRight(right, x + w - 8, y + 1, BG[1], BG[2], BG[3], 1, font()) end
 end
 
 --- A frame, with its title cut into the top rule the way Turbo Vision cut it in.
-function FPVSetup:frame(x, y, w, h, title, double)
+function VFPVSetup:frame(x, y, w, h, title, double)
     self:drawRectBorder(x, y, w, h, 1, INK[1], INK[2], INK[3])
     if double then
         self:drawRectBorder(x + 3, y + 3, w - 6, h - 6, DIM, INK[1], INK[2], INK[3])
@@ -215,7 +215,7 @@ function FPVSetup:frame(x, y, w, h, title, double)
 end
 
 --- A name, a dot leader, and a value: the field, and the whole reason this screen holds together.
-function FPVSetup:field(x, w, y, key, value, bright)
+function VFPVSetup:field(x, w, y, key, value, bright)
     self:say(key, x, y)
     local kw = measure(key)
     local vw = value and measure(value) or 0
@@ -234,7 +234,7 @@ function FPVSetup:field(x, w, y, key, value, bright)
 end
 
 --- A section rule: a word, then a line to the edge, the way a listing marked its parts.
-function FPVSetup:rule(x, w, y, title)
+function VFPVSetup:rule(x, w, y, title)
     local t = "- " .. title .. " -"
     self:say(t, x, y, false, 0.8)
     local from = x + measure(t) + 8
@@ -244,7 +244,7 @@ function FPVSetup:rule(x, w, y, title)
 end
 
 --- A meter built out of blocks, because that is what a character cell could hold.
-function FPVSetup:meter(x, y, w, h, fill, bright)
+function VFPVSetup:meter(x, y, w, h, fill, bright)
     local c = bright and HI or INK
     self:drawRectBorder(x, y, w, h, DIM, c[1], c[2], c[3])
     local f = math.max(0, math.min(1, fill or 0))
@@ -252,7 +252,7 @@ function FPVSetup:meter(x, y, w, h, fill, bright)
 end
 
 --- A switch, drawn as its positions with the one it is in picked out in inverse video.
-function FPVSetup:positions(x, y, labels, at)
+function VFPVSetup:positions(x, y, labels, at)
     for i, label in ipairs(labels) do
         local w = measure(label) + 14
         if i - 1 == at then
@@ -267,7 +267,7 @@ end
 
 --- An on/off switch: a slot with the knob at one end. "[X]" at the end of a row said nothing
 --- about what it switched (DVD 05.12.2026), so it goes with its word in front of it.
-function FPVSetup:switch(x, y, on)
+function VFPVSetup:switch(x, y, on)
     local w, h = 26, LINE - 7
     local c = on and HI or INK
     self:drawRectBorder(x, y, w, h, on and 1 or DIM, c[1], c[2], c[3])
@@ -279,7 +279,7 @@ end
 --- One of the mod's item icons, in the ink: a coloured picture would be the one thing on the
 --- screen not in the phosphor.
 local icons = {}
-function FPVSetup:icon(name, x, y, size, c)
+function VFPVSetup:icon(name, x, y, size, c)
     if icons[name] == nil then
         icons[name] = getTexture and (getTexture("Item_" .. name)
                 or getTexture("media/textures/Item_" .. name .. ".png")) or false
@@ -290,7 +290,7 @@ function FPVSetup:icon(name, x, y, size, c)
 end
 
 --- A stick, as a box with the gate drawn in it and the stick itself a block.
-function FPVSetup:stickBox(x, y, size, title, hx, hy)
+function VFPVSetup:stickBox(x, y, size, title, hx, hy)
     self:frame(x, y, size, size, title)
     local cx, cy = x + size / 2, y + size / 2
     self:drawRect(x + 6, cy, size - 12, 1, DIM, INK[1], INK[2], INK[3])
@@ -303,18 +303,18 @@ end
 -- ---------------------------------------------------------------- targets
 
 --- Remember a rectangle that can be pressed. `id` is what a test presses it by.
-function FPVSetup:target(id, x, y, w, h, fn, arg)
+function VFPVSetup:target(id, x, y, w, h, fn, arg)
     self.hits[#self.hits + 1] = { id = id, x = x, y = y, w = w, h = h, fn = fn, arg = arg }
 end
 
 --- Is the pointer over that rectangle right now?
-function FPVSetup:over(x, y, w, h)
+function VFPVSetup:over(x, y, w, h)
     if not self.getMouseX then return false end
     local mx, my = self:getMouseX(), self:getMouseY()
     return mx >= x and mx < x + w and my >= y and my < y + h
 end
 
-function FPVSetup:onMouseDown(x, y)
+function VFPVSetup:onMouseDown(x, y)
     for _, r in ipairs(self.hits) do
         if x >= r.x and x < r.x + r.w and y >= r.y and y < r.y + r.h then
             r.fn(self, r.arg)
@@ -326,7 +326,7 @@ end
 
 --- Press a target by name. The key bar and the tests both go through this, so neither of them
 --- needs to know where anything was drawn.
-function FPVSetup:press(id)
+function VFPVSetup:press(id)
     for _, r in ipairs(self.hits) do
         if r.id == id then
             r.fn(self, r.arg)
@@ -338,89 +338,89 @@ end
 
 -- ---------------------------------------------------------------- what the targets do
 
-function FPVSetup:onSection(page)
+function VFPVSetup:onSection(page)
     self.page = page
-    FPVDroneJ.bindCancel()
-    FPVDroneJ.surveyEnd()
+    VFPVDroneJ.bindCancel()
+    VFPVDroneJ.surveyEnd()
 end
 
-function FPVSetup:onTab(i)
+function VFPVSetup:onTab(i)
     self.tab = i
-    FPVDroneJ.bindCancel()
+    VFPVDroneJ.bindCancel()
 end
 
-function FPVSetup:onSurvey() FPVDroneJ.surveyStart() end
-function FPVSetup:onSurveyEnd() FPVDroneJ.surveyEnd() end
-function FPVSetup:onSurveyApply()
-    FPVDroneJ.surveyApply()
-    self.note = getText("UI_FPV_WizardDone")
+function VFPVSetup:onSurvey() VFPVDroneJ.surveyStart() end
+function VFPVSetup:onSurveyEnd() VFPVDroneJ.surveyEnd() end
+function VFPVSetup:onSurveyApply()
+    VFPVDroneJ.surveyApply()
+    self.note = getText("UI_VFPV_WizardDone")
     self:onSection(PAGE_CONTROL)
 end
 
-function FPVSetup:onBind(id)
+function VFPVSetup:onBind(id)
     if id == 7 and not self.armOk then
-        self.note = getText("UI_FPV_ArmNoBind")
+        self.note = getText("UI_VFPV_ArmNoBind")
         return
     end
     -- The row that is already waiting: pressing it again is "never mind".
-    if (tonumber(FPVDroneJ.binding()) or -1) == id then
-        FPVDroneJ.bindCancel()
+    if (tonumber(VFPVDroneJ.binding()) or -1) == id then
+        VFPVDroneJ.bindCancel()
         return
     end
-    FPVDroneJ.bind(id)
+    VFPVDroneJ.bind(id)
 end
 
-function FPVSetup:onFlip(id)
+function VFPVSetup:onFlip(id)
     if id == 7 and not self.armOk then
-        self.note = getText("UI_FPV_ArmNoBind")
+        self.note = getText("UI_VFPV_ArmNoBind")
         return
     end
-    FPVDroneJ.flip(id)
+    VFPVDroneJ.flip(id)
 end
 
-function FPVSetup:onCentre()
-    FPVDroneJ.calibrateCentre()
-    self.note = getText("UI_FPV_CentreDone")
+function VFPVSetup:onCentre()
+    VFPVDroneJ.calibrateCentre()
+    self.note = getText("UI_VFPV_CentreDone")
 end
 
-function FPVSetup:onEnds()
-    FPVDroneJ.calibrateEnds()
-    self.note = getText("UI_FPV_EndsHint")
+function VFPVSetup:onEnds()
+    VFPVDroneJ.calibrateEnds()
+    self.note = getText("UI_VFPV_EndsHint")
 end
 
-function FPVSetup:onCheckAgain() self.checksAt = 0 end
+function VFPVSetup:onCheckAgain() self.checksAt = 0 end
 
-function FPVSetup:onSave()
-    local text = FPVDroneJ.calibrationText()
+function VFPVSetup:onSave()
+    local text = VFPVDroneJ.calibrationText()
     if not text or text == "" then return end
     local w = getFileWriter("fpv-radio.cfg", true, false)
     if not w then return end
     w:write(text)
     w:close()
-    self.note = getText("UI_FPV_Saved")
+    self.note = getText("UI_VFPV_Saved")
 end
 
-function FPVSetup:onClose()
-    FPVDroneJ.bindCancel()
-    FPVDroneJ.surveyEnd()
+function VFPVSetup:onClose()
+    VFPVDroneJ.bindCancel()
+    VFPVDroneJ.surveyEnd()
     self:setVisible(false)
     self:removeFromUIManager()
-    FPVSetup.instance = nil
+    VFPVSetup.instance = nil
 end
 
-function FPVSetup:onHitboxes() FPVDebug.toggleHitboxes() end
-function FPVSetup:onBuild(i) FPVDebug.build(i) end
-function FPVSetup:onMark(i) FPVDebug.mark(i) end
-function FPVSetup:onGoMark(i) FPVDebug.goMark(i) end
-function FPVSetup:onWeather(w) FPVDebug.weather(w) end
-function FPVSetup:onFreshPack() FPVDebug.freshPack() end
-function FPVSetup:onUncrash() FPVDebug.uncrash() end
-function FPVSetup:onEndless() FPVDebug.endlessToggle() end
-function FPVSetup:onGhost() FPVDebug.ghostToggle() end
+function VFPVSetup:onHitboxes() VFPVDebug.toggleHitboxes() end
+function VFPVSetup:onBuild(i) VFPVDebug.build(i) end
+function VFPVSetup:onMark(i) VFPVDebug.mark(i) end
+function VFPVSetup:onGoMark(i) VFPVDebug.goMark(i) end
+function VFPVSetup:onWeather(w) VFPVDebug.weather(w) end
+function VFPVSetup:onFreshPack() VFPVDebug.freshPack() end
+function VFPVSetup:onUncrash() VFPVDebug.uncrash() end
+function VFPVSetup:onEndless() VFPVDebug.endlessToggle() end
+function VFPVSetup:onGhost() VFPVDebug.ghostToggle() end
 
 --- The next device to fly on: whatever is found, then each one plugged in, then the keyboard,
 --- and round again. One that was chosen and then unplugged starts the round over.
-function FPVSetup.nextDevice(pick, list)
+function VFPVSetup.nextDevice(pick, list)
     local order = { "" }
     for _, n in ipairs((splitOn(list or "", "|"))) do
         if n ~= "" then order[#order + 1] = n end
@@ -432,32 +432,32 @@ function FPVSetup.nextDevice(pick, list)
     return ""
 end
 
-function FPVSetup:onDevice()
-    FPVDroneJ.pickDevice(FPVSetup.nextDevice(FPVDroneJ.pickedDevice() or "", FPVDroneJ.devices() or ""))
+function VFPVSetup:onDevice()
+    VFPVDroneJ.pickDevice(VFPVSetup.nextDevice(VFPVDroneJ.pickedDevice() or "", VFPVDroneJ.devices() or ""))
 end
-function FPVSetup:onGive()
-    FPVDebug.note = getText("UI_FPV_DebugGiven", FPVWear.giveAll())
+function VFPVSetup:onGive()
+    VFPVDebug.note = getText("UI_VFPV_DebugGiven", VFPVWear.giveAll())
 end
-function FPVSetup:onKit(name)
-    FPVDebug.note = getText("UI_FPV_DebugGiven", FPVCraft.giveKit(getPlayer(), name))
+function VFPVSetup:onKit(name)
+    VFPVDebug.note = getText("UI_VFPV_DebugGiven", VFPVCraft.giveKit(getPlayer(), name))
 end
-function FPVSetup:onSelfTest()
-    FPVDebug.note = getText(FPVSelfTest.start(getPlayer()) and "UI_FPV_SelfTestStarted" or "UI_FPV_SelfTestBusy")
+function VFPVSetup:onSelfTest()
+    VFPVDebug.note = getText(VFPVSelfTest.start(getPlayer()) and "UI_VFPV_SelfTestStarted" or "UI_VFPV_SelfTestBusy")
 end
-function FPVSetup:onKind() FPVDebug.nextKind() end
-function FPVSetup:onGround() FPVDebug.provingGround() end
-function FPVSetup:onReload() FPVDebug.reloadLua() end
-function FPVSetup:onBomber() FPVDebug.bomber() end
-function FPVSetup:onDropper() FPVDebug.setDropper(not FPVDebug.dropper) end
-function FPVSetup:onWatch() FPVDebug.watchToggle() end
-function FPVSetup:onEcho() FPVNet.echoToggle() end
-function FPVSetup:onPark() FPVDebug.park() end
-function FPVSetup:onUnpark() FPVDebug.unpark() end
+function VFPVSetup:onKind() VFPVDebug.nextKind() end
+function VFPVSetup:onGround() VFPVDebug.provingGround() end
+function VFPVSetup:onReload() VFPVDebug.reloadLua() end
+function VFPVSetup:onBomber() VFPVDebug.bomber() end
+function VFPVSetup:onDropper() VFPVDebug.setDropper(not VFPVDebug.dropper) end
+function VFPVSetup:onWatch() VFPVDebug.watchToggle() end
+function VFPVSetup:onEcho() VFPVNet.echoToggle() end
+function VFPVSetup:onPark() VFPVDebug.park() end
+function VFPVSetup:onUnpark() VFPVDebug.unpark() end
 
 -- ---------------------------------------------------------------- the chrome
 
 --- An action: a word in brackets that lights up under the pointer, pressed like everything else.
-function FPVSetup:action(id, x, y, label, fn, arg, lit)
+function VFPVSetup:action(id, x, y, label, fn, arg, lit)
     local text = "[ " .. label .. " ]"
     local w, h = measure(text) + 4, LINE + 2
     if self:over(x, y, w, h) then
@@ -471,7 +471,7 @@ function FPVSetup:action(id, x, y, label, fn, arg, lit)
     return w
 end
 
-function FPVSetup:titleBar()
+function VFPVSetup:titleBar()
     local clock = ""
     if getGameTime then
         local t = getGameTime()
@@ -484,19 +484,19 @@ function FPVSetup:titleBar()
     for _, s in ipairs(SECTIONS) do
         if s.page == self.page then page = getText(s.key) end
     end
-    self:inverse(0, 0, W, BAR, "FPVCTL " .. FPVDroneJ.version(), page .. "   " .. clock)
+    self:inverse(0, 0, W, BAR, "VFPVCTL " .. VFPVDroneJ.version(), page .. "   " .. clock)
 end
 
-function FPVSetup:keyBar()
+function VFPVSetup:keyBar()
     local y = H - BAR
     self:drawRect(0, y, W, BAR, 1, INK[1], INK[2], INK[3])
     local x = 8
     local keys = {
-        { "UI_FPV_KeyChecks", function(s) s:onSection(PAGE_CHECKS) end },
-        { "UI_FPV_KeyCal",    FPVSetup.onCentre },
-        { "UI_FPV_KeySave",   FPVSetup.onSave },
-        { "UI_FPV_KeyBench",  function(s) s:onSection(PAGE_DEBUG) end },
-        { "UI_FPV_Close",     FPVSetup.onClose },
+        { "UI_VFPV_KeyChecks", function(s) s:onSection(PAGE_CHECKS) end },
+        { "UI_VFPV_KeyCal",    VFPVSetup.onCentre },
+        { "UI_VFPV_KeySave",   VFPVSetup.onSave },
+        { "UI_VFPV_KeyBench",  function(s) s:onSection(PAGE_DEBUG) end },
+        { "UI_VFPV_Close",     VFPVSetup.onClose },
     }
     for i, k in ipairs(keys) do
         local label = getText(k[1])
@@ -512,8 +512,8 @@ function FPVSetup:keyBar()
     end
 end
 
-function FPVSetup:nav(diag)
-    self:frame(NAV_X, TOP, NAV_W, BOT - TOP, getText("UI_FPV_NavTitle"))
+function VFPVSetup:nav(diag)
+    self:frame(NAV_X, TOP, NAV_W, BOT - TOP, getText("UI_VFPV_NavTitle"))
     local y = TOP + 14
     for _, s in ipairs(SECTIONS) do
         if s.group then
@@ -538,66 +538,66 @@ function FPVSetup:nav(diag)
             self:icon(s.icon, x + 4, y + 3, 20, lit and HI or INK)
             self:say(label, tx, y + 3, lit)
         end
-        self:target("page" .. s.page, x, y, w, h, FPVSetup.onSection, s.page)
+        self:target("page" .. s.page, x, y, w, h, VFPVSetup.onSection, s.page)
         y = y + h + 2
     end
 
     -- The transmitter itself, down the empty half of this column. It used to be written along
     -- the top of the frame beside its title, where the two ran into each other.
     y = y + 14
-    self:rule(NAV_X + 6, NAV_W - 12, y, getText("UI_FPV_GroupRadio"))
+    self:rule(NAV_X + 6, NAV_W - 12, y, getText("UI_VFPV_GroupRadio"))
     y = y + LINE + 4
-    local pick = tostring(FPVDroneJ.pickedDevice() or "")
+    local pick = tostring(VFPVDroneJ.pickedDevice() or "")
     local dev = diag and diag["dev"] or ""
     local found = not (dev == "" or dev == "none")
-    if pick == "keyboard" then dev = getText("UI_FPV_PickKeyboard")
-    elseif not found then dev = getText(pick == "" and "UI_FPV_NoRadio" or "UI_FPV_PickGone") end
+    if pick == "keyboard" then dev = getText("UI_VFPV_PickKeyboard")
+    elseif not found then dev = getText(pick == "" and "UI_VFPV_NoRadio" or "UI_VFPV_PickGone") end
     self:say(fit(dev, NAV_W - 16), NAV_X + 8, y, found or pick == "keyboard")
     y = y + LINE
-    self:say(getText("UI_FPV_Axes", math.floor(num(diag or {}, "axes", 0))), NAV_X + 8, y, false, 0.9)
+    self:say(getText("UI_VFPV_Axes", math.floor(num(diag or {}, "axes", 0))), NAV_X + 8, y, false, 0.9)
     y = y + LINE
-    self:say(getText("UI_FPV_Buttons", math.floor(num(diag or {}, "btns", 0))), NAV_X + 8, y, false, 0.9)
+    self:say(getText("UI_VFPV_Buttons", math.floor(num(diag or {}, "btns", 0))), NAV_X + 8, y, false, 0.9)
     -- What to fly on, pressed round: any, each one plugged in, the keyboard.
     y = y + LINE + 4
-    local label = pick == "" and getText("UI_FPV_PickAuto")
-            or pick == "keyboard" and getText("UI_FPV_PickKeyboard") or pick
-    self:action("device", NAV_X + 6, y, fit(label, NAV_W - 40), FPVSetup.onDevice)
+    local label = pick == "" and getText("UI_VFPV_PickAuto")
+            or pick == "keyboard" and getText("UI_VFPV_PickKeyboard") or pick
+    self:action("device", NAV_X + 6, y, fit(label, NAV_W - 40), VFPVSetup.onDevice)
 
     -- Said once, where it cannot be missed, rather than left to be guessed from empty pages.
     if not self.ready then
         self:say("!", NAV_X + 8, BOT - 96, true)
-        self:say(getText("UI_FPV_NoAddon"), NAV_X + 8, BOT - 76, true, 0.9)
+        self:say(getText("UI_VFPV_NoAddon"), NAV_X + 8, BOT - 76, true, 0.9)
     end
 end
 
 -- ---------------------------------------------------------------- the pages
 
 --- Which of a role's source the pilot is looking at, in words.
-function FPVSetup:sourceText(role, diag, hot)
-    if hot then return getText("UI_FPV_Waiting") end
+function VFPVSetup:sourceText(role, diag, hot)
+    if hot then return getText("UI_VFPV_Waiting") end
     if role.axis then
         local ch = diag[role.axis .. ".ch"]
-        if not ch or ch == "none" then return getText("UI_FPV_None") end
-        return getText("UI_FPV_Axis", tonumber(ch) or 0)
+        if not ch or ch == "none" then return getText("UI_VFPV_None") end
+        return getText("UI_VFPV_Axis", tonumber(ch) or 0)
     end
     local src = diag["src." .. role.src] or "none"
     local unseen = string.find(src, "/unseen", 1, true) ~= nil
     if unseen then src = string.sub(src, 1, string.find(src, "/unseen", 1, true) - 1) end
     local what
     if src == "none" or src == "" then
-        what = getText("UI_FPV_None")
+        what = getText("UI_VFPV_None")
     elseif string.sub(src, 1, 3) == "btn" then
-        what = getText("UI_FPV_Button", tonumber(string.sub(src, 4)) or 0)
+        what = getText("UI_VFPV_Button", tonumber(string.sub(src, 4)) or 0)
     else
-        what = getText("UI_FPV_Axis", tonumber(string.sub(src, 3)) or 0)
+        what = getText("UI_VFPV_Axis", tonumber(string.sub(src, 3)) or 0)
     end
-    if unseen then return getText("UI_FPV_Unseen", what) end
+    if unseen then return getText("UI_VFPV_Unseen", what) end
     return what
 end
 
 --- Tabs along the top of a page, drawn like the sections: inverse for the open one. Labels are
 --- words already; each is the target prefix .. its number, pressed into fn with that number.
-function FPVSetup:tabs(x, y, labels, at, prefix, fn)
+function VFPVSetup:tabs(x, y, labels, at, prefix, fn)
     for i, label in ipairs(labels) do
         local w, h = measure(label) + 20, LINE + 2
         if i == at then
@@ -616,28 +616,28 @@ end
 
 --- How wide the thing at the right end of a role's second line is, so the note beside it can
 --- move down a line instead of running under it (Mode's "1 2 3" sat on its own note).
-function FPVSetup:widgetWidth(role, diag)
+function VFPVSetup:widgetWidth(role, diag)
     if role.src == "mode" then
         local w = 0
         for _, l in ipairs({ "1", "2", "3" }) do w = w + measure(l) + 20 end
         return w
     elseif role.src == "arm" then
-        return measure(getText(diag["armOn"] == "1" and "UI_FPV_StateArmed" or "UI_FPV_StateDisarmed"))
+        return measure(getText(diag["armOn"] == "1" and "UI_VFPV_StateArmed" or "UI_VFPV_StateDisarmed"))
     elseif role.src == "toggle" then
-        return measure(getText(diag["flying"] == "1" and "UI_FPV_StateFlying" or "UI_FPV_StateLanded"))
+        return measure(getText(diag["flying"] == "1" and "UI_VFPV_StateFlying" or "UI_VFPV_StateLanded"))
     end
     return 0
 end
 
-function FPVSetup:controlPage(diag)
-    local waitingFor = tonumber(FPVDroneJ.binding()) or -1
+function VFPVSetup:controlPage(diag)
+    local waitingFor = tonumber(VFPVDroneJ.binding()) or -1
     local y = TOP + 16
 
     local labels = {}
     for i, key in ipairs(TABS) do labels[i] = getText(key) end
-    self:tabs(CX, y, labels, self.tab, "tab", FPVSetup.onTab)
+    self:tabs(CX, y, labels, self.tab, "tab", VFPVSetup.onTab)
     y = y + LINE + 14
-    self:say(getText("UI_FPV_BindHow"), CX, y, false, 0.9)
+    self:say(getText("UI_VFPV_BindHow"), CX, y, false, 0.9)
     y = y + LINE + 6
 
     local shown = {}
@@ -661,7 +661,7 @@ function FPVSetup:controlPage(diag)
         if hot or self:over(CX - 6, y - 2, CW + 12, rowH) then
             self:drawRect(CX - 6, y - 2, CW + 12, rowH, hot and 0.35 or 0.16, INK[1], INK[2], INK[3])
         end
-        self:target("bind" .. role.id, CX - 6, y - 2, CW + 12, rowH, FPVSetup.onBind, role.id)
+        self:target("bind" .. role.id, CX - 6, y - 2, CW + 12, rowH, VFPVSetup.onBind, role.id)
 
         self:field(CX, CW, y, getText(role.key), self:sourceText(role, diag, hot), hot)
         local line2 = y + LINE
@@ -679,13 +679,13 @@ function FPVSetup:controlPage(diag)
             -- this one sits on top of the row that was registered a moment ago.
             local inv = diag[role.axis .. ".inv"] or "00"
             local on = inv == "10" or inv == "01"
-            local word = getText("UI_FPV_Reverse")
+            local word = getText("UI_VFPV_Reverse")
             local bw = measure(word) + 6 + 26
             local bx = CX + CW - bw
             self:say(word, bx, line2, on, on and 1 or 0.8)
             self:switch(bx + bw - 26, line2 + 4, on)
             table.insert(self.hits, 1, { id = "flip" .. role.id, x = bx - 4, y = line2 - 2,
-                    w = bw + 8, h = LINE, fn = FPVSetup.onFlip, arg = role.id })
+                    w = bw + 8, h = LINE, fn = VFPVSetup.onFlip, arg = role.id })
         else
             self:say(note, CX + 10, line2, false, 0.85)
             -- Beside the note when both fit, under it when they do not.
@@ -695,11 +695,11 @@ function FPVSetup:controlPage(diag)
                         tonumber(diag["modePos"] or "") or -1)
             elseif role.src == "arm" then
                 local on = diag["armOn"] == "1"
-                self:sayRight(getText(on and "UI_FPV_StateArmed" or "UI_FPV_StateDisarmed"),
+                self:sayRight(getText(on and "UI_VFPV_StateArmed" or "UI_VFPV_StateDisarmed"),
                         CX + CW, wy, on)
             elseif role.src == "toggle" then
-                self:sayRight(getText(diag["flying"] == "1" and "UI_FPV_StateFlying"
-                        or "UI_FPV_StateLanded"), CX + CW, wy)
+                self:sayRight(getText(diag["flying"] == "1" and "UI_VFPV_StateFlying"
+                        or "UI_VFPV_StateLanded"), CX + CW, wy)
             end
         end
         y = y + rowH + 3
@@ -707,18 +707,18 @@ function FPVSetup:controlPage(diag)
 
     -- Calibration, and what it is saying right now: at the foot of every tab, in the same place.
     y = BOT - LINE * 3 - 26
-    self:rule(CX, CW, y, getText("UI_FPV_SecCal"))
+    self:rule(CX, CW, y, getText("UI_VFPV_SecCal"))
     y = y + LINE + 4
-    local w = self:action("centre", CX, y, getText("UI_FPV_ActCentre"), FPVSetup.onCentre, nil, true)
-    w = w + self:action("ends", CX + w + 10, y, getText("UI_FPV_ActEnds"), FPVSetup.onEnds, nil, true) + 10
-    self:action("save", CX + w + 10, y, getText("UI_FPV_Save"), FPVSetup.onSave, nil, true)
+    local w = self:action("centre", CX, y, getText("UI_VFPV_ActCentre"), VFPVSetup.onCentre, nil, true)
+    w = w + self:action("ends", CX + w + 10, y, getText("UI_VFPV_ActEnds"), VFPVSetup.onEnds, nil, true) + 10
+    self:action("save", CX + w + 10, y, getText("UI_VFPV_Save"), VFPVSetup.onSave, nil, true)
     y = y + LINE + 8
 
     local hint = self.note
-    local parts = (splitOn(FPVDroneJ.channels(), ","))
+    local parts = (splitOn(VFPVDroneJ.channels(), ","))
     local stage, left = tonumber(parts[3]) or 0, tonumber(parts[4]) or 0
-    if stage == 1 then hint = getText("UI_FPV_StageCentre", left)
-    elseif stage == 2 then hint = getText("UI_FPV_StageEnds", left) end
+    if stage == 1 then hint = getText("UI_VFPV_StageCentre", left)
+    elseif stage == 2 then hint = getText("UI_VFPV_StageEnds", left) end
     self:say(hint, CX, y, true)
 
     self:sticks(diag, parts)
@@ -726,42 +726,42 @@ end
 
 --- What the wizard can hand out, by what matters, and what does it when the radio has nothing left.
 local WIZARD = {
-    { id = 7, key = "UI_FPV_Arm",     without = "UI_FPV_WizardArm" },
-    { id = 9, key = "UI_FPV_Payload", without = "UI_FPV_WizardKey" },
-    { id = 4, key = "UI_FPV_Mode",    without = "UI_FPV_WizardKey" },
-    { id = 5, key = "UI_FPV_Goggles", without = "UI_FPV_WizardKey" },
-    { id = 8, key = "UI_FPV_Drop",    without = "UI_FPV_WizardDrop" },
+    { id = 7, key = "UI_VFPV_Arm",     without = "UI_VFPV_WizardArm" },
+    { id = 9, key = "UI_VFPV_Payload", without = "UI_VFPV_WizardKey" },
+    { id = 4, key = "UI_VFPV_Mode",    without = "UI_VFPV_WizardKey" },
+    { id = 5, key = "UI_VFPV_Goggles", without = "UI_VFPV_WizardKey" },
+    { id = 8, key = "UI_VFPV_Drop",    without = "UI_VFPV_WizardDrop" },
 }
 
 --- Everything on the radio flicked once, and what each of them is for proposed. For any radio: it
 --- goes by what arrives and by nothing else.
-function FPVSetup:wizardPage()
+function VFPVSetup:wizardPage()
     local y = TOP + 16
     local function line(key, bright)
         self:say(getText(key), CX, y, bright, 0.9)
         y = y + LINE
     end
-    local rows = splitOn(FPVDroneJ.survey(), ";")
+    local rows = splitOn(VFPVDroneJ.survey(), ";")
     if rows[1] ~= "on" then
-        line("UI_FPV_Wizard1")
-        line("UI_FPV_Wizard2")
-        line("UI_FPV_Wizard3")
+        line("UI_VFPV_Wizard1")
+        line("UI_VFPV_Wizard2")
+        line("UI_VFPV_Wizard3")
         y = y + 8
-        self:action("survey", CX, y, getText("UI_FPV_WizardStart"), FPVSetup.onSurvey, nil, true)
+        self:action("survey", CX, y, getText("UI_VFPV_WizardStart"), VFPVSetup.onSurvey, nil, true)
         return
     end
-    line("UI_FPV_Wizard4", true)
-    line("UI_FPV_Wizard5", true)
+    line("UI_VFPV_Wizard4", true)
+    line("UI_VFPV_Wizard5", true)
     y = y + 8
-    self:rule(CX, CW, y, getText("UI_FPV_WizardFound"))
+    self:rule(CX, CW, y, getText("UI_VFPV_WizardFound"))
     y = y + LINE + 4
     local has, count = {}, 0
     for i = 2, #rows do
         local f = splitOn(rows[i], ",")
         if f[5] then
             count = count + 1
-            local name = getText(f[1] == "b" and "UI_FPV_Button" or "UI_FPV_Axis", tonumber(f[2]) or 0)
-                    .. ", " .. getText("UI_FPV_WizardKind" .. f[3])
+            local name = getText(f[1] == "b" and "UI_VFPV_Button" or "UI_VFPV_Axis", tonumber(f[2]) or 0)
+                    .. ", " .. getText("UI_VFPV_WizardKind" .. f[3])
             local role = "-"
             for _, w in ipairs(WIZARD) do
                 if w.id == tonumber(f[5]) then role = getText(w.key) has[w.id] = true end
@@ -770,42 +770,42 @@ function FPVSetup:wizardPage()
             y = y + LINE
         end
     end
-    if count == 0 then line("UI_FPV_WizardNothing") end
+    if count == 0 then line("UI_VFPV_WizardNothing") end
     y = y + 8
-    self:rule(CX, CW, y, getText("UI_FPV_WizardRest"))
+    self:rule(CX, CW, y, getText("UI_VFPV_WizardRest"))
     y = y + LINE + 4
     for _, w in ipairs(WIZARD) do
         if not has[w.id] then
             local key = w.without
             -- With no Payload on the radio either there is no switch for it to share.
-            if w.id == 8 and not has[9] then key = "UI_FPV_WizardKey" end
+            if w.id == 8 and not has[9] then key = "UI_VFPV_WizardKey" end
             self:field(CX, CW, y, getText(w.key), getText(key))
             y = y + LINE
         end
     end
     y = y + 8
-    line("UI_FPV_Wizard6")
-    line("UI_FPV_Wizard7")
+    line("UI_VFPV_Wizard6")
+    line("UI_VFPV_Wizard7")
     y = y + 8
     local x = CX
     if count > 0 then
-        x = x + self:action("surveyApply", x, y, getText("UI_FPV_WizardApply"), FPVSetup.onSurveyApply, nil, true) + 8
+        x = x + self:action("surveyApply", x, y, getText("UI_VFPV_WizardApply"), VFPVSetup.onSurveyApply, nil, true) + 8
     end
-    x = x + self:action("survey", x, y, getText("UI_FPV_WizardAgain"), FPVSetup.onSurvey) + 8
-    self:action("surveyEnd", x, y, getText("UI_FPV_WizardCancel"), FPVSetup.onSurveyEnd)
+    x = x + self:action("survey", x, y, getText("UI_VFPV_WizardAgain"), VFPVSetup.onSurvey) + 8
+    self:action("surveyEnd", x, y, getText("UI_VFPV_WizardCancel"), VFPVSetup.onSurveyEnd)
 end
 
 --- The right panel: the transmitter itself, as it arrives, before anything of ours touches it.
-function FPVSetup:sticks(diag, parts)
+function VFPVSetup:sticks(diag, parts)
     local size = math.min(RW, 150)
     local y = TOP + 16
 
     -- Left stick is throttle and yaw, right is pitch and roll: mode 2, which is what a
     -- RadioMaster leaves the factory as.
-    self:stickBox(RX, y, size, getText("UI_FPV_StickLeft"),
+    self:stickBox(RX, y, size, getText("UI_VFPV_StickLeft"),
             num(diag, "yaw.out", 0), num(diag, "thr.out", 0) * 2 - 1)
     y = y + size + 14
-    self:stickBox(RX, y, size, getText("UI_FPV_StickRight"),
+    self:stickBox(RX, y, size, getText("UI_VFPV_StickRight"),
             num(diag, "roll.out", 0), num(diag, "pitch.out", 0))
     y = y + size + 14
 
@@ -818,7 +818,7 @@ function FPVSetup:sticks(diag, parts)
         self:meter(cx + 40, cy + 4, 46, LINE - 8, ((tonumber(parts[5 + i]) or 0) + 1) / 2)
     end
     y = y + math.ceil(count / 2) * LINE + 8
-    self:say(getText("UI_FPV_RawButtons"), RX, y, false, 0.8)
+    self:say(getText("UI_VFPV_RawButtons"), RX, y, false, 0.8)
     y = y + LINE
     local bits = parts[5 + count]
     if bits and bits ~= "" then
@@ -830,7 +830,7 @@ function FPVSetup:sticks(diag, parts)
             self:say(tostring(i), RX + col * 30 + 11, y + row * LINE, false, 0.6)
         end
     else
-        self:say(getText("UI_FPV_NoButtonsYet"), RX, y, true, 0.9)
+        self:say(getText("UI_VFPV_NoButtonsYet"), RX, y, true, 0.9)
     end
 end
 
@@ -838,10 +838,10 @@ end
 ---
 --- The points come from Java, from the same function the drone flies on - see Main.rateCurve.
 --- Drawing is all that happens here.
-function FPVSetup:curve(x, y, w, h, diag)
-    self:frame(x, y, w, h, getText("UI_FPV_NameCurve"))
+function VFPVSetup:curve(x, y, w, h, diag)
+    self:frame(x, y, w, h, getText("UI_VFPV_NameCurve"))
 
-    local pts = (splitOn(FPVDroneJ.rateCurve and FPVDroneJ.rateCurve() or "", ";"))
+    local pts = (splitOn(VFPVDroneJ.rateCurve and VFPVDroneJ.rateCurve() or "", ";"))
     local top = 0
     local rows = {}
     for _, p in ipairs(pts) do
@@ -856,7 +856,7 @@ function FPVSetup:curve(x, y, w, h, diag)
         end
     end
     if top < 1 then
-        self:say(getText("UI_FPV_RatesIdle"), x + 12, y + h / 2, false, 0.8)
+        self:say(getText("UI_VFPV_RatesIdle"), x + 12, y + h / 2, false, 0.8)
         return
     end
 
@@ -912,7 +912,7 @@ local RATE_KIND_OF = { betaflight = 1, actual = 2, kiss = 3, quick = 4 }
 
 --- Java's rates() as a table: which profile, which kind, the names, and per axis the three
 --- numbers and the deg/s at full stick.
-function FPVSetup.readRates(line)
+function VFPVSetup.readRates(line)
     local parts, n = splitOn(line or "", ";")
     if n < 6 then return nil end
     local out = { active = (tonumber(parts[1]) or 0) + 1, kind = RATE_KIND_OF[parts[2]] or 2,
@@ -925,7 +925,7 @@ function FPVSetup.readRates(line)
 end
 
 --- Ask yes or no with the game's own box, the one it asks everything else with.
-function FPVSetup:confirm(text, yes)
+function VFPVSetup:confirm(text, yes)
     if not ISModalDialog then return end
     local after = yes
     local box = ISModalDialog:new(self:getAbsoluteX() + 160, self:getAbsoluteY() + 140, 320, 120, text, true,
@@ -937,68 +937,68 @@ end
 
 --- What is typed in the name field. The field is the game's own text box; where there is none
 --- (the tests) the name is kept as a plain string.
-function FPVSetup:typedName()
+function VFPVSetup:typedName()
     if self.rateEntry then return self.rateEntry:getText() end
     return self.rateName or ""
 end
 
-function FPVSetup:setTypedName(name)
+function VFPVSetup:setTypedName(name)
     self.rateName = name
     if self.rateEntry then self.rateEntry:setText(name) end
 end
 
-function FPVSetup:rateSay(key, arg)
+function VFPVSetup:rateSay(key, arg)
     self.rateNote, self.rateNoteAt = getText(key, arg), getTimestampMs()
 end
 
-function FPVSetup:onRateSave()
+function VFPVSetup:onRateSave()
     local name = self:typedName()
-    if not string.find(name, "%S") then self:rateSay("UI_FPV_RatesNoName") return end
+    if not string.find(name, "%S") then self:rateSay("UI_VFPV_RatesNoName") return end
     local function save()
-        if FPVDroneJ.rateSave(name) == true then self:rateSay("UI_FPV_RatesSaved", name)
-        else self:rateSay("UI_FPV_RatesFull") end
+        if VFPVDroneJ.rateSave(name) == true then self:rateSay("UI_VFPV_RatesSaved", name)
+        else self:rateSay("UI_VFPV_RatesFull") end
     end
     -- Saving over a profile that is there asks first (DVD 05.12.2026: "Спросить сначала").
-    if FPVDroneJ.rateExists(name) == true then
-        self:confirm(getText("UI_FPV_RatesReplace", name), save)
+    if VFPVDroneJ.rateExists(name) == true then
+        self:confirm(getText("UI_VFPV_RatesReplace", name), save)
     else
         save()
     end
 end
 
 --- The load cell opens and closes its list; picking a row loads that profile.
-function FPVSetup:onRateList() self.rateOpen = not self.rateOpen end
-function FPVSetup:onRateClose() self.rateOpen = false end
-function FPVSetup:onRatePick(i)
+function VFPVSetup:onRateList() self.rateOpen = not self.rateOpen end
+function VFPVSetup:onRateClose() self.rateOpen = false end
+function VFPVSetup:onRatePick(i)
     self.rateOpen = false
-    FPVDroneJ.rateSelect(i - 1)
-    local r = FPVSetup.readRates(FPVDroneJ.rates())
+    VFPVDroneJ.rateSelect(i - 1)
+    local r = VFPVSetup.readRates(VFPVDroneJ.rates())
     if r then self:setTypedName(r.names[r.active] or "") end
 end
-function FPVSetup:onRateKind(k) FPVDroneJ.rateType(k - 1) end
-function FPVSetup:onRateStep(arg) FPVDroneJ.rateStep(arg[1], arg[2], arg[3]) end
-function FPVSetup:onRateDelete()
-    if FPVDroneJ.rateRemove() ~= true then self:rateSay("UI_FPV_RatesLast") return end
-    local r = FPVSetup.readRates(FPVDroneJ.rates())
+function VFPVSetup:onRateKind(k) VFPVDroneJ.rateType(k - 1) end
+function VFPVSetup:onRateStep(arg) VFPVDroneJ.rateStep(arg[1], arg[2], arg[3]) end
+function VFPVSetup:onRateDelete()
+    if VFPVDroneJ.rateRemove() ~= true then self:rateSay("UI_VFPV_RatesLast") return end
+    local r = VFPVSetup.readRates(VFPVDroneJ.rates())
     if r then self:setTypedName(r.names[r.active] or "") end
 end
 
 --- Rates, set here (DVD 05.12.2026: kinds like Actual and Betaflight, and profiles to keep, name
 --- and pick). The numbers fly as they are pressed; a name typed and Save keep them, and the load
 --- cell opens a list of what is kept, the way a dropdown does anywhere in the game.
-function FPVSetup:ratesPage(diag)
+function VFPVSetup:ratesPage(diag)
     local y = TOP + 16
-    local r = FPVSetup.readRates(FPVDroneJ.rates and FPVDroneJ.rates() or "")
+    local r = VFPVSetup.readRates(VFPVDroneJ.rates and VFPVDroneJ.rates() or "")
     if not r then
-        self:say(getText("UI_FPV_RatesIdle"), CX, y, false, 0.85)
+        self:say(getText("UI_VFPV_RatesIdle"), CX, y, false, 0.85)
         return
     end
     local current = r.names[r.active] or ""
-    local LABEL_W = math.max(measure(getText("UI_FPV_RatesName")), measure(getText("UI_FPV_RatesLoad"))) + 12
+    local LABEL_W = math.max(measure(getText("UI_VFPV_RatesName")), measure(getText("UI_VFPV_RatesLoad"))) + 12
     local FIELD_W = 220
 
     -- The name: the game's own text field, so typing works as it does everywhere else.
-    self:say(getText("UI_FPV_RatesName"), CX, y, false, 0.85)
+    self:say(getText("UI_VFPV_RatesName"), CX, y, false, 0.85)
     if not self.rateEntry and not self.rateName then
         self.rateName = current
         if ISTextEntryBox then
@@ -1023,25 +1023,25 @@ function FPVSetup:ratesPage(diag)
         self:drawRectBorder(CX + LABEL_W, y - 1, FIELD_W, LINE + 2, 1, INK[1], INK[2], INK[3])
         self:say(self.rateName, CX + LABEL_W + 6, y, true)
     end
-    self:action("rsave", CX + LABEL_W + FIELD_W + 10, y - 1, getText("UI_FPV_RatesSave"), FPVSetup.onRateSave, nil, true)
+    self:action("rsave", CX + LABEL_W + FIELD_W + 10, y - 1, getText("UI_VFPV_RatesSave"), VFPVSetup.onRateSave, nil, true)
     y = y + LINE + 10
 
     -- Load: a cell with the profile in it and an arrow; pressed, the list drops under it.
-    self:say(getText("UI_FPV_RatesLoad"), CX, y, false, 0.85)
+    self:say(getText("UI_VFPV_RatesLoad"), CX, y, false, 0.85)
     local cellX, cellY, cellH = CX + LABEL_W, y - 1, LINE + 2
     local lit = self:over(cellX, cellY, FIELD_W, cellH) or self.rateOpen
     self:drawRectBorder(cellX, cellY, FIELD_W, cellH, lit and 1 or DIM, INK[1], INK[2], INK[3])
     self:say(fit(current .. (r.dirty and " *" or ""), FIELD_W - 30), cellX + 6, y, true)
     self:say(self.rateOpen and "^" or "v", cellX + FIELD_W - 16, y, lit)
-    self:target("rload", cellX, cellY, FIELD_W, cellH, FPVSetup.onRateList)
-    self:action("rdel", cellX + FIELD_W + 10, y - 1, getText("UI_FPV_RatesDelete"), FPVSetup.onRateDelete)
+    self:target("rload", cellX, cellY, FIELD_W, cellH, VFPVSetup.onRateList)
+    self:action("rdel", cellX + FIELD_W + 10, y - 1, getText("UI_VFPV_RatesDelete"), VFPVSetup.onRateDelete)
     local listY = cellY + cellH
     y = y + LINE + 12
 
     -- The kind of curve.
     local labels = {}
     for i, k in ipairs(RATE_KINDS) do labels[i] = k.label end
-    self:tabs(CX, y, labels, r.kind, "rkind", FPVSetup.onRateKind)
+    self:tabs(CX, y, labels, r.kind, "rkind", VFPVSetup.onRateKind)
     y = y + LINE + 12
 
     -- The numbers: an axis a row, each number between its minus and plus, and what full stick
@@ -1051,9 +1051,9 @@ function FPVSetup:ratesPage(diag)
     for c = 1, 3 do
         self:say(cols[c], CX + NAME_W + (c - 1) * CELL_W + 22, y, false, 0.75)
     end
-    self:sayRight(getText("UI_FPV_RatesMax"), CX + CW, y, false, 0.75)
+    self:sayRight(getText("UI_VFPV_RatesMax"), CX + CW, y, false, 0.75)
     y = y + LINE + 2
-    local AXES = { "UI_FPV_Roll", "UI_FPV_Pitch", "UI_FPV_Yaw" }
+    local AXES = { "UI_VFPV_Roll", "UI_VFPV_Pitch", "UI_VFPV_Yaw" }
     for a = 1, 3 do
         self:say(getText(AXES[a]), CX, y)
         for c = 1, 3 do
@@ -1068,7 +1068,7 @@ function FPVSetup:ratesPage(diag)
     y = y + 4
     -- What just happened, for three seconds; otherwise whether the numbers are kept yet.
     local note = self.rateNote and getTimestampMs() - (self.rateNoteAt or 0) < 3000 and self.rateNote
-    self:say(note or getText(r.dirty and "UI_FPV_RatesUnsaved" or "UI_FPV_RatesWhere"), CX, y,
+    self:say(note or getText(r.dirty and "UI_VFPV_RatesUnsaved" or "UI_VFPV_RatesWhere"), CX, y,
             (note or r.dirty) and true or false, 0.85)
     y = y + LINE + 8
 
@@ -1089,42 +1089,42 @@ function FPVSetup:ratesPage(diag)
             else
                 self:say(fit(name, FIELD_W - 20), cellX + 8, ry + 1, i == r.active)
             end
-            rows[i] = { id = "rpick" .. i, x = cellX, y = ry, w = FIELD_W, h = rowH, fn = FPVSetup.onRatePick, arg = i }
+            rows[i] = { id = "rpick" .. i, x = cellX, y = ry, w = FIELD_W, h = rowH, fn = VFPVSetup.onRatePick, arg = i }
         end
-        rows[#rows + 1] = { id = "rclose", x = 0, y = 0, w = self.width, h = self.height, fn = FPVSetup.onRateClose }
+        rows[#rows + 1] = { id = "rclose", x = 0, y = 0, w = self.width, h = self.height, fn = VFPVSetup.onRateClose }
         for i, t in ipairs(rows) do table.insert(self.hits, i, t) end
     end
 end
 
 --- A number with a minus before it and a plus after it, each its own target.
-function FPVSetup:stepper(id, x, y, w, text, arg)
+function VFPVSetup:stepper(id, x, y, w, text, arg)
     local bw = LINE
     local function button(bid, bx, label, dir)
         local lit = self:over(bx, y, bw, bw)
         self:drawRectBorder(bx, y, bw, bw, lit and 1 or DIM, INK[1], INK[2], INK[3])
         if lit then self:drawRect(bx, y, bw, bw, 0.35, INK[1], INK[2], INK[3]) end
         self:say(label, bx + (bw - measure(label)) / 2, y, lit)
-        self:target(bid, bx, y, bw, bw, FPVSetup.onRateStep, { arg[1], arg[2], dir })
+        self:target(bid, bx, y, bw, bw, VFPVSetup.onRateStep, { arg[1], arg[2], dir })
     end
     button(id .. "m", x, "-", -1)
     self:say(text, x + (w - measure(text)) / 2, y, true)
     button(id .. "p", x + w - bw, "+", 1)
 end
 
-function FPVSetup:checksPage()
+function VFPVSetup:checksPage()
     -- Once a second, as the contract asks: checks() walks the whole chain, and nothing on it
     -- changes faster than a pilot can read.
     local now = getTimestampMs()
     if now - self.checksAt > 1000 then
         self.checksAt = now
-        self.checkLines = (splitOn(FPVDroneJ.checks(), "\n"))
+        self.checkLines = (splitOn(VFPVDroneJ.checks(), "\n"))
     end
 
     -- On its own line. Drawn beside the first check it landed on top of that check's value:
     -- two things written at the same place, which is the fault this screen keeps having and
     -- the reason every column here is measured.
     local y = TOP + 16
-    self:action("again", CX, y, getText("UI_FPV_ChecksAgain"), FPVSetup.onCheckAgain)
+    self:action("again", CX, y, getText("UI_VFPV_ChecksAgain"), VFPVSetup.onCheckAgain)
     y = y + LINE + 10
 
     local any = false
@@ -1150,11 +1150,11 @@ function FPVSetup:checksPage()
         end
     end
     if not any then
-        self:say(getText("UI_FPV_ChecksClean"), CX, y + LINE + 6, true)
+        self:say(getText("UI_VFPV_ChecksClean"), CX, y + LINE + 6, true)
     end
 end
 
-function FPVSetup:statePage(diag)
+function VFPVSetup:statePage(diag)
     local y = TOP + 16
     local function row(key, value, bright)
         self:field(CX, CW, y, key, value, bright)
@@ -1162,19 +1162,19 @@ function FPVSetup:statePage(diag)
     end
 
     local flying = diag["flying"] == "1"
-    row(getText("UI_FPV_PageState"),
-            getText(flying and "UI_FPV_StateFlying" or "UI_FPV_StateLanded"), flying)
-    row(getText("UI_FPV_Arm"),
-            getText(diag["armed"] == "1" and "UI_FPV_StateArmed" or "UI_FPV_StateDisarmed"))
-    row(getText("UI_FPV_Mode"), diag["mode"] or "-")
-    row(getText("UI_FPV_NameInput"),
-            getText(diag["input"] == "keyboard" and "UI_FPV_Keyboard" or "UI_FPV_Radio"))
+    row(getText("UI_VFPV_PageState"),
+            getText(flying and "UI_VFPV_StateFlying" or "UI_VFPV_StateLanded"), flying)
+    row(getText("UI_VFPV_Arm"),
+            getText(diag["armed"] == "1" and "UI_VFPV_StateArmed" or "UI_VFPV_StateDisarmed"))
+    row(getText("UI_VFPV_Mode"), diag["mode"] or "-")
+    row(getText("UI_VFPV_NameInput"),
+            getText(diag["input"] == "keyboard" and "UI_VFPV_Keyboard" or "UI_VFPV_Radio"))
     y = y + 6
-    row(getText("UI_FPV_NameLink"), string.format("%.0f%%", num(diag, "linkQ", 0) * 100))
-    row(getText("UI_FPV_NamePack"), string.format("%.0f%%", num(diag, "socPct", 0)))
-    row(getText("UI_FPV_NameTime"), string.format("%.0f", num(diag, "flightS", 0)))
+    row(getText("UI_VFPV_NameLink"), string.format("%.0f%%", num(diag, "linkQ", 0) * 100))
+    row(getText("UI_VFPV_NamePack"), string.format("%.0f%%", num(diag, "socPct", 0)))
+    row(getText("UI_VFPV_NameTime"), string.format("%.0f", num(diag, "flightS", 0)))
     y = y + 6
-    row(getText("UI_FPV_NamePoll"), string.format("%.0f Hz  %.0f ms",
+    row(getText("UI_VFPV_NamePoll"), string.format("%.0f Hz  %.0f ms",
             num(diag, "pollHz", 0), num(diag, "sampleAgeMs", 0)))
     y = y + 10
 
@@ -1185,20 +1185,20 @@ function FPVSetup:statePage(diag)
     -- and tuned for a month turned out to be four. A screen that scolds the pilot for his own
     -- settings on the strength of our wrong belief is worse than one that just prints them.
     local twr = num(diag, "twr", 0)
-    self:rule(CX, CW, y, getText("UI_FPV_NameFrame"))
+    self:rule(CX, CW, y, getText("UI_VFPV_NameFrame"))
     y = y + LINE + 4
-    row(getText("UI_FPV_NameTwr"), string.format("%.1f", twr), false)
-    row(getText("UI_FPV_NameMass"), string.format("%.0f %s", num(diag, "massKg", 0) * 1000,
-            getText("UI_FPV_Grams")))
-    row(getText("UI_FPV_NamePackSize"), string.format("%.0fS %.0f mAh",
+    row(getText("UI_VFPV_NameTwr"), string.format("%.1f", twr), false)
+    row(getText("UI_VFPV_NameMass"), string.format("%.0f %s", num(diag, "massKg", 0) * 1000,
+            getText("UI_VFPV_Grams")))
+    row(getText("UI_VFPV_NamePackSize"), string.format("%.0fS %.0f mAh",
             num(diag, "cells", 0), num(diag, "capacity", 0)))
 
 
     local block = diag["block"] or ""
     if block == "" then
-        self:say(getText("UI_FPV_StateOk"), CX, y)
+        self:say(getText("UI_VFPV_StateOk"), CX, y)
     else
-        self:say("!! " .. getText("UI_FPV_StateBlock", block), CX, y, true)
+        self:say("!! " .. getText("UI_VFPV_StateBlock", block), CX, y, true)
     end
     local status = diag["status"] or ""
     if status ~= "" then self:say(status, CX, y + LINE + 4, false, 0.85) end
@@ -1207,11 +1207,11 @@ end
 --- The bench on four tabs, a category each, so a page holds one kind of thing and the eye does
 --- not hunt across all of them (DVD 05.12.2026: "вкладыши категории ... более конкретное").
 --- Inside a tab, two columns, every switch saying whether it is on.
-local DEBUG_TABS = { "UI_FPV_DebugTabFlight", "UI_FPV_DebugTabLoad", "UI_FPV_DebugTabWorld", "UI_FPV_DebugTabTools" }
+local DEBUG_TABS = { "UI_VFPV_DebugTabFlight", "UI_VFPV_DebugTabLoad", "UI_VFPV_DebugTabWorld", "UI_VFPV_DebugTabTools" }
 
-function FPVSetup:onDebugTab(i) self.debugTab = i end
+function VFPVSetup:onDebugTab(i) self.debugTab = i end
 
-function FPVSetup:debugPage()
+function VFPVSetup:debugPage()
     local GAP = LINE + 4
     -- The left is wider: an airframe's name is the longest thing on the page.
     local L, R = CX, CX + 380
@@ -1232,101 +1232,101 @@ function FPVSetup:debugPage()
     local tab = self.debugTab or 1
     local labels = {}
     for i, key in ipairs(DEBUG_TABS) do labels[i] = getText(key) end
-    self:tabs(L, TOP + 14, labels, tab, "dbg", FPVSetup.onDebugTab)
+    self:tabs(L, TOP + 14, labels, tab, "dbg", VFPVSetup.onDebugTab)
     local top = TOP + 14 + LINE + 16
     local left, y = top, top
 
     if tab == 1 then
-        left = head(L, top, "UI_FPV_BenchFlight")
-        left = row(L, left, { { "pack", getText("UI_FPV_DebugPack"), FPVSetup.onFreshPack },
-                              { "uncrash", getText("UI_FPV_DebugUncrash"), FPVSetup.onUncrash } })
-        left = row(L, left, { { "endless", getText(FPVDebug.endless and "UI_FPV_DebugEndlessOn" or "UI_FPV_DebugEndlessOff"),
-                                FPVSetup.onEndless, nil, FPVDebug.endless } })
-        left = row(L, left, { { "watch", getText(FPVDebug.watching and "UI_FPV_DebugInside" or "UI_FPV_DebugWatch"),
-                                FPVSetup.onWatch } })
-        left = row(L, left, { { "hit", getText("UI_FPV_DebugHitboxes", getText(FPVDebug.hitboxes and "UI_FPV_DebugOn" or "UI_FPV_DebugOff")),
-                                FPVSetup.onHitboxes, nil, FPVDebug.hitboxes } })
-        left = row(L, left, { { "echo", getText(FPVNet.echo and "UI_FPV_DebugEchoOn" or "UI_FPV_DebugEchoOff"),
-                                FPVSetup.onEcho, nil, FPVNet.echo } })
-        y = head(R, top, "UI_FPV_DebugBuilds")
-        for i, b in ipairs(FPVDebug.builds) do
-            y = row(R, y, { { "build" .. i, getText(b.key), FPVSetup.onBuild, i } })
+        left = head(L, top, "UI_VFPV_BenchFlight")
+        left = row(L, left, { { "pack", getText("UI_VFPV_DebugPack"), VFPVSetup.onFreshPack },
+                              { "uncrash", getText("UI_VFPV_DebugUncrash"), VFPVSetup.onUncrash } })
+        left = row(L, left, { { "endless", getText(VFPVDebug.endless and "UI_VFPV_DebugEndlessOn" or "UI_VFPV_DebugEndlessOff"),
+                                VFPVSetup.onEndless, nil, VFPVDebug.endless } })
+        left = row(L, left, { { "watch", getText(VFPVDebug.watching and "UI_VFPV_DebugInside" or "UI_VFPV_DebugWatch"),
+                                VFPVSetup.onWatch } })
+        left = row(L, left, { { "hit", getText("UI_VFPV_DebugHitboxes", getText(VFPVDebug.hitboxes and "UI_VFPV_DebugOn" or "UI_VFPV_DebugOff")),
+                                VFPVSetup.onHitboxes, nil, VFPVDebug.hitboxes } })
+        left = row(L, left, { { "echo", getText(VFPVNet.echo and "UI_VFPV_DebugEchoOn" or "UI_VFPV_DebugEchoOff"),
+                                VFPVSetup.onEcho, nil, VFPVNet.echo } })
+        y = head(R, top, "UI_VFPV_DebugBuilds")
+        for i, b in ipairs(VFPVDebug.builds) do
+            y = row(R, y, { { "build" .. i, getText(b.key), VFPVSetup.onBuild, i } })
         end
     elseif tab == 2 then
-        left = head(L, top, "UI_FPV_BenchLoad")
-        left = row(L, left, { { "bomber", getText("UI_FPV_DebugBomber"), FPVSetup.onBomber } })
-        left = row(L, left, { { "kind", FPVDroneJ.payloadName(FPVDebug.kind), FPVSetup.onKind },
-                              { "dropper", getText(FPVDebug.dropper and "UI_FPV_DebugDropper" or "UI_FPV_DebugKamikaze"),
-                                FPVSetup.onDropper, nil, FPVDebug.dropper } })
-        left = row(L, left, { { "give", getText("UI_FPV_DebugGive"), FPVSetup.onGive } })
-        left = row(L, left, { { "selftest", getText("UI_FPV_DebugSelfTest"), FPVSetup.onSelfTest } })
-        y = head(R, top, "UI_FPV_DebugKits")
-        y = row(R, y, { { "kitT", getText("UI_FPV_DebugKit", "Tablas"), FPVSetup.onKit, "Tablas" } })
-        y = row(R, y, { { "kitP", getText("UI_FPV_DebugKit", "PillBody"), FPVSetup.onKit, "PillBody" } })
-        y = row(R, y, { { "kit5", getText("UI_FPV_DebugKit", "5\""), FPVSetup.onKit, "Bleatley" } })
-        y = row(R, y, { { "kit7", getText("UI_FPV_DebugKit", "7\""), FPVSetup.onKit, "Delivery7" } })
+        left = head(L, top, "UI_VFPV_BenchLoad")
+        left = row(L, left, { { "bomber", getText("UI_VFPV_DebugBomber"), VFPVSetup.onBomber } })
+        left = row(L, left, { { "kind", VFPVDroneJ.payloadName(VFPVDebug.kind), VFPVSetup.onKind },
+                              { "dropper", getText(VFPVDebug.dropper and "UI_VFPV_DebugDropper" or "UI_VFPV_DebugKamikaze"),
+                                VFPVSetup.onDropper, nil, VFPVDebug.dropper } })
+        left = row(L, left, { { "give", getText("UI_VFPV_DebugGive"), VFPVSetup.onGive } })
+        left = row(L, left, { { "selftest", getText("UI_VFPV_DebugSelfTest"), VFPVSetup.onSelfTest } })
+        y = head(R, top, "UI_VFPV_DebugKits")
+        y = row(R, y, { { "kitT", getText("UI_VFPV_DebugKit", "Tablas"), VFPVSetup.onKit, "Tablas" } })
+        y = row(R, y, { { "kitP", getText("UI_VFPV_DebugKit", "PillBody"), VFPVSetup.onKit, "PillBody" } })
+        y = row(R, y, { { "kit5", getText("UI_VFPV_DebugKit", "5\""), VFPVSetup.onKit, "Bleatley" } })
+        y = row(R, y, { { "kit7", getText("UI_VFPV_DebugKit", "7\""), VFPVSetup.onKit, "Delivery7" } })
     elseif tab == 3 then
-        left = head(L, top, "UI_FPV_BenchZombies")
-        left = row(L, left, { { "ghost", getText(FPVDebug.ghost() and "UI_FPV_DebugGhostOn" or "UI_FPV_DebugGhostOff"),
-                                FPVSetup.onGhost, nil, FPVDebug.ghost() } })
+        left = head(L, top, "UI_VFPV_BenchZombies")
+        left = row(L, left, { { "ghost", getText(VFPVDebug.ghost() and "UI_VFPV_DebugGhostOn" or "UI_VFPV_DebugGhostOff"),
+                                VFPVSetup.onGhost, nil, VFPVDebug.ghost() } })
         left = left + 10
-        left = head(L, left, "UI_FPV_DebugWeather")
-        left = row(L, left, { { "wx1", getText("UI_FPV_DebugWinter"), FPVSetup.onWeather, "winter" },
-                              { "wx2", getText("UI_FPV_DebugSummer"), FPVSetup.onWeather, "summer" } })
-        left = row(L, left, { { "wx3", getText("UI_FPV_DebugSnow"), FPVSetup.onWeather, "snow" },
-                              { "wx4", getText("UI_FPV_DebugStorm"), FPVSetup.onWeather, "storm" } })
-        self:say(getText("UI_FPV_DebugServerNote"), L, left, false, 0.7)
+        left = head(L, left, "UI_VFPV_DebugWeather")
+        left = row(L, left, { { "wx1", getText("UI_VFPV_DebugWinter"), VFPVSetup.onWeather, "winter" },
+                              { "wx2", getText("UI_VFPV_DebugSummer"), VFPVSetup.onWeather, "summer" } })
+        left = row(L, left, { { "wx3", getText("UI_VFPV_DebugSnow"), VFPVSetup.onWeather, "snow" },
+                              { "wx4", getText("UI_VFPV_DebugStorm"), VFPVSetup.onWeather, "storm" } })
+        self:say(getText("UI_VFPV_DebugServerNote"), L, left, false, 0.7)
         left = left + GAP
-        y = head(R, top, "UI_FPV_DebugMarks")
+        y = head(R, top, "UI_VFPV_DebugMarks")
         for i = 1, 4 do
-            local w = self:action("mark" .. i, R, y, getText("UI_FPV_DebugMark", i), FPVSetup.onMark, i)
-            self:action("go" .. i, R + w + 8, y, getText("UI_FPV_DebugGo", i), FPVSetup.onGoMark, i, FPVDebug.marks[i] ~= nil)
+            local w = self:action("mark" .. i, R, y, getText("UI_VFPV_DebugMark", i), VFPVSetup.onMark, i)
+            self:action("go" .. i, R + w + 8, y, getText("UI_VFPV_DebugGo", i), VFPVSetup.onGoMark, i, VFPVDebug.marks[i] ~= nil)
             y = y + GAP
         end
     else
-        left = head(L, top, "UI_FPV_BenchModel")
-        left = row(L, left, { { "park", getText("UI_FPV_DebugPark"), FPVSetup.onPark } })
-        left = row(L, left, { { "unpark", getText("UI_FPV_DebugUnpark"), FPVSetup.onUnpark } })
-        y = head(R, top, "UI_FPV_DebugTools")
-        y = row(R, y, { { "ground", getText("UI_FPV_DebugGroundKey"), FPVSetup.onGround } })
-        y = row(R, y, { { "reload", getText("UI_FPV_DebugReload"), FPVSetup.onReload } })
+        left = head(L, top, "UI_VFPV_BenchModel")
+        left = row(L, left, { { "park", getText("UI_VFPV_DebugPark"), VFPVSetup.onPark } })
+        left = row(L, left, { { "unpark", getText("UI_VFPV_DebugUnpark"), VFPVSetup.onUnpark } })
+        y = head(R, top, "UI_VFPV_DebugTools")
+        y = row(R, y, { { "ground", getText("UI_VFPV_DebugGroundKey"), VFPVSetup.onGround } })
+        y = row(R, y, { { "reload", getText("UI_VFPV_DebugReload"), VFPVSetup.onReload } })
     end
 
     -- ---- under both: what the bench last did, and what the collision colours mean
     y = math.max(left, y) + 8
-    local note = FPVDebug.note or ""
+    local note = VFPVDebug.note or ""
     if note ~= "" then self:say(note, L, y, true) end
-    if FPVDebug.hitboxes then self:say(getText("UI_FPV_DebugLegend"), L, BOT - LINE - 8, false, 0.8) end
+    if VFPVDebug.hitboxes then self:say(getText("UI_VFPV_DebugLegend"), L, BOT - LINE - 8, false, 0.8) end
 end
 
 -- ---------------------------------------------------------------- the frame of it
 
-function FPVSetup:render()
+function VFPVSetup:render()
     ISPanel.render(self)
-    if not FPVDroneJ then return end
+    if not VFPVDroneJ then return end
 
     self.hits = {}
 
     -- With no addon attached nothing is calling the transmitter, so the screen does it itself.
     -- See Main.pollRadio: while the addon IS attached, the drone's own frame polls, and polling
     -- twice would make every flick of a switch arrive twice.
-    self.ready = FPVDroneJ.ready and FPVDroneJ.ready() or false
+    self.ready = VFPVDroneJ.ready and VFPVDroneJ.ready() or false
     -- Always, not only without the addon: pollRadio decides for itself whether a poll is due,
     -- by how old the last sample is. See Main.pollRadio for why that had to change.
-    if FPVDroneJ.pollRadio then FPVDroneJ.pollRadio() end
+    if VFPVDroneJ.pollRadio then VFPVDroneJ.pollRadio() end
 
     local diag = snapshot()
 
     -- The arm row only offers to bind when the engine really has that function. bindings() grew
     -- an eighth triple when it was added; before that, pressing the row did nothing at all,
     -- which is the one kind of lie a setup screen must not tell.
-    local _, triples = splitOn(FPVDroneJ.bindings(), ";")
+    local _, triples = splitOn(VFPVDroneJ.bindings(), ";")
     self.armOk = triples >= 8
 
     self:titleBar()
     self:nav(diag)
 
-    self:frame(BOX_X, TOP, BOX_W, BOT - TOP, getText("UI_FPV_Setup"), true)
+    self:frame(BOX_X, TOP, BOX_W, BOT - TOP, getText("UI_VFPV_Setup"), true)
 
     if self.rateEntry then self.rateEntry:setVisible(self.page == PAGE_RATES) end
     if self.page ~= PAGE_RATES then self.rateOpen = false end
@@ -1336,7 +1336,7 @@ function FPVSetup:render()
         self:ratesPage(diag)
     elseif self.page == PAGE_WIZARD then
         self:wizardPage()
-        self:sticks(diag, (splitOn(FPVDroneJ.channels(), ",")))
+        self:sticks(diag, (splitOn(VFPVDroneJ.channels(), ",")))
     elseif self.page == PAGE_CHECKS then
         self:checksPage()
     elseif self.page == PAGE_DEBUG then
@@ -1349,37 +1349,37 @@ function FPVSetup:render()
 end
 
 --- Without setWantKeyEvents below the game never asks either of these.
-function FPVSetup:isKeyConsumed(key)
+function VFPVSetup:isKeyConsumed(key)
     return key == Keyboard.KEY_ESCAPE or key == Keyboard.KEY_DELETE
 end
 
-function FPVSetup:onKeyRelease(key)
-    local waiting = tonumber(FPVDroneJ.binding()) or -1
+function VFPVSetup:onKeyRelease(key)
+    local waiting = tonumber(VFPVDroneJ.binding()) or -1
     if key == Keyboard.KEY_DELETE then
-        if waiting >= 0 then FPVDroneJ.unbind(waiting) end
+        if waiting >= 0 then VFPVDroneJ.unbind(waiting) end
     elseif key == Keyboard.KEY_ESCAPE then
-        if waiting >= 0 then FPVDroneJ.bindCancel() else self:onClose() end
+        if waiting >= 0 then VFPVDroneJ.bindCancel() else self:onClose() end
     end
 end
 
-function FPVSetup.toggle()
-    if FPVSetup.instance then
-        FPVSetup.instance:onClose()
+function VFPVSetup.toggle()
+    if VFPVSetup.instance then
+        VFPVSetup.instance:onClose()
         return
     end
     -- Opened with or without the addon attached. Without it there is no drone and no picture,
     -- but the transmitter is still there to be calibrated and bound, and that is work a pilot
     -- does before taking anything off. The only thing that can stop the window is the Java side
     -- being absent altogether.
-    if not FPVDroneJ then
+    if not VFPVDroneJ then
         print("[FPVDrone] setup: the Java side is not loaded at all")
         return
     end
-    local w = FPVSetup:new()
+    local w = VFPVSetup:new()
     w:initialise()
     w:instantiate()
     w:setWantKeyEvents(true)
     w:addToUIManager()
     w:setVisible(true)
-    FPVSetup.instance = w
+    VFPVSetup.instance = w
 end

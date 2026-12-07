@@ -10,7 +10,7 @@
 
 --[[
     The drone as a thing, on a server (docs/multiplayer.md, stage 2). In single player
-    FPV_Thing.lua moves the item itself and none of this runs.
+    VFPV_Thing.lua moves the item itself and none of this runs.
 
     On a server only the server can put a thing on a floor or take one off it for everyone: a
     client doing it does it for itself, the others go on seeing it, and it is back when the
@@ -34,22 +34,22 @@
 
 require "TimedActions/ISClothingExtraAction"
 
-FPVThingServer = FPVThingServer or {}
+VFPVThingServer = VFPVThingServer or {}
 
-local MODULE = "FPVDrone"
+local MODULE = "VFPVDrone"
 local LIFT_REACH = 200          -- squares from the pilot: what their client can have in view
 local HANDS = 3                 -- squares: a drone worked on is walked up to first
-local FAR = 150                 -- squares: who is told how a drone on a floor is now, as FPV_Net_Server
+local FAR = 150                 -- squares: who is told how a drone on a floor is now, as VFPV_Net_Server
 local RETRY = 1000              -- ms between looks for the square a landing waits for
-local KINDS = { ["Base.FPVBleatley"] = true, ["Base.FPVTablas"] = true,
-                ["Base.FPVPillBody"] = true, ["Base.FPVDelivery7"] = true }
+local KINDS = { ["Base.VFPVBleatley"] = true, ["Base.VFPVTablas"] = true,
+                ["Base.VFPVPillBody"] = true, ["Base.VFPVDelivery7"] = true }
 
 local function number(v) return type(v) == "number" and v - v == 0 end
 
 --- What is kept: air[pilot] in the air, landed[pilot] the last put down for them and where,
 --- waiting[pilot] a landing whose square is not there yet.
-function FPVThingServer.book()
-    local b = ModData.getOrCreate("FPVDrone")
+function VFPVThingServer.book()
+    local b = ModData.getOrCreate("VFPVDrone")
     b.air = b.air or {}
     b.landed = b.landed or {}
     b.waiting = b.waiting or {}
@@ -58,7 +58,7 @@ end
 
 --- The drone's own as a plain table: what the item says of itself, nothing that is a table.
 --- From a client: only names and plain values, and not without end.
-function FPVThingServer.flat(md)
+function VFPVThingServer.flat(md)
     local out, n = {}, 0
     if type(md) ~= "table" then return out end
     for k, v in pairs(md) do
@@ -73,9 +73,9 @@ function FPVThingServer.flat(md)
 end
 
 --- owner: the pilot it flies for from now on, written on it (fpvPilot): another player's side
---- does not take it up by chance (FPV_Thing.lua, othersOn), and this does not let them.
+--- does not take it up by chance (VFPV_Thing.lua, othersOn), and this does not let them.
 local function describe(item, id, owner)
-    local md = FPVThingServer.flat(item:getModData())
+    local md = VFPVThingServer.flat(item:getModData())
     md.fpvId, md.fpvPilot = id, owner
     return { id = id, type = item:getFullType(), md = md, cond = item:getCondition(),
              name = item:isCustomName() and item:getName() or nil }
@@ -94,7 +94,7 @@ local function make(d)
 end
 
 --- The drone with this number on a square. One put down by hand may not know a number the
---- player's side gave it (FPV_Thing.lua, idOf): the first of that kind without one is it, and now does.
+--- player's side gave it (VFPV_Thing.lua, idOf): the first of that kind without one is it, and now does.
 local function onFloor(sq, id, kind)
     local objs = sq and sq:getWorldObjects()
     local none
@@ -131,9 +131,9 @@ local function theirs(player, iid, kind)
 end
 
 --- How the drone is now, to whoever has a copy of it: the player whose bag it is in, or all near
---- the floor it lies on (FPV_Thing.lua, FPVDrone.told).
-function FPVThingServer.tell(player, drone, obj)
-    local out = { md = FPVThingServer.flat(drone:getModData()), cond = drone:getCondition() }
+--- the floor it lies on (VFPV_Thing.lua, VFPVDrone.told).
+function VFPVThingServer.tell(player, drone, obj)
+    local out = { md = VFPVThingServer.flat(drone:getModData()), cond = drone:getCondition() }
     if not obj then
         out.iid = drone:getID()
         sendServerCommand(player, MODULE, "drone", out)
@@ -151,49 +151,49 @@ function FPVThingServer.tell(player, drone, obj)
 end
 
 --- The pack on and off, a charge on and off, a go of mending: the same work as in single player
---- (FPV_Pack, FPV_Tape, FPV_Craft), done here to the server's own copies, and only what may be.
-function FPVThingServer.work(command, player, args)
+--- (VFPV_Pack, VFPV_Tape, VFPV_Craft), done here to the server's own copies, and only what may be.
+function VFPVThingServer.work(command, player, args)
     local drone, obj = droneOf(player, args)
     if not drone then return end
     local md = drone:getModData()
     if command == "pack" then
         if args.pack == nil then
-            if FPVPack.soc(drone) == nil then return end
-            FPVPack.takeOff(player, drone)
+            if VFPVPack.soc(drone) == nil then return end
+            VFPVPack.takeOff(player, drone)
         else
-            local pack = theirs(player, args.pack, FPVPack.FOR[drone:getFullType()])
-            if not pack or FPVPack.soc(drone) ~= nil then return end
-            FPVPack.putOn(player, drone, pack)
+            local pack = theirs(player, args.pack, VFPVPack.FOR[drone:getFullType()])
+            if not pack or VFPVPack.soc(drone) ~= nil then return end
+            VFPVPack.putOn(player, drone, pack)
         end
     elseif command == "tape" then
-        local how = FPVTape.DRONES[drone:getFullType()]
+        local how = VFPVTape.DRONES[drone:getFullType()]
         if not how then return end
         if args.charge == nil then
             if (md.fpvCharge or 0) == 0 then return end
-            FPVTape.done(player, drone, nil, 0, 0)
+            VFPVTape.done(player, drone, nil, 0, 0)
         else
             local k = args.kind
-            local charge = number(k) and theirs(player, args.charge, FPVTape.KINDS[k])
+            local charge = number(k) and theirs(player, args.charge, VFPVTape.KINDS[k])
             if not charge or (md.fpvCharge or 0) > 0 then return end
-            local goes = how == "tape" and FPVTape.tapeFor(k) or 0
-            if FPVTape.tapeHas(player) < goes then return end
-            FPVTape.done(player, drone, charge, k, goes)
+            local goes = how == "tape" and VFPVTape.tapeFor(k) or 0
+            if VFPVTape.tapeHas(player) < goes then return end
+            VFPVTape.done(player, drone, charge, k, goes)
         end
     elseif command == "repair" then
         if drone:getCondition() >= drone:getConditionMax() then return end
-        if not FPVCraft.repairOnce(player, drone) then return end
+        if not VFPVCraft.repairOnce(player, drone) then return end
     elseif command == "paint" then
-        if not FPVLooks.can(drone, args.what, args.color) then return end
-        FPVLooks.paint(drone, args.what, args.color)
+        if not VFPVLooks.can(drone, args.what, args.color) then return end
+        VFPVLooks.paint(drone, args.what, args.color)
     else
         return
     end
-    FPVThingServer.tell(player, drone, obj)
+    VFPVThingServer.tell(player, drone, obj)
 end
 
 --- The landing waiting for this pilot, put down if its square is there. True when it was.
-function FPVThingServer.place(owner)
-    local b = FPVThingServer.book()
+function VFPVThingServer.place(owner)
+    local b = VFPVThingServer.book()
     local w = b.waiting[owner]
     if not w then return false end
     local sq = getCell():getGridSquare(w.x, w.y, w.z)
@@ -213,11 +213,11 @@ function FPVThingServer.place(owner)
     return true
 end
 
-function FPVThingServer.command(command, player, args)
+function VFPVThingServer.command(command, player, args)
     local owner = player and player:getUsername()
     if not owner then return end
     args = type(args) == "table" and args or {}
-    local b = FPVThingServer.book()
+    local b = VFPVThingServer.book()
     local id = type(args.id) == "string" and args.id or nil
 
     if command == "up" then
@@ -259,14 +259,14 @@ function FPVThingServer.command(command, player, args)
     elseif command == "land" then
         local was = b.air[owner]
         -- Or the one put down for them last, flown from where their client had no square to take
-        -- it up from (FPV_Thing.lua, stale): that one is taken away when the square is there.
+        -- it up from (VFPV_Thing.lua, stale): that one is taken away when the square is there.
         if not (was and was.id == id) then was = b.landed[owner] and b.landed[owner].d end
         if not (was and was.id == id and args.type == was.type) then return end
         for _, k in ipairs({ "x", "y", "z", "fx", "fy", "fz", "rx", "ry", "rz" }) do
             if not number(args[k]) then return end
         end
         local cond = number(args.cond) and math.min(args.cond, was.cond or args.cond) or was.cond
-        local d = { id = id, type = was.type, md = FPVThingServer.flat(args.md), cond = cond,
+        local d = { id = id, type = was.type, md = VFPVThingServer.flat(args.md), cond = cond,
                     name = type(args.name) == "string" and #args.name < 128 and args.name or nil }
         d.md.fpvPilot = owner
         local x, y, z = math.floor(args.x), math.floor(args.y), math.floor(args.z)
@@ -274,14 +274,14 @@ function FPVThingServer.command(command, player, args)
         b.landed[owner] = { d = d, x = x, y = y, z = z }
         b.waiting[owner] = { d = d, x = x, y = y, z = z, fx = args.fx, fy = args.fy, fz = args.fz,
                              rx = args.rx, ry = args.ry, rz = args.rz }
-        FPVThingServer.place(owner)
+        VFPVThingServer.place(owner)
 
     elseif command == "back" then
         local was = b.air[owner]
         if not was then return end
         local d = was
         if id == was.id and type(args.md) == "table" then
-            d = { id = was.id, type = was.type, md = FPVThingServer.flat(args.md), cond = was.cond, name = was.name }
+            d = { id = was.id, type = was.type, md = VFPVThingServer.flat(args.md), cond = was.cond, name = was.name }
             d.md.fpvPilot = owner
         end
         b.air[owner] = nil
@@ -294,19 +294,19 @@ function FPVThingServer.command(command, player, args)
         b.air[owner] = nil
 
     elseif command == "pack" or command == "tape" or command == "repair" or command == "paint" then
-        FPVThingServer.work(command, player, args)
+        VFPVThingServer.work(command, player, args)
 
     elseif command == "swap" then
-        FPVThingServer.swap(player, args.from, args.to)
+        VFPVThingServer.swap(player, args.from, args.to)
     end
 end
 
---- Goggles up and down, the transmitter from the strap to the hands and back (FPV_Wear.lua): one
+--- Goggles up and down, the transmitter from the strap to the hands and back (VFPV_Wear.lua): one
 --- worn thing for another, as the game's own ISClothingExtraAction:complete does it.
-local SWAPS = { ["Base.FPVGoggles"] = "Base.FPVGogglesDown", ["Base.FPVGogglesDown"] = "Base.FPVGoggles",
-                ["Base.FPVController"] = "Base.FPVControllerHeld", ["Base.FPVControllerHeld"] = "Base.FPVController" }
+local SWAPS = { ["Base.VFPVGoggles"] = "Base.VFPVGogglesDown", ["Base.VFPVGogglesDown"] = "Base.VFPVGoggles",
+                ["Base.VFPVController"] = "Base.VFPVControllerHeld", ["Base.VFPVControllerHeld"] = "Base.VFPVController" }
 
-function FPVThingServer.swap(player, from, to)
+function VFPVThingServer.swap(player, from, to)
     if type(from) ~= "string" or SWAPS[from] ~= to then return false end
     local worn, item = player:getWornItems(), nil
     for i = 0, worn:size() - 1 do
@@ -330,14 +330,14 @@ end
 
 local next = 0
 --- Landings waiting for their square: looked at once a second, there are only ever a few.
-function FPVThingServer.tick(now)
+function VFPVThingServer.tick(now)
     if now < next then return end
     next = now + RETRY
-    for owner in pairs(FPVThingServer.book().waiting) do FPVThingServer.place(owner) end
+    for owner in pairs(VFPVThingServer.book().waiting) do VFPVThingServer.place(owner) end
 end
 
 Events.OnClientCommand.Add(function(module, command, player, args)
     if module ~= MODULE then return end
-    FPVThingServer.command(command, player, args)
+    VFPVThingServer.command(command, player, args)
 end)
-Events.OnTick.Add(function() if isServer() then FPVThingServer.tick(getTimestampMs()) end end)
+Events.OnTick.Add(function() if isServer() then VFPVThingServer.tick(getTimestampMs()) end end)

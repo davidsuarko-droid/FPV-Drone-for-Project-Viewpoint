@@ -10,7 +10,7 @@
 
 --[[ FPV Drone: the goggles.
 
-     The flight model, the transmitter and the camera live in Java (FPVDroneJ, exposed by
+     The flight model, the transmitter and the camera live in Java (VFPVDroneJ, exposed by
      ZombieBuddy). This file is only what the pilot sees and presses: the OSD, the keys, the
      calibration bars, and the prop noise - which is pushed from here because the game thread
      owns the world and this is the thread Lua runs on.
@@ -71,7 +71,7 @@ local function declareKeys()
         table.insert(keyBinding, { value = b.id, key = b.key })
     end
 end
-FPVHook.on("OnGameBoot", "FPV_OSD.OnGameBoot", declareKeys)
+VFPVHook.on("OnGameBoot", "VFPV_OSD.OnGameBoot", declareKeys)
 
 --- What a binding is set to right now, or its default if the game has not got it yet.
 ---
@@ -111,8 +111,8 @@ local blindFrom
 
 local T = {}          -- parsed telemetry, by name
 --- The telemetry as last read, for the checks that need to set what the drone says.
-FPVDrone = FPVDrone or {}
-function FPVDrone.T() return T end
+VFPVDrone = VFPVDrone or {}
+function VFPVDrone.T() return T end
 local FIELDS = {
     "flying", "armed", "crashed", "angle", "alt", "vspd", "kph", "roll", "pitch", "yaw",
     "thr", "volts", "mah", "soc", "amps", "tempC", "packC", "windDir", "wet", "restV",
@@ -137,8 +137,8 @@ local function splitCommas(line, limit)
 end
 
 local function readTelemetry()
-    if not FPVDroneJ then return false end
-    local line = FPVDroneJ.telemetry()
+    if not VFPVDroneJ then return false end
+    local line = VFPVDroneJ.telemetry()
     if not line or line == "" then return false end
     local parts = splitCommas(line, #FIELDS + 1)
     for i = 1, #FIELDS do
@@ -233,9 +233,9 @@ end
 
 -- ---------------------------------------------------------------- the OSD
 
-FPVOsd = ISPanel:derive("FPVOsd")
+VFPVOsd = ISPanel:derive("VFPVOsd")
 
-function FPVOsd:new()
+function VFPVOsd:new()
     local o = ISPanel.new(self, 0, 0, getCore():getScreenWidth(), getCore():getScreenHeight())
     o.backgroundColor = { r = 0, g = 0, b = 0, a = 0 }
     o.borderColor = { r = 0, g = 0, b = 0, a = 0 }
@@ -243,8 +243,8 @@ function FPVOsd:new()
     return o
 end
 
-function FPVOsd:isMouseOver() return false end
-function FPVOsd:onMouseDown() return false end
+function VFPVOsd:isMouseOver() return false end
+function VFPVOsd:onMouseDown() return false end
 
 -- Betaflight green, and red when something is wrong.
 --- White, with red kept for things that are wrong.
@@ -257,16 +257,16 @@ local function tint(bad) if bad then return 1, 0.33, 0.27 else return 1, 1, 1 en
 
 --- How wide a word is in the bitmap font, or a fair guess when the font has not loaded.
 local function textWidth(text, size)
-    return (FPVGlyph and FPVGlyph.ready() and FPVGlyph.width(text, size))
+    return (VFPVGlyph and VFPVGlyph.ready() and VFPVGlyph.width(text, size))
             or #text * size * 0.5
 end
 
-function FPVOsd:text(s, x, y, bad, font)
+function VFPVOsd:text(s, x, y, bad, font)
     local r, g, b = tint(bad)
     self:drawText(s, x, y, r, g, b, 0.95, font or UIFont.Small)
 end
 
-function FPVOsd:textRight(s, x, y, bad, font)
+function VFPVOsd:textRight(s, x, y, bad, font)
     local r, g, b = tint(bad)
     self:drawTextRight(s, x, y, r, g, b, 0.95, font or UIFont.Small)
 end
@@ -279,7 +279,7 @@ end
 --- the gauge ever lying about how much is left.
 --- @param level number 0..1 what is left, @param pulled number 0..1 where the load takes it
 --- @param sagging boolean the throttle is pulling the pack down hard right now
-function FPVOsd:battery(x, y, w, h, level, pulled, bad, sagging)
+function VFPVOsd:battery(x, y, w, h, level, pulled, bad, sagging)
     local r, g, b = tint(bad)
     local nub = math.max(3, math.floor(h * 0.05))
     local wall = math.max(2, math.floor(w * 0.09))
@@ -306,7 +306,7 @@ function FPVOsd:battery(x, y, w, h, level, pulled, bad, sagging)
     self:drawRect(x - wall, top + wall + inner * (1 - mark) - 1, w + wall * 2, 3, 0.95, mr, mg, mb)
 end
 
-function FPVOsd:bar(x, y, w, h, fill, bad)
+function VFPVOsd:bar(x, y, w, h, fill, bad)
     local r, g, b = tint(bad)
     self:drawRect(x, y, w, h, 0.25, 0, 0, 0)
     self:drawRect(x, y, math.max(0, math.min(1, fill)) * w, h, 0.8, r, g, b)
@@ -314,7 +314,7 @@ function FPVOsd:bar(x, y, w, h, fill, bad)
 end
 
 --- The artificial horizon: a tilted line, so it is drawn as a row of short pieces.
-function FPVOsd:horizon(cx, cy, roll, pitch, pxPerDeg)
+function VFPVOsd:horizon(cx, cy, roll, pitch, pxPerDeg)
     local rad = -math.rad(roll)
     local dx, dy = math.cos(rad), math.sin(rad)
     local drop = pitch * pxPerDeg
@@ -341,7 +341,7 @@ end
 --- was a number - and a number is read, while a shape is seen. Five bars, lit from the left,
 --- the lit ones standing taller: at a glance you know whether to turn back without reading
 --- anything at all.
-function FPVOsd:signalBars(x, y, size, quality, bad)
+function VFPVOsd:signalBars(x, y, size, quality, bad)
     local r, g, b = tint(bad)
     local bars = 5
     local w = math.max(2, size * 0.13)
@@ -377,7 +377,7 @@ end
 --- Squares cannot make a curve - they step, and at this size the steps are what you see first.
 --- Forty wedges is past the point where the eye finds the corners.
 local DIAL_STEPS = 40
-function FPVOsd:dial(cx, cy, radius, fill, bad, put, label)
+function VFPVOsd:dial(cx, cy, radius, fill, bad, put, label)
     local r, g, b = tint(bad)
     local inner = radius * 0.80
     local lit = math.max(0, math.min(1, fill)) * DIAL_STEPS
@@ -419,7 +419,7 @@ end
 ---
 --- The pack's own draw is split between the motors by how hard each is pulling, which is as
 --- honest as this gets without modelling four speed controllers.
-function FPVOsd:motors(x, y, size, shares, hot, put, watts)
+function VFPVOsd:motors(x, y, size, shares, hot, put, watts)
     local radius = size * 0.80
     local gap = size * 0.55
     local warm = (hot or 20) > 90
@@ -461,9 +461,9 @@ end
 ---
 --- Every place comes from Java already projected with the renderer's own matrices, 0..1 across
 --- and down, so the marks sit on the ground they mean.
-function FPVOsd:aiming(w, h)
-    if not FPVDroneJ.dropAim then return end
-    local line = FPVDroneJ.dropAim()
+function VFPVOsd:aiming(w, h)
+    if not VFPVDroneJ.dropAim then return end
+    local line = VFPVDroneJ.dropAim()
     if not line or line == "" then return end
 
     local at = {}
@@ -481,8 +481,8 @@ function FPVOsd:aiming(w, h)
     end
 
     local function label(text, x, y, r, g, b)
-        if FPVGlyph and FPVGlyph.ready() then
-            FPVGlyph.draw(self, text, x, y, math.max(10, h * 0.022), r, g, b, 0.95)
+        if VFPVGlyph and VFPVGlyph.ready() then
+            VFPVGlyph.draw(self, text, x, y, math.max(10, h * 0.022), r, g, b, 0.95)
         else
             self:drawText(text, x, y, r, g, b, 0.95, UIFont.Small)
         end
@@ -552,7 +552,7 @@ end
 --- Drawn from small squares along a rotated line, because the game's UI cannot rotate a
 --- texture. The angle is the bearing home minus the way the nose is pointing, so straight up
 --- means "it is ahead of you" however the drone is turned.
-function FPVOsd:homeArrow(cx, cy, size, relativeDeg, bad)
+function VFPVOsd:homeArrow(cx, cy, size, relativeDeg, bad)
     local r, g, b = tint(bad)
     local a = math.rad(relativeDeg - 90)          -- screen up is zero
     local dx, dy = math.cos(a), math.sin(a)
@@ -576,7 +576,7 @@ function FPVOsd:homeArrow(cx, cy, size, relativeDeg, bad)
 end
 
 --- The two stick boxes a simulator shows: left is throttle and yaw, right is pitch and roll.
-function FPVOsd:sticks(cx, y)
+function VFPVOsd:sticks(cx, y)
     local size, gap = 110, 34
     local r, g, b = tint(false)
     local left = cx - size - gap / 2
@@ -601,8 +601,8 @@ function FPVOsd:sticks(cx, y)
     end
 end
 
-function FPVOsd:calibration()
-    local line = FPVDroneJ.channels()
+function VFPVOsd:calibration()
+    local line = VFPVDroneJ.channels()
     if not line or line == "" then return end
     local parts = splitCommas(line, 40)
     local name, count, stage, left = parts[1] or "?", tonumber(parts[2]) or 0,
@@ -610,7 +610,7 @@ function FPVOsd:calibration()
     if count > 16 then count = 16 end
     local x, y = 40, 90
     self:drawRect(x - 12, y - 12, 420, 60 + count * 18, 0.6, 0, 0, 0)
-    self:text("TRANSMITTER: " .. tostring(name), x, y, not FPVDroneJ.ready())
+    self:text("TRANSMITTER: " .. tostring(name), x, y, not VFPVDroneJ.ready())
     y = y + 18
     if stage == 1 then
         self:text("centre every stick, throttle down ... " .. left .. "s", x, y, true)
@@ -640,8 +640,8 @@ function FPVOsd:calibration()
     end
 end
 
-function FPVOsd:render()
-    if not FPVDroneJ then return end
+function VFPVOsd:render()
+    if not VFPVDroneJ then return end
     local flying = readTelemetry()
     -- The channel panel used to open by itself in the corner whenever the mod was on. Setting
     -- the radio up lives in its own window now (F10), so it has no business on the flying
@@ -677,7 +677,7 @@ function FPVOsd:render()
     -- Under, because it belongs to the picture rather than to the goggles: it is what the game
     -- believes about the world, and the instruments are what we believe about the drone. Drawn
     -- over the readings it would hide the very numbers a test is being run to read.
-    FPVDebug.draw(self)
+    VFPVDebug.draw(self)
 
     -- Aiming marks belong to the picture as well: they stand on the ground, not on the glass.
     self:aiming(w, h)
@@ -701,7 +701,7 @@ function FPVOsd:render()
     local r = math.max(19, math.floor(h / 26))
     local big = math.floor(r * 1.7)
     local step = math.floor(r * 1.45)
-    local glyphs = FPVGlyph and FPVGlyph.ready()
+    local glyphs = VFPVGlyph and VFPVGlyph.ready()
     local frameSeconds = sinceLast()
     if (T.flying or 0) == 1 and not wasFlying then forgetLastFlight() end
     wasFlying = (T.flying or 0) == 1
@@ -739,7 +739,7 @@ function FPVOsd:render()
     local function put(text, x, y, size, bad)
         if glyphs then
             local tr, tg, tb = tint(bad)
-            FPVGlyph.draw(self, text, x, y, size, tr, tg, tb, 0.95)
+            VFPVGlyph.draw(self, text, x, y, size, tr, tg, tb, 0.95)
         else
             self:text(text, x, y, bad)
         end
@@ -747,7 +747,7 @@ function FPVOsd:render()
     local function putRight(text, x, y, size, bad)
         if glyphs then
             local tr, tg, tb = tint(bad)
-            FPVGlyph.drawRight(self, text, x, y, size, tr, tg, tb, 0.95)
+            VFPVGlyph.drawRight(self, text, x, y, size, tr, tg, tb, 0.95)
         else
             self:textRight(text, x, y, bad)
         end
@@ -866,7 +866,7 @@ function FPVOsd:render()
     -- its build number on top of it. Both are places you have to go and find. The angle and
     -- the field of view are adjusted in flight, with the arrows, so the reading belongs where
     -- the eye already is - and in the same font as everything else, so it reads at speed.
-    local cam = FPVDroneJ.camera()
+    local cam = VFPVDroneJ.camera()
     if cam and cam ~= "" then
         local c = splitCommas(cam, 2)
         -- The mode, the lens, and then the pack: one column over the gauge, biggest first.
@@ -894,7 +894,7 @@ function FPVOsd:render()
             -- A row of its own over the mode: white it hangs there, red it is live, and no more
             -- said about it than that. DVD: no seconds under it.
             local row = by - step * 2 - r * 0.4 - big * 1.1
-            put(FPVDroneJ.payloadName(T.kind or 1), x0, row, big, carrying >= 2)
+            put(VFPVDroneJ.payloadName(T.kind or 1), x0, row, big, carrying >= 2)
             -- The one clock there is: a wick, and it takes the drone with it.
             if (T.lit or 0) == 1 and (T.fuse or -1) >= 0 then
                 put(string.format("BURNS %.1fS", T.fuse), x0, row - big * 1.1, big, true)
@@ -925,10 +925,10 @@ function FPVOsd:render()
             -- temperature; the sign says which, and it says it before the number, the way an
             -- angle is written. The temperature column keeps the ring, and a C after it.
             local tilt = whole(c[1])
-            local after = FPVGlyph.icon(self, "angle", x0, y0 + step * 2, r, 1, 1, 1, 0.95)
+            local after = VFPVGlyph.icon(self, "angle", x0, y0 + step * 2, r, 1, 1, 1, 0.95)
             put(tilt, after, y0 + step * 2, r)
             put(string.format("FOV %s", whole(c[2])),
-                    after + FPVGlyph.width(tilt, r) + r * 0.45, y0 + step * 2, r)
+                    after + VFPVGlyph.width(tilt, r) + r * 0.45, y0 + step * 2, r)
         else
             put(string.format("CAM %s  FOV %s", whole(c[1]), whole(c[2])),
                     x0, y0 + step * 2, r)
@@ -955,7 +955,7 @@ function FPVOsd:render()
             local at = x1 - tail - ring
             putRight(text, at, ry, r, bad)
             local tr, tg, tb = tint(bad)
-            FPVGlyph.icon(self, "degrees", at, ry, r, tr, tg, tb, 0.95)
+            VFPVGlyph.icon(self, "degrees", at, ry, r, tr, tg, tb, 0.95)
             put("C", at + ring, ry, r, bad)
         else
             putRight(text .. "C", x1, ry, r, bad)
@@ -990,7 +990,7 @@ function FPVOsd:render()
         local label = string.format("%.1f M/S", windMs)
         if glyphs then
             putRight(label, x1, ry, r, hard)
-            self:homeArrow(x1 - FPVGlyph.width(label, r) - arrow * 0.55,
+            self:homeArrow(x1 - VFPVGlyph.width(label, r) - arrow * 0.55,
                     ry + r * 0.45, arrow, T.windDeg or 0, hard)
         else
             self:textRight("> " .. label, x1, ry, hard)
@@ -1012,7 +1012,7 @@ function FPVOsd:render()
 
     -- the middle is for things that must not be missed, and nothing else
     local function middle(text, y, size, bad)
-        put(text, cx - (glyphs and FPVGlyph.width(text, size) / 2 or #text * 4), y, size, bad)
+        put(text, cx - (glyphs and VFPVGlyph.width(text, size) / 2 or #text * 4), y, size, bad)
     end
     if noSignal then
         middle(T.sig <= 0 and "NO SIGNAL" or "SIGNAL WEAK", cy - boxH * 0.22, r, true)
@@ -1053,7 +1053,7 @@ function FPVOsd:render()
     self:sticks(cx, stickTop)
     local thrY = stickTop + 124
     local label = string.format("THR %d%%", T.thr)
-    local labelW = glyphs and FPVGlyph.width(label, r) or 70
+    local labelW = glyphs and VFPVGlyph.width(label, r) or 70
     put(label, cx - 170, thrY, r)
     self:bar(cx - 170 + labelW + 12, thrY + r * 0.3, 340 - labelW, math.max(6, r * 0.35),
             T.thr / 100, false)
@@ -1067,7 +1067,7 @@ function FPVOsd:render()
     -- The way back out, always on screen: F8 is the only key that puts the drone away.
     local modeName = T.angle == 2 and "3D" or (T.angle == 1 and "ANGLE" or "ACRO")
     local line = h - 38
-    if FPVDroneJ.keyboardMode() then
+    if VFPVDroneJ.keyboardMode() then
         -- The keys as they are bound now, not as they were when this was written.
         local function k(id, fallback)
             local n = fallback
@@ -1090,9 +1090,9 @@ function FPVOsd:render()
     -- Half an evening has gone to "that is still the old build": a fix gets made, installed and
     -- flown, and the flight is of the previous jar because the game was never restarted. The
     -- number changes with every commit, so one glance settles it.
-    self:text("v" .. tostring(FPVDroneJ.version()), 40, line)
+    self:text("v" .. tostring(VFPVDroneJ.version()), 40, line)
     -- The picture coming in through it, gone in under half a second.
-    local t = (getTimestampMs() - (feedFrom or 0)) / FPVOsd.FEED_MS
+    local t = (getTimestampMs() - (feedFrom or 0)) / VFPVOsd.FEED_MS
     if t >= 0 and t < 1 then self:static(w, h, (1 - t) * (1 - t)) end
 end
 
@@ -1100,8 +1100,8 @@ end
 --- the picture is not the drone's, then fading out in under half a second, so it reads as "on" and
 --- not as a fault (DVD 05.12.2026).
 --- Not random: the bars move with the clock, as the glass flash does, so a replay is the same.
-FPVOsd.FEED_MS = 450
-function FPVOsd:static(w, h, a)
+VFPVOsd.FEED_MS = 450
+function VFPVOsd:static(w, h, a)
     -- At full strength it covers the picture entirely: there is nothing behind it worth seeing.
     self:drawRect(0, 0, w, h, a, 0.06, 0.06, 0.06)
     local bar = math.max(2, math.floor(h / 160))
@@ -1127,43 +1127,43 @@ local function playerYawDegrees(p)
     return a
 end
 
-FPVDrone = FPVDrone or {}
+VFPVDrone = VFPVDrone or {}
 
 --- Into the goggles, from the key or from the transmitter's switch.
 ---
---- Which drone that is, is FPV_Thing.lua's to say.
-function FPVDrone.goOut()
+--- Which drone that is, is VFPV_Thing.lua's to say.
+function VFPVDrone.goOut()
     local p = getPlayer()
     -- A drone in the hands is the one meant (DVD 27.11.2026: with one lying connected, F8 sent
     -- that one up instead). flyThis lets go of the lying one and comes back here.
     -- A stale pick from a menu does not outrank the hand; once picked, the same one is not again.
-    local parked = ((FPVDroneJ.parkedAt and FPVDroneJ.parkedAt()) or "") ~= ""
-    local h = parked and p and FPVDrone.inHand and FPVDrone.inHand(p)
-    if h and (h:getModData().fpvId or "?") ~= FPVDrone.want and FPVDrone.flyThis then
-        FPVDrone.flyThis(h)
+    local parked = ((VFPVDroneJ.parkedAt and VFPVDroneJ.parkedAt()) or "") ~= ""
+    local h = parked and p and VFPVDrone.inHand and VFPVDrone.inHand(p)
+    if h and (h:getModData().fpvId or "?") ~= VFPVDrone.want and VFPVDrone.flyThis then
+        VFPVDrone.flyThis(h)
         return
     end
-    local ok, how = pcall(function() return p and FPVDrone.nextLaunch and FPVDrone.nextLaunch(p) end)
+    local ok, how = pcall(function() return p and VFPVDrone.nextLaunch and VFPVDrone.nextLaunch(p) end)
     if not ok then how = nil end
     local function go()
         local me = getPlayer()
-        if not me or FPVDroneJ.flying() then return end
-        FPVDrone.sendUp(me, playerYawDegrees(me), how)
+        if not me or VFPVDroneJ.flying() then return end
+        VFPVDrone.sendUp(me, playerYawDegrees(me), how)
     end
-    if FPVWear and FPVWear.out then FPVWear.out(go, how) else go() end
+    if VFPVWear and VFPVWear.out then VFPVWear.out(go, how) else go() end
 end
 
 --- What the key makes of the Payload. On the ground it is hung and taken off, and is never live; in
 --- the air it goes live and back to safe, and comes off only by being dropped. One round of
 --- three - off, hung, live, off - made a hung charge vanish in flight and come alive in the hand.
-function FPVDrone.nextPayload(now, inTheAir)
+function VFPVDrone.nextPayload(now, inTheAir)
     if now == 0 then return inTheAir and 0 or 1 end
     if inTheAir then return now == 1 and 2 or 1 end
     return 0
 end
 
 local function onKey(key)
-    if not FPVDroneJ then return end
+    if not VFPVDroneJ then return end
 
     -- The setup window first, and before the check below.
     --
@@ -1172,10 +1172,10 @@ local function onKey(key)
     -- that game F10 did nothing at all - no window, no message, nothing to tell the pilot why.
     -- Everything else here commands a drone and does need the addon.
     if key == keyFor("FPV Setup", Keyboard.KEY_F10) then
-        if FPVSetup and FPVSetup.toggle then
-            FPVSetup.toggle()
+        if VFPVSetup and VFPVSetup.toggle then
+            VFPVSetup.toggle()
         else
-            print("[FPVDrone] F10: the setup window is not loaded (FPV_Setup.lua), doing nothing")
+            print("[FPVDrone] F10: the setup window is not loaded (VFPV_Setup.lua), doing nothing")
         end
         return
     end
@@ -1185,8 +1185,8 @@ local function onKey(key)
     -- never there. Viewpoint keeps an addon switched off after its jar changes until it is
     -- accepted again, so after every build of ours this is exactly the state the game is in,
     -- and silence is the worst possible answer to it.
-    if not FPVDroneJ.ready() then
-        local why = getText("UI_FPV_NoAddon")
+    if not VFPVDroneJ.ready() then
+        local why = getText("UI_VFPV_NoAddon")
         print("[FPVDrone] " .. why)
         if HaloTextHelper and HaloTextHelper.addBadText then
             local p = getPlayer()
@@ -1195,27 +1195,27 @@ local function onKey(key)
         return
     end
     if key == keyFor("FPV Drone Out", Keyboard.KEY_X) then
-        if FPVDroneJ.flying() then
-            FPVDroneJ.land()
+        if VFPVDroneJ.flying() then
+            VFPVDroneJ.land()
         else
-            FPVDrone.goOut()
+            VFPVDrone.goOut()
         end
     elseif key == keyFor("FPV Arm", Keyboard.KEY_F9) then
-        FPVDroneJ.arm(T.armed ~= 1)
+        VFPVDroneJ.arm(T.armed ~= 1)
     elseif key == keyFor("FPV Collisions", Keyboard.KEY_F3) then
-        print("[FPVDrone] collision view: " .. tostring(FPVDebug.toggleHitboxes()))
+        print("[FPVDrone] collision view: " .. tostring(VFPVDebug.toggleHitboxes()))
     elseif key == keyFor("FPV Target", Keyboard.KEY_F4) then
-        FPVDroneJ.target()
-    elseif key == keyFor("FPV Fire", Keyboard.KEY_F) and FPVDroneJ.keyboardMode() then
-        FPVDroneJ.fire()
+        VFPVDroneJ.target()
+    elseif key == keyFor("FPV Fire", Keyboard.KEY_F) and VFPVDroneJ.keyboardMode() then
+        VFPVDroneJ.fire()
     elseif key == keyFor("FPV Drop", Keyboard.KEY_F5) then
-        FPVDroneJ.drop()
+        VFPVDroneJ.drop()
     elseif key == keyFor("FPV Beeper", 0) then
-        FPVDroneJ.beep()
+        VFPVDroneJ.beep()
     elseif key == keyFor("FPV Payload", 0) then
-        FPVDroneJ.payload(FPVDrone.nextPayload(T.payload or 0, FPVDroneJ.flying()))
+        VFPVDroneJ.payload(VFPVDrone.nextPayload(T.payload or 0, VFPVDroneJ.flying()))
     elseif key == keyFor("FPV Flight Mode", Keyboard.KEY_F7) then
-        FPVDroneJ.mode(T.angle ~= 1)
+        VFPVDroneJ.mode(T.angle ~= 1)
     end
 end
 
@@ -1251,23 +1251,23 @@ end
 --- Keys for the easy flight: W S ahead and back, A D aside, Space up, C down; the mouse or the
 --- arrows turn. The character hears none of them while it flies (fpvaddon.Hands).
 local clickWas, rightWas = false, false
-function FPVDrone.keyboardSticks()
+function VFPVDrone.keyboardSticks()
     -- The mouse turns it too, read in Java (Drone.mouseDX): Viewpoint holds the cursor in first person.
     local yaw = keyAxis(Keyboard.KEY_LEFT, Keyboard.KEY_RIGHT)
-    FPVDroneJ.keys(keyAxis(keyFor("FPV Down", Keyboard.KEY_LCONTROL), keyFor("FPV Up", Keyboard.KEY_SPACE)),
+    VFPVDroneJ.keys(keyAxis(keyFor("FPV Down", Keyboard.KEY_LCONTROL), keyFor("FPV Up", Keyboard.KEY_SPACE)),
                    keyAxis(keyFor("FPV Left", Keyboard.KEY_A), keyFor("FPV Right", Keyboard.KEY_D)),
                    keyAxis(keyFor("FPV Back", Keyboard.KEY_S), keyFor("FPV Forward", Keyboard.KEY_W)), yaw)
     -- The left button fires, on the press. Not with the setup window open: that click is for it.
     local click = false
     pcall(function() click = isMouseButtonDown(0) end)
-    if click and not clickWas and not (FPVSetup and FPVSetup.instance) then FPVDroneJ.fire() end
+    if click and not clickWas and not (VFPVSetup and VFPVSetup.instance) then VFPVDroneJ.fire() end
     clickWas = click
     -- The right button is the safety: on and off, under the same ten seconds and three metres as
     -- the switch on a radio (DVD 28.11.2026). Left still drops or primes.
     local right = false
     pcall(function() right = isMouseButtonDown(1) end)
-    if right and not rightWas and not (FPVSetup and FPVSetup.instance) and (T.payload or 0) > 0 then
-        FPVDroneJ.payload(T.payload == 2 and 1 or 2)
+    if right and not rightWas and not (VFPVSetup and VFPVSetup.instance) and (T.payload or 0) > 0 then
+        VFPVDroneJ.payload(T.payload == 2 and 1 or 2)
     end
     rightWas = right
 end
@@ -1278,15 +1278,15 @@ local wasCrashed = false
 
 
 --- Hand this client's own drone to the sound layer, and to the other players if there are any.
---- Everything about how it is actually heard lives in FPV_Sound.lua, which knows nothing about
+--- Everything about how it is actually heard lives in VFPV_Sound.lua, which knows nothing about
 --- whose drone it is - that is what makes other people's drones a matter of adding rows.
 local function soundTick(flying)
     local me = getPlayer()
     local owner = me and me:getUsername() or "me"
     if not flying then
-        FPVSound.gone(owner)
-        FPVNet.mine(nil)
-        FPVSound.sweep()
+        VFPVSound.gone(owner)
+        VFPVNet.mine(nil)
+        VFPVSound.sweep()
         wasCrashed = false
         return
     end
@@ -1294,21 +1294,21 @@ local function soundTick(flying)
     local s = {
         x = T.wx or 0, y = T.wy or 0, z = T.wlevel or 0,
         throttle = T.thr or 0, armed = T.armed == 1,
-        kind = FPVDrone.flyingType or "FPVBleatley",   -- its own motors: a whoop sounds like one
+        kind = VFPVDrone.flyingType or "VFPVBleatley",   -- its own motors: a whoop sounds like one
     }
-    FPVSound.seen(owner, s)
-    FPVNet.mine(s)
+    VFPVSound.seen(owner, s)
+    VFPVNet.mine(s)
 
     if T.crashed == 1 and not wasCrashed then
         wasCrashed = true
-        FPVSound.bang(s.x, s.y, s.z)
+        VFPVSound.bang(s.x, s.y, s.z)
         if isClient() then
-            sendClientCommand("FPVDrone", "bang", { x = s.x, y = s.y, z = s.z })
+            sendClientCommand("VFPVDrone", "bang", { x = s.x, y = s.y, z = s.z })
         end
     elseif T.crashed == 0 then
         wasCrashed = false
     end
-    FPVSound.sweep()
+    VFPVSound.sweep()
 end
 
 local function tryNum(f, fallback)
@@ -1343,7 +1343,7 @@ local function pushWind()
     if not deg then
         deg = tryNum(function() return cm:getWindAngleIntensity() * 360 end, 0)
     end
-    FPVDroneJ.wind(kph, deg)
+    VFPVDroneJ.wind(kph, deg)
 
     -- And the rest of the weather, which the pack and the airframe care about more than the
     -- pilot does: a cold pack is a small pack, and water in the motors ends the afternoon.
@@ -1354,7 +1354,7 @@ local function pushWind()
     -- Snow is dry until something melts it: it bounces off a cold frame, and only what lands on a
     -- motor is water. Taken for rain, two minutes of winter had the drone soaked through.
     if tryNum(function() return cm:getPrecipitationIsSnow() and 1 or 0 end, 0) == 1 then wet = wet * 0.2 end
-    FPVDroneJ.weather(temp, wet)
+    VFPVDroneJ.weather(temp, wet)
 end
 
 --- Does this square stop a drone flying at `high` metres above its floor?
@@ -1508,7 +1508,7 @@ end
 --- A table's top is floor from above and a low ceiling from under, and only its edge is a wall.
 --- All of it used to be wall, for a hand over the top and a hand under it, so coming down on a
 --- table was being pushed off it.
-function FPVDrone.furnitureAt(sq, ax, ay)
+function VFPVDrone.furnitureAt(sq, ax, ay)
     if not sq or tryNum(function() return sq:isSolidTrans() and 1 or 0 end, 0) ~= 1 then return nil end
     if chairOn(sq) then
         if ax > 0.2 and ax < 0.8 and ay > 0.2 and ay < 0.8 then return 0.45, true end
@@ -1648,7 +1648,7 @@ local function pushLinkPath()
     local px, py, pz = me:getX(), me:getY(), me:getZ()
     local dx, dy, dz = (T.wx or px) - px, (T.wy or py) - py, (T.wlevel or pz) - pz
     local far = math.sqrt(dx * dx + dy * dy)
-    if far < 1 then FPVDroneJ.linkFacts("") return end
+    if far < 1 then VFPVDroneJ.linkFacts("") return end
 
     local steps = math.min(LINK_STEPS, math.max(1, math.ceil(far)))
     local out, n = {}, 0
@@ -1665,7 +1665,7 @@ local function pushLinkPath()
             was = sq
         end
     end
-    FPVDroneJ.linkFacts(table.concat(out))
+    VFPVDroneJ.linkFacts(table.concat(out))
 end
 
 --- Walls, windows and trees around the drone. The game thread is the one allowed to ask the
@@ -1686,7 +1686,7 @@ end
 --- The steps end at the slab and not above it, so the last of them leaves the drone a hand
 --- under the landing's floor, on the storey below, with the landing for a ceiling.
 local offStairs = -9999
-function FPVDrone.isLanding(me, slab, msSinceStairs)
+function VFPVDrone.isLanding(me, slab, msSinceStairs)
     return msSinceStairs < 500 and me < slab and slab - me <= 0.45
 end
 
@@ -1737,7 +1737,7 @@ local function pushLevels()
             or (not outside(under) and outside(over)))
     local me = droneHeightM()
     local slab = (lvl + 1) * STOREY
-    local landing = roofed and FPVDrone.isLanding(me, slab, getTimestampMs() - offStairs)
+    local landing = roofed and VFPVDrone.isLanding(me, slab, getTimestampMs() - offStairs)
     -- Furniture under the drone or over it. A frame with a window in it is see-through and solid
     -- too, and is nothing to land on.
     local tx, ty = math.max(0, math.min(0.999, T.wx - ix)), math.max(0, math.min(0.999, T.wy - iy))
@@ -1746,13 +1746,13 @@ local function pushLevels()
             or hasWindowBetween(under, cell:getGridSquare(ix, iy + 1, lvl))
             or hasWindowBetween(under, cell:getGridSquare(ix - 1, iy, lvl))
             or hasWindowBetween(under, cell:getGridSquare(ix + 1, iy, lvl))) then
-        top, room = FPVDrone.furnitureAt(under, tx, ty)
+        top, room = VFPVDrone.furnitureAt(under, tx, ty)
     end
     local ceilingM = roofed and not landing and slab or 9999
     if top and room and me < lvl * STOREY + top - 0.12 then
         ceilingM = math.min(ceilingM, lvl * STOREY + top - 0.06)
     end
-    FPVDroneJ.ceiling(ceilingM)
+    VFPVDroneJ.ceiling(ceilingM)
 
     local floored = under ~= nil
             and tryNum(function() return under:hasFloor() and 1 or 0 end, 0) == 1
@@ -1801,7 +1801,7 @@ local function pushLevels()
         floorM = math.max(floorM, step)
         if me - step < 1.2 then offStairs = getTimestampMs() end
     end
-    FPVDroneJ.floorAt(floorM)
+    VFPVDroneJ.floorAt(floorM)
 end
 
 --- How deep the snow lies on a square, in metres, as it is drawn.
@@ -1809,7 +1809,7 @@ end
 --- Deep Snow knows, when it is there: it stretches what Viewpoint draws and remembers where it has
 --- been trodden. Without it the game says how much has fallen and Viewpoint draws half a metre of
 --- it at the most, by this same curve (DS_Math.lua, which has it from Viewpoint).
-function FPVDrone.snowAt(sq, x, y)
+function VFPVDrone.snowAt(sq, x, y)
     if not sq or sq:getZ() ~= 0 or not sq:isOutside() then return 0 end
     if DeepSnowJ and DeepSnowJ.groundDepth then
         local share = DeepSnowJ.trailMult and DeepSnowJ.trailMult(x, y) or 1
@@ -1822,7 +1822,7 @@ function FPVDrone.snowAt(sq, x, y)
 end
 
 --- How near a fire a drone is, 0 to 1: two squares off and a storey over it there is nothing to feel.
-function FPVDrone.fireAt(cell, x, y, level)
+function VFPVDrone.fireAt(cell, x, y, level)
     local l = math.floor(level)
     local near = 0
     for dx = -2, 2 do
@@ -1838,15 +1838,15 @@ function FPVDrone.fireAt(cell, x, y, level)
 end
 
 local function pushFire()
-    FPVDroneJ.fire(tryNum(function() return FPVDrone.fireAt(getCell(), T.wx, T.wy, T.wlevel) end, 0))
+    VFPVDroneJ.fire(tryNum(function() return VFPVDrone.fireAt(getCell(), T.wx, T.wy, T.wlevel) end, 0))
 end
 
 local function pushSnow()
     local x, y = math.floor(T.wx), math.floor(T.wy)
     local sq = getCell():getGridSquare(x, y, math.floor(T.wlevel))
-    FPVDroneJ.snow(tryNum(function() return FPVDrone.snowAt(sq, x, y) end, 0))
+    VFPVDroneJ.snow(tryNum(function() return VFPVDrone.snowAt(sq, x, y) end, 0))
     -- And what it leaves behind: the mark of something that fell there, in Deep Snow's own paths.
-    for tx, ty in string.gmatch(FPVDroneJ.snowTracks() or "", "(-?%d+),(-?%d+);") do
+    for tx, ty in string.gmatch(VFPVDroneJ.snowTracks() or "", "(-?%d+),(-?%d+);") do
         if DeepSnowTrails and DeepSnowTrails.pack then
             DeepSnowTrails.pack(tonumber(tx), tonumber(ty), 1)
         end
@@ -1861,7 +1861,7 @@ end
 --- mass; a script without one has its extents. Both are in every vehicle script, a mod's as
 --- much as the game's, so a car from any mod is a box here too (DVD 27.11.2026).
 local carAt, carAhead
-function FPVDrone.carFacts(v)
+function VFPVDrone.carFacts(v)
     carAt = carAt or Vector3f.new()
     carAhead = carAhead or Vector3f.new()
     local s = v:getScript()
@@ -1898,18 +1898,18 @@ local function pushCars()
             local v = sq and sq:getVehicleContainer()
             if v and not seen[v] then
                 seen[v] = true
-                local ok, line = pcall(FPVDrone.carFacts, v)
+                local ok, line = pcall(VFPVDrone.carFacts, v)
                 if ok and line then out[#out + 1] = line end
             end
         end
     end
-    FPVDroneJ.cars(table.concat(out, ";"))
+    VFPVDroneJ.cars(table.concat(out, ";"))
 end
 
 --- How much world is left ahead of the drone, away from the pilot: 1, or the first of 16, 36 and
 --- 64 squares out where the game has no square, over 64 (DVD 04.12.2026: Viewpoint's terrain knew
 --- nothing 16 squares out and the link sat at 25 % next to the pilot). The link fades to it.
-function FPVDrone.worldAhead(cell, p, wx, wy)
+function VFPVDrone.worldAhead(cell, p, wx, wy)
     if not (cell and p and wx) then return 1 end
     local dx, dy = wx - p:getX(), wy - p:getY()
     local len = math.sqrt(dx * dx + dy * dy)
@@ -1973,18 +1973,18 @@ local function pushSolidMap()
             e = e + 2
         end
     end
-    FPVDroneJ.worldFacts(ix, iy, table.concat(squares), table.concat(tops, ","),
+    VFPVDroneJ.worldFacts(ix, iy, table.concat(squares), table.concat(tops, ","),
             table.concat(edges))
-    FPVDroneJ.worldAhead(FPVDrone.worldAhead(cell, getPlayer(), T.wx, T.wy))
+    VFPVDroneJ.worldAhead(VFPVDrone.worldAhead(cell, getPlayer(), T.wx, T.wy))
 
     -- Glass gives way to something arriving fast enough. The flight model has decided that, and
     -- names the pane: a square, which of its sides, and the storey. Nothing to search for. The
     -- storey below is tried because a drone a few centimetres over the floor line is on the
     -- storey above the window it is going through.
-    for px, py, side, pl in string.gmatch(FPVDroneJ.smashedPanes() or "",
+    for px, py, side, pl in string.gmatch(VFPVDroneJ.smashedPanes() or "",
             "(-?%d+),(-?%d+),(%d),(-?%d+);") do
         px, py, side, pl = tonumber(px), tonumber(py), tonumber(side), tonumber(pl)
-        FPVSound.glass(T.wx or 0, T.wy or 0, T.wlevel or 0)
+        VFPVSound.glass(T.wx or 0, T.wy or 0, T.wlevel or 0)
         local ox, oy = px, py
         if side == 0 then oy = py - 1 else ox = px - 1 end
         local window, pane
@@ -2034,11 +2034,11 @@ local function pushSolidMap()
     -- Under a roof there is no weather wind, so the flight model is told where it is.
     local here = cell:getGridSquare(ix, iy, lvl)
     local outside = here == nil or tryNum(function() return here:isOutside() and 1 or 0 end, 1) == 1
-    FPVDroneJ.indoors(not outside)
+    VFPVDroneJ.indoors(not outside)
 end
 
 local function saveCalibrationIfFresh()
-    local text = FPVDroneJ.takeCalibration()
+    local text = VFPVDroneJ.takeCalibration()
     if not text or text == "" then return end
     local w = getFileWriter("fpv-radio.cfg", true, false)
     if not w then return end
@@ -2056,7 +2056,7 @@ local function loadCalibration()
         line = r:readLine()
     end
     r:close()
-    if text ~= "" then FPVDroneJ.loadCalibration(text) end
+    if text ~= "" then VFPVDroneJ.loadCalibration(text) end
 end
 
 local slowTick = 0
@@ -2071,60 +2071,60 @@ local function cameraKeys()
     camTick = 0
     local tilt = keyAxis(Keyboard.KEY_DOWN, Keyboard.KEY_UP)
     local fov = keyAxis(Keyboard.KEY_LEFT, Keyboard.KEY_RIGHT)
-    if tilt ~= 0 or fov ~= 0 then FPVDroneJ.tweakCamera(tilt, fov) end
+    if tilt ~= 0 or fov ~= 0 then VFPVDroneJ.tweakCamera(tilt, fov) end
 end
 
 local function onTick()
-    if not FPVDroneJ or not FPVDroneJ.ready() then return end
+    if not VFPVDroneJ or not VFPVDroneJ.ready() then return end
 
     saveCalibrationIfFresh()
-    pcall(soundTick, FPVDroneJ.flying())   -- a sound that will not play must not stop the OSD
+    pcall(soundTick, VFPVDroneJ.flying())   -- a sound that will not play must not stop the OSD
 
     -- Always: the drone can be sent up by a switch on the radio, and that needs to know where
     -- the pilot is standing before it happens.
     local p = getPlayer()
-    if p then FPVDroneJ.pilot(p:getX(), p:getY(), p:getZ(), playerYawDegrees(p)) end
+    if p then VFPVDroneJ.pilot(p:getX(), p:getY(), p:getZ(), playerYawDegrees(p)) end
 
-    if FPVDroneJ.takeAsked() == true and not FPVDroneJ.flying() then FPVDrone.goOut() end
+    if VFPVDroneJ.takeAsked() == true and not VFPVDroneJ.flying() then VFPVDrone.goOut() end
 
     -- The drone lying on the floor, whoever put it there - a key, a switch on the transmitter,
     -- or the bench. One place, so the two paths cannot drift apart again.
-    pcall(FPVDrone.syncParked)
+    pcall(VFPVDrone.syncParked)
 
     -- Flying on the keyboard, WASD is the drone's and not the character's (DVD 27.11.2026: the
     -- character walked off while the drone was flown). fpvaddon.Hands meant to do this and is not
     -- reached in this build of the game; the game's own "do not move" is.
-    local hold = FPVDroneJ.flying() and FPVDroneJ.keyboardMode()
-    if p and hold ~= (FPVDrone.heldStill or false) then
+    local hold = VFPVDroneJ.flying() and VFPVDroneJ.keyboardMode()
+    if p and hold ~= (VFPVDrone.heldStill or false) then
         pcall(function() p:setBlockMovement(hold) p:setIgnoreMovement(hold) end)
-        FPVDrone.heldStill = hold
+        VFPVDrone.heldStill = hold
         -- And the way it faced: the mouse is the drone's now, and turned the character as well
         -- (DVD 28.11.2026: it leaned off at an angle while the drone was steered).
-        FPVDrone.facing = nil
-        if hold then pcall(function() local f = p:getForwardDirection() FPVDrone.facing = { f:getX(), f:getY() } end) end
+        VFPVDrone.facing = nil
+        if hold then pcall(function() local f = p:getForwardDirection() VFPVDrone.facing = { f:getX(), f:getY() } end) end
     end
-    if p and hold and FPVDrone.facing then
-        pcall(function() p:setForwardDirection(FPVDrone.facing[1], FPVDrone.facing[2]) end)
+    if p and hold and VFPVDrone.facing then
+        pcall(function() p:setForwardDirection(VFPVDrone.facing[1], VFPVDrone.facing[2]) end)
     end
 
     radioTick = radioTick + 1
-    if p and radioTick >= 60 and FPVDrone.radioTip then
+    if p and radioTick >= 60 and VFPVDrone.radioTip then
         radioTick = 0
-        pcall(FPVDrone.radioTip, p)
+        pcall(VFPVDrone.radioTip, p)
     end
 
-    if not FPVDroneJ.flying() then return end
+    if not VFPVDroneJ.flying() then return end
 
     slowTick = slowTick + 1
     if slowTick >= 20 then
         slowTick = 0
-        pcall(FPVDrone.keepCamera, p)
+        pcall(VFPVDrone.keepCamera, p)
         pcall(pushWind)
         pcall(pushLinkPath)
         pcall(function()
             local sq = getCell():getGridSquare(math.floor(T.wx), math.floor(T.wy), math.floor(T.wlevel))
                     or p:getCurrentSquare()
-            FPVDroneJ.modelLight(sq:getLightLevel(0))
+            VFPVDroneJ.modelLight(sq:getLightLevel(0))
         end)
     end
     pcall(pushSolidMap)
@@ -2133,8 +2133,8 @@ local function onTick()
     if T.wx then pcall(pushSnow) end
     if T.wx then pcall(pushCars) end
 
-    if FPVDroneJ.keyboardMode() then
-        FPVDrone.keyboardSticks()
+    if VFPVDroneJ.keyboardMode() then
+        VFPVDrone.keyboardSticks()
     else
         mouseSeen = false
         cameraKeys()
@@ -2148,14 +2148,14 @@ local function onTick()
         -- well past a hundred. Four to twenty eight squares was far too polite: a drone
         -- thrashing overhead has to pull a street towards it, and going quiet has to be worth
         -- something. Idling is still nearly silent, which is the whole trade.
-        FPVDrone.motorNoise(T.wx or 0, T.wy or 0, T.wlevel or 0, T.thr)
+        VFPVDrone.motorNoise(T.wx or 0, T.wy or 0, T.wlevel or 0, T.thr)
     end
 end
 
 --- Five motors' worth of noise, as far as the throttle says: zombies come to it, animals run from it.
 --- The plain addSound is heard by zombies only. The game's longest one has "it stresses animals" as
 --- its last word; the rest of it is what addSound itself passes. Wild ones hear it three times as far.
-function FPVDrone.motorNoise(x, y, level, thr)
+function VFPVDrone.motorNoise(x, y, level, thr)
     local radius = math.floor(6 + 40 * thr / 100)
     x, y, level = math.floor(x), math.floor(y), math.floor(level)
     local ok = pcall(function()
@@ -2168,11 +2168,11 @@ function FPVDrone.motorNoise(x, y, level, thr)
 end
 
 local function onStart()
-    if not FPVDroneJ then
+    if not VFPVDroneJ then
         print("[FPVDrone] the Java side is missing: is ZombieBuddy on and the mod approved?")
         return
     end
-    osd = FPVOsd:new()
+    osd = VFPVOsd:new()
     osd:initialise()
     osd:instantiate()
     osd:addToUIManager()
@@ -2186,7 +2186,7 @@ local function onStart()
     end
     osd:setVisible(true)
     pcall(loadCalibration)
-    print("[FPVDrone] OSD ready, build " .. tostring(FPVDroneJ.version()))
+    print("[FPVDrone] OSD ready, build " .. tostring(VFPVDroneJ.version()))
 end
 
 -- The game draws gamepad hints ("Y Inventory", "X Interact") because the radio looks like a
@@ -2194,11 +2194,11 @@ end
 if ISButtonPrompt then
     local originalPrerender = ISButtonPrompt.prerender
     function ISButtonPrompt:prerender()
-        if FPVDroneJ and FPVDroneJ.ready() and FPVDroneJ.flying() then return end
+        if VFPVDroneJ and VFPVDroneJ.ready() and VFPVDroneJ.flying() then return end
         return originalPrerender(self)
     end
 end
 
-FPVHook.on("OnGameStart", "FPV_OSD.OnGameStart", onStart)
-FPVHook.on("OnKeyPressed", "FPV_OSD.OnKeyPressed", onKey)
-FPVHook.on("OnTick", "FPV_OSD.OnTick", onTick)
+VFPVHook.on("OnGameStart", "VFPV_OSD.OnGameStart", onStart)
+VFPVHook.on("OnKeyPressed", "VFPV_OSD.OnKeyPressed", onKey)
+VFPVHook.on("OnTick", "VFPV_OSD.OnTick", onTick)

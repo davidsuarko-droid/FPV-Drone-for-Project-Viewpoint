@@ -1,19 +1,19 @@
 <?xml version="1.0" encoding="utf-8"?>
 <fileGuidTable>
 	<files>
-		<path>media/clothing/clothingItems/FPV_Goggles_Open.xml</path>
+		<path>media/clothing/clothingItems/VFPV_Goggles_Open.xml</path>
 		<guid>ec057ccb-d40f-560f-a342-63e39732f976</guid>
 	</files>
 	<files>
-		<path>media/clothing/clothingItems/FPV_Goggles_Down.xml</path>
+		<path>media/clothing/clothingItems/VFPV_Goggles_Down.xml</path>
 		<guid>6d6c3524-9f4c-5346-a179-99977b0ee7c1</guid>
 	</files>
 	<files>
-		<path>media/clothing/clothingItems/FPV_Controller_Strap.xml</path>
+		<path>media/clothing/clothingItems/VFPV_Controller_Strap.xml</path>
 		<guid>b9c6a1d2-b89d-5a7d-ad97-2346049d150b</guid>
 	</files>
 	<files>
-		<path>media/clothing/clothingItems/FPV_Controller_Held.xml</path>
+		<path>media/clothing/clothingItems/VFPV_Controller_Held.xml</path>
 		<guid>a082d297-7ac1-5b7a-81bc-96cfb4c48595</guid>
 	</files>
 </fileGuidTable>

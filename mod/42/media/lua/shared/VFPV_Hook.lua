@@ -16,14 +16,14 @@
      game once, and calls whatever was last given under that name - the newest code.
 ]]
 
-FPVHook = FPVHook or { fn = {}, added = {} }
+VFPVHook = VFPVHook or { fn = {}, added = {} }
 
 --- The right-click menus: what the mod puts in one goes to its top. Added after the game's own,
 --- under all of them, it was lost (DVD 06.12.2026: "Подключить" and the pack, too far down).
 local MENUS = { OnFillInventoryObjectContextMenu = true, OnFillWorldObjectContextMenu = true }
 
 --- Options past the first `from` to the top of the menu, in the order they were added.
-function FPVHook.lift(context, from)
+function VFPVHook.lift(context, from)
     local opts = context and context.options
     if type(opts) ~= "table" or #opts <= from then return end
     local moved = {}
@@ -32,18 +32,18 @@ function FPVHook.lift(context, from)
     for i, o in ipairs(moved) do o.id = i opts[i] = o end
 end
 
-function FPVHook.on(event, name, f)
-    FPVHook.fn[name] = f
-    if FPVHook.added[name] then return end
-    FPVHook.added[name] = true
+function VFPVHook.on(event, name, f)
+    VFPVHook.fn[name] = f
+    if VFPVHook.added[name] then return end
+    VFPVHook.added[name] = true
     if not MENUS[event] then
-        Events[event].Add(function(...) return FPVHook.fn[name](...) end)
+        Events[event].Add(function(...) return VFPVHook.fn[name](...) end)
         return
     end
     Events[event].Add(function(playerNum, context, ...)
         local from = context and type(context.options) == "table" and #context.options or 0
-        local r = FPVHook.fn[name](playerNum, context, ...)
-        pcall(FPVHook.lift, context, from)
+        local r = VFPVHook.fn[name](playerNum, context, ...)
+        pcall(VFPVHook.lift, context, from)
         return r
     end)
 end

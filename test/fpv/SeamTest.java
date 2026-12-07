@@ -37,10 +37,10 @@ import java.util.regex.Pattern;
  * Nothing here tests behaviour. It tests the two agreements that the two languages have to keep
  * and that neither compiler can see, both of which have now been broken in play:
  *
- *  - every method Lua calls on FPVDroneJ exists on Main. Add one to Drone and forget the wrapper
+ *  - every method Lua calls on VFPVDroneJ exists on Main. Add one to Drone and forget the wrapper
  *    and Lua says "tried to call nil" sixty times a second - which is three thousand lines in a
  *    console log and a mod that silently stops seeing walls;
- *  - the telemetry line has exactly as many values as FPV_OSD.lua has names for. The line is
+ *  - the telemetry line has exactly as many values as VFPV_OSD.lua has names for. The line is
  *    positional, so one extra value in Java without the matching name in Lua does not fail: it
  *    quietly shifts every field after it, and the pilot gets a battery reading that is really
  *    the wind speed.
@@ -189,11 +189,11 @@ public final class SeamTest {
      * and the suite stays green.
      *
      * This was found by an audit of the project, not by anything failing - which is the point.
-     * It reads the numbers out of the two functions in FPV_OSD.lua that build these bytes and
+     * It reads the numbers out of the two functions in VFPV_OSD.lua that build these bytes and
      * compares them with the constants, so neither side can be renumbered alone.
      */
     private static void theBitsMeanTheSameOnBothSides(Path lua) throws IOException {
-        String src = Files.readString(lua.resolve(Path.of("client", "FPV_OSD.lua")));
+        String src = Files.readString(lua.resolve(Path.of("client", "VFPV_OSD.lua")));
 
         check("the edge bits Lua sets are the ones WorldRules reads",
                 addendsOf(src, "edgeFacts").equals(Set.of(
@@ -230,11 +230,11 @@ public final class SeamTest {
                 add(tags, s, "tags\\[([\\w:]+)\\]");
             }
         }
-        String recipes = Files.readString(media.resolve(Path.of("scripts", "FPVDrone_recipes.txt")));
-        String loot = Files.readString(lua.resolve(Path.of("server", "Items", "FPV_Distributions.lua")));
+        String recipes = Files.readString(media.resolve(Path.of("scripts", "VFPVDrone_recipes.txt")));
+        String loot = Files.readString(lua.resolve(Path.of("server", "Items", "VFPV_Distributions.lua")));
         Set<String> named = new LinkedHashSet<>(), wanted = new LinkedHashSet<>(), crafts = new LinkedHashSet<>();
         add(named, recipes, "Base\\.(\\w+)");
-        add(named, loot, "\\b(FPV\\w+) = [\\d.]+");
+        add(named, loot, "\\b(VFPV\\w+) = [\\d.]+");
         add(wanted, recipes, "tags\\[([\\w:]+)\\]");
         add(crafts, recipes, "craftRecipe (\\w+)");
         List<String> gone = new ArrayList<>();
@@ -291,14 +291,14 @@ public final class SeamTest {
         check("the Delivery's frame takes a lunchbox, and only an empty one", boxes == 1 && empty);
         // The drone pilot (DVD 06.12.2026): knows the whoops, the 5", radio and goggles without a
         // magazine, not the Delivery; registered under the name its script gives it.
-        String prof = Files.readString(Path.of("mod", "42", "media", "scripts", "FPVDrone_profession.txt"));
+        String prof = Files.readString(Path.of("mod", "42", "media", "scripts", "VFPVDrone_profession.txt"));
         java.util.regex.Matcher g = java.util.regex.Pattern.compile("GrantedRecipes = ([^,]+),").matcher(prof);
         List<String> granted = g.find() ? List.of(g.group(1).split(";")) : List.of();
         String reg = Files.readString(Path.of("mod", "42", "media", "registries.lua"));
         check("the drone pilot knows the whoops, the 5\", radio and goggles, not the Delivery, and is registered",
                 !granted.isEmpty() && crafts.containsAll(granted)
-                && granted.containsAll(List.of("MakeFPVController", "MakeFPVGoggles", "AssembleFPVBleatley", "AssembleFPVTablas"))
-                && !granted.contains("AssembleFPVDelivery7")
+                && granted.containsAll(List.of("MakeVFPVController", "MakeVFPVGoggles", "AssembleVFPVBleatley", "AssembleVFPVTablas"))
+                && !granted.contains("AssembleVFPVDelivery7")
                 && reg.contains("\"fpvdrone:dronepilot\"") && prof.contains("CharacterProfession = fpvdrone:dronepilot,"));
         // And has the Electricity to make all of it from the start (DVD 06.12.2026: 3, for the 5").
         java.util.regex.Matcher el = java.util.regex.Pattern.compile("XPBoosts = Electricity=(\\d+),").matcher(prof);
@@ -326,7 +326,7 @@ public final class SeamTest {
             if (!need.find() || !self.find() || Integer.parseInt(self.group(1)) <= Integer.parseInt(need.group(1))) { steps.add("levels " + r.group(1)); continue; }
             asks.put(r.group(1), Integer.parseInt(need.group(1)));
         }
-        Map<String, Integer> top = Map.of("FPVMagazine", 1, "FPVMagazineAdvanced", 3, "FPVMagazineSecret", 5);
+        Map<String, Integer> top = Map.of("VFPVMagazine", 1, "VFPVMagazineAdvanced", 3, "VFPVMagazineSecret", 5);
         for (Map.Entry<String, Integer> mag : top.entrySet()) {
             java.util.regex.Matcher t = java.util.regex.Pattern.compile("(?s)item " + mag.getKey() + "\\s*\\{[^}]*?LearnedRecipes = ([\\w;]+),").matcher(ours);
             if (!t.find()) { steps.add("no magazine " + mag.getKey()); continue; }
@@ -335,9 +335,9 @@ public final class SeamTest {
         check(asks.size() + " crafts ask a level and come on their own higher up, no magazine above its step" + (steps.isEmpty() ? "" : " - " + steps),
                 steps.isEmpty() && asks.size() >= 15);
         // The bench's kits hand out things there are.
-        String craft = Files.readString(lua.resolve(Path.of("shared", "FPV_Craft.lua")));
+        String craft = Files.readString(lua.resolve(Path.of("shared", "VFPV_Craft.lua")));
         Set<String> kit = new LinkedHashSet<>();
-        add(kit, craft.substring(craft.indexOf("FPVCraft.KITS = {"), craft.indexOf("function FPVCraft.giveKit")), "\"(\\w+)\"");
+        add(kit, craft.substring(craft.indexOf("VFPVCraft.KITS = {"), craft.indexOf("function VFPVCraft.giveKit")), "\"(\\w+)\"");
         List<String> noSuch = new ArrayList<>();
         for (String k : kit) if (!items.contains(k)) noSuch.add(k);
         check(kit.size() + " things the crafting kits hand out are there" + (noSuch.isEmpty() ? "" : " - NO SUCH " + noSuch), noSuch.isEmpty() && kit.size() >= 20);
@@ -345,7 +345,7 @@ public final class SeamTest {
 
     /** An alarm rang for nobody: there is no sound by that name, and the game does not say so. */
     private static void theGameHasWhatTheBoomsName(Path scripts, Path lua) throws Exception {
-        String boom = Files.readString(lua.resolve(Path.of("shared", "FPV_Boom.lua")));
+        String boom = Files.readString(lua.resolve(Path.of("shared", "VFPV_Boom.lua")));
         Set<String> items = new LinkedHashSet<>(), rings = new LinkedHashSet<>(), has = new LinkedHashSet<>();
         add(items, boom, "item = \"Base\\.(\\w+)\"");
         add(items, boom, "thing = \"Base\\.(\\w+)\"");
@@ -393,7 +393,7 @@ public final class SeamTest {
         }
         Set<String> used = new LinkedHashSet<>();
         add(used, scripts, "StaticModel = (\\w+)");
-        add(used, Files.readString(media.resolve(Path.of("lua", "shared", "FPV_BackData.lua"))), "model = \"(\\w+)\"");
+        add(used, Files.readString(media.resolve(Path.of("lua", "shared", "VFPV_BackData.lua"))), "model = \"(\\w+)\"");
         for (String n : used) { seen++; if (!models.contains(n)) missing.add("model " + n); }
         Set<String> worn = new LinkedHashSet<>();
         add(worn, scripts, "ClothingItem = (\\w+)");
@@ -406,13 +406,13 @@ public final class SeamTest {
             for (String d : drawn) { seen++; if (!have.contains(d.replace('\\', '/').toLowerCase())) missing.add(d); }
         }
         Set<String> lua = new LinkedHashSet<>();
-        add(lua, read(Path.of("mod", "42", "media", "lua")), "Base\\.(FPV\\w+)");
-        for (String n : lua) { seen++; if (!items.contains(n) && !n.startsWith("FPVBack") ) missing.add("item " + n); }
+        add(lua, read(Path.of("mod", "42", "media", "lua")), "Base\\.(VFPV\\w+)");
+        for (String n : lua) { seen++; if (!items.contains(n) && !n.startsWith("VFPVBack") ) missing.add("item " + n); }
         Set<String> sounds = new LinkedHashSet<>(), clips = new LinkedHashSet<>(), played = new LinkedHashSet<>();
         add(sounds, scripts, "\\bsound (\\w+)");
         add(clips, scripts, "file = media/([^,\\s]+),");
         for (String n : clips) { seen++; if (!have.contains(n.toLowerCase())) missing.add(n); }
-        add(played, Files.readString(media.resolve(Path.of("lua", "client", "FPV_Sound.lua"))), "\"(FPVDrone\\w+)\"");
+        add(played, Files.readString(media.resolve(Path.of("lua", "client", "VFPV_Sound.lua"))), "\"(VFPVDrone\\w+)\"");
         for (String n : played) { seen++; if (!sounds.contains(n)) missing.add("sound " + n); }
         // The game loads no animation without a mesh, a material and bones: tools/anim_mesh.py.
         List<String> bare = new ArrayList<>();
@@ -425,13 +425,13 @@ public final class SeamTest {
             }
         }
         check(anims + " animations have the mesh the game asks for" + (bare.isEmpty() ? "" : " - BARE " + bare), bare.isEmpty() && anims >= 32);   // 32 since lying down went (DVD 27.11.2026)
-        // The Looks menu's colours (DVD 28.11.2026): FPVDrone.dress and FPV_Wear ask for <model>_p<prop>_m<motor>,
+        // The Looks menu's colours (DVD 28.11.2026): VFPVDrone.dress and VFPV_Wear ask for <model>_p<prop>_m<motor>,
         // tools/looks.py writes them; every drone model and every one on a bag, in all 49.
-        String thing = Files.readString(media.resolve(Path.of("lua", "client", "FPV_Thing.lua")));
+        String thing = Files.readString(media.resolve(Path.of("lua", "client", "VFPV_Thing.lua")));
         Set<String> drones = new LinkedHashSet<>(), painted = new LinkedHashSet<>();
-        add(drones, thing.substring(thing.indexOf("local LOOKS"), thing.indexOf("function FPVDrone.look")), "= \"(FPV\\w+)\"");
+        add(drones, thing.substring(thing.indexOf("local LOOKS"), thing.indexOf("function VFPVDrone.look")), "= \"(VFPV\\w+)\"");
         for (String d : drones) { painted.add(d + "Parked"); painted.add(d + "Held"); }
-        add(painted, Files.readString(media.resolve(Path.of("lua", "shared", "FPV_BackData.lua"))), "model = \"(\\w+)\"");
+        add(painted, Files.readString(media.resolve(Path.of("lua", "shared", "VFPV_BackData.lua"))), "model = \"(\\w+)\"");
         String[] colours = { "black", "grey", "white", "blue", "green", "red", "orange" };
         int tails = 0;
         for (String n : painted)
@@ -442,7 +442,7 @@ public final class SeamTest {
         // A Delivery in a blue or pink lunchbox (DVD 06.12.2026): <model>_b<body>, then the 49 again.
         int boxes = 0;
         for (String d : drones) {
-            if (!d.startsWith("FPVDelivery7")) continue;
+            if (!d.startsWith("VFPVDelivery7")) continue;
             for (String where : new String[] { "Parked", "Held" })
                 for (String b : new String[] { "_bblue", "_bpink" }) {
                     String n = d + where + b;
@@ -461,7 +461,7 @@ public final class SeamTest {
     /** Every `f = f + N` inside one Lua function, as numbers. */
     private static Set<Integer> addendsOf(String src, String function) {
         int from = src.indexOf("function " + function + "(");
-        check("FPV_OSD.lua still has " + function, from >= 0);
+        check("VFPV_OSD.lua still has " + function, from >= 0);
         if (from < 0) return Set.of();
         // To the next top level `end` of that function: it is the first line that is exactly
         // "end", because everything inside it is indented.
@@ -475,22 +475,22 @@ public final class SeamTest {
 
     private static void everyCallHasAWrapper(Path lua) throws IOException {
         Set<String> wanted = new LinkedHashSet<>();
-        Matcher m = Pattern.compile("FPVDroneJ\\.(\\w+)\\s*\\(").matcher(read(lua));
+        Matcher m = Pattern.compile("VFPVDroneJ\\.(\\w+)\\s*\\(").matcher(read(lua));
         while (m.find()) wanted.add(m.group(1));
-        check("Lua calls something on FPVDroneJ at all", !wanted.isEmpty());
+        check("Lua calls something on VFPVDroneJ at all", !wanted.isEmpty());
 
         Set<String> have = new LinkedHashSet<>();
         for (Method method : Main.class.getDeclaredMethods()) have.add(method.getName());
         List<String> missing = new ArrayList<>();
         for (String name : wanted) if (!have.contains(name)) missing.add(name);
-        check(wanted.size() + " calls on FPVDroneJ, all of them wrappers on Main"
+        check(wanted.size() + " calls on VFPVDroneJ, all of them wrappers on Main"
                 + (missing.isEmpty() ? "" : " - MISSING " + missing), missing.isEmpty());
     }
 
     private static void telemetryMatchesTheFieldList(Path lua) throws IOException {
-        String src = Files.readString(lua.resolve("client").resolve("FPV_OSD.lua"));
+        String src = Files.readString(lua.resolve("client").resolve("VFPV_OSD.lua"));
         Matcher m = Pattern.compile("local FIELDS = \\{(.*?)\\}", Pattern.DOTALL).matcher(src);
-        check("FPV_OSD.lua has a FIELDS list", m.find());
+        check("VFPV_OSD.lua has a FIELDS list", m.find());
         int names = 0;
         Matcher one = Pattern.compile("\"(\\w+)\"").matcher(m.group(1));
         while (one.find()) names++;
@@ -653,8 +653,8 @@ public final class SeamTest {
     }
 
     /**
-     * The game reads shared/ A to Z, and a file that hooks in as it is read needs FPV_Hook there
-     * first: FPV_Craft comes before FPV_Hook and found nothing, so it asks (0.5.366, stage 2).
+     * The game reads shared/ A to Z, and a file that hooks in as it is read needs VFPV_Hook there
+     * first: VFPV_Craft comes before VFPV_Hook and found nothing, so it asks (0.5.366, stage 2).
      */
     private static void sharedFilesAskForWhatTheyUse(Path lua) throws Exception {
         java.util.List<String> bad = new java.util.ArrayList<>();
@@ -662,10 +662,10 @@ public final class SeamTest {
             for (Path f : (Iterable<Path>) files.filter(x -> x.toString().endsWith(".lua"))::iterator) {
                 String name = f.getFileName().toString();
                 String text = Files.readString(f);
-                if (!name.equals("FPV_Hook.lua") && text.contains("FPVHook.on(") && !text.contains("require \"FPV_Hook\"")) bad.add(name);
+                if (!name.equals("VFPV_Hook.lua") && text.contains("VFPVHook.on(") && !text.contains("require \"VFPV_Hook\"")) bad.add(name);
             }
         }
-        check("every file in shared/ that hooks in asks for FPV_Hook first " + bad, bad.isEmpty());
+        check("every file in shared/ that hooks in asks for VFPV_Hook first " + bad, bad.isEmpty());
     }
 
     private static void check(String what, boolean ok) {

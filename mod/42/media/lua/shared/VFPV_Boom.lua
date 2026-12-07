@@ -12,15 +12,15 @@
     things the game's does not do are done here: holes in walls, and Viewpoint's picture of it.
 
     On a server (DVD 07.12.2026: explosions for everyone, not for the pilot alone) it comes in two:
-    what it does to the world (FPVBoom.world) is the server's - a client's trap is a picture that
-    hurts nobody, its holes would be put back - and what it looks and sounds like (FPVBoom.show)
+    what it does to the world (VFPVBoom.world) is the server's - a client's trap is a picture that
+    hurts nobody, its holes would be put back - and what it looks and sounds like (VFPVBoom.show)
     is every client's near it. In a game of one both happen here. Shared for that: the server
-    reads this file too, and has no FPVDroneJ and no screen.
+    reads this file too, and has no VFPVDroneJ and no screen.
 --]]
 
-require "FPV_Hook"
+require "VFPV_Hook"
 
-FPVBoom = FPVBoom or {}
+VFPVBoom = VFPVBoom or {}
 
 --- What each kind is in the world, by the number Payload.java knows it by. The item is set down
 --- as the game's own trap and set off, so what it does is what it does in the game.
@@ -29,7 +29,7 @@ FPVBoom = FPVBoom or {}
 ---   glow         how far it lights the place up, in squares
 ---   ring, reach  it does not go off, it rings: the sound, and how far it is heard
 ---   thing        what lies there of it when it has been dropped
-FPVBoom.KINDS = {
+VFPVBoom.KINDS = {
     { item = "Base.PipeBomb",    size = 1.0,  look = 31, breach = true, glow = 14 },
     { item = "Base.Aerosolbomb", size = 0.9,  look = 31, breach = true, glow = 14 },
     { item = "Base.FlameTrap",   size = 0.8,  look = 14, glow = 12 },
@@ -43,8 +43,8 @@ FPVBoom.KINDS = {
 }
 
 --- How far a blast opens a wall, and how far it takes doors and glass, in squares.
-FPVBoom.WALLS = 1.3
-FPVBoom.DOORS = 2.5
+VFPVBoom.WALLS = 1.3
+VFPVBoom.DOORS = 2.5
 
 local function remove(sq, obj)
     if obj then pcall(function() sq:transmitRemoveItemFromSquare(obj) end) end
@@ -60,9 +60,9 @@ end
 --- Holes. A corner piece is two walls in one object and goes as one.
 --- ponytail: what hangs on a wall stays hanging; the sledgehammer's way of taking it down is
 --- ISDestroyStuffAction.complete, when somebody minds.
-function FPVBoom.breach(cell, x, y, z)
+function VFPVBoom.breach(cell, x, y, z)
     local opened = 0
-    local reach = math.ceil(FPVBoom.DOORS)
+    local reach = math.ceil(VFPVBoom.DOORS)
     local bx, by = math.floor(x), math.floor(y)
     for dx = -reach, reach + 1 do
         for dy = -reach, reach + 1 do
@@ -70,13 +70,13 @@ function FPVBoom.breach(cell, x, y, z)
             if sq then
                 for _, north in ipairs({ true, false }) do
                     local away = lineAway(bx + dx, by + dy, north, x, y)
-                    if away <= FPVBoom.DOORS then
+                    if away <= VFPVBoom.DOORS then
                         local other = cell:getGridSquare(bx + dx - (north and 0 or 1),
                                 by + dy - (north and 1 or 0), z)
                         if other then
                             pcall(function()
                                 local window = sq:getWindowTo(other)
-                                if window and away <= FPVBoom.WALLS then remove(window:getSquare(), window)
+                                if window and away <= VFPVBoom.WALLS then remove(window:getSquare(), window)
                                 elseif window and not window:isSmashed() then window:smashWindow() end
                             end)
                             pcall(function()
@@ -85,7 +85,7 @@ function FPVBoom.breach(cell, x, y, z)
                             end)
                         end
                     end
-                    if away <= FPVBoom.WALLS then
+                    if away <= VFPVBoom.WALLS then
                         pcall(function()
                             local wall = sq:getWall(north)
                             if wall then
@@ -107,7 +107,7 @@ local ringer, ringerEnds, ringing, ringingKind
 --- theirs: somebody else's, heard here; the zombies are told once, by whoever's it is, and
 --- the game passes that on.
 --- ponytail: one ringer a client, so two alarms near one player ring as one; a ringer each when it matters.
-function FPVBoom.ring(kind, x, y, z, theirs)
+function VFPVBoom.ring(kind, x, y, z, theirs)
     if not theirs then addSound(getPlayer(), math.floor(x), math.floor(y), math.floor(z), kind.reach, kind.reach) end
     pcall(function()
         if not ringer then
@@ -125,7 +125,7 @@ function FPVBoom.ring(kind, x, y, z, theirs)
     end)
 end
 
-function FPVBoom.quiet()
+function VFPVBoom.quiet()
     if not ringer or getTimestampMs() < ringerEnds then return end
     pcall(function() ringer:stopAll() end)
     ringer, ringing, ringingKind = nil, nil, nil
@@ -151,28 +151,28 @@ end
 --- What one is, by its number, and whether it only lies there (over a hundred).
 local function kindOf(number)
     local lies = (number or 1) > 100
-    return FPVBoom.KINDS[lies and number - 100 or number or 1], lies
+    return VFPVBoom.KINDS[lies and number - 100 or number or 1], lies
 end
 
 --- Something went off, at squares, squares, storeys. Over a hundred it only lies there.
 --- On a server the world's part goes to the server, which tells the others near.
-function FPVBoom.at(x, y, z, number)
-    FPVBoom.show(x, y, z, number)
+function VFPVBoom.at(x, y, z, number)
+    VFPVBoom.show(x, y, z, number)
     if isClient() then
-        sendClientCommand("FPVDrone", "boom", { x = x, y = y, z = z, kind = number })
+        sendClientCommand("VFPVDrone", "boom", { x = x, y = y, z = z, kind = number })
     else
-        FPVBoom.world(x, y, z, number, getPlayer())
+        VFPVBoom.world(x, y, z, number, getPlayer())
     end
 end
 
 --- What one looks and sounds like, here: the picture, the flash, an alarm's ringing. theirs:
 --- somebody else's, told by the server.
-function FPVBoom.show(x, y, z, number, theirs)
+function VFPVBoom.show(x, y, z, number, theirs)
     local cell = getCell()
     local kind, lies = kindOf(number)
     if not cell or not kind or lies then return end
-    if kind.ring then FPVBoom.ring(kind, x, y, z, theirs) return end
-    if kind.size > 0 and FPVDroneJ and FPVDroneJ.blast then FPVDroneJ.blast(x, y, z, kind.size, kind.look) end
+    if kind.ring then VFPVBoom.ring(kind, x, y, z, theirs) return end
+    if kind.size > 0 and VFPVDroneJ and VFPVDroneJ.blast then VFPVDroneJ.blast(x, y, z, kind.size, kind.look) end
     local sq, l = squareAt(cell, x, y, z)
     -- A flash the game's own lighting knows about. Short: it is counted in ticks.
     if sq and kind.glow then pcall(function()
@@ -182,7 +182,7 @@ end
 
 --- What one does to the world: the game's own blast, holes, what lies there of a dropped one.
 --- The server's on a server; who is whoever set it off, for the game's blast.
-function FPVBoom.world(x, y, z, number, who)
+function VFPVBoom.world(x, y, z, number, who)
     local cell = getCell()
     local kind, lies = kindOf(number)
     if not cell or not kind or (kind.ring and not lies) then return end
@@ -204,7 +204,7 @@ function FPVBoom.world(x, y, z, number, who)
         trap:place()
         trap:triggerExplosion()
     end)
-    local opened = kind.breach and FPVBoom.breach(cell, x, y, l) or 0
+    local opened = kind.breach and VFPVBoom.breach(cell, x, y, l) or 0
     print(string.format("[FPVDrone] boom %s at %.2f,%.2f on %d: %s, %d walls opened", kind.item, x, y, l,
             ok and "exploded" or ("the game refused: " .. tostring(err)), opened))
 end
@@ -213,22 +213,22 @@ end
 --- what it will be made out of; and like any noise, it is not only the pilot who hears it.
 local BEEPS_FOR, BEEP = 6000, { ring = "WatchAlarmLoop", reach = 15 }
 local beepAt, beepEnds, beepNext
-function FPVBoom.beeper()
-    local x, y, z = string.match(FPVDroneJ.takeBeep() or "", "([%d%.%-]+),([%d%.%-]+),([%d%.%-]+)")
+function VFPVBoom.beeper()
+    local x, y, z = string.match(VFPVDroneJ.takeBeep() or "", "([%d%.%-]+),([%d%.%-]+),([%d%.%-]+)")
     local now = getTimestampMs()
     if x then
-        FPVBoom.beepAt(tonumber(x), tonumber(y), tonumber(z))
-        if isClient() then sendClientCommand("FPVDrone", "beep", { x = tonumber(x), y = tonumber(y), z = tonumber(z) }) end
+        VFPVBoom.beepAt(tonumber(x), tonumber(y), tonumber(z))
+        if isClient() then sendClientCommand("VFPVDrone", "beep", { x = tonumber(x), y = tonumber(y), z = tonumber(z) }) end
     end
     if beepAt and now >= beepEnds then beepAt = nil end
     if beepAt and now >= beepNext then
         beepNext = now + 1000
-        FPVBoom.ring(BEEP, beepAt[1], beepAt[2], beepAt[3], beepAt.theirs)
+        VFPVBoom.ring(BEEP, beepAt[1], beepAt[2], beepAt[3], beepAt.theirs)
     end
 end
 
 --- A Beeper starts here: this client's own, or somebody else's (theirs) told by the server.
-function FPVBoom.beepAt(x, y, z, theirs)
+function VFPVBoom.beepAt(x, y, z, theirs)
     local now = getTimestampMs()
     beepAt = { x, y, z, theirs = theirs }
     beepEnds, beepNext = now + BEEPS_FOR, now
@@ -236,14 +236,14 @@ function FPVBoom.beepAt(x, y, z, theirs)
 end
 
 --- Whatever has gone off since the last tick.
-function FPVBoom.tick()
-    for x, y, z, kind in string.gmatch(FPVDroneJ.booms() or "", "([%d%.%-]+),([%d%.%-]+),([%d%.%-]+),(%d+);") do
-        FPVBoom.at(tonumber(x), tonumber(y), tonumber(z), tonumber(kind))
+function VFPVBoom.tick()
+    for x, y, z, kind in string.gmatch(VFPVDroneJ.booms() or "", "([%d%.%-]+),([%d%.%-]+),([%d%.%-]+),(%d+);") do
+        VFPVBoom.at(tonumber(x), tonumber(y), tonumber(z), tonumber(kind))
     end
-    FPVBoom.beeper()
-    FPVBoom.quiet()
+    VFPVBoom.beeper()
+    VFPVBoom.quiet()
 end
 
-FPVHook.on("OnTick", "FPV_Boom.OnTick", function()
-    if FPVDroneJ and FPVDroneJ.ready and FPVDroneJ.ready() then FPVBoom.tick() end
+VFPVHook.on("OnTick", "VFPV_Boom.OnTick", function()
+    if VFPVDroneJ and VFPVDroneJ.ready and VFPVDroneJ.ready() then VFPVBoom.tick() end
 end)

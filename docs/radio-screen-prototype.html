@@ -1,7 +1,7 @@
-<title>FPVCTL 1993</title>
+<title>VFPVCTL 1993</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <style>
-/* FPVCTL - the program the character wrote himself, July 1993.
+/* VFPVCTL - the program the character wrote himself, July 1993.
  *
  * Everything here obeys what a text mode could actually do that year: one monospace font, a
  * character grid, double and single line frames, block characters for every meter, inverse video
@@ -232,7 +232,7 @@ canvas { display: block; width: 100%; height: auto; border: 1px solid var(--ink)
 
 <div class="screen" data-crt="green" id="screen">
   <div class="titlebar">
-    <span>FPVCTL 0.3</span>
+    <span>VFPVCTL 0.3</span>
     <span class="mid" id="tbMid">УПРАВЛЕНИЕ ДРОНОМ</span>
     <span id="tbClock">12:04</span>
   </div>
@@ -445,7 +445,7 @@ function checks() {
 // A real build is nine positions - frame, four motors, four props, a flight controller with its
 // escs, a video transmitter, an antenna, a camera, a receiver, a pack - and nine positions is a
 // job, not a craft. The plan cuts it to this, and the keys each part writes are exactly the ones
-// FPVDroneJ.predict(spec) reads, so the showcase lands on the craft one to one.
+// VFPVDroneJ.predict(spec) reads, so the showcase lands on the craft one to one.
 // The five classes, spelled as docs/glossary.md spells them - the pilot's own list, his case.
 // Not six: there is no Racing class, the ordinary five inch covers speed and tricks and is
 // called 5"; and the heavy one is Lifter, not Cinelifter. We reached for a sixth name four
@@ -469,7 +469,7 @@ const CLASSES = {
 // A real build is nine positions - frame, four motors, four props, a flight controller with its
 // escs, a video transmitter, an antenna, a camera, a receiver, a pack - and nine positions is a
 // job, not a craft. The plan cuts it to this, and the keys each part writes are exactly the ones
-// FPVDroneJ.predict(spec) reads, so the showcase lands on the craft one to one.
+// VFPVDroneJ.predict(spec) reads, so the showcase lands on the craft one to one.
 const SLOTS = [
   { id: 'frame', k: 'РАМА', moves: 'класс, вес и сопротивление', keys: 'mass, drag', parts: [
     { name: '5" \u00b7 самодел', cls: 'five', mass: 140, drag: 1.45, have: true,
@@ -548,7 +548,7 @@ function rig() {
   return { massG, thrustG, twr, rangeM, set, out, videoM: Math.round(rangeM * 1.15),
            cls: CLASSES[q.frame.cls], p: q };
 }
-// The last answer FPVDroneJ.predict() gave, with the build it was measured on. The screen does
+// The last answer VFPVDroneJ.predict() gave, with the build it was measured on. The screen does
 // not model speed or endurance - it asks, prints, and says plainly when the answer is stale.
 const PHYS = {
   twr: 2.124, massKg: 0.466, hoverThr: 0.686, hoverThrEnd: 1.000, canHover: 0,
@@ -1604,7 +1604,7 @@ document.addEventListener('click', (e) => {
     S.tab = 'build';
     say(m.name + ' снят');
   }
-  // Asking the physics: in the game this is one call to FPVDroneJ.predict(). Here it can only
+  // Asking the physics: in the game this is one call to VFPVDroneJ.predict(). Here it can only
   // honestly restate the two laws the flight model gave in closed form - the hover throttle is
   // 1/sqrt(twr), and the half-throttle endurance does not depend on the build at all. Top speed
   // and the hover endurance have no formula on this side, so they stay unanswered rather than
@@ -1677,5 +1677,5 @@ setInterval(() => {
 
 PHYS.spec = specOf(rig());
 draw();
-say('FPVCTL 0.3 запущен');
+say('VFPVCTL 0.3 запущен');
 </script>

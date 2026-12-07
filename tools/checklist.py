@@ -111,7 +111,7 @@ def main():
 
 
 # Nothing a pilot would notice by itself: the wrappers, the window outside the game, the glyphs.
-NO_ROW = {'Main.java', 'Calibrate.java', 'CalibrateUI.java', 'Predict.java', 'FPV_Glyphs.lua', 'registries.lua'}
+NO_ROW = {'Main.java', 'Calibrate.java', 'CalibrateUI.java', 'Predict.java', 'VFPV_Glyphs.lua', 'registries.lua'}
 
 if __name__ == '__main__':
     sys.exit(main())

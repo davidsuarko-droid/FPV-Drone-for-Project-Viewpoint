@@ -8,7 +8,7 @@ if not (ResourceLocation and ItemBodyLocation.get(ResourceLocation.of(ID))) then
     ItemBodyLocation.register(ID)
 end
 
--- The drone pilot's profession (DVD 06.12.2026): FPVDrone_profession.txt describes it, FPV_Start.lua
+-- The drone pilot's profession (DVD 06.12.2026): VFPVDrone_profession.txt describes it, VFPV_Start.lua
 -- gives the kit.
 local PILOT = "fpvdrone:dronepilot"
 if CharacterProfession and not CharacterProfession.get(ResourceLocation.of(PILOT)) then

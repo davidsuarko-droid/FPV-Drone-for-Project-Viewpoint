@@ -12,10 +12,10 @@
 | `fpv.Radio` | `src/fpv/Radio.java` | Аппаратура через GLFW: каналы, калибровка, назначение, кнопки. Игру не трогает. |
 | `fpv.Drone` | `src/fpv/Drone.java` | Связка: камера Viewpoint, настройки, мир, телеметрия. |
 | `fpv.GamePad` | `src/fpv/GamePad.java` | Отвязывает пульт от персонажа на время полёта. |
-| `fpv.Main` | `src/fpv/Main.java` | Мост в Lua (`FPVDroneJ`), вся Lua-сторона ходит только сюда. |
+| `fpv.Main` | `src/fpv/Main.java` | Мост в Lua (`VFPVDroneJ`), вся Lua-сторона ходит только сюда. |
 | `fpvaddon.Entry` | `src/fpvaddon/Entry.java` | Точка входа аддона Viewpoint + страница настроек. |
-| `FPV_OSD.lua` | `mod/.../lua/client` | OSD, клавиши, звук, подача мира в физику. |
-| `FPV_Setup.lua` | `mod/.../lua/client` | Экран настройки аппаратуры (F10). |
+| `VFPV_OSD.lua` | `mod/.../lua/client` | OSD, клавиши, звук, подача мира в физику. |
+| `VFPV_Setup.lua` | `mod/.../lua/client` | Экран настройки аппаратуры (F10). |
 | `fpv.CalibrateUI` | `src/fpv/CalibrateUI.java` | То же окно вне игры (`calibrate.ps1`). |
 
 Два jar-а: `FPVDrone.jar` грузит ZombieBuddy (он виден и Lua, и аддону), `FPVDroneAddon.jar`

@@ -21,7 +21,7 @@
     fine - they are tiny, the game caches them, and a screenful is a few dozen draws.
 --]]
 
-FPVGlyph = FPVGlyph or {}
+VFPVGlyph = VFPVGlyph or {}
 
 local CELL_W, CELL_H = 12, 18          -- the shape of a cell, which fixes the aspect
 --- How far the pen moves per character, as a share of the cell. A touch under one, because
@@ -52,13 +52,13 @@ end
 
 --- How wide a string will be at this cell height, so it can be right aligned or centred.
 --- @param size number height of a cell in pixels
-function FPVGlyph.width(text, size)
+function VFPVGlyph.width(text, size)
     return #text * (size * CELL_W / CELL_H) * ADVANCE
 end
 
 --- Draw a string. Unknown characters leave a gap of their own width, which keeps columns of
 --- numbers lined up even when something has no glyph.
-function FPVGlyph.draw(ui, text, x, y, size, r, g, b, a)
+function VFPVGlyph.draw(ui, text, x, y, size, r, g, b, a)
     local w = size * CELL_W / CELL_H
     for i = 1, #text do
         local c = text:sub(i, i)
@@ -72,12 +72,12 @@ function FPVGlyph.draw(ui, text, x, y, size, r, g, b, a)
 end
 
 --- Right aligned, for the columns down the edge of the screen.
-function FPVGlyph.drawRight(ui, text, x, y, size, r, g, b, a)
-    return FPVGlyph.draw(ui, text, x - FPVGlyph.width(text, size), y, size, r, g, b, a)
+function VFPVGlyph.drawRight(ui, text, x, y, size, r, g, b, a)
+    return VFPVGlyph.draw(ui, text, x - VFPVGlyph.width(text, size), y, size, r, g, b, a)
 end
 
 --- One icon by name: battery, satellite, home, speed, altitude, quad, signal, degrees.
-function FPVGlyph.icon(ui, name, x, y, size, r, g, b, a)
+function VFPVGlyph.icon(ui, name, x, y, size, r, g, b, a)
     local t = tex("fpv_" .. name)
     if t then
         ui:drawTextureScaled(t, x, y, size * CELL_W / CELL_H, size, a or 1,
@@ -88,6 +88,6 @@ end
 
 --- True when the glyphs are actually on disk, so the OSD can fall back to plain text rather
 --- than drawing nothing at all if the files are ever missing.
-function FPVGlyph.ready()
+function VFPVGlyph.ready()
     return tex("fpv_g48") ~= nil
 end

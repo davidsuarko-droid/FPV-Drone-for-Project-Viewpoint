@@ -30,7 +30,7 @@ import javax.imageio.ImageIO;
  * to find out that a number is two pixels too far left. This puts the same glyphs at the same
  * coordinates over a stand-in sky, writes a PNG, and takes a second.
  *
- * It is a mirror, not the thing itself: the real screen is drawn by FPV_OSD.lua, and the two
+ * It is a mirror, not the thing itself: the real screen is drawn by VFPV_OSD.lua, and the two
  * can drift. It is for judging layout, size and colour - where the eye goes, whether a column
  * crowds the middle, whether white reads over bright ground - not for proving what ships.
  *

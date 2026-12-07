@@ -28,9 +28,9 @@
     player once, when the drone comes near them.
 --]]
 
-FPVNetServer = FPVNetServer or {}
+VFPVNetServer = VFPVNetServer or {}
 
-local MODULE = "FPVDrone"
+local MODULE = "VFPVDrone"
 local NEAR, FAR, FAR_EVERY = 60, 150, 5
 local FASTEST = 80              -- ms between one pilot's messages; theirs come every 100
 local BANG_EVERY = 300          -- and between their crashes
@@ -40,12 +40,12 @@ local BOOM_REACH = 40           -- squares from the pilot or from where their dr
 local SEEN_FOR = 15000          -- how long where their drone was counts: a charge falls after it lands
 
 --- By pilot: { x, y, at, n, look, told = { [player] = at }, bang }.
-FPVNetServer.drones = FPVNetServer.drones or {}
-local drones = FPVNetServer.drones
+VFPVNetServer.drones = VFPVNetServer.drones or {}
+local drones = VFPVNetServer.drones
 --- By pilot, where their drone was last and when, kept after it is gone; and their last boom.
-FPVNetServer.seen = FPVNetServer.seen or {}
-FPVNetServer.boomed = FPVNetServer.boomed or {}
-local seen, boomed = FPVNetServer.seen, FPVNetServer.boomed
+VFPVNetServer.seen = VFPVNetServer.seen or {}
+VFPVNetServer.boomed = VFPVNetServer.boomed or {}
+local seen, boomed = VFPVNetServer.seen, VFPVNetServer.boomed
 
 local function number(v) return type(v) == "number" and v - v == 0 end      -- not NaN, not infinite
 
@@ -57,7 +57,7 @@ local function players()
 end
 
 --- How far a drone at x, y is from player p, or from p's own drone in the air if that is nearer.
-function FPVNetServer.away(p, x, y, now)
+function VFPVNetServer.away(p, x, y, now)
     local d = math.max(math.abs(p:getX() - x), math.abs(p:getY() - y))
     local own = drones[p:getUsername()]
     if own and now - own.at < QUIET then
@@ -66,7 +66,7 @@ function FPVNetServer.away(p, x, y, now)
     return d
 end
 
-function FPVNetServer.command(module, command, player, args, now)
+function VFPVNetServer.command(module, command, player, args, now)
     if module ~= MODULE or not player then return end
     local owner = player:getUsername()
     if not owner then return end
@@ -81,13 +81,13 @@ function FPVNetServer.command(module, command, player, args, now)
     if command ~= "state" and command ~= "bang" and command ~= "boom" and command ~= "beep" then return end
     if not (number(args.x) and number(args.y) and number(args.z)) then return end
 
-    -- A blast, a dropped thing or an alarm, and a Beeper starting (FPV_Boom.lua): what it does to
+    -- A blast, a dropped thing or an alarm, and a Beeper starting (VFPV_Boom.lua): what it does to
     -- the world is done here, where it stays done, and the others near are shown it. Only near
     -- the pilot or where their drone just was, not as often as asked, and only kinds there are.
     if command == "boom" or command == "beep" then
         local k = args.kind
-        if command == "boom" and not (number(k) and k == math.floor(k) and FPVBoom
-                and (FPVBoom.KINDS[k] or FPVBoom.KINDS[k - 100])) then return end
+        if command == "boom" and not (number(k) and k == math.floor(k) and VFPVBoom
+                and (VFPVBoom.KINDS[k] or VFPVBoom.KINDS[k - 100])) then return end
         if boomed[owner] and now - boomed[owner] < BOOM_EVERY then return end
         local where = seen[owner]
         local reach = math.max(math.abs(player:getX() - args.x), math.abs(player:getY() - args.y))
@@ -96,10 +96,10 @@ function FPVNetServer.command(module, command, player, args, now)
         end
         if reach > BOOM_REACH then return end
         boomed[owner] = now
-        if command == "boom" then FPVBoom.world(args.x, args.y, args.z, k, player) end
+        if command == "boom" then VFPVBoom.world(args.x, args.y, args.z, k, player) end
         local out = { owner = owner, x = args.x, y = args.y, z = args.z, kind = k }
         for _, p in ipairs(players()) do
-            if p ~= player and FPVNetServer.away(p, args.x, args.y, now) <= FAR then
+            if p ~= player and VFPVNetServer.away(p, args.x, args.y, now) <= FAR then
                 sendServerCommand(p, MODULE, command, out)
             end
         end
@@ -111,7 +111,7 @@ function FPVNetServer.command(module, command, player, args, now)
         if d then d.bang = now end
         local out = { owner = owner, x = args.x, y = args.y, z = args.z }
         for _, p in ipairs(players()) do
-            if p ~= player and FPVNetServer.away(p, args.x, args.y, now) <= FAR then
+            if p ~= player and VFPVNetServer.away(p, args.x, args.y, now) <= FAR then
                 sendServerCommand(p, MODULE, "bang", out)
             end
         end
@@ -134,9 +134,9 @@ function FPVNetServer.command(module, command, player, args, now)
         pose = type(args.pose) == "string" and #args.pose < 64 and args.pose or nil,
     }
     for _, p in ipairs(players()) do
-        -- The pilot too, when they asked for the echo (FPV_Net.lua): no second player to look with.
+        -- The pilot too, when they asked for the echo (VFPV_Net.lua): no second player to look with.
         if p ~= player or args.echo == 1 then
-            local away = FPVNetServer.away(p, args.x, args.y, now)
+            local away = VFPVNetServer.away(p, args.x, args.y, now)
             if away <= NEAR or (away <= FAR and d.n % FAR_EVERY == 0) then
                 local name = p:getUsername()
                 -- Told the look, unless it has been out of their hearing long enough to be forgotten.
@@ -151,5 +151,5 @@ end
 
 Events.OnClientCommand.Add(function(module, command, player, args)
     if module ~= MODULE then return end
-    FPVNetServer.command(module, command, player, args, getTimestampMs())
+    VFPVNetServer.command(module, command, player, args, getTimestampMs())
 end)

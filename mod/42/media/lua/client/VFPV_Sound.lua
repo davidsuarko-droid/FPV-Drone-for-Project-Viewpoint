@@ -25,7 +25,7 @@
     each player hears each drone from their own position without any of this changing.
 --]]
 
-FPVSound = FPVSound or {}
+VFPVSound = VFPVSound or {}
 
 --- The emitter is parked this far from the pilot, always: close enough that the game's own
 --- distance curve and its walls never come into it, far enough to carry a direction.
@@ -36,7 +36,7 @@ local LOUDEST = 0.55            -- how loud it gets at full throttle right next 
 local FORGET_AFTER = 2000       -- ms without word of a drone before its sound is dropped
 
 --- The motors of each drone, by the type of its item. Anything else sounds like the five inch.
-local MOTORS = { FPVTablas = "FPVDroneMotorWhoop", FPVPillBody = "FPVDroneMotorWhoop" }
+local MOTORS = { VFPVTablas = "VFPVDroneMotorWhoop", VFPVPillBody = "VFPVDroneMotorWhoop" }
 
 local heard = {}                -- [owner] = { emitter, sound, revs, seen, pos }
 
@@ -112,7 +112,7 @@ end
 --- arrives for someone else's. owner is any stable key - a username will do.
 --- @param owner string
 --- @param s table { x, y, z, throttle 0..100, armed boolean, crashed boolean, kind item type }
-function FPVSound.seen(owner, s)
+function VFPVSound.seen(owner, s)
     local one = heard[owner]
     if not one then
         one = { revs = 0 }
@@ -127,7 +127,7 @@ function FPVSound.seen(owner, s)
         return
     end
 
-    local motor = MOTORS[s.kind] or "FPVDroneMotor"
+    local motor = MOTORS[s.kind] or "VFPVDroneMotor"
     if one.sound and one.motor ~= motor then stop(one) end
     one.motor = motor
 
@@ -188,7 +188,7 @@ function FPVSound.seen(owner, s)
 end
 
 --- Stop one drone's sound at once - landed, picked up, or gone quiet.
-function FPVSound.gone(owner)
+function VFPVSound.gone(owner)
     local one = heard[owner]
     if one then
         stop(one)
@@ -198,7 +198,7 @@ end
 
 --- Drop anything nobody has mentioned lately: a player who left, or a drone whose owner stopped
 --- sending. Cheap enough to call every frame.
-function FPVSound.sweep()
+function VFPVSound.sweep()
     local now = getTimestampMs()
     for owner, one in pairs(heard) do
         if now - (one.seen or 0) > FORGET_AFTER then
@@ -238,8 +238,8 @@ local function oneShot(x, y, z, ...)
     end
 end
 
-function FPVSound.bang(x, y, z)
-    oneShot(x, y, z, "FPVDroneCrash")
+function VFPVSound.bang(x, y, z)
+    oneShot(x, y, z, "VFPVDroneCrash")
 end
 
 --- The link flinching: static, not glass.
@@ -249,7 +249,7 @@ end
 --- the feed hissing for a tenth of a second because the drone has just been hit. A shatter of
 --- our own was tried first and it read as a second, closer window, which is a lie about where
 --- the pilot is standing.
-function FPVSound.glass(x, y, z)
+function VFPVSound.glass(x, y, z)
     -- The game's own radio static first, ours only if this build has no such sound.
     --
     -- Generated noise sounds generated - the pilot heard it for exactly what it is - and the
@@ -257,5 +257,5 @@ function FPVSound.glass(x, y, z)
     -- Object/Radio/Static, played through the same emitter next to the pilot. A real recording
     -- of a real knock on a real receiver is a thing no amount of white noise arithmetic gets
     -- to, and it costs the mod nothing to ship.
-    oneShot(x, y, z, "RadioZap", "RadioStatic", "FPVDroneStatic")
+    oneShot(x, y, z, "RadioZap", "RadioStatic", "VFPVDroneStatic")
 end

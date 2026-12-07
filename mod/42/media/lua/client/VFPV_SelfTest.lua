@@ -16,13 +16,13 @@
      Every craft goes through the game's own HandcraftLogic and ISHandcraftAction, the same way the
      crafting window starts one, so the animation, the sound and OnCreate all run. For each step
      the log gets a line: passed or why not, how long it took, and the longest frame while it ran.
-     Lines start with [FPVTest], so console.txt can be read for them afterwards.
+     Lines start with [VFPVTest], so console.txt can be read for them afterwards.
 
      It sets Electricity to what each drone needs and leaves it there: a test character's business.
 ]]
 
-FPVSelfTest = FPVSelfTest or {}
-local T = FPVSelfTest
+VFPVSelfTest = VFPVSelfTest or {}
+local T = VFPVSelfTest
 
 --- The longest frame, in milliseconds, that still counts as smooth: a frame of 100 ms is 10 fps.
 T.LAG_MS = 100
@@ -32,28 +32,28 @@ T.READ_TIMEOUT_MS = 600000
 --- Each drone from its kit: Electricity it needs, its magazine, the crafts in the order a player
 --- makes them with what each one makes, and the craft that takes it apart again.
 T.DRONES = {
-    { kit = "Tablas", level = 1, magazine = "FPVMagazine", drone = "FPVTablas",
-      crafts = { { "MakeFPVFrameTablas", "FPVFrameTablas" }, { "DismantleForFPVMotorWhoop", "FPVMotorWhoop" },
-                 { "MakeFPVCameraWhoop", "FPVCameraWhoop" }, { "MakeFPVAntennaWhoop", "FPVAntennaWhoop" },
-                 { "AssembleFPVTablas", "FPVTablas" } },
-      apart = { "DismantleFPVTablas", "FPVFrameTablas" } },
-    { kit = "PillBody", level = 1, magazine = "FPVMagazine", drone = "FPVPillBody",
-      crafts = { { "MakeFPVFramePillBody", "FPVFramePillBody" }, { "DismantleForFPVMotorWhoop", "FPVMotorWhoop" },
-                 { "MakeFPVCameraWhoop", "FPVCameraWhoop" }, { "MakeFPVAntennaWhoop", "FPVAntennaWhoop" },
-                 { "AssembleFPVPillBody", "FPVPillBody" } },
-      apart = { "DismantleFPVPillBody", "FPVFramePillBody" } },
-    { kit = "Bleatley", level = 3, magazine = "FPVMagazineAdvanced", drone = "FPVBleatley",
-      crafts = { { "MakeFPVFrameBleatley", "FPVFrameBleatley" }, { "DismantleForFPVMotor", "FPVMotor5" },
-                 { "DismantleForFPVMotor", "FPVMotor5" }, { "MakeFPVCamera", "FPVCamera" },
-                 { "MakeFPVAntenna", "FPVAntenna" }, { "MakeFPVPack5", "FPVPack5" },
-                 { "AssembleFPVBleatley", "FPVBleatley" } },
-      apart = { "DismantleFPVBleatley", "FPVFrameBleatley" } },
-    { kit = "Delivery7", level = 5, magazine = "FPVMagazineSecret", drone = "FPVDelivery7",
-      crafts = { { "MakeFPVFrameDelivery7", "FPVFrameDelivery7" }, { "DismantleForFPVMotor", "FPVMotor5" },
-                 { "DismantleForFPVMotor", "FPVMotor5" }, { "MakeFPVCamera", "FPVCamera" },
-                 { "MakeFPVAntennaLong", "FPVAntennaLong" }, { "MakeFPVPack7", "FPVPack7" },
-                 { "AssembleFPVDelivery7", "FPVDelivery7" } },
-      apart = { "DismantleFPVDelivery7", "FPVFrameDelivery7" } },
+    { kit = "Tablas", level = 1, magazine = "VFPVMagazine", drone = "VFPVTablas",
+      crafts = { { "MakeVFPVFrameTablas", "VFPVFrameTablas" }, { "DismantleForVFPVMotorWhoop", "VFPVMotorWhoop" },
+                 { "MakeVFPVCameraWhoop", "VFPVCameraWhoop" }, { "MakeVFPVAntennaWhoop", "VFPVAntennaWhoop" },
+                 { "AssembleVFPVTablas", "VFPVTablas" } },
+      apart = { "DismantleVFPVTablas", "VFPVFrameTablas" } },
+    { kit = "PillBody", level = 1, magazine = "VFPVMagazine", drone = "VFPVPillBody",
+      crafts = { { "MakeVFPVFramePillBody", "VFPVFramePillBody" }, { "DismantleForVFPVMotorWhoop", "VFPVMotorWhoop" },
+                 { "MakeVFPVCameraWhoop", "VFPVCameraWhoop" }, { "MakeVFPVAntennaWhoop", "VFPVAntennaWhoop" },
+                 { "AssembleVFPVPillBody", "VFPVPillBody" } },
+      apart = { "DismantleVFPVPillBody", "VFPVFramePillBody" } },
+    { kit = "Bleatley", level = 3, magazine = "VFPVMagazineAdvanced", drone = "VFPVBleatley",
+      crafts = { { "MakeVFPVFrameBleatley", "VFPVFrameBleatley" }, { "DismantleForVFPVMotor", "VFPVMotor5" },
+                 { "DismantleForVFPVMotor", "VFPVMotor5" }, { "MakeVFPVCamera", "VFPVCamera" },
+                 { "MakeVFPVAntenna", "VFPVAntenna" }, { "MakeVFPVPack5", "VFPVPack5" },
+                 { "AssembleVFPVBleatley", "VFPVBleatley" } },
+      apart = { "DismantleVFPVBleatley", "VFPVFrameBleatley" } },
+    { kit = "Delivery7", level = 5, magazine = "VFPVMagazineSecret", drone = "VFPVDelivery7",
+      crafts = { { "MakeVFPVFrameDelivery7", "VFPVFrameDelivery7" }, { "DismantleForVFPVMotor", "VFPVMotor5" },
+                 { "DismantleForVFPVMotor", "VFPVMotor5" }, { "MakeVFPVCamera", "VFPVCamera" },
+                 { "MakeVFPVAntennaLong", "VFPVAntennaLong" }, { "MakeVFPVPack7", "VFPVPack7" },
+                 { "AssembleVFPVDelivery7", "VFPVDelivery7" } },
+      apart = { "DismantleVFPVDelivery7", "VFPVFrameDelivery7" } },
 }
 
 --- The whole round as one list of steps.
@@ -73,7 +73,7 @@ end
 
 local function say(line)
     T.lines[#T.lines + 1] = line
-    print("[FPVTest] " .. line)
+    print("[VFPVTest] " .. line)
 end
 
 --- How many of a thing the character has, in the bags and on the floor under him: a craft drops
@@ -110,7 +110,7 @@ end
 function T.begin(p, s)
     local d = s.d
     if s.kind == "kit" then
-        FPVCraft.giveKit(p, d.kit)
+        VFPVCraft.giveKit(p, d.kit)
         if p:getPerkLevel(Perks.Electricity) < d.level then p:setPerkLevelDebug(Perks.Electricity, d.level) end
         return
     elseif s.kind == "read" then
@@ -122,14 +122,14 @@ function T.begin(p, s)
         local drone = p:getInventory():getFirstTypeRecurse(d.drone)
         if not drone then return "no drone to wear" end
         s.drone, s.before = drone, drone:getCondition()
-        FPVCraft.wear(drone, p, 40)
+        VFPVCraft.wear(drone, p, 40)
         return
     elseif s.kind == "repair" then
         local drone = p:getInventory():getFirstTypeRecurse(d.drone)
         if not drone then return "no drone to repair" end
         for _ = 1, 4 do p:getInventory():AddItem("Base.ElectronicsScrap") end
         s.drone, s.before = drone, drone:getCondition()
-        ISTimedActionQueue.add(ISFPVRepair:new(p, drone))
+        ISTimedActionQueue.add(ISVFPVRepair:new(p, drone))
         return
     end
     s.had = T.count(p, s.makes)
@@ -164,7 +164,7 @@ end
 
 function T.start(p)
     if T.running then return false end
-    if FPVDroneJ.flying() then return false end
+    if VFPVDroneJ.flying() then return false end
     T.p, T.steps, T.at, T.lines, T.failed = p, T.plan(), 0, {}, 0
     T.worst, T.running = 0, true
     say("start: " .. #T.steps .. " steps")
@@ -179,7 +179,7 @@ function T.next(now)
         T.running = false
         local line = string.format("done: %d of %d steps passed, longest frame %d ms", #T.steps - T.failed, #T.steps, T.worst)
         say(line)
-        if FPVDebug then FPVDebug.note = getText("UI_FPV_SelfTestDone", #T.steps - T.failed, #T.steps, T.worst) end
+        if VFPVDebug then VFPVDebug.note = getText("UI_VFPV_SelfTestDone", #T.steps - T.failed, #T.steps, T.worst) end
         return
     end
     s.t0, s.last, s.gap, s.ticks = now, now, 0, 0
@@ -222,12 +222,12 @@ function T.tick(now)
     T.finish(s, now)
 end
 
-FPVHook.on("OnTick", "FPV_SelfTest.OnTick", function()
+VFPVHook.on("OnTick", "VFPV_SelfTest.OnTick", function()
     if not T.running then return end
     local ok, err = pcall(T.tick, getTimestampMs())
     if not ok then
         T.running = false
         say("FAIL error: " .. tostring(err))
-        if FPVDebug then FPVDebug.note = getText("UI_FPV_SelfTestStopped") end
+        if VFPVDebug then VFPVDebug.note = getText("UI_VFPV_SelfTestStopped") end
     end
 end)

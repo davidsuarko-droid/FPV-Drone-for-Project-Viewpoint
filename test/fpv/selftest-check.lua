@@ -1,4 +1,4 @@
--- The crafts self-test (FPV_SelfTest.lua) driven through a pretend game: every craft does what
+-- The crafts self-test (VFPV_SelfTest.lua) driven through a pretend game: every craft does what
 -- its recipe says the moment it is queued and takes two ticks. Run by LuaSmokeTest after the mod.
 
 local now = 0
@@ -7,7 +7,7 @@ Perks = Perks or {}
 Perks.Electricity, Perks.Maintenance = Perks.Electricity or "E", Perks.Maintenance or "M"
 
 local makes, takes = {}, {}
-for _, d in ipairs(FPVSelfTest.DRONES) do
+for _, d in ipairs(VFPVSelfTest.DRONES) do
     for _, c in ipairs(d.crafts) do makes[c[1]] = c[2] end
     makes[d.apart[1]], takes[d.apart[1]] = d.apart[2], d.drone
 end
@@ -71,30 +71,30 @@ local function world(blocked)
 end
 
 local function run(p, slowAt)
-    FPVSelfTest.start(p)
+    VFPVSelfTest.start(p)
     for _ = 1, 2000 do
-        if not FPVSelfTest.running then break end
-        local s = FPVSelfTest.steps[FPVSelfTest.at]
+        if not VFPVSelfTest.running then break end
+        local s = VFPVSelfTest.steps[VFPVSelfTest.at]
         now = now + ((s and s.name == slowAt) and 150 or 16)
-        FPVHook.fn["FPV_SelfTest.OnTick"]()
+        VFPVHook.fn["VFPV_SelfTest.OnTick"]()
     end
-    return table.concat(FPVSelfTest.lines, "\n")
+    return table.concat(VFPVSelfTest.lines, "\n")
 end
 
-local good = run(world({}), "AssembleFPVTablas")
-local clean = FPVSelfTest.failed == 0 and not FPVSelfTest.running
-    and string.find(good, "ok AssembleFPVDelivery7", 1, true) ~= nil
-    and string.find(good, "ok repair FPVBleatley", 1, true) ~= nil
-    and string.find(good, "ok DismantleFPVDelivery7", 1, true) ~= nil
-    and string.find(good, "AssembleFPVTablas: %d+ ms, longest frame 150 ms LAG") ~= nil
+local good = run(world({}), "AssembleVFPVTablas")
+local clean = VFPVSelfTest.failed == 0 and not VFPVSelfTest.running
+    and string.find(good, "ok AssembleVFPVDelivery7", 1, true) ~= nil
+    and string.find(good, "ok repair VFPVBleatley", 1, true) ~= nil
+    and string.find(good, "ok DismantleVFPVDelivery7", 1, true) ~= nil
+    and string.find(good, "AssembleVFPVTablas: %d+ ms, longest frame 150 ms LAG") ~= nil
     and string.find(good, "done: 44 of 44", 1, true) ~= nil
 
-local bad = run(world({ MakeFPVCamera = true }))
-local stops = string.find(bad, "FAIL MakeFPVCamera", 1, true) ~= nil
-    and string.find(bad, "skipped AssembleFPVBleatley", 1, true) ~= nil
-    and string.find(bad, "ok DismantleFPVPillBody", 1, true) ~= nil
-    and string.find(bad, "ok MakeFPVFrameDelivery7", 1, true) ~= nil
-    and FPVSelfTest.failed == 14
+local bad = run(world({ MakeVFPVCamera = true }))
+local stops = string.find(bad, "FAIL MakeVFPVCamera", 1, true) ~= nil
+    and string.find(bad, "skipped AssembleVFPVBleatley", 1, true) ~= nil
+    and string.find(bad, "ok DismantleVFPVPillBody", 1, true) ~= nil
+    and string.find(bad, "ok MakeVFPVFrameDelivery7", 1, true) ~= nil
+    and VFPVSelfTest.failed == 14
 
 __selftest = (clean and stops) and 1 or 0
-if __selftest == 0 then print("selftest:", clean, stops, FPVSelfTest.failed) print(good) print(bad) end
+if __selftest == 0 then print("selftest:", clean, stops, VFPVSelfTest.failed) print(good) print(bad) end

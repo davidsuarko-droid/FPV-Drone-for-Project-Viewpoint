@@ -2,8 +2,8 @@
  *
  * A drone is put together from its parts: a frame, four motors, a camera, an antenna, and the
  * flight controller, video transmitter and receiver as electronics scrap and wire. It comes out
- * without a pack (FPVCraft.assembled); taken apart it gives its parts back, and the pack and the
- * charge on it go to the pilot (FPVCraft.dismantled). The parts look like the drones do: the
+ * without a pack (VFPVCraft.assembled); taken apart it gives its parts back, and the pack and the
+ * charge on it go to the pilot (VFPVCraft.dismantled). The parts look like the drones do: the
  * Bleatley's frame is a bleach bottle on two pipes, a whoop's a pill bottle in a wire cage, the
  * camera a torch's body, the motors out of a hair dryer (a pager or a CD player for a whoop).
  *
@@ -24,7 +24,7 @@ module Base
 {
     /* ============================================================ whoops: Electricity 1, base magazine */
 
-    craftRecipe AssembleFPVTablas
+    craftRecipe AssembleVFPVTablas
     {
         timedAction = MakingElectrical,
         time = 200,
@@ -34,23 +34,23 @@ module Base
         Tags = AnySurfaceCraft,
         category = Electrical,
         xpAward = Electricity:5,
-        OnCreate = FPVCraft.assembled,
+        OnCreate = VFPVCraft.assembled,
         inputs
         {
-            item 1 [Base.FPVFrameTablas],
-            item 4 [Base.FPVMotorWhoop],
-            item 1 [Base.FPVCameraWhoop],
-            item 1 [Base.FPVAntennaWhoop],
+            item 1 [Base.VFPVFrameTablas],
+            item 4 [Base.VFPVMotorWhoop],
+            item 1 [Base.VFPVCameraWhoop],
+            item 1 [Base.VFPVAntennaWhoop],
             item 1 [Base.ElectronicsScrap],
             item 1 tags[base:screwdriver] mode:keep,
         }
         outputs
         {
-            item 1 Base.FPVTablas,
+            item 1 Base.VFPVTablas,
         }
     }
 
-    craftRecipe AssembleFPVPillBody
+    craftRecipe AssembleVFPVPillBody
     {
         timedAction = MakingElectrical,
         time = 200,
@@ -60,24 +60,24 @@ module Base
         Tags = AnySurfaceCraft,
         category = Electrical,
         xpAward = Electricity:5,
-        OnCreate = FPVCraft.assembled,
+        OnCreate = VFPVCraft.assembled,
         inputs
         {
-            item 1 [Base.FPVFramePillBody],
-            item 4 [Base.FPVMotorWhoop],
-            item 1 [Base.FPVCameraWhoop],
-            item 1 [Base.FPVAntennaWhoop],
+            item 1 [Base.VFPVFramePillBody],
+            item 4 [Base.VFPVMotorWhoop],
+            item 1 [Base.VFPVCameraWhoop],
+            item 1 [Base.VFPVAntennaWhoop],
             item 1 [Base.ElectronicsScrap],
             item 1 tags[base:screwdriver] mode:keep,
         }
         outputs
         {
-            item 1 Base.FPVPillBody,
+            item 1 Base.VFPVPillBody,
         }
     }
 
     /* The pills go, the bottle becomes the frame: the game draws pills as a packet, hence the tooltip. */
-    craftRecipe MakeFPVFrameTablas
+    craftRecipe MakeVFPVFrameTablas
     {
         timedAction = Making,
         time = 100,
@@ -87,7 +87,7 @@ module Base
         Tags = AnySurfaceCraft,
         category = Electrical,
         xpAward = Electricity:3,
-        Tooltip = Tooltip_FPV_PillFrame,
+        Tooltip = Tooltip_VFPV_PillFrame,
         inputs
         {
             item 1 [Base.Pills] mode:destroy flags[ItemCount],
@@ -97,11 +97,11 @@ module Base
         }
         outputs
         {
-            item 1 Base.FPVFrameTablas,
+            item 1 Base.VFPVFrameTablas,
         }
     }
 
-    craftRecipe MakeFPVFramePillBody
+    craftRecipe MakeVFPVFramePillBody
     {
         timedAction = Making,
         time = 100,
@@ -111,7 +111,7 @@ module Base
         Tags = AnySurfaceCraft,
         category = Electrical,
         xpAward = Electricity:3,
-        Tooltip = Tooltip_FPV_PillFrame,
+        Tooltip = Tooltip_VFPV_PillFrame,
         inputs
         {
             item 1 [Base.PillsAntiDep] mode:destroy flags[ItemCount],
@@ -121,12 +121,12 @@ module Base
         }
         outputs
         {
-            item 1 Base.FPVFramePillBody,
+            item 1 Base.VFPVFramePillBody,
         }
     }
 
     /* A pager's or a CD player's little motors: a whoop's four. */
-    craftRecipe DismantleForFPVMotorWhoop
+    craftRecipe DismantleForVFPVMotorWhoop
     {
         timedAction = DismantleElectrical,
         time = 60,
@@ -144,11 +144,11 @@ module Base
         }
         outputs
         {
-            item 4 Base.FPVMotorWhoop,
+            item 4 Base.VFPVMotorWhoop,
         }
     }
 
-    craftRecipe MakeFPVCameraWhoop
+    craftRecipe MakeVFPVCameraWhoop
     {
         timedAction = MakingElectrical,
         time = 100,
@@ -166,11 +166,11 @@ module Base
         }
         outputs
         {
-            item 1 Base.FPVCameraWhoop,
+            item 1 Base.VFPVCameraWhoop,
         }
     }
 
-    craftRecipe MakeFPVAntennaWhoop
+    craftRecipe MakeVFPVAntennaWhoop
     {
         timedAction = MakingElectrical,
         time = 60,
@@ -187,11 +187,11 @@ module Base
         }
         outputs
         {
-            item 1 Base.FPVAntennaWhoop,
+            item 1 Base.VFPVAntennaWhoop,
         }
     }
 
-    craftRecipe MakeFPVController
+    craftRecipe MakeVFPVController
     {
         timedAction = MakingElectrical,
         time = 250,
@@ -210,11 +210,11 @@ module Base
         }
         outputs
         {
-            item 1 Base.FPVController,
+            item 1 Base.VFPVController,
         }
     }
 
-    craftRecipe MakeFPVGoggles
+    craftRecipe MakeVFPVGoggles
     {
         timedAction = MakingElectrical,
         time = 250,
@@ -234,13 +234,13 @@ module Base
         }
         outputs
         {
-            item 1 Base.FPVGoggles,
+            item 1 Base.VFPVGoggles,
         }
     }
 
     /* ============================================================ the 5": Electricity 3, advanced magazine */
 
-    craftRecipe AssembleFPVBleatley
+    craftRecipe AssembleVFPVBleatley
     {
         timedAction = MakingElectrical,
         time = 300,
@@ -250,25 +250,25 @@ module Base
         Tags = AnySurfaceCraft,
         category = Electrical,
         xpAward = Electricity:10,
-        OnCreate = FPVCraft.assembled,
+        OnCreate = VFPVCraft.assembled,
         inputs
         {
-            item 1 [Base.FPVFrameBleatley],
-            item 4 [Base.FPVMotor5],
-            item 1 [Base.FPVCamera],
-            item 1 [Base.FPVAntenna],
+            item 1 [Base.VFPVFrameBleatley],
+            item 4 [Base.VFPVMotor5],
+            item 1 [Base.VFPVCamera],
+            item 1 [Base.VFPVAntenna],
             item 2 [Base.ElectronicsScrap],
             item 1 [Base.ElectricWire],
             item 1 tags[base:screwdriver] mode:keep,
         }
         outputs
         {
-            item 1 Base.FPVBleatley,
+            item 1 Base.VFPVBleatley,
         }
     }
 
     /* The bleach bottle has to be poured out first, as the game's own empty-bottle recipes want. */
-    craftRecipe MakeFPVFrameBleatley
+    craftRecipe MakeVFPVFrameBleatley
     {
         timedAction = Making,
         time = 150,
@@ -287,12 +287,12 @@ module Base
         }
         outputs
         {
-            item 1 Base.FPVFrameBleatley,
+            item 1 Base.VFPVFrameBleatley,
         }
     }
 
     /* A hair dryer's motor (DVD 30.11.2026: the main source). Two of them make a 5"'s four. */
-    craftRecipe DismantleForFPVMotor
+    craftRecipe DismantleForVFPVMotor
     {
         timedAction = DismantleElectrical,
         time = 60,
@@ -309,13 +309,13 @@ module Base
         }
         outputs
         {
-            item 2 Base.FPVMotor5,
+            item 2 Base.VFPVMotor5,
             item 1 Base.ElectronicsScrap,
         }
     }
 
     /* A torch's body round a camera's insides. */
-    craftRecipe MakeFPVCamera
+    craftRecipe MakeVFPVCamera
     {
         timedAction = MakingElectrical,
         time = 120,
@@ -334,11 +334,11 @@ module Base
         }
         outputs
         {
-            item 1 Base.FPVCamera,
+            item 1 Base.VFPVCamera,
         }
     }
 
-    craftRecipe MakeFPVAntenna
+    craftRecipe MakeVFPVAntenna
     {
         timedAction = MakingElectrical,
         time = 60,
@@ -356,11 +356,11 @@ module Base
         }
         outputs
         {
-            item 1 Base.FPVAntenna,
+            item 1 Base.VFPVAntenna,
         }
     }
 
-    craftRecipe MakeFPVPack5
+    craftRecipe MakeVFPVPack5
     {
         timedAction = MakingElectrical,
         time = 120,
@@ -378,14 +378,14 @@ module Base
         }
         outputs
         {
-            item 1 Base.FPVPack5 flags[HasNoUses],
+            item 1 Base.VFPVPack5 flags[HasNoUses],
         }
     }
 
     /* ============================================================ the Delivery 7": Electricity 5, secret magazine */
 
     /* The same hair dryer motors; a speaker's magnets make them take the weight. */
-    craftRecipe AssembleFPVDelivery7
+    craftRecipe AssembleVFPVDelivery7
     {
         timedAction = MakingElectrical,
         time = 400,
@@ -395,26 +395,26 @@ module Base
         Tags = AnySurfaceCraft,
         category = Electrical,
         xpAward = Electricity:20,
-        OnCreate = FPVCraft.assembled,
+        OnCreate = VFPVCraft.assembled,
         inputs
         {
-            item 1 [Base.FPVFrameDelivery7],
-            item 4 [Base.FPVMotor5],
+            item 1 [Base.VFPVFrameDelivery7],
+            item 4 [Base.VFPVMotor5],
             item 1 [Base.Speaker],
-            item 1 [Base.FPVCamera],
-            item 1 [Base.FPVAntennaLong],
+            item 1 [Base.VFPVCamera],
+            item 1 [Base.VFPVAntennaLong],
             item 3 [Base.ElectronicsScrap],
             item 1 [Base.ElectricWire],
             item 1 tags[base:screwdriver] mode:keep,
         }
         outputs
         {
-            item 1 Base.FPVDelivery7,
+            item 1 Base.VFPVDelivery7,
         }
     }
 
     /* The body is a plastic lunchbox (DVD 05.12.2026). It has to be emptied first, so nothing inside is lost. */
-    craftRecipe MakeFPVFrameDelivery7
+    craftRecipe MakeVFPVFrameDelivery7
     {
         timedAction = Making,
         time = 200,
@@ -433,12 +433,12 @@ module Base
         }
         outputs
         {
-            item 1 Base.FPVFrameDelivery7,
+            item 1 Base.VFPVFrameDelivery7,
         }
     }
 
     /* A radio transmitter for the reach a cargo run needs: the rare thing that holds the Delivery back. */
-    craftRecipe MakeFPVAntennaLong
+    craftRecipe MakeVFPVAntennaLong
     {
         timedAction = MakingElectrical,
         time = 100,
@@ -456,11 +456,11 @@ module Base
         }
         outputs
         {
-            item 1 Base.FPVAntennaLong,
+            item 1 Base.VFPVAntennaLong,
         }
     }
 
-    craftRecipe MakeFPVPack7
+    craftRecipe MakeVFPVPack7
     {
         timedAction = MakingElectrical,
         time = 150,
@@ -478,100 +478,100 @@ module Base
         }
         outputs
         {
-            item 1 Base.FPVPack7 flags[HasNoUses],
+            item 1 Base.VFPVPack7 flags[HasNoUses],
         }
     }
 
     /* ============================================================ taking a drone apart: anyone */
 
-    craftRecipe DismantleFPVBleatley
+    craftRecipe DismantleVFPVBleatley
     {
         timedAction = MakingElectrical,
         time = 150,
         Tags = AnySurfaceCraft,
         category = Electrical,
         xpAward = Electricity:2,
-        OnCreate = FPVCraft.dismantled,
+        OnCreate = VFPVCraft.dismantled,
         inputs
         {
-            item 1 [Base.FPVBleatley],
+            item 1 [Base.VFPVBleatley],
             item 1 tags[base:screwdriver] mode:keep,
         }
         outputs
         {
-            item 1 Base.FPVFrameBleatley,
-            item 4 Base.FPVMotor5,
-            item 1 Base.FPVCamera,
-            item 1 Base.FPVAntenna,
+            item 1 Base.VFPVFrameBleatley,
+            item 4 Base.VFPVMotor5,
+            item 1 Base.VFPVCamera,
+            item 1 Base.VFPVAntenna,
             item 1 Base.ElectronicsScrap,
         }
     }
 
-    craftRecipe DismantleFPVDelivery7
+    craftRecipe DismantleVFPVDelivery7
     {
         timedAction = MakingElectrical,
         time = 200,
         Tags = AnySurfaceCraft,
         category = Electrical,
         xpAward = Electricity:2,
-        OnCreate = FPVCraft.dismantled,
+        OnCreate = VFPVCraft.dismantled,
         inputs
         {
-            item 1 [Base.FPVDelivery7],
+            item 1 [Base.VFPVDelivery7],
             item 1 tags[base:screwdriver] mode:keep,
         }
         outputs
         {
-            item 1 Base.FPVFrameDelivery7,
-            item 4 Base.FPVMotor5,
+            item 1 Base.VFPVFrameDelivery7,
+            item 4 Base.VFPVMotor5,
             item 1 Base.Speaker,
-            item 1 Base.FPVCamera,
-            item 1 Base.FPVAntennaLong,
+            item 1 Base.VFPVCamera,
+            item 1 Base.VFPVAntennaLong,
             item 2 Base.ElectronicsScrap,
         }
     }
 
-    craftRecipe DismantleFPVTablas
+    craftRecipe DismantleVFPVTablas
     {
         timedAction = MakingElectrical,
         time = 100,
         Tags = AnySurfaceCraft,
         category = Electrical,
         xpAward = Electricity:2,
-        OnCreate = FPVCraft.dismantled,
+        OnCreate = VFPVCraft.dismantled,
         inputs
         {
-            item 1 [Base.FPVTablas],
+            item 1 [Base.VFPVTablas],
             item 1 tags[base:screwdriver] mode:keep,
         }
         outputs
         {
-            item 1 Base.FPVFrameTablas,
-            item 4 Base.FPVMotorWhoop,
-            item 1 Base.FPVCameraWhoop,
-            item 1 Base.FPVAntennaWhoop,
+            item 1 Base.VFPVFrameTablas,
+            item 4 Base.VFPVMotorWhoop,
+            item 1 Base.VFPVCameraWhoop,
+            item 1 Base.VFPVAntennaWhoop,
         }
     }
 
-    craftRecipe DismantleFPVPillBody
+    craftRecipe DismantleVFPVPillBody
     {
         timedAction = MakingElectrical,
         time = 100,
         Tags = AnySurfaceCraft,
         category = Electrical,
         xpAward = Electricity:2,
-        OnCreate = FPVCraft.dismantled,
+        OnCreate = VFPVCraft.dismantled,
         inputs
         {
-            item 1 [Base.FPVPillBody],
+            item 1 [Base.VFPVPillBody],
             item 1 tags[base:screwdriver] mode:keep,
         }
         outputs
         {
-            item 1 Base.FPVFramePillBody,
-            item 4 Base.FPVMotorWhoop,
-            item 1 Base.FPVCameraWhoop,
-            item 1 Base.FPVAntennaWhoop,
+            item 1 Base.VFPVFramePillBody,
+            item 4 Base.VFPVMotorWhoop,
+            item 1 Base.VFPVCameraWhoop,
+            item 1 Base.VFPVAntennaWhoop,
         }
     }
 }

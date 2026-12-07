@@ -1395,7 +1395,7 @@ public final class QuadTest {
 
     /**
      * A Tinywhoop on one cell (DVD 27.11.2026): a punch on a fresh pack sags it hard, as a 1S
-     * whoop does, but not into the ESC cut - and it still climbs. The spec is FPV_Debug.lua's.
+     * whoop does, but not into the ESC cut - and it still climbs. The spec is VFPV_Debug.lua's.
      */
     private static void aWhoopOnOneCell() {
         Quad q = new Quad();

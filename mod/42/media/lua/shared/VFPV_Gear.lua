@@ -9,20 +9,20 @@
     The backpacks are the game's own. Nothing of theirs is replaced: a place is an attachment
     added to the body, a location that names it and a slot in the hotbar, one of each for every
     kind of bag, because every kind puts the drone somewhere else. The numbers are the modeller's
-    (FPV_BackData.lua, made by tools/gear.py).
+    (VFPV_BackData.lua, made by tools/gear.py).
 --]]
 
 require "NPCs/BodyLocations"
 require "NPCs/AttachedLocations"
-require "FPV_BackData"
+require "VFPV_BackData"
 
-FPVGear = FPVGear or {}
+VFPVGear = VFPVGear or {}
 
 --- Which item goes to which place, and the word for it in the hotbar.
-FPVGear.PLACES = {
-    drone        = { item = "Base.FPVBleatley", type = "FPVBleatley", name = "Bleatley" },
-    whoop        = { item = "Base.FPVTablas",   type = "FPVTablas",   name = "Tablas" },
-    whoop_orange = { item = "Base.FPVPillBody", type = "FPVPillBody", name = "PillBody" },
+VFPVGear.PLACES = {
+    drone        = { item = "Base.VFPVBleatley", type = "VFPVBleatley", name = "Bleatley" },
+    whoop        = { item = "Base.VFPVTablas",   type = "VFPVTablas",   name = "Tablas" },
+    whoop_orange = { item = "Base.VFPVPillBody", type = "VFPVPillBody", name = "PillBody" },
 }
 
 local function strap()
@@ -35,13 +35,13 @@ local function strap()
 end
 
 --- The word for a place on a kind of bag, the same in all three tables.
-function FPVGear.slot(place, bag) return "FPV_" .. place .. "_" .. bag end
+function VFPVGear.slot(place, bag) return "VFPV_" .. place .. "_" .. bag end
 
 local function places()
     local group = AttachedLocations.getGroup("Human")
-    for bag, sexes in pairs(FPVBackData) do
-        for place, p in pairs(FPVGear.PLACES) do
-            local id = FPVGear.slot(place, bag)
+    for bag, sexes in pairs(VFPVBackData) do
+        for place, p in pairs(VFPVGear.PLACES) do
+            local id = VFPVGear.slot(place, bag)
             group:getOrCreateLocation(id):setAttachmentName(id)
             for sex, body in pairs({ M = "MaleBody", F = "FemaleBody" }) do
                 local script = getScriptManager():getModelScript(body)
@@ -57,21 +57,21 @@ local function places()
     end
 end
 
---- "Base.FPVBack_Bleatley_on_schoolbag" for a bag and a place, "" when this bag has no such place.
-function FPVGear.model(place, bag, female)
-    local b = FPVBackData[bag] or FPVBackData.default
+--- "Base.VFPVBack_Bleatley_on_schoolbag" for a bag and a place, "" when this bag has no such place.
+function VFPVGear.model(place, bag, female)
+    local b = VFPVBackData[bag] or VFPVBackData.default
     local where = (b[female and "F" or "M"] or b.M)[place]
     return where and ("Base." .. where.model) or ""
 end
 
 --- The kind of a worn bag: the name of the model it is drawn with, as the modeller's table has it.
-function FPVGear.kind(path)
+function VFPVGear.kind(path)
     local name = string.lower(string.match(string.gsub(path or "", "\\", "/"), "([^/]+)$") or "")
     name = string.gsub(name, "%s+$", "")
     name = string.gsub(string.gsub(name, "%.%w+$", ""), "^[mf]_", "")
     name = string.gsub(string.gsub(name, "^female", ""), "^male", "")
     name = string.gsub(string.gsub(name, "_female$", ""), "_male$", "")
-    return FPVBackData[name] and name or "default"
+    return VFPVBackData[name] and name or "default"
 end
 
 Events.OnGameBoot.Add(function()

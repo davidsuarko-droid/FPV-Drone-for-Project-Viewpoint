@@ -38,7 +38,7 @@ module Base
      * the small ones can be flattered, the way every game draws a key bigger than a key. The masses, the thrust and
      * the pack are untouched - a scale is a picture, and nothing in the flight model reads it.
      */
-    model FPVBleatleyParked
+    model VFPVBleatleyParked
     {
         mesh = fpv/variants/Bleatley_top_strong_2row_props,
         texture = fpv/fpv_drone,
@@ -56,7 +56,7 @@ module Base
      * is not something to work out on paper: one look in the game settles it, and then these
      * three numbers are the only thing that changes.
      */
-    model FPVBleatleyHeld
+    model VFPVBleatleyHeld
     {
         mesh = fpv/variants/Bleatley_top_strong_2row_props,
         texture = fpv/fpv_drone,
@@ -71,14 +71,14 @@ module Base
     /* A 5" with a charge taped under it, on the floor and in the hand (DVD 27.11.2026). The charge
      * in this mesh is the modeller's own tube, not the game's: the game's is drawn only in flight,
      * read from the player's install. On the backpack the plain models stay - DVD's choice. */
-    model FPVBleatleyKamikazeParked
+    model VFPVBleatleyKamikazeParked
     {
         mesh = fpv/variants/BleatleyKamikaze_props,
         texture = fpv/fpv_drone,
         scale = 0.9,
     }
 
-    model FPVBleatleyKamikazeHeld
+    model VFPVBleatleyKamikazeHeld
     {
         mesh = fpv/variants/BleatleyKamikaze_props,
         texture = fpv/fpv_drone,
@@ -90,16 +90,16 @@ module Base
         }
     }
 
-    /* Without its pack (DVD 28.11.2026, FPV_Pack.lua): the modeller's drones with the strap or the
-     * tape left empty, and the packs on their own. FPVDrone.dress picks which a drone shows. */
-    model FPVBleatleyBareParked
+    /* Without its pack (DVD 28.11.2026, VFPV_Pack.lua): the modeller's drones with the strap or the
+     * tape left empty, and the packs on their own. VFPVDrone.dress picks which a drone shows. */
+    model VFPVBleatleyBareParked
     {
         mesh = fpv/variants/Bleatley_nobattery_props,
         texture = fpv/fpv_drone,
         scale = 0.9,
     }
 
-    model FPVBleatleyBareHeld
+    model VFPVBleatleyBareHeld
     {
         mesh = fpv/variants/Bleatley_nobattery_props,
         texture = fpv/fpv_drone,
@@ -111,14 +111,14 @@ module Base
         }
     }
 
-    model FPVDelivery7BareParked
+    model VFPVDelivery7BareParked
     {
         mesh = fpv/variants/Delivery7_nobattery_props,
         texture = fpv/fpv_drone,
         scale = 0.9,
     }
 
-    model FPVDelivery7BareHeld
+    model VFPVDelivery7BareHeld
     {
         mesh = fpv/variants/Delivery7_nobattery_props,
         texture = fpv/fpv_drone,
@@ -130,56 +130,56 @@ module Base
         }
     }
 
-    model FPVTablasBareParked
+    model VFPVTablasBareParked
     {
         mesh = fpv/variants/Tablas_nobattery_props,
         texture = fpv/fpv_drone,
         scale = 1.1,
     }
 
-    model FPVTablasBareHeld
+    model VFPVTablasBareHeld
     {
         mesh = fpv/variants/Tablas_nobattery_props,
         texture = fpv/fpv_drone,
         scale = 1.1,
     }
 
-    model FPVPillBodyBareParked
+    model VFPVPillBodyBareParked
     {
         mesh = fpv/variants/PillBody_nobattery_props,
         texture = fpv/fpv_drone,
         scale = 1.1,
     }
 
-    model FPVPillBodyBareHeld
+    model VFPVPillBodyBareHeld
     {
         mesh = fpv/variants/PillBody_nobattery_props,
         texture = fpv/fpv_drone,
         scale = 1.1,
     }
 
-    model FPVPack5Parked
+    model VFPVPack5Parked
     {
         mesh = fpv/gear/Battery_Bleatley,
         texture = fpv/fpv_drone,
         scale = 0.9,
     }
 
-    model FPVPack5Held
+    model VFPVPack5Held
     {
         mesh = fpv/gear/Battery_Bleatley,
         texture = fpv/fpv_drone,
         scale = 0.9,
     }
 
-    model FPVPack7Parked
+    model VFPVPack7Parked
     {
         mesh = fpv/gear/Battery_Delivery7,
         texture = fpv/fpv_drone,
         scale = 0.9,
     }
 
-    model FPVPack7Held
+    model VFPVPack7Held
     {
         mesh = fpv/gear/Battery_Delivery7,
         texture = fpv/fpv_drone,
@@ -187,10 +187,10 @@ module Base
     }
 
     /* The drone's pack, off the drone (DVD 28.11.2026): charged on its own, put back on. Its charge
-     * is the game's own drainable bar, like its batteries' (FPV_Pack.lua). Tagged a car battery, so
+     * is the game's own drainable bar, like its batteries' (VFPV_Pack.lua). Tagged a car battery, so
      * the game's own car battery charger takes it (DVD 04.12.2026: no station of our own). A car
      * takes only its own types, not this tag. A Tinywhoop flies on the game's own battery. */
-    item FPVPack5
+    item VFPVPack5
     {
         DisplayCategory = Electronics,
         ItemType = base:drainable,
@@ -199,14 +199,14 @@ module Base
         Tags = base:carbattery,
         cantBeConsolided = true,
         DisplayName = FPV pack 4S,
-        Icon = FPVBatteryBleatley,
-        WorldStaticModel = FPVPack5Parked,
-        StaticModel = FPVPack5Held,
+        Icon = VFPVBatteryBleatley,
+        WorldStaticModel = VFPVPack5Parked,
+        StaticModel = VFPVPack5Held,
         Weight = 0.2,
-        Tooltip = Tooltip_FPVPack5,
+        Tooltip = Tooltip_VFPVPack5,
     }
 
-    item FPVPack7
+    item VFPVPack7
     {
         DisplayCategory = Electronics,
         ItemType = base:drainable,
@@ -215,106 +215,106 @@ module Base
         Tags = base:carbattery,
         cantBeConsolided = true,
         DisplayName = FPV pack 6S,
-        Icon = FPVBatteryDelivery7,
-        WorldStaticModel = FPVPack7Parked,
-        StaticModel = FPVPack7Held,
+        Icon = VFPVBatteryDelivery7,
+        WorldStaticModel = VFPVPack7Parked,
+        StaticModel = VFPVPack7Held,
         Weight = 0.6,
-        Tooltip = Tooltip_FPVPack7,
+        Tooltip = Tooltip_VFPVPack7,
     }
 
-    item FPVBleatley
+    item VFPVBleatley
     {
         DisplayCategory = Electronics,
         ItemType = base:normal,
         DisplayName = Bleatley,
-        Icon = FPVBleatley,
+        Icon = VFPVBleatley,
         Weight = 0.65,
-        StaticModel = FPVBleatleyHeld,
-        WorldStaticModel = FPVBleatleyParked,
+        StaticModel = VFPVBleatleyHeld,
+        WorldStaticModel = VFPVBleatleyParked,
         primaryAnimMask = fpvhold5,
         secondaryAnimMask = fpvhold5,
-        AttachmentType = FPVBleatley,
-        Tooltip = Tooltip_FPVBleatley,
+        AttachmentType = VFPVBleatley,
+        Tooltip = Tooltip_VFPVBleatley,
         ConditionMax = 100,
         Tags = base:showcondition,
-        Researchablerecipes = AssembleFPVBleatley;MakeFPVFrameBleatley;DismantleForFPVMotor;MakeFPVCamera;MakeFPVAntenna;MakeFPVPack5,
+        Researchablerecipes = AssembleVFPVBleatley;MakeVFPVFrameBleatley;DismantleForVFPVMotor;MakeVFPVCamera;MakeVFPVAntenna;MakeVFPVPack5,
     }
 
-    /* The three magazines (DVD 30.11.2026), one for each step of Electricity in FPVDrone_recipes.txt.
-     * On the floor the modeller's own magazine (gear/FPVMagazine), one mesh, a cover each; in the
+    /* The three magazines (DVD 30.11.2026), one for each step of Electricity in VFPVDrone_recipes.txt.
+     * On the floor the modeller's own magazine (gear/VFPVMagazine), one mesh, a cover each; in the
      * hand the game's own Magazine, which is held and read the way every magazine is. */
-    model FPVMagazineGround { mesh = fpv/gear/FPVMagazine, texture = fpv/FPVMagazine, scale = 0.9, }
-    model FPVMagazineAdvancedGround { mesh = fpv/gear/FPVMagazine, texture = fpv/FPVMagazineAdvanced, scale = 0.9, }
-    model FPVMagazineSecretGround { mesh = fpv/gear/FPVMagazine, texture = fpv/FPVMagazineSecret, scale = 0.9, }
+    model VFPVMagazineGround { mesh = fpv/gear/VFPVMagazine, texture = fpv/VFPVMagazine, scale = 0.9, }
+    model VFPVMagazineAdvancedGround { mesh = fpv/gear/VFPVMagazine, texture = fpv/VFPVMagazineAdvanced, scale = 0.9, }
+    model VFPVMagazineSecretGround { mesh = fpv/gear/VFPVMagazine, texture = fpv/VFPVMagazineSecret, scale = 0.9, }
 
-    item FPVMagazine
+    item VFPVMagazine
     {
         DisplayCategory = RecipeResource,
         ItemType = base:literature,
         DisplayName = FPV magazine,
         Weight = 0.5,
-        Icon = FPVMagazine,
+        Icon = VFPVMagazine,
         BoredomChange = -20,
         StressChange = -15,
-        LearnedRecipes = AssembleFPVTablas;AssembleFPVPillBody;MakeFPVFrameTablas;MakeFPVFramePillBody;DismantleForFPVMotorWhoop;MakeFPVCameraWhoop;MakeFPVAntennaWhoop;MakeFPVController;MakeFPVGoggles,
+        LearnedRecipes = AssembleVFPVTablas;AssembleVFPVPillBody;MakeVFPVFrameTablas;MakeVFPVFramePillBody;DismantleForVFPVMotorWhoop;MakeVFPVCameraWhoop;MakeVFPVAntennaWhoop;MakeVFPVController;MakeVFPVGoggles,
         StaticModel = Magazine,
-        WorldStaticModel = FPVMagazineGround,
+        WorldStaticModel = VFPVMagazineGround,
         Tags = base:magazine,
     }
 
-    item FPVMagazineAdvanced
+    item VFPVMagazineAdvanced
     {
         DisplayCategory = RecipeResource,
         ItemType = base:literature,
         DisplayName = FPV magazine (advanced),
         Weight = 0.5,
-        Icon = FPVMagazineAdvanced,
+        Icon = VFPVMagazineAdvanced,
         BoredomChange = -20,
         StressChange = -15,
-        LearnedRecipes = AssembleFPVBleatley;MakeFPVFrameBleatley;DismantleForFPVMotor;MakeFPVCamera;MakeFPVAntenna;MakeFPVPack5,
+        LearnedRecipes = AssembleVFPVBleatley;MakeVFPVFrameBleatley;DismantleForVFPVMotor;MakeVFPVCamera;MakeVFPVAntenna;MakeVFPVPack5,
         StaticModel = Magazine,
-        WorldStaticModel = FPVMagazineAdvancedGround,
+        WorldStaticModel = VFPVMagazineAdvancedGround,
         Tags = base:magazine,
     }
 
-    item FPVMagazineSecret
+    item VFPVMagazineSecret
     {
         DisplayCategory = RecipeResource,
         ItemType = base:literature,
         DisplayName = FPV magazine (secret),
         Weight = 0.3,
-        Icon = FPVMagazineSecret,
+        Icon = VFPVMagazineSecret,
         BoredomChange = -10,
         StressChange = -5,
-        LearnedRecipes = AssembleFPVDelivery7;MakeFPVFrameDelivery7;MakeFPVAntennaLong;MakeFPVPack7;DismantleForFPVMotor;MakeFPVCamera,
+        LearnedRecipes = AssembleVFPVDelivery7;MakeVFPVFrameDelivery7;MakeVFPVAntennaLong;MakeVFPVPack7;DismantleForVFPVMotor;MakeVFPVCamera,
         StaticModel = Magazine,
-        WorldStaticModel = FPVMagazineSecretGround,
+        WorldStaticModel = VFPVMagazineSecretGround,
         Tags = base:magazine,
     }
 
     /* The Delivery's antenna: a radio transmitter's, for the reach of a cargo run. The video
      * antenna's model and icon until the modeller's own. */
-    item FPVAntennaLong
+    item VFPVAntennaLong
     {
         DisplayCategory = Electronics,
         ItemType = base:normal,
         DisplayName = Long-range antenna,
-        Icon = FPVAntenna,
+        Icon = VFPVAntenna,
         Weight = 0.1,
-        WorldStaticModel = FPVAntenna,
-        Tooltip = Tooltip_FPVAntennaLong,
+        WorldStaticModel = VFPVAntenna,
+        Tooltip = Tooltip_VFPVAntennaLong,
     }
 
     /* Delivery 7" (DVD 27.11.2026): the cargo drone, a charge in its jaws to let go of. It flies as
      * the bench's Lifter. On the floor and in the hand the same mesh, as the Bleatley is. */
-    model FPVDelivery7Parked
+    model VFPVDelivery7Parked
     {
         mesh = fpv/variants/Delivery7_props,
         texture = fpv/fpv_drone,
         scale = 0.9,
     }
 
-    model FPVDelivery7Held
+    model VFPVDelivery7Held
     {
         mesh = fpv/variants/Delivery7_props,
         texture = fpv/fpv_drone,
@@ -328,14 +328,14 @@ module Base
 
     /* With a charge in its jaws, the jaws shut on it (DVD 05.12.2026: the model did not change when
      * a charge went on). One look for every charge, as the Bleatley Kamikaze has. */
-    model FPVDelivery7ChargedParked
+    model VFPVDelivery7ChargedParked
     {
         mesh = fpv/variants/Delivery7Charged_props,
         texture = fpv/fpv_drone,
         scale = 0.9,
     }
 
-    model FPVDelivery7ChargedHeld
+    model VFPVDelivery7ChargedHeld
     {
         mesh = fpv/variants/Delivery7Charged_props,
         texture = fpv/fpv_drone,
@@ -347,20 +347,20 @@ module Base
         }
     }
 
-    item FPVDelivery7
+    item VFPVDelivery7
     {
         DisplayCategory = Electronics,
         ItemType = base:normal,
         DisplayName = Delivery 7,
-        Icon = FPVDelivery7,
+        Icon = VFPVDelivery7,
         Weight = 1.4,
-        StaticModel = FPVDelivery7Held,
-        WorldStaticModel = FPVDelivery7Parked,
+        StaticModel = VFPVDelivery7Held,
+        WorldStaticModel = VFPVDelivery7Parked,
         primaryAnimMask = fpvhold7,
         secondaryAnimMask = fpvhold7,
-        Tooltip = Tooltip_FPVDelivery7,
+        Tooltip = Tooltip_VFPVDelivery7,
         ConditionMax = 100,
         Tags = base:showcondition,
-        Researchablerecipes = AssembleFPVDelivery7;MakeFPVFrameDelivery7;DismantleForFPVMotor;MakeFPVCamera;MakeFPVAntennaLong;MakeFPVPack7,
+        Researchablerecipes = AssembleVFPVDelivery7;MakeVFPVFrameDelivery7;DismantleForVFPVMotor;MakeVFPVCamera;MakeVFPVAntennaLong;MakeVFPVPack7,
     }
 }

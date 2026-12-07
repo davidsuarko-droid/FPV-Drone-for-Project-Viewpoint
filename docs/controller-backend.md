@@ -21,7 +21,7 @@
 | Rates и газ | `Quad.rateFor()`, `Quad.step()` | стик → команда угловой скорости | рад/с внутри, °/с наружу |
 | Режимы | `Drone.modeSwitch()`, `Drone.arm()`, `armOnThrottleDown()`, `setArmed()` | положение тумблера → acro/angle/3D, arm | — |
 | Физика | `Quad.step()` | команда → кватернион, скорость, ток | СИ |
-| Телеметрия | `Drone.telemetry()` → `FIELDS` в `FPV_OSD.lua` | 48 значений позиционной строкой | см. CONTRIBUTING |
+| Телеметрия | `Drone.telemetry()` → `FIELDS` в `VFPV_OSD.lua` | 48 значений позиционной строкой | см. CONTRIBUTING |
 | Диагностика | `Diag.snapshot()`, `Diag.checks()` | состояние всего тракта → текст | в именах ключей |
 | Лог | `Recorder` (CSV 10 Гц + события), `Main.info/warn/error` | → `Zomboid/fpv-flight.csv` | — |
 
@@ -55,8 +55,8 @@
 | Rates: Betaflight / Quick / KISS / Raceflight | MISSING | — | не реализованы и не притворяются: `Diag` отдаёт `rates=actual` |
 | Throttle mid/expo/limit | MISSING | — | газ идёт в модель как есть (0..1), кривых нет |
 | Профили настроек | PARTIAL | `fpv-radio.cfg` + настройки Viewpoint | один набор, без имён, копий и версий формата |
-| Сохранение | IMPLEMENTED | `Radio.save/load`, `FPV_Setup.onSave` | текстовый файл при аппаратуре (`Zomboid/fpv-radio.cfg`), не при мире |
-| Атомарность записи | MISSING | `FPV_Setup.onSave` | `getFileWriter` пишет поверх; обрыв на середине = битый файл (но `load` переживает мусор построчно) |
+| Сохранение | IMPLEMENTED | `Radio.save/load`, `VFPV_Setup.onSave` | текстовый файл при аппаратуре (`Zomboid/fpv-radio.cfg`), не при мире |
+| Атомарность записи | MISSING | `VFPV_Setup.onSave` | `getFileWriter` пишет поверх; обрыв на середине = битый файл (но `load` переживает мусор построчно) |
 | Чёрный ящик | IMPLEMENTED | `Recorder` | CSV 10 Гц, события, своя нить, кольцевой буфер, ротация 24 МБ и при старте игры |
 | Уровни логов | PARTIAL | `Main.info/warn/error` | три уровня в консоль, без фильтра; события в CSV с категорией в имени |
 | Снимок состояния для UI | **есть** | `Diag.snapshot()` | §4 |
@@ -98,7 +98,7 @@
 5. **Назначение в полёте.** Движение стика и назначалось, и управляло дроном. `Main.bind()` просит
    посадить.
 6. **`F9` для арма не существует.** Мастер печатал «keyboard only (F9)» — такой клавиши в
-   `FPV_OSD.lua` нет. Текст исправлен на правду: арм — газ вниз или кнопка в окне Viewpoint.
+   `VFPV_OSD.lua` нет. Текст исправлен на правду: арм — газ вниз или кнопка в окне Viewpoint.
 
 ### Что осталось неправильным намеренно
 
@@ -133,7 +133,7 @@
 
 ## 4. Контракт для будущего экрана
 
-Всё через `FPVDroneJ` (класс `fpv.Main`), строками — Lua иначе не умеет. Высокочастотное и
+Всё через `VFPVDroneJ` (класс `fpv.Main`), строками — Lua иначе не умеет. Высокочастотное и
 редкое разделено: экран читает `diagnostics()` каждый кадр, `checks()` — по кнопке.
 
 ### Числа сборки: только `predict(spec)`, своей модели у экрана нет
@@ -148,7 +148,7 @@
 Отсюда правило: **детали отдают `twr`, а не массу.** Масса остаётся на экране ради чувства
 инерции и ни во что не пересчитывается.
 
-- `FPVDroneJ.predict(spec)` — всегда с аргументом; пустая строка значит «живой дрон».
+- `VFPVDroneJ.predict(spec)` — всегда с аргументом; пустая строка значит «живой дрон».
 - `spec` — та же строка `key=value;` с именами настроек: `mass`, `twr`, `drag`, `cells`,
   `capacity` (не `capacityMah`), `maxAmps`, `range`, `packR` (**милли**омы), `maxLean`.
   Непрочитанные ключи игнорируются, битый ключ пропускается.
@@ -173,21 +173,21 @@
 
 | Метод | Что отдаёт | Как часто звать |
 |---|---|---|
-| `FPVDroneJ.diagnostics()` | снимок всего тракта, `key=value;` | каждый кадр |
-| `FPVDroneJ.checks()` | проблемы, по одной в строке | по кнопке / раз в секунду |
-| `FPVDroneJ.channels()` | `имя,каналов,стадия,секунд,ch0,…,биты кнопок` | каждый кадр (уже используется `FPV_Setup`) |
-| `FPVDroneJ.bindings()` | `канал,кнопка,реверс;…` для газ/роll/pitch/yaw/режим/очки/наклон | по изменению |
-| `FPVDroneJ.bind(i)` / `bindCancel()` / `binding()` / `bindMessage()` | начать/отменить захват, кто ждёт, что сказать | по нажатию |
-| `FPVDroneJ.flip(i)` | развернуть направление функции `i` | по нажатию |
-| `FPVDroneJ.calibrateCentre()` / `calibrateEnds()` / `calibrate()` / `calibrateCancel()` | шаги калибровки | по нажатию |
-| `FPVDroneJ.calibrationText()` / `takeCalibration()` / `loadCalibration(text)` | текст профиля: сохранить, забрать свежий, загрузить | при сохранении |
-| `FPVDroneJ.arm(bool)` / `mode(bool)` / `launch(x,y,z,yaw)` / `land()` | команды | по нажатию |
-| `FPVDroneJ.telemetry()` | 48 полей полёта позиционно | каждый кадр (OSD) |
-| `FPVDroneJ.camera()` | `наклон,fov,положение режима` | каждый кадр |
+| `VFPVDroneJ.diagnostics()` | снимок всего тракта, `key=value;` | каждый кадр |
+| `VFPVDroneJ.checks()` | проблемы, по одной в строке | по кнопке / раз в секунду |
+| `VFPVDroneJ.channels()` | `имя,каналов,стадия,секунд,ch0,…,биты кнопок` | каждый кадр (уже используется `VFPV_Setup`) |
+| `VFPVDroneJ.bindings()` | `канал,кнопка,реверс;…` для газ/роll/pitch/yaw/режим/очки/наклон | по изменению |
+| `VFPVDroneJ.bind(i)` / `bindCancel()` / `binding()` / `bindMessage()` | начать/отменить захват, кто ждёт, что сказать | по нажатию |
+| `VFPVDroneJ.flip(i)` | развернуть направление функции `i` | по нажатию |
+| `VFPVDroneJ.calibrateCentre()` / `calibrateEnds()` / `calibrate()` / `calibrateCancel()` | шаги калибровки | по нажатию |
+| `VFPVDroneJ.calibrationText()` / `takeCalibration()` / `loadCalibration(text)` | текст профиля: сохранить, забрать свежий, загрузить | при сохранении |
+| `VFPVDroneJ.arm(bool)` / `mode(bool)` / `launch(x,y,z,yaw)` / `land()` | команды | по нажатию |
+| `VFPVDroneJ.telemetry()` | 48 полей полёта позиционно | каждый кадр (OSD) |
+| `VFPVDroneJ.camera()` | `наклон,fov,положение режима` | каждый кадр |
 
 Куда писать профиль: `Zomboid/fpv-radio.cfg`, формат — тот же `key=value`, который читает
 `Radio.load()`. Экран берёт текст у `calibrationText()` и пишет файл сам (как делает сейчас
-`FPV_Setup.onSave`) — Java в этом моде в файлы игры не пишет. Формат расширяется только
+`VFPV_Setup.onSave`) — Java в этом моде в файлы игры не пишет. Формат расширяется только
 добавлением ключей: `load()` игнорирует незнакомые строки и переживает мусор.
 
 **Снимок, ключи.** `v=1;ctx=…;dev=…;` и далее. Разделители `;` и `=` из значений вычищаются.

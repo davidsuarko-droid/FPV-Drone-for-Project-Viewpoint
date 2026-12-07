@@ -564,7 +564,7 @@ public final class InputTest {
         r.jid = wasJid; r.name = wasName; r.wantDevice = wasWant; r.count = wasCount; r.buttonCount = wasButtons;
     }
 
-    /** The item says what is taped on (FPV_Tape.lua), and that is what goes up - and only on the ground. */
+    /** The item says what is taped on (VFPV_Tape.lua), and that is what goes up - and only on the ground. */
     private static void whatIsTapedOnGoesUp() {
         Drone.land();
         Drone.hang(4);

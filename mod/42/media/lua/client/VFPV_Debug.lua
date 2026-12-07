@@ -24,13 +24,13 @@
      it on when he is testing rather than playing.
 ]]
 
-FPVDebug = FPVDebug or {}
+VFPVDebug = VFPVDebug or {}
 
-FPVDebug.hitboxes = false
+VFPVDebug.hitboxes = false
 
 --- Where a fault happened, so the next try starts there instead of after a walk.
 --- Kept at the transmitter, like the calibration: a mark is about the map, not about one save.
-FPVDebug.marks = {}
+VFPVDebug.marks = {}
 local MARKS_FILE = "fpv-debug.cfg"
 
 --- The bench of airframes: the classes from docs/glossary.md, and nothing invented.
@@ -76,7 +76,7 @@ local MARKS_FILE = "fpv-debug.cfg"
 ---
 --- Predict ignores the key - width changes nothing it reports - so Drone reads it when the
 --- build is actually made.
-FPVDebug.builds = {
+VFPVDebug.builds = {
     -- Two five inch drones, and which one is "the" drone took until the pilot had flown both.
     --
     -- Everything was tuned for a month against thrust to weight four, because that is what his
@@ -90,15 +90,15 @@ FPVDebug.builds = {
     -- arms - is not a modern racer and has no business lifting nine times its own weight. Nine
     -- to one is a machine from before all this, found whole, and it belongs at the far end of
     -- the progression where it can be both a prize and a handful.
-    { key = "UI_FPV_BuildStock",
+    { key = "UI_VFPV_BuildStock",
       spec = "mass=0.65;twr=4;drag=1.0;cells=4;capacity=1300;maxAmps=85;packR=14;maxLean=55;hitRadius=0.15;" },
-    { key = "UI_FPV_BuildJunk",
+    { key = "UI_VFPV_BuildJunk",
       spec = "mass=0.55;twr=2.6;drag=1.4;cells=3;capacity=1100;maxAmps=40;packR=42;maxLean=45;hitRadius=0.15;" },
     -- Tinywhoop on one cell, as the real 65 mm ones fly (DVD 27.11.2026): 30 g with a 300 mAh
     -- 1S pack, about 12 A on a punch and 55 mOhm in the pack and its plug, so a punch sags it to
     -- about 3.5 V. Predict: 30 km/h in angle, four and a half minutes. Drag 0.6: the rotor
     -- drag now goes with the mass (Quad.ROTOR_DRAG_MASS), so the body's is most of what is left.
-    { key = "UI_FPV_BuildWhoop",
+    { key = "UI_VFPV_BuildWhoop",
       spec = "mass=0.03;twr=4;drag=0.6;cells=1;capacity=300;maxAmps=12;packR=55;maxLean=50;hitRadius=0.08;" },
     -- Lifter: drag 2.4 and a lean of 25 degrees, not 1.3 and 40.
     --
@@ -111,9 +111,9 @@ FPVDebug.builds = {
     -- Cinewhoop: three inches in ducts. The ducts cost drag and the mass is mostly guards, so
     -- it is slow and short of thrust - which is the point of it on the bench, because a class
     -- that cannot outrun anything has to be flown through gaps instead.
-    { key = "UI_FPV_BuildRacer",
+    { key = "UI_VFPV_BuildRacer",
       spec = "mass=0.30;twr=3.5;drag=1.3;cells=4;capacity=850;maxAmps=35;packR=25;maxLean=45;hitRadius=0.12;" },
-    { key = "UI_FPV_BuildHeavy",
+    { key = "UI_VFPV_BuildHeavy",
     -- Drag 2.1 since the rotor drag goes with the mass: the same 53 km/h as at 2.4 before.
     -- It is the Delivery 7" now (DVD 27.11.2026), whose model reaches 0.238 m: 0.21, the same
     -- share of it as the 5"'s 0.15 of 0.174.
@@ -125,8 +125,8 @@ FPVDebug.builds = {
     --   mass=1.00;twr=4.5;drag=1.2;cells=6;capacity=6000;maxAmps=60;packR=9;maxLean=45;hitRadius=0.20;
 }
 
-FPVDebug.lastBuild = nil
-FPVDebug.note = ""
+VFPVDebug.lastBuild = nil
+VFPVDebug.note = ""
 
 -- ---------------------------------------------------------------- the collision view
 
@@ -144,9 +144,9 @@ local KIND = {
 --- The places come back 0..1 of the frame, worked out in Java with the view and projection
 --- matrices Viewpoint hands out - the renderer's own, not a guess at the field of view. So they
 --- are scaled by the size of this panel and drawn, and a box around a wall is on that wall.
-function FPVDebug.draw(ui)
-    if not FPVDebug.hitboxes or not FPVDroneJ or not FPVDroneJ.debugShapes then return end
-    local shapes = FPVDroneJ.debugShapes()
+function VFPVDebug.draw(ui)
+    if not VFPVDebug.hitboxes or not VFPVDroneJ or not VFPVDroneJ.debugShapes then return end
+    local shapes = VFPVDroneJ.debugShapes()
     if not shapes or shapes == "" then return end
 
     local w, h = ui.width, ui.height
@@ -165,40 +165,40 @@ function FPVDebug.draw(ui)
     end
 end
 
-function FPVDebug.setHitboxes(on)
-    FPVDebug.hitboxes = on and true or false
-    if FPVDroneJ and FPVDroneJ.debugOverlay then
-        FPVDroneJ.debugOverlay(FPVDebug.hitboxes)
+function VFPVDebug.setHitboxes(on)
+    VFPVDebug.hitboxes = on and true or false
+    if VFPVDroneJ and VFPVDroneJ.debugOverlay then
+        VFPVDroneJ.debugOverlay(VFPVDebug.hitboxes)
     end
 end
 
-function FPVDebug.toggleHitboxes()
-    FPVDebug.setHitboxes(not FPVDebug.hitboxes)
-    return FPVDebug.hitboxes
+function VFPVDebug.toggleHitboxes()
+    VFPVDebug.setHitboxes(not VFPVDebug.hitboxes)
+    return VFPVDebug.hitboxes
 end
 
 -- ---------------------------------------------------------------- the bench
 
 --- Build one of the airframes above, and say what the model then makes of it.
-function FPVDebug.build(i)
-    local b = FPVDebug.builds[i]
-    if not b or not FPVDroneJ then return end
-    local clamped = FPVDroneJ.applySpec(b.spec)
-    FPVDebug.lastBuild = i
-    FPVDrone = FPVDrone or {}
+function VFPVDebug.build(i)
+    local b = VFPVDebug.builds[i]
+    if not b or not VFPVDroneJ then return end
+    local clamped = VFPVDroneJ.applySpec(b.spec)
+    VFPVDebug.lastBuild = i
+    VFPVDrone = VFPVDrone or {}
     -- Junk is a 5" too, so a 5" after it keeps it. Heavy is the Delivery's and lets its charge go:
     -- kept as "Stock", it was never taken off, and a Kamikaze flown after a Delivery dropped its
     -- bomb instead of going off with it (DVD 06.12.2026).
-    FPVDrone.flownAs = b.key == "UI_FPV_BuildJunk" and "UI_FPV_BuildStock" or b.key
-    FPVDebug.setDropper(b.key == "UI_FPV_BuildHeavy")
+    VFPVDrone.flownAs = b.key == "UI_VFPV_BuildJunk" and "UI_VFPV_BuildStock" or b.key
+    VFPVDebug.setDropper(b.key == "UI_VFPV_BuildHeavy")
     -- Asked rather than worked out here: the screen has no model of its own, and this is the
     -- same call the build page uses.
-    local numbers = FPVDroneJ.predict("")
-    FPVDebug.note = getText(b.key) .. "  " .. (numbers or "")
+    local numbers = VFPVDroneJ.predict("")
+    VFPVDebug.note = getText(b.key) .. "  " .. (numbers or "")
     if clamped and clamped ~= "" then
-        FPVDebug.note = FPVDebug.note .. "  clamped=" .. clamped
+        VFPVDebug.note = VFPVDebug.note .. "  clamped=" .. clamped
     end
-    return FPVDebug.note
+    return VFPVDebug.note
 end
 
 --- Put a drone on the ground at the pilot's feet.
@@ -207,13 +207,13 @@ end
 --- with the real model on it, on the floor, where it can be walked around and looked at. It is
 --- also the cheapest possible test of the one thing nobody can answer from the files - whether
 --- the game loads an FBX exported from Blender, and at what size.
-function FPVDebug.park()
+function VFPVDebug.park()
     local p = getPlayer()
     if not p then return end
-    local item = instanceItem("Base.FPVBleatley")
+    local item = instanceItem("Base.VFPVBleatley")
     if not item then
-        FPVDebug.note = getText("UI_FPV_DebugParkFailed")
-        print("[FPVDrone] park: instanceItem('Base.FPVBleatley') gave nothing - is the item script loaded?")
+        VFPVDebug.note = getText("UI_VFPV_DebugParkFailed")
+        print("[FPVDrone] park: instanceItem('Base.VFPVBleatley') gave nothing - is the item script loaded?")
         return
     end
     local sq = p:getCurrentSquare()
@@ -222,34 +222,34 @@ function FPVDebug.park()
     else
         p:getInventory():AddItem(item)
     end
-    FPVDebug.note = getText("UI_FPV_DebugParked")
+    VFPVDebug.note = getText("UI_VFPV_DebugParked")
 end
 
 --- The mod's Lua read again, while the game runs (DVD 27.11.2026: no restart for every change).
 --- `build.ps1 -Hot` copies the changed files into the installed mod and swaps the Java in; this
---- reads the Lua. Not in the air, and not FPV_Thing: it keeps which item is the drone in the air
---- and which one lies connected, and read again it would forget both. FPV_Hook is what keeps the
+--- reads the Lua. Not in the air, and not VFPV_Thing: it keeps which item is the drone in the air
+--- and which one lies connected, and read again it would forget both. VFPV_Hook is what keeps the
 --- game's events from being hooked in twice.
-FPVDebug.RELOAD = { "FPV_Glyphs", "FPV_Net", "FPV_Sound", "FPV_Debug", "FPV_Setup", "FPV_OSD", "FPV_Boom",
-                    "FPV_Wear", "FPV_Tape", "FPV_Craft", "FPV_SelfTest" }
-function FPVDebug.reloadLua()
-    if FPVDroneJ.flying() then FPVDebug.note = getText("UI_FPV_DebugReloadFlying") return end
+VFPVDebug.RELOAD = { "VFPV_Glyphs", "VFPV_Net", "VFPV_Sound", "VFPV_Debug", "VFPV_Setup", "VFPV_OSD", "VFPV_Boom",
+                    "VFPV_Wear", "VFPV_Tape", "VFPV_Craft", "VFPV_SelfTest" }
+function VFPVDebug.reloadLua()
+    if VFPVDroneJ.flying() then VFPVDebug.note = getText("UI_VFPV_DebugReloadFlying") return end
     local done, bad = 0, {}
-    for _, name in ipairs(FPVDebug.RELOAD) do
+    for _, name in ipairs(VFPVDebug.RELOAD) do
         local rel = "media/lua/client/" .. name .. ".lua"
-        local ok, err = pcall(function() reloadLuaFile(FPVDroneJ.luaPath(rel)) end)
+        local ok, err = pcall(function() reloadLuaFile(VFPVDroneJ.luaPath(rel)) end)
         if ok then done = done + 1 else bad[#bad + 1] = name .. ": " .. tostring(err) end
     end
-    FPVDebug.note = getText("UI_FPV_DebugReloaded", done, #FPVDebug.RELOAD)
-    print("[FPVDrone] Lua read again: " .. done .. " of " .. #FPVDebug.RELOAD
+    VFPVDebug.note = getText("UI_VFPV_DebugReloaded", done, #VFPVDebug.RELOAD)
+    print("[FPVDrone] Lua read again: " .. done .. " of " .. #VFPVDebug.RELOAD
           .. (#bad > 0 and (" - " .. table.concat(bad, "; ")) or ""))
 end
 
 --- A proving ground where the character stands (DVD 27.11.2026): every drone on the floor in a
 --- row, every charge and tape beside them, the gear in the bag, and a car a few squares off -
 --- everything there is to try, in one press, instead of an hour of looting.
-FPVDebug.GROUND = { "Base.FPVBleatley", "Base.FPVTablas", "Base.FPVPillBody", "Base.FPVDelivery7" }
-function FPVDebug.provingGround()
+VFPVDebug.GROUND = { "Base.VFPVBleatley", "Base.VFPVTablas", "Base.VFPVPillBody", "Base.VFPVDelivery7" }
+function VFPVDebug.provingGround()
     local p = getPlayer()
     local here = p and p:getCurrentSquare()
     if not here then return end
@@ -260,96 +260,96 @@ function FPVDebug.provingGround()
         local it = sq and instanceItem(t)
         if it then sq:AddWorldInventoryItem(it, 0.5, 0.5, 0) put = put + 1 end
     end
-    for i, t in ipairs(FPVDebug.GROUND) do lay(t, i, 0) end
-    for i, t in ipairs(FPVTape and FPVTape.KINDS or {}) do lay(t, i, 1) end
+    for i, t in ipairs(VFPVDebug.GROUND) do lay(t, i, 0) end
+    for i, t in ipairs(VFPVTape and VFPVTape.KINDS or {}) do lay(t, i, 1) end
     lay("Base.DuctTape", 1, 2)
     lay("Base.DuctTape", 2, 2)
-    FPVWear.giveAll()
+    VFPVWear.giveAll()
     local car = pcall(function()
         addVehicleDebug("Base.CarNormal", IsoDirections.E, nil, getCell():getGridSquare(x + 2, y - 5, z))
     end)
-    FPVDebug.note = getText("UI_FPV_DebugGround", put) .. (car and "" or " (" .. getText("UI_FPV_DebugNoCar") .. ")")
+    VFPVDebug.note = getText("UI_VFPV_DebugGround", put) .. (car and "" or " (" .. getText("UI_VFPV_DebugNoCar") .. ")")
 end
 
 --- Sweep up the models. The bench can put one down as often as it is pressed, and a landing puts
 --- one down too, so there is no "the" model to remove - there is however many are lying there.
-function FPVDebug.unpark()
-    local n = FPVDrone.sweep(12)
-    FPVDebug.note = getText("UI_FPV_DebugUnparked", n)
+function VFPVDebug.unpark()
+    local n = VFPVDrone.sweep(12)
+    VFPVDebug.note = getText("UI_VFPV_DebugUnparked", n)
 end
 
 --- Stand and look at the drone flying, instead of looking out of it.
-function FPVDebug.watchToggle()
-    FPVDebug.watching = not FPVDebug.watching
-    FPVDroneJ.watch(FPVDebug.watching)
+function VFPVDebug.watchToggle()
+    VFPVDebug.watching = not VFPVDebug.watching
+    VFPVDroneJ.watch(VFPVDebug.watching)
 end
 
 --- Which one, going round them all.
-FPVDebug.kind = 1
-function FPVDebug.nextKind()
-    FPVDebug.kind = FPVDebug.kind % 9 + 1
-    FPVDroneJ.choosePayload(FPVDebug.kind)
+VFPVDebug.kind = 1
+function VFPVDebug.nextKind()
+    VFPVDebug.kind = VFPVDebug.kind % 9 + 1
+    VFPVDroneJ.choosePayload(VFPVDebug.kind)
 end
 
 --- A new drone with a bomb on it, as often as it is asked for. Not the pilot's own: the one in
 --- the bag stays there.
-function FPVDebug.bomber()
-    if FPVDroneJ.flying() then
-        FPVDebug.note = getText("UI_FPV_DebugBomberFlying")
+function VFPVDebug.bomber()
+    if VFPVDroneJ.flying() then
+        VFPVDebug.note = getText("UI_VFPV_DebugBomberFlying")
         return
     end
-    FPVDebug.bombing = true
-    FPVDroneJ.choosePayload(FPVDebug.kind)
-    FPVDroneJ.bomber()
-    if FPVSetup and FPVSetup.instance and FPVDroneJ.flying() then FPVSetup.toggle() end
+    VFPVDebug.bombing = true
+    VFPVDroneJ.choosePayload(VFPVDebug.kind)
+    VFPVDroneJ.bomber()
+    if VFPVSetup and VFPVSetup.instance and VFPVDroneJ.flying() then VFPVSetup.toggle() end
 end
 
 --- A pack that never runs down, for testing without landing.
 --- A Lifter lets its Payload go, everything else goes off with it.
-function FPVDebug.setDropper(on)
-    FPVDebug.dropper = on
-    FPVDroneJ.dropper(on)
+function VFPVDebug.setDropper(on)
+    VFPVDebug.dropper = on
+    VFPVDroneJ.dropper(on)
 end
 
-function FPVDebug.endlessToggle()
-    FPVDebug.endless = not FPVDebug.endless
-    FPVDroneJ.endlessPack(FPVDebug.endless)
+function VFPVDebug.endlessToggle()
+    VFPVDebug.endless = not VFPVDebug.endless
+    VFPVDroneJ.endlessPack(VFPVDebug.endless)
 end
 
 --- The game's own ghost: zombies do not see the pilot and do not bite, but they still go to a
 --- sound. A cheat menu's invisibility makes them useless instead, and useless ones hear nothing.
-function FPVDebug.ghost()
+function VFPVDebug.ghost()
     local p = getPlayer()
     return p and p:isGhostMode() or false
 end
 
-function FPVDebug.ghostToggle()
+function VFPVDebug.ghostToggle()
     local p = getPlayer()
     if p then p:setGhostMode(not p:isGhostMode()) end
 end
 
-function FPVDebug.freshPack()
-    if FPVDroneJ and FPVDroneJ.freshPack then FPVDroneJ.freshPack() end
-    FPVDebug.note = getText("UI_FPV_DebugPackDone")
+function VFPVDebug.freshPack()
+    if VFPVDroneJ and VFPVDroneJ.freshPack then VFPVDroneJ.freshPack() end
+    VFPVDebug.note = getText("UI_VFPV_DebugPackDone")
 end
 
-function FPVDebug.uncrash()
-    if FPVDroneJ and FPVDroneJ.uncrash then FPVDroneJ.uncrash() end
-    FPVDebug.note = getText("UI_FPV_DebugUncrashDone")
+function VFPVDebug.uncrash()
+    if VFPVDroneJ and VFPVDroneJ.uncrash then VFPVDroneJ.uncrash() end
+    VFPVDebug.note = getText("UI_VFPV_DebugUncrashDone")
 end
 
 -- ---------------------------------------------------------------- marks on the map
 
 local function marksPath() return MARKS_FILE end
 
-function FPVDebug.loadMarks()
+function VFPVDebug.loadMarks()
     local r = getFileReader(marksPath(), true)
     if not r then return end
     local line = r:readLine()
     while line do
         local n, x, y, z = string.match(line, "mark(%d)=([^,]*),([^,]*),([^,]*)")
         if n then
-            FPVDebug.marks[tonumber(n)] =
+            VFPVDebug.marks[tonumber(n)] =
                     { x = tonumber(x) or 0, y = tonumber(y) or 0, z = tonumber(z) or 0 }
         end
         line = r:readLine()
@@ -357,11 +357,11 @@ function FPVDebug.loadMarks()
     r:close()
 end
 
-function FPVDebug.saveMarks()
+function VFPVDebug.saveMarks()
     local w = getFileWriter(marksPath(), true, false)
     if not w then return end
     for i = 1, 4 do
-        local m = FPVDebug.marks[i]
+        local m = VFPVDebug.marks[i]
         if m then
             w:write("mark" .. i .. "=" .. m.x .. "," .. m.y .. "," .. m.z .. "\n")
         end
@@ -369,12 +369,12 @@ function FPVDebug.saveMarks()
     w:close()
 end
 
-function FPVDebug.mark(i)
+function VFPVDebug.mark(i)
     local p = getPlayer()
     if not p then return end
-    FPVDebug.marks[i] = { x = p:getX(), y = p:getY(), z = p:getZ() }
-    FPVDebug.saveMarks()
-    FPVDebug.note = getText("UI_FPV_DebugMarked", i)
+    VFPVDebug.marks[i] = { x = p:getX(), y = p:getY(), z = p:getZ() }
+    VFPVDebug.saveMarks()
+    VFPVDebug.note = getText("UI_VFPV_DebugMarked", i)
 end
 
 --- Jump to a mark, on the ground only.
@@ -382,11 +382,11 @@ end
 --- Not in the air, and the refusal is the point rather than caution: the drone's whole position
 --- is kept relative to where it took off, so moving the pilot mid-flight would leave the model
 --- flying around a launch point that is no longer anywhere near him. Land first.
-function FPVDebug.goMark(i)
-    local m = FPVDebug.marks[i]
+function VFPVDebug.goMark(i)
+    local m = VFPVDebug.marks[i]
     if not m then return end
-    if FPVDroneJ and FPVDroneJ.flying and FPVDroneJ.flying() then
-        FPVDebug.note = getText("UI_FPV_DebugLandFirst")
+    if VFPVDroneJ and VFPVDroneJ.flying and VFPVDroneJ.flying() then
+        VFPVDebug.note = getText("UI_VFPV_DebugLandFirst")
         return
     end
     local p = getPlayer()
@@ -397,7 +397,7 @@ function FPVDebug.goMark(i)
     p:setLx(m.x)
     p:setLy(m.y)
     p:setLz(m.z)
-    FPVDebug.note = getText("UI_FPV_DebugJumped", i)
+    VFPVDebug.note = getText("UI_VFPV_DebugJumped", i)
 end
 
 -- ---------------------------------------------------------------- weather on a button
@@ -409,7 +409,7 @@ end
 --- which is why that is the one the button picks. The season follows the date rather than the
 --- other way round, so setting the month is what lasts; triggering a blizzard is for right now.
 --- On a server none of this works: the date belongs to the server.
-function FPVDebug.weather(what)
+function VFPVDebug.weather(what)
     local climate = getClimateManager()
     local time = getGameTime()
     local ok = pcall(function()
@@ -428,7 +428,7 @@ function FPVDebug.weather(what)
             if climate then climate:triggerWinterIsComingStorm() end
         end
     end)
-    FPVDebug.note = getText(ok and "UI_FPV_DebugWeatherDone" or "UI_FPV_DebugWeatherFailed")
+    VFPVDebug.note = getText(ok and "UI_VFPV_DebugWeatherDone" or "UI_VFPV_DebugWeatherFailed")
 end
 
-FPVDebug.loadMarks()
+VFPVDebug.loadMarks()

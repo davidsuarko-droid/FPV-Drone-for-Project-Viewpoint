@@ -16,30 +16,30 @@
      needs no tape: it holds its load in its jaws.
 
      The drone stays the same item; what is on it is its modData.fpvCharge, a Payload.KINDS
-     number, which FPV_Thing hands to Java before it goes up and writes back when it comes down.
+     number, which VFPV_Thing hands to Java before it goes up and writes back when it comes down.
 ]]
 
 require "TimedActions/ISBaseTimedAction"
-require "FPV_Hook"                  -- shared/ is read A to Z: the hook may not be there yet
+require "VFPV_Hook"                  -- shared/ is read A to Z: the hook may not be there yet
 
 -- Here in shared/: on a server the server does it (docs/multiplayer.md, stage 2).
 
-FPVTape = FPVTape or {}
+VFPVTape = VFPVTape or {}
 
 --- The game's items that can go on a drone, by Payload.KINDS number. The siren is a craft of its own.
-FPVTape.KINDS = { "Base.PipeBomb", "Base.Aerosolbomb", "Base.FlameTrap", "Base.Molotov", "Base.Firecracker",
+VFPVTape.KINDS = { "Base.PipeBomb", "Base.Aerosolbomb", "Base.FlameTrap", "Base.Molotov", "Base.Firecracker",
                   "Base.SmokeBomb", "Base.NoiseTrap", "Base.AlarmClock2" }
 local KIND_OF = {}
-for k, t in ipairs(FPVTape.KINDS) do KIND_OF[t] = k end
+for k, t in ipairs(VFPVTape.KINDS) do KIND_OF[t] = k end
 
 --- What it sticks with. Four goes in a roll (UseDelta 0.25).
-FPVTape.TAPES = { "Base.DuctTape", "Base.FiberglassTape" }
+VFPVTape.TAPES = { "Base.DuctTape", "Base.FiberglassTape" }
 
 --- The drones that take a charge, and how: taped under a 5", held in the jaws of a Delivery.
-FPVTape.DRONES = { ["Base.FPVBleatley"] = "tape", ["Base.FPVDelivery7"] = "jaws" }
+VFPVTape.DRONES = { ["Base.VFPVBleatley"] = "tape", ["Base.VFPVDelivery7"] = "jaws" }
 
 --- Tape for a charge: two goes for the heavy ones, one for a firecracker.
-function FPVTape.tapeFor(kind)
+function VFPVTape.tapeFor(kind)
     return kind == 5 and 1 or 2
 end
 
@@ -48,16 +48,16 @@ local function each(list, f)
 end
 
 --- How many goes of tape the character has on them.
-function FPVTape.tapeHas(p)
+function VFPVTape.tapeHas(p)
     local n = 0
-    for _, t in ipairs(FPVTape.TAPES) do
+    for _, t in ipairs(VFPVTape.TAPES) do
         each(p:getInventory():getAllTypeRecurse(t), function(it) n = n + math.max(0, it:getCurrentUses()) end)
     end
     return n
 end
 
 local function useTape(p, goes)
-    for _, t in ipairs(FPVTape.TAPES) do
+    for _, t in ipairs(VFPVTape.TAPES) do
         each(p:getInventory():getAllTypeRecurse(t), function(it)
             while goes > 0 and it:getCurrentUses() > 0 do
                 if it.UseAndSync then it:UseAndSync() else it:Use() end
@@ -70,9 +70,9 @@ end
 local function chargeOn(drone) return drone:getModData().fpvCharge or 0 end
 
 --- What is in the character's things that could go on a drone: one of each kind.
-function FPVTape.chargesOn(p)
+function VFPVTape.chargesOn(p)
     local out = {}
-    for k, t in ipairs(FPVTape.KINDS) do
+    for k, t in ipairs(VFPVTape.KINDS) do
         local it = p:getInventory():getFirstTypeRecurse(t)
         if it then out[#out + 1] = { kind = k, item = it } end
     end
@@ -81,55 +81,55 @@ end
 
 -- ---------------------------------------------------------------- the action
 
-ISFPVTape = ISBaseTimedAction:derive("ISFPVTape")
+ISVFPVTape = ISBaseTimedAction:derive("ISVFPVTape")
 
 --- charge nil: taking it off.
-function ISFPVTape:new(p, drone, charge, kind)
+function ISVFPVTape:new(p, drone, charge, kind)
     local o = ISBaseTimedAction.new(self, p)
     o.drone, o.charge, o.kind = drone, charge, kind
-    o.how = FPVTape.DRONES[drone:getFullType()]
-    o.goes = (charge and o.how == "tape") and FPVTape.tapeFor(kind) or 0
+    o.how = VFPVTape.DRONES[drone:getFullType()]
+    o.goes = (charge and o.how == "tape") and VFPVTape.tapeFor(kind) or 0
     o.maxTime = charge and (o.how == "tape" and 300 or 120) or 150
     return o
 end
 
-function ISFPVTape:isValid()
-    if FPVDroneJ.flying() then return false end
+function ISVFPVTape:isValid()
+    if VFPVDroneJ.flying() then return false end
     if self.charge and not self.charge:getContainer() then return false end
-    return FPVTape.tapeHas(self.character) >= self.goes
+    return VFPVTape.tapeHas(self.character) >= self.goes
 end
 
-function ISFPVTape:waitToStart() return false end
+function ISVFPVTape:waitToStart() return false end
 
-function ISFPVTape:start()
+function ISVFPVTape:start()
     pcall(function() self:setActionAnim(CharacterActionAnims.Craft) end)
     if self.goes > 0 then pcall(function() self.sound = self.character:playSound("FixWithTape") end) end
 end
 
-function ISFPVTape:stop()
+function ISVFPVTape:stop()
     pcall(function() if self.sound then self.character:stopOrTriggerSound(self.sound) end end)
     ISBaseTimedAction.stop(self)
 end
 
-function ISFPVTape:perform()
+function ISVFPVTape:perform()
     pcall(function() if self.sound then self.character:stopOrTriggerSound(self.sound) end end)
     if isClient() then
-        FPVDrone.ask("tape", self.drone, { charge = self.charge and self.charge:getID(), kind = self.kind })
+        VFPVDrone.ask("tape", self.drone, { charge = self.charge and self.charge:getID(), kind = self.kind })
     else
-        FPVTape.done(self.character, self.drone, self.charge, self.kind, self.goes)
+        VFPVTape.done(self.character, self.drone, self.charge, self.kind, self.goes)
     end
     ISBaseTimedAction.perform(self)
 end
 
 --- The work itself, apart from the waiting, so it can be checked without a game.
---- What is on it now. The name and the model are the player's side's (FPV_Thing); the server
+--- What is on it now. The name and the model are the player's side's (VFPV_Thing); the server
 --- only writes it down, and each player's side names and dresses it when told.
 local function charged(drone, kind)
     drone:getModData().fpvCharge = kind
-    if FPVDrone and FPVDrone.charged then FPVDrone.charged(drone, kind) end
+    if VFPVDrone and VFPVDrone.charged then VFPVDrone.charged(drone, kind) end
 end
 
-function FPVTape.done(p, drone, charge, kind, goes)
+function VFPVTape.done(p, drone, charge, kind, goes)
     if charge then
         local from = charge:getContainer()
         if from then
@@ -140,9 +140,9 @@ function FPVTape.done(p, drone, charge, kind, goes)
         charged(drone, kind)
     else
         local had = chargeOn(drone)
-        if had > 0 and FPVTape.KINDS[had] then
+        if had > 0 and VFPVTape.KINDS[had] then
             local inv = p:getInventory()
-            local back = inv:AddItem(FPVTape.KINDS[had])
+            local back = inv:AddItem(VFPVTape.KINDS[had])
             if back then sendAddItemToContainer(inv, back) end
         end
         charged(drone, 0)
@@ -157,7 +157,7 @@ local function queue(p, drone, charge, kind)
     if sq and luautils and luautils.walkAdj then
         if not luautils.walkAdj(p, sq, true) then return end
     end
-    ISTimedActionQueue.add(ISFPVTape:new(p, drone, charge, kind))
+    ISTimedActionQueue.add(ISVFPVTape:new(p, drone, charge, kind))
 end
 
 local function cannot(option, text)
@@ -169,20 +169,20 @@ end
 
 --- One line to put this charge on this drone, or why not.
 local function attachOption(menu, p, drone, charge, kind, label)
-    local how = FPVTape.DRONES[drone:getFullType()]
+    local how = VFPVTape.DRONES[drone:getFullType()]
     local opt = menu:addOption(label, p, queue, drone, charge, kind)
     if chargeOn(drone) > 0 then
-        cannot(opt, getText("UI_FPV_TapeAlready"))
-    elseif how == "tape" and FPVTape.tapeHas(p) < FPVTape.tapeFor(kind) then
-        cannot(opt, getText("UI_FPV_TapeNeed", FPVTape.tapeFor(kind)))
+        cannot(opt, getText("UI_VFPV_TapeAlready"))
+    elseif how == "tape" and VFPVTape.tapeHas(p) < VFPVTape.tapeFor(kind) then
+        cannot(opt, getText("UI_VFPV_TapeNeed", VFPVTape.tapeFor(kind)))
     end
     return opt
 end
 
 --- The drones it could go on: in the character's things, and on the floor where they stand.
-function FPVTape.dronesNear(p)
+function VFPVTape.dronesNear(p)
     local out = {}
-    for t in pairs(FPVTape.DRONES) do
+    for t in pairs(VFPVTape.DRONES) do
         each(p:getInventory():getAllTypeRecurse(t), function(it) out[#out + 1] = it end)
     end
     local here = p:getCurrentSquare()
@@ -191,7 +191,7 @@ function FPVTape.dronesNear(p)
             local sq = here and getCell():getGridSquare(here:getX() + dx, here:getY() + dy, here:getZ())
             each(sq and sq:getWorldObjects(), function(o)
                 local it = o.getItem and o:getItem()
-                if it and FPVTape.DRONES[it:getFullType()] then out[#out + 1] = it end
+                if it and VFPVTape.DRONES[it:getFullType()] then out[#out + 1] = it end
             end)
         end
     end
@@ -199,21 +199,21 @@ function FPVTape.dronesNear(p)
 end
 
 local function verb(drone)
-    return getText(FPVTape.DRONES[drone:getFullType()] == "jaws" and "UI_FPV_PutInJaws" or "UI_FPV_TapeTo",
+    return getText(VFPVTape.DRONES[drone:getFullType()] == "jaws" and "UI_VFPV_PutInJaws" or "UI_VFPV_TapeTo",
                    drone:getDisplayName())
 end
 
 --- On the drone: what can go on it, or what to take off.
-function FPVTape.droneMenu(p, context, drone)
+function VFPVTape.droneMenu(p, context, drone)
     local had = chargeOn(drone)
     if had > 0 then
-        context:addOption(getText("UI_FPV_Untape", getItemNameFromFullType(FPVTape.KINDS[had] or "")), p, queue, drone, nil, 0)
+        context:addOption(getText("UI_VFPV_Untape", getItemNameFromFullType(VFPVTape.KINDS[had] or "")), p, queue, drone, nil, 0)
         return
     end
-    local charges = FPVTape.chargesOn(p)
-    local parent = context:addOption(getText("UI_FPV_TapeCharge"), nil, nil)
+    local charges = VFPVTape.chargesOn(p)
+    local parent = context:addOption(getText("UI_VFPV_TapeCharge"), nil, nil)
     if #charges == 0 then
-        cannot(parent, getText("UI_FPV_TapeNoCharge"))
+        cannot(parent, getText("UI_VFPV_TapeNoCharge"))
         return
     end
     local sub = ISContextMenu:getNew(context)
@@ -222,32 +222,32 @@ function FPVTape.droneMenu(p, context, drone)
 end
 
 --- On a charge: which drone to put it on.
-function FPVTape.chargeMenu(p, context, charge, kind)
-    for _, d in ipairs(FPVTape.dronesNear(p)) do attachOption(context, p, d, charge, kind, verb(d)) end
+function VFPVTape.chargeMenu(p, context, charge, kind)
+    for _, d in ipairs(VFPVTape.dronesNear(p)) do attachOption(context, p, d, charge, kind, verb(d)) end
 end
 
-function FPVTape.inventoryMenu(playerNum, context, items)
-    if FPVDroneJ.flying() then return end
+function VFPVTape.inventoryMenu(playerNum, context, items)
+    if VFPVDroneJ.flying() then return end
     local p = getPlayer()
     for _, v in ipairs(items or {}) do
         local item = type(v) == "table" and v.items and v.items[1] or v
         local t = item and item.getFullType and item:getFullType()
-        if t and FPVTape.DRONES[t] then FPVTape.droneMenu(p, context, item) return end
-        if t and KIND_OF[t] then FPVTape.chargeMenu(p, context, item, KIND_OF[t]) return end
+        if t and VFPVTape.DRONES[t] then VFPVTape.droneMenu(p, context, item) return end
+        if t and KIND_OF[t] then VFPVTape.chargeMenu(p, context, item, KIND_OF[t]) return end
     end
 end
 
-function FPVTape.worldMenu(playerNum, context, worldobjects, test)
-    if test or not worldobjects or not worldobjects[1] or FPVDroneJ.flying() then return end
+function VFPVTape.worldMenu(playerNum, context, worldobjects, test)
+    if test or not worldobjects or not worldobjects[1] or VFPVDroneJ.flying() then return end
     local sq = worldobjects[1].getSquare and worldobjects[1]:getSquare()
     local p = getPlayer()
     each(sq and sq:getWorldObjects(), function(o)
         local it = o.getItem and o:getItem()
-        if it and FPVTape.DRONES[it:getFullType()] then FPVTape.droneMenu(p, context, it) end
+        if it and VFPVTape.DRONES[it:getFullType()] then VFPVTape.droneMenu(p, context, it) end
     end)
 end
 
 if not isServer() then
-    FPVHook.on("OnFillInventoryObjectContextMenu", "FPV_Tape.OnFillInventoryObjectContextMenu", function(...) pcall(FPVTape.inventoryMenu, ...) end)
-    FPVHook.on("OnFillWorldObjectContextMenu", "FPV_Tape.OnFillWorldObjectContextMenu", function(...) pcall(FPVTape.worldMenu, ...) end)
+    VFPVHook.on("OnFillInventoryObjectContextMenu", "VFPV_Tape.OnFillInventoryObjectContextMenu", function(...) pcall(VFPVTape.inventoryMenu, ...) end)
+    VFPVHook.on("OnFillWorldObjectContextMenu", "VFPV_Tape.OnFillWorldObjectContextMenu", function(...) pcall(VFPVTape.worldMenu, ...) end)
 end

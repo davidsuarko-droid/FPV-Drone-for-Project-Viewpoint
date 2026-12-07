@@ -3,8 +3,8 @@ module Base
     /* The motors. Four seconds of blade pass, looped and pitched at runtime by the throttle:
        a quad's note climbs with the revs, so the clip is a lazy idle and the game stretches it.
        Written by tools/make_motor.py - nothing here is shipped from anywhere else. Which drone
-       plays which: FPV_Sound.lua. */
-    sound FPVDroneMotor
+       plays which: VFPV_Sound.lua. */
+    sound VFPVDroneMotor
     {
         category = Item,
         loop = true,
@@ -16,7 +16,7 @@ module Base
         }
     }
 
-    sound FPVDroneMotorWhoop
+    sound VFPVDroneMotorWhoop
     {
         category = Item,
         loop = true,
@@ -31,7 +31,7 @@ module Base
     /* The link flinching - static for a tenth of a second when the drone takes a knock. Not
        a sound of glass: the game plays glass at the window, from where the character stands and
        only if they are near enough, and that is correct. This is what the goggles add. */
-    sound FPVDroneStatic
+    sound VFPVDroneStatic
     {
         category = Item,
         clip
@@ -43,7 +43,7 @@ module Base
     }
 
     /* Hitting something: the snap of plastic, then the body on the ground. */
-    sound FPVDroneCrash
+    sound VFPVDroneCrash
     {
         category = Item,
         clip

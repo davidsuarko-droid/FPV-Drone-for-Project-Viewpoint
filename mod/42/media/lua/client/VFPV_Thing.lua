@@ -17,16 +17,16 @@
     Java owns where the drone is and whether it is up. This moves the item to match, once a tick.
 --]]
 
-FPVDrone = FPVDrone or {}
+VFPVDrone = VFPVDrone or {}
 
-local TYPE = "Base.FPVBleatley"        -- what the bench's own is made as
+local TYPE = "Base.VFPVBleatley"        -- what the bench's own is made as
 --- Every drone there is to fly, and the bench's build it flies as (DVD 27.11.2026: a Tablas put
 --- down was not a drone at all - nothing could fly it, pick it for flying, or sweep it away).
-local KINDS = { ["Base.FPVBleatley"] = "UI_FPV_BuildStock", ["Base.FPVTablas"] = "UI_FPV_BuildWhoop",
-                ["Base.FPVPillBody"] = "UI_FPV_BuildWhoop", ["Base.FPVDelivery7"] = "UI_FPV_BuildHeavy" }
+local KINDS = { ["Base.VFPVBleatley"] = "UI_VFPV_BuildStock", ["Base.VFPVTablas"] = "UI_VFPV_BuildWhoop",
+                ["Base.VFPVPillBody"] = "UI_VFPV_BuildWhoop", ["Base.VFPVDelivery7"] = "UI_VFPV_BuildHeavy" }
 --- And which model the renderer draws it as in the air (fpv.Airframe, the blocks of airframe.mesh).
-local FRAMES = { ["Base.FPVBleatley"] = "bleatley", ["Base.FPVTablas"] = "tablas",
-                 ["Base.FPVPillBody"] = "pillbody", ["Base.FPVDelivery7"] = "delivery7" }
+local FRAMES = { ["Base.VFPVBleatley"] = "bleatley", ["Base.VFPVTablas"] = "tablas",
+                 ["Base.VFPVPillBody"] = "pillbody", ["Base.VFPVDelivery7"] = "delivery7" }
 local function ours(item) return item and item.getFullType and KINDS[item:getFullType()] ~= nil end
 local REACH = 8             -- squares: how far off a drone lying about can be connected to
 
@@ -37,10 +37,10 @@ local seen = false          -- whether it has been seen lying: until it has, not
 local wasOut = false
 local lastId                -- the one flown last, which is the one flown next if it is there
 local stale                 -- { id, x, y, z } to be taken away when that square is there again
---- On a server: the item as it was landed. The server puts its own copy down (FPV_Thing_Server.lua),
+--- On a server: the item as it was landed. The server puts its own copy down (VFPV_Thing_Server.lua),
 --- which may wait for its square; this one is what is flown if it goes up before it arrives.
 local ghost
-local MODULE = "FPVDrone"
+local MODULE = "VFPVDrone"
 
 --- Whose number it is. Not the game's item ID: that one changes whenever an item is made anew.
 local function idOf(item)
@@ -48,7 +48,7 @@ local function idOf(item)
     if not md.fpvId then
         md.fpvId = getRandomUUID()
         -- On a server its copy has to know it by the same number (in the bag; on a floor the
-        -- server finds it anyway, see FPV_Thing_Server.lua).
+        -- server finds it anyway, see VFPV_Thing_Server.lua).
         if isClient() then pcall(function() item:syncItemFields() end) end
     end
     return md.fpvId
@@ -118,11 +118,11 @@ end
 
 --- Named for what hangs under it: 5" дрон с коктейлем Молотова, and plain again without
 --- (DVD 27.11.2026). The grammar is in UI.json, the game's own names would read "с Коктейль".
-function FPVDrone.rename(item, kind)
+function VFPVDrone.rename(item, kind)
     if not item or not item.setName then return end
     local short = string.gsub(item:getFullType(), "^Base%.", "")
     if kind and kind > 0 then
-        item:setName(getText("UI_FPV_Named", getText("UI_FPV_Size_" .. short), getText("UI_FPV_With" .. math.floor(kind))))
+        item:setName(getText("UI_VFPV_Named", getText("UI_VFPV_Size_" .. short), getText("UI_VFPV_With" .. math.floor(kind))))
         item:setCustomName(true)
     else
         item:setName(getItemNameFromFullType(item:getFullType()))
@@ -143,18 +143,18 @@ local function putDown(at)
     local item = air or instanceItem(TYPE)
     if not air and stale then item:getModData().fpvId = stale.id end
     local id = idOf(item)
-    local state = FPVDroneJ.state()
+    local state = VFPVDroneJ.state()
     item:getModData().fpvState = state
     -- What came back still taped on: gone if it was dropped or went off.
-    item:getModData().fpvCharge = FPVDroneJ.loadKind and FPVDroneJ.loadKind() or 0
-    FPVDrone.rename(item, item:getModData().fpvCharge)
-    FPVDrone.dress(item)
+    item:getModData().fpvCharge = VFPVDroneJ.loadKind and VFPVDroneJ.loadKind() or 0
+    VFPVDrone.rename(item, item:getModData().fpvCharge)
+    VFPVDrone.dress(item)
     -- How full it came back, for the bag to show and for the pack when it comes off.
-    if FPVDroneJ.packSoc then item:getModData().fpvSoc = FPVDroneJ.packSoc() end
+    if VFPVDroneJ.packSoc then item:getModData().fpvSoc = VFPVDroneJ.packSoc() end
     item:getModData().fpvPackDirty = nil
     -- What the flight wore off it (DVD 30.11.2026): minutes in the air and crashes.
-    if FPVCraft and FPVDroneJ.wear then FPVCraft.wear(item, getPlayer(), FPVDroneJ.wear()) end
-    if FPVPack then FPVPack.describe(item) end
+    if VFPVCraft and VFPVDroneJ.wear then VFPVCraft.wear(item, getPlayer(), VFPVDroneJ.wear()) end
+    if VFPVPack then VFPVPack.describe(item) end
     if isClient() then
         -- The server puts it down, for everyone; this one is kept to fly if it goes up before.
         sendClientCommand(MODULE, "land", {
@@ -183,9 +183,9 @@ local function putDown(at)
 end
 
 --- Make the item match what the drone side says, once a tick.
-function FPVDrone.syncParked()
-    local at = (FPVDroneJ.parkedAt and FPVDroneJ.parkedAt()) or ""
-    local out = FPVDroneJ.flying()
+function VFPVDrone.syncParked()
+    local at = (VFPVDroneJ.parkedAt and VFPVDroneJ.parkedAt()) or ""
+    local out = VFPVDroneJ.flying()
     if stale then
         local item, sq = lift(stale)
         if sq then
@@ -195,7 +195,7 @@ function FPVDrone.syncParked()
         end
     end
     if out and not wasOut then
-        if FPVDebug.bombing then
+        if VFPVDebug.bombing then
             -- The bench's is nobody's. The pilot's own stays lying where it is, a thing on a floor.
             lying, air = nil, nil
         elseif lying and not air then
@@ -205,7 +205,7 @@ function FPVDrone.syncParked()
             if not sq then stale = lying end
             lying = nil
         end
-        FPVDebug.bombing = false
+        VFPVDebug.bombing = false
         placedAt, seen = nil, false
         remember()
     elseif wasOut and not out and at == "" then
@@ -231,22 +231,22 @@ function FPVDrone.syncParked()
     local obj = lyingOn(sq, lying.id)
     if obj then
         -- The server's copy, come over the wire: the model on an item is not sent with it.
-        if not seen and isClient() then FPVDrone.dress(obj:getItem()) end
+        if not seen and isClient() then VFPVDrone.dress(obj:getItem()) end
         seen = true
     elseif seen then
         print("[FPVDrone] picked up: the drone is with somebody now")
         lying, placedAt, seen = nil, nil, false
-        FPVDroneJ.pickedUp()
+        VFPVDroneJ.pickedUp()
         remember()
     end
 end
 
---- The one picked from a menu to fly next, by its number; see FPVDrone.flyThis.
-FPVDrone.want = nil
+--- The one picked from a menu to fly next, by its number; see VFPVDrone.flyThis.
+VFPVDrone.want = nil
 
 --- The drone the pilot has: the one in the hands, else the one connected to, else the one flown
 --- last, else the first. In the hand is the one meant: that is what holding it is for (DVD 04.12.2026).
-function FPVDrone.mine(p)
+function VFPVDrone.mine(p)
     local first, last, hand, picked
     for kind in pairs(KINDS) do
         local list = p:getInventory():getAllTypeRecurse(kind)
@@ -254,7 +254,7 @@ function FPVDrone.mine(p)
             local item = list:get(i)
             local id = item:getModData().fpvId
             if ours(item) then
-                if FPVDrone.want and id == FPVDrone.want then picked = item end
+                if VFPVDrone.want and id == VFPVDrone.want then picked = item end
                 if p:isPrimaryHandItem(item) or p:isSecondaryHandItem(item) then hand = item end
                 if lastId and id == lastId then last = item end
                 if not first then first = item end
@@ -285,52 +285,52 @@ end
 
 --- A Tinywhoop in the hand goes up from the palm; anything else from the floor.
 local function fromPalm(p, item)
-    if KINDS[item:getFullType()] ~= "UI_FPV_BuildWhoop" then return false end
+    if KINDS[item:getFullType()] ~= "UI_VFPV_BuildWhoop" then return false end
     return p:isPrimaryHandItem(item) or p:isSecondaryHandItem(item)
 end
 
 --- What the drone flies as now. A 5" until a Tinywhoop goes up: the settings page and the bench's
 --- five inch builds are left as they are, and only a change of kind puts a build on.
-FPVDrone.flownAs = "UI_FPV_BuildStock"
+VFPVDrone.flownAs = "UI_VFPV_BuildStock"
 
 --- The camera's tilt and lens, kept for each kind of drone (DVD 04.12.2026: set 35 on a 5" once
 --- and every 5" after has it, a Tinywhoop its own, a Delivery 7" its own). In the player's mod
 --- data as "tilt,fov", so a drone lost or taken apart takes none of it with it.
 local function camNow()
-    local t, f = string.match(FPVDroneJ.camera() or "", "^([^,]+),([^,]+)")
+    local t, f = string.match(VFPVDroneJ.camera() or "", "^([^,]+),([^,]+)")
     return tonumber(t), tonumber(f)
 end
 
-function FPVDrone.keepCamera(p)
-    if not (p and FPVDrone.cameraKind) then return end
+function VFPVDrone.keepCamera(p)
+    if not (p and VFPVDrone.cameraKind) then return end
     local t, f = camNow()
     if not (t and f) then return end
     local md = p:getModData()
     md.fpvCamera = md.fpvCamera or {}
-    md.fpvCamera[FPVDrone.cameraKind] = string.format("%.1f,%.1f", t, f)
+    md.fpvCamera[VFPVDrone.cameraKind] = string.format("%.1f,%.1f", t, f)
 end
 
-function FPVDrone.restoreCamera(p, kind)
-    FPVDrone.cameraKind = kind
+function VFPVDrone.restoreCamera(p, kind)
+    VFPVDrone.cameraKind = kind
     local all = p and p:getModData().fpvCamera
     local wt, wf = string.match((all and all[kind]) or "", "^([^,]+),([^,]+)$")
     local t, f = camNow()
-    if wt and t and f then FPVDroneJ.tweakCamera(tonumber(wt) - t, tonumber(wf) - f) end
+    if wt and t and f then VFPVDroneJ.tweakCamera(tonumber(wt) - t, tonumber(wf) - f) end
 end
 
 --- The build this drone is, put on before it goes up: a Tablas flies as a Tinywhoop.
 local function become(item)
-    pcall(function() FPVDroneJ.airframe(FRAMES[item:getFullType()] or "bleatley") end)
-    FPVDrone.flyingType = string.gsub(item:getFullType(), "^Base%.", "")
-    -- Its colours, from the Looks menu (FPV_Looks.lua).
+    pcall(function() VFPVDroneJ.airframe(FRAMES[item:getFullType()] or "bleatley") end)
+    VFPVDrone.flyingType = string.gsub(item:getFullType(), "^Base%.", "")
+    -- Its colours, from the Looks menu (VFPV_Looks.lua).
     local md = item:getModData()
-    pcall(function() FPVDroneJ.looks(md.fpvPropColor or "", md.fpvMotorColor or "", md.fpvBodyColor or "") end)
+    pcall(function() VFPVDroneJ.looks(md.fpvPropColor or "", md.fpvMotorColor or "", md.fpvBodyColor or "") end)
     local key = KINDS[item:getFullType()]
-    pcall(FPVDrone.restoreCamera, getPlayer(), key)
-    if key == FPVDrone.flownAs then return end
-    FPVDrone.flownAs = key
-    for i, b in ipairs(FPVDebug and FPVDebug.builds or {}) do
-        if b.key == key then FPVDebug.build(i) return end
+    pcall(VFPVDrone.restoreCamera, getPlayer(), key)
+    if key == VFPVDrone.flownAs then return end
+    VFPVDrone.flownAs = key
+    for i, b in ipairs(VFPVDebug and VFPVDebug.builds or {}) do
+        if b.key == key then VFPVDebug.build(i) return end
     end
 end
 
@@ -338,11 +338,11 @@ end
 --- charge was kept on the item) keeps what its state says.
 local function hangFrom(item)
     local kind = item:getModData().fpvCharge
-    if kind ~= nil and FPVDroneJ.hang then FPVDroneJ.hang(kind) end
-    -- A pack put on since it last flew: its charge, not the old pack's (FPV_Pack.lua).
+    if kind ~= nil and VFPVDroneJ.hang then VFPVDroneJ.hang(kind) end
+    -- A pack put on since it last flew: its charge, not the old pack's (VFPV_Pack.lua).
     local md = item:getModData()
-    if md.fpvPackDirty and FPVDroneJ.packTo then
-        FPVDroneJ.packTo(md.fpvSoc or 1)
+    if md.fpvPackDirty and VFPVDroneJ.packTo then
+        VFPVDroneJ.packTo(md.fpvSoc or 1)
         md.fpvPackDirty = nil
     end
 end
@@ -350,38 +350,38 @@ end
 --- Without a pack it does not go up, and says why; nor broken (DVD 30.11.2026: repair it first).
 local function noPack(p, item)
     if item.getCondition and item.getConditionMax and item:getCondition() <= 0 and item:getConditionMax() > 0 then
-        pcall(function() p:setHaloNote(getText("UI_FPV_Broken"), 255, 200, 120, 300) end)
+        pcall(function() p:setHaloNote(getText("UI_VFPV_Broken"), 255, 200, 120, 300) end)
         print("[FPVDrone] not going up: " .. idOf(item) .. " is broken")
         return true
     end
     if not item:getModData().fpvNoPack then return false end
-    pcall(function() p:setHaloNote(getText("UI_FPV_PackNone"), 255, 200, 120, 300) end)
+    pcall(function() p:setHaloNote(getText("UI_VFPV_PackNone"), 255, 200, 120, 300) end)
     print("[FPVDrone] not going up: " .. idOf(item) .. " has no pack")
     return true
 end
 
 --- A pack put on or taken off the one lying connected: Java holds its state, so it is told now.
-function FPVDrone.packChanged(item)
+function VFPVDrone.packChanged(item)
     local md = item:getModData()
-    if lying and lying.id == idOf(item) and not FPVDroneJ.flying() and md.fpvPackDirty and FPVDroneJ.packTo then
-        FPVDroneJ.packTo(md.fpvSoc or 1)
+    if lying and lying.id == idOf(item) and not VFPVDroneJ.flying() and md.fpvPackDirty and VFPVDroneJ.packTo then
+        VFPVDroneJ.packTo(md.fpvSoc or 1)
     end
 end
 
---- A charge was taped on or taken off (FPV_Tape.lua). If this is the one lying connected, the
+--- A charge was taped on or taken off (VFPV_Tape.lua). If this is the one lying connected, the
 --- switch can send it up without asking the item again, so Java is told now.
 --- The models for what is on it: a 5" with a charge shows one on the floor and in the hand.
 --- The models a drone shows for what is on it and what is not: without its pack the strap or
 --- tape is empty (DVD 28.11.2026), with a charge taped on a 5" shows it. Model names in the
 --- item scripts are these with Parked (floor) or Held (hand) after them.
 local LOOKS = {
-    ["Base.FPVBleatley"] = { plain = "FPVBleatley", charged = "FPVBleatleyKamikaze", bare = "FPVBleatleyBare" },
-    ["Base.FPVTablas"] = { plain = "FPVTablas", bare = "FPVTablasBare" },
-    ["Base.FPVPillBody"] = { plain = "FPVPillBody", bare = "FPVPillBodyBare" },
-    ["Base.FPVDelivery7"] = { plain = "FPVDelivery7", charged = "FPVDelivery7Charged", bare = "FPVDelivery7Bare" },
+    ["Base.VFPVBleatley"] = { plain = "VFPVBleatley", charged = "VFPVBleatleyKamikaze", bare = "VFPVBleatleyBare" },
+    ["Base.VFPVTablas"] = { plain = "VFPVTablas", bare = "VFPVTablasBare" },
+    ["Base.VFPVPillBody"] = { plain = "VFPVPillBody", bare = "VFPVPillBodyBare" },
+    ["Base.VFPVDelivery7"] = { plain = "VFPVDelivery7", charged = "VFPVDelivery7Charged", bare = "VFPVDelivery7Bare" },
 }
 
-function FPVDrone.look(item)
+function VFPVDrone.look(item)
     local l = item and LOOKS[item:getFullType()]
     if not l then return nil end
     local md = item:getModData()
@@ -393,7 +393,7 @@ end
 --- The colours from the Looks menu as a model name's tail (tools/looks.py made the models):
 --- "" for the factory look, else _p<propellers>_m<motors>; one left at factory is black or grey.
 --- A Delivery in another lunchbox has _b<body> first (DVD 06.12.2026, tools/looks.py).
-function FPVDrone.colorTail(item)
+function VFPVDrone.colorTail(item)
     local md = item and item:getModData()
     if not md then return "" end
     local body = md.fpvBodyColor and ("_b" .. md.fpvBodyColor) or ""
@@ -401,10 +401,10 @@ function FPVDrone.colorTail(item)
     return body .. "_p" .. (md.fpvPropColor or "black") .. "_m" .. (md.fpvMotorColor or "grey")
 end
 
-function FPVDrone.dress(item)
-    local look = FPVDrone.look(item)
+function VFPVDrone.dress(item)
+    local look = VFPVDrone.look(item)
     if not look then return end
-    local tail = FPVDrone.colorTail(item)
+    local tail = VFPVDrone.colorTail(item)
     pcall(function()
         item:setWorldStaticModel(look .. "Parked" .. tail)
         item:setStaticModel(look .. "Held" .. tail)
@@ -427,12 +427,12 @@ function FPVDrone.dress(item)
     end)
 end
 
-function FPVDrone.charged(item, kind)
+function VFPVDrone.charged(item, kind)
     item:getModData().fpvCharge = kind
-    FPVDrone.rename(item, kind)
-    FPVDrone.dress(item)
-    if FPVPack then FPVPack.describe(item) end
-    if lying and lying.id == idOf(item) and not FPVDroneJ.flying() and FPVDroneJ.hang then FPVDroneJ.hang(kind) end
+    VFPVDrone.rename(item, kind)
+    VFPVDrone.dress(item)
+    if VFPVPack then VFPVPack.describe(item) end
+    if lying and lying.id == idOf(item) and not VFPVDroneJ.flying() and VFPVDroneJ.hang then VFPVDroneJ.hang(kind) end
 end
 
 --- Out of the bag, the hands or off the backpack, for good.
@@ -448,7 +448,7 @@ local function takeOut(p, item)
     from:DoRemoveItem(item)
 end
 
---- Someone else's drone, on a server: the pilot it last flew for is not this one (FPV_Thing_Server
+--- Someone else's drone, on a server: the pilot it last flew for is not this one (VFPV_Thing_Server
 --- writes it down). Not taken by chance, nor connected to from the menu (DVD 07.12.2026: players
 --- must not get each other's drones by accident). One in the bag can be flown: it is in hand. In
 --- single player every drone is the player's.
@@ -469,7 +469,7 @@ local function nearest(p)
             for _, obj in ipairs(dronesOn(sq)) do
                 if not othersOn(obj:getItem()) then
                     -- The one picked from the menu wins at any distance within reach.
-                    local picked = FPVDrone.want and obj:getItem():getModData().fpvId == FPVDrone.want
+                    local picked = VFPVDrone.want and obj:getItem():getModData().fpvId == VFPVDrone.want
                     if picked then return obj, sq end
                     if not bestD or d < bestD then best, bestSq, bestD = obj, sq, d end
                 end
@@ -483,9 +483,9 @@ end
 local function attach(obj, sq)
     local item = obj:getItem()
     local id = idOf(item)
-    FPVDroneJ.lieHere(item:getModData().fpvState or "", obj:getWorldPosX(), obj:getWorldPosY(), sq:getZ())
+    VFPVDroneJ.lieHere(item:getModData().fpvState or "", obj:getWorldPosX(), obj:getWorldPosY(), sq:getZ())
     lying = { id = id, x = sq:getX(), y = sq:getY(), z = sq:getZ(), state = item:getModData().fpvState }
-    lastId, placedAt, seen = id, FPVDroneJ.parkedAt(), true
+    lastId, placedAt, seen = id, VFPVDroneJ.parkedAt(), true
     remember()
 end
 
@@ -498,58 +498,58 @@ local PLACE_AHEAD, PLACE_SIDE = 0.30, 0.10
 --- How the drone that goes up next leaves the pilot, for the animation to play first: a Tinywhoop
 --- in a hand is thrown up off it, a 5" from the hands or the bag is crouched down with and put on
 --- the floor. Nil when it is lying somewhere already, or a Tinywhoop comes out of the bag.
-function FPVDrone.nextLaunch(p)
-    if ((FPVDroneJ.parkedAt and FPVDroneJ.parkedAt()) or "") ~= "" then return nil end
-    local item = FPVDrone.mine(p)
+function VFPVDrone.nextLaunch(p)
+    if ((VFPVDroneJ.parkedAt and VFPVDroneJ.parkedAt()) or "") ~= "" then return nil end
+    local item = VFPVDrone.mine(p)
     if not item then return nil end
     local obj = nearest(p)
-    if obj and FPVDrone.want and obj:getItem():getModData().fpvId == FPVDrone.want then return nil end
+    if obj and VFPVDrone.want and obj:getItem():getModData().fpvId == VFPVDrone.want then return nil end
     local left = p:isSecondaryHandItem(item) and not p:isPrimaryHandItem(item)
     local side = left and "L" or "R"
     -- A Tinywhoop, from the hand or out of the bag, goes up off the palm as the goggles come
     -- down. The throw was tried and dropped (DVD 28.11.2026: too much, the old way worked).
-    if KINDS[item:getFullType()] == "UI_FPV_BuildWhoop" then return { kind = "whoop", side = side, item = item } end
-    if KINDS[item:getFullType()] ~= "UI_FPV_BuildWhoop" then return { kind = "place5", side = side, item = item } end
+    if KINDS[item:getFullType()] == "UI_VFPV_BuildWhoop" then return { kind = "whoop", side = side, item = item } end
+    if KINDS[item:getFullType()] ~= "UI_VFPV_BuildWhoop" then return { kind = "place5", side = side, item = item } end
     return nil
 end
 
-function FPVDrone.sendUp(p, yaw, how)
-    if ((FPVDroneJ.parkedAt and FPVDroneJ.parkedAt()) or "") ~= "" then
+function VFPVDrone.sendUp(p, yaw, how)
+    if ((VFPVDroneJ.parkedAt and VFPVDroneJ.parkedAt()) or "") ~= "" then
         -- The one lying connected goes up as what it is: its build, its model, its sound. It
         -- used to keep whatever was flown before - a Tablas came back as a 5" (DVD 28.11.2026).
         local obj = lying and lyingOn(getCell():getGridSquare(lying.x, lying.y, lying.z), lying.id)
         if obj and noPack(p, obj:getItem()) then return end
         if obj then become(obj:getItem()) hangFrom(obj:getItem()) end
-        FPVDroneJ.resume()
+        VFPVDroneJ.resume()
         return
     end
-    local item = FPVDrone.mine(p)
+    local item = VFPVDrone.mine(p)
     local obj, sq = nearest(p)
     -- Picked on the floor, it goes before whatever is in the bag.
-    local wantFloor = obj and FPVDrone.want and obj:getItem():getModData().fpvId == FPVDrone.want
+    local wantFloor = obj and VFPVDrone.want and obj:getItem():getModData().fpvId == VFPVDrone.want
     if item and not wantFloor then
         if noPack(p, item) then return end
         become(item)
-        FPVDroneJ.carry(item:getModData().fpvState or "")
+        VFPVDroneJ.carry(item:getModData().fpvState or "")
         hangFrom(item)
-        if (fromPalm(p, item) or (how and how.kind == "whoop")) and FPVDroneJ.launchFromHand then
+        if (fromPalm(p, item) or (how and how.kind == "whoop")) and VFPVDroneJ.launchFromHand then
             local rad = math.rad(yaw or 0)
             local at = RELEASE[pose(p)][(how and how.side == "L") and "L" or "R"]
             local side = how and at[2] or 0
-            FPVDroneJ.launchFromHand(p:getX() + math.cos(rad) * at[1] - math.sin(rad) * side,
+            VFPVDroneJ.launchFromHand(p:getX() + math.cos(rad) * at[1] - math.sin(rad) * side,
                                      p:getY() + math.sin(rad) * at[1] + math.cos(rad) * side, p:getZ(), yaw, at[3])
-        elseif how and how.kind == "place5" and FPVDroneJ.launchOn then
+        elseif how and how.kind == "place5" and VFPVDroneJ.launchOn then
             -- Ahead along the facing, and to the side of the hand that put it down: right of the
             -- facing is (-sin, cos) on a map whose y runs south.
             local rad = math.rad(yaw or 0)
             local side = how.side == "L" and -PLACE_SIDE or PLACE_SIDE
-            FPVDroneJ.launchOn(p:getX() + math.cos(rad) * PLACE_AHEAD - math.sin(rad) * side,
+            VFPVDroneJ.launchOn(p:getX() + math.cos(rad) * PLACE_AHEAD - math.sin(rad) * side,
                                p:getY() + math.sin(rad) * PLACE_AHEAD + math.cos(rad) * side, p:getZ(), yaw)
         else
-            FPVDroneJ.launch(p:getX(), p:getY(), p:getZ(), yaw)
+            VFPVDroneJ.launch(p:getX(), p:getY(), p:getZ(), yaw)
         end
-        if not FPVDroneJ.flying() then return end
-        lastId, FPVDrone.want = idOf(item), nil
+        if not VFPVDroneJ.flying() then return end
+        lastId, VFPVDrone.want = idOf(item), nil
         takeOut(p, item)
         air, lying = item, nil
         remember()
@@ -560,33 +560,33 @@ function FPVDrone.sendUp(p, yaw, how)
         item = obj:getItem()
         if noPack(p, item) then return end
         become(item)
-        FPVDrone.want = nil
+        VFPVDrone.want = nil
         attach(obj, sq)
         hangFrom(item)
-        FPVDroneJ.resume()
+        VFPVDroneJ.resume()
         return
     end
     print("[FPVDrone] no drone: none in the bag and none within " .. REACH .. " squares")
-    pcall(function() p:setHaloNote(getText("UI_FPV_NoDrone"), 255, 200, 120, 300) end)
+    pcall(function() p:setHaloNote(getText("UI_VFPV_NoDrone"), 255, 200, 120, 300) end)
 end
 
 --- The drone in the hand goes, and the one connected to now stays lying where it is, let go of.
-function FPVDrone.flyThis(item)
-    if not item or FPVDroneJ.flying() then return end
-    FPVDrone.want = idOf(item)
+function VFPVDrone.flyThis(item)
+    if not item or VFPVDroneJ.flying() then return end
+    VFPVDrone.want = idOf(item)
     -- Java may hold one connected that this side has no note of (lifted far off, a session
     -- ago): asked only about `lying`, that one stayed and went up instead (DVD 04.12.2026).
-    local parked = ((FPVDroneJ.parkedAt and FPVDroneJ.parkedAt()) or "") ~= ""
-    if (lying and lying.id ~= FPVDrone.want) or (parked and not lying) then
-        FPVDroneJ.forget()
+    local parked = ((VFPVDroneJ.parkedAt and VFPVDroneJ.parkedAt()) or "") ~= ""
+    if (lying and lying.id ~= VFPVDrone.want) or (parked and not lying) then
+        VFPVDroneJ.forget()
         lying, placedAt, seen = nil, nil, false
         remember()
     end
-    FPVDrone.goOut()
+    VFPVDrone.goOut()
 end
 
 --- The drone in a hand, if there is one: that is the one meant when the drone is sent up.
-function FPVDrone.inHand(p)
+function VFPVDrone.inHand(p)
     local a, b = p:getPrimaryHandItem(), p:getSecondaryHandItem()
     if ours(a) then return a end
     if ours(b) then return b end
@@ -594,96 +594,96 @@ function FPVDrone.inHand(p)
 end
 
 --- How long the pilot fiddles with the transmitter to connect or let go (DVD 04.12.2026: 3 s).
-FPVDrone.PAIR_TIME = 180
+VFPVDrone.PAIR_TIME = 180
 
 --- From the transmitter's menu: let go of the drone it is connected to, lying wherever it is
 --- (DVD 04.12.2026: one stuck far off, and a new one meant to go up). It stays there as a thing.
-function FPVDrone.letGo()
-    if FPVDroneJ.flying() then return end
-    FPVDroneJ.forget()
-    lying, placedAt, seen, lastId, FPVDrone.want = nil, nil, false, nil, nil
+function VFPVDrone.letGo()
+    if VFPVDroneJ.flying() then return end
+    VFPVDroneJ.forget()
+    lying, placedAt, seen, lastId, VFPVDrone.want = nil, nil, false, nil, nil
     remember()
 end
 
 --- From a drone's menu: pair the transmitter with this one and fly nothing yet (DVD 04.12.2026).
 --- X sends it up: one on a floor from where it lies, one in the bag out of it. A drone in the
 --- hands still goes before it. obj and sq when it lies on a floor.
-function FPVDrone.connect(item, obj, sq)
-    if not item or FPVDroneJ.flying() then return end
-    FPVDrone.letGo()
+function VFPVDrone.connect(item, obj, sq)
+    if not item or VFPVDroneJ.flying() then return end
+    VFPVDrone.letGo()
     if obj and sq then
         attach(obj, sq)
     else
         lastId = idOf(item)
-        FPVDrone.want = lastId
+        VFPVDrone.want = lastId
         remember()
     end
-    pcall(function() getPlayer():setHaloNote(getText("UI_FPV_Connected", item:getDisplayName()), 160, 220, 255, 300) end)
+    pcall(function() getPlayer():setHaloNote(getText("UI_VFPV_Connected", item:getDisplayName()), 160, 220, 255, 300) end)
 end
 
 --- The name of the drone the transmitter answers to and where it is, for its menu and its hover:
 --- name, squares off (nil when it is in the bag). Nil when it answers to none.
-function FPVDrone.connectedTo(p)
+function VFPVDrone.connectedTo(p)
     if lying then
         local sq = getCell():getGridSquare(lying.x, lying.y, lying.z)
         local obj = sq and lyingOn(sq, lying.id)
-        local name = obj and obj:getItem():getDisplayName() or getText("UI_FPV_TheDrone")
+        local name = obj and obj:getItem():getDisplayName() or getText("UI_VFPV_TheDrone")
         return name, math.floor(math.sqrt((lying.x - p:getX()) ^ 2 + (lying.y - p:getY()) ^ 2) + 0.5)
     end
-    if ((FPVDroneJ.parkedAt and FPVDroneJ.parkedAt()) or "") ~= "" then return getText("UI_FPV_TheDrone"), nil end
-    if FPVDrone.want then
-        local item = FPVDrone.mine(p)
-        if item and item:getModData().fpvId == FPVDrone.want then return item:getDisplayName(), nil end
+    if ((VFPVDroneJ.parkedAt and VFPVDroneJ.parkedAt()) or "") ~= "" then return getText("UI_VFPV_TheDrone"), nil end
+    if VFPVDrone.want then
+        local item = VFPVDrone.mine(p)
+        if item and item:getModData().fpvId == VFPVDrone.want then return item:getDisplayName(), nil end
     end
     return nil
 end
 
 --- A moment of fiddling with the transmitter, with the bar over the head, not at once.
-ISFPVPair = ISBaseTimedAction:derive("ISFPVPair")
+ISVFPVPair = ISBaseTimedAction:derive("ISVFPVPair")
 --- item nil: letting go.
-function ISFPVPair:new(p, item, obj, sq)
+function ISVFPVPair:new(p, item, obj, sq)
     local o = ISBaseTimedAction.new(self, p)
-    o.item, o.obj, o.sq, o.maxTime = item, obj, sq, FPVDrone.PAIR_TIME
+    o.item, o.obj, o.sq, o.maxTime = item, obj, sq, VFPVDrone.PAIR_TIME
     return o
 end
-function ISFPVPair:isValid() return not FPVDroneJ.flying() end
-function ISFPVPair:waitToStart() return false end
-function ISFPVPair:perform()
-    if self.item then FPVDrone.connect(self.item, self.obj, self.sq) else FPVDrone.letGo() end
+function ISVFPVPair:isValid() return not VFPVDroneJ.flying() end
+function ISVFPVPair:waitToStart() return false end
+function ISVFPVPair:perform()
+    if self.item then VFPVDrone.connect(self.item, self.obj, self.sq) else VFPVDrone.letGo() end
     ISBaseTimedAction.perform(self)
 end
 
 local function connectOption(context, item, obj, sq)
     if (lying and obj and lying.id == item:getModData().fpvId)
-            or (not obj and FPVDrone.want and FPVDrone.want == item:getModData().fpvId) then return end
+            or (not obj and VFPVDrone.want and VFPVDrone.want == item:getModData().fpvId) then return end
     if obj and othersOn(item) then
-        context:addOption(getText("UI_FPV_Theirs", item:getModData().fpvPilot), nil).notAvailable = true
+        context:addOption(getText("UI_VFPV_Theirs", item:getModData().fpvPilot), nil).notAvailable = true
         return
     end
-    context:addOption(getText("UI_FPV_Connect", item:getDisplayName()), item,
-            function(it) ISTimedActionQueue.add(ISFPVPair:new(getPlayer(), it, obj, sq)) end)
+    context:addOption(getText("UI_VFPV_Connect", item:getDisplayName()), item,
+            function(it) ISTimedActionQueue.add(ISVFPVPair:new(getPlayer(), it, obj, sq)) end)
 end
 
 --- Right click on a square with a drone on it, and on one in the inventory.
-function FPVDrone.worldMenu(playerNum, context, worldobjects, test)
-    if test or not worldobjects or not worldobjects[1] or FPVDroneJ.flying() then return end
+function VFPVDrone.worldMenu(playerNum, context, worldobjects, test)
+    if test or not worldobjects or not worldobjects[1] or VFPVDroneJ.flying() then return end
     local sq = worldobjects[1].getSquare and worldobjects[1]:getSquare()
     for _, o in ipairs(dronesOn(sq)) do connectOption(context, o:getItem(), o, sq) end
 end
 
-local RADIOS = { ["Base.FPVController"] = true, ["Base.FPVControllerHeld"] = true }
+local RADIOS = { ["Base.VFPVController"] = true, ["Base.VFPVControllerHeld"] = true }
 
-function FPVDrone.inventoryMenu(playerNum, context, items)
-    if FPVDroneJ.flying() then return end
+function VFPVDrone.inventoryMenu(playerNum, context, items)
+    if VFPVDroneJ.flying() then return end
     for _, v in ipairs(items or {}) do
         -- The game hands over either items or stacks of them.
         local item = type(v) == "table" and v.items and v.items[1] or v
         if ours(item) then connectOption(context, item) return end
         if item and item.getFullType and RADIOS[item:getFullType()] then
-            local name = FPVDrone.connectedTo(getPlayer())
+            local name = VFPVDrone.connectedTo(getPlayer())
             if name then
-                context:addOption(getText("UI_FPV_LetGo", name), getPlayer(),
-                        function(p) ISTimedActionQueue.add(ISFPVPair:new(p)) end)
+                context:addOption(getText("UI_VFPV_LetGo", name), getPlayer(),
+                        function(p) ISTimedActionQueue.add(ISVFPVPair:new(p)) end)
             end
             return
         end
@@ -692,12 +692,12 @@ end
 
 --- The transmitter says on its hover what it answers to, and how far off that is. Kept fresh by
 --- the OSD's slow tick. No percent sign: the game runs a tooltip through getText again.
-function FPVDrone.radioTip(p)
-    local name, far = FPVDrone.connectedTo(p)
-    local text = not name and getText("UI_FPV_RadioNone")
-            or far and getText("UI_FPV_RadioTo", name, far) or getText("UI_FPV_RadioCarried", name)
+function VFPVDrone.radioTip(p)
+    local name, far = VFPVDrone.connectedTo(p)
+    local text = not name and getText("UI_VFPV_RadioNone")
+            or far and getText("UI_VFPV_RadioTo", name, far) or getText("UI_VFPV_RadioCarried", name)
     -- What it is and how it is used first, from the item's own tooltip; this replaces it.
-    text = (getTextOrNull("Tooltip_FPVController") or "") .. " " .. text
+    text = (getTextOrNull("Tooltip_VFPVController") or "") .. " " .. text
     for kind in pairs(RADIOS) do
         local list = p:getInventory():getAllTypeRecurse(kind)
         for i = 0, (list and list:size() or 0) - 1 do
@@ -708,8 +708,8 @@ function FPVDrone.radioTip(p)
 end
 
 --- On a server: ask it to do this to the drone, in the bag or on a floor (pack, tape, repair).
---- It does it to its own copy and says how the drone is now: FPVDrone.told.
-function FPVDrone.ask(command, drone, args)
+--- It does it to its own copy and says how the drone is now: VFPVDrone.told.
+function VFPVDrone.ask(command, drone, args)
     args = args or {}
     local wi = drone.getWorldItem and drone:getWorldItem()
     local sq = wi and wi:getSquare()
@@ -723,7 +723,7 @@ end
 
 --- The server says how a drone is now: this side's copy is made the same, named for what hangs
 --- under it, dressed, and Java told if it is the one lying connected.
-function FPVDrone.told(args)
+function VFPVDrone.told(args)
     local item
     if type(args.iid) == "number" then
         item = getPlayer():getInventory():getItemWithIDRecursiv(args.iid)
@@ -739,27 +739,27 @@ function FPVDrone.told(args)
     end
     for k, v in pairs(args.md) do md[k] = v end
     if type(args.cond) == "number" then item:setCondition(args.cond) end
-    FPVDrone.rename(item, md.fpvCharge)
-    FPVDrone.dress(item)
-    if FPVPack then FPVPack.describe(item) end
-    FPVDrone.packChanged(item)
-    if lying and lying.id == md.fpvId and not FPVDroneJ.flying() and FPVDroneJ.hang then FPVDroneJ.hang(md.fpvCharge or 0) end
+    VFPVDrone.rename(item, md.fpvCharge)
+    VFPVDrone.dress(item)
+    if VFPVPack then VFPVPack.describe(item) end
+    VFPVDrone.packChanged(item)
+    if lying and lying.id == md.fpvId and not VFPVDroneJ.flying() and VFPVDroneJ.hang then VFPVDroneJ.hang(md.fpvCharge or 0) end
     -- Its name is this side's words: the server's copy is told it.
     if args.iid then pcall(function() item:syncItemFields() end) end
 end
 
-FPVHook.on("OnServerCommand", "FPV_Thing.OnServerCommand", function(module, command, args)
-    if module == MODULE and command == "drone" and type(args) == "table" then pcall(FPVDrone.told, args) end
+VFPVHook.on("OnServerCommand", "VFPV_Thing.OnServerCommand", function(module, command, args)
+    if module == MODULE and command == "drone" and type(args) == "table" then pcall(VFPVDrone.told, args) end
 end)
 
-FPVHook.on("OnFillWorldObjectContextMenu", "FPV_Thing.OnFillWorldObjectContextMenu", function(...) pcall(FPVDrone.worldMenu, ...) end)
-FPVHook.on("OnFillInventoryObjectContextMenu", "FPV_Thing.OnFillInventoryObjectContextMenu", function(...) pcall(FPVDrone.inventoryMenu, ...) end)
+VFPVHook.on("OnFillWorldObjectContextMenu", "VFPV_Thing.OnFillWorldObjectContextMenu", function(...) pcall(VFPVDrone.worldMenu, ...) end)
+VFPVHook.on("OnFillInventoryObjectContextMenu", "VFPV_Thing.OnFillInventoryObjectContextMenu", function(...) pcall(VFPVDrone.inventoryMenu, ...) end)
 
 --- A world has been loaded. What Java remembers is another one's.
-function FPVDrone.wake()
+function VFPVDrone.wake()
     local p = getPlayer()
     if not p then return end
-    FPVDroneJ.forget()
+    VFPVDroneJ.forget()
     air, lying, placedAt, seen, wasOut, stale = nil, nil, nil, false, false, nil
     local md = p:getModData()
     ghost = nil
@@ -778,8 +778,8 @@ function FPVDrone.wake()
     stale = md.fpvStale
     lastId = md.fpvLast or lastId
     if md.fpvLies and md.fpvLies.state then
-        FPVDroneJ.lieAt(md.fpvLies.state)
-        local at = FPVDroneJ.parkedAt() or ""
+        VFPVDroneJ.lieAt(md.fpvLies.state)
+        local at = VFPVDroneJ.parkedAt() or ""
         local x, y, z = string.match(at, "^([%d%.%-]+),([%d%.%-]+),([%d%.%-]+)")
         if x then
             lying = { id = md.fpvLies.id, state = md.fpvLies.state, x = math.floor(tonumber(x)),
@@ -791,7 +791,7 @@ function FPVDrone.wake()
 end
 
 --- The bench: every drone lying near the pilot, whoever put it there.
-function FPVDrone.sweep(radius)
+function VFPVDrone.sweep(radius)
     local p = getPlayer()
     local px, py, pz = math.floor(p:getX()), math.floor(p:getY()), math.floor(p:getZ())
     local n = 0
@@ -806,13 +806,13 @@ function FPVDrone.sweep(radius)
     return n
 end
 
-FPVHook.on("OnGameStart", "FPV_Thing.OnGameStart", function()
-    if FPVDroneJ then pcall(FPVDrone.wake) end
+VFPVHook.on("OnGameStart", "VFPV_Thing.OnGameStart", function()
+    if VFPVDroneJ then pcall(VFPVDrone.wake) end
     -- A model set on an item is not saved with it: the charged ones in the bag are dressed again.
     pcall(function()
         for kind in pairs(LOOKS) do
             local list = getPlayer():getInventory():getAllTypeRecurse(kind)
-            for i = 0, list:size() - 1 do FPVDrone.dress(list:get(i)) end
+            for i = 0, list:size() - 1 do VFPVDrone.dress(list:get(i)) end
         end
     end)
 end)

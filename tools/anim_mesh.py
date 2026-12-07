@@ -44,7 +44,7 @@ def mesh(text):
         n, 1. / len(b), 1. / len(b), 1. / len(b), ','.join('%.6f' % x for x in np.linalg.inv(w).ravel())) for n, w in b)
     return ('Frame FPV_Body {\n FrameTransformMatrix {\n  1.0,0.0,0.0,0.0,0.0,1.0,0.0,0.0,0.0,0.0,1.0,0.0,0.0,0.0,0.0,1.0;;\n }\n'
             ' Mesh FPV_Body {\n  3;\n  0.0;0.0;0.0;,\n  0.001;0.0;0.0;,\n  0.0;0.001;0.0;;\n  1;\n  3;0,1,2;;\n'
-            '  MeshMaterialList {\n   1;\n   1;\n   0;;\n   Material FPV_None {\n    1.0;1.0;1.0;1.0;;\n    0.0;\n    0.0;0.0;0.0;;\n    0.0;0.0;0.0;;\n   }\n  }\n'
+            '  MeshMaterialList {\n   1;\n   1;\n   0;;\n   Material VFPV_None {\n    1.0;1.0;1.0;1.0;;\n    0.0;\n    0.0;0.0;0.0;;\n    0.0;0.0;0.0;;\n   }\n  }\n'
             '  XSkinMeshHeader {\n   %d;\n   %d;\n   %d;\n  }\n%s }\n}\n\n' % (len(b), len(b), len(b), skin))
 
 

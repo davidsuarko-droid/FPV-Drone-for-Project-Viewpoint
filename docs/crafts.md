@@ -6,9 +6,9 @@
 ничего не проверено, а все цифры — моя первая прикидка, их можно смело менять.
 
 Где это лежит в коде, если понадобится:
-- рецепты — `mod/42/media/scripts/FPVDrone_recipes.txt`;
-- лут — `mod/42/media/lua/server/Items/FPV_Distributions.lua`;
-- что делается после крафта (без аккумулятора, вернуть заряд) — `mod/42/media/lua/client/FPV_Craft.lua`.
+- рецепты — `mod/42/media/scripts/VFPVDrone_recipes.txt`;
+- лут — `mod/42/media/lua/server/Items/VFPV_Distributions.lua`;
+- что делается после крафта (без аккумулятора, вернуть заряд) — `mod/42/media/lua/client/VFPV_Craft.lua`.
 
 ## Коротко о моде, для того, кто не в курсе
 
@@ -188,30 +188,30 @@ Tinywhoop летает на обычной батарейке игры (DVD 04.1
 
 | ID | Название в игре | Вес, кг |
 |---|---|---|
-| `Base.FPVGoggles` | Очки FPV | 0.4 |
-| `Base.FPVController` | Пульт FPV | 0.7 |
-| `Base.FPVTablas` | Tinywhoop Tablas | 0.05 |
-| `Base.FPVPillBody` | Tinywhoop PillBody | 0.05 |
-| `Base.FPVModuleGreen` | Плата FPV (зелёная) | 0.02 |
-| `Base.FPVModuleYellow` | Плата FPV (жёлтая) | 0.02 |
-| `Base.FPVModuleRed` | Плата FPV (красная) | 0.02 |
-| `Base.FPVModuleBlue` | Плата FPV (синяя) | 0.02 |
-| `Base.FPVPack5` | Аккумулятор 5" дрона (4S 1300) | 0.2 |
-| `Base.FPVPack7` | Аккумулятор Delivery 7" (6S 4000) | 0.6 |
-| `Base.FPVBleatley` | 5" дрон Bleatley | 0.65 |
-| `Base.FPVMagazine` | Журнал «FPV своими руками» | 0.5 |
-| `Base.FPVDelivery7` | 7" дрон Delivery | 1.4 |
-| `Base.FPVMotor5` | Мотор 5" | 0.03 |
-| `Base.FPVMotor7` | Мотор 7" | 0.05 |
-| `Base.FPVMotorWhoop` | Мотор Tinywhoop | 0.01 |
-| `Base.FPVCamera` | FPV-камера | 0.02 |
-| `Base.FPVCameraWhoop` | Камера Tinywhoop | 0.01 |
-| `Base.FPVAntenna` | Видеоантенна | 0.01 |
-| `Base.FPVAntennaWhoop` | Антенна Tinywhoop | 0.01 |
-| `Base.FPVFrameBleatley` | Рама Bleatley | 0.25 |
-| `Base.FPVFrameDelivery7` | Рама Delivery 7" | 0.5 |
-| `Base.FPVFrameTablas` | Рама Tablas | 0.02 |
-| `Base.FPVFramePillBody` | Рама PillBody | 0.02 |
+| `Base.VFPVGoggles` | Очки FPV | 0.4 |
+| `Base.VFPVController` | Пульт FPV | 0.7 |
+| `Base.VFPVTablas` | Tinywhoop Tablas | 0.05 |
+| `Base.VFPVPillBody` | Tinywhoop PillBody | 0.05 |
+| `Base.VFPVModuleGreen` | Плата FPV (зелёная) | 0.02 |
+| `Base.VFPVModuleYellow` | Плата FPV (жёлтая) | 0.02 |
+| `Base.VFPVModuleRed` | Плата FPV (красная) | 0.02 |
+| `Base.VFPVModuleBlue` | Плата FPV (синяя) | 0.02 |
+| `Base.VFPVPack5` | Аккумулятор 5" дрона (4S 1300) | 0.2 |
+| `Base.VFPVPack7` | Аккумулятор Delivery 7" (6S 4000) | 0.6 |
+| `Base.VFPVBleatley` | 5" дрон Bleatley | 0.65 |
+| `Base.VFPVMagazine` | Журнал «FPV своими руками» | 0.5 |
+| `Base.VFPVDelivery7` | 7" дрон Delivery | 1.4 |
+| `Base.VFPVMotor5` | Мотор 5" | 0.03 |
+| `Base.VFPVMotor7` | Мотор 7" | 0.05 |
+| `Base.VFPVMotorWhoop` | Мотор Tinywhoop | 0.01 |
+| `Base.VFPVCamera` | FPV-камера | 0.02 |
+| `Base.VFPVCameraWhoop` | Камера Tinywhoop | 0.01 |
+| `Base.VFPVAntenna` | Видеоантенна | 0.01 |
+| `Base.VFPVAntennaWhoop` | Антенна Tinywhoop | 0.01 |
+| `Base.VFPVFrameBleatley` | Рама Bleatley | 0.25 |
+| `Base.VFPVFrameDelivery7` | Рама Delivery 7" | 0.5 |
+| `Base.VFPVFrameTablas` | Рама Tablas | 0.02 |
+| `Base.VFPVFramePillBody` | Рама PillBody | 0.02 |
 
 
 ### Ванильные списки лута, куда мы кладём вещи

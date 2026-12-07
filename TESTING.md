@@ -49,7 +49,7 @@
 Весь лог помечен `[FPVDrone]`:
 
 ```powershell
-Select-String -Path "$env:USERPROFILE\Zomboid\console.txt" -Pattern "FPVDrone|fpv-drone" -SimpleMatch | Select-Object -Last 40
+Select-String -Path "$env:USERPROFILE\Zomboid\console.txt" -Pattern "VFPVDrone|fpv-drone" -SimpleMatch | Select-Object -Last 40
 ```
 
 | Симптом | Куда смотреть |

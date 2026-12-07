@@ -6,201 +6,201 @@
 module Base
 {
 
-    model FPVMotor5
+    model VFPVMotor5
     {
-        mesh = fpv/items/FPVMotor5,
+        mesh = fpv/items/VFPVMotor5,
         texture = fpv/fpv_drone_pblack_mblack,
         scale = 0.9,
     }
 
-    item FPVMotor5
+    item VFPVMotor5
     {
         DisplayCategory = Electronics,
         ItemType = base:normal,
         DisplayName = 5" motor,
-        Icon = FPVMotor5,
+        Icon = VFPVMotor5,
         Weight = 0.03,
-        WorldStaticModel = FPVMotor5,
-        Tooltip = Tooltip_FPVMotor5,
+        WorldStaticModel = VFPVMotor5,
+        Tooltip = Tooltip_VFPVMotor5,
     }
 
-    model FPVMotor7
+    model VFPVMotor7
     {
-        mesh = fpv/items/FPVMotor7,
+        mesh = fpv/items/VFPVMotor7,
         texture = fpv/fpv_drone_pblack_mblack,
         scale = 0.9,
     }
 
-    item FPVMotor7
+    item VFPVMotor7
     {
         DisplayCategory = Electronics,
         ItemType = base:normal,
         DisplayName = 7" motor,
-        Icon = FPVMotor7,
+        Icon = VFPVMotor7,
         Weight = 0.05,
-        WorldStaticModel = FPVMotor7,
-        Tooltip = Tooltip_FPVMotor7,
+        WorldStaticModel = VFPVMotor7,
+        Tooltip = Tooltip_VFPVMotor7,
     }
 
-    model FPVMotorWhoop
+    model VFPVMotorWhoop
     {
-        mesh = fpv/items/FPVMotorWhoop,
+        mesh = fpv/items/VFPVMotorWhoop,
         texture = fpv/fpv_drone_pblack_mblack,
         scale = 1.1,
     }
 
-    item FPVMotorWhoop
+    item VFPVMotorWhoop
     {
         DisplayCategory = Electronics,
         ItemType = base:normal,
         DisplayName = Tinywhoop motor,
-        Icon = FPVMotorWhoop,
+        Icon = VFPVMotorWhoop,
         Weight = 0.01,
-        WorldStaticModel = FPVMotorWhoop,
-        Tooltip = Tooltip_FPVMotorWhoop,
+        WorldStaticModel = VFPVMotorWhoop,
+        Tooltip = Tooltip_VFPVMotorWhoop,
     }
 
-    model FPVCamera
+    model VFPVCamera
     {
-        mesh = fpv/items/FPVCamera,
+        mesh = fpv/items/VFPVCamera,
         texture = fpv/fpv_drone,
         scale = 0.9,
     }
 
-    item FPVCamera
+    item VFPVCamera
     {
         DisplayCategory = Electronics,
         ItemType = base:normal,
         DisplayName = FPV camera,
-        Icon = FPVCamera,
+        Icon = VFPVCamera,
         Weight = 0.02,
-        WorldStaticModel = FPVCamera,
-        Tooltip = Tooltip_FPVCamera,
+        WorldStaticModel = VFPVCamera,
+        Tooltip = Tooltip_VFPVCamera,
     }
 
-    model FPVCameraWhoop
+    model VFPVCameraWhoop
     {
-        mesh = fpv/items/FPVCameraWhoop,
+        mesh = fpv/items/VFPVCameraWhoop,
         texture = fpv/fpv_drone,
         scale = 1.1,
     }
 
-    item FPVCameraWhoop
+    item VFPVCameraWhoop
     {
         DisplayCategory = Electronics,
         ItemType = base:normal,
         DisplayName = Tinywhoop camera,
-        Icon = FPVCameraWhoop,
+        Icon = VFPVCameraWhoop,
         Weight = 0.01,
-        WorldStaticModel = FPVCameraWhoop,
-        Tooltip = Tooltip_FPVCameraWhoop,
+        WorldStaticModel = VFPVCameraWhoop,
+        Tooltip = Tooltip_VFPVCameraWhoop,
     }
 
-    model FPVAntenna
+    model VFPVAntenna
     {
-        mesh = fpv/items/FPVAntenna,
+        mesh = fpv/items/VFPVAntenna,
         texture = fpv/fpv_drone,
         scale = 0.9,
     }
 
-    item FPVAntenna
+    item VFPVAntenna
     {
         DisplayCategory = Electronics,
         ItemType = base:normal,
         DisplayName = Video antenna,
-        Icon = FPVAntenna,
+        Icon = VFPVAntenna,
         Weight = 0.01,
-        WorldStaticModel = FPVAntenna,
-        Tooltip = Tooltip_FPVAntenna,
+        WorldStaticModel = VFPVAntenna,
+        Tooltip = Tooltip_VFPVAntenna,
     }
 
-    model FPVAntennaWhoop
+    model VFPVAntennaWhoop
     {
-        mesh = fpv/items/FPVAntennaWhoop,
+        mesh = fpv/items/VFPVAntennaWhoop,
         texture = fpv/fpv_drone,
         scale = 1.1,
     }
 
-    item FPVAntennaWhoop
+    item VFPVAntennaWhoop
     {
         DisplayCategory = Electronics,
         ItemType = base:normal,
         DisplayName = Tinywhoop antenna,
-        Icon = FPVAntennaWhoop,
+        Icon = VFPVAntennaWhoop,
         Weight = 0.01,
-        WorldStaticModel = FPVAntennaWhoop,
-        Tooltip = Tooltip_FPVAntennaWhoop,
+        WorldStaticModel = VFPVAntennaWhoop,
+        Tooltip = Tooltip_VFPVAntennaWhoop,
     }
 
-    model FPVFrameBleatley
+    model VFPVFrameBleatley
     {
-        mesh = fpv/items/FPVFrameBleatley,
+        mesh = fpv/items/VFPVFrameBleatley,
         texture = fpv/fpv_drone,
         scale = 0.9,
     }
 
-    item FPVFrameBleatley
+    item VFPVFrameBleatley
     {
         DisplayCategory = Electronics,
         ItemType = base:normal,
         DisplayName = Bleatley frame,
-        Icon = FPVFrameBleatley,
+        Icon = VFPVFrameBleatley,
         Weight = 0.25,
-        WorldStaticModel = FPVFrameBleatley,
-        Tooltip = Tooltip_FPVFrameBleatley,
+        WorldStaticModel = VFPVFrameBleatley,
+        Tooltip = Tooltip_VFPVFrameBleatley,
     }
 
-    model FPVFrameDelivery7
+    model VFPVFrameDelivery7
     {
-        mesh = fpv/items/FPVFrameDelivery7,
+        mesh = fpv/items/VFPVFrameDelivery7,
         texture = fpv/fpv_drone,
         scale = 0.9,
     }
 
-    item FPVFrameDelivery7
+    item VFPVFrameDelivery7
     {
         DisplayCategory = Electronics,
         ItemType = base:normal,
         DisplayName = Delivery 7" frame,
-        Icon = FPVFrameDelivery7,
+        Icon = VFPVFrameDelivery7,
         Weight = 0.5,
-        WorldStaticModel = FPVFrameDelivery7,
-        Tooltip = Tooltip_FPVFrameDelivery7,
+        WorldStaticModel = VFPVFrameDelivery7,
+        Tooltip = Tooltip_VFPVFrameDelivery7,
     }
 
-    model FPVFrameTablas
+    model VFPVFrameTablas
     {
-        mesh = fpv/items/FPVFrameTablas,
+        mesh = fpv/items/VFPVFrameTablas,
         texture = fpv/fpv_drone,
         scale = 1.1,
     }
 
-    item FPVFrameTablas
+    item VFPVFrameTablas
     {
         DisplayCategory = Electronics,
         ItemType = base:normal,
         DisplayName = Tablas frame,
-        Icon = FPVFrameTablas,
+        Icon = VFPVFrameTablas,
         Weight = 0.02,
-        WorldStaticModel = FPVFrameTablas,
-        Tooltip = Tooltip_FPVFrameTablas,
+        WorldStaticModel = VFPVFrameTablas,
+        Tooltip = Tooltip_VFPVFrameTablas,
     }
 
-    model FPVFramePillBody
+    model VFPVFramePillBody
     {
-        mesh = fpv/items/FPVFramePillBody,
+        mesh = fpv/items/VFPVFramePillBody,
         texture = fpv/fpv_drone,
         scale = 1.1,
     }
 
-    item FPVFramePillBody
+    item VFPVFramePillBody
     {
         DisplayCategory = Electronics,
         ItemType = base:normal,
         DisplayName = PillBody frame,
-        Icon = FPVFramePillBody,
+        Icon = VFPVFramePillBody,
         Weight = 0.02,
-        WorldStaticModel = FPVFramePillBody,
-        Tooltip = Tooltip_FPVFramePillBody,
+        WorldStaticModel = VFPVFramePillBody,
+        Tooltip = Tooltip_VFPVFramePillBody,
     }
 }

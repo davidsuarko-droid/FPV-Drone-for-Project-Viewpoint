@@ -22,44 +22,44 @@
 
 require "Items/ProceduralDistributions"
 
-FPVLoot = {
+VFPVLoot = {
     ElectronicStoreMisc = {
-        FPVPack5 = 4, FPVPack7 = 2,
-        FPVMotor5 = 1, FPVMotorWhoop = 1,
-        FPVCamera = 3, FPVCameraWhoop = 2,
-        FPVAntenna = 3, FPVAntennaWhoop = 2, FPVAntennaLong = 0.3,
-        FPVFrameBleatley = 1, FPVFrameTablas = 0.5, FPVFramePillBody = 0.5, FPVFrameDelivery7 = 0.3,
-        FPVController = 2, FPVGoggles = 2,
-        FPVModuleGreen = 1, FPVModuleYellow = 1, FPVModuleRed = 1, FPVModuleBlue = 1,
-        FPVTablas = 1, FPVPillBody = 1,
+        VFPVPack5 = 4, VFPVPack7 = 2,
+        VFPVMotor5 = 1, VFPVMotorWhoop = 1,
+        VFPVCamera = 3, VFPVCameraWhoop = 2,
+        VFPVAntenna = 3, VFPVAntennaWhoop = 2, VFPVAntennaLong = 0.3,
+        VFPVFrameBleatley = 1, VFPVFrameTablas = 0.5, VFPVFramePillBody = 0.5, VFPVFrameDelivery7 = 0.3,
+        VFPVController = 2, VFPVGoggles = 2,
+        VFPVModuleGreen = 1, VFPVModuleYellow = 1, VFPVModuleRed = 1, VFPVModuleBlue = 1,
+        VFPVTablas = 1, VFPVPillBody = 1,
     },
     StoreShelfElectronics = {
-        FPVTablas = 1, FPVPillBody = 1, FPVPack5 = 2,
-        FPVController = 1, FPVGoggles = 1,
+        VFPVTablas = 1, VFPVPillBody = 1, VFPVPack5 = 2,
+        VFPVController = 1, VFPVGoggles = 1,
     },
     GigamartHouseElectronics = {
-        FPVTablas = 1, FPVPillBody = 1, FPVPack5 = 2,
-        FPVController = 1, FPVGoggles = 1,
+        VFPVTablas = 1, VFPVPillBody = 1, VFPVPack5 = 2,
+        VFPVController = 1, VFPVGoggles = 1,
     },
     CrateElectronics = {
-        FPVMotor5 = 1, FPVMotorWhoop = 1, FPVCamera = 2, FPVAntenna = 2,
-        FPVPack5 = 2, FPVPack7 = 1,
+        VFPVMotor5 = 1, VFPVMotorWhoop = 1, VFPVCamera = 2, VFPVAntenna = 2,
+        VFPVPack5 = 2, VFPVPack7 = 1,
     },
     GarageTools = {
-        FPVBleatley = 0.3, FPVDelivery7 = 0.1, FPVFrameBleatley = 0.5, FPVMotor5 = 0.5, FPVPack5 = 1,
-        FPVController = 0.3, FPVGoggles = 0.3, FPVMagazine = 0.5, FPVMagazineAdvanced = 0.2,
+        VFPVBleatley = 0.3, VFPVDelivery7 = 0.1, VFPVFrameBleatley = 0.5, VFPVMotor5 = 0.5, VFPVPack5 = 1,
+        VFPVController = 0.3, VFPVGoggles = 0.3, VFPVMagazine = 0.5, VFPVMagazineAdvanced = 0.2,
     },
-    CrateToys = { FPVTablas = 1, FPVPillBody = 1 },
-    GigamartToys = { FPVTablas = 1, FPVPillBody = 1 },
-    ElectronicStoreMagazines = { FPVMagazine = 4, FPVMagazineAdvanced = 1.5, FPVMagazineSecret = 0.4 },
-    BookstoreHobbies = { FPVMagazine = 2, FPVMagazineAdvanced = 0.8, FPVMagazineSecret = 0.2 },
-    MagazineRackMixed = { FPVMagazine = 0.5, FPVMagazineAdvanced = 0.2 },
-    ArmyStorageElectronics = { FPVMagazineSecret = 0.5 },
+    CrateToys = { VFPVTablas = 1, VFPVPillBody = 1 },
+    GigamartToys = { VFPVTablas = 1, VFPVPillBody = 1 },
+    ElectronicStoreMagazines = { VFPVMagazine = 4, VFPVMagazineAdvanced = 1.5, VFPVMagazineSecret = 0.4 },
+    BookstoreHobbies = { VFPVMagazine = 2, VFPVMagazineAdvanced = 0.8, VFPVMagazineSecret = 0.2 },
+    MagazineRackMixed = { VFPVMagazine = 0.5, VFPVMagazineAdvanced = 0.2 },
+    ArmyStorageElectronics = { VFPVMagazineSecret = 0.5 },
 }
 
-function FPVLoot.add(lists)
+function VFPVLoot.add(lists)
     local put = 0
-    for list, items in pairs(FPVLoot) do
+    for list, items in pairs(VFPVLoot) do
         local into = type(items) == "table" and lists[list]
         if into and into.items then
             for name, weight in pairs(items) do
@@ -72,4 +72,4 @@ function FPVLoot.add(lists)
     return put
 end
 
-FPVLoot.add(ProceduralDistributions.list)
+VFPVLoot.add(ProceduralDistributions.list)
