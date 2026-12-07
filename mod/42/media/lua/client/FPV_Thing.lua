@@ -37,6 +37,10 @@ local seen = false          -- whether it has been seen lying: until it has, not
 local wasOut = false
 local lastId                -- the one flown last, which is the one flown next if it is there
 local stale                 -- { id, x, y, z } to be taken away when that square is there again
+--- On a server: the item as it was landed. The server puts its own copy down (FPV_Thing_Server.lua),
+--- which may wait for its square; this one is what is flown if it goes up before it arrives.
+local ghost
+local MODULE = "FPVDrone"
 
 --- Whose number it is. Not the game's item ID: that one changes whenever an item is made anew.
 local function idOf(item)
@@ -46,6 +50,15 @@ local function idOf(item)
 end
 
 local function store() return getPlayer():getModData() end
+
+--- What of an item's own outlives a session or crosses the wire: everything but tables.
+local function flat(md)
+    local copy = {}
+    for k, v in pairs(md) do
+        if type(v) ~= "table" then copy[k] = v end
+    end
+    return copy
+end
 
 --- The drones lying on a square, however they came to be there.
 local function dronesOn(sq)
@@ -70,6 +83,13 @@ end
 local function lift(at)
     local sq = getCell():getGridSquare(at.x, at.y, at.z)
     local obj = sq and lyingOn(sq, at.id)
+    if isClient() then
+        -- Only the server takes a thing off a floor for everyone. Taken off here as well, the
+        -- server's word to take it would take away whatever is at its place on the square next.
+        local item = obj and obj:getItem() or (ghost and ghost:getModData().fpvId == at.id and ghost) or nil
+        if sq and item then sendClientCommand(MODULE, "lift", { id = at.id, x = at.x, y = at.y, z = at.z }) end
+        return item, sq
+    end
     if not obj then return nil, sq end
     local item = obj:getItem()
     pcall(function() sq:transmitRemoveItemFromSquare(obj) end)
@@ -82,11 +102,7 @@ end
 local function remember()
     local md = store()
     if air then
-        local copy = {}
-        for k, v in pairs(air:getModData()) do
-            if type(v) ~= "table" then copy[k] = v end
-        end
-        md.fpvAir = copy
+        md.fpvAir = flat(air:getModData())
     else
         md.fpvAir = nil
     end
@@ -134,13 +150,25 @@ local function putDown(at)
     -- What the flight wore off it (DVD 30.11.2026): minutes in the air and crashes.
     if FPVCraft and FPVDroneJ.wear then FPVCraft.wear(item, getPlayer(), FPVDroneJ.wear()) end
     if FPVPack then FPVPack.describe(item) end
-    -- The item is asked for its world object, not AddWorldInventoryItem: that returns a ComboItem.
-    sq:AddWorldInventoryItem(item, x - math.floor(x), y - math.floor(y), n[8] or 0)
-    -- The way it lay: three turns Java worked out, see Drone.itemTurn. Left alone, the game lays
-    -- every dropped thing down at a random angle.
-    item:setWorldXRotation(n[5] or 0)
-    item:setWorldZRotation(n[6] or 0)
-    item:setWorldYRotation(n[7] or 0)
+    if isClient() then
+        -- The server puts it down, for everyone; this one is kept to fly if it goes up before.
+        sendClientCommand(MODULE, "land", {
+            id = id, type = item:getFullType(), x = x, y = y, z = level,
+            fx = x - math.floor(x), fy = y - math.floor(y), fz = n[8] or 0,
+            rx = n[5] or 0, rz = n[6] or 0, ry = n[7] or 0,
+            md = flat(item:getModData()), cond = item:getCondition(),
+            name = item:isCustomName() and item:getName() or nil,
+        })
+        ghost = item
+    else
+        -- The item is asked for its world object, not AddWorldInventoryItem: that returns a ComboItem.
+        sq:AddWorldInventoryItem(item, x - math.floor(x), y - math.floor(y), n[8] or 0)
+        -- The way it lay: three turns Java worked out, see Drone.itemTurn. Left alone, the game
+        -- lays every dropped thing down at a random angle.
+        item:setWorldXRotation(n[5] or 0)
+        item:setWorldZRotation(n[6] or 0)
+        item:setWorldYRotation(n[7] or 0)
+    end
     air = nil
     lying = { id = id, x = math.floor(x), y = math.floor(y), z = level, state = state }
     lastId, placedAt, seen = id, at, false
@@ -177,6 +205,7 @@ function FPVDrone.syncParked()
         remember()
     elseif wasOut and not out and at == "" then
         if air then print("[FPVDrone] there is no drone any more: " .. idOf(air)) end
+        if air and isClient() then sendClientCommand(MODULE, "lost", {}) end
         air, stale = nil, nil
         remember()
     end
@@ -194,7 +223,10 @@ function FPVDrone.syncParked()
     end
     local sq = lying and getCell():getGridSquare(lying.x, lying.y, lying.z)
     if not sq then return end
-    if lyingOn(sq, lying.id) then
+    local obj = lyingOn(sq, lying.id)
+    if obj then
+        -- The server's copy, come over the wire: the model on an item is not sent with it.
+        if not seen and isClient() then FPVDrone.dress(obj:getItem()) end
         seen = true
     elseif seen then
         print("[FPVDrone] picked up: the drone is with somebody now")
@@ -406,7 +438,8 @@ local function takeOut(p, item)
     pcall(function() p:removeFromHands(item) end)
     local from = item:getContainer()
     if not from then return end
-    if isClient() then sendRemoveItemFromContainer(from, item) end
+    -- The server takes it out of its copy of the bag and keeps it as in the air.
+    if isClient() then sendClientCommand(MODULE, "up", { id = idOf(item), iid = item:getID() }) end
     from:DoRemoveItem(item)
 end
 
@@ -663,7 +696,12 @@ function FPVDrone.wake()
     FPVDroneJ.forget()
     air, lying, placedAt, seen, wasOut, stale = nil, nil, nil, false, false, nil
     local md = p:getModData()
-    if md.fpvAir then
+    ghost = nil
+    if isClient() then
+        -- The server has it as in the air, whatever this side kept: it gives it back, newest as kept here.
+        sendClientCommand(MODULE, "back", { id = md.fpvAir and md.fpvAir.fpvId, md = md.fpvAir })
+        md.fpvAir = nil
+    elseif md.fpvAir then
         -- The game was left in the middle of a flight, and the item was in nobody's container.
         local item = instanceItem(TYPE)
         for k, v in pairs(md.fpvAir) do item:getModData()[k] = v end
