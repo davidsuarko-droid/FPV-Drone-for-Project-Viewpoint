@@ -69,7 +69,7 @@ public final class Fisheye {
 
     /** Where a place on the flat picture ends up, both -1..1 from the middle. In place. */
     static void bend(double[] ndc) {
-        if (!alive || tanAcross <= 0 || !Drone.flying() || Drone.watching() || Drone.fisheye() < 0.02) return;
+        if (!alive || tanAcross <= 0 || !Drone.flying() || !Drone.seeing() || Drone.fisheye() < 0.02) return;
         bend(ndc, Drone.cameraFov(), k(), aspect, tanAcross);
     }
 
@@ -92,7 +92,7 @@ public final class Fisheye {
      * but a few is what the exposure meters.
      */
     public static void draw(DrawContext c) {
-        if (failures >= 3 || !Drone.flying() || Drone.watching()) { Exposure.reset(); metered = 0; return; }
+        if (failures >= 3 || !Drone.flying() || !Drone.seeing()) { Exposure.reset(); metered = 0; return; }
         double film = Drone.filmStrength();
         boolean bent = Drone.fisheye() >= 0.02;
         try {

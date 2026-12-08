@@ -2883,6 +2883,15 @@ public final class Drone {
     static void watch(boolean on) { watch = on; }
     static boolean watching() { return watch; }
 
+    /**
+     * The picture is the drone's own camera: goggles down and the view gone over to it. The lens,
+     * the analogue picture and the props in front of the lens belong to this and to nothing before
+     * it (DVD 08.12.2026: out of the bag the lens bent the pilot's own view first, then the props
+     * hung in the pilot's head, and only then was the drone standing on the floor). Until then the
+     * drone is a thing on the floor, seen from outside like any other.
+     */
+    static boolean seeing() { return !watch && eyesOn && firstPerson && claim != null && claim.held(); }
+
     private static void pose() {
         if (watch || !eyesOn) {
             if (claim != null) { restoreFrames = 0; releaseCamera(); }
@@ -3013,7 +3022,7 @@ public final class Drone {
         // a hitch, then the drone): 0 the pilot's, goggles not down yet, so nothing of the drone
         // on it; 1 the drone's, readings over it; 2 goggles down but the view not gone over yet,
         // so static. The bench's view from outside counts as the drone's - it is there to read them.
-        boolean seen = watch || (eyesOn && firstPerson && claim != null && claim.held());
+        boolean seen = watch || seeing();
         add(b, "eyes", seen ? 1 : (eyesOn ? 2 : 0));
         b.append(',').append(status.replace(',', ' '));   // the status has no name: it is the rest
         namesTaken = true;

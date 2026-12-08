@@ -282,7 +282,7 @@ final class Airframe {
     private static void draw(DrawContext c, double dt) {
         FrameView v = c.view();
         Quad q = Drone.quad;
-        boolean goggles = !Drone.watching();
+        boolean goggles = Drone.seeing();
 
         double x = v.sceneOrigin().x() - Drone.droneSquareX();
         double z = v.sceneOrigin().y() - Drone.droneSquareY();

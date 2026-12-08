@@ -72,6 +72,7 @@ public final class OverlayTest {
 
         nothingIsDrawnWhileItIsOff();
         theCameraCatchesUpWithTheLight();
+        theLensWaitsForTheDronesPicture();
 
         theAirframeStandsWhereTheDroneFlies();
         System.out.println("OverlayTest: " + checks + " checks passed");
@@ -276,6 +277,67 @@ public final class OverlayTest {
         for (int i = 0; i < 6; i++) after = Exposure.step(gone, 1 / 60.0)[1];
         check("and clears more slowly than it came: " + after, after > 0.5 && after < glare);
         Exposure.reset();
+    }
+
+    /**
+     * Out of the bag the lens bent the pilot's own view and the props hung in the pilot's head
+     * before the goggles were down (DVD 08.12.2026). The lens, the analogue picture and the props
+     * in front of the lens wait for the drone's own picture; the bench's view from outside reads
+     * the numbers but is not looking through the drone.
+     */
+    private static void theLensWaitsForTheDronesPicture() {
+        int eyes = Drone.fieldNames().indexOf("eyes");
+        Drone.eyes(false);
+        String down = Drone.telemetry().split(",", -1)[eyes];
+        check("goggles still up: not the drone's picture, the OSD draws nothing, " + down,
+                !Drone.seeing() && Double.parseDouble(down) == 0);
+        Drone.eyes(true);
+        String waiting = Drone.telemetry().split(",", -1)[eyes];
+        check("goggles down, view not gone over: still not the drone's picture, static, " + waiting,
+                !Drone.seeing() && Double.parseDouble(waiting) == 2);
+        Drone.watch(true);
+        String bench = Drone.telemetry().split(",", -1)[eyes];
+        check("the bench's view from outside reads the numbers but is not through the lens, " + bench,
+                !Drone.seeing() && Double.parseDouble(bench) == 1);
+        Drone.watch(false);
+
+        // And with the view gone over: a camera of our own, held or taken by something else.
+        boolean[] held = { true };
+        Object fake = java.lang.reflect.Proxy.newProxyInstance(OverlayTest.class.getClassLoader(),
+                new Class<?>[] { viewpoint.api.camera.CameraClaim.class },
+                (proxy, m, args) -> m.getName().equals("held") ? (Object) held[0] : proxy);
+        try {
+            set("claim", fake);
+            set("firstPerson", true);
+            boolean through = Drone.seeing();
+            Drone.eyes(false);
+            boolean up = Drone.seeing();
+            Drone.eyes(true);
+            Drone.watch(true);
+            boolean watched = Drone.seeing();
+            Drone.watch(false);
+            set("firstPerson", false);
+            boolean notYet = Drone.seeing();
+            set("firstPerson", true);
+            held[0] = false;
+            boolean taken = Drone.seeing();
+            check("through the lens only with the goggles down, the view first person and the camera ours: "
+                    + through + " " + up + " " + watched + " " + notYet + " " + taken,
+                    through && !up && !watched && !notYet && !taken);
+        } finally {
+            set("claim", null);
+            set("firstPerson", false);
+        }
+    }
+
+    private static void set(String field, Object value) {
+        try {
+            java.lang.reflect.Field f = Drone.class.getDeclaredField(field);
+            f.setAccessible(true);
+            f.set(null, value);
+        } catch (ReflectiveOperationException e) {
+            throw new IllegalStateException(e);
+        }
     }
 
     private static void nothingIsDrawnWhileItIsOff() {
