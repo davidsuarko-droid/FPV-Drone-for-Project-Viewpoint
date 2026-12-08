@@ -2,7 +2,8 @@
 #   .\build.ps1            build and test
 #   .\build.ps1 -Install   also copy the mod into Zomboid\mods (the game reads it next start)
 #   .\build.ps1 -Hot       swap the code into the running game, no restart (debug port 5005)
-param([switch]$Install, [switch]$Run, [switch]$Hot)
+#   .\build.ps1 -Workshop  also lay the mod out in Zomboid\Workshop for the game's uploader
+param([switch]$Install, [switch]$Run, [switch]$Hot, [switch]$Workshop)
 
 $ErrorActionPreference = "Stop"
 $root = $PSScriptRoot
@@ -195,9 +196,9 @@ if (Get-Command python -ErrorAction SilentlyContinue) {
     if ($LASTEXITCODE) { throw "docs/physics.md quotes a number the formulas no longer give: python tools/physics_numbers.py" }
 }
 
-# ---- 4. optional install
-if ($Install) {
-    $dest = Join-Path $env:USERPROFILE "Zomboid\mods\ViewpointFPVDrone"
+# ---- 4. optional install, and the Workshop layout
+# Copies mod\ into $dest. $keep: files in $dest that are not in mod\ and are meant to stay there.
+function Copy-Mod([string]$dest, [string[]]$keep = @()) {
     New-Item -ItemType Directory -Path $dest -Force | Out-Null
     $modRoot = Join-Path $root 'mod'
     $files = Get-ChildItem $modRoot -Recurse -File
@@ -225,9 +226,10 @@ if ($Install) {
         }
     }
     if ($locked.Count -gt 0) {
-        Write-Host "NOT installed, nothing written: close the game and build again."
+        Write-Host "NOT copied to $dest, nothing written: close the game and build again."
         Write-Host "It is holding these open:"
         $locked | ForEach-Object { Write-Host "    $_" }
+        return $false
     } else {
         foreach ($f in $files) {
             $rel = $f.FullName.Substring($modRoot.Length).TrimStart('\')
@@ -242,6 +244,7 @@ if ($Install) {
         # files of ours in our own folder, each one named.
         $want = @{}
         foreach ($f in $files) { $want[$f.FullName.Substring($modRoot.Length).TrimStart('\').ToLower()] = $true }
+        foreach ($k in $keep) { $want[$k.ToLower()] = $true }
         foreach ($g in Get-ChildItem $dest -Recurse -File) {
             $rel = $g.FullName.Substring($dest.Length).TrimStart('\')
             if (-not $want.ContainsKey($rel.ToLower())) {
@@ -249,7 +252,32 @@ if ($Install) {
                 Remove-Item $g.FullName -Force
             }
         }
+    }
+    return $true
+}
+
+if ($Install) {
+    $dest = Join-Path $env:USERPROFILE "Zomboid\mods\ViewpointFPVDrone"
+    if (Copy-Mod $dest) {
         Write-Host "installed to $dest - restart the game, enable 'FPV Drone for Project Viewpoint', approve it in ZombieBuddy"
+    }
+}
+
+# The game reads mods out of Zomboid\Workshop as well, so a copy left there from the last upload
+# would be a second, older ViewpointFPVDrone beside the installed one: once it exists, every
+# install keeps it current. -Workshop makes it the first time.
+$wsDir = Join-Path $env:USERPROFILE "Zomboid\Workshop\ViewpointFPVDrone"
+if ($Workshop -or ($Install -and (Test-Path $wsDir))) {
+    $content = Join-Path $wsDir "Contents\mods\ViewpointFPVDrone"
+    if (Copy-Mod $content @('mod.info')) {
+        # B42's layout: the version folder, an empty common beside it, and mod.info on top as well.
+        New-Item -ItemType Directory -Path (Join-Path $content 'common') -Force | Out-Null
+        Copy-Item (Join-Path $root 'mod\42\mod.info') (Join-Path $content 'mod.info') -Force
+        Copy-Item (Join-Path $root 'workshop\preview.png') (Join-Path $wsDir 'preview.png') -Force
+        # The uploader writes the item's id into workshop.txt on the first upload: never overwrite it.
+        $txt = Join-Path $wsDir 'workshop.txt'
+        if (-not (Test-Path $txt)) { Copy-Item (Join-Path $root 'workshop\workshop.txt') $txt }
+        Write-Host "Workshop copy in $wsDir - upload it from the game: main menu, Workshop"
     }
 }
 

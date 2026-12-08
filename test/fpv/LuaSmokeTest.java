@@ -1218,6 +1218,27 @@ public final class LuaSmokeTest {
                 "for i = 1, 4 do w:render(); hit('device'); seen[i] = VFPVDroneJ.pickedDevice() end",
                 "__devices = table.concat(seen, '>')",
                 "__gone = VFPVSetup.nextDevice('Unplugged', 'EdgeTX|')",
+                // On a server the bench is only for those the server lets teleport (DVD 08.12.2026,
+                // the closed beta): not in the list, not by its key, not drawn when asked for.
+                "local function bench()",
+                "  local nav, key, drawn = false, false, false",
+                "  w.page = 1 w:render()",
+                "  for _, h in ipairs(w.hits) do nav = nav or h.id == 'page5' end",
+                "  local keys = 0 for _, h in ipairs(w.hits) do if h.id:sub(1, 3) == 'key' then keys = keys + 1 end end key = keys == 5",
+                "  w:onSection(5) w:render()",
+                "  for _, h in ipairs(w.hits) do drawn = drawn or h.id == 'dbg1' end drawn = drawn and w.page == 5",
+                "  w.page = 1",
+                "  return tostring(nav) .. '/' .. tostring(key) .. '/' .. tostring(drawn)",
+                "end",
+                "local client, role, cap, can = isClient, getPlayer().getRole, Capability, false",
+                "Capability = { TeleportToCoordinates = 'tp' }",
+                "isClient = function() return true end",
+                "getPlayer().getRole = function() return { hasCapability = function(_, c) return can and c == 'tp' end } end",
+                "local player = bench()",
+                "can = true",
+                "local admin = bench()",
+                "isClient, getPlayer().getRole, Capability = client, role, cap",
+                "__bench = bench() .. ' ' .. player .. ' ' .. admin",
                 "w:onClose()",
                 // And now the same window in a game with no addon attached: Viewpoint not
                 // running, nothing to fly, every call answering an empty string. This is the
@@ -1244,6 +1265,8 @@ public final class LuaSmokeTest {
                 "__setupPages = 6",
                 "__setupClosed = VFPVSetup.instance == nil"),
             "the setup window: open, draw every page, press every target, close");
+        check("the bench is there alone and for an admin, and on a server hidden from a player: " + rawget.invoke(env, "__bench"),
+                "true/true/true false/false/false true/true/true".equals(rawget.invoke(env, "__bench")));
         check("the device button goes round, any, the radio, the gamepad, the keyboard: " + rawget.invoke(env, "__devices"),
                 "RADIOMASTER SIM>Xbox Controller>keyboard>".equals(rawget.invoke(env, "__devices")));
         check("and one chosen then unplugged starts the round over", "".equals(rawget.invoke(env, "__gone")));

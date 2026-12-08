@@ -340,6 +340,7 @@ end
 -- ---------------------------------------------------------------- what the targets do
 
 function VFPVSetup:onSection(page)
+    if page == PAGE_DEBUG and not VFPVDebug.allowed() then return end
     self.page = page
     VFPVDroneJ.bindCancel()
     VFPVDroneJ.surveyEnd()
@@ -499,6 +500,9 @@ function VFPVSetup:keyBar()
         { "UI_VFPV_KeyBench",  function(s) s:onSection(PAGE_DEBUG) end },
         { "UI_VFPV_Close",     VFPVSetup.onClose },
     }
+    for i = #keys, 1, -1 do
+        if keys[i][1] == "UI_VFPV_KeyBench" and not VFPVDebug.allowed() then table.remove(keys, i) end
+    end
     for i, k in ipairs(keys) do
         local label = getText(k[1])
         local w = measure(label) + 20
@@ -513,10 +517,18 @@ function VFPVSetup:keyBar()
     end
 end
 
+--- The sections this player gets: the bench only where VFPVDebug.allowed() says so.
+local function shown()
+    if VFPVDebug.allowed() then return SECTIONS end
+    local out = {}
+    for _, s in ipairs(SECTIONS) do if s.page ~= PAGE_DEBUG then out[#out + 1] = s end end
+    return out
+end
+
 function VFPVSetup:nav(diag)
     self:frame(NAV_X, TOP, NAV_W, BOT - TOP, getText("UI_VFPV_NavTitle"))
     local y = TOP + 14
-    for _, s in ipairs(SECTIONS) do
+    for _, s in ipairs(shown()) do
         if s.group then
             y = y + 8
             self:say(getText(s.group), NAV_X + 8, y, false, 0.8)

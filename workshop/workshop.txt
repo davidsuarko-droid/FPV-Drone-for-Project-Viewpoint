@@ -1,0 +1,11 @@
+version=1
+title=FPV Drone for Project Viewpoint (closed beta)
+description=CLOSED BETA - expect rough edges, and please report what breaks.
+description=
+description=Fly a real FPV quadcopter inside Project Zomboid, through Project Viewpoint's 3D renderer. A RadioMaster or any EdgeTX radio in USB Joystick mode, or the keyboard.
+description=
+description=Requires Project Viewpoint and ZombieBuddy. It is a Java mod: approve it in ZombieBuddy when it asks.
+description=
+description=Mods=ViewpointFPVDrone
+tags=Build 42;Misc;Multiplayer
+visibility=unlisted

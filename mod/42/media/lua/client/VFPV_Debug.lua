@@ -26,6 +26,18 @@
 
 VFPVDebug = VFPVDebug or {}
 
+--- Whether this player may have the bench at all. Alone, always. On a server it teleports and
+--- turns the weather and fills the pack, which is cheating for everyone else, and a teleport from
+--- the client can get the player kicked: so only those the server lets teleport (DVD 08.12.2026,
+--- before the closed beta on his server).
+function VFPVDebug.allowed()
+    if not (isClient and isClient()) then return true end
+    local ok, yes = pcall(function()
+        return getPlayer():getRole():hasCapability(Capability.TeleportToCoordinates)
+    end)
+    return ok and yes == true
+end
+
 VFPVDebug.hitboxes = false
 
 --- Where a fault happened, so the next try starts there instead of after a walk.
