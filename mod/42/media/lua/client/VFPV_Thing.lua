@@ -273,31 +273,6 @@ function VFPVDrone.mine(p)
     return hand or picked or last or first
 end
 
---- Where the whoop is when FPV_LaunchWhoop lets go of it (the modeller's numbers, 27.11.2026),
---- by the pose it is thrown from and the hand: ahead, to the side (+ right), up from the feet.
---- A crouch is turned in the game's own pose, so its two hands are not mirror images.
-local RELEASE = {
-    -- Where the palm is in the hold pose, as it was before the throw: it goes up from there.
-    stand = { R = { 0.35, 0, 1.15 }, L = { 0.35, 0, 1.15 } },
-    ground = { R = { 0.417, 0.226, 0.487 }, L = { 0.417, -0.111, 0.487 } },
-    chair = { R = { 0.494, 0.174, 1.000 }, L = { 0.494, -0.163, 1.000 } },
-    sneak = { R = { 0.391, 0.326, 1.030 }, L = { 0.516, 0.016, 0.978 } },
-}
-
-local function pose(p)
-    local function is(f) local ok, v = pcall(f) return ok and v end
-    if is(function() return p:isSitOnGround() end) then return "ground" end
-    if is(function() return p:isSittingOnFurniture() end) then return "chair" end
-    if is(function() return p:isSneaking() end) then return "sneak" end
-    return "stand"
-end
-
---- A Tinywhoop in the hand goes up from the palm; anything else from the floor.
-local function fromPalm(p, item)
-    if KINDS[item:getFullType()] ~= "UI_VFPV_BuildWhoop" then return false end
-    return p:isPrimaryHandItem(item) or p:isSecondaryHandItem(item)
-end
-
 --- What the drone flies as now. A 5" until a Tinywhoop goes up: the settings page and the bench's
 --- five inch builds are left as they are, and only a change of kind puts a build on.
 VFPVDrone.flownAs = "UI_VFPV_BuildStock"
@@ -537,9 +512,10 @@ end
 --- (the modeller's numbers, launch.json).
 local PLACE_AHEAD, PLACE_SIDE = 0.30, 0.10
 
---- How the drone that goes up next leaves the pilot, for the animation to play first: a Tinywhoop
---- in a hand is thrown up off it, a 5" from the hands or the bag is crouched down with and put on
---- the floor. Nil when it is lying somewhere already, or a Tinywhoop comes out of the bag.
+--- How the drone that goes up next leaves the pilot, for the animation to play first: from the
+--- hands or the bag it is crouched down with and put on the floor, a Tinywhoop as a 5" (DVD
+--- 08.12.2026: it went up off the palm, "сделай такой же, как остальных"). Nil when it is lying
+--- somewhere already.
 function VFPVDrone.nextLaunch(p)
     if ((VFPVDroneJ.parkedAt and VFPVDroneJ.parkedAt()) or "") ~= "" then return nil end
     local item = VFPVDrone.mine(p)
@@ -548,11 +524,7 @@ function VFPVDrone.nextLaunch(p)
     if obj and VFPVDrone.want and obj:getItem():getModData().fpvId == VFPVDrone.want then return nil end
     local left = p:isSecondaryHandItem(item) and not p:isPrimaryHandItem(item)
     local side = left and "L" or "R"
-    -- A Tinywhoop, from the hand or out of the bag, goes up off the palm as the goggles come
-    -- down. The throw was tried and dropped (DVD 28.11.2026: too much, the old way worked).
-    if KINDS[item:getFullType()] == "UI_VFPV_BuildWhoop" then return { kind = "whoop", side = side, item = item } end
-    if KINDS[item:getFullType()] ~= "UI_VFPV_BuildWhoop" then return { kind = "place5", side = side, item = item } end
-    return nil
+    return { kind = "place5", side = side, item = item }
 end
 
 function VFPVDrone.sendUp(p, yaw, how)
@@ -574,13 +546,7 @@ function VFPVDrone.sendUp(p, yaw, how)
         become(item)
         VFPVDroneJ.carry(item:getModData().fpvState or "")
         hangFrom(item)
-        if (fromPalm(p, item) or (how and how.kind == "whoop")) and VFPVDroneJ.launchFromHand then
-            local rad = math.rad(yaw or 0)
-            local at = RELEASE[pose(p)][(how and how.side == "L") and "L" or "R"]
-            local side = how and at[2] or 0
-            VFPVDroneJ.launchFromHand(p:getX() + math.cos(rad) * at[1] - math.sin(rad) * side,
-                                     p:getY() + math.sin(rad) * at[1] + math.cos(rad) * side, p:getZ(), yaw, at[3])
-        elseif how and how.kind == "place5" and VFPVDroneJ.launchOn then
+        if how and how.kind == "place5" and VFPVDroneJ.launchOn then
             -- Ahead along the facing, and to the side of the hand that put it down: right of the
             -- facing is (-sin, cos) on a map whose y runs south.
             local rad = math.rad(yaw or 0)

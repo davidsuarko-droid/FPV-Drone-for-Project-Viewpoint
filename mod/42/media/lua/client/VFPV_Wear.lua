@@ -73,23 +73,17 @@ function ISVFPVPilot:waitToStart() return false end
 
 --- Three parts: on, flying for as long as it lasts, and off. Each is a name in AnimSets/player/actions.
 ---
---- Before "on", how the drone leaves the pilot (DVD 27.11.2026, the modeller's FPV_LaunchWhoop and
---- FPV_Place5): a Tinywhoop in a hand - goggles down, thrown up off the palm, the hands to the
---- radio; a 5" - crouched down with and set on the floor, then goggles and radio as always. The
---- drone goes up on the clip's own event, or at its end if the event never comes.
+--- Before "on", how the drone leaves the pilot (DVD 27.11.2026, the modeller's FPV_Place5): crouched
+--- down with and set on the floor, then goggles and radio as always - a Tinywhoop too (DVD
+--- 08.12.2026: off the palm was its own way). The drone goes up on the clip's own event, or at its
+--- end if the event never comes.
 local outAt          -- when the drone goes up, and how: see VFPVWear.out
 local LAUNCH = {
-    whoop = { onGoggles = true },
     place5 = { clip = "FPV_Place5", ms = 1500 },
 }
 
 function ISVFPVPilot:start()
     local l = self.launch and LAUNCH[self.launch.kind]
-    if l and l.onGoggles then
-        -- Goggles and radio as always; it goes up off the palm as the goggles come down.
-        self:onPart()
-        return
-    end
     if l and l.first then
         self.part, self.until_ = "first", getTimestampMs() + l.firstMs
         self:setActionAnim(l.first)
@@ -98,7 +92,6 @@ function ISVFPVPilot:start()
     else
         self:onPart()
     end
-    if self.launch and self.launch.kind == "whoop" then self:handHolds() end
 end
 
 --- What is thrown or put down is drawn in the hand that has it until it is let go: the action's
@@ -144,12 +137,11 @@ end
 function ISVFPVPilot:animEvent(event)
     if event == "FPV_goggles_closed" then
         goggles(self.character, true)
-        if self.launch and LAUNCH[self.launch.kind] and LAUNCH[self.launch.kind].onGoggles then self:letGo() end
         if not self.bare then pcall(function() VFPVDroneJ.eyes(true) end) end
     elseif event == "FPV_goggles_open" then goggles(self.character, false)
     elseif event == "FPV_radio_in_hands" then radio(self.character, true)
     elseif event == "FPV_radio_on_strap" then radio(self.character, false)
-    elseif event == "FPV_whoop_released" or event == "FPV_drone_on_floor" then self:letGo() end
+    elseif event == "FPV_drone_on_floor" then self:letGo() end
 end
 
 function ISVFPVPilot:update()
