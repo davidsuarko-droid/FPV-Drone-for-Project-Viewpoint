@@ -17,4 +17,6 @@ description=The flight model runs at 500 Hz: thrust with the square of the throt
 description= <LINE>
 description=Walls, windows and doors are where the game keeps them - on the lines between squares - so you fly through a doorway, not through the wall beside it, and fast enough into glass you take the pane with you. By default the drone does not break (a setting turns crashes on). <LINE>
 description= <LINE>
+description=Optional: 6282 3D models for Viewpoint (Workshop 3837839594). With it the drone hits the real 3D shape of railings, tables, fences and the like, so you can fly between the posts of a railing or under a table. Without it everything still flies; those things are just solid blocks, the way the game itself sees them. It is optional because the drone does not need it and not everyone runs it. <LINE>
+description= <LINE>
 description=Requires Project Viewpoint 0.1.7+ and ZombieBuddy 2.3.4+. It is a Java mod: approve it in ZombieBuddy when it asks. Multiplayer is written but barely tested yet.

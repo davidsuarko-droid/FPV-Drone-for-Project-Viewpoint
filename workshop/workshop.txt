@@ -6,6 +6,8 @@ description=Fly a real FPV quadcopter inside Project Zomboid, through Project Vi
 description=
 description=Requires Project Viewpoint and ZombieBuddy. It is a Java mod: approve it in ZombieBuddy when it asks.
 description=
+description=Optional: 6282 3D models for Viewpoint (Workshop 3837839594). With it the drone hits the real 3D shape of railings, tables, fences and the like, so you can fly between the posts of a railing or under a table. Without it everything still flies; those things are just solid blocks, the way the game itself sees them. It is optional because the drone does not need it and not everyone runs it.
+description=
 description=Mods=ViewpointFPVDrone
 tags=Build 42;Misc;Multiplayer
 visibility=unlisted

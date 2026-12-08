@@ -654,6 +654,27 @@ public final class Main {
         } catch (Throwable t) { error("worldFacts", t); }
     }
 
+    /** The model pack's shapes in place of the tiles: see Meshes and Drone.meshFacts. */
+    public static Boolean meshPack(Object modDir) {
+        try { return Meshes.open(modDir == null ? null : modDir.toString()); }
+        catch (Throwable t) { error("meshPack", t); return false; }
+    }
+
+    public static Boolean meshesReady() { return Meshes.ready(); }
+
+    public static Boolean meshed(Object sprite) {
+        return sprite != null && Meshes.bound(sprite.toString());
+    }
+
+    public static void meshFacts(Object ix, Object iy, Object level, Object things) {
+        try {
+            Drone.meshFacts((int) num(ix), (int) num(iy), (int) num(level),
+                            things == null ? null : things.toString());
+        } catch (Throwable t) { error("meshFacts", t); }
+    }
+
+    public static Boolean meshedHere() { return Drone.meshedHere(); }
+
     public static void linkFacts(Object steps) {
         try { Drone.linkFacts(steps == null ? null : steps.toString()); }
         catch (Throwable t) { error("linkFacts", t); }

@@ -1124,6 +1124,119 @@ public final class Drone {
             ed[i] = hex(edges.charAt(i * 2)) * 16 + hex(edges.charAt(i * 2 + 1));
         }
         seen = new Facts(ix, iy, sq, top, ed);
+        meshSeen = null;                // meshFacts follows in the same tick, or the tiles rule
+    }
+
+    // ---- the model pack's shapes in place of the tiles (DVD 08.12.2026: "пролетать под
+    // столами, между щелями перил; если врезался — врезался"). See Meshes.
+
+    /** What Lua says of each object: blocks its square, its north line, its west line. */
+    static final int MESH_SQUARE = 1, MESH_NORTH = 2, MESH_WEST = 4;
+    /** A wall, door, window, staircase or tree: its rules stay the tiles' whatever is drawn. */
+    static final int MESH_KEEP = 8;
+    /** The pack has a model for its sprite. */
+    static final int MESH_BOUND = 16;
+
+    /**
+     * The squares and lines the shapes have taken over, and the shapes doing it: per square of
+     * the 5x5, the shapes and how far each object is lifted over the storey's floor, metres.
+     */
+    record MeshSeen(int ix, int iy, int level, int squares, long edges, Meshes.Shape[][] shapes, double[][] lifts) { }
+
+    private static volatile MeshSeen meshSeen;
+
+    /**
+     * What stands on the 5x5 the last worldFacts named, object by object: twenty five pieces
+     * split by "/", in worldFacts' order, each "roles,lift cm,sprite;" for every object that
+     * blocks something or must keep the tiles' rules. Lua sends a square only if the pack has a
+     * model for something blocking on it.
+     *
+     * A square goes over to the shapes only if everything on it that fills it has a shape ready;
+     * a line, everything on it that shuts it. One object the pack has not drawn, or one shape
+     * still being read, and the tiles rule there as they always have - so nothing is ever left
+     * with neither.
+     */
+    static void meshFacts(int ix, int iy, int level, String s) {
+        Facts f = seen;
+        if (s == null || f.ix() != ix || f.iy() != iy) return;
+        String[] parts = s.split("/", -1);
+        int squares = 0;
+        long edges = 0;
+        Meshes.Shape[][] shapes = new Meshes.Shape[SQUARES][];
+        double[][] lifts = new double[SQUARES][];
+        for (int i = 0; i < SQUARES && i < parts.length; i++) {
+            if (parts[i].isEmpty()) continue;
+            String[] things = parts[i].split(";");
+            int[] roles = new int[things.length];
+            double[] lift = new double[things.length];
+            Meshes.Shape[] shape = new Meshes.Shape[things.length];
+            int[] mine = new int[3], theirs = new int[3];
+            for (int k = 0; k < things.length; k++) {
+                String[] t = things[k].split(",", 3);
+                if (t.length < 3) continue;
+                try {
+                    roles[k] = Integer.parseInt(t[0].trim());
+                    lift[k] = Double.parseDouble(t[1].trim()) / 100.0;
+                } catch (NumberFormatException e) { roles[k] = MESH_KEEP; }
+                if ((roles[k] & (MESH_KEEP | MESH_BOUND)) == MESH_BOUND) shape[k] = Meshes.shape(t[2].trim());
+                for (int r = 0; r < 3; r++) {
+                    if ((roles[k] & (1 << r)) == 0) continue;
+                    if (shape[k] != null) mine[r]++; else theirs[r]++;
+                }
+            }
+            boolean[] taken = new boolean[3];
+            for (int r = 0; r < 3; r++) taken[r] = mine[r] > 0 && theirs[r] == 0;
+            if (taken[0]) squares |= 1 << i;
+            if (taken[1]) edges |= 1L << (i * 2);
+            if (taken[2]) edges |= 1L << (i * 2 + 1);
+            java.util.List<Meshes.Shape> use = new java.util.ArrayList<>();
+            java.util.List<Double> at = new java.util.ArrayList<>();
+            for (int k = 0; k < things.length; k++) {
+                boolean used = false;
+                for (int r = 0; r < 3; r++) used |= taken[r] && (roles[k] & (1 << r)) != 0;
+                if (!used || shape[k] == null) continue;
+                use.add(shape[k]);
+                at.add(lift[k]);
+            }
+            shapes[i] = use.toArray(new Meshes.Shape[0]);
+            lifts[i] = at.stream().mapToDouble(Double::doubleValue).toArray();
+        }
+        meshSeen = new MeshSeen(ix, iy, level, squares, edges, shapes, lifts);
+    }
+
+    /** Has the drone's own square gone over to the shapes? Lua then leaves its furniture alone. */
+    static boolean meshedHere() {
+        MeshSeen m = meshSeen;
+        return m != null && (m.squares() & (1 << (SQUARES / 2))) != 0;
+    }
+
+    /**
+     * The slice of the shapes the drone is flying through: a band three to eight centimetres
+     * over its lowest point. Over, so that a drone sitting on a table top does not find the top
+     * in its way and get pushed off; and the top of the band is where a floor stops being
+     * something to step onto and starts being something to fly into (meshLevels).
+     */
+    static final double BAND_LO = 0.03, BAND_HI = 0.08;
+
+    /**
+     * The highest surface of the shapes under the drone's disc and the lowest over it, metres
+     * over the world: {floor, ceiling}, -inf and +inf where there is none. Split at the top of
+     * the band, so that every run of cells is exactly one of floor, ceiling, or in the way.
+     */
+    static double[] meshLevels(double gx, double gy, double altM) {
+        double[] out = { Double.NEGATIVE_INFINITY, Double.POSITIVE_INFINITY };
+        MeshSeen m = meshSeen;
+        if (m == null) return out;
+        double split = altM - quad.belly() + BAND_HI;
+        for (int i = 0; i < SQUARES; i++) {
+            if (m.shapes()[i] == null) continue;
+            double tx = m.ix() + i % BLOCK - REACH, ty = m.iy() + i / BLOCK - REACH;
+            for (int k = 0; k < m.shapes()[i].length; k++) {
+                double off = m.level() * LEVEL_M + m.lifts()[i][k];
+                m.shapes()[i][k].levels(gx - tx, gy - ty, hitRadius, split - off, off, out);
+            }
+        }
+        return out;
     }
 
     private static int hex(char c) {
@@ -1209,6 +1322,8 @@ public final class Drone {
      */
     static void ruleOnWhatWasSeen(double overFloor, double overStorey) {
         Facts f = seen;
+        MeshSeen m = meshSeen;
+        if (m != null && (m.ix() != f.ix() || m.iy() != f.iy())) m = null;
         // Furniture stands on its storey's floor. Over the drone's clearance instead, a table top it
         // had landed on became the floor everything beside it was measured from.
         double high = overStorey;
@@ -1216,16 +1331,36 @@ public final class Drone {
         java.util.ArrayList<double[]> boxes = new java.util.ArrayList<>();
         for (int i = 0; i < SQUARES; i++) {
             int saw = f.squares()[i];
+            double tx = f.ix() + i % BLOCK - REACH, ty = f.iy() + i / BLOCK - REACH;
+            if (m != null && m.shapes()[i] != null) {
+                // Taken over: what fills it is the shapes, and its tile is only a tree or stairs.
+                if ((m.squares() & (1 << i)) != 0) {
+                    saw &= ~(WorldRules.SOLID | WorldRules.TRANS | WorldRules.CHAIR | WorldRules.FACING * 3);
+                }
+                double lo = high - quad.belly() + BAND_LO, hi = high - quad.belly() + BAND_HI;
+                for (int k = 0; k < m.shapes()[i].length; k++) {
+                    double lift = m.lifts()[i][k];
+                    for (double[] b : m.shapes()[i][k].slice(lo - lift, hi - lift)) {
+                        boxes.add(new double[] { tx + b[0], ty + b[1], tx + b[2], ty + b[3] });
+                    }
+                }
+            }
             if (WorldRules.squareBlocks(saw, f.tops()[i], high)) squares |= 1 << i;
             if ((saw & WorldRules.CHAIR) == 0 || (saw & WorldRules.SQUARE_WINDOW) != 0) continue;
-            double tx = f.ix() + i % BLOCK - REACH, ty = f.iy() + i / BLOCK - REACH;
             for (double[] b : WorldRules.chair(saw, high)) {
                 boxes.add(new double[] { tx + b[0], ty + b[1], tx + b[2], ty + b[3] });
             }
         }
         long edges = 0, panes = 0;
         for (int i = 0; i < EDGES; i++) {
-            int what = WorldRules.edge(f.edges()[i], overStorey);
+            int said = f.edges()[i];
+            // A railing or a fence the shapes have taken over: open, and its bars are boxes now.
+            // ponytail: no window guard here - WorldRules.edge reads WINDOW/FRAME before BLOCKED,
+            // so glass stays the tiles' (and the game's) to break whatever is cleared.
+            if (m != null && (m.edges() & (1L << i)) != 0) {
+                said &= ~(WorldRules.BLOCKED | WorldRules.HOPPABLE);
+            }
+            int what = WorldRules.edge(said, overStorey);
             if (what != WorldRules.OPEN) edges |= 1L << i;
             if (what == WorldRules.GLASS) panes |= 1L << i;
         }
@@ -2449,9 +2584,12 @@ public final class Drone {
 
         OptionalDouble ground = state.terrainHeight(gx, gy);
         double altM = homeZ * LEVEL_M + quad.pos[2];
+        // A table top or a rail the model pack drew is a floor from above and a ceiling from below.
+        double[] shaped = meshLevels(gx, gy, altM);
+        double ceiling = Math.min(ceilingM, shaped[1]);
         // Whichever is higher: the ground under the building, or the floor of the storey the
         // drone is actually in.
-        double underneath = floorUnder(floorAtM,
+        double underneath = floorUnder(Math.max(floorAtM, shaped[0]),
                 ground.isPresent() ? ground.getAsDouble() * LEVEL_M : -9999,
                 lastFloorM, frameDt, altBeforeM);
         altBeforeM = altM;
@@ -2563,7 +2701,7 @@ public final class Drone {
         // the floor above was the only thing that could ever have stopped it. Treated like the
         // ground upside down: put back under it, the climb taken off, and called a crash only
         // if it arrived hard - a quad brushing a ceiling indoors is an everyday thing.
-        double roof = ceilingM - 0.12;
+        double roof = ceiling - 0.12;
         if (altM > roof) {
             if (quad.vel[2] > 2.5 && quad.armed) crash("hit the ceiling");
             quad.pos[2] -= altM - roof;
@@ -2572,7 +2710,7 @@ public final class Drone {
             if (quad.vel[2] > 0) quad.vel[2] = 0;
             quad.vel[0] *= 0.97; quad.vel[1] *= 0.97;
         }
-        quad.overhead = ceilingM < 9000 ? ceilingM - altM : Double.POSITIVE_INFINITY;   // it sucks up under one
+        quad.overhead = ceiling < 9000 ? ceiling - altM : Double.POSITIVE_INFINITY;   // it sucks up under one
 
         // What the facts mean at the height the drone is at this instant.
         ruleOnWhatWasSeen();

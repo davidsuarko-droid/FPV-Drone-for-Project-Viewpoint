@@ -163,6 +163,14 @@ if ($LASTEXITCODE) { throw "the self-check failed" }
 if ($LASTEXITCODE) { throw "the self-check failed" }
 & $java -cp "$out\test;$zbJar;$vpJar" fpv.QuadTest
 if ($LASTEXITCODE) { throw "the self-check failed" }
+# The model pack's shapes: placed as Viewpoint places them, and flown against the pack's own files.
+# Under the game's Java, because Viewpoint's ObjReader and PackBind are what the placement is held to.
+if (Test-Path $gameJava) {
+    & $gameJava -cp "$out\test;$zbJar;$vpJar;$game\projectzomboid.jar" fpv.MeshesTest "$game"
+    if ($LASTEXITCODE) { throw "the self-check failed" }
+} else {
+    Write-Host "no game Java found, skipping MeshesTest"
+}
 # The build screen's numbers, which have to keep coming out of the flight model itself.
 & $java -cp "$out\test;$zbJar;$vpJar" fpv.PredictTest
 if ($LASTEXITCODE) { throw "the self-check failed" }

@@ -405,3 +405,10 @@ ResourceLocation = { of = function(id) return id end }
 
 __menus = 0
 ISHotbar = { doMenuFromInventory = function() __menus = __menus + 1 end }
+
+-- No model pack installed, which is the dull truth for most players: the shapes stay off.
+getModInfoByID = function() return nil end
+getActivatedMods = function() return { size = zero, get = function() return nil end } end
+-- The game's flag and type enums, each constant standing for its own name.
+IsoFlagType = setmetatable({}, { __index = function(_, k) return "flag:" .. k end })
+IsoObjectType = setmetatable({}, { __index = function(_, k) return "type:" .. k end })

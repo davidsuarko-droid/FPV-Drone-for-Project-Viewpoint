@@ -1648,6 +1648,112 @@ local function edgeFacts(a, b)
     return f
 end
 
+--- The model pack's shapes in place of the tiles (DVD 08.12.2026: "пролетать под столами, между
+--- щелями перил; если врезался — врезался"). This side says what stands on a square and what each
+--- thing blocks; fpv.Drone.meshFacts decides, and only once fpv.Meshes has read the pack.
+---
+--- What a thing blocks belongs to its sprite and never changes, so it is asked once a sprite. The
+--- bits are Drone.MESH_SQUARE, MESH_NORTH, MESH_WEST, MESH_KEEP and MESH_BOUND. A wall, a door, a
+--- window, a staircase and a tree keep the tiles' rules whatever the pack draws for them: glass
+--- has to break, and a staircase made of boxes is a trap (WorldRules, on RAMP).
+local MESH_SQUARE, MESH_NORTH, MESH_WEST, MESH_KEEP, MESH_BOUND = 1, 2, 4, 8, 16
+local MESH_FLAGS = {
+    [MESH_SQUARE] = { "solid", "solidtrans" },
+    [MESH_NORTH] = { "collideN", "HoppableN", "TallHoppableN", "WallN", "WallNW", "WallNTrans",
+                     "DoorWallN", "doorN", "windowN", "WindowN" },
+    [MESH_WEST] = { "collideW", "HoppableW", "TallHoppableW", "WallW", "WallNW", "WallWTrans",
+                    "DoorWallW", "doorW", "windowW", "WindowW" },
+    [MESH_KEEP] = { "WallN", "WallW", "WallNW", "WallNTrans", "WallWTrans", "WallSE", "DoorWallN",
+                    "DoorWallW", "doorN", "doorW", "windowN", "windowW", "WindowN", "WindowW" },
+}
+local MESH_KEEP_TYPES = { "wall", "doorFrN", "doorFrW", "doorN", "doorW", "windowFN", "windowFW",
+                          "stairsBN", "stairsMN", "stairsTN", "stairsBW", "stairsMW", "stairsTW", "tree" }
+local meshRoles = {}
+function VFPVDrone.meshRolesOf(spr)
+    local name = spr:getName()
+    if not name then return 0, nil end
+    if meshRoles[name] then return meshRoles[name], name end
+    local r = MESH_KEEP             -- whatever cannot be read keeps the tiles' rules
+    pcall(function()
+        local p, got = spr:getProperties(), 0
+        for bit, flags in pairs(MESH_FLAGS) do
+            for _, flag in ipairs(flags) do
+                if p:has(IsoFlagType[flag]) then got = got + bit break end
+            end
+        end
+        local t = spr:getType()
+        for _, kind in ipairs(MESH_KEEP_TYPES) do
+            if got % 16 < MESH_KEEP and t == IsoObjectType[kind] then got = got + MESH_KEEP end
+        end
+        if VFPVDroneJ.meshed(name) == true then got = got + MESH_BOUND end
+        r = got
+    end)
+    meshRoles[name] = r
+    return r, name
+end
+
+--- One square as Drone.meshFacts reads it: "roles,lift cm,sprite;" for everything on it that
+--- blocks something or keeps the tiles' rules, or nothing at all when the pack draws none of
+--- what blocks there - then the tiles rule it and there is nothing to send.
+function VFPVDrone.meshSquare(sq)
+    local out, n, drawn = {}, 0, false
+    local objects = sq:getObjects()
+    for i = 0, objects:size() - 1 do
+        local o = objects:get(i)
+        local spr = o and o:getSprite()
+        local r, name = 0, nil
+        if spr then r, name = VFPVDrone.meshRolesOf(spr) end
+        if r % 16 > 0 then
+            local lift = 0
+            if r >= MESH_BOUND and r % 16 < MESH_KEEP and r % MESH_KEEP > 0 then
+                drawn = true
+                -- Set on something, as Viewpoint lifts it (WorldMesher.rise).
+                lift = tryNum(function() return o:getRenderYOffset() end, 0) / 96 * STOREY
+            end
+            n = n + 1
+            out[n] = string.format("%d,%d,%s;", r, math.floor(lift * 100 + 0.5), name)
+        end
+    end
+    return drawn and table.concat(out) or ""
+end
+
+--- Is the pack there and read? Asked of the game once, of Java until it says yes.
+local meshWanted, meshReady = nil, false
+function VFPVDrone.meshesOn()
+    if meshWanted == nil then
+        meshWanted = false
+        local info = getModInfoByID("PZVoxelStudioViewpoint")
+        if info then
+            local mods = getActivatedMods()
+            for i = 0, mods:size() - 1 do
+                local id = tostring(mods:get(i))
+                if id == "PZVoxelStudioViewpoint" or id == "\\PZVoxelStudioViewpoint" then
+                    meshWanted = VFPVDroneJ.meshPack(info:getDir()) == true
+                end
+            end
+        end
+    end
+    if meshWanted and not meshReady then meshReady = VFPVDroneJ.meshesReady() == true end
+    return meshReady
+end
+
+--- A square's piece, remembered: what stands on a square changes about never, and asking costs
+--- three calls an object. Asked again when the count of things changes, and every second anyway.
+local meshCache, meshCached, meshFrame = {}, 0, 0
+local function meshPiece(sq, x, y, z)
+    local key = x + y * 65536 + (z + 64) * 4294967296
+    local n = tryNum(function() return sq:getObjects():size() end, -1)
+    local c = meshCache[key]
+    if c and c.n == n and meshFrame - c.at < 60 then return c.s end
+    local ok, s = pcall(VFPVDrone.meshSquare, sq)
+    if not c then
+        meshCached = meshCached + 1
+        if meshCached > 400 then meshCache, meshCached = {}, 0 end
+    end
+    meshCache[key] = { n = n, s = ok and s or "", at = meshFrame }
+    return ok and s or ""
+end
+
 --- What stands between the pilot and the drone, gathered square by square.
 ---
 --- Distance alone is the wrong model for a 5.8 GHz link. A drone two streets away with a clear
@@ -1760,10 +1866,11 @@ local function pushLevels()
     local slab = (lvl + 1) * STOREY
     local landing = roofed and VFPVDrone.isLanding(me, slab, getTimestampMs() - offStairs)
     -- Furniture under the drone or over it. A frame with a window in it is see-through and solid
-    -- too, and is nothing to land on.
+    -- too, and is nothing to land on. Where the pack's shapes have the square, they are its floor
+    -- and its ceiling instead (Drone.meshLevels).
     local tx, ty = math.max(0, math.min(0.999, T.wx - ix)), math.max(0, math.min(0.999, T.wy - iy))
     local top, room
-    if not (hasWindowBetween(under, cell:getGridSquare(ix, iy - 1, lvl))
+    if VFPVDroneJ.meshedHere() ~= true and not (hasWindowBetween(under, cell:getGridSquare(ix, iy - 1, lvl))
             or hasWindowBetween(under, cell:getGridSquare(ix, iy + 1, lvl))
             or hasWindowBetween(under, cell:getGridSquare(ix - 1, iy, lvl))
             or hasWindowBetween(under, cell:getGridSquare(ix + 1, iy, lvl))) then
@@ -1996,6 +2103,24 @@ local function pushSolidMap()
     end
     VFPVDroneJ.worldFacts(ix, iy, table.concat(squares), table.concat(tops, ","),
             table.concat(edges))
+
+    -- What the model pack drew on them, for every square something solid stands on or whose
+    -- own north or west line is shut. After worldFacts, which forgets the last frame's.
+    if VFPVDrone.meshesOn() then
+        meshFrame = meshFrame + 1
+        local pieces = {}
+        for k = 1, 25 do
+            local dx, dy = (k - 1) % 5 - 2, math.floor((k - 1) / 5) - 2
+            local sq = at(dx, dy)
+            local north, west = tonumber(edges[k * 2 - 1], 16), tonumber(edges[k * 2], 16)
+            local shut = function(e) return e % 16 >= 8 or e % 64 >= 32 end   -- BLOCKED, HOPPABLE
+            pieces[k] = ""
+            if sq and (tonumber(squares[k], 16) % 8 >= 2 or shut(north) or shut(west)) then
+                pieces[k] = meshPiece(sq, ix + dx, iy + dy, lvl)
+            end
+        end
+        VFPVDroneJ.meshFacts(ix, iy, lvl, table.concat(pieces, "/"))
+    end
     VFPVDroneJ.worldAhead(VFPVDrone.worldAhead(cell, getPlayer(), T.wx, T.wy))
 
     -- Glass gives way to something arriving fast enough. The flight model has decided that, and
