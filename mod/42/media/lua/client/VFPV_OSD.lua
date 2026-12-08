@@ -1418,6 +1418,28 @@ local function furnitureTop(sq)
     return top
 end
 
+--- Does what stands here stand on legs, with air under its top? Only a table does. A bed is
+--- as low as one and the game calls it see-through and solid the same way, and it is a block
+--- down to the floor (DVD 08.12.2026: "сбоку я пролетаю сквозь неё").
+function VFPVDrone.onLegs(sq)
+    local legs = false
+    pcall(function()
+        local objects = sq:getObjects()
+        for i = 0, objects:size() - 1 do
+            if objects:get(i):isTableSurface() then legs = true end
+        end
+    end)
+    return legs
+end
+
+
+--- How high what stands here is, for WorldRules.squareBlocks: below nought when it stands on
+--- the floor rather than on legs, so there is nothing to fly under.
+function VFPVDrone.squareTop(sq)
+    local top = furnitureTop(sq)
+    if top > 0 and not VFPVDrone.onLegs(sq) then top = -top end
+    return top
+end
 
 --- Is the way from one square to the next shut to a drone flying `high` over the floor?
 ---
@@ -1605,7 +1627,7 @@ local function squareFacts(sq, hasWindow, ax, ay)
     -- out, and a staircase whose height never arrives is exactly the fault worth seeing.
     local top = 0
     if rampM then top = rampM
-    elseif f % 8 >= 4 then top = furnitureTop(sq) end
+    elseif f % 8 >= 4 then top = VFPVDrone.squareTop(sq) end
     return f, top
 end
 

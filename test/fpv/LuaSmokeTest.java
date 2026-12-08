@@ -273,6 +273,17 @@ public final class LuaSmokeTest {
                 + "__stands = (math.abs(a - 0.75) < 0.01 and ar and b == 0.45 and br and c == nil and d == 0.95 and not dr) and 1 or 0",
                 "furniture");
         check("a table, a chair, the floor beside the chair, and a fridge", is("__stands", 1));
+        run("local function sq(table) return { getObjects = function() return { size = function() return 2 end, "
+                + "get = function(_, i) return { isTableSurface = function() return table and i == 1 end } end } end } end "
+                + "__legs = (VFPVDrone.onLegs(sq(true)) and not VFPVDrone.onLegs(sq(false))) and 1 or 0 "
+                + "local function on(table, off) return { getObjects = function() return { size = function() return 1 end, "
+                + "get = function() return { isTableSurface = function() return table end, "
+                + "getSurfaceOffsetNoTable = function() return off end } end } end } end "
+                + "__tableTop = VFPVDrone.squareTop(on(true, 27)) __bedTop = VFPVDrone.squareTop(on(false, 25))", "legs");
+        check("so a table's top goes to Java as it is, a bed's below nought: " + rawget.invoke(env, "__tableTop")
+                + " " + rawget.invoke(env, "__bedTop"),
+                (Double) rawget.invoke(env, "__tableTop") > 0.6 && (Double) rawget.invoke(env, "__bedTop") < -0.6);
+        check("a table stands on legs and a bed does not, so a bed is in the way from the side", is("__legs", 1));
 
         // The model pack's sensor: what stands on a square, in the words Drone.meshFacts reads
         // (MeshesTest sends it the same words). A railing and a table the pack draws, a wall that

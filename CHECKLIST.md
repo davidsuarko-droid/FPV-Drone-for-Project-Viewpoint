@@ -45,7 +45,7 @@
 | С8 | Лестница вверх: пролёт за пролётом, без зависания, толчка и невидимой стены | 🔧 | `VFPV_OSD.lua#rampSurface` `VFPV_OSD.lua#isLanding` `VFPV_OSD.lua#pushLevels` «the top of a flight is not a wall» |
 | С9 | Лестница вниз и место под лестницей | 🔧 | `VFPV_OSD.lua#rampSurface` «the side of a staircase is a wall at any height» |
 | С10 | Проём между этажами и балкон: можно упасть вниз | 🔧 | `VFPV_OSD.lua#pushLevels` `Drone.java#floorUnder` |
-| С11 | Под столом и стулом пролететь, на них сесть, о край и спинку удариться | 🔧 | `VFPV_OSD.lua#furnitureAt` `WorldRules.java#chair` `WorldRules.java#squareBlocks` «standing on a table it is not pushed off it» «under a chair there is room» |
+| С11 | Под столом и стулом пролететь, на них сесть, о край и спинку удариться; кровать — не стол: сбоку удар, сверху сесть (08.12) | 🔧 08.12 кровать сбоку | `VFPV_OSD.lua#furnitureAt` `WorldRules.java#chair` `WorldRules.java#squareBlocks` «standing on a table it is not pushed off it» «under a chair there is room» `VFPV_OSD.lua#onLegs` `VFPV_OSD.lua#squareTop` «a bed is as low as a table» «a table stands on legs and a bed does not» «a bed's below nought» |
 | С12 | Забор перелетается сверху, дерево и шкаф — нет | ❔ | `WorldRules.java#squareBlocks` «and not one flying over it» «a tree is solid all the way up» |
 | С13 | Закрытая дверь — стена, открытая — проход | ✅ 27.11 `62fe9e3` | `WorldRules.java#edge` «a shut door is a wall» |
 | С14 | Лёжа на полу, камера не видит под текстурами | ⚠️ 06.12 `a7b14e0`: бывает, но редко и не мешает — не к релизу (DVD) | `Drone.java#pose` |
