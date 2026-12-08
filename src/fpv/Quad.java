@@ -96,7 +96,7 @@ public final class Quad {
      * further, above one it scrubs off sooner.
      */
     public double dragScale = 1.0;
-    public double maxLean = 55.0;       // deg, angle mode
+    public double maxLean = 70.0;       // deg, angle mode (DVD 08.12.2026: 55 leaned too little)
     public double angleP = 7.0;         // 1/s, angle error to rate
     public double hoverVolts = 14.8;    // nominal pack voltage the thrust figure is rated at
 

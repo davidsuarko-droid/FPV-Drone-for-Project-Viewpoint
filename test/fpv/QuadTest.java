@@ -211,6 +211,7 @@ public final class QuadTest {
 
         q.armed = true;
         q.angleMode = true;
+        q.maxLean = 55;                         // the geometry, not the limit, is what is checked
         q.throttle = 0.6;
         q.stickPitch = 1;                       // nose down to fly forward
         run(q, 2.0);
