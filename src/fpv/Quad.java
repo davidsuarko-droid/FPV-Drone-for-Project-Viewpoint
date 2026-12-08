@@ -525,7 +525,7 @@ public final class Quad {
         // Dropping through its own wake shakes a quad about: this is propwash. It is kept out of
         // the rate the loop is holding, because what you see is what the loop has not caught yet.
         double shake = Math.toRadians(40) * wash * propwash;
-        // A shiver of five to ten a second, the part of the real 20-80 Hz a screen can show.
+        // A shiver of five to ten a second, the part of the real 20-100 Hz a screen can show.
         washP += (noise.nextGaussian() * shake - washP) * Math.min(1, dt / 0.03);
         washQ += (noise.nextGaussian() * shake - washQ) * Math.min(1, dt / 0.03);
 

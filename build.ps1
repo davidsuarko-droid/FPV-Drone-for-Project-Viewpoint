@@ -190,6 +190,9 @@ if (Get-Command python -ErrorAction SilentlyContinue) {
     # crouched, the radio is drawn on Bip01_Prop1 of the _sneak clips: it has to be in the hands
     & python "$root/tools/sneak_props.py" --check
     if ($LASTEXITCODE) { throw "a _sneak clip holds the radio off the hands: python tools/sneak_props.py" }
+    # the numbers docs/physics.md quotes still come out of the formulas
+    & python "$root/tools/physics_numbers.py" > $null
+    if ($LASTEXITCODE) { throw "docs/physics.md quotes a number the formulas no longer give: python tools/physics_numbers.py" }
 }
 
 # ---- 4. optional install

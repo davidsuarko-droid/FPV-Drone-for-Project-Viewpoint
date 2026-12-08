@@ -101,7 +101,7 @@ public final class Rates {
         }
 
         /**
-         * Stick to throttle, 0..1 both: Betaflight's curve (rc.c, the throttle lookup table) - a
+         * Stick to throttle, 0..1 both: Betaflight 4.5's curve (rc.c, the throttle lookup table; 2025.12 swapped it for Bezier segments) - a
          * line through Mid, bent by Expo flatter around Mid and steeper towards the ends, then
          * scaled down by Limit. Mid 0.5, Expo 0 and Limit 100 give the stick back unchanged.
          */
