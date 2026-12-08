@@ -315,6 +315,7 @@ function VFPVSetup:over(x, y, w, h)
 end
 
 function VFPVSetup:onMouseDown(x, y)
+    self.numEdit = nil                  -- a number open for typing lets go of a press elsewhere
     for _, r in ipairs(self.hits) do
         if x >= r.x and x < r.x + r.w and y >= r.y and y < r.y + r.h then
             r.fn(self, r.arg)
@@ -921,6 +922,8 @@ function VFPVSetup.readRates(line)
         local f = splitOn(parts[3 + a], ",")
         out.axes[a] = { tonumber(f[1]) or 0, tonumber(f[2]) or 0, tonumber(f[3]) or 0, tonumber(f[4]) or 0 }
     end
+    local t = splitOn(parts[8] or "", ",")
+    out.thr = { tonumber(t[1]) or 0.5, tonumber(t[2]) or 0, tonumber(t[3]) or 100 }
     return out
 end
 
@@ -945,6 +948,24 @@ end
 function VFPVSetup:setTypedName(name)
     self.rateName = name
     if self.rateEntry then self.rateEntry:setText(name) end
+end
+
+--- The one text box numbers are typed into, made once and moved to whichever number is open.
+function VFPVSetup:numberBox()
+    if self.numEntry or not ISTextEntryBox then return end
+    local e = ISTextEntryBox:new("", 0, 0, 60, LINE)
+    e.font = font()
+    e:initialise()
+    e:instantiate()
+    e.backgroundColor = { r = BG[1], g = BG[2], b = BG[3], a = 1 }
+    e.borderColor = { r = INK[1], g = INK[2], b = INK[3], a = 0.9 }
+    if e.setTextRGBA then e:setTextRGBA(HI[1], HI[2], HI[3], 1) end
+    if e.setMaxTextLength then e:setMaxTextLength(8) end
+    local owner = self
+    e.onCommandEntered = function(box) owner:commitNumber(box:getText()) end
+    e:setVisible(false)
+    self:addChild(e)
+    self.numEntry = e
 end
 
 function VFPVSetup:rateSay(key, arg)
@@ -976,7 +997,30 @@ function VFPVSetup:onRatePick(i)
     if r then self:setTypedName(r.names[r.active] or "") end
 end
 function VFPVSetup:onRateKind(k) VFPVDroneJ.rateType(k - 1) end
-function VFPVSetup:onRateStep(arg) VFPVDroneJ.rateStep(arg[1], arg[2], arg[3]) end
+function VFPVSetup:onRateStep(arg) self.numEdit = nil VFPVDroneJ.rateStep(arg[1], arg[2], arg[3]) end
+
+--- A number pressed: it opens for typing where it stands (DVD 08.12.2026: "выделяешь цифру и
+--- пишешь"). Enter keeps it, a press anywhere else lets it go unchanged.
+function VFPVSetup:onNumberEdit(arg)
+    self.numEdit = { id = arg[4], axis = arg[1], col = arg[2] }
+    self.numTyped = arg[3]
+    if self.numEntry then
+        self.numEntry:setText(arg[3])
+        self.numEntry:setVisible(true)
+        pcall(function() self.numEntry:focus() end)
+    end
+end
+
+--- What was typed, as Java's rates take it: a comma is a decimal point too, a per cent sign and
+--- spaces go, and anything that is still not a number changes nothing.
+function VFPVSetup:commitNumber(text)
+    local e = self.numEdit
+    self.numEdit = nil
+    if self.numEntry then self.numEntry:setVisible(false) end
+    if not e then return end
+    local v = tonumber((tostring(text or ""):gsub(",", "."):gsub("[%%%s]", "")))
+    if v then VFPVDroneJ.rateSet(e.axis, e.col, v) end
+end
 function VFPVSetup:onRateDelete()
     if VFPVDroneJ.rateRemove() ~= true then self:rateSay("UI_VFPV_RatesLast") return end
     local r = VFPVSetup.readRates(VFPVDroneJ.rates())
@@ -1065,6 +1109,18 @@ function VFPVSetup:ratesPage(diag)
         self:sayRight(string.format("%d", r.axes[a][4]), CX + CW, y, true)
         y = y + LINE + 6
     end
+    -- The throttle curve under them, in Betaflight's own words (DVD 08.12.2026).
+    local THR_COLS = { "Thr Mid", "Thr Expo", "Thr Limit" }
+    for c = 1, 3 do
+        self:say(THR_COLS[c], CX + NAME_W + (c - 1) * CELL_W + 22, y, false, 0.75)
+    end
+    y = y + LINE + 2
+    self:say(getText("UI_VFPV_Throttle"), CX, y)
+    for c = 1, 3 do
+        local text = c == 3 and string.format("%d%%", r.thr[3]) or string.format("%.2f", r.thr[c])
+        self:stepper("t" .. c, CX + NAME_W + (c - 1) * CELL_W, y, CELL_W - 10, text, { 3, c - 1 })
+    end
+    y = y + LINE + 6
     y = y + 4
     -- What just happened, for three seconds; otherwise whether the numbers are kept yet.
     local note = self.rateNote and getTimestampMs() - (self.rateNoteAt or 0) < 3000 and self.rateNote
@@ -1107,7 +1163,20 @@ function VFPVSetup:stepper(id, x, y, w, text, arg)
         self:target(bid, bx, y, bw, bw, VFPVSetup.onRateStep, { arg[1], arg[2], dir })
     end
     button(id .. "m", x, "-", -1)
-    self:say(text, x + (w - measure(text)) / 2, y, true)
+    local editing = self.numEdit and self.numEdit.id == id
+    if editing and self.numEntry then
+        self.numEntry:setX(x + bw + 2)
+        self.numEntry:setY(y)
+        self.numEntry:setWidth(w - 2 * bw - 4)
+    elseif editing then
+        self:drawRectBorder(x + bw + 2, y, w - 2 * bw - 4, bw, 1, INK[1], INK[2], INK[3])
+        self:say(self.numTyped or "", x + bw + 6, y, true)
+    else
+        self:say(text, x + (w - measure(text)) / 2, y, true)
+    end
+    -- The number itself is a target too: pressed, it opens for typing.
+    self:target(id .. "n", x + bw, y, w - 2 * bw, bw, VFPVSetup.onNumberEdit,
+            { arg[1], arg[2], (text:gsub("%%", "")), id })
     button(id .. "p", x + w - bw, "+", 1)
 end
 
@@ -1329,6 +1398,9 @@ function VFPVSetup:render()
     self:frame(BOX_X, TOP, BOX_W, BOT - TOP, getText("UI_VFPV_Setup"), true)
 
     if self.rateEntry then self.rateEntry:setVisible(self.page == PAGE_RATES) end
+    if self.page ~= PAGE_RATES then self.numEdit = nil end
+    self:numberBox()
+    if self.numEntry then self.numEntry:setVisible(self.numEdit ~= nil) end
     if self.page ~= PAGE_RATES then self.rateOpen = false end
     if self.page == PAGE_CONTROL then
         self:controlPage(diag)

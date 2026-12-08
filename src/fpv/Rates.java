@@ -56,6 +56,15 @@ public final class Rates {
         { { 10, 10, 1000 },     { 10, 10, 2000 },  { 0.01, 0, 1 } },     // quick
     };
 
+    /**
+     * The throttle curve, as Betaflight keeps it in the rate profile: Throttle Mid, Throttle Expo,
+     * Throttle Limit (DVD 08.12.2026). Step, lowest, highest; the limit in per cent.
+     */
+    static final double[][] THR_LIMITS = { { 0.01, 0, 1 }, { 0.01, 0, 1 }, { 1, 25, 100 } };
+    static final double[] THR_DEFAULT = { 0.5, 0, 100 };
+    /** The row the throttle is on, after roll, pitch and yaw. */
+    public static final int THROTTLE = 3;
+
     /** What a type starts from when picked: roll, pitch, yaw. */
     private static double[][] defaults(int type) {
         switch (type) {
@@ -72,6 +81,8 @@ public final class Rates {
         public String name;
         public int type;
         public final double[][] v;
+        /** Throttle Mid, Throttle Expo, Throttle Limit (%). */
+        public final double[] thr = THR_DEFAULT.clone();
 
         public Profile(String name, int type, double[][] v) {
             this.name = name;
@@ -84,7 +95,23 @@ public final class Rates {
         Profile copy(String newName) {
             double[][] c = new double[3][];
             for (int i = 0; i < 3; i++) c[i] = v[i].clone();
-            return new Profile(newName, type, c);
+            Profile p = new Profile(newName, type, c);
+            System.arraycopy(thr, 0, p.thr, 0, 3);
+            return p;
+        }
+
+        /**
+         * Stick to throttle, 0..1 both: Betaflight's curve (rc.c, the throttle lookup table) - a
+         * line through Mid, bent by Expo flatter around Mid and steeper towards the ends, then
+         * scaled down by Limit. Mid 0.5, Expo 0 and Limit 100 give the stick back unchanged.
+         */
+        public double throttle(double stick) {
+            double x = Math.max(0, Math.min(1, stick));
+            double mid = thr[0], expo = thr[1];
+            double t = x - mid;
+            double span = t > 0 ? 1 - mid : mid;
+            double out = span <= 1e-9 ? x : mid + t * (1 - expo + expo * t * t / (span * span));
+            return Math.max(0, Math.min(1, out)) * thr[2] / 100;
         }
 
         /** Degrees a second for a stick on an axis (0 roll, 1 pitch, 2 yaw). */
@@ -140,12 +167,13 @@ public final class Rates {
             for (double[] axis : v) {
                 b.append('|').append(String.format(Locale.ROOT, "%.2f,%.2f,%.2f", axis[0], axis[1], axis[2]));
             }
-            return b.toString();
+            return b.append(String.format(Locale.ROOT, "|%.2f,%.2f,%.0f", thr[0], thr[1], thr[2])).toString();
         }
 
         static Profile parse(String line) {
             String[] p = line.split("\\|");
-            if (p.length != 5) return null;
+            // Six fields with the throttle curve; five from before it, which keep the defaults.
+            if (p.length != 5 && p.length != 6) return null;
             int type = -1;
             for (int i = 0; i < TYPES.length; i++) if (TYPES[i].equals(p[1].trim())) type = i;
             if (type < 0) return null;
@@ -162,7 +190,18 @@ public final class Rates {
                 }
             }
             String name = clean(p[0]);
-            return new Profile(name.isEmpty() ? "?" : name, type, v);
+            Profile out = new Profile(name.isEmpty() ? "?" : name, type, v);
+            if (p.length == 6) {
+                String[] n = p[5].split(",");
+                if (n.length != 3) return null;
+                for (int col = 0; col < 3; col++) {
+                    double d;
+                    try { d = Double.parseDouble(n[col].trim()); } catch (NumberFormatException e) { return null; }
+                    if (!Double.isFinite(d)) return null;
+                    out.thr[col] = clamp(d, THR_LIMITS[col][1], THR_LIMITS[col][2]);
+                }
+            }
+            return out;
         }
     }
 
@@ -223,7 +262,7 @@ public final class Rates {
     }
 
     static String text() {
-        StringBuilder b = new StringBuilder("# FPV Drone rate profiles: name|type|roll|pitch|yaw\n");
+        StringBuilder b = new StringBuilder("# FPV Drone rate profiles: name|type|roll|pitch|yaw|throttle mid,expo,limit\n");
         b.append("active=").append(active).append('\n');
         for (Profile p : profiles) b.append("profile=").append(p.line()).append('\n');
         return b.toString();
@@ -306,16 +345,30 @@ public final class Rates {
         return true;
     }
 
-    /** One click of a number: dir +1 or -1. */
+    /** One click of a number: dir +1 or -1. Axis 0..2 roll, pitch, yaw; THROTTLE the curve. */
     public static void step(int axis, int col, int dir) {
         Profile p = active();
-        if (axis < 0 || axis > 2 || col < 0 || col > 2) return;
-        double[] lim = LIMITS[p.type][col];
-        double next = p.v[axis][col] + Math.signum(dir) * lim[0];
-        // Rounded to the step, so ten clicks of 0.01 do not come out at 0.0999999.
-        next = Math.round(next / lim[0]) * lim[0];
-        p.v[axis][col] = clamp(next, lim[1], lim[2]);
+        if (axis < 0 || axis > THROTTLE || col < 0 || col > 2) return;
+        double now = axis == THROTTLE ? p.thr[col] : p.v[axis][col];
+        set(axis, col, now + Math.signum(dir) * limits(p, axis, col)[0]);
+    }
+
+    /**
+     * A number typed in (DVD 08.12.2026: "выделяешь цифру и пишешь"): kept inside the range the
+     * configurator allows and rounded to its step, so 0.123 is 0.12 and ten clicks of 0.01 do not
+     * come out at 0.0999999. Not a number changes nothing.
+     */
+    public static void set(int axis, int col, double value) {
+        Profile p = active();
+        if (axis < 0 || axis > THROTTLE || col < 0 || col > 2 || !Double.isFinite(value)) return;
+        double[] lim = limits(p, axis, col);
+        double next = clamp(Math.round(value / lim[0]) * lim[0], lim[1], lim[2]);
+        if (axis == THROTTLE) p.thr[col] = next; else p.v[axis][col] = next;
         fly();
+    }
+
+    private static double[] limits(Profile p, int axis, int col) {
+        return axis == THROTTLE ? THR_LIMITS[col] : LIMITS[p.type][col];
     }
 
     /** A different kind of curve starts from that kind's own defaults, as the configurator does. */

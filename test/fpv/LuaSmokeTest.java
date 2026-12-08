@@ -1187,16 +1187,21 @@ public final class LuaSmokeTest {
                 // a load cell whose list drops open and takes the press; delete; four kinds; nine
                 // numbers each between a minus and a plus. Every press goes to Java.
                 "local calls, jw = {}, {}",
-                "for _, k in ipairs({ 'rates', 'rateSelect', 'rateType', 'rateStep', 'rateSave', 'rateExists', 'rateRemove' }) do jw[k] = VFPVDroneJ[k] end",
-                "VFPVDroneJ.rates = function() return '1;kiss;Freestyle|Race;1.00,0.70,0.00,667;1.00,0.70,0.00,667;1.00,0.70,0.00,667;1' end",
+                "for _, k in ipairs({ 'rates', 'rateSelect', 'rateType', 'rateStep', 'rateSave', 'rateExists', 'rateRemove', 'rateSet' }) do jw[k] = VFPVDroneJ[k] end",
+                "VFPVDroneJ.rates = function() return '1;kiss;Freestyle|Race;1.00,0.70,0.00,667;1.00,0.70,0.00,667;1.00,0.70,0.00,667;1;0.50,0.00,90' end",
                 "local function log(name) return function(...) calls[#calls + 1] = name .. '(' .. table.concat({ ... }, ',') .. ')' return true end end",
                 "VFPVDroneJ.rateSelect, VFPVDroneJ.rateType, VFPVDroneJ.rateStep = log('select'), log('type'), log('step')",
-                "VFPVDroneJ.rateSave, VFPVDroneJ.rateRemove = log('save'), log('remove')",
+                "VFPVDroneJ.rateSave, VFPVDroneJ.rateRemove, VFPVDroneJ.rateSet = log('save'), log('remove'), log('set')",
                 "VFPVDroneJ.rateExists = function(n) return n == 'Race' end",
                 "local ask = w.confirm w.confirm = function(_, text, yes) calls[#calls + 1] = 'ask' yes() end",
                 "w.page = 2 w:render()",
                 "local first = w:typedName()",
                 "hit('rkind2') hit('r11p') hit('r33m')",
+                // A number pressed opens for typing (DVD 08.12.2026); Enter sends it, comma or % and all.
+                "hit('r11n') if not (w.numEdit and w.numEdit.id == 'r11') then error('pressing a number does not open it') end",
+                "w:render() w:commitNumber('1,5') hit('t3n')",
+                "if w.numTyped ~= '90' then error('the throttle limit opens as ' .. tostring(w.numTyped)) end",
+                "w:commitNumber(' 80 %') w:commitNumber('9') w:render()",
                 "w:setTypedName('Cine') hit('rsave') w:setTypedName('Race') hit('rsave') w:setTypedName('  ') hit('rsave')",
                 "local blank = w.rateNote",
                 "if w:press('rpick1') then error('the list is pressable while shut') end",
@@ -1249,7 +1254,7 @@ public final class LuaSmokeTest {
                 Boolean.TRUE.equals(rawget.invoke(env, "__coldOpened")));
         check("the wizard is used only when it has found something, and says what is left without", is("__wizard", 1) && is("__rest", 1));
         check("the rates page saves under the typed name and asks before replacing, loads from a dropdown, deletes, picks the kind, steps the numbers: " + rawget.invoke(env, "__ratesPage"),
-                "Race type(1) step(0,0,1) step(2,2,-1) save(Cine) ask save(Race) select(0) remove() | UI_VFPV_RatesNoName true false".equals(rawget.invoke(env, "__ratesPage")));
+                "Race type(1) step(0,0,1) step(2,2,-1) set(0,0,1.5) set(3,2,80) save(Cine) ask save(Race) select(0) remove() | UI_VFPV_RatesNoName true false".equals(rawget.invoke(env, "__ratesPage")));
         check("and closing it let go of the instance",
                 Boolean.TRUE.equals(rawget.invoke(env, "__setupClosed")));
 

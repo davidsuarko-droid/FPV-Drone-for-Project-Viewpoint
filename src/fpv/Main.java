@@ -34,10 +34,10 @@ public final class Main {
      * and a version that lies is worse than no version at all.
      */
     /** Series and build count, written here by build.ps1. Do not edit by hand. */
-    public static final String VERSION = "0.5.392";
+    public static final String VERSION = "0.5.394";
 
     /** The commit it was built from, with a + if the working copy had changes. */
-    public static final String BUILD = "bd6e20d+";
+    public static final String BUILD = "8ace19f+";
     private static boolean attached;
 
     public static void main(String[] args) {
@@ -155,7 +155,9 @@ public final class Main {
                 b.append(String.format(java.util.Locale.ROOT, ";%.2f,%.2f,%.2f,%.0f",
                         p.v[axis][0], p.v[axis][1], p.v[axis][2], p.max(axis)));
             }
-            return b.append(Rates.dirty() ? ";1" : ";0").toString();
+            b.append(Rates.dirty() ? ";1" : ";0");
+            // Then the throttle curve: Mid, Expo, Limit.
+            return b.append(String.format(java.util.Locale.ROOT, ";%.2f,%.2f,%.0f", p.thr[0], p.thr[1], p.thr[2])).toString();
         } catch (Throwable t) { error("rates", t); return ""; }
     }
 
@@ -166,6 +168,11 @@ public final class Main {
     /** One click: axis 0..2, column 0..2, dir +1 or -1. */
     public static void rateStep(Object axis, Object col, Object dir) {
         try { Rates.step((int) num(axis), (int) num(col), (int) num(dir)); } catch (Throwable t) { error("rateStep", t); }
+    }
+
+    /** A number typed in: axis 0..2, or 3 for the throttle curve; column 0..2. */
+    public static void rateSet(Object axis, Object col, Object value) {
+        try { Rates.set((int) num(axis), (int) num(col), num(value)); } catch (Throwable t) { error("rateSet", t); }
     }
 
     public static void rateType(Object t) {

@@ -2336,7 +2336,9 @@ public final class Drone {
             quad.stickRoll = radio.axis(radio.chRoll);
             quad.stickPitch = radio.axis(radio.chPitch);
             quad.stickYaw = radio.axis(radio.chYaw);
-            quad.throttle = radio.throttle();
+            // Through the profile's throttle curve: Mid, Expo, Limit (DVD 08.12.2026). Arming
+            // still reads the stick itself - a limit must not make a raised stick look idle.
+            quad.throttle = quad.rates.throttle(radio.throttle());
             // Only let the radio hold arming and the mode if it really sends them; a four axis
             // radio with its switches unmapped would otherwise keep the drone disarmed for good.
             // The switch commands arming, but through the same guard the keys use, so a switch

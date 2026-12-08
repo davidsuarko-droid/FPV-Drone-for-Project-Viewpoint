@@ -1235,6 +1235,19 @@ public final class InputTest {
             odd &= Math.abs(p.dps(0, 0.6) + p.dps(0, -0.6)) < 1e-9 && p.dps(0, 0) == 0;
         }
         check("every kind is still at centre and mirrors left to right", odd);
+        // Throttle curve (DVD 08.12.2026: "thortle, mid, ... expo"): Betaflight's Mid, Expo and Limit.
+        Rates.Profile th = new Rates.Profile("t", Rates.ACTUAL, bf);
+        boolean same = true;
+        for (double x = 0; x <= 1.0001; x += 0.05) same &= near(th.throttle(x), x, 1e-12);
+        th.thr[1] = 1;
+        double soft = th.throttle(0.75), low = th.throttle(0.25);
+        th.thr[0] = 0.3;
+        double ends = th.throttle(1) + th.throttle(0), mid = th.throttle(0.3);
+        th.thr[1] = 0; th.thr[0] = 0.5; th.thr[2] = 80;
+        check("throttle: Mid 0.5, Expo 0, Limit 100 is the stick itself; Expo 1 flattens around Mid (0.75 to 0.5625, 0.25 to 0.4375); ends and Mid stay put; Limit 80 caps full stick at 0.8, got "
+                + f(soft) + " " + f(low) + " " + f(ends) + " " + f(mid) + " " + f(th.throttle(1)),
+                same && near(soft, 0.5625, 1e-9) && near(low, 0.4375, 1e-9) && near(ends, 1, 1e-9) && near(mid, 0.3, 1e-9)
+                && near(th.throttle(1), 0.8, 1e-9) && near(th.throttle(0.5), 0.4, 1e-9));
 
         java.nio.file.Path dir = java.nio.file.Files.createTempDirectory("fpv-rates");
         java.nio.file.Path file = dir.resolve("fpv-rates.cfg");
@@ -1267,9 +1280,32 @@ public final class InputTest {
         boolean full = Rates.count() == 8 && !Rates.save("one more") && Rates.save("P0") && Rates.count() == 8;
         while (Rates.count() > 1) Rates.remove();
         check("eight at most, and the last one cannot be deleted", full && !Rates.remove() && Rates.count() == 1);
+        // A number typed in: rounded to its step, held to its range, a non-number ignored.
+        Rates.type(Rates.BETAFLIGHT);
+        Rates.set(0, 0, 1.234);
+        Rates.set(1, 1, 5);
+        Rates.set(Rates.THROTTLE, 0, 0.456);
+        Rates.set(Rates.THROTTLE, 1, -3);
+        Rates.set(Rates.THROTTLE, 2, 150);
+        double yawRate = Rates.active().v[2][0];
+        Rates.set(2, 0, Double.NaN);
+        Rates.set(4, 0, 1);
+        Rates.Profile typed = Rates.active();
+        boolean setOk = near(typed.v[0][0], 1.25, 1e-9) && near(typed.v[1][1], 0.99, 1e-9) && near(typed.thr[0], 0.46, 1e-9)
+                && typed.thr[1] == 0 && typed.thr[2] == 100 && typed.v[2][0] == yawRate && Drone.quad.rates == typed && Rates.dirty();
+        Rates.set(Rates.THROTTLE, 2, 62);
+        Rates.save("Thr");
+        Rates.reset(file);
+        Rates.Profile thrBack = Rates.active();
+        check("a typed number is rounded to its step and held to its range, and the throttle curve comes back from the file",
+                setOk && near(thrBack.thr[0], 0.46, 1e-9) && thrBack.thr[2] == 62 && near(thrBack.v[0][0], 1.25, 1e-9));
         Rates.load("active=7\nprofile=broken\nprofile=ok|kiss|1,0.5,0|1,0.5,0|9,9,9\n");
         check("a hand-edited file loses only its bad lines, and numbers are held to their limits",
                 Rates.count() == 1 && Rates.activeIndex() == 0 && Rates.active().v[2][0] == 2.55 && Rates.active().v[2][1] == 0.99);
+        Rates.load("profile=old|kiss|1,0.5,0|1,0.5,0|1,0.5,0\nprofile=new|kiss|1,0.5,0|1,0.5,0|1,0.5,0|0.4,0.3,250\n");
+        check("a line from before the throttle curve keeps its defaults, and a curve too far is held to its limits",
+                Rates.count() == 2 && Rates.active().thr[2] == 100 && Rates.active().thr[0] == 0.5 && pick(1)
+                && near(Rates.active().thr[0], 0.4, 1e-9) && near(Rates.active().thr[1], 0.3, 1e-9) && Rates.active().thr[2] == 100);
         Rates.reset(null);
         java.nio.file.Files.deleteIfExists(file);
         java.nio.file.Files.deleteIfExists(dir);
@@ -1404,6 +1440,8 @@ public final class InputTest {
     private static boolean near(double a, double b) { return near(a, b, 1e-6); }
 
     private static boolean near(double a, double b, double eps) { return Math.abs(a - b) <= eps; }
+
+    private static boolean pick(int i) { Rates.select(i); return Rates.activeIndex() == i; }
 
     private static String f(double v) { return String.format(java.util.Locale.ROOT, "%.3f", v); }
 
