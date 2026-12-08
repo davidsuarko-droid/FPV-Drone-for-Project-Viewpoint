@@ -1271,8 +1271,10 @@ public final class LuaSmokeTest {
                 "VFPVDebug.setHitboxes(false)",
                 "o:render()",
                 "local function ask(f, ...) return f and tostring(f(o, ...)) or 'none' end",
+                "local raised = false local jo = o.javaObject o.javaObject = { bringToTop = function() raised = true end }",
+                "if o.onFocus then o:onFocus(5, 5) else raised = true end o.javaObject = jo",
                 "__clicks = ask(o.onMouseDown, 5, 5) .. ' ' .. ask(o.onMouseUp, 5, 5) .. ' ' .. ask(o.onRightMouseDown, 5, 5)"
-                        + " .. ' ' .. ask(o.onRightMouseUp, 5, 5) .. ' ' .. ask(o.onMouseWheel, 1)",
+                        + " .. ' ' .. ask(o.onRightMouseUp, 5, 5) .. ' ' .. ask(o.onMouseWheel, 1) .. (raised and ' raised' or ' stays under')",
                 "VFPVDrone.syncParked(); VFPVDrone.syncParked()",
                 "__osdDrawn = true"),
             "the goggles: three frames, with the collision view and the aiming marks");
@@ -1377,8 +1379,8 @@ public final class LuaSmokeTest {
                 "shown 2:29 LEFT 0:00 LEFT kept".equals(rawget.invoke(env, "__left")));
         // The game hands a click to the window under the mouse first and takes anything but false
         // as taken; the OSD covers the screen, so a nil here is a game with no right click.
-        check("the OSD lets every click through to the game: " + rawget.invoke(env, "__clicks"),
-                "false false false false false".equals(rawget.invoke(env, "__clicks")));
+        check("the OSD lets every click through to the game, and a click does not raise it over the inventory: " + rawget.invoke(env, "__clicks"),
+                "false false false false false stays under".equals(rawget.invoke(env, "__clicks")));
         check("the goggles draw a frame outside the game",
                 Boolean.TRUE.equals(rawget.invoke(env, "__osdDrawn")));
 

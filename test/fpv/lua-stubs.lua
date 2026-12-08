@@ -66,6 +66,10 @@ function Element:instantiate()
 end
 function Element:addToUIManager() end
 function Element:removeFromUIManager() end
+function Element:backMost() end
+-- As the game has them: a left click calls onFocus, and a window with no parent comes to the top.
+function Element:bringToTop() if self.javaObject then self.javaObject:bringToTop() end end
+function Element:onFocus() if self.parent == nil then self:bringToTop() end end
 function Element:setVisible() end
 function Element:isVisible() return true end
 function Element:getX() return self.x or 0 end
@@ -94,7 +98,6 @@ function Element:drawTexture() end
 function Element:setAlwaysOnTop() end
 function Element:setWantKeyEvents(on) self.wantKeyEvents = on end
 function Element:setCapture() end
-function Element:bringToTop() end
 
 -- The real ISPanel draws its own background and border here, and every window on top of it
 -- starts its own render with ISPanel.render(self). Without this the first frame of any window

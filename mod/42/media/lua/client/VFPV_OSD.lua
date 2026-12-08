@@ -261,6 +261,11 @@ function VFPVOsd:onMouseUp() return false end
 function VFPVOsd:onRightMouseDown() return false end
 function VFPVOsd:onRightMouseUp() return false end
 function VFPVOsd:onMouseWheel() return false end
+-- And it stays under every other window. The game counts the mouse as over a window only when no
+-- window above it covers the point, and a left click raises the window it reaches first (onFocus,
+-- vanilla: bringToTop). Raised, this one covers the whole screen, and the inventory under it never
+-- had the mouse over it again: its left clicks did nothing (DVD 08.12.2026).
+function VFPVOsd:onFocus() end
 
 -- Betaflight green, and red when something is wrong.
 --- White, with red kept for things that are wrong.
@@ -2193,6 +2198,7 @@ local function onStart()
     osd:initialise()
     osd:instantiate()
     osd:addToUIManager()
+    osd:backMost()
     -- The OSD covers the whole screen, and a window that covers the whole screen takes every
     -- click on it. The Lua isMouseOver and onMouseDown above are not enough: the hit test that
     -- decides who gets a click is on the Java side, and it reads this flag. Without it the
