@@ -71,6 +71,7 @@ public final class OverlayTest {
                 Math.abs((0.5 - storey[1]) * 2 - Drone.LEVEL_M / 10) < 0.002);
 
         nothingIsDrawnWhileItIsOff();
+        theCameraCatchesUpWithTheLight();
 
         theAirframeStandsWhereTheDroneFlies();
         System.out.println("OverlayTest: " + checks + " checks passed");
@@ -210,6 +211,71 @@ public final class OverlayTest {
         check("without a fisheye 90 across is 59 high, " + Fisheye.verticalFov(90, 1, a),
                 Math.abs(Fisheye.verticalFov(90, 1, a) - 58.7) < 0.1);
         check("the widest is still something Viewpoint will draw", Fisheye.verticalFov(155, 0.02, a) <= 150);
+    }
+
+    /** A small picture, every texel this grey, with the texels in lit at white. */
+    private static byte[] grey(int w, int h, double v, int... lit) {
+        byte[] b = new byte[w * h * 4];
+        for (int i = 0; i < w * h; i++) {
+            int g = (int) Math.round(v * 255);
+            for (int l : lit) if (l == i) g = 255;
+            b[i * 4] = b[i * 4 + 1] = b[i * 4 + 2] = (byte) g;
+            b[i * 4 + 3] = (byte) 255;
+        }
+        return b;
+    }
+
+    /** The exposure (DVD 08.12.2026): it follows the light and settles back to the picture as drawn. */
+    private static void theCameraCatchesUpWithTheLight() {
+        int w = 15, h = 8;
+        double[] dim = Exposure.meter(grey(w, h, 0.2), w, h);
+        double[] day = Exposure.meter(grey(w, h, 0.8), w, h);
+        check("a white snowfield is not a light: nothing lit, " + dim[1] + " " + day[1],
+                dim[1] == 0 && day[1] == 0 && day[2] > 0.99);
+        double[] lamp = Exposure.meter(grey(w, h, 0.1, 4 * w + 7), w, h);
+        check("one lamp in the dark is one texel lit, " + lamp[1] + " over " + lamp[2],
+                Math.abs(lamp[1] - 1.0 / (w * h)) < 1e-9 && Math.abs(lamp[2] - 0.8) < 1e-9);
+        double middle = Exposure.meter(grey(w, h, 0.1, 4 * w + 7), w, h)[0];
+        double edge = Exposure.meter(grey(w, h, 0.1, 0), w, h)[0];
+        check("the camera meters the middle: a lamp there counts for more than in a corner",
+                middle > edge + 0.01);
+
+        Exposure.reset();
+        double first = Exposure.step(dim, 1 / 60.0)[0];
+        check("a flight starts with the camera already set: " + first, Math.abs(first - 1) < 1e-9);
+        double blown = Exposure.step(day, 1 / 60.0)[0];
+        check("out of the dark into daylight the picture is blown at first: " + blown, blown > 1.5);
+        Exposure.reset();
+        Exposure.step(Exposure.meter(grey(w, h, 0), w, h), 1 / 60.0);
+        double flash = Exposure.step(Exposure.meter(grey(w, h, 1), w, h), 1 / 60.0)[0];
+        check("but from black to white never past the clamp: " + flash,
+                Math.abs(flash - Exposure.GAIN_MAX) < 1e-9);
+        Exposure.reset();
+        Exposure.step(dim, 1 / 60.0);
+        Exposure.step(day, 1 / 60.0);
+        double up = 0;
+        for (int i = 0; i < 30; i++) up = Exposure.step(day, 1 / 60.0)[0];
+        double settledUp = 0;
+        for (int i = 0; i < 300; i++) settledUp = Exposure.step(day, 1 / 60.0)[0];
+        check("and settles back to the picture as drawn: " + settledUp, Math.abs(settledUp - 1) < 0.01);
+
+        double darkFirst = Exposure.step(dim, 1 / 60.0)[0];
+        check("back into the dark it is too dark at first: " + darkFirst, darkFirst < 0.7);
+        double down = 0;
+        for (int i = 0; i < 30; i++) down = Exposure.step(dim, 1 / 60.0)[0];
+        check("opening up is slower than closing down: half a second on, " + up + " vs " + down,
+                Math.abs(up - 1) < Math.abs(down - 1));
+
+        Exposure.reset();
+        double[] blaze = { Math.log(0.3), 0.2, 0.8 };
+        double glare = 0;
+        for (int i = 0; i < 6; i++) glare = Exposure.step(blaze, 1 / 60.0)[1];
+        check("a light in the frame floods it within a tenth of a second: " + glare, glare > 0.6);
+        double[] gone = { Math.log(0.3), 0, 0.8 };
+        double after = 0;
+        for (int i = 0; i < 6; i++) after = Exposure.step(gone, 1 / 60.0)[1];
+        check("and clears more slowly than it came: " + after, after > 0.5 && after < glare);
+        Exposure.reset();
     }
 
     private static void nothingIsDrawnWhileItIsOff() {

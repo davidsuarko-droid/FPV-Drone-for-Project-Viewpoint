@@ -126,7 +126,6 @@ public final class Drone {
     // decides whether a window there should give way. Java cannot ask the world itself.
     private static int hitX = Integer.MIN_VALUE, hitY = Integer.MIN_VALUE;
     private static double hitKph = 0;
-    private static double sky = 0;
     private static boolean frame43 = false;
     // A flight's own record of what happened to it, printed when it ends. Written because a
     // pilot reporting "it only does twenty" and a model that reaches a hundred and sixty cannot
@@ -693,19 +692,6 @@ public final class Drone {
 
     /** Black bars down the sides, the way a 4:3 camera looks in wide goggles. */
     public static boolean framed43() { return frame43; }
-
-    /**
-     * How far the camera is pointed at the sky, 0 to 1, eased.
-     *
-     * A cheap sensor meters the middle of its frame, so looking up at bright sky makes it pull
-     * the whole picture down and then crawl back. We cannot read the picture from the filter,
-     * but we know where the camera is looking, and that is the case that causes it.
-     */
-    public static double skyward() {
-        double want = Math.max(0, Math.min(1, (quad.vpPitch() - 10) / 55.0));
-        sky += (want - sky) * easing(EASE_SKY, 0.6);
-        return flying ? sky : 0;
-    }
 
     /** How good the video link is right now, 1 clean and 0 nothing but noise. */
     public static double linkQuality() { return Math.max(0, Math.min(1, signal)); }
@@ -2411,7 +2397,6 @@ public final class Drone {
     private static final long[] easedAt = new long[4];
 
     static final int EASE_WALLS = 0;
-    static final int EASE_SKY = 1;
 
     private static double easing(int who, double seconds) {
         long now = System.nanoTime();
