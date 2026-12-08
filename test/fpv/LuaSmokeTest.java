@@ -597,7 +597,13 @@ public final class LuaSmokeTest {
                 + "VFPVPack.setSoc(pack, 0.3) VFPVPack.putOn(p, drone, pack) "
                 + "local on = dmd.fpvNoPack == nil and math.abs(dmd.fpvSoc - 0.3) < 1e-9 and dmd.fpvPackDirty == true and looks == 'VFPVBleatleyParked' "
                 + "local bcWas = BC BC = { isBattery = function() return false end } local friends = VFPVPack.befriendBatteryCharger() and BC.isBattery(pack) and not BC.isBattery(drone) BC = bcWas "
-                + "__pack = (off and said and battery and on and friends) and 1 or 0 "
+                + "local old = drain('Base.VFPVPack5') old.n = 50 old.getCurrentUses = function() return old.n end old.setCurrentUses = function(_, n) old.n = n end old.getMaxUses = function() return old.max end old.max = 100 "
+                + "VFPVPack.soc(old) local early = old.n == 50 old.max = 100000 "
+                + "VFPVPack.soc(old) VFPVPack.soc(old) local fine = drain('Base.VFPVPack7') fine.n = 70000 fine.getCurrentUses = old.getCurrentUses fine.setCurrentUses = old.setCurrentUses fine.getMaxUses = old.getMaxUses "
+                + "VFPVPack.soc(fine) fine.n = 60 VFPVPack.soc(fine) local off2 = drain('Base.VFPVPack5') off2.n = 40 off2.getCurrentUses = function() return off2.n end off2.setCurrentUses = function(_, n) off2.n = n end off2.getMaxUses = old.getMaxUses "
+                + "VFPVPack.setSoc(off2, 0.0004) VFPVPack.soc(off2) "
+                + "local steps = early and old.n == 50000 and fine.n == 60 and off2.n == 40 "
+                + "__pack = (off and said and battery and on and friends and steps) and 1 or 0 "
                 + "if __pack == 0 then print('pack:', off, said, battery, on, friends) end", "pack");
         check("a pack comes off with what it had, a Tinywhoop's is the game's battery, goes back on, and the Battery Charger takes it",
                 is("__pack", 1));
@@ -1092,6 +1098,9 @@ public final class LuaSmokeTest {
                 "onServer = true VFPVThingServer.command('up', p, { id = 'f1', iid = fb:getID() }) onServer = false ok('nor taken up by the server if asked for', not B.air.pilot and #bag == 1)",
                 "VFPVDrone.ask('flash', fb) ok('not re-flashed without the long fiddling', fb:getModData().fpvPilot == 'rival')",
                 "local fl = ISVFPVFlash:new(p, fb) ok('re-flashing is ten times connecting', fl.maxTime == 10 * VFPVDrone.PAIR_TIME)",
+                "__anims, __lootAt = '' ISVFPVPair:new(p, fb):start() local standing = __anims == '' and __lootAt == nil",
+                "ISVFPVPair:new(p, fb, nil, square(10, 11, 0)):start()",
+                "ok('connected to on the floor, the pilot crouches over it; from the bag, standing', standing and __anims == 'Loot ' and __lootAt == 'Low')",
                 "fl:start() T = 10000 fl:perform() ok('nor sooner than the server allows', fb:getModData().fpvPilot == 'rival')",
                 "fl:start() T = 40000 fl:perform() ok('then it is the pilot own, and they are told', fb:getModData().fpvPilot == 'pilot' and #heard > h0)",
                 "VFPVDrone.sendUp(p, 0) tick() ok('and it flies', fly and B.air.pilot and B.air.pilot.id == 'f1') fly = false at = '' tick()",

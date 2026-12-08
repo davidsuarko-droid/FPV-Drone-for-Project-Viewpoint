@@ -364,6 +364,7 @@ ISBaseTimedAction = {}
 function ISBaseTimedAction:derive() local c = setmetatable({}, { __index = self }) return c end
 function ISBaseTimedAction.new(class, character) return setmetatable({ character = character }, { __index = class }) end
 function ISBaseTimedAction:setActionAnim(name) __anims = (__anims or "") .. name .. " " end
+function ISBaseTimedAction:setAnimVariable(k, v) if k == "LootPosition" then __lootAt = v end end
 function ISBaseTimedAction:forceComplete() __completed = (__completed or 0) + 1 end
 function ISBaseTimedAction.perform() end
 function ISBaseTimedAction.stop() end

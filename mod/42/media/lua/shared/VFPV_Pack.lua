@@ -38,8 +38,24 @@ local function isDrone(item) return item and VFPVPack.FOR[item:getFullType()] ~=
 local function isPack(item) return item and VFPVPack.PACKS[item:getFullType()] == true end
 local function pct(soc) return math.floor((soc or 1) * 100 + 0.5) end
 
+--- A pack had a hundred steps of charge, and the car battery charger adds what the time since the
+--- last frame gives, cut down to whole steps: a frame is never worth a step, so it charged only by
+--- luck, on a long frame (DVD 08.12.2026: "долго заряжаются"; IsoCarBatteryCharger.update). It has
+--- the car battery's 100000 now (scripts/VFPVDrone_items.txt), and a save keeps steps, not the share:
+--- one from before is scaled up once. ponytail: a new one found at 0.1% or less goes up to its
+--- share times a thousand too - a pack that empty off the shelf is not worth a pass of its own.
+local function rescaled(item)
+    local md = item:getModData()
+    -- Not before the game has read the new script: this file can be in before a restart.
+    if md.fpvSteps or item:getMaxUses() < 100000 then return end
+    md.fpvSteps = true
+    local n = item:getCurrentUses()
+    if n <= 100 then item:setCurrentUses(n * 1000) end
+end
+
 --- How full: a pack's charge, a drone's pack, or nil for a drone without one.
 function VFPVPack.soc(item)
+    if isPack(item) then pcall(rescaled, item) end
     if isDrone(item) then
         local md = item:getModData()
         if md.fpvNoPack then return nil end
@@ -50,6 +66,8 @@ function VFPVPack.soc(item)
 end
 
 function VFPVPack.setSoc(pack, soc)
+    -- Its steps are now set as a share of the new count: not to be scaled up after.
+    pcall(function() pack:getModData().fpvSteps = true end)
     pcall(function() pack:setUsedDelta(math.max(0, math.min(1, soc))) end)
     VFPVPack.describe(pack)
 end

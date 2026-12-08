@@ -706,6 +706,21 @@ VFPVDrone.FLASH_TIME = VFPVDrone.PAIR_TIME * 10
 
 --- Long fiddling with the drone's receiver; the server times it too and only then writes the pilot
 --- down (VFPV_Thing_Server.lua, flash). Then it is connected to, as after ISVFPVPair.
+---
+--- At one on the floor the pilot goes to it and crouches over it, as the game does for anything
+--- picked up off the floor (DVD 08.12.2026: "присели и что-то там делаем"); from the bag, standing.
+local function crouchAt(a)
+    if not a.sq then return end
+    pcall(function() a.character:faceLocation(a.sq:getX(), a.sq:getY()) end)
+    a:setActionAnim("Loot")
+    a:setAnimVariable("LootPosition", "Low")
+end
+
+local function nextTo(p, sq, action)
+    if sq and luautils and luautils.walkAdj and not luautils.walkAdj(p, sq, true) then return end
+    ISTimedActionQueue.add(action)
+end
+
 ISVFPVFlash = ISBaseTimedAction:derive("ISVFPVFlash")
 function ISVFPVFlash:new(p, item, obj, sq)
     local o = ISBaseTimedAction.new(self, p)
@@ -714,7 +729,10 @@ function ISVFPVFlash:new(p, item, obj, sq)
 end
 function ISVFPVFlash:isValid() return not VFPVDroneJ.flying() end
 function ISVFPVFlash:waitToStart() return false end
-function ISVFPVFlash:start() VFPVDrone.ask("flash", self.item, { start = 1 }) end
+function ISVFPVFlash:start()
+    crouchAt(self)
+    VFPVDrone.ask("flash", self.item, { start = 1 })
+end
 function ISVFPVFlash:perform()
     VFPVDrone.ask("flash", self.item)
     VFPVDrone.connect(self.item, self.obj, self.sq)
@@ -731,6 +749,7 @@ function ISVFPVPair:new(p, item, obj, sq)
 end
 function ISVFPVPair:isValid() return not VFPVDroneJ.flying() end
 function ISVFPVPair:waitToStart() return false end
+function ISVFPVPair:start() crouchAt(self) end
 function ISVFPVPair:perform()
     if self.item then VFPVDrone.connect(self.item, self.obj, self.sq) else VFPVDrone.letGo() end
     ISBaseTimedAction.perform(self)
@@ -740,15 +759,12 @@ local function connectOption(context, item, obj, sq)
     if (lying and obj and lying.id == item:getModData().fpvId)
             or (not obj and VFPVDrone.want and VFPVDrone.want == item:getModData().fpvId) then return end
     if othersOn(item) then
-        context:addOption(getText("UI_VFPV_Flash", item:getDisplayName(), item:getModData().fpvPilot), item, function(it)
-            local p = getPlayer()
-            if sq and luautils and luautils.walkAdj and not luautils.walkAdj(p, sq, true) then return end
-            ISTimedActionQueue.add(ISVFPVFlash:new(p, it, obj, sq))
-        end)
+        context:addOption(getText("UI_VFPV_Flash", item:getDisplayName(), item:getModData().fpvPilot), item,
+                function(it) nextTo(getPlayer(), sq, ISVFPVFlash:new(getPlayer(), it, obj, sq)) end)
         return
     end
     context:addOption(getText("UI_VFPV_Connect", item:getDisplayName()), item,
-            function(it) ISTimedActionQueue.add(ISVFPVPair:new(getPlayer(), it, obj, sq)) end)
+            function(it) nextTo(getPlayer(), sq, ISVFPVPair:new(getPlayer(), it, obj, sq)) end)
 end
 
 --- Right click on a square with a drone on it, and on one in the inventory.

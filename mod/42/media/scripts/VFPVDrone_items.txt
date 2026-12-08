@@ -189,12 +189,13 @@ module Base
     /* The drone's pack, off the drone (DVD 28.11.2026): charged on its own, put back on. Its charge
      * is the game's own drainable bar, like its batteries' (VFPV_Pack.lua). Tagged a car battery, so
      * the game's own car battery charger takes it (DVD 04.12.2026: no station of our own). A car
-     * takes only its own types, not this tag. A Tinywhoop flies on the game's own battery. */
+     * takes only its own types, not this tag. A Tinywhoop flies on the game's own battery.
+     * UseDelta as the car battery's: the charger only ever adds whole steps (VFPV_Pack.lua, rescaled). */
     item VFPVPack5
     {
         DisplayCategory = Electronics,
         ItemType = base:drainable,
-        UseDelta = 0.01,
+        UseDelta = 0.00001,
         UseWhileEquipped = false,
         Tags = base:carbattery,
         cantBeConsolided = true,
@@ -210,7 +211,7 @@ module Base
     {
         DisplayCategory = Electronics,
         ItemType = base:drainable,
-        UseDelta = 0.01,
+        UseDelta = 0.00001,
         UseWhileEquipped = false,
         Tags = base:carbattery,
         cantBeConsolided = true,
