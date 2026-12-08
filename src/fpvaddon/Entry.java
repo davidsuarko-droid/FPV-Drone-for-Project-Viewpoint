@@ -65,7 +65,7 @@ public final class Entry implements Addon {
            // ponytail: 3D is in the code and off the page (DVD 27.11.2026: Angle and Acro first);
            // whoever wants it puts allow3D=true in the settings file, or back on this page.
            .section("Pack and link")
-           .setting("cells").setting("capacity").setting("packR").setting("maxAmps")
+           .setting("cells").setting("packMah").setting("packR").setting("maxAmps")
            .setting("range")
            .setting("hitRadius").setting("noCrash").setting("windScale")
            // Both of these were declared, read, and on no page at all, so neither could be

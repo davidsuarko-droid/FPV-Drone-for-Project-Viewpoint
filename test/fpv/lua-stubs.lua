@@ -361,6 +361,8 @@ getFileReader = function() return nil end
 -- ---------------------------------------------------------------- what is worn and hung
 require = function() end
 ISBaseTimedAction = {}
+-- The game's own: puts the battery in the charger.
+ISConnectCarBatteryToChargerAction = { complete = function(self) self.charger.bat = self.battery return true end }
 function ISBaseTimedAction:derive() local c = setmetatable({}, { __index = self }) return c end
 function ISBaseTimedAction.new(class, character) return setmetatable({ character = character }, { __index = class }) end
 function ISBaseTimedAction:setActionAnim(name) __anims = (__anims or "") .. name .. " " end

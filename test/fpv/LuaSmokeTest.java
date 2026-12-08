@@ -603,9 +603,14 @@ public final class LuaSmokeTest {
                 + "VFPVPack.soc(fine) fine.n = 60 VFPVPack.soc(fine) local off2 = drain('Base.VFPVPack5') off2.n = 40 off2.getCurrentUses = function() return off2.n end off2.setCurrentUses = function(_, n) off2.n = n end off2.getMaxUses = old.getMaxUses "
                 + "VFPVPack.setSoc(off2, 0.0004) VFPVPack.soc(off2) "
                 + "local steps = early and old.n == 50000 and fine.n == 60 and off2.n == 40 "
-                + "__pack = (off and said and battery and on and friends and steps) and 1 or 0 "
-                + "if __pack == 0 then print('pack:', off, said, battery, on, friends) end", "pack");
-        check("a pack comes off with what it had, a Tinywhoop's is the game's battery, goes back on, and the Battery Charger takes it",
+                + "local function charger() local c = {} c.getBattery = function() return c.bat end c.setChargeRate = function(_, r) c.rate = r end return c end "
+                + "local c1, c2 = charger(), charger() "
+                + "local done = ISConnectCarBatteryToChargerAction.complete({ charger = c1, battery = drain('Base.VFPVPack5') }) "
+                + "ISConnectCarBatteryToChargerAction.complete({ charger = c2, battery = drain('Base.CarBattery1') }) "
+                + "local fast = done == true and c1.rate == 1.0 and math.abs(c2.rate - 1 / 6) < 1e-9 "
+                + "__pack = (off and said and battery and on and friends and steps and fast) and 1 or 0 "
+                + "if __pack == 0 then print('pack:', off, said, battery, on, friends, steps, fast) end", "pack");
+        check("a pack comes off with what it had, a Tinywhoop's is the game's battery, goes back on, and the Battery Charger takes it; the car charger fills ours in an hour",
                 is("__pack", 1));
         // The Looks menu (DVD 28.11.2026): colours on the drone, offered from the menu, factory again.
         run("local md = {} local floor local drone = { getFullType = function() return 'Base.VFPVTablas' end, getModData = function() return md end, "

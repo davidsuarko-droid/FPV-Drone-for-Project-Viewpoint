@@ -489,7 +489,7 @@ public final class Drone {
     private static final String[] SETTING_KEYS = {
         "mass", "twr", "drag", "lensFov", "fisheye", "camAngle", "physicalCamera", "film", "frame43", "record",
         "rateRoll", "ratePitch", "rateYaw", "centreSens", "expo", "maxLean", "mirrorRoll",
-        "cells", "capacity", "packR", "maxAmps", "range", "wallLoss", "hitRadius",
+        "cells", "packMah", "packR", "maxAmps", "range", "wallLoss", "hitRadius",
         "joystick", "chRoll", "chPitch", "chThrottle", "chYaw", "chArm", "chMode",
         "modeSwitchCamera", "noCrash", "allow3D", "windScale", "deadband", "armButton", "modeButton", "chToggle", "toggleButton", "chDrop", "dropButton", "chPayload", "payloadButton", "invRoll", "invPitch", "invThrottle", "invYaw",
     };
@@ -544,7 +544,7 @@ public final class Drone {
                     s.number("rateYaw"), s.number("expo"));
             quad.rates = Rates.active();
             quad.maxLean = clamp(s.number("maxLean"), 5, 80, quad.maxLean);
-            quad.capacityMah = clamp(s.number("capacity"), 200, 10000, quad.capacityMah);
+            quad.capacityMah = clamp(s.number("packMah"), 200, 10000, quad.capacityMah);
             quad.cells = (int) clamp(s.number("cells"), 1, 8, quad.cells);
             quad.maxAmps = clamp(s.number("maxAmps"), 10, 250, quad.maxAmps);
             // Milliohms on the page, ohms in the model: nobody writes 0.014 on a battery.

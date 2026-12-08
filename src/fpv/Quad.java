@@ -121,9 +121,12 @@ public final class Quad {
     public double angleP = 7.0;         // 1/s, angle error to rate
     public double hoverVolts = 14.8;    // nominal pack voltage the thrust figure is rated at
 
-    // ---- battery (4S 1300 mAh)
+    // ---- battery (4S 2200 mAh)
     public int cells = 4;
-    public double capacityMah = 1300;   // what a five inch freestyle really carries
+    // A 4S 2200, not the 1300 a freestyle five inch races on: about seven minutes rather than four
+    // (DVD 08.12.2026: "батарейки посильнее, быстро разряжаются"). ponytail: the 80 g it weighs
+    // over a 1300 is not in `mass` - the drone flies as it did, only longer.
+    public double capacityMah = 2200;
     public double maxAmps = 85;         // at full throttle, fresh pack
     /**
      * Internal resistance of the pack, ohms.

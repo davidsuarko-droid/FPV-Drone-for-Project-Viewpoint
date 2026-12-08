@@ -1140,7 +1140,7 @@ public final class QuadTest {
         check("a disarmed quad falls, vz = " + r(q.vel[2]), q.vel[2] < -8);
     }
 
-    /** 4S 1300 at a mixed throttle is a three to four minute pack, and the voltage sags with it. */
+    /** The 4S pack at a mixed throttle sags as it goes. */
     /**
      * An empty pack has to end the flight. It used to leave nine tenths of the thrust at nought
      * per cent, because the sag was taken straight instead of squared and a spent pack's
@@ -1416,12 +1416,11 @@ public final class QuadTest {
         // Half throttle is harder work than flying usually is, so this is the short end of
         // what the pack gives: hovering goes nearly three times as far.
         //
-        // Three to four minutes on a 4S 1300 is what a real five inch freestyle quad does, and
-        // the band here is the one that broke when the pack was corrected from 2600 to 1300 -
-        // it had been written around the bigger pack without saying so.
+        // The pack is a 4S 2200 (DVD 08.12.2026: a 1300's three to four minutes was too short a
+        // game), so the 1300's 2.5..5 minutes goes up by its size, 2200 / 1300.
         double minutes = q.capacityMah / q.mah;
-        check("so the pack lasts 2.5..5 minutes at half throttle, got " + r(minutes) + " min",
-                minutes > 2.5 && minutes < 5);
+        check("so the pack lasts 4..8.5 minutes at half throttle, got " + r(minutes) + " min",
+                minutes > 4 && minutes < 8.5);
     }
 
     /**

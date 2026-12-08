@@ -103,7 +103,7 @@ VFPVDebug.builds = {
     -- to one is a machine from before all this, found whole, and it belongs at the far end of
     -- the progression where it can be both a prize and a handful.
     { key = "UI_VFPV_BuildStock",
-      spec = "mass=0.65;twr=4;drag=1.0;cells=4;capacity=1300;maxAmps=85;packR=14;maxLean=70;hitRadius=0.15;" },
+      spec = "mass=0.65;twr=4;drag=1.0;cells=4;capacity=2200;maxAmps=85;packR=14;maxLean=70;hitRadius=0.15;" },
     { key = "UI_VFPV_BuildJunk",
       spec = "mass=0.55;twr=2.6;drag=1.4;cells=3;capacity=1100;maxAmps=40;packR=42;maxLean=45;hitRadius=0.15;" },
     -- Tinywhoop on one cell, as the real 65 mm ones fly (DVD 27.11.2026): 30 g with a 300 mAh

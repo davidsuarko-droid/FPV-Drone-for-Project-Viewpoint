@@ -57,11 +57,10 @@ public final class PredictTest {
         // Half throttle is what QuadTest measures the pack against, and hovering has to be the
         // longer of the two or the prediction has them the wrong way round.
         //
-        // Two and a half to five minutes, matching QuadTest: that is a 4S 1300 on a 650 gram
-        // five inch, which is what a real freestyle quad carries and how long it really lasts.
-        // The old band was three to nine, written when the default pack was twice this size.
-        check("half throttle lasts 2.5..5 min, got " + r(p.get("halfMinutes")),
-                p.get("halfMinutes") > 2.5 && p.get("halfMinutes") < 5);
+        // Four to eight and a half minutes, matching QuadTest: a 4S 2200 on a 650 gram five inch
+        // (DVD 08.12.2026: longer than the 1300 a freestyle quad races on).
+        check("half throttle lasts 4..8.5 min, got " + r(p.get("halfMinutes")),
+                p.get("halfMinutes") > 4 && p.get("halfMinutes") < 8.5);
         check("a good build hovers, and hovering lasts longer than half throttle, "
                         + r(p.get("hoverMinutes")) + " vs " + r(p.get("halfMinutes")),
                 p.get("canHover") == 1 && p.get("hoverMinutes") > p.get("halfMinutes"));

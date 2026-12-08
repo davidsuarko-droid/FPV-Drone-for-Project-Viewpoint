@@ -21,6 +21,7 @@
 ]]
 
 require "TimedActions/ISBaseTimedAction"
+require "TimedActions/ISConnectCarBatteryToChargerAction"
 require "VFPV_Hook"                  -- shared/ is read A to Z: the hook may not be there yet
 
 -- Here in shared/ (docs/multiplayer.md, stage 2): on a server the server does it, and a recipe
@@ -163,6 +164,26 @@ function VFPVPack.befriendBatteryCharger()
     BC.fpvPacks = true
     print("[FPVDrone] Battery Charger found: its stations charge FPV packs too")
     return true
+end
+
+--- Full in a game hour on the car battery charger, not its six (DVD 08.12.2026: "не прикольно 8
+--- часов ждать"), which is what a LiPo takes at 1C anyway. The charger keeps its rate in the save,
+--- so it is set as a battery goes in: ours fast, anything else back to the game's own.
+VFPVPack.FAST, VFPVPack.GAME_RATE = 1.0, 1 / 6
+
+function VFPVPack.chargeRateFor(charger)
+    local b = charger and charger:getBattery()
+    charger:setChargeRate(isPack(b) and VFPVPack.FAST or VFPVPack.GAME_RATE)
+end
+
+-- Wrapped once: a file read again on the bench must not wrap the wrapper.
+if ISConnectCarBatteryToChargerAction and not VFPVPack.connectWas then
+    VFPVPack.connectWas = ISConnectCarBatteryToChargerAction.complete
+    function ISConnectCarBatteryToChargerAction:complete()
+        local r = VFPVPack.connectWas(self)
+        pcall(VFPVPack.chargeRateFor, self.charger)
+        return r
+    end
 end
 
 -- ---------------------------------------------------------------- the menus
