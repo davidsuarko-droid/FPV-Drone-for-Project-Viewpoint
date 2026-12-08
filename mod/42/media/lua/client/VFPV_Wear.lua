@@ -264,6 +264,14 @@ function VFPVWear.out(go, how)
     -- Pressed again while the goggles are still going on: one launch is enough (DVD 28.11.2026:
     -- a second press went into the drone before the animation was over).
     if VFPVWear.action and outAt then return end
+    -- Back in while the goggles are still coming off (DVD 08.12.2026: pressed again and again, the
+    -- drone flew and the pilot stood with empty hands - the old pose ran out under the new flight):
+    -- the same pose turns round and puts them on again.
+    local a = VFPVWear.action
+    if a and a.part == "off" then
+        a.launch, a.gone = how, nil
+        a:start()
+    end
     if not VFPVWear.action then
         VFPVWear.action = ISVFPVPilot:new(p, how)
         ISTimedActionQueue.clear(p)

@@ -381,6 +381,24 @@ public final class LuaSmokeTest {
                 is("__launch", 1));
         check("on, flying, off, and it ends: " + rawget.invoke(env, "__anims"),
                 "FPV_Start FPV_PilotActive FPV_Stop ".equals(rawget.invoke(env, "__anims")) && is("__completed", 1));
+        // In again while the goggles are still coming off (DVD 08.12.2026: pressed again and again, the
+        // drone flew and the pilot stood with empty hands): the same pose turns round, and lasts.
+        run("local p = { getModData = function() return {} end, getWornItems = function() return { size = function() return 0 end } end } "
+                + "local was, player = VFPVWear.missing, getPlayer VFPVWear.missing = function() return nil end getPlayer = function() return p end "
+                + "local now = 1000 local clock = getTimestampMs getTimestampMs = function() return now end "
+                + "local animsWas, doneWas, flewWas = __anims, __completed, __flying "
+                + "VFPVWear.action = nil __anims = '' __completed = 0 "
+                + "VFPVWear.out(function() end) local a = __queued a:start() "
+                + "now = 4000 for _, h in ipairs(__handlers) do if h.name == 'OnTick' then pcall(h.fn) end end "
+                + "__flying = true a:update() __flying = false a:update() "
+                + "now = 5000 __queued = nil VFPVWear.out(function() end) local same = __queued == nil and VFPVWear.action == a "
+                + "now = 7500 __flying = true a:update() now = 9000 a:update() a:update() "
+                + "__back = (same and a.part == 'flying' and __completed == 0) and 1 or 0 __backAnims = __anims "
+                + "VFPVWear.action = nil VFPVWear.missing, getPlayer, getTimestampMs = was, player, clock "
+                + "__anims, __completed, __flying = animsWas, doneWas, flewWas", "back in");
+        check("in again while the goggles come off: the same pose puts them back on and flies, it does not run out: "
+                + rawget.invoke(env, "__backAnims"),
+                is("__back", 1) && "FPV_Start FPV_PilotActive FPV_Stop FPV_Start FPV_PilotActive ".equals(rawget.invoke(env, "__backAnims")));
 
         // The motors: a Whoop has its own, anyone else's over the wire too, and the rest are the five inch.
         run("local world, send, client = getWorld, sendClientCommand, isClient local song, off "
