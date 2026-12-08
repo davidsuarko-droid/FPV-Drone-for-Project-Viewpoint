@@ -74,6 +74,7 @@ public final class OverlayTest {
         theCameraCatchesUpWithTheLight();
         theLensWaitsForTheDronesPicture();
         cameraMotionSitsOutTheFlight();
+        eyesFollowTheDrone();
 
         theAirframeStandsWhereTheDroneFlies();
         System.out.println("OverlayTest: " + checks + " checks passed");
@@ -336,6 +337,25 @@ public final class OverlayTest {
         static volatile boolean enabled = true;
         private static long lastSig = 5;
     }
+
+    /**
+     * No goggles: the pilot's eyes turn to the drone (DVD 08.12.2026). Viewpoint's way round -
+     * yaw grows towards the game's +y, the game's y is south - so a drone to the south of an
+     * eye looking east is a quarter turn the positive way, one above is a positive pitch, and
+     * the turn is always the short way round.
+     */
+    private static void eyesFollowTheDrone() {
+        double[] south = Drone.lookGap(0, 0, 0, 0, 0, 0, 10, 0);
+        check("a drone to the south of an eye looking east is +90: " + south[0], Math.abs(south[0] - 90) < 1e-6);
+        double[] up = Drone.lookGap(0, 0, 0, 0, 0, 10, 0, 10 / Drone.LEVEL_M);
+        check("one 10 m out and 10 m up is 45 degrees up: " + up[1], Math.abs(up[1] - 45) < 1e-6 && Math.abs(up[0]) < 1e-6);
+        double[] round = Drone.lookGap(0, 0, 0, 170, 0, -10, -1, 0);
+        check("looking at 170, a drone at -174 is 16 further, not 344 back: " + round[0], Math.abs(round[0] - 15.71) < 0.1);
+        double[] there = Drone.lookGap(5, 5, 0, 30, -10, 5 + 10 * Math.cos(Math.toRadians(30)), 5 + 10 * Math.sin(Math.toRadians(30)), 0);
+        check("already looking at it, nothing to turn: " + there[0] + " " + there[1], Math.abs(there[0]) < 1e-6 && Math.abs(there[1] - 10) < 1e-6);
+        check("in the pilot's hands there is no direction", Drone.lookGap(0, 0, 0, 0, 0, 0.1, 0.1, 0) == null);
+    }
+
 
     private static void cameraMotionSitsOutTheFlight() {
         String fake = FakeBodycam.class.getName();

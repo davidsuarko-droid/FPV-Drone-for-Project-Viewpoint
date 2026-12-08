@@ -145,7 +145,7 @@ function ISVFPVPilot:animEvent(event)
     if event == "FPV_goggles_closed" then
         goggles(self.character, true)
         if self.launch and LAUNCH[self.launch.kind] and LAUNCH[self.launch.kind].onGoggles then self:letGo() end
-        pcall(function() VFPVDroneJ.eyes(true) end)
+        if not self.bare then pcall(function() VFPVDroneJ.eyes(true) end) end
     elseif event == "FPV_goggles_open" then goggles(self.character, false)
     elseif event == "FPV_radio_in_hands" then radio(self.character, true)
     elseif event == "FPV_radio_on_strap" then radio(self.character, false)
@@ -163,7 +163,7 @@ function ISVFPVPilot:update()
         self:onPart()
     elseif self.part == "on" and now >= self.until_ then
         if self.launch then self:letGo() end
-        pcall(function() VFPVDroneJ.eyes(true) end)
+        if not self.bare then pcall(function() VFPVDroneJ.eyes(true) end) end
         -- Whatever the events did or did not do, from here on it is worn down and held.
         goggles(self.character, true)
         radio(self.character, true)
@@ -245,11 +245,16 @@ end
 --- Goggles on first, if there are any: the view goes to the drone when they are down.
 local GOGGLES_MS = 900
 
---- What is missing to fly, as a UI key, or nil: goggles on and a controller on (DVD 27.11.2026).
+--- What is missing to fly, as a UI key, or nil: a controller on (DVD 27.11.2026). The goggles are
+--- not: without them the drone flies seen from outside (DVD 08.12.2026), see VFPVWear.bare.
 function VFPVWear.missing(p)
-    if not (VFPVWear.worn(p, "Base.VFPVGoggles") or VFPVWear.worn(p, "Base.VFPVGogglesDown")) then return "UI_VFPV_NeedGoggles" end
     if not (VFPVWear.worn(p, "Base.VFPVController") or VFPVWear.worn(p, "Base.VFPVControllerHeld")) then return "UI_VFPV_NeedController" end
     return nil
+end
+
+--- No goggles on: the picture stays the pilot's own, with no OSD, and their eyes follow the drone.
+function VFPVWear.bare(p)
+    return not (VFPVWear.worn(p, "Base.VFPVGoggles") or VFPVWear.worn(p, "Base.VFPVGogglesDown"))
 end
 
 function VFPVWear.out(go, how)
@@ -277,6 +282,8 @@ function VFPVWear.out(go, how)
         ISTimedActionQueue.clear(p)
         ISTimedActionQueue.add(VFPVWear.action)
     end
+    VFPVWear.action.bare = VFPVWear.bare(p)
+    if VFPVWear.action.bare then pcall(function() VFPVDroneJ.eyes(false) end) end
     -- With a launch to play first, the clip says when it goes (ISVFPVPilot:letGo); a long way off,
     -- so the timer below is only the last word if the action never got to run.
     local l = how and LAUNCH[how.kind]

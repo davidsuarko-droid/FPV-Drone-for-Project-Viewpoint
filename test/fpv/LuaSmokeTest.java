@@ -351,14 +351,20 @@ public final class LuaSmokeTest {
                 + "__down = VFPVWear.worn(p, 'Base.VFPVGogglesDown') and 1 or 0 "
                 + "__flying = true now = 5000 a:update() a:update() __flying = false a:update() now = 9000 a:update() "
                 + "a:perform() __up = (VFPVWear.worn(p, 'Base.VFPVGoggles') and VFPVWear.worn(p, 'Base.VFPVController')) and 1 or 0 "
+                + "local eyesWas, animsA, doneA = VFPVDroneJ.eyes, __anims, __completed local seen = {} VFPVDroneJ.eyes = function(on) seen[#seen + 1] = tostring(on) end "
+                + "worn = { thing('Base.VFPVController') } VFPVWear.action = nil now = 10000 VFPVWear.out(function() end) "
+                + "local b = __queued b:start() b:animEvent('FPV_goggles_closed') __flying = true now = 15000 b:update() b:update() "
+                + "__seeing = table.concat(seen, ' ') __flying = false now = 20000 b:update() b:perform() VFPVDroneJ.eyes, __anims, __completed = eyesWas, animsA, doneA "
                 + "worn = {} __bare = 0 p.setHaloNote = function(_, t) __note = t end VFPVWear.out(function() __bare = __bare + 1 end) "
                 + "instanceItem, getPlayer, getTimestampMs = made, player, clock", "goggles");
-        check("with goggles on, the drone waits for them; with none it does not go at all, and says so",
-                is("__before", 0) && is("__bare", 0) && "UI_VFPV_NeedGoggles".equals(rawget.invoke(env, "__note")));
+        check("with goggles on, the drone waits for them; with no controller it does not go at all, and says so",
+                is("__before", 0) && is("__bare", 0) && "UI_VFPV_NeedController".equals(rawget.invoke(env, "__note")));
+        check("without goggles it flies seen from outside: the drone's eyes stay shut all the way: " + rawget.invoke(env, "__seeing"),
+                "false".equals(rawget.invoke(env, "__seeing")));
         check("down they go, and up again with the transmitter on its strap", is("__down", 1) && is("__up", 1));
         // How it leaves the pilot (DVD 27.11.2026): the clip first, and up on its event, once.
         run("local p = { getModData = function() return {} end, getWornItems = function() return { size = function() return 0 end } end } "
-                + "local was, player = VFPVWear.missing, getPlayer VFPVWear.missing = function() return nil end getPlayer = function() return p end "
+                + "local was, player = VFPVWear.missing, getPlayer VFPVWear.missing = function() return nil end local bareWas = VFPVWear.bare VFPVWear.bare = function() return false end getPlayer = function() return p end "
                 + "local now = 1000 local clock = getTimestampMs getTimestampMs = function() return now end "
                 + "local animsWas = __anims VFPVWear.action = nil __anims = '' local went = 0 "
                 + "local eyes = true local eyesWas = VFPVDroneJ.eyes VFPVDroneJ.eyes = function(on) eyes = on end "
@@ -374,7 +380,7 @@ public final class LuaSmokeTest {
                 + "VFPVWear.out(function() went = went + 1 end, { kind = 'place5', side = 'R' }) a = __queued a:start() a:stop() "
                 + "now = 30000 for _, h in ipairs(__handlers) do if h.name == 'OnTick' then pcall(h.fn) end end "
                 + "local stopped = went == 0 "
-                + "local after = __anims VFPVWear.action = nil VFPVWear.missing, getPlayer, getTimestampMs = was, player, clock __anims = animsWas "
+                + "local after = __anims VFPVWear.action = nil VFPVWear.missing, getPlayer, getTimestampMs = was, player, clock VFPVWear.bare = bareWas __anims = animsWas "
                 + "__launch = (thrown and once and flying and placed and stopped) and 1 or 0 "
                 + "if __launch == 0 then print('launch:', thrown, once, flying, placed, stopped, after) end", "launch");
         check("a whoop goes up off the palm as the goggles come down and a 5\" is put down first and the picture waits for the goggles, once, even pressed twice, not at all if stopped",
@@ -384,7 +390,7 @@ public final class LuaSmokeTest {
         // In again while the goggles are still coming off (DVD 08.12.2026: pressed again and again, the
         // drone flew and the pilot stood with empty hands): the same pose turns round, and lasts.
         run("local p = { getModData = function() return {} end, getWornItems = function() return { size = function() return 0 end } end } "
-                + "local was, player = VFPVWear.missing, getPlayer VFPVWear.missing = function() return nil end getPlayer = function() return p end "
+                + "local was, player = VFPVWear.missing, getPlayer VFPVWear.missing = function() return nil end local bareWas = VFPVWear.bare VFPVWear.bare = function() return false end getPlayer = function() return p end "
                 + "local now = 1000 local clock = getTimestampMs getTimestampMs = function() return now end "
                 + "local animsWas, doneWas, flewWas = __anims, __completed, __flying "
                 + "VFPVWear.action = nil __anims = '' __completed = 0 "
@@ -394,7 +400,7 @@ public final class LuaSmokeTest {
                 + "now = 5000 __queued = nil VFPVWear.out(function() end) local same = __queued == nil and VFPVWear.action == a "
                 + "now = 7500 __flying = true a:update() now = 9000 a:update() a:update() "
                 + "__back = (same and a.part == 'flying' and __completed == 0) and 1 or 0 __backAnims = __anims "
-                + "VFPVWear.action = nil VFPVWear.missing, getPlayer, getTimestampMs = was, player, clock "
+                + "VFPVWear.action = nil VFPVWear.missing, getPlayer, getTimestampMs = was, player, clock VFPVWear.bare = bareWas "
                 + "__anims, __completed, __flying = animsWas, doneWas, flewWas", "back in");
         check("in again while the goggles come off: the same pose puts them back on and flies, it does not run out: "
                 + rawget.invoke(env, "__backAnims"),

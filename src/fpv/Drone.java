@@ -2073,6 +2073,7 @@ public final class Drone {
             // Whether Viewpoint is looking out of the drone yet: the claim is held a few frames
             // before the view has gone over, and in those frames it was the pilot from behind.
             firstPerson = state.mode() == ViewMode.FIRST_PERSON;
+            if (!eyesOn && !watch) keepInSight(state);
             // The sticks fly the drone and nothing else while it is up.
             if (radio.connected()) GamePad.mute(true);
 
@@ -2403,6 +2404,7 @@ public final class Drone {
     private static final long[] easedAt = new long[4];
 
     static final int EASE_WALLS = 0;
+    static final int EASE_EYES = 1;
 
     private static double easing(int who, double seconds) {
         long now = System.nanoTime();
@@ -2884,6 +2886,41 @@ public final class Drone {
     /** Viewpoint's view is first person this frame: see onFrame. */
     private static volatile boolean firstPerson;
     static void eyes(boolean on) { eyesOn = on; }
+
+    /**
+     * Flying without the goggles, the pilot's own eyes keep the drone in the middle of the
+     * picture (DVD 08.12.2026: both hands are on the radio, the mouse cannot follow it too).
+     * Viewpoint's look is turned by the gap, a fifth of a second to close it, so the view swings
+     * after the drone the way a head does and the mouse can still be used against it.
+     */
+    private static void keepInSight(ViewState state) {
+        try {
+            var e = state.eye();
+            double[] gap = lookGap(e.x(), e.y(), e.z(), e.yaw(), e.pitch(),
+                    homeX + quad.pos[0], homeY - quad.pos[1], homeZ + quad.pos[2] / LEVEL_M);
+            if (gap == null) return;
+            double k = easing(EASE_EYES, 0.2);
+            ctx.camera().look().turn(gap[0] * k, gap[1] * k);
+        } catch (Throwable t) {
+            Main.warn("keep in sight: " + t);
+        }
+    }
+
+    /**
+     * How far to turn from where the eyes look to look at a point: {yaw, pitch} in degrees,
+     * Viewpoint's way round (yaw grows towards the game's +y, pitch up). Positions are the
+     * game's: squares east and south, and levels. Null closer than half a metre, where there is
+     * no direction to look in.
+     */
+    static double[] lookGap(double ex, double ey, double ez, double yaw, double pitch,
+                            double tx, double ty, double tz) {
+        double dx = tx - ex, dy = ty - ey, dz = (tz - ez) * LEVEL_M;
+        double flat = Math.hypot(dx, dy);
+        if (Math.hypot(flat, dz) < 0.5) return null;
+        double turn = Math.toDegrees(Math.atan2(dy, dx)) - yaw;
+        turn = ((turn % 360) + 540) % 360 - 180;
+        return new double[]{ turn, Math.toDegrees(Math.atan2(dz, flat)) - pitch };
+    }
 
     /** The bench's view from outside: the camera stays the player's and the drone is looked at. */
     static void watch(boolean on) { watch = on; }
