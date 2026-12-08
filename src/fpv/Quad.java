@@ -19,6 +19,7 @@ package fpv;
 
 /**
  * Rigid-body quadcopter. Pure maths, no game imports, so QuadTest runs it standalone.
+ * What each effect is, why it is here and where its numbers come from: docs/physics.md.
  *
  * Units: SI. Frame ENU, right handed: X east, Y north, Z up (the game's y axis points south,
  * so Drone flips it at the boundary). Body: x forward, y right, z up; thrust along body +z.
