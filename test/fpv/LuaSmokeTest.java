@@ -197,7 +197,14 @@ public final class LuaSmokeTest {
                 + "__noise = (got and #got == 14 and got[2] == 10 and got[3] == 20 and got[4] == 1 and got[5] == 46 "
                 + "and got[7] == false and got[14] == true) and 1 or 0 "
                 + "__plainNoise = 0 local add = addSound addSound = function() __plainNoise = __plainNoise + 1 end "
-                + "VFPVDrone.motorNoise(0, 0, 0, 50) addSound = add", "motor noise");
+                + "VFPVDrone.motorNoise(0, 0, 0, 50) addSound = add "
+                + "local was = VFPVDrone.flownAs VFPVDrone.flownAs = 'UI_VFPV_BuildWhoop' "
+                + "getWorldSoundManager = function() return { addSound = function(_, ...) got = { ... } end } end "
+                + "VFPVDrone.motorNoise(0, 0, 0, 50) __whoopNoise = got[5] "
+                + "VFPVDrone.motorNoise(0, 0, 0, 100) __whoopFull = got[5] "
+                + "getWorldSoundManager = nil VFPVDrone.flownAs = was", "motor noise");
+        check("a whoop is the lure: 40 squares at a hover, 60 flat out",
+                is("__whoopNoise", 40) && is("__whoopFull", 60));
         check("full throttle is heard 46 squares off, and animals are told", is("__noise", 1));
         check("without the game's sound manager zombies still hear it", is("__plainNoise", 1));
         run("local kb, isk, keys = Keyboard, isKeyDown, VFPVDroneJ.keys "

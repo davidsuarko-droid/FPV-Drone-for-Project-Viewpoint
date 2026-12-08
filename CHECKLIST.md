@@ -105,7 +105,7 @@
 | З1 | Моторы 5": не заикается, тон за оборотами, идёт от дрона | ❔ | `VFPV_Sound.lua#seen` `fpv_motor.wav` «each drone has its own motors» |
 | З2 | Стекло звучит всегда | 🔧 | `VFPV_Sound.lua#glass` |
 | З3 | Удар — треск помех в очках, звук самой игры | 🔧 | `VFPV_Sound.lua#bang` |
-| З4 | Зомби слышат моторы, громче газ — дальше | ❔ | `VFPV_OSD.lua#motorNoise` «full throttle is heard 46 squares off» |
+| З4 | Зомби слышат моторы, громче газ — дальше; тинивуп — приманка: 40 клеток на висении, 60 на полном (5" — до 46) | 🔧 08.12 тинивуп громче | `VFPV_OSD.lua#motorNoise` «full throttle is heard 46 squares off» «a whoop is the lure» |
 | З5 | Чужой дрон слышен на сервере | ❔ | `VFPV_Net.lua#mine` `VFPV_Net_Server.lua` «and over the wire too» |
 | З6 | Животные убегают от моторов; дикие слышат втрое дальше, домашние тоже пугаются | ❔ | `VFPV_OSD.lua#motorNoise` «and animals are told» «that tells animals is still the one» |
 | З7 | Зомби вдали от персонажа в кадре дрона: двигаются ровно, не рывками «в 10 раз быстрее», не исчезают | 🔧 27.11: бегали рывками и пропадали — игра считала их невидимыми для персонажа; теперь вокруг дрона они видимы | `Sight.java#alpha` `Drone.java#nearDrone` «a zombie under the drone is in its picture» «updateAlpha(IFF)» |

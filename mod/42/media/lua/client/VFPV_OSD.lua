@@ -2177,8 +2177,11 @@ end
 --- Five motors' worth of noise, as far as the throttle says: zombies come to it, animals run from it.
 --- The plain addSound is heard by zombies only. The game's longest one has "it stresses animals" as
 --- its last word; the rest of it is what addSound itself passes. Wild ones hear it three times as far.
+--- A whoop is the lure (DVD 08.12.2026): forty squares at a hover, sixty flat out - enough to walk a
+--- crowd off the house, not enough to call the town. A 5" is still six to forty six.
 function VFPVDrone.motorNoise(x, y, level, thr)
-    local radius = math.floor(6 + 40 * thr / 100)
+    local whoop = VFPVDrone.flownAs == "UI_VFPV_BuildWhoop"
+    local radius = math.floor((whoop and 20 or 6) + 40 * thr / 100)
     x, y, level = math.floor(x), math.floor(y), math.floor(level)
     local ok = pcall(function()
         -- From nobody: the sound is the drone's, not the pilot's. Put on the pilot it went with
