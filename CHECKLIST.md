@@ -22,7 +22,7 @@
 | П3 | Сальто и бочка доводятся, картинка у вертикали не рвётся | ✅ 23.11 `cf39ffd` | `Quad.java#updatePose` «crossing it, the view creeps round» |
 | П4 | Arm тумблером, один щелчок — одно включение; выключил — моторы стоят сразу | ✅ 25.11 `d79115b` | `Drone.java#arm` `Drone.java#setArmed` `Drone.java#sticks` «no current the frame after a disarm» |
 | П5 | Arm газом вниз, полсекунды, если тумблера нет | 🔧 | `Drone.java#armOnThrottleDown` |
-| П6 | Режимы acro и angle тумблером (3D убран со страницы настроек); angle сам выравнивается | ❔ | `Drone.java#modeSwitch` «and levels off when the stick is let go» «a button never asks for 3D» |
+| П6 | Режимы acro и angle тумблером (3D убран со страницы настроек); angle сам выравнивается | 🔧 08.12: у 5" наклон в angle слабый (DVD, RadioMaster) — предел 55° → 70° | `Drone.java#modeSwitch` «and levels off when the stick is let go» «a button never asks for 3D» |
 | П7 | Моторы по отдельности: при roll вправо работает левая пара | ✅ 25.11 `d79115b` | `Quad.java#sub` «rolling right, the left pair works harder» |
 | П8 | Ветер сносит, направление из игры; в помещении ветра нет | 🔧 27.11: вдвое слабее (0.4 от погоды, не больше 5 м/с) | `Drone.java#applyWind` `VFPV_OSD.lua#pushWind` «a drone left alone drifts with the wind» |
 | П9 | У земли подпирает, при быстром снижении трясёт | ✅ 27.11 `62fe9e3` | «ground effect holds it up near the floor» «propwash shakes it on a fast drop» |
