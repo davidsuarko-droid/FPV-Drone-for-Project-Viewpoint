@@ -271,7 +271,8 @@ public final class Fisheye {
      * The camera and the radio, worked out from what an analogue feed is (DVD 08.12.2026: "смотри
      * реальные референсы"). The camera sends composite video - brightness with the colour on a
      * subcarrier, and a sync pulse before every line - and the transmitter sends that as FM. So:
-     *   - colour is softer than brightness and comes a touch late; the camera sharpens edges;
+     *   - the picture is soft, softer along a line than down it; colour softer still and a touch
+     *     late; the camera's sharpening leaves a faint halo round an edge;
      *   - a small sensor has grain in the dark, rolls its highlights off, glows round a light and
      *     takes a moment to follow the light (uExpo, from Exposure);
      *   - a weak link is FM noise: short white and black streaks along the lines, colour blotches,
@@ -324,6 +325,7 @@ public final class Fisheye {
             "    return t / (uLens.w * vec2(1.0, uLens.x)) * 0.5 + 0.5;",
             "}",
             "vec3 pic(vec2 s) { return textureLod(uPic, s, 0.0).rgb; }",
+            "float lum(vec2 s) { return dot(pic(s), LUMA); }",
             "",
             "void main() {",
             "    if (uRes.x < 16.0 || uRes.y < 16.0) { colour = vec4(pic(vUv), 1.0); return; }",
@@ -350,12 +352,19 @@ public final class Fisheye {
             "        shift += (hash(vec2(tear, field + 3.0)) - 0.35) * 70.0;",
             "    vec2 s = lens(vUv + vec2(shift * px / uRes.x, 0.0));",
             "",
-            "    // 2. The camera's signal: brightness with a thin edge halo, colour softer and late.",
-            "    vec2 dx = vec2(px / uRes.x, 0.0);",
+            "    // 2. The camera's signal. Brightness is soft (DVD 08.12.2026: \"слегка размытость, как в",
+            "    // аналоговой камере\"): some 600 lines across, less than the screen has, and softer",
+            "    // along the line than down it - with the faint halo the camera's own sharpening leaves",
+            "    // round an edge. Colour softer still, and late.",
+            "    vec2 dx = vec2(px / uRes.x, 0.0), dy = vec2(0.0, px / uRes.y);",
             "    vec3 c0 = pic(s);",
             "    float y0 = dot(c0, LUMA);",
-            "    float yb = (dot(pic(s - 1.5 * dx), LUMA) + dot(pic(s + 1.5 * dx), LUMA)) * 0.5;",
-            "    float Y = y0 + (y0 - yb) * 0.3 * on;",
+            "    float h1 = (lum(s - 1.2 * dx) + lum(s + 1.2 * dx)) * 0.5;",
+            "    float h2 = (lum(s - 2.6 * dx) + lum(s + 2.6 * dx)) * 0.5;",
+            "    float v1 = (lum(s - dy) + lum(s + dy)) * 0.5;",
+            "    float soft = 0.34 * y0 + 0.34 * h1 + 0.16 * h2 + 0.16 * v1;",
+            "    float wide = (lum(s - 4.5 * dx) + lum(s + 4.5 * dx)) * 0.5;",
+            "    float Y = mix(y0, soft + (soft - wide) * 0.22, on);",
             "    vec3 ch = mix(c0, pic(s + 2.5 * dx) * 0.5 + (pic(s - 2.0 * dx) + pic(s + 7.0 * dx)) * 0.25, 0.7 * on);",
             "    float I = dot(ch, vec3(0.596, -0.274, -0.322));",
             "    float Q = dot(ch, vec3(0.211, -0.523, 0.312));",
