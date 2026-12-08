@@ -40,6 +40,7 @@ public final class QuadTest {
         wallsAreOnTheEdges();
         realQuadBehaviour();
         rotorDragSlowsDrift();
+        itsOwnAir();
         yawIsTheWeakAxis();
         theFourMotorsShareTheWork();
         theMotorsSitWhereTheySay();
@@ -1523,6 +1524,85 @@ public final class QuadTest {
         check("Space climbs at " + Assist.CLIMB + " m/s: " + r(climb.vel[2]), Math.abs(climb.vel[2] - Assist.CLIMB) < 0.5);
         for (double t = 0; t < 3; t += 1 / 60.0) { c.fly(climb, 0, 0, -1, 1 / 60.0); climb.step(1 / 60.0); }
         check("and C comes down as fast: " + r(climb.vel[2]), Math.abs(climb.vel[2] + Assist.CLIMB) < 0.5);
+    }
+
+    /**
+     * Its own air (DVD 08.12.2026: "врезаться в свой же воздух"): the vortex ring on a punch out
+     * of a dive, gone when flying out sideways or dropping on idle; the wake left behind; the
+     * ceiling pulling it up; the ground's reach going with the size of the propeller.
+     */
+    private static void itsOwnAir() {
+        double hover = hoverThrottle();
+        Quad punch = fresh();
+        punch.vel[2] = -6;
+        punch.throttle = 0.6;
+        double ring = 0;
+        for (int i = 0; i < 30; i++) { punch.step(1 / 60.0); ring = Math.max(ring, punch.wash()); }
+        Quad idle = fresh();
+        idle.vel[2] = -6;
+        idle.throttle = 0;
+        double clean = 0;
+        for (int i = 0; i < 30; i++) { idle.step(1 / 60.0); clean = Math.max(clean, idle.wash()); }
+        Quad out = fresh();
+        out.vel[2] = -6;
+        out.vel[0] = 12;
+        out.throttle = 0.6;
+        double away = 0;
+        for (int i = 0; i < 30; i++) { out.step(1 / 60.0); away = Math.max(away, out.wash()); }
+        check("punching out of a 6 m/s drop rings it (" + r(ring) + "), a drop on idle does not (" + r(clean)
+                + "), nor flying out forward at 12 m/s (" + r(away) + ")", ring > 0.5 && clean < 0.1 && away < 0.1);
+        Quad kept = fresh();
+        kept.vrsLoss = 0;
+        kept.vel[2] = -6;
+        kept.throttle = 0.6;
+        for (int i = 0; i < 30; i++) kept.step(1 / 60.0);
+        check("and in the ring it sags: " + r(punch.vel[2]) + " against " + r(kept.vel[2]) + " m/s without",
+                punch.vel[2] < kept.vel[2] - 0.2);
+
+        // Hanging still it leaves its air sinking below; dropped a metre and a half into it, it
+        // sinks faster than a quad in clean air, and is shaken.
+        Quad hung = fresh();
+        Quad clear = fresh();
+        clear.wakeLife = 0;
+        double dirt = 0;
+        for (Quad q : new Quad[] { hung, clear }) {
+            q.throttle = hover;
+            run(q, 1.5);
+            q.pos[2] -= 1.5;
+            q.vel[0] = q.vel[1] = q.vel[2] = 0;
+            for (int i = 0; i < 12; i++) { q.step(1 / 60.0); if (q == hung) dirt = Math.max(dirt, q.wakeDirt()); }
+        }
+        check("dropped into the air it left, it loses lift: " + r(hung.vel[2]) + " against " + r(clear.vel[2])
+                + " m/s, churn " + r(dirt) + " m/s", hung.vel[2] < clear.vel[2] - 0.15 && dirt > 1);
+
+        // Under a ceiling it is sucked up.
+        Quad roofed = fresh();
+        roofed.overhead = 0.13;
+        roofed.throttle = hover;
+        run(roofed, 0.5);
+        Quad open = fresh();
+        open.throttle = hover;
+        run(open, 0.5);
+        check("a ceiling close above pulls it up: " + r(roofed.vel[2]) + " against " + r(open.vel[2]) + " m/s",
+                roofed.vel[2] > open.vel[2] + 0.05);
+
+        // The cushion reaches 2.4 propeller radii: a five inch feels the floor 10 cm under, a
+        // 30 g whoop does not.
+        double[] gain = new double[2];
+        for (int w = 0; w < 2; w++) {
+            double[] v = new double[2];
+            for (int g = 0; g < 2; g++) {
+                Quad q = fresh();
+                if (w == 1) q.mass = 0.03;
+                q.throttle = 0.4;
+                q.clearance = g == 0 ? 0.10 : Double.POSITIVE_INFINITY;
+                run(q, 0.3);
+                v[g] = q.vel[2];
+            }
+            gain[w] = v[0] - v[1];
+        }
+        check("the floor 10 cm under holds up a five inch (" + r(gain[0]) + " m/s) and not a whoop (" + r(gain[1]) + ")",
+                gain[0] > 0.1 && Math.abs(gain[1]) < 0.02);
     }
 
     private static Quad fresh() {

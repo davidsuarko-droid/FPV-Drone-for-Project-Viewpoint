@@ -2465,6 +2465,7 @@ public final class Drone {
             // this did - dropped an invisible slab under the drone the moment it flew out of
             // the loaded squares, and it crashed into thin air.
             quad.clearance = Double.POSITIVE_INFINITY;
+            quad.overhead = Double.POSITIVE_INFINITY;
             onGround = false;                  // nothing out here to be on
             if (!crashed) status = quad.armed ? (quad.angleMode ? "angle" : "acro") : "falling";
             // Out here there is no floor, but there are still walls, and the drone is still
@@ -2571,6 +2572,7 @@ public final class Drone {
             if (quad.vel[2] > 0) quad.vel[2] = 0;
             quad.vel[0] *= 0.97; quad.vel[1] *= 0.97;
         }
+        quad.overhead = ceilingM < 9000 ? ceilingM - altM : Double.POSITIVE_INFINITY;   // it sucks up under one
 
         // What the facts mean at the height the drone is at this instant.
         ruleOnWhatWasSeen();

@@ -52,12 +52,32 @@ public final class Quad {
     public double groundEffect = 0.18;
     /** Shakiness when dropping through the quad's own wake. */
     public double propwash = 0.45;
+    /** Lift lost in the vortex ring, 0..1: up to a fifth on a real quad (Veismann, Caltech). */
+    public double vrsLoss = 0.2;
 
-    /** How far the ground's cushion reaches, metres: about a rotor's width. */
-    public static final double GROUND_REACH = 0.15;
+    /** How long the air the quad has thrown down keeps moving, as a share of what physics says. */
+    public double wakeLife = 1.0;
 
     /** Height above whatever is below, in metres; Drone keeps it fed. Infinite means open air. */
     public double clearance = Double.POSITIVE_INFINITY;
+    /** Room up to the ceiling from the centre, metres; Drone keeps it fed. Infinite outdoors. */
+    public double overhead = Double.POSITIVE_INFINITY;
+
+    // ---- the air the quad has thrown down (DVD 08.12.2026: "дрон же режет воздух и создает
+    // такую типо линию и еще мы можем врезаться в свой же воздух"). Puffs of moving air left
+    // behind along the way: each sinks, drifts with the wind, spreads and slows, and a quad
+    // flying back through one loses lift and is shaken.
+    private static final int PUFFS = 128;
+    private static final double RHO = 1.225;            // kg/m^3, air
+    private final double[] puffAt = new double[3 * PUFFS], puffGo = new double[3 * PUFFS];
+    private final double[] puffR = new double[PUFFS], puffAge = new double[PUFFS], puffV0 = new double[PUFFS];
+    { java.util.Arrays.fill(puffAge, 99); }
+    private int puffNext;
+    private double puffWait;                            // seconds since the last puff
+    private final double[] puffLast = new double[3];    // where the last one was left
+    private final double[] wakeAir = new double[3];     // what the old air is doing where the quad is
+    private double wakeDirt;                            // m/s of churn in it
+    private double washT;                               // the lift coming and going in churned air
 
     private double thrustNow;           // the thrust the motors are actually making
     /** What each of the four motors is being asked for, 0 to 1. Front right first, going round. */
@@ -214,6 +234,11 @@ public final class Quad {
         mah = 0;
         thrustNow = 0;
         wash = 0;
+        washT = 0;
+        wakeDirt = 0;
+        java.util.Arrays.fill(wakeAir, 0);
+        java.util.Arrays.fill(puffAge, 99);
+        puffWait = 99;
         struck = 0;
         washP = 0;
         washQ = 0;
@@ -229,6 +254,7 @@ public final class Quad {
         wet = 0;
         misfire = 0;
         clearance = Double.POSITIVE_INFINITY;
+        overhead = Double.POSITIVE_INFINITY;
         for (int i = 0; i < 4; i++) { motor[i] = 0; motorC[i] = ambientC; }
     }
 
@@ -279,9 +305,98 @@ public final class Quad {
         if (dt > 0.25) dt = 0.25;                 // a stall must not teleport the drone
         int n = (int) Math.ceil(dt / 0.002);
         double h = dt / n;
+        wake(dt);
         for (int i = 0; i < n; i++) sub(h);
         updatePose(dt);
     }
+
+    /**
+     * Propeller radius, metres, from the weight: a 650 g five inch has 63.5 mm, and props grow
+     * as the cube root of what they lift (a 30 g whoop about 23 mm). No spec key for it.
+     */
+    double rotorR() { return 0.0635 * Math.cbrt(Math.max(0.01, mass) / 0.65); }
+
+    /** How fast four discs push the air down to make this thrust, hanging still: momentum theory. */
+    double inducedV(double thrust) {
+        double r = rotorR();
+        return Math.sqrt(Math.max(0, thrust) / (8 * RHO * Math.PI * r * r));
+    }
+
+    /**
+     * Once a frame: leave a puff of the air just pushed down, age the old ones, and add up what
+     * those the quad is in are doing. A puff is not looked at in its first quarter second - that
+     * air is still the quad's own stream, which the vortex ring in sub() already covers.
+     *
+     * Numbers (the research of 08.12.2026): the air leaves at the induced speed, 7 m/s for a five
+     * inch hanging still and less the faster it flies (Glauert); it slows with a time of 68 rotor
+     * radii over that speed, 0.6 s, and sooner in turbulent wind; it spreads at 0.08 of its speed.
+     * ponytail: a fixed ring of 128, the oldest overwritten; at 20 m/s that is two seconds of
+     * line, about as long as a real wake keeps its shape.
+     */
+    private void wake(double dt) {
+        double r = rotorR();
+        double hoverV = inducedV((mass + loadKg) * G);
+        double meanSpeed = Math.hypot(windMean[0], windMean[1]);
+        double tau = wakeLife * 68 * r / Math.max(0.5, hoverV) / (1 + turbulence * Math.min(1, meanSpeed / 4.0));
+        double fade = Math.exp(-dt / Math.max(0.05, tau));
+
+        double[] up = bodyAxis(2);
+        puffWait += dt;
+        double moved = Math.sqrt(sq(pos[0] - puffLast[0]) + sq(pos[1] - puffLast[1]) + sq(pos[2] - puffLast[2]));
+        if (armed && thrustNow > 0.15 * (mass + loadKg) * G && (puffWait >= 0.05 || moved > 1.5 * r)) {
+            double ax = wind[0] - vel[0], ay = wind[1] - vel[1], az = wind[2] - vel[2];
+            double along = ax * up[0] + ay * up[1] + az * up[2];
+            double side2 = Math.max(0, ax * ax + ay * ay + az * az - along * along);
+            double vh = inducedV(thrustNow);
+            double vi = Math.sqrt(Math.max(0, (-side2 + Math.sqrt(side2 * side2 + 4 * sq(sq(vh)))) / 2));
+            int k = puffNext;
+            puffNext = (puffNext + 1) % PUFFS;
+            for (int i = 0; i < 3; i++) {
+                puffAt[3 * k + i] = pos[i] - up[i] * 0.08;
+                puffGo[3 * k + i] = -up[i] * vi;
+                puffLast[i] = pos[i];
+            }
+            puffR[k] = 2.7 * r;
+            puffAge[k] = 0;
+            puffV0[k] = vi;
+            puffWait = 0;
+        }
+
+        wakeAir[0] = wakeAir[1] = wakeAir[2] = 0;
+        wakeDirt = 0;
+        for (int k = 0; k < PUFFS; k++) {
+            if (puffAge[k] > 3) continue;
+            puffAge[k] += dt;
+            double speed = 0;
+            for (int i = 0; i < 3; i++) {
+                puffGo[3 * k + i] *= fade;
+                puffAt[3 * k + i] += (wind[i] + puffGo[3 * k + i]) * dt;
+                speed += sq(puffGo[3 * k + i]);
+            }
+            speed = Math.sqrt(speed);
+            puffR[k] += (0.08 * speed + 0.05) * dt;
+            if (puffAge[k] < 0.25) continue;
+            double d2 = sq(pos[0] - puffAt[3 * k]) + sq(pos[1] - puffAt[3 * k + 1]) + sq(pos[2] - puffAt[3 * k + 2]);
+            double r2 = sq(puffR[k]);
+            if (d2 >= r2) continue;
+            double in = sq(1 - d2 / r2);
+            for (int i = 0; i < 3; i++) wakeAir[i] += in * puffGo[3 * k + i];
+            // The mean flow dies first; the churn it leaves behind lasts a while longer.
+            wakeDirt += in * (speed + 0.25 * puffV0[k] * Math.exp(-puffAge[k] / (2.5 * tau)));
+        }
+    }
+
+    private static double sq(double v) { return v * v; }
+
+    private static double smooth(double a, double b, double v) {
+        double t = Math.max(0, Math.min(1, (v - a) / (b - a)));
+        return t * t * (3 - 2 * t);
+    }
+
+    /** For the tests: how hard the old air is churning where the quad is, m/s. */
+    double wakeDirt() { return wakeDirt; }
+    /** For the tests: how churned the air through the discs is, 0..1. */
+    double wash() { return wash; }
 
     /** Centre to the rim of a propeller, and how far over the centre its disc stands. */
     private static final double RIM = 0.11 + 0.0635, RIM_UP = 0.016;
@@ -409,8 +524,9 @@ public final class Quad {
         // Dropping through its own wake shakes a quad about: this is propwash. It is kept out of
         // the rate the loop is holding, because what you see is what the loop has not caught yet.
         double shake = Math.toRadians(40) * wash * propwash;
-        washP += (noise.nextGaussian() * shake - washP) * Math.min(1, dt / 0.07);
-        washQ += (noise.nextGaussian() * shake - washQ) * Math.min(1, dt / 0.07);
+        // A shiver of five to ten a second, the part of the real 20-80 Hz a screen can show.
+        washP += (noise.nextGaussian() * shake - washP) * Math.min(1, dt / 0.03);
+        washQ += (noise.nextGaussian() * shake - washQ) * Math.min(1, dt / 0.03);
 
         // ---- attitude: qdot = 0.5 * q times omega
         double p = rate[0] + washP, qq = rate[1] + washQ, r = rate[2];
@@ -579,17 +695,44 @@ public final class Quad {
         // Close to the ground the air it pushes down comes back: a quad floats on landing.
         // Ground effect reaches about one rotor across, not half a metre: a five inch prop is
         // 13 cm, and the cushion is gone by the time the quad is knee high. The old reach made
-        // it float where a real one would already be falling.
-        if (clearance < GROUND_REACH && clearance >= 0) {
-            force *= 1 + groundEffect * (1 - clearance / GROUND_REACH);
+        // it float where a real one would already be falling. The reach goes with the propeller:
+        // 2.4 radii, 15 cm on a five inch and 5 on a whoop, which floated a hand high before.
+        double rotor = rotorR();
+        double reach = 2.4 * rotor;
+        if (clearance < reach && clearance >= 0) {
+            force *= 1 + groundEffect * (1 - clearance / reach);
+        }
+        // And close under a ceiling the air cannot get in above the discs: the quad is sucked
+        // up. Sanchez-Cuevas' fit, T/T0 = 1 / (1 - (R / (z + 0.0378))^2 / 6.924): +3 % at 10 cm
+        // on a five inch, +8 % at 5, and it grows as it closes, so it pulls the quad in.
+        if (overhead < 0.5 && overhead >= 0) {
+            double z = Math.max(0.005, overhead - RIM_UP);
+            force *= 1 / Math.max(0.6, 1 - sq(rotor / (z + 0.0378)) / 6.924);
         }
 
-        // Falling into its own wake: builds while dropping fast with the motors loaded, fades
-        // in clean air. The attitude loop above uses it.
-        double sink = -vel[2];
-        double churn = (sink > 4.0 && thr > 0.2) ? Math.min(1, (sink - 4.0) / 8) : 0;
-        wash += (churn - wash) * Math.min(1, dt / 0.25);
+        // ---- its own air. The vortex ring: coming down the axis of the thrust into the air it
+        // is pushing down, it recirculates through the discs - lift drops a fifth and comes and
+        // goes, the quad shakes. In shares of the induced speed (Johnson, NASA TP-2005-213477):
+        // felt from 0.2, the whole of it from 0.45 to 1.5, gone in the windmill state past 2, and
+        // gone too once it moves sideways faster than 0.95 of it - flying forward out of propwash
+        // works, as pilots know. A drop on zero throttle is clean: there is no stream to fall into.
         double[] up = bodyAxis(2);
+        double vi = Math.max(0.5, inducedV(thrustNow));
+        double airX = wind[0] + wakeAir[0] - vel[0], airY = wind[1] + wakeAir[1] - vel[1], airZ = wind[2] + wakeAir[2] - vel[2];
+        double axial = airX * up[0] + airY * up[1] + airZ * up[2];
+        double across2 = Math.max(0, airX * airX + airY * airY + airZ * airZ - axial * axial);
+        double x = axial / vi;
+        double vrs = smooth(0.2, 0.45, x) * (1 - smooth(1.5, 2.0, x)) * Math.max(0, 1 - across2 / sq(0.95 * vi));
+        // Old air coming down through the discs takes its share of the bite (a five inch's blades
+        // meet the air at about 3.7 times the induced speed), and its churn shakes like propwash.
+        double down = -(wakeAir[0] * up[0] + wakeAir[1] * up[1] + wakeAir[2] * up[2]);
+        force *= 1 - Math.max(0, Math.min(0.5, down / (3.7 * vi)));
+        // Just over the floor the stream comes back round the sides: a little churn there too.
+        double floorChurn = clearance >= 0 ? 0.3 * Math.max(0, 1 - clearance / (4 * rotor)) * Math.min(1, thrustNow / Math.max(1e-6, mass * G)) : 0;
+        double churn = Math.min(1, Math.max(Math.max(vrs, floorChurn), wakeDirt / Math.max(vi, 0.5 * inducedV(mass * G))));
+        wash += (churn - wash) * Math.min(1, dt / 0.25);
+        washT += (noise.nextGaussian() - washT) * Math.min(1, dt / 0.15);
+        force *= 1 - vrsLoss * vrs + 0.1 * wash * washT;
         double ax = up[0] * force, ay = up[1] * force, az = up[2] * force - (mass + loadKg) * G;
 
         // ---- what the air is doing right now
@@ -603,7 +746,7 @@ public final class Quad {
         }
 
         // ---- drag on the airspeed, per body axis
-        double rx = vel[0] - wind[0], ry = vel[1] - wind[1], rz = vel[2] - wind[2];
+        double rx = vel[0] - wind[0] - wakeAir[0], ry = vel[1] - wind[1] - wakeAir[1], rz = vel[2] - wind[2] - wakeAir[2];
         double[] bx = bodyAxis(0), by = bodyAxis(1);
         double vbx = rx * bx[0] + ry * bx[1] + rz * bx[2];
         double vby = rx * by[0] + ry * by[1] + rz * by[2];
