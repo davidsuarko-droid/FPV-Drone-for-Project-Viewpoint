@@ -2422,10 +2422,10 @@ public final class Drone {
         double dx = gx - pilotX, dy = gy - pilotY, dz = (level - pilotLevel) * LEVEL_M;
         distance = Math.sqrt(dx * dx + dy * dy + dz * dz);
 
-        // The pilot, in the flight model's axes - east, north, up - put on the screen. Dead
-        // centre has no direction to read, and there the last angle stands.
-        double onScreen = quad.screenBearing(-dx, dy, -dz);
-        if (!Double.isNaN(onScreen)) homeDeg = onScreen;
+        // The pilot, in the flight model's axes - east, north - from where the camera looks:
+        // up when it faces them. Right overhead there is no direction, and the last one stands.
+        double toPilot = quad.headingBearing(-dx, dy);
+        if (!Double.isNaN(toPilot)) homeDeg = toPilot;
 
         // And the wind, the same way: where it is pushing, drawn on the picture the pilot has
         // rather than on a compass they cannot see. The mean is used and not the gusts, so the
@@ -2992,12 +2992,6 @@ public final class Drone {
         add(b, "wx", homeX + quad.pos[0]);               // where it is in the world: prop noise, squares
         add(b, "wy", homeY - quad.pos[1]);
         add(b, "wlevel", homeZ + quad.pos[2] / LEVEL_M);
-        // Where it is actually going against where it is looking. Straight answer to "it flies
-        // sideways / backwards": 0 means it moves where the camera points, 180 means dead
-        // backwards. Meaningless when standing still, so it is only read above walking pace.
-        double vx = quad.vel[0], vy = -quad.vel[1];          // game axes: x east, y south
-        double going = Math.toDegrees(Math.atan2(vy, vx));
-        double drift = ((going - quad.vpYaw()) % 360 + 540) % 360 - 180;
         // How far it is above whatever is under it: Lua decides with this whether a table is
         // in the way or beneath, since the game's own answer is the whole square either way.
         add(b, "clear", Double.isFinite(quad.clearance) ? Math.min(99, quad.clearance) : 99);
@@ -3010,7 +3004,6 @@ public final class Drone {
         add(b, "m3", quad.motorShare(2) * 100);
         add(b, "m4", quad.motorShare(3) * 100);
         add(b, "motorC", quad.hottestMotor());
-        add(b, "drift", quad.groundSpeed() > 1.5 ? drift : 0);
         add(b, "sRoll", quad.stickRoll);                    // the sticks, for the two boxes on the OSD
         add(b, "sPitch", quad.stickPitch);
         add(b, "sYaw", quad.stickYaw);

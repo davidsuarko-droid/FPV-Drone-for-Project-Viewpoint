@@ -119,7 +119,7 @@ local FIELDS = {
     "cells", "leftMah",
     "sig", "time", "dist", "wind", "wx", "wy", "wlevel",
     "clear", "hit", "hitX", "hitY", "hitKph", "m1", "m2", "m3", "m4", "motorC",
-    "drift", "sRoll", "sPitch", "sYaw", "homeDeg", "smashed", "radio", "windDeg",
+    "sRoll", "sPitch", "sYaw", "homeDeg", "smashed", "radio", "windDeg",
     "payload", "armWait", "armNear", "kind", "fuse", "lit", "eyes",
 }
 
@@ -189,7 +189,10 @@ local function minutesLeft(leftMah, amps, dt, usedMah, seconds, flyingNow)
     -- The first twenty seconds have no history to speak of, so there the short average still
     -- answers - it is the only thing there is - and it is capped, because "ninety minutes" on
     -- a pack that holds four is not a reading, it is a joke at the pilot's expense.
-    if (leftMah or 0) <= 0 then return nil end
+    -- Once there is an answer it stays on screen. It used to drop out whenever a branch below
+    -- had nothing to say, and a reading that comes and goes reads as broken. An empty pack is
+    -- an answer too: no time left, in red.
+    if (leftMah or 0) <= 0 then return lastLeft and 0 or nil end
     -- Standing still is not flying, and time spent standing still must not make the estimate
     -- grow. Sat on the ground with the motors stopped the pack really would last for days,
     -- which is true and useless: the reading answers "how long can I keep flying", so it is
@@ -201,7 +204,7 @@ local function minutesLeft(leftMah, amps, dt, usedMah, seconds, flyingNow)
     else
         local k = math.min(1, dt / 10.0)
         pull = pull and (pull + ((amps or 0) - pull) * k) or (amps or 0)
-        if pull < 0.8 then return nil end
+        if pull < 0.8 then return lastLeft end
         minutes = leftMah / (pull * 1000) * 60
     end
     lastLeft = math.min(minutes, 30)
@@ -226,9 +229,14 @@ end
 --- It lives here, next to the three things it clears, and not further down the file. Three
 --- separate patches have now replaced a span of this file and taken it out with them, because
 --- further down it sat in the middle of whatever else was being rewritten.
-local wasFlying = false
-local function forgetLastFlight()
+local flightClock = math.huge
+local startMah = 0
+local function forgetLastFlight(mah)
     pull, eased, lastLeft = nil, nil, nil
+    -- A pack can come back half used, and the counter it brings counts every flight it has
+    -- done. Set against this flight's seconds alone, that made the rate several times what it
+    -- was and the time left a fraction of what it is; this flight's share is the count since now.
+    startMah = mah or 0
 end
 
 -- ---------------------------------------------------------------- the OSD
@@ -703,8 +711,11 @@ function VFPVOsd:render()
     local step = math.floor(r * 1.45)
     local glyphs = VFPVGlyph and VFPVGlyph.ready()
     local frameSeconds = sinceLast()
-    if (T.flying or 0) == 1 and not wasFlying then forgetLastFlight() end
-    wasFlying = (T.flying or 0) == 1
+    -- A new flight is the flight clock starting again. Not flying-after-not-flying: this is
+    -- only drawn while flying, so it never saw the gap between two flights, and everything here
+    -- carried over from the first flight of the session to all the rest.
+    if (T.time or 0) < flightClock then forgetLastFlight(T.mah) end
+    flightClock = T.time or 0
 
     -- Glass, just now.
     --
@@ -828,7 +839,7 @@ function VFPVOsd:render()
     -- when the pilot can place things themselves; see ROADMAP, "OSD, который собирают сами".
     put(string.format("%.0fA", T.amps), x0 + bw + r * 0.5, by + bh * 0.1 + step, r)
     put(string.format("%.0fMAH", T.mah), x0 + bw + r * 0.5, by + bh * 0.1 + step * 2, r)
-    local mins = minutesLeft(T.leftMah, T.amps, frameSeconds, T.mah, T.time,
+    local mins = minutesLeft(T.leftMah, T.amps, frameSeconds, (T.mah or 0) - startMah, T.time,
             T.armed == 1 and (T.thr or 0) > 8)
     if mins then
         put(string.format("%d:%02d LEFT", math.floor(mins), math.floor(mins * 60) % 60),
@@ -1006,9 +1017,6 @@ function VFPVOsd:render()
         degreeNote(string.format("PACK %+.0f", T.packC), (T.packC or 20) < 5)
     end
     if (T.wet or 0) > 20 then note(string.format("WET %.0f%%", T.wet), (T.wet or 0) > 55) end
-    if math.abs(T.drift or 0) > 15 then
-        note(string.format("DRIFT %+.0f", T.drift), math.abs(T.drift) > 60)
-    end
 
     -- the middle is for things that must not be missed, and nothing else
     local function middle(text, y, size, bad)

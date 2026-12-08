@@ -1334,6 +1334,38 @@ public final class LuaSmokeTest {
                 "VFPVDroneJ.telemetry, VFPVGlyph.ready, VFPVGlyph.draw, getTimestampMs = was, ready, draw, clock"), "feed");
         check("goggles going on: nothing drawn; down: only static until the picture is the drone's, then the readings and static gone in half a second, never covered past three seconds: " + rawget.invoke(env, "__feed"),
                 "0 bare 0 covered on snow 0 covered 0 0".equals(rawget.invoke(env, "__feed")));
+        // The time left stays on screen (DVD 08.12.2026: "LEFT" counted for ten seconds and went).
+        // A pack brought back half used counts only this flight's draw; an emptied pack reads 0:00
+        // in red rather than nothing; a draw that falls to almost nothing keeps the last answer.
+        run(String.join("\n",
+                "local was, ready, draw, clock = VFPVDroneJ.telemetry, VFPVGlyph.ready, VFPVGlyph.draw, getTimestampMs",
+                "local names, vals = {'" + String.join("','", Drone.fieldNames()) + "'}, {}",
+                "for v in string.gmatch(was(), '([^,]+)') do if #vals < #names then table.insert(vals, v) end end",
+                "local now, left = 50000, nil",
+                "getTimestampMs = function() return now end",
+                "VFPVGlyph.ready = function() return true end",
+                "VFPVGlyph.draw = function(_, text) if string.find(text, ' LEFT') then left = text end end",
+                "local function frame(set)",
+                "  left, now = nil, now + 500",
+                "  local l = {}",
+                "  for i, n in ipairs(names) do l[i] = tostring(set[n] or vals[i]) end",
+                "  VFPVDroneJ.telemetry = function() return table.concat(l, ',') .. ',ok' end",
+                "  local o = VFPVOsd:new() o:initialise() o:instantiate() o.width, o.height = 1920, 1080 o:render()",
+                "  return left or 'none'",
+                "end",
+                "local base = { armed = 1, crashed = 0, eyes = 1, thr = 50, amps = 20, armWait = 0, fuse = -1 }",
+                "local function with(t) local c = {} for k, v in pairs(base) do c[k] = v end for k, v in pairs(t) do c[k] = v end return frame(c) end",
+                "with({ flying = 1, mah = 900, leftMah = 1600, time = 100 })",
+                "local first = with({ flying = 1, mah = 1500, leftMah = 1000, time = 5 })",
+                "local later = with({ flying = 1, mah = 1667, leftMah = 833, time = 30 })",
+                "local empty = with({ flying = 1, mah = 2500, leftMah = 0, time = 40 })",
+                "with({ flying = 1, mah = 2500, leftMah = 0, time = 100 })",
+                "with({ flying = 1, mah = 0, leftMah = 2500, time = 2 })",
+                "local faint = 'none' for i = 1, 100 do faint = with({ flying = 1, amps = 0.1, mah = 0, leftMah = 2500, time = 3 }) end",
+                "__left = (first ~= 'none' and 'shown' or 'none') .. ' ' .. later .. ' ' .. empty .. ' ' .. (faint ~= 'none' and 'kept' or 'none')",
+                "VFPVDroneJ.telemetry, VFPVGlyph.ready, VFPVGlyph.draw, getTimestampMs = was, ready, draw, clock"), "left");
+        check("time left stays on: this flight's draw only, an empty pack is 0:00, a faint draw keeps the last: " + rawget.invoke(env, "__left"),
+                "shown 2:29 LEFT 0:00 LEFT kept".equals(rawget.invoke(env, "__left")));
         check("the goggles draw a frame outside the game",
                 Boolean.TRUE.equals(rawget.invoke(env, "__osdDrawn")));
 

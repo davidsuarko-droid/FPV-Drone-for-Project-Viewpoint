@@ -57,7 +57,7 @@
 | № | Что должно быть | В игре | Следит |
 |---|---|---|---|
 | Б1 | Садится по-честному, под газом проседает и отходит | ✅ 23.11 `8b06715` | `Quad.java#restingCell` `Quad.java#sub` «a punch pulls the pack down» «so the pack lasts 2.5..5 minutes» |
-| Б2 | Осталось лететь: время не копится, когда дрон стоит | 🔧 | `VFPV_OSD.lua#minutesLeft` |
+| Б2 | Осталось лететь: время не копится, когда дрон стоит; не пропадает с экрана; батарея с прошлого полёта считает только этот полёт | 🔧 08.12: показывало «0:14» и пропадало | `VFPV_OSD.lua#minutesLeft` `VFPV_OSD.lua#forgetLastFlight` «time left stays on» |
 | Б3 | Пустая не даёт лететь | ❔ | «at nought per cent, full throttle will not hold it up» |
 | Б4 | Мороз виден: меньше ёмкость, сильнее просадка | 🔧 | `Quad.java#sub` «a frozen pack holds far less» |
 | Б5 | Дождь мочит моторы, мокрый мотор иногда встаёт | 🔧 | `Quad.java#sub` `VFPV_OSD.lua#pushWind` «soaked, a motor stops now and then» |
@@ -83,7 +83,7 @@
 | О1 | Раскладка: углы 4:3, знаки угла, FOV, градусы, ветер | ✅ 23.11 `a55aadf` | `VFPV_OSD.lua#render` `VFPV_OSD.lua#aiming` «the goggles draw a frame outside the game» |
 | О2 | Кружки моторов, проценты внутри | ✅ 25.11 `d79115b` | `VFPV_OSD.lua#motors` `VFPV_OSD.lua#dial` |
 | О3 | Батарея: заполняется зарядом, мигает пустая | 🔧 27.11: при 3.72 В и 9 с до конца не мигала; теперь мигает с 3.5 В на банку | `VFPV_OSD.lua#battery` `VFPV_OSD.lua#bar` |
-| О4 | Стрелка домой показывает на пилота | 🔧 | `VFPV_OSD.lua#homeArrow` `Quad.java#screenBearing` «straight below is down» |
+| О4 | Стрелка домой показывает на пилота: вверх, когда камера смотрит на него, по курсу, без высоты | 🔧 08.12: была по картинке, внизу при взгляде на пилота | `VFPV_OSD.lua#homeArrow` `Quad.java#headingBearing` «facing the pilot is up» «facing them from high above is still up» |
 | О5 | Ветер: стрелка одна, сила числом | 🔧 | `VFPV_OSD.lua#pushWind` |
 | О6 | Аналоговая картинка: вид шейдера игрока почти не меняется; при хорошей связи картинка слегка мягкая, как у аналоговой камеры, лёгкая развёртка, сверху вниз раз в несколько секунд проходит мягкая полоса помехи, от моторов тонкие линии плывут вниз (сильнее на газу), зерно в темноте тянется вдоль строк, точек нет, мягкий цвет; слабее связь — щелчки по строкам, цветные пятна, строки сбиваются, картинка уходит в ч/б, снег, кадр рвётся и катится; свет в кадре светится и чуть засвечивает, из темноты на свет — пересвет и привыкание; ползунок film = 0 — картинка как есть | 🔧 08.12: переделано по референсам, внутри прохода линзы, у которого есть сама картинка (DVD: прежний шум не нравился, 21.11 `d5fad2e`) | `Fisheye.java#draw` `Drone.java#motorLoad` `Fisheye.java#meterRead` `Exposure.java#meter` `Exposure.java#step` `Film.java#attach` «a white snowfield is not a light» «out of the dark into daylight the picture is blown at first» «and settles back to the picture as drawn» «opening up is slower than closing down» «a light in the frame floods it within a tenth of a second» |
 | О7 | Fisheye слабый, настраивается | 🔧 | `Fisheye.java` «without a fisheye 90 across is 59 high» |

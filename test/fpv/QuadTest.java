@@ -34,6 +34,7 @@ public final class QuadTest {
         angleModeLevelsOff();
         cameraTilt();
         arrowFindsThePilot();
+        homeIsUpWhenFacingThePilot();
         hitbox();
         slidesAlongWalls();
         wallsAreOnTheEdges();
@@ -299,6 +300,34 @@ public final class QuadTest {
         double off = ((rolled - (90 - q.vpRoll())) % 360 + 540) % 360 - 180;
         check("rolled " + r(q.vpRoll()) + " right, the pilot due east climbs by as much: "
                 + r(rolled), Math.abs(off) < 2 && q.vpRoll() > 20);
+    }
+
+    /**
+     * The arrow home, as the pilot asked for it: up when the camera faces them, whatever the
+     * height. The screen projection read a pilot ahead and far below as "down" and dead ahead as
+     * nothing, and that was the arrow that looked like it pointed by the world, not the camera.
+     */
+    private static void homeIsUpWhenFacingThePilot() {
+        Quad q = new Quad();
+        q.reset(0, 0, 10, -90);                 // facing north
+        check("facing the pilot is up, got " + r(q.headingBearing(0, 100)),
+                Math.abs(q.headingBearing(0, 100)) < 0.5);
+        check("facing them from high above is still up, got " + r(q.headingBearing(0, 30)),
+                Math.abs(q.headingBearing(0, 30)) < 0.5);
+        check("to the east is right, got " + r(q.headingBearing(100, 0)),
+                Math.abs(q.headingBearing(100, 0) - 90) < 0.5);
+        check("to the west is left, got " + r(q.headingBearing(-100, 0)),
+                Math.abs(q.headingBearing(-100, 0) + 90) < 0.5);
+        check("behind is down, got " + r(q.headingBearing(0, -100)),
+                Math.abs(Math.abs(q.headingBearing(0, -100)) - 180) < 0.5);
+        check("right overhead there is no direction",
+                Double.isNaN(q.headingBearing(0, 0.5)));
+
+        q.reset(0, 0, 10, 0);                   // turned to face east
+        check("turn to face the pilot in the east and the arrow is up, got "
+                + r(q.headingBearing(100, 0)), Math.abs(q.headingBearing(100, 0)) < 0.5);
+        check("and the one in the north is now to the left, got " + r(q.headingBearing(0, 100)),
+                Math.abs(q.headingBearing(0, 100) + 90) < 0.5);
     }
 
     // ---------------------------------------------------------------- the world, as Lua sends it

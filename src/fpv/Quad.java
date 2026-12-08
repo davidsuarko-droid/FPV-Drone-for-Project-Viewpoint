@@ -847,6 +847,27 @@ public final class Quad {
         return Math.toDegrees(Math.atan2(side, over));
     }
 
+    /**
+     * Where a point lies from where the camera looks, flat: degrees clockwise, 0 = the camera
+     * faces it, 90 = it is to the right, 180 = behind. Height and roll do not count.
+     *
+     * The arrow home used the screen projection above, and in the air that answered a different
+     * question: the pilot ahead and below sat under the picture, so facing them read "down",
+     * and dead ahead read nothing at all. The pilot asked for the other thing - up when the
+     * camera looks at them - which is the heading home, the one every goggle OSD draws.
+     *
+     * Looking straight down there is no heading, so the top of the picture stands in for it.
+     * NaN right overhead, where no direction means anything; the caller keeps the last one.
+     */
+    public double headingBearing(double east, double north) {
+        if (Math.hypot(east, north) < 1) return Double.NaN;
+        double[] f = camForward();
+        if (Math.hypot(f[0], f[1]) < 0.1) f = camUp();
+        double ahead = east * f[0] + north * f[1];
+        double side = east * f[1] - north * f[0];      // forward turned a quarter clockwise
+        return Math.toDegrees(Math.atan2(side, ahead));
+    }
+
     public double[] bodyRight() {
         double[] left = axisOf(q, 1);
         return new double[]{ -left[0], -left[1], -left[2] };
