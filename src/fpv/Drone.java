@@ -693,6 +693,11 @@ public final class Drone {
     /** Black bars down the sides, the way a 4:3 camera looks in wide goggles. */
     public static boolean framed43() { return frame43; }
 
+    /** How hard the motors are worked, 0..1: their noise gets into the video (Fisheye). */
+    public static double motorLoad() {
+        return flying && quad.armed ? Math.max(0, Math.min(1, Math.abs(quad.throttle))) : 0;
+    }
+
     /** How good the video link is right now, 1 clean and 0 nothing but noise. */
     public static double linkQuality() { return Math.max(0, Math.min(1, signal)); }
 

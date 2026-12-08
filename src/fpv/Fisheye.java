@@ -142,6 +142,7 @@ public final class Fisheye {
                        .set("uRes", texW, texH)
                        .set("uTime", wrapped(c.view().seconds()))
                        .set("uLink", (float) Drone.linkQuality())
+                       .set("uMotor", (float) Drone.motorLoad())
                        .set("uOn", (float) film)
                        .set("uFrame43", Drone.framed43() ? 1f : 0f)
                        .set("uExpo", (float) expo[0], (float) expo[1], (float) expo[2], levels - 1);
@@ -295,6 +296,7 @@ public final class Fisheye {
             "uniform vec2 uRes;",
             "uniform float uTime;",
             "uniform float uLink;",
+            "uniform float uMotor;",
             "uniform float uOn;",
             "uniform float uFrame43;",
             "uniform vec4 uExpo;",
@@ -348,6 +350,21 @@ public final class Fisheye {
             "    float shift = (hash(vec2(line, field)) - 0.5) * (0.25 * on + 7.0 * bad * bad)",
             "                + wave(line * 0.05 + uTime * 3.0, 7.0) * 9.0 * bad * bad;",
             "    float tear = floor(line / (8.0 + 24.0 * hash(vec2(floor(uTime * 7.0), 1.0))));",
+            "    // The hum bar (DVD 08.12.2026: \"шум аналоговой камеры, который проходит сверху вниз\"):",
+            "    // the camera's and the transmitter's mains of slightly different beat, a soft band",
+            "    // rolling down the picture every few seconds; in it the lines waver and the picture",
+            "    // breathes a little lighter. Stronger as the link weakens.",
+            "    float yTop = 1.0 - vUv.y;",
+            "    float bd = fract(yTop - uTime * 0.12 + 0.5) - 0.5;",
+            "    float band = exp(-bd * bd / 0.006) * on;",
+            "    shift += wave(line * 0.3 + uTime * 40.0, 23.0) * band * (0.8 + 3.0 * bad);",
+            "    // The motors: their switching gets onto the camera's power as fine lines drifting",
+            "    // down the picture, more of them and faster the harder the motors work.",
+            "    float load = clamp(uMotor, 0.0, 1.0) * on;",
+            "    float hum = wave(line * 0.45 - uTime * (25.0 + 70.0 * load), 31.0);",
+            "    float patch = clamp(wave(line * 0.012 - uTime * 0.6, 41.0) * 1.5 + 0.4, 0.0, 1.0);",
+            "    float motorLines = hum * patch * load;",
+            "    shift += motorLines * 0.5;",
             "    if (hash(vec2(tear, floor(uTime * 7.0))) > 1.0 - max(bad - 0.45, 0.0) * 1.3)",
             "        shift += (hash(vec2(tear, field + 3.0)) - 0.35) * 70.0;",
             "    vec2 s = lens(vUv + vec2(shift * px / uRes.x, 0.0));",
@@ -402,16 +419,17 @@ public final class Fisheye {
             "    float row = floor(gl_FragCoord.y / floor(px + 0.5));",
             "    if (mod(row + field, 2.0) < 1.0) col *= 1.0 - 0.035 * on;",
             "",
-            "    // 6. Grain lives in the dark of a small sensor; the radio's noise is everywhere.",
-            "    vec2 cell = floor(gl_FragCoord.xy / floor(px + 0.5));",
-            "    float n = hash(cell + field * 1.7) - 0.5;",
+            "    // 6. Grain lives in the dark of a small sensor; the radio's noise is everywhere. Both are",
+            "    // drawn out along the line, as the signal is, never in dots.",
+            "    float n = wave(xr / 2.5, line * 1.7 + field * 13.0) * 0.5;",
+            "    col += (band * (0.03 + 0.05 * bad) + motorLines * 0.03) * (0.6 + 0.4 * dot(col, LUMA));",
             "    float dark = 1.0 - clamp(dot(col, LUMA), 0.0, 1.0);",
             "    col += n * (0.03 * dark * on + 0.45 * bad * bad);",
             "",
             "    // 7. FM clicks: short streaks along a line, white or black, with a tail.",
             "    float cellW = 6.0 + 12.0 * hash(vec2(line, field + 2.0));",
             "    float h = hash(vec2(floor(xr / cellW), line + field * 131.0));",
-            "    float p = 0.00004 * on + 0.03 * bad * bad;",
+            "    float p = 0.03 * bad * bad;",                           // none on a good link: no dots
             "    if (h < p) {",
             "        float f = fract(xr / cellW);",
             "        float streak = smoothstep(0.0, 0.15, f) * (1.0 - smoothstep(0.4, 1.0, f));",
