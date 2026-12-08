@@ -1270,6 +1270,9 @@ public final class LuaSmokeTest {
                 "o:render()",
                 "VFPVDebug.setHitboxes(false)",
                 "o:render()",
+                "local function ask(f, ...) return f and tostring(f(o, ...)) or 'none' end",
+                "__clicks = ask(o.onMouseDown, 5, 5) .. ' ' .. ask(o.onMouseUp, 5, 5) .. ' ' .. ask(o.onRightMouseDown, 5, 5)"
+                        + " .. ' ' .. ask(o.onRightMouseUp, 5, 5) .. ' ' .. ask(o.onMouseWheel, 1)",
                 "VFPVDrone.syncParked(); VFPVDrone.syncParked()",
                 "__osdDrawn = true"),
             "the goggles: three frames, with the collision view and the aiming marks");
@@ -1372,6 +1375,10 @@ public final class LuaSmokeTest {
                 "VFPVDroneJ.telemetry, VFPVGlyph.ready, VFPVGlyph.draw, getTimestampMs = was, ready, draw, clock"), "left");
         check("time left stays on: this flight's draw only, an empty pack is 0:00, a faint draw keeps the last: " + rawget.invoke(env, "__left"),
                 "shown 2:29 LEFT 0:00 LEFT kept".equals(rawget.invoke(env, "__left")));
+        // The game hands a click to the window under the mouse first and takes anything but false
+        // as taken; the OSD covers the screen, so a nil here is a game with no right click.
+        check("the OSD lets every click through to the game: " + rawget.invoke(env, "__clicks"),
+                "false false false false false".equals(rawget.invoke(env, "__clicks")));
         check("the goggles draw a frame outside the game",
                 Boolean.TRUE.equals(rawget.invoke(env, "__osdDrawn")));
 

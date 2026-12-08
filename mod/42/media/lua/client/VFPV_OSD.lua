@@ -253,6 +253,14 @@ end
 
 function VFPVOsd:isMouseOver() return false end
 function VFPVOsd:onMouseDown() return false end
+-- Every button the game offers a window under the mouse, refused. The game asks the window first
+-- and takes anything but false - nil included - as "mine": the vanilla right-button handlers are
+-- empty, and empty is nil, so this full-screen window ate every right click in the game, flying
+-- or not (DVD 08.12.2026: no right click on the ground or a window, all mods, single player).
+function VFPVOsd:onMouseUp() return false end
+function VFPVOsd:onRightMouseDown() return false end
+function VFPVOsd:onRightMouseUp() return false end
+function VFPVOsd:onMouseWheel() return false end
 
 -- Betaflight green, and red when something is wrong.
 --- White, with red kept for things that are wrong.
