@@ -73,6 +73,7 @@ public final class OverlayTest {
         nothingIsDrawnWhileItIsOff();
         theCameraCatchesUpWithTheLight();
         theLensWaitsForTheDronesPicture();
+        cameraMotionSitsOutTheFlight();
 
         theAirframeStandsWhereTheDroneFlies();
         System.out.println("OverlayTest: " + checks + " checks passed");
@@ -327,6 +328,45 @@ public final class OverlayTest {
         } finally {
             set("claim", null);
             set("firstPerson", false);
+        }
+    }
+
+    /** Bodycam's two fields as it has them: the switch it reads each frame, the window's last copy. */
+    static final class FakeBodycam {
+        static volatile boolean enabled = true;
+        private static long lastSig = 5;
+    }
+
+    private static void cameraMotionSitsOutTheFlight() {
+        String fake = FakeBodycam.class.getName();
+        try {
+            CameraMotion.settings = CameraMotion.options = fake;
+            CameraMotion.forget();
+            CameraMotion.hold(false);
+            check("not flying: Camera Motion untouched", FakeBodycam.enabled && FakeBodycam.lastSig == 5);
+            CameraMotion.hold(true);
+            boolean paused = !FakeBodycam.enabled;
+            FakeBodycam.enabled = true;          // its window turned it on mid-flight
+            CameraMotion.hold(true);
+            boolean kept = !FakeBodycam.enabled;
+            CameraMotion.hold(true);             // the frames after: what to give back was read once
+            CameraMotion.hold(false);
+            check("goggles: Camera Motion off and kept off, back on after, its window read again: "
+                    + paused + " " + kept + " " + FakeBodycam.enabled + " " + FakeBodycam.lastSig,
+                    paused && kept && FakeBodycam.enabled && FakeBodycam.lastSig == Long.MIN_VALUE);
+            FakeBodycam.enabled = false;         // the player had it off
+            CameraMotion.hold(true);
+            CameraMotion.hold(false);
+            check("Camera Motion the player had off stays off after the flight", !FakeBodycam.enabled);
+
+            CameraMotion.settings = CameraMotion.options = "no.such.Mod";
+            CameraMotion.forget();
+            CameraMotion.hold(true);           // without the mod: no throw is the whole check
+            CameraMotion.hold(false);
+        } finally {
+            CameraMotion.settings = "vpbodycam.Settings";
+            CameraMotion.options = "vpbodycam.LiveOptions";
+            CameraMotion.forget();
         }
     }
 

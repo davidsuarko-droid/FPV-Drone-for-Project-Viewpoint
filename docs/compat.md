@@ -16,7 +16,7 @@
 | Rax's Cheat Menu | 3815818643 | конфликт снят | держит F6, наша Payload теперь без клавиши |
 | Rax's SimBuilding | 3834974729 | играл DVD | |
 | Viewpoint - Right Click Fix | 3819018807 | играл DVD | |
-| Viewpoint Immersive Camera Motion (Bodycam) | 3818432217 | играл DVD | камеру в очках держим мы |
+| Viewpoint Immersive Camera Motion (Bodycam) | 3818432217 | связка, в игре не проверено | пока очки показывают дрон, он на паузе: его крен от мыши, шаги и линза были поверх камеры дрона (DVD 08.12) |
 | Viewpoint - Classic Third-Person Camera | 3812702301 | играл DVD | |
 | Viewpoint Placement Fix | 3816521966 | играл DVD | |
 | Viewpoint TV Screens | 3836586936 | играл DVD | |

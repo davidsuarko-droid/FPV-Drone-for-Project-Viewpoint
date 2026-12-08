@@ -187,6 +187,9 @@ if ($LASTEXITCODE) { throw "the self-check failed" }
 if (Get-Command python -ErrorAction SilentlyContinue) {
     & python "$root/tools/checklist.py"
     if ($LASTEXITCODE) { throw "CHECKLIST.md names something that is gone, or a file it does not know" }
+    # crouched, the radio is drawn on Bip01_Prop1 of the _sneak clips: it has to be in the hands
+    & python "$root/tools/sneak_props.py" --check
+    if ($LASTEXITCODE) { throw "a _sneak clip holds the radio off the hands: python tools/sneak_props.py" }
 }
 
 # ---- 4. optional install
