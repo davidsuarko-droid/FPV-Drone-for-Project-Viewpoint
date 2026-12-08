@@ -105,6 +105,7 @@ public final class OverlayTest {
 
         theLensPutsThingsWhereItShould();
         othersGlideFromWordToWord();
+        othersFlySmoothlyOnUnevenWord();
         int flash = 0, late = 0, under = 0;
         double far = 0;
         for (int i = 0; i < Blast.PIECES; i++) {
@@ -190,10 +191,35 @@ public final class OverlayTest {
         Others.heard("b", 1, 1, 0, "1,0,0,0,0", null, 1, 200);
         Others.gone("b");
         check("and gone at once when its pilot says so", Others.all.isEmpty());
-        String w = Others.wire(new double[] { 1, 0, 0, 0 }, 0.5, "tablas", null, "red", null, null);
+        String w = Others.wire(new double[] { 1, 0, 0, 0 }, 0.5, new double[] { 3, -4, 0.5 }, "tablas", null, "red", null, null);
         double[] back = Others.pose(w.split(";")[0]);
-        check("what goes out comes back in: " + w, back != null && back[0] == 1 && back[4] == 0.5
+        check("what goes out comes back in, with its speed: " + w, back != null && back[0] == 1 && back[4] == 0.5
+                && back[5] == 3 && back[6] == -4 && back[7] == 0.5
                 && Others.look(w.split(";")[1]).frame().equals("tablas") && "red".equals(Others.look(w.split(";")[1]).motor()));
+    }
+
+    /** DVD 08.12.2026, on the echo: "со стороны очень дёрганно перемещаемся". */
+    private static void othersFlySmoothlyOnUnevenWord() {
+        Others.all.clear();
+        String going = "1,0,0,0,1,10,0,0";                       // ten squares a second east
+        Others.heard("d", 10, 0, 0, going, null, 1, 100.0);
+        Others.heard("d", 11, 0, 0, going, null, 1, 100.1);
+        Others.One o = Others.all.get("d");
+        double before = Others.at("d", o, 100.15).x();
+        Others.heard("d", 11.5, 0, 0, going, null, 1, 100.15);   // word early
+        double after = Others.at("d", o, 100.15).x();
+        check("word early bends the path, it does not jump: " + before + " then " + after, Math.abs(after - before) < 1e-9);
+        double mid = Others.at("d", o, 100.175).x();
+        check("and it goes on, catching up the word that came early, without a step back: " + mid, mid > before && mid < 11.5);
+        double due = 100.15 + o.gap;
+        check("word late, and it carries on the way it was going: " + Others.at("d", o, due + 0.1).x(),
+                Math.abs(Others.at("d", o, due + 0.1).x() - 12.5) < 1e-6);
+        check("but only for a moment: a lost word does not send it off across the map",
+                Math.abs(Others.at("d", o, due + 2).x() - (11.5 + 10 * Others.COAST)) < 1e-6);
+        Others.heard("d", 13, 0, 0, going, null, 1, due + 0.1);
+        check("and the next word takes it on from where it got to, no jump back",
+                Math.abs(Others.at("d", o, due + 0.1).x() - 12.5) < 1e-9);
+        Others.all.clear();
     }
 
     private static void theLensPutsThingsWhereItShould() {

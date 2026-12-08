@@ -243,7 +243,7 @@
 
 | № | Что должно быть | В игре | Следит |
 |---|---|---|---|
-| И1 | Чужой дрон в воздухе виден: модель, наклон, винты крутятся, раскраска и заряд как у его пилота; движется плавно, без рывков | ❔ | `Others.java#heard` `Others.java#at` `Airframe.java#others` `Main.java#wire` «half way there» «and looks as it was told» «its look once» |
+| И1 | Чужой дрон в воздухе виден: модель, наклон, винты крутятся, раскраска и заряд как у его пилота; движется плавно, без рывков (с 08.12 по эху: не замирает и не прыгает назад, пропал пакет — летит дальше четверть секунды) | 🔧 08.12 плавнее со скоростью | `Others.java#heard` `Others.java#at` `Others.java#hermite` `Airframe.java#others` `Main.java#wire` «half way there» «and looks as it was told» «its look once» «word early bends the path» «word late, and it carries on» «no jump back» |
 | И2 | Сел или пилот вышел — чужой дрон пропадает сразу; улетел далеко — через 3 секунды | ❔ | `Others.java#gone` «three seconds without word and it is gone» «and gone at once when its pilot says so» |
 | И3 | Десять дронов в разных местах не грузят сеть: ближним (до 60 клеток) 10 раз в секунду, до 150 клеток — 2 раза, дальше ничего; стоящий дрон — раз в секунду | ❔ | `VFPV_Net_Server.lua#command` `VFPV_Net.lua#mine` «a drone is told every time to those near it» «a drone standing still is told once a second» |
 | И4 | Пилот, который смотрит через свой дрон далеко от себя, видит и слышит чужие дроны рядом со своим дроном | ❔ | `VFPV_Net_Server.lua#away` «a pilot near by their own drone» |

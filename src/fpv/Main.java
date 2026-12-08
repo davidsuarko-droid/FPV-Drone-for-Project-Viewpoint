@@ -346,7 +346,9 @@ public final class Main {
             double spin = 0;
             if (q.armed) for (double m : q.motor) spin += m / 4;
             String hung = Drone.payload() > 0 ? Vanilla.name(Drone.charge.kind) : null;
-            return Others.wire(q.q, spin, Airframe.frame, Airframe.propColour, Airframe.motorColour, Airframe.bodyColour, hung);
+            // East, south, up: the world's way round, not the flight model's east, north, up.
+            double[] v = { q.vel[0], -q.vel[1], q.vel[2] / Drone.LEVEL_M };
+            return Others.wire(q.q, spin, v, Airframe.frame, Airframe.propColour, Airframe.motorColour, Airframe.bodyColour, hung);
         } catch (Throwable t) { return ""; }
     }
 

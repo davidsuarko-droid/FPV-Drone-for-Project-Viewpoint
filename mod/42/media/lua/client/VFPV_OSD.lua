@@ -1732,6 +1732,8 @@ function VFPVDrone.meshesOn()
                 end
             end
         end
+        print("[FPVDrone] model pack: " .. (info and ("at " .. tostring(info:getDir())) or "not installed")
+              .. ", " .. (meshWanted and "read" or "not used"))
     end
     if meshWanted and not meshReady then meshReady = VFPVDroneJ.meshesReady() == true end
     return meshReady

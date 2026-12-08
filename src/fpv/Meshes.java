@@ -90,6 +90,7 @@ final class Meshes {
                 return true;
             }
         }
+        Main.info("meshes: no voxel-studio manifests near " + modDir);
         return false;
     }
 
