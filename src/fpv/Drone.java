@@ -1050,6 +1050,13 @@ public final class Drone {
      * The game's figures are for a storm front, not for a 650 gram quad - taken straight they
      * push the drone sideways hard enough to look like a fault - so they are scaled and capped.
      */
+    /** The server's sandbox: the wind it allows, 0 to 1, and the pack's drain, 1 as it is. */
+    private static double serverWind = 1;
+    static void rules(double wind, double drain) {
+        serverWind = Double.isFinite(wind) ? Math.max(0, Math.min(1, wind)) : 1;
+        quad.drain = Double.isFinite(drain) && drain > 0 ? Math.min(3, drain) : 1;
+    }
+
     public static void wind(double kph, double towardsDeg) {
         // Capped at 5 m/s: about 11 mph, inside the steady wind a five inch quad is flown in
         // routinely. Anything the game's weather claims above that would shove the drone about
@@ -1058,7 +1065,7 @@ public final class Drone {
         // checked for being a real number, and this was the one gap - and the expensive kind,
         // because a NaN here travels through the wind into the forces, the velocity and the
         // position, and comes out as a camera pose of NaN that only a new flight clears.
-        double want = kph * windScale / 3.6;
+        double want = kph * windScale * serverWind / 3.6;
         windSpeed = Double.isFinite(want) ? Math.min(5.0, want) : 0;
         windTowards = towardsDeg;
     }

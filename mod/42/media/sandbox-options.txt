@@ -1,0 +1,7 @@
+VERSION = 1,
+
+option VFPVDrone.Wind
+{type = enum, numValues = 3, default = 1, page = VFPVDrone, translation = VFPVDrone_Wind, valueTranslation = VFPVDrone_Wind_Values,}
+
+option VFPVDrone.Battery
+{type = enum, numValues = 3, default = 1, page = VFPVDrone, translation = VFPVDrone_Battery, valueTranslation = VFPVDrone_Battery_Values,}

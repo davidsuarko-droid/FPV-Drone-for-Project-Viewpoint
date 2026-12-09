@@ -154,6 +154,7 @@ public final class Quad {
     public double[] q = {1, 0, 0, 0};   // body to world, (w,x,y,z)
     public double[] rate = {0, 0, 0};   // rad/s, body (p roll, q pitch, r yaw)
     public double mah = 0;              // consumed
+    public double drain = 1;            // the server's battery drain, 1 as the pack is
     public double volts = 16.8;
     /**
      * What the pack would read with the motors off.
@@ -811,7 +812,7 @@ public final class Quad {
         // the loss is not worth counting.
         double cRate = amps / Math.max(0.1, capacityMah / 1000.0);
         double greedy = 1 + 0.005 * Math.max(0, cRate - 5);
-        mah += amps * greedy * 1000.0 * dt / 3600.0;
+        mah += amps * greedy * drain * 1000.0 * dt / 3600.0;
         // A cold pack is a smaller pack. Below about twenty degrees a lithium cell gives up
         // part of its charge and its internal resistance climbs steeply - at freezing a pack
         // hands over something like three quarters of what it holds and sags twice as hard,
@@ -912,7 +913,7 @@ public final class Quad {
         // nothing and almost everything and whichever pass ends last is the answer you keep.
         double full = cells * 4.2;
         amps = wantedAmps * Math.max(0, open - slowSag) / (full + wantedAmps * rNow);
-        mah -= (wantedAmps - amps) * greedy * 1000.0 * dt / 3600.0;  // only what was drawn
+        mah -= (wantedAmps - amps) * greedy * drain * 1000.0 * dt / 3600.0;  // only what was drawn
 
         slowSag += (amps * rSlow - slowSag) * Math.min(1, dt / 1.4);
         volts = Math.max(0.5, open - amps * rNow - slowSag);

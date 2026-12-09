@@ -635,6 +635,11 @@ public final class Main {
         try { Drone.weather(num(tempC), num(rain)); } catch (Throwable t) { error("weather", t); }
     }
 
+    /** The server's sandbox: how much of the wind (0..1) and how fast a pack runs down. */
+    public static void rules(Object wind, Object drain) {
+        try { Drone.rules(num(wind), num(drain)); } catch (Throwable t) { error("rules", t); }
+    }
+
     /** Weather wind: speed in km/h and the direction it blows towards, in degrees. */
     public static void wind(Object kph, Object towardsDeg) {
         try { Drone.wind(num(kph), num(towardsDeg)); } catch (Throwable t) { error("wind", t); }

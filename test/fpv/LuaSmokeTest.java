@@ -175,10 +175,10 @@ public final class LuaSmokeTest {
 
         run("__open = (__edges and #__edges == 100 and not string.find(__edges, '9')) and 1 or 0 "
                 + "local l = VFPVDrone.isLanding "
-                + "__landing = (l(9.75, 9.80, 30) and not l(9.75, 9.80, 900) and not l(9.0, 9.80, 30) "
-                + "and not l(9.85, 9.80, 30)) and 1 or 0", "stairs");
+                + "__landing = (l(9.75, 9.80, 30, 9.80) and not l(9.75, 9.80, 900, 9.80) and not l(9.0, 9.80, 30, 9.80) "
+                + "and not l(9.85, 9.80, 30, 9.80) and not l(9.75, 9.80, 30, 7.35) and not l(9.75, 9.80, 30, nil)) and 1 or 0", "stairs");
         check("the top of a flight is not a wall", is("__open", 1));
-        check("and the slab it leads to is a floor, for half a second and within a step", is("__landing", 1));
+        check("and the slab it leads to is a floor, for half a second and within a step - and no other slab", is("__landing", 1));
 
         run("local sq = getCell():getGridSquare(0, 0, 0) "
                 + "getClimateManager = function() return { getSnowStrength = function() return 7.5 end } end "
@@ -1350,6 +1350,13 @@ public final class LuaSmokeTest {
                 + "get = function(_, i) return { getSprite = function() return names[i + 1] and { getName = function() return names[i + 1] end } end } end } end } end "
                 + "__roof = (VFPVDrone.roofTile(sq('floors_exterior_01_1', 'roofs_01_23')) and not VFPVDrone.roofTile(sq('floors_exterior_01_1')) "
                 + "and not VFPVDrone.roofTile(nil) and not VFPVDrone.roofTile(sq(nil))) and 1 or 0", "roof");
+        run("local was = SandboxVars "
+                + "SandboxVars = { VFPVDrone = { Wind = 3, Battery = 2 } } local w1, d1 = VFPVDrone.serverRules() "
+                + "SandboxVars = { VFPVDrone = { Wind = 2, Battery = 3 } } local w2, d2 = VFPVDrone.serverRules() "
+                + "SandboxVars = nil local w3, d3 = VFPVDrone.serverRules() SandboxVars = was "
+                + "__rules = table.concat({ w1, d1, w2, d2, w3, d3 }, ' ')", "server rules");
+        check("the server's sandbox: no wind and a weak drain, half the wind and a strong one, and with no sandbox as it is: "
+                + rawget.invoke(env, "__rules"), "0 0.5 0.5 1.5 1 1".equals(rawget.invoke(env, "__rules")));
         check("a roof tile over a square the game calls outside is still a roof", is("__roof", 1));
         // And it is the drone's ceiling: under a carport, both squares outside, a roof tile over it.
         run("local T, cellWas, ceilWas = VFPVDrone.T(), getCell, VFPVDroneJ.ceiling "

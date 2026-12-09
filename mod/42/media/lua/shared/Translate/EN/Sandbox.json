@@ -1,0 +1,13 @@
+{
+    "Sandbox_VFPVDrone": "FPV Drone",
+    "Sandbox_VFPVDrone_Wind": "Wind on the drone",
+    "Sandbox_VFPVDrone_Wind_tooltip": "How much of the weather's wind pushes a drone about. Realistic is the default.",
+    "Sandbox_VFPVDrone_Wind_Values_option1": "Realistic",
+    "Sandbox_VFPVDrone_Wind_Values_option2": "Weak (half)",
+    "Sandbox_VFPVDrone_Wind_Values_option3": "Off",
+    "Sandbox_VFPVDrone_Battery": "Battery drain",
+    "Sandbox_VFPVDrone_Battery_tooltip": "How fast a drone's pack runs down. Realistic is the default.",
+    "Sandbox_VFPVDrone_Battery_Values_option1": "Realistic",
+    "Sandbox_VFPVDrone_Battery_Values_option2": "Weak (lasts twice as long)",
+    "Sandbox_VFPVDrone_Battery_Values_option3": "Strong (runs down half as fast again)"
+}

@@ -927,6 +927,20 @@ public final class QuadTest {
 
     /** Wind pushes the drone along with it and then stops; it does not keep accelerating. */
     private static void windIsBounded() {
+        // The server's sandbox: a weak drain lasts twice as long, a strong one runs out sooner.
+        double[] used = new double[3];
+        double[] drains = { 1, 0.5, 1.5 };
+        for (int i = 0; i < 3; i++) {
+            Quad d = fresh();
+            d.drain = drains[i];
+            d.throttle = hoverThrottle();
+            run(d, 20.0);
+            used[i] = d.mah;
+        }
+        check("the server's battery drain: weak uses half, strong half as much again, "
+                        + r(used[1] / used[0]) + " and " + r(used[2] / used[0]),
+                Math.abs(used[1] / used[0] - 0.5) < 0.02 && Math.abs(used[2] / used[0] - 1.5) < 0.02);
+
         Quad q = fresh();
         q.throttle = hoverThrottle();
         q.windMean[0] = 5;                       // five metres a second from the west

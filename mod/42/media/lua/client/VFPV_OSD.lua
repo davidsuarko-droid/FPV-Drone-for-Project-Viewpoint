@@ -1366,7 +1366,16 @@ end
 --- own ceiling and the answer goes in the log, where it can be read against the flight.
 local saidMaxWind = false
 
+--- The server's say (sandbox, DVD 09.12.2026: "реалистичный по умолчанию, можно выключить"):
+--- how much of the wind, and how fast a pack runs down, by the option's number.
+local SERVER_WIND, SERVER_DRAIN = { 1, 0.5, 0 }, { 1, 0.5, 1.5 }
+function VFPVDrone.serverRules()
+    local s = SandboxVars and SandboxVars.VFPVDrone or {}
+    return SERVER_WIND[s.Wind] or 1, SERVER_DRAIN[s.Battery] or 1
+end
+
 local function pushWind()
+    VFPVDroneJ.rules(VFPVDrone.serverRules())
     local cm = getClimateManager()
     if not cm then return end
     if not saidMaxWind then
@@ -1874,7 +1883,7 @@ end
 ---
 --- The steps end at the slab and not above it, so the last of them leaves the drone a hand
 --- under the landing's floor, on the storey below, with the landing for a ceiling.
-local offStairs = -9999
+local offStairs, stairsTop = -9999, nil
 
 --- A roof tile on this square. Over a carport or a porch the game calls the square under it
 --- outside, so neither a floor over it nor the covered-to-open line said "ceiling", and full
@@ -1894,8 +1903,13 @@ function VFPVDrone.roofTile(sq)
     return found
 end
 
-function VFPVDrone.isLanding(me, slab, msSinceStairs)
+--- And only the slab that flight leads to: a Tinywhoop off the bottom of a flight climbs a storey
+--- in under half a second, and the ceiling over the next storey up was let go as a "landing" (DVD
+--- 09.12.2026: "ещё круче пролетаю сквозь потолок"; the recording: the ceiling at 4.90 gone over
+--- steps at 1.6 m).
+function VFPVDrone.isLanding(me, slab, msSinceStairs, top)
     return msSinceStairs < 500 and me < slab and slab - me <= 0.45
+            and top ~= nil and math.abs(slab - top) < 0.1
 end
 
 function VFPVDrone.pushLevels()
@@ -1946,7 +1960,7 @@ function VFPVDrone.pushLevels()
             or VFPVDrone.roofTile(over))
     local me = droneHeightM()
     local slab = (lvl + 1) * STOREY
-    local landing = roofed and VFPVDrone.isLanding(me, slab, getTimestampMs() - offStairs)
+    local landing = roofed and VFPVDrone.isLanding(me, slab, getTimestampMs() - offStairs, stairsTop)
     -- Furniture under the drone or over it. A frame with a window in it is see-through and solid
     -- too, and is nothing to land on. Where the pack's shapes have the square, they are its floor
     -- and its ceiling instead (Drone.meshLevels).
@@ -2009,7 +2023,10 @@ function VFPVDrone.pushLevels()
     end
     if step then
         floorM = math.max(floorM, step)
-        if me - step < 1.2 then offStairs = getTimestampMs() end
+        if me - step < 1.2 then
+            offStairs = getTimestampMs()
+            stairsTop = (math.floor(step / STOREY + 1e-6) + 1) * STOREY   -- the slab this flight reaches
+        end
     end
     VFPVDroneJ.floorAt(floorM)
 end

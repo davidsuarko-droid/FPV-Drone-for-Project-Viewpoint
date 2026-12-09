@@ -1,0 +1,13 @@
+{
+    "Sandbox_VFPVDrone": "FPV-дрон",
+    "Sandbox_VFPVDrone_Wind": "Ветер на дрон",
+    "Sandbox_VFPVDrone_Wind_tooltip": "Насколько ветер из погоды сносит дрон. По умолчанию реалистично.",
+    "Sandbox_VFPVDrone_Wind_Values_option1": "Реалистичный",
+    "Sandbox_VFPVDrone_Wind_Values_option2": "Слабый (вполовину)",
+    "Sandbox_VFPVDrone_Wind_Values_option3": "Без ветра",
+    "Sandbox_VFPVDrone_Battery": "Расход батареи",
+    "Sandbox_VFPVDrone_Battery_tooltip": "Как быстро садится аккумулятор дрона. По умолчанию реалистично.",
+    "Sandbox_VFPVDrone_Battery_Values_option1": "Реалистичный",
+    "Sandbox_VFPVDrone_Battery_Values_option2": "Слабый (хватает вдвое дольше)",
+    "Sandbox_VFPVDrone_Battery_Values_option3": "Сильный (садится в полтора раза быстрее)"
+}
