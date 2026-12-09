@@ -155,7 +155,7 @@ public final class Quad {
     public double[] rate = {0, 0, 0};   // rad/s, body (p roll, q pitch, r yaw)
     public double mah = 0;              // consumed
     public double drain = 1;            // the server's battery drain, 1 as the pack is
-    public double misfires = 1;         // the server's rain on the motors, 0 none, 1 as it is
+    public double misfires = 1;         // the server's rain on the motors: 1 as it is, under 1 mild, 0 none
     public double volts = 16.8;
     /**
      * What the pack would read with the motors off.
@@ -460,7 +460,8 @@ public final class Quad {
      * It used to swing level at one even rate and stop dead, which in the goggles was the camera
      * being straightened by a hand (DVD 09.12.2026: "должен как бы упасть").
      */
-    private double tipping;                  // radians a second it is falling over at
+    private double tipping;
+    private double kickDeg = 140;            // how hard the corner of a missed beat drops                  // radians a second it is falling over at
     public void settle(double dt) {
         double[] up = bodyAxis(2);
         double side = up[2] < -0.2 ? -1 : 1;
@@ -688,12 +689,13 @@ public final class Quad {
         if (wet > 0.55) {
             double risk = (wet - 0.55) / 0.45;
             misfire = Math.max(0, misfire - dt);
-            // Gentler than it was (DVD 09.12.2026: "дёргает туда-сюда"): soaked through it missed
-            // a beat about every second and dropped the corner hard, which flew like a fault
-            // rather than like weather. Now every two or three, shorter, and the server may soften
-            // it again or turn it off (misfires).
-            if (misfire <= 0 && armed && noise.nextDouble() < risk * dt * 0.6 * misfires) {
-                misfire = 0.08 + noise.nextDouble() * 0.12;
+            // Soaked through it misses a beat about every second and drops the corner hard - the
+            // realistic setting, and DVD likes it (09.12.2026). The server's mild one misses every
+            // two or three seconds, shorter and softer; off is never.
+            boolean hard = misfires >= 1;
+            if (misfire <= 0 && armed && misfires > 0 && noise.nextDouble() < risk * dt * (hard ? 1.5 : 0.6)) {
+                misfire = hard ? 0.12 + noise.nextDouble() * 0.2 : 0.08 + noise.nextDouble() * 0.12;
+                kickDeg = hard ? 140 : 90;
                 deadMotor = noise.nextInt(4);
             }
             // One motor, and the drone drops that corner. All four at once for a fifth of a
@@ -701,7 +703,7 @@ public final class Quad {
             if (misfire > 0) {
                 motor[deadMotor] = 0;
                 asked *= 0.75;
-                double kick = Math.toRadians(90) * Math.min(1, dt / 0.04);
+                double kick = Math.toRadians(kickDeg) * Math.min(1, dt / 0.04);
                 washP += (deadMotor == 1 || deadMotor == 2 ? 1 : -1) * kick;       // the left side down
                 washQ += (deadMotor >= 2 ? 1 : -1) * kick;                         // the nose down
                 washP = Math.max(-1.1, Math.min(1.1, washP));

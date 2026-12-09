@@ -1356,7 +1356,7 @@ public final class LuaSmokeTest {
                 + "SandboxVars = nil local w3, d3, r3 = VFPVDrone.serverRules() SandboxVars = was "
                 + "__rules = table.concat({ w1, d1, r1, w2, d2, r2, w3, d3, r3 }, ' ')", "server rules");
         check("the server's sandbox: no wind and a weak drain, half the wind and a strong one, and with no sandbox as it is: "
-                + rawget.invoke(env, "__rules"), "0 0.5 0 0.5 1.5 0.4 1 1 1".equals(rawget.invoke(env, "__rules")));
+                + rawget.invoke(env, "__rules"), "0 0.5 0 0.5 1.5 0.5 1 1 1".equals(rawget.invoke(env, "__rules")));
         check("a roof tile over a square the game calls outside is still a roof", is("__roof", 1));
         // And it is the drone's ceiling: under a carport, both squares outside, a roof tile over it.
         run("local T, cellWas, ceilWas = VFPVDrone.T(), getCell, VFPVDroneJ.ceiling "

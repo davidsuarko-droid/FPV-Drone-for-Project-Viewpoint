@@ -1288,7 +1288,7 @@ public final class QuadTest {
             tilt = Math.max(tilt, 1 - soaked.bodyAxis(2)[2]);
             steady = Math.max(steady, 1 - fine.bodyAxis(2)[2]);
         }
-        check("soaked, a motor stops now and then, but not every second: " + stopped + " frames of 600", stopped > 15 && stopped < 150);
+        check("soaked, a motor stops now and then: " + stopped + " frames of 600", stopped > 60 && stopped < 350);
         check("and the drone is thrown about by it, " + r(tilt) + " against " + r(steady), tilt > 0.02 && tilt > steady * 3);
 
         // The server's "off": soaked through, and never a beat missed.
@@ -1300,6 +1300,16 @@ public final class QuadTest {
             for (double m : sealed.motor) if (m == 0) { missed++; break; }
         }
         check("with the server's rain in the motors off, a soaked drone never misses", missed == 0);
+
+        Quad mild = fresh();
+        mild.armed = true; mild.throttle = 0.5; mild.rain = 1; mild.wet = 1; mild.misfires = 0.5;
+        int mildly = 0;
+        for (int i = 0; i < 600; i++) {
+            mild.step(1 / 60.0);
+            for (double m : mild.motor) if (m == 0) { mildly++; break; }
+        }
+        check("and mild, it misses less than realistic: " + mildly + " frames against " + stopped,
+                mildly > 0 && mildly < stopped);
     }
 
     /**

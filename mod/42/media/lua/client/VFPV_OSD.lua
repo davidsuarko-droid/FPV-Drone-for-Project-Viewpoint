@@ -1368,7 +1368,7 @@ local saidMaxWind = false
 
 --- The server's say (sandbox, DVD 09.12.2026: "реалистичный по умолчанию, можно выключить"):
 --- how much of the wind, how fast a pack runs down, how often a wet motor misses, by number.
-local SERVER_WIND, SERVER_DRAIN, SERVER_RAIN = { 1, 0.5, 0 }, { 1, 0.5, 1.5 }, { 1, 0.4, 0 }
+local SERVER_WIND, SERVER_DRAIN, SERVER_RAIN = { 1, 0.5, 0 }, { 1, 0.5, 1.5 }, { 1, 0.5, 0 }
 function VFPVDrone.serverRules()
     local s = SandboxVars and SandboxVars.VFPVDrone or {}
     return SERVER_WIND[s.Wind] or 1, SERVER_DRAIN[s.Battery] or 1, SERVER_RAIN[s.Rain] or 1
