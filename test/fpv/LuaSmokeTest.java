@@ -1344,6 +1344,36 @@ public final class LuaSmokeTest {
                 "__setupPages = 6",
                 "__setupClosed = VFPVSetup.instance == nil"),
             "the setup window: open, draw every page, press every target, close");
+        run("local function sq(...) local names = { ... } return { getObjects = function() return { size = function() return #names end, "
+                + "get = function(_, i) return { getSprite = function() return names[i + 1] and { getName = function() return names[i + 1] end } end } end } end } end "
+                + "__roof = (VFPVDrone.roofTile(sq('floors_exterior_01_1', 'roofs_01_23')) and not VFPVDrone.roofTile(sq('floors_exterior_01_1')) "
+                + "and not VFPVDrone.roofTile(nil) and not VFPVDrone.roofTile(sq(nil))) and 1 or 0", "roof");
+        check("a roof tile over a square the game calls outside is still a roof", is("__roof", 1));
+        // And it is the drone's ceiling: under a carport, both squares outside, a roof tile over it.
+        run("local T, cellWas, ceilWas = VFPVDrone.T(), getCell, VFPVDroneJ.ceiling "
+                + "local keep = { T.wx, T.wy, T.wlevel } "
+                + "local function sq(outside, roof) return setmetatable({ isOutside = function() return outside end, "
+                + "  getObjects = function() return { size = function() return roof and 1 or 0 end, "
+                + "  get = function() return { getSprite = function() return { getName = function() return 'roofs_01_1' end } end } end } end }, "
+                + "  { __index = function() return function() return false end end }) end "
+                + "local function at(roof) getCell = function() return { getGridSquare = function(_, x, y, z) "
+                + "  if z == 1 then return sq(true, roof) elseif z == 0 then return sq(true, false) end return nil end } end end "
+                + "local got VFPVDroneJ.ceiling = function(c) got = c end "
+                + "T.wx, T.wy, T.wlevel = 10.5, 10.5, 0.8 "
+                + "at(true) VFPVDrone.pushLevels() local roofed = got "
+                + "at(false) VFPVDrone.pushLevels() local open = got "
+                + "local floorWas, floor = VFPVDroneJ.floorAt VFPVDroneJ.floorAt = function(f) floor = f end "
+                + "T.wlevel = 1.3 at(true) VFPVDrone.pushLevels() local onRoof = floor VFPVDroneJ.floorAt = floorWas "
+                + "getCell, VFPVDroneJ.ceiling = cellWas, ceilWas T.wx, T.wy, T.wlevel = keep[1], keep[2], keep[3] "
+                + "__carport = tostring(roofed) .. ' ' .. tostring(open) .. ' ' .. tostring(onRoof)", "carport");
+        check("under a carport's roof there is a ceiling, under the sky none, and on top of it a floor: " + rawget.invoke(env, "__carport"),
+                String.valueOf(rawget.invoke(env, "__carport")).matches("2\\.4\\d* 9999(\\.0)? 2\\.4\\d*"));
+        run("__reload = table.concat(VFPVDebug.RELOAD, ' ')", "reload list");
+        java.util.List<String> lost = new java.util.ArrayList<>();
+        for (String f : ((String) rawget.invoke(env, "__reload")).split(" ")) {
+            if (!java.nio.file.Files.isRegularFile(root.resolve("mod/42/media/lua/" + f + ".lua"))) lost.add(f);
+        }
+        check("every file the bench reads again is where it says, shared ones too" + lost, lost.isEmpty());
         check("each drone into the bag by its own button: " + rawget.invoke(env, "__drones"),
                 "Base.VFPVBleatley Base.VFPVTablas Base.VFPVPillBody Base.VFPVDelivery7".equals(rawget.invoke(env, "__drones")));
         check("the bench is there alone and for an admin, and on a server hidden from a player: " + rawget.invoke(env, "__bench"),

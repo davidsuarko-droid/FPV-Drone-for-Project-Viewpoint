@@ -140,7 +140,9 @@ public final class Drone {
     private static boolean noCrash = true;
     // Half what it was: raised when the wind was held steady by a cheat, and with the weather
     // changing it blew even the big drone about at 5 m/s (DVD 27.11.2026).
-    private static double windScale = 0.4;
+    // A fifth: at the 0.4 it was, a 3 m/s breeze shoved the drone about (DVD 09.12.2026: "как-то
+    // он прям очень ускоряется"). The slider in the settings still goes to all of it.
+    private static double windScale = 0.2;
     private static boolean allow3D = false;
     // The view to come back to. Left null on purpose: naming an enum constant here would make
     // this class need Viewpoint's classes the moment it is touched, and the flight model's own

@@ -242,13 +242,16 @@ end
 --- reads the Lua. Not in the air, and not VFPV_Thing: it keeps which item is the drone in the air
 --- and which one lies connected, and read again it would forget both. VFPV_Hook is what keeps the
 --- game's events from being hooked in twice.
-VFPVDebug.RELOAD = { "VFPV_Glyphs", "VFPV_Net", "VFPV_Sound", "VFPV_Debug", "VFPV_Setup", "VFPV_OSD", "VFPV_Boom",
-                    "VFPV_Wear", "VFPV_Tape", "VFPV_Craft", "VFPV_SelfTest" }
+--- Each with its folder: Boom, Tape and Craft are shared, and asked for under client they were
+--- never found - the reload said "11 of 11" short of three every time (DVD 09.12.2026, the log).
+VFPVDebug.RELOAD = { "client/VFPV_Glyphs", "client/VFPV_Net", "client/VFPV_Sound", "client/VFPV_Debug",
+                    "client/VFPV_Setup", "client/VFPV_OSD", "shared/VFPV_Boom", "client/VFPV_Wear",
+                    "shared/VFPV_Tape", "shared/VFPV_Craft", "client/VFPV_SelfTest" }
 function VFPVDebug.reloadLua()
     if VFPVDroneJ.flying() then VFPVDebug.note = getText("UI_VFPV_DebugReloadFlying") return end
     local done, bad = 0, {}
     for _, name in ipairs(VFPVDebug.RELOAD) do
-        local rel = "media/lua/client/" .. name .. ".lua"
+        local rel = "media/lua/" .. name .. ".lua"
         local ok, err = pcall(function() reloadLuaFile(VFPVDroneJ.luaPath(rel)) end)
         if ok then done = done + 1 else bad[#bad + 1] = name .. ": " .. tostring(err) end
     end

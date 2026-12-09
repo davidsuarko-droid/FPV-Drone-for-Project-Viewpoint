@@ -1870,11 +1870,30 @@ end
 --- The steps end at the slab and not above it, so the last of them leaves the drone a hand
 --- under the landing's floor, on the storey below, with the landing for a ceiling.
 local offStairs = -9999
+
+--- A roof tile on this square. Over a carport or a porch the game calls the square under it
+--- outside, so neither a floor over it nor the covered-to-open line said "ceiling", and full
+--- throttle went up through the roof and the wall beside it (DVD 09.12.2026, the recording:
+--- the ceiling 2.45 then none in the same square, at 90 per cent).
+function VFPVDrone.roofTile(sq)
+    if not sq then return false end
+    local found = false
+    pcall(function()
+        local objects = sq:getObjects()
+        for i = 0, objects:size() - 1 do
+            local spr = objects:get(i):getSprite()
+            local name = spr and spr:getName()
+            if name and name:sub(1, 6) == "roofs_" then found = true return end
+        end
+    end)
+    return found
+end
+
 function VFPVDrone.isLanding(me, slab, msSinceStairs)
     return msSinceStairs < 500 and me < slab and slab - me <= 0.45
 end
 
-local function pushLevels()
+function VFPVDrone.pushLevels()
     -- The ceiling, which is the floor of the storey above, and the floor of this one. Given as
     -- heights over the world's zero, not over the floor: the flight model measures clearance
     -- from the ground under the drone, and on the third storey that is two floors down. A
@@ -1918,7 +1937,8 @@ local function pushLevels()
     local hole = over ~= nil and tryNum(function() return over:HasStairs() and 1 or 0 end, 0) == 1
     local roofed = not hole and (
             (over ~= nil and tryNum(function() return over:hasFloor() and 1 or 0 end, 0) == 1)
-            or (not outside(under) and outside(over)))
+            or (not outside(under) and outside(over))
+            or VFPVDrone.roofTile(over))
     local me = droneHeightM()
     local slab = (lvl + 1) * STOREY
     local landing = roofed and VFPVDrone.isLanding(me, slab, getTimestampMs() - offStairs)
@@ -1942,7 +1962,7 @@ local function pushLevels()
     local floored = under ~= nil
             and tryNum(function() return under:hasFloor() and 1 or 0 end, 0) == 1
     -- Standing on a roof is the same line, one storey lower: open where we are, covered below.
-    if not floored then floored = outside(under) and not outside(below) end
+    if not floored then floored = (outside(under) and not outside(below)) or VFPVDrone.roofTile(under) end
     local floorM = landing and slab or floored and lvl * STOREY or -9999
     if top and me >= lvl * STOREY + top - 0.12 then floorM = math.max(floorM, lvl * STOREY + top) end
 
@@ -2332,7 +2352,7 @@ local function onTick()
         end)
     end
     pcall(pushSolidMap)
-    pcall(pushLevels)
+    pcall(VFPVDrone.pushLevels)
     if T.wx then pcall(pushFire) end
     if T.wx then pcall(pushSnow) end
     if T.wx then pcall(pushCars) end
