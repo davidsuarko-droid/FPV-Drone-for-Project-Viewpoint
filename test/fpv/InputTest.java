@@ -603,9 +603,18 @@ public final class InputTest {
                 && Math.abs(Drone.quad.volts - Drone.quad.cells * Quad.restingCell(0.5)) < 1e-9);
         Drone.land();
         Drone.launch(100, 100, 0, 0);
-        check("on the keys ten pixels of mouse in a frame turn it at half the middle rate",
-                Math.abs(Drone.mouseTurn(10, 1 / 60.0) - 0.5) < 1e-9 && Drone.mouseTurn(0, 1 / 60.0) == 0
-                && Drone.mouseTurn(-1000, 1 / 60.0) == -1);
+        double slow = 0, fast = 0;
+        for (int i = 0; i < 30; i++) slow = Drone.mouseTurn(1, 1 / 60.0);
+        for (int i = 0; i < 30; i++) fast = Drone.mouseTurn(4, 1 / 60.0);
+        Quad spun = new Quad();
+        spun.reset(0, 0, 10, 0);
+        spun.armed = true; spun.angleMode = true; spun.throttle = 0.35; spun.yawDps = 90;
+        double yaw0 = spun.euler()[2];
+        for (int i = 0; i < 60; i++) spun.step(1 / 60.0);
+        double swung = Math.toDegrees(Math.abs(spun.euler()[2] - yaw0));
+        check("on the keys the mouse turns it as far as it moved, with no steps: 1 px a frame "
+                + String.format("%.1f", slow) + " deg/s, 4 px " + String.format("%.1f", fast) + ", and 90 deg/s for a second swings it " + String.format("%.0f", swung),
+                Math.abs(slow - 9) < 0.1 && Math.abs(fast - 36) < 0.1 && swung > 75 && swung < 95);
         Drone.land();
         Drone.launchOn(100, 100, 0, 0);
         check("a 5\" put down stands on the floor rather than 30 cm up, " + Drone.droneUpM(),

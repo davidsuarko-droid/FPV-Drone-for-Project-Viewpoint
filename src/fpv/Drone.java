@@ -475,11 +475,18 @@ public final class Drone {
         }
     }
 
-    /** Pixels this frame into the yaw stick: the turn rate they ask for, over the rate of a full stick's middle. */
+    /**
+     * Pixels this frame as a turn in degrees a second, straight to the quad and smoothed over a
+     * twentieth of a second. It went in as a yaw stick, through the rates' expo and clipped at
+     * a full stick, and small moves did nearly nothing while a little more jumped: the turn
+     * came in steps (DVD 09.12.2026: "как будто ровно на 15 градусов", it wants to be free).
+     */
+    private static double mouseDps;
     static double mouseTurn(double px, double dt) {
-        if (dt <= 0) return 0;
-        double degPerSec = px * MOUSE_DEG_PER_PX / dt;
-        return Math.max(-1, Math.min(1, degPerSec / Math.max(1, quad.rates.centre(2))));
+        if (dt <= 0) return mouseDps;
+        double want = Math.max(-1500, Math.min(1500, px * MOUSE_DEG_PER_PX / dt));
+        mouseDps += (want - mouseDps) * Math.min(1, dt / 0.05);
+        return mouseDps;
     }
     private static final Assist easy = new Assist();
 
@@ -1867,11 +1874,12 @@ public final class Drone {
      */
     static void turnToPilot() {
         if (!turning) return;
-        if (Math.abs(quad.stickYaw) > 0.05) { turning = false; return; }
+        if (Math.abs(quad.stickYaw) > 0.05 || Math.abs(mouseDps) > 3) { turning = false; return; }
         double[] n = quad.bodyAxis(0);
         double left = Math.atan2(n[0] * turnY - n[1] * turnX, n[0] * turnX + n[1] * turnY);
         if (Math.abs(left) < Math.toRadians(3)) { turning = false; return; }
         quad.stickYaw = -Math.max(-0.5, Math.min(0.5, left / Math.toRadians(60)));
+        quad.yawDps = Double.NaN;
     }
 
     /** Hanging where it left the hand, until the pilot takes the throttle. See launchFromHand. */
@@ -1882,6 +1890,7 @@ public final class Drone {
     private static void fresh(double x, double y, double level, double yawDeg) {
         handHold = false;
         mouseX = Double.NaN;
+        mouseDps = 0;
         turning = false;
         homeX = x; homeY = y; homeZ = level; homeYaw = yawDeg;
         pilotX = x; pilotY = y; pilotLevel = level;
@@ -2487,6 +2496,7 @@ public final class Drone {
             return;
         }
         handHold = false;
+        quad.yawDps = Double.NaN;                   // the stick, unless the keys below say otherwise
         if (radio.flies()) {
             keyboard = false;
             quad.stickRoll = radio.axis(radio.chRoll);
@@ -2511,7 +2521,8 @@ public final class Drone {
         } else {
             keyboard = true;
             easy.fly(quad, kbPitch, kbRoll, kbThrottle, frameDt);
-            quad.stickYaw = Math.max(-1, Math.min(1, kbYaw + mouseTurn(mouseDX(), frameDt)));
+            quad.stickYaw = kbYaw;
+            quad.yawDps = quad.rates.dps(2, kbYaw) + mouseTurn(mouseDX(), frameDt);
         }
         turnToPilot();
         if (crashed || signal <= 0) {

@@ -229,6 +229,8 @@ public final class Quad {
      * flying it - the "Mirror roll" setting flips it in place if the horizon tips wrongly.
      */
     public double stickRoll, stickPitch, stickYaw, throttle;
+    /** The turn asked in degrees a second, past the rates (the mouse on the keys); NaN: the yaw stick. */
+    public double yawDps = Double.NaN;
     public boolean mirrorRoll = false;
 
     public void reset(double x, double y, double z, double yawDeg) {
@@ -486,11 +488,11 @@ public final class Quad {
             double wantPitch = -Math.toRadians(maxLean) * clampStick(stickPitch); // stick away, nose down
             tp = angleP * (wantRoll - e[0]);
             tq = -angleP * (wantPitch - e[1]);
-            tr = -rateFor(2, stickYaw);
+            tr = Double.isNaN(yawDps) ? -rateFor(2, stickYaw) : -Math.toRadians(yawDps);
         } else if (armed) {
             tp = rateFor(0, stickRoll);
             tq = rateFor(1, stickPitch);
-            tr = -rateFor(2, stickYaw);
+            tr = Double.isNaN(yawDps) ? -rateFor(2, stickYaw) : -Math.toRadians(yawDps);
         } else {
             tp = tq = tr = 0;                            // disarmed: motors off, it just falls
         }
