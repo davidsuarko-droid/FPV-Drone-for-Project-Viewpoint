@@ -53,16 +53,21 @@ if ($Hot) {
     if ($LASTEXITCODE) { throw "compile failed" }
     & $java --add-modules jdk.jdi "$root\tools\HotSwap.java" 5005 "$hotDir\zb" "$hotDir\addon"
     if ($LASTEXITCODE) { exit $LASTEXITCODE }
-    $dest = Join-Path $env:USERPROFILE "Zomboid\mods\ViewpointFPVDrone\42\media\lua"
+    # Both installs: with a Workshop copy present the game reads that one, and a reload of the
+    # other read the old Lua without a word (DVD 09.12.2026, the log).
     $from = Join-Path $root "mod\42\media\lua"
     $n = 0
-    foreach ($f in Get-ChildItem $from -Recurse -File) {
-        $to = Join-Path $dest $f.FullName.Substring($from.Length).TrimStart('\')
-        if ((Test-Path $to) -and ((Get-FileHash $to).Hash -eq (Get-FileHash $f.FullName).Hash)) { continue }
-        New-Item -ItemType Directory -Path (Split-Path $to) -Force | Out-Null
-        Copy-Item $f.FullName "$to.new" -Force
-        Move-Item "$to.new" $to -Force
-        $n++
+    foreach ($dest in @((Join-Path $env:USERPROFILE "Zomboid\mods\ViewpointFPVDrone\42\media\lua"),
+                        (Join-Path $env:USERPROFILE "Zomboid\Workshop\ViewpointFPVDrone\Contents\mods\ViewpointFPVDrone\42\media\lua"))) {
+        if (-not (Test-Path (Split-Path $dest))) { continue }
+        foreach ($f in Get-ChildItem $from -Recurse -File) {
+            $to = Join-Path $dest $f.FullName.Substring($from.Length).TrimStart('\')
+            if ((Test-Path $to) -and ((Get-FileHash $to).Hash -eq (Get-FileHash $f.FullName).Hash)) { continue }
+            New-Item -ItemType Directory -Path (Split-Path $to) -Force | Out-Null
+            Copy-Item $f.FullName "$to.new" -Force
+            Move-Item "$to.new" $to -Force
+            $n++
+        }
     }
     Write-Host "Lua files changed and copied: $n - press 'reload Lua' on the F10 bench to read them"
     exit 0
