@@ -189,6 +189,7 @@
     "UI_optionscreen_binding_FPV Drone": "FPV-дрон",
     "UI_optionscreen_binding_FPV Drone Out": "Drone Out · выставить и убрать дрон",
     "UI_optionscreen_binding_FPV Arm": "Arm · взвод моторов",
+    "UI_optionscreen_binding_FPV HUD": "HUD · приборы скрыть и показать",
     "UI_optionscreen_binding_FPV Flight Mode": "Mode · режим полёта",
     "UI_optionscreen_binding_FPV Payload": "Payload · предохранитель заряда",
     "UI_optionscreen_binding_FPV Drop": "Drop · сбросить груз",

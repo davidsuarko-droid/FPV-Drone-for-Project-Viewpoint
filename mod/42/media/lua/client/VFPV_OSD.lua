@@ -40,6 +40,9 @@ local BINDS = {
     { id = "FPV Drone Out",    key = Keyboard.KEY_X },
     { id = "FPV Arm",          key = Keyboard.KEY_F9 },
     { id = "FPV Flight Mode",  key = Keyboard.KEY_F7 },
+    -- The readings off and on, to just fly (DVD 09.12.2026). Between Mode and Arm, and the game
+    -- has nothing on it.
+    { id = "FPV HUD",          key = Keyboard.KEY_F8 },
     -- On nothing. F6 is the game's fastest speed and other mods' menus, and a charge hung by
     -- somebody reaching for either is not worth a default.
     { id = "FPV Payload",      key = 0 },
@@ -701,9 +704,10 @@ function VFPVOsd:render()
     VFPVDebug.draw(self)
 
     -- Aiming marks belong to the picture as well: they stand on the ground, not on the glass.
-    self:aiming(w, h)
-
-    self:horizon(cx, cy, T.roll, T.pitch, h / 110)
+    if not VFPVDrone.hudOff then
+        self:aiming(w, h)
+        self:horizon(cx, cy, T.roll, T.pitch, h / 110)
+    end
 
     -- Everything inside a four by three frame in the middle of the screen.
     --
@@ -759,6 +763,10 @@ function VFPVOsd:render()
             self:drawRect(0, ty, w, bar, a * 0.55, 1, 1, 1)
         end
     end
+
+    -- No readings at all, the picture alone (DVD 09.12.2026: "иногда хочется и без худа
+    -- полетать"). What is in front of the lens stays: the glass, the fire, the picture coming in.
+    if VFPVDrone.hudOff then self:feedIn(w, h) return end
 
     local function put(text, x, y, size, bad)
         if glyphs then
@@ -1112,9 +1120,19 @@ function VFPVOsd:render()
     -- flown, and the flight is of the previous jar because the game was never restarted. The
     -- number changes with every commit, so one glance settles it.
     self:text("v" .. tostring(VFPVDroneJ.version()), 40, line)
-    -- The picture coming in through it, gone in under half a second.
+    self:feedIn(w, h)
+end
+
+--- The picture coming in through static, gone in under half a second.
+function VFPVOsd:feedIn(w, h)
     local t = (getTimestampMs() - (feedFrom or 0)) / VFPVOsd.FEED_MS
     if t >= 0 and t < 1 then self:static(w, h, (1 - t) * (1 - t)) end
+end
+
+--- The readings off, or back on. Off stays off for the session: it is how this pilot flies.
+function VFPVDrone.toggleHud()
+    VFPVDrone.hudOff = not VFPVDrone.hudOff
+    return VFPVDrone.hudOff
 end
 
 --- Static over everything, the way analogue goggles show a feed that has not locked yet: full while
@@ -1237,6 +1255,8 @@ local function onKey(key)
         VFPVDroneJ.payload(VFPVDrone.nextPayload(T.payload or 0, VFPVDroneJ.flying()))
     elseif key == keyFor("FPV Flight Mode", Keyboard.KEY_F7) then
         VFPVDroneJ.mode(T.angle ~= 1)
+    elseif key == keyFor("FPV HUD", Keyboard.KEY_F8) then
+        VFPVDrone.toggleHud()
     end
 end
 

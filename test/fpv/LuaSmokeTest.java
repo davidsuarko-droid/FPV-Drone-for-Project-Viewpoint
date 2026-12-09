@@ -1446,6 +1446,37 @@ public final class LuaSmokeTest {
                 "VFPVDroneJ.telemetry, VFPVGlyph.ready, VFPVGlyph.draw, getTimestampMs = was, ready, draw, clock"), "feed");
         check("goggles going on: nothing drawn; down: only static until the picture is the drone's, then the readings and static gone in half a second, never covered past three seconds: " + rawget.invoke(env, "__feed"),
                 "0 bare 0 covered on snow 0 covered 0 0".equals(rawget.invoke(env, "__feed")));
+        // The readings off, to just fly (DVD 09.12.2026): no glyph, no line of text, no horizon; the
+        // picture still comes in through its static; and the key brings them back.
+        run(String.join("\n",
+                "local was, ready, draw, clock = VFPVDroneJ.telemetry, VFPVGlyph.ready, VFPVGlyph.draw, getTimestampMs",
+                "local names, vals = {'" + String.join("','", Drone.fieldNames()) + "'}, {}",
+                "for v in string.gmatch(was(), '([^,]+)') do if #vals < #names then table.insert(vals, v) end end",
+                "local now, drawn, snow = 1000, 0, 0",
+                "getTimestampMs = function() return now end",
+                "VFPVGlyph.ready = function() return true end",
+                "VFPVGlyph.draw = function() drawn = drawn + 1 end",
+                "local o = VFPVOsd:new() o:initialise() o:instantiate() o.width, o.height = 1920, 1080",
+                "o.text = function() drawn = drawn + 1 end",
+                "local horizonWas = o.horizon o.horizon = function() drawn = drawn + 1 end",
+                "o.drawRect = function(_, x, y, w, h, a, r) if r == 0.06 and a > 0 then snow = snow + 1 end end",
+                "local l = {}",
+                "for i, n in ipairs(names) do l[i] = tostring((n == 'eyes' or n == 'flying') and 1 or vals[i]) end",
+                "VFPVDroneJ.telemetry = function() return table.concat(l, ',') .. ',ok' end",
+                "local function frame() drawn, snow = 0, 0 o:render() return drawn, snow end",
+                "local off = VFPVDrone.toggleHud()",
+                "local d0, s0 = frame()",
+                "now = now + VFPVOsd.FEED_MS + 10",
+                "local d1 = frame()",
+                "local on = not VFPVDrone.toggleHud()",
+                "local d2 = frame()",
+                "__hud = (off and d0 == 0 and s0 > 0 and d1 == 0 and on and d2 > 0) and 1 or 0",
+                "__hudSaid = tostring(off) .. ' ' .. d0 .. ' ' .. s0 .. ' ' .. d1 .. ' ' .. tostring(on) .. ' ' .. d2",
+                "VFPVDrone.hudOff = nil",
+                "VFPVDroneJ.telemetry, VFPVGlyph.ready, VFPVGlyph.draw, getTimestampMs = was, ready, draw, clock"), "hud");
+        check("the HUD key takes every reading off the picture, which still comes in through static, and puts them back: "
+                + rawget.invoke(env, "__hudSaid"),
+                is("__hud", 1));
         // The time left stays on screen (DVD 08.12.2026: "LEFT" counted for ten seconds and went).
         // A pack brought back half used counts only this flight's draw; an emptied pack reads 0:00
         // in red rather than nothing; a draw that falls to almost nothing keeps the last answer.

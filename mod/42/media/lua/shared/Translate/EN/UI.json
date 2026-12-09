@@ -189,6 +189,7 @@
     "UI_optionscreen_binding_FPV Drone": "FPV Drone",
     "UI_optionscreen_binding_FPV Drone Out": "Drone Out - deploy and recall the drone",
     "UI_optionscreen_binding_FPV Arm": "Arm - arm the motors",
+    "UI_optionscreen_binding_FPV HUD": "HUD - readings off and on",
     "UI_optionscreen_binding_FPV Flight Mode": "Mode - flight mode",
     "UI_optionscreen_binding_FPV Payload": "Payload - safety",
     "UI_optionscreen_binding_FPV Drop": "Drop - drop the Payload",
