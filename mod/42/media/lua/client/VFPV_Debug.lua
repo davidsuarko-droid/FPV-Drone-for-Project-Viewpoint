@@ -108,8 +108,12 @@ VFPVDebug.builds = {
     -- 1S pack, about 12 A on a punch and 55 mOhm in the pack and its plug, so a punch sags it to
     -- about 3.5 V. Predict: 30 km/h in angle, four and a half minutes. Drag 0.6: the rotor
     -- drag now goes with the mass (Quad.ROTOR_DRAG_MASS), so the body's is most of what is left.
+    --
+    -- Then stronger (DVD 09.12.2026: "очень слабый... иногда ему тяги не хватает"): thrust six
+    -- times its weight, as a good 1S whoop has, a lean of 60 and drag 0.45 - predict 44 km/h in
+    -- angle where it was 30, which is what the small ones really do.
     { key = "UI_VFPV_BuildWhoop",
-      spec = "mass=0.03;twr=4;drag=0.6;cells=1;capacity=300;maxAmps=12;packR=55;maxLean=50;hitRadius=0.045;" },
+      spec = "mass=0.03;twr=6;drag=0.45;cells=1;capacity=300;maxAmps=12;packR=55;maxLean=60;hitRadius=0.045;" },
     -- Lifter: drag 2.4 and a lean of 25 degrees, not 1.3 and 40.
     --
     -- At 1.3 it did 112 km/h in a lean, which the pilot called out at once: a 1.4 kg machine on
