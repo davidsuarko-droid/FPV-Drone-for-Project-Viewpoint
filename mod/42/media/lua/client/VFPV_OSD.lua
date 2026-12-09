@@ -1773,19 +1773,26 @@ end
 
 --- Is the pack there and read? Asked of the game once, of Java until it says yes.
 local meshWanted, meshReady = nil, false
+--- The game's own word on the save's mods (B42): getActivatedMods can be the list of another
+--- set than the one loaded, and the pack was not in it while the game had loaded it.
+function VFPVDrone.packActive()
+    local ok, on = pcall(function() return ActiveMods.getById("currentGame"):isModActive(PACK) end)
+    return ok and on == true
+end
+
 function VFPVDrone.meshesOn()
     if meshWanted == nil then
         meshWanted = false
         local info = getModInfoByID(PACK)
-        local on = info and VFPVDrone.packOn(getActivatedMods())
+        local on = info and (VFPVDrone.packOn(getActivatedMods()) or VFPVDrone.packActive())
         if on then meshWanted = VFPVDroneJ.meshPack(info:getDir()) == true
         elseif info then
-            -- Say how the game did write it, so the next guess is not one.
+            -- Say how the game did write it, so the next guess is not one. DVD 09.12.2026: the pack
+            -- loaded, and no id with "oxel" in it was in the list at all - so say what is.
             local mods = getActivatedMods()
-            for i = 0, mods:size() - 1 do
-                local id = tostring(mods:get(i))
-                if id:find("oxel", 1, true) then print("[FPVDrone] model pack: switched on as '" .. id .. "'?") end
-            end
+            local some = {}
+            for i = 0, math.min(4, mods:size() - 1) do some[#some + 1] = tostring(mods:get(i)) end
+            print("[FPVDrone] model pack: the list has " .. mods:size() .. ", first " .. table.concat(some, " | "))
         end
         print("[FPVDrone] model pack: " .. (info and ("at " .. tostring(info:getDir())) or "not installed")
               .. (on and ", switched on" or ", not switched on") .. ", " .. (meshWanted and "read" or "not used"))

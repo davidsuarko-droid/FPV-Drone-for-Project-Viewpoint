@@ -1348,6 +1348,11 @@ public final class LuaSmokeTest {
                 + "get = function(_, i) return { getSprite = function() return names[i + 1] and { getName = function() return names[i + 1] end } end } end } end } end "
                 + "__roof = (VFPVDrone.roofTile(sq('floors_exterior_01_1', 'roofs_01_23')) and not VFPVDrone.roofTile(sq('floors_exterior_01_1')) "
                 + "and not VFPVDrone.roofTile(nil) and not VFPVDrone.roofTile(sq(nil))) and 1 or 0", "roof");
+        run("local was = ActiveMods "
+                + "ActiveMods = { getById = function(n) return { isModActive = function(_, id) return n == 'currentGame' and id == 'PZVoxelStudioViewpoint' end } end } "
+                + "local yes = VFPVDrone.packActive() ActiveMods = nil local none = VFPVDrone.packActive() ActiveMods = was "
+                + "__active = (yes and not none) and 1 or 0", "active mods");
+        check("the save's own mod list says the pack is on, and no list at all says nothing", is("__active", 1));
         check("a roof tile over a square the game calls outside is still a roof", is("__roof", 1));
         // And it is the drone's ceiling: under a carport, both squares outside, a roof tile over it.
         run("local T, cellWas, ceilWas = VFPVDrone.T(), getCell, VFPVDroneJ.ceiling "
