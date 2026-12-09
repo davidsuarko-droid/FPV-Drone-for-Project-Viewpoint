@@ -109,7 +109,7 @@ VFPVDebug.builds = {
     -- about 3.5 V. Predict: 30 km/h in angle, four and a half minutes. Drag 0.6: the rotor
     -- drag now goes with the mass (Quad.ROTOR_DRAG_MASS), so the body's is most of what is left.
     { key = "UI_VFPV_BuildWhoop",
-      spec = "mass=0.03;twr=4;drag=0.6;cells=1;capacity=300;maxAmps=12;packR=55;maxLean=50;hitRadius=0.08;" },
+      spec = "mass=0.03;twr=4;drag=0.6;cells=1;capacity=300;maxAmps=12;packR=55;maxLean=50;hitRadius=0.045;" },
     -- Lifter: drag 2.4 and a lean of 25 degrees, not 1.3 and 40.
     --
     -- At 1.3 it did 112 km/h in a lean, which the pilot called out at once: a 1.4 kg machine on

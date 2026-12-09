@@ -137,8 +137,8 @@ ORDER = ('FR', 'RR', 'RL', 'FL')
 # Drawn from outside as big as the item on the floor: the floor model's scale over an honest 0.564.
 FRAMES = (
     ('bleatley', 'Bleatley_parts.json', 'variants/Bleatley_top_strong_2row_noprops.fbx', None, 0.9),
-    ('tablas', 'Tablas_parts.json', 'variants/Tablas_noprops.fbx', None, 1.1),
-    ('pillbody', 'PillBody_parts.json', 'variants/PillBody_noprops.fbx', None, 1.1),
+    ('tablas', 'Tablas_parts.json', 'variants/Tablas_noprops.fbx', None, 0.385),     # 9 cm, tools/gear.py WHOOP
+    ('pillbody', 'PillBody_parts.json', 'variants/PillBody_noprops.fbx', None, 0.454),
     ('delivery7', 'Delivery7_parts.json', 'variants/Delivery7_noprops.fbx',
      'variants/Delivery7_noprops_open.fbx', 0.9),
 )

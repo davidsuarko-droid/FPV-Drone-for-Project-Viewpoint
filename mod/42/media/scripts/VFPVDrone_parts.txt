@@ -172,7 +172,7 @@ module Base
     {
         mesh = fpv/items/VFPVFrameTablas,
         texture = fpv/fpv_drone,
-        scale = 1.1,
+        scale = 0.385,
     }
 
     item VFPVFrameTablas
@@ -190,7 +190,7 @@ module Base
     {
         mesh = fpv/items/VFPVFramePillBody,
         texture = fpv/fpv_drone,
-        scale = 1.1,
+        scale = 0.454,
     }
 
     item VFPVFramePillBody

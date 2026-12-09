@@ -134,28 +134,28 @@ module Base
     {
         mesh = fpv/variants/Tablas_nobattery_props,
         texture = fpv/fpv_drone,
-        scale = 1.1,
+        scale = 0.385,
     }
 
     model VFPVTablasBareHeld
     {
         mesh = fpv/variants/Tablas_nobattery_props,
         texture = fpv/fpv_drone,
-        scale = 1.1,
+        scale = 0.385,
     }
 
     model VFPVPillBodyBareParked
     {
         mesh = fpv/variants/PillBody_nobattery_props,
         texture = fpv/fpv_drone,
-        scale = 1.1,
+        scale = 0.454,
     }
 
     model VFPVPillBodyBareHeld
     {
         mesh = fpv/variants/PillBody_nobattery_props,
         texture = fpv/fpv_drone,
-        scale = 1.1,
+        scale = 0.454,
     }
 
     model VFPVPack5Parked

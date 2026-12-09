@@ -5,1177 +5,1177 @@ module Base
     {
         mesh = fpv/variants/Tablas_props,
         texture = fpv/fpv_drone_pblack_mblack,
-        scale = 1.1,
+        scale = 0.385,
     }
     model VFPVTablasParked_pblack_mgrey
     {
         mesh = fpv/variants/Tablas_props,
         texture = fpv/fpv_drone_pblack_mgrey,
-        scale = 1.1,
+        scale = 0.385,
     }
     model VFPVTablasParked_pblack_mwhite
     {
         mesh = fpv/variants/Tablas_props,
         texture = fpv/fpv_drone_pblack_mwhite,
-        scale = 1.1,
+        scale = 0.385,
     }
     model VFPVTablasParked_pblack_mblue
     {
         mesh = fpv/variants/Tablas_props,
         texture = fpv/fpv_drone_pblack_mblue,
-        scale = 1.1,
+        scale = 0.385,
     }
     model VFPVTablasParked_pblack_mgreen
     {
         mesh = fpv/variants/Tablas_props,
         texture = fpv/fpv_drone_pblack_mgreen,
-        scale = 1.1,
+        scale = 0.385,
     }
     model VFPVTablasParked_pblack_mred
     {
         mesh = fpv/variants/Tablas_props,
         texture = fpv/fpv_drone_pblack_mred,
-        scale = 1.1,
+        scale = 0.385,
     }
     model VFPVTablasParked_pblack_morange
     {
         mesh = fpv/variants/Tablas_props,
         texture = fpv/fpv_drone_pblack_morange,
-        scale = 1.1,
+        scale = 0.385,
     }
     model VFPVTablasParked_pgrey_mblack
     {
         mesh = fpv/variants/Tablas_props,
         texture = fpv/fpv_drone_pgrey_mblack,
-        scale = 1.1,
+        scale = 0.385,
     }
     model VFPVTablasParked_pgrey_mgrey
     {
         mesh = fpv/variants/Tablas_props,
         texture = fpv/fpv_drone_pgrey_mgrey,
-        scale = 1.1,
+        scale = 0.385,
     }
     model VFPVTablasParked_pgrey_mwhite
     {
         mesh = fpv/variants/Tablas_props,
         texture = fpv/fpv_drone_pgrey_mwhite,
-        scale = 1.1,
+        scale = 0.385,
     }
     model VFPVTablasParked_pgrey_mblue
     {
         mesh = fpv/variants/Tablas_props,
         texture = fpv/fpv_drone_pgrey_mblue,
-        scale = 1.1,
+        scale = 0.385,
     }
     model VFPVTablasParked_pgrey_mgreen
     {
         mesh = fpv/variants/Tablas_props,
         texture = fpv/fpv_drone_pgrey_mgreen,
-        scale = 1.1,
+        scale = 0.385,
     }
     model VFPVTablasParked_pgrey_mred
     {
         mesh = fpv/variants/Tablas_props,
         texture = fpv/fpv_drone_pgrey_mred,
-        scale = 1.1,
+        scale = 0.385,
     }
     model VFPVTablasParked_pgrey_morange
     {
         mesh = fpv/variants/Tablas_props,
         texture = fpv/fpv_drone_pgrey_morange,
-        scale = 1.1,
+        scale = 0.385,
     }
     model VFPVTablasParked_pwhite_mblack
     {
         mesh = fpv/variants/Tablas_props,
         texture = fpv/fpv_drone_pwhite_mblack,
-        scale = 1.1,
+        scale = 0.385,
     }
     model VFPVTablasParked_pwhite_mgrey
     {
         mesh = fpv/variants/Tablas_props,
         texture = fpv/fpv_drone_pwhite_mgrey,
-        scale = 1.1,
+        scale = 0.385,
     }
     model VFPVTablasParked_pwhite_mwhite
     {
         mesh = fpv/variants/Tablas_props,
         texture = fpv/fpv_drone_pwhite_mwhite,
-        scale = 1.1,
+        scale = 0.385,
     }
     model VFPVTablasParked_pwhite_mblue
     {
         mesh = fpv/variants/Tablas_props,
         texture = fpv/fpv_drone_pwhite_mblue,
-        scale = 1.1,
+        scale = 0.385,
     }
     model VFPVTablasParked_pwhite_mgreen
     {
         mesh = fpv/variants/Tablas_props,
         texture = fpv/fpv_drone_pwhite_mgreen,
-        scale = 1.1,
+        scale = 0.385,
     }
     model VFPVTablasParked_pwhite_mred
     {
         mesh = fpv/variants/Tablas_props,
         texture = fpv/fpv_drone_pwhite_mred,
-        scale = 1.1,
+        scale = 0.385,
     }
     model VFPVTablasParked_pwhite_morange
     {
         mesh = fpv/variants/Tablas_props,
         texture = fpv/fpv_drone_pwhite_morange,
-        scale = 1.1,
+        scale = 0.385,
     }
     model VFPVTablasParked_pblue_mblack
     {
         mesh = fpv/variants/Tablas_props,
         texture = fpv/fpv_drone_pblue_mblack,
-        scale = 1.1,
+        scale = 0.385,
     }
     model VFPVTablasParked_pblue_mgrey
     {
         mesh = fpv/variants/Tablas_props,
         texture = fpv/fpv_drone_pblue_mgrey,
-        scale = 1.1,
+        scale = 0.385,
     }
     model VFPVTablasParked_pblue_mwhite
     {
         mesh = fpv/variants/Tablas_props,
         texture = fpv/fpv_drone_pblue_mwhite,
-        scale = 1.1,
+        scale = 0.385,
     }
     model VFPVTablasParked_pblue_mblue
     {
         mesh = fpv/variants/Tablas_props,
         texture = fpv/fpv_drone_pblue_mblue,
-        scale = 1.1,
+        scale = 0.385,
     }
     model VFPVTablasParked_pblue_mgreen
     {
         mesh = fpv/variants/Tablas_props,
         texture = fpv/fpv_drone_pblue_mgreen,
-        scale = 1.1,
+        scale = 0.385,
     }
     model VFPVTablasParked_pblue_mred
     {
         mesh = fpv/variants/Tablas_props,
         texture = fpv/fpv_drone_pblue_mred,
-        scale = 1.1,
+        scale = 0.385,
     }
     model VFPVTablasParked_pblue_morange
     {
         mesh = fpv/variants/Tablas_props,
         texture = fpv/fpv_drone_pblue_morange,
-        scale = 1.1,
+        scale = 0.385,
     }
     model VFPVTablasParked_pgreen_mblack
     {
         mesh = fpv/variants/Tablas_props,
         texture = fpv/fpv_drone_pgreen_mblack,
-        scale = 1.1,
+        scale = 0.385,
     }
     model VFPVTablasParked_pgreen_mgrey
     {
         mesh = fpv/variants/Tablas_props,
         texture = fpv/fpv_drone_pgreen_mgrey,
-        scale = 1.1,
+        scale = 0.385,
     }
     model VFPVTablasParked_pgreen_mwhite
     {
         mesh = fpv/variants/Tablas_props,
         texture = fpv/fpv_drone_pgreen_mwhite,
-        scale = 1.1,
+        scale = 0.385,
     }
     model VFPVTablasParked_pgreen_mblue
     {
         mesh = fpv/variants/Tablas_props,
         texture = fpv/fpv_drone_pgreen_mblue,
-        scale = 1.1,
+        scale = 0.385,
     }
     model VFPVTablasParked_pgreen_mgreen
     {
         mesh = fpv/variants/Tablas_props,
         texture = fpv/fpv_drone_pgreen_mgreen,
-        scale = 1.1,
+        scale = 0.385,
     }
     model VFPVTablasParked_pgreen_mred
     {
         mesh = fpv/variants/Tablas_props,
         texture = fpv/fpv_drone_pgreen_mred,
-        scale = 1.1,
+        scale = 0.385,
     }
     model VFPVTablasParked_pgreen_morange
     {
         mesh = fpv/variants/Tablas_props,
         texture = fpv/fpv_drone_pgreen_morange,
-        scale = 1.1,
+        scale = 0.385,
     }
     model VFPVTablasParked_pred_mblack
     {
         mesh = fpv/variants/Tablas_props,
         texture = fpv/fpv_drone_pred_mblack,
-        scale = 1.1,
+        scale = 0.385,
     }
     model VFPVTablasParked_pred_mgrey
     {
         mesh = fpv/variants/Tablas_props,
         texture = fpv/fpv_drone_pred_mgrey,
-        scale = 1.1,
+        scale = 0.385,
     }
     model VFPVTablasParked_pred_mwhite
     {
         mesh = fpv/variants/Tablas_props,
         texture = fpv/fpv_drone_pred_mwhite,
-        scale = 1.1,
+        scale = 0.385,
     }
     model VFPVTablasParked_pred_mblue
     {
         mesh = fpv/variants/Tablas_props,
         texture = fpv/fpv_drone_pred_mblue,
-        scale = 1.1,
+        scale = 0.385,
     }
     model VFPVTablasParked_pred_mgreen
     {
         mesh = fpv/variants/Tablas_props,
         texture = fpv/fpv_drone_pred_mgreen,
-        scale = 1.1,
+        scale = 0.385,
     }
     model VFPVTablasParked_pred_mred
     {
         mesh = fpv/variants/Tablas_props,
         texture = fpv/fpv_drone_pred_mred,
-        scale = 1.1,
+        scale = 0.385,
     }
     model VFPVTablasParked_pred_morange
     {
         mesh = fpv/variants/Tablas_props,
         texture = fpv/fpv_drone_pred_morange,
-        scale = 1.1,
+        scale = 0.385,
     }
     model VFPVTablasParked_porange_mblack
     {
         mesh = fpv/variants/Tablas_props,
         texture = fpv/fpv_drone_porange_mblack,
-        scale = 1.1,
+        scale = 0.385,
     }
     model VFPVTablasParked_porange_mgrey
     {
         mesh = fpv/variants/Tablas_props,
         texture = fpv/fpv_drone_porange_mgrey,
-        scale = 1.1,
+        scale = 0.385,
     }
     model VFPVTablasParked_porange_mwhite
     {
         mesh = fpv/variants/Tablas_props,
         texture = fpv/fpv_drone_porange_mwhite,
-        scale = 1.1,
+        scale = 0.385,
     }
     model VFPVTablasParked_porange_mblue
     {
         mesh = fpv/variants/Tablas_props,
         texture = fpv/fpv_drone_porange_mblue,
-        scale = 1.1,
+        scale = 0.385,
     }
     model VFPVTablasParked_porange_mgreen
     {
         mesh = fpv/variants/Tablas_props,
         texture = fpv/fpv_drone_porange_mgreen,
-        scale = 1.1,
+        scale = 0.385,
     }
     model VFPVTablasParked_porange_mred
     {
         mesh = fpv/variants/Tablas_props,
         texture = fpv/fpv_drone_porange_mred,
-        scale = 1.1,
+        scale = 0.385,
     }
     model VFPVTablasParked_porange_morange
     {
         mesh = fpv/variants/Tablas_props,
         texture = fpv/fpv_drone_porange_morange,
-        scale = 1.1,
+        scale = 0.385,
     }
     model VFPVPillBodyParked_pblack_mblack
     {
         mesh = fpv/variants/PillBody_props,
         texture = fpv/fpv_drone_pblack_mblack,
-        scale = 1.1,
+        scale = 0.454,
     }
     model VFPVPillBodyParked_pblack_mgrey
     {
         mesh = fpv/variants/PillBody_props,
         texture = fpv/fpv_drone_pblack_mgrey,
-        scale = 1.1,
+        scale = 0.454,
     }
     model VFPVPillBodyParked_pblack_mwhite
     {
         mesh = fpv/variants/PillBody_props,
         texture = fpv/fpv_drone_pblack_mwhite,
-        scale = 1.1,
+        scale = 0.454,
     }
     model VFPVPillBodyParked_pblack_mblue
     {
         mesh = fpv/variants/PillBody_props,
         texture = fpv/fpv_drone_pblack_mblue,
-        scale = 1.1,
+        scale = 0.454,
     }
     model VFPVPillBodyParked_pblack_mgreen
     {
         mesh = fpv/variants/PillBody_props,
         texture = fpv/fpv_drone_pblack_mgreen,
-        scale = 1.1,
+        scale = 0.454,
     }
     model VFPVPillBodyParked_pblack_mred
     {
         mesh = fpv/variants/PillBody_props,
         texture = fpv/fpv_drone_pblack_mred,
-        scale = 1.1,
+        scale = 0.454,
     }
     model VFPVPillBodyParked_pblack_morange
     {
         mesh = fpv/variants/PillBody_props,
         texture = fpv/fpv_drone_pblack_morange,
-        scale = 1.1,
+        scale = 0.454,
     }
     model VFPVPillBodyParked_pgrey_mblack
     {
         mesh = fpv/variants/PillBody_props,
         texture = fpv/fpv_drone_pgrey_mblack,
-        scale = 1.1,
+        scale = 0.454,
     }
     model VFPVPillBodyParked_pgrey_mgrey
     {
         mesh = fpv/variants/PillBody_props,
         texture = fpv/fpv_drone_pgrey_mgrey,
-        scale = 1.1,
+        scale = 0.454,
     }
     model VFPVPillBodyParked_pgrey_mwhite
     {
         mesh = fpv/variants/PillBody_props,
         texture = fpv/fpv_drone_pgrey_mwhite,
-        scale = 1.1,
+        scale = 0.454,
     }
     model VFPVPillBodyParked_pgrey_mblue
     {
         mesh = fpv/variants/PillBody_props,
         texture = fpv/fpv_drone_pgrey_mblue,
-        scale = 1.1,
+        scale = 0.454,
     }
     model VFPVPillBodyParked_pgrey_mgreen
     {
         mesh = fpv/variants/PillBody_props,
         texture = fpv/fpv_drone_pgrey_mgreen,
-        scale = 1.1,
+        scale = 0.454,
     }
     model VFPVPillBodyParked_pgrey_mred
     {
         mesh = fpv/variants/PillBody_props,
         texture = fpv/fpv_drone_pgrey_mred,
-        scale = 1.1,
+        scale = 0.454,
     }
     model VFPVPillBodyParked_pgrey_morange
     {
         mesh = fpv/variants/PillBody_props,
         texture = fpv/fpv_drone_pgrey_morange,
-        scale = 1.1,
+        scale = 0.454,
     }
     model VFPVPillBodyParked_pwhite_mblack
     {
         mesh = fpv/variants/PillBody_props,
         texture = fpv/fpv_drone_pwhite_mblack,
-        scale = 1.1,
+        scale = 0.454,
     }
     model VFPVPillBodyParked_pwhite_mgrey
     {
         mesh = fpv/variants/PillBody_props,
         texture = fpv/fpv_drone_pwhite_mgrey,
-        scale = 1.1,
+        scale = 0.454,
     }
     model VFPVPillBodyParked_pwhite_mwhite
     {
         mesh = fpv/variants/PillBody_props,
         texture = fpv/fpv_drone_pwhite_mwhite,
-        scale = 1.1,
+        scale = 0.454,
     }
     model VFPVPillBodyParked_pwhite_mblue
     {
         mesh = fpv/variants/PillBody_props,
         texture = fpv/fpv_drone_pwhite_mblue,
-        scale = 1.1,
+        scale = 0.454,
     }
     model VFPVPillBodyParked_pwhite_mgreen
     {
         mesh = fpv/variants/PillBody_props,
         texture = fpv/fpv_drone_pwhite_mgreen,
-        scale = 1.1,
+        scale = 0.454,
     }
     model VFPVPillBodyParked_pwhite_mred
     {
         mesh = fpv/variants/PillBody_props,
         texture = fpv/fpv_drone_pwhite_mred,
-        scale = 1.1,
+        scale = 0.454,
     }
     model VFPVPillBodyParked_pwhite_morange
     {
         mesh = fpv/variants/PillBody_props,
         texture = fpv/fpv_drone_pwhite_morange,
-        scale = 1.1,
+        scale = 0.454,
     }
     model VFPVPillBodyParked_pblue_mblack
     {
         mesh = fpv/variants/PillBody_props,
         texture = fpv/fpv_drone_pblue_mblack,
-        scale = 1.1,
+        scale = 0.454,
     }
     model VFPVPillBodyParked_pblue_mgrey
     {
         mesh = fpv/variants/PillBody_props,
         texture = fpv/fpv_drone_pblue_mgrey,
-        scale = 1.1,
+        scale = 0.454,
     }
     model VFPVPillBodyParked_pblue_mwhite
     {
         mesh = fpv/variants/PillBody_props,
         texture = fpv/fpv_drone_pblue_mwhite,
-        scale = 1.1,
+        scale = 0.454,
     }
     model VFPVPillBodyParked_pblue_mblue
     {
         mesh = fpv/variants/PillBody_props,
         texture = fpv/fpv_drone_pblue_mblue,
-        scale = 1.1,
+        scale = 0.454,
     }
     model VFPVPillBodyParked_pblue_mgreen
     {
         mesh = fpv/variants/PillBody_props,
         texture = fpv/fpv_drone_pblue_mgreen,
-        scale = 1.1,
+        scale = 0.454,
     }
     model VFPVPillBodyParked_pblue_mred
     {
         mesh = fpv/variants/PillBody_props,
         texture = fpv/fpv_drone_pblue_mred,
-        scale = 1.1,
+        scale = 0.454,
     }
     model VFPVPillBodyParked_pblue_morange
     {
         mesh = fpv/variants/PillBody_props,
         texture = fpv/fpv_drone_pblue_morange,
-        scale = 1.1,
+        scale = 0.454,
     }
     model VFPVPillBodyParked_pgreen_mblack
     {
         mesh = fpv/variants/PillBody_props,
         texture = fpv/fpv_drone_pgreen_mblack,
-        scale = 1.1,
+        scale = 0.454,
     }
     model VFPVPillBodyParked_pgreen_mgrey
     {
         mesh = fpv/variants/PillBody_props,
         texture = fpv/fpv_drone_pgreen_mgrey,
-        scale = 1.1,
+        scale = 0.454,
     }
     model VFPVPillBodyParked_pgreen_mwhite
     {
         mesh = fpv/variants/PillBody_props,
         texture = fpv/fpv_drone_pgreen_mwhite,
-        scale = 1.1,
+        scale = 0.454,
     }
     model VFPVPillBodyParked_pgreen_mblue
     {
         mesh = fpv/variants/PillBody_props,
         texture = fpv/fpv_drone_pgreen_mblue,
-        scale = 1.1,
+        scale = 0.454,
     }
     model VFPVPillBodyParked_pgreen_mgreen
     {
         mesh = fpv/variants/PillBody_props,
         texture = fpv/fpv_drone_pgreen_mgreen,
-        scale = 1.1,
+        scale = 0.454,
     }
     model VFPVPillBodyParked_pgreen_mred
     {
         mesh = fpv/variants/PillBody_props,
         texture = fpv/fpv_drone_pgreen_mred,
-        scale = 1.1,
+        scale = 0.454,
     }
     model VFPVPillBodyParked_pgreen_morange
     {
         mesh = fpv/variants/PillBody_props,
         texture = fpv/fpv_drone_pgreen_morange,
-        scale = 1.1,
+        scale = 0.454,
     }
     model VFPVPillBodyParked_pred_mblack
     {
         mesh = fpv/variants/PillBody_props,
         texture = fpv/fpv_drone_pred_mblack,
-        scale = 1.1,
+        scale = 0.454,
     }
     model VFPVPillBodyParked_pred_mgrey
     {
         mesh = fpv/variants/PillBody_props,
         texture = fpv/fpv_drone_pred_mgrey,
-        scale = 1.1,
+        scale = 0.454,
     }
     model VFPVPillBodyParked_pred_mwhite
     {
         mesh = fpv/variants/PillBody_props,
         texture = fpv/fpv_drone_pred_mwhite,
-        scale = 1.1,
+        scale = 0.454,
     }
     model VFPVPillBodyParked_pred_mblue
     {
         mesh = fpv/variants/PillBody_props,
         texture = fpv/fpv_drone_pred_mblue,
-        scale = 1.1,
+        scale = 0.454,
     }
     model VFPVPillBodyParked_pred_mgreen
     {
         mesh = fpv/variants/PillBody_props,
         texture = fpv/fpv_drone_pred_mgreen,
-        scale = 1.1,
+        scale = 0.454,
     }
     model VFPVPillBodyParked_pred_mred
     {
         mesh = fpv/variants/PillBody_props,
         texture = fpv/fpv_drone_pred_mred,
-        scale = 1.1,
+        scale = 0.454,
     }
     model VFPVPillBodyParked_pred_morange
     {
         mesh = fpv/variants/PillBody_props,
         texture = fpv/fpv_drone_pred_morange,
-        scale = 1.1,
+        scale = 0.454,
     }
     model VFPVPillBodyParked_porange_mblack
     {
         mesh = fpv/variants/PillBody_props,
         texture = fpv/fpv_drone_porange_mblack,
-        scale = 1.1,
+        scale = 0.454,
     }
     model VFPVPillBodyParked_porange_mgrey
     {
         mesh = fpv/variants/PillBody_props,
         texture = fpv/fpv_drone_porange_mgrey,
-        scale = 1.1,
+        scale = 0.454,
     }
     model VFPVPillBodyParked_porange_mwhite
     {
         mesh = fpv/variants/PillBody_props,
         texture = fpv/fpv_drone_porange_mwhite,
-        scale = 1.1,
+        scale = 0.454,
     }
     model VFPVPillBodyParked_porange_mblue
     {
         mesh = fpv/variants/PillBody_props,
         texture = fpv/fpv_drone_porange_mblue,
-        scale = 1.1,
+        scale = 0.454,
     }
     model VFPVPillBodyParked_porange_mgreen
     {
         mesh = fpv/variants/PillBody_props,
         texture = fpv/fpv_drone_porange_mgreen,
-        scale = 1.1,
+        scale = 0.454,
     }
     model VFPVPillBodyParked_porange_mred
     {
         mesh = fpv/variants/PillBody_props,
         texture = fpv/fpv_drone_porange_mred,
-        scale = 1.1,
+        scale = 0.454,
     }
     model VFPVPillBodyParked_porange_morange
     {
         mesh = fpv/variants/PillBody_props,
         texture = fpv/fpv_drone_porange_morange,
-        scale = 1.1,
+        scale = 0.454,
     }
     model VFPVTablasHeld_pblack_mblack
     {
         mesh = fpv/variants/Tablas_props,
         texture = fpv/fpv_drone_pblack_mblack,
-        scale = 1.1,
+        scale = 0.385,
     }
     model VFPVTablasHeld_pblack_mgrey
     {
         mesh = fpv/variants/Tablas_props,
         texture = fpv/fpv_drone_pblack_mgrey,
-        scale = 1.1,
+        scale = 0.385,
     }
     model VFPVTablasHeld_pblack_mwhite
     {
         mesh = fpv/variants/Tablas_props,
         texture = fpv/fpv_drone_pblack_mwhite,
-        scale = 1.1,
+        scale = 0.385,
     }
     model VFPVTablasHeld_pblack_mblue
     {
         mesh = fpv/variants/Tablas_props,
         texture = fpv/fpv_drone_pblack_mblue,
-        scale = 1.1,
+        scale = 0.385,
     }
     model VFPVTablasHeld_pblack_mgreen
     {
         mesh = fpv/variants/Tablas_props,
         texture = fpv/fpv_drone_pblack_mgreen,
-        scale = 1.1,
+        scale = 0.385,
     }
     model VFPVTablasHeld_pblack_mred
     {
         mesh = fpv/variants/Tablas_props,
         texture = fpv/fpv_drone_pblack_mred,
-        scale = 1.1,
+        scale = 0.385,
     }
     model VFPVTablasHeld_pblack_morange
     {
         mesh = fpv/variants/Tablas_props,
         texture = fpv/fpv_drone_pblack_morange,
-        scale = 1.1,
+        scale = 0.385,
     }
     model VFPVTablasHeld_pgrey_mblack
     {
         mesh = fpv/variants/Tablas_props,
         texture = fpv/fpv_drone_pgrey_mblack,
-        scale = 1.1,
+        scale = 0.385,
     }
     model VFPVTablasHeld_pgrey_mgrey
     {
         mesh = fpv/variants/Tablas_props,
         texture = fpv/fpv_drone_pgrey_mgrey,
-        scale = 1.1,
+        scale = 0.385,
     }
     model VFPVTablasHeld_pgrey_mwhite
     {
         mesh = fpv/variants/Tablas_props,
         texture = fpv/fpv_drone_pgrey_mwhite,
-        scale = 1.1,
+        scale = 0.385,
     }
     model VFPVTablasHeld_pgrey_mblue
     {
         mesh = fpv/variants/Tablas_props,
         texture = fpv/fpv_drone_pgrey_mblue,
-        scale = 1.1,
+        scale = 0.385,
     }
     model VFPVTablasHeld_pgrey_mgreen
     {
         mesh = fpv/variants/Tablas_props,
         texture = fpv/fpv_drone_pgrey_mgreen,
-        scale = 1.1,
+        scale = 0.385,
     }
     model VFPVTablasHeld_pgrey_mred
     {
         mesh = fpv/variants/Tablas_props,
         texture = fpv/fpv_drone_pgrey_mred,
-        scale = 1.1,
+        scale = 0.385,
     }
     model VFPVTablasHeld_pgrey_morange
     {
         mesh = fpv/variants/Tablas_props,
         texture = fpv/fpv_drone_pgrey_morange,
-        scale = 1.1,
+        scale = 0.385,
     }
     model VFPVTablasHeld_pwhite_mblack
     {
         mesh = fpv/variants/Tablas_props,
         texture = fpv/fpv_drone_pwhite_mblack,
-        scale = 1.1,
+        scale = 0.385,
     }
     model VFPVTablasHeld_pwhite_mgrey
     {
         mesh = fpv/variants/Tablas_props,
         texture = fpv/fpv_drone_pwhite_mgrey,
-        scale = 1.1,
+        scale = 0.385,
     }
     model VFPVTablasHeld_pwhite_mwhite
     {
         mesh = fpv/variants/Tablas_props,
         texture = fpv/fpv_drone_pwhite_mwhite,
-        scale = 1.1,
+        scale = 0.385,
     }
     model VFPVTablasHeld_pwhite_mblue
     {
         mesh = fpv/variants/Tablas_props,
         texture = fpv/fpv_drone_pwhite_mblue,
-        scale = 1.1,
+        scale = 0.385,
     }
     model VFPVTablasHeld_pwhite_mgreen
     {
         mesh = fpv/variants/Tablas_props,
         texture = fpv/fpv_drone_pwhite_mgreen,
-        scale = 1.1,
+        scale = 0.385,
     }
     model VFPVTablasHeld_pwhite_mred
     {
         mesh = fpv/variants/Tablas_props,
         texture = fpv/fpv_drone_pwhite_mred,
-        scale = 1.1,
+        scale = 0.385,
     }
     model VFPVTablasHeld_pwhite_morange
     {
         mesh = fpv/variants/Tablas_props,
         texture = fpv/fpv_drone_pwhite_morange,
-        scale = 1.1,
+        scale = 0.385,
     }
     model VFPVTablasHeld_pblue_mblack
     {
         mesh = fpv/variants/Tablas_props,
         texture = fpv/fpv_drone_pblue_mblack,
-        scale = 1.1,
+        scale = 0.385,
     }
     model VFPVTablasHeld_pblue_mgrey
     {
         mesh = fpv/variants/Tablas_props,
         texture = fpv/fpv_drone_pblue_mgrey,
-        scale = 1.1,
+        scale = 0.385,
     }
     model VFPVTablasHeld_pblue_mwhite
     {
         mesh = fpv/variants/Tablas_props,
         texture = fpv/fpv_drone_pblue_mwhite,
-        scale = 1.1,
+        scale = 0.385,
     }
     model VFPVTablasHeld_pblue_mblue
     {
         mesh = fpv/variants/Tablas_props,
         texture = fpv/fpv_drone_pblue_mblue,
-        scale = 1.1,
+        scale = 0.385,
     }
     model VFPVTablasHeld_pblue_mgreen
     {
         mesh = fpv/variants/Tablas_props,
         texture = fpv/fpv_drone_pblue_mgreen,
-        scale = 1.1,
+        scale = 0.385,
     }
     model VFPVTablasHeld_pblue_mred
     {
         mesh = fpv/variants/Tablas_props,
         texture = fpv/fpv_drone_pblue_mred,
-        scale = 1.1,
+        scale = 0.385,
     }
     model VFPVTablasHeld_pblue_morange
     {
         mesh = fpv/variants/Tablas_props,
         texture = fpv/fpv_drone_pblue_morange,
-        scale = 1.1,
+        scale = 0.385,
     }
     model VFPVTablasHeld_pgreen_mblack
     {
         mesh = fpv/variants/Tablas_props,
         texture = fpv/fpv_drone_pgreen_mblack,
-        scale = 1.1,
+        scale = 0.385,
     }
     model VFPVTablasHeld_pgreen_mgrey
     {
         mesh = fpv/variants/Tablas_props,
         texture = fpv/fpv_drone_pgreen_mgrey,
-        scale = 1.1,
+        scale = 0.385,
     }
     model VFPVTablasHeld_pgreen_mwhite
     {
         mesh = fpv/variants/Tablas_props,
         texture = fpv/fpv_drone_pgreen_mwhite,
-        scale = 1.1,
+        scale = 0.385,
     }
     model VFPVTablasHeld_pgreen_mblue
     {
         mesh = fpv/variants/Tablas_props,
         texture = fpv/fpv_drone_pgreen_mblue,
-        scale = 1.1,
+        scale = 0.385,
     }
     model VFPVTablasHeld_pgreen_mgreen
     {
         mesh = fpv/variants/Tablas_props,
         texture = fpv/fpv_drone_pgreen_mgreen,
-        scale = 1.1,
+        scale = 0.385,
     }
     model VFPVTablasHeld_pgreen_mred
     {
         mesh = fpv/variants/Tablas_props,
         texture = fpv/fpv_drone_pgreen_mred,
-        scale = 1.1,
+        scale = 0.385,
     }
     model VFPVTablasHeld_pgreen_morange
     {
         mesh = fpv/variants/Tablas_props,
         texture = fpv/fpv_drone_pgreen_morange,
-        scale = 1.1,
+        scale = 0.385,
     }
     model VFPVTablasHeld_pred_mblack
     {
         mesh = fpv/variants/Tablas_props,
         texture = fpv/fpv_drone_pred_mblack,
-        scale = 1.1,
+        scale = 0.385,
     }
     model VFPVTablasHeld_pred_mgrey
     {
         mesh = fpv/variants/Tablas_props,
         texture = fpv/fpv_drone_pred_mgrey,
-        scale = 1.1,
+        scale = 0.385,
     }
     model VFPVTablasHeld_pred_mwhite
     {
         mesh = fpv/variants/Tablas_props,
         texture = fpv/fpv_drone_pred_mwhite,
-        scale = 1.1,
+        scale = 0.385,
     }
     model VFPVTablasHeld_pred_mblue
     {
         mesh = fpv/variants/Tablas_props,
         texture = fpv/fpv_drone_pred_mblue,
-        scale = 1.1,
+        scale = 0.385,
     }
     model VFPVTablasHeld_pred_mgreen
     {
         mesh = fpv/variants/Tablas_props,
         texture = fpv/fpv_drone_pred_mgreen,
-        scale = 1.1,
+        scale = 0.385,
     }
     model VFPVTablasHeld_pred_mred
     {
         mesh = fpv/variants/Tablas_props,
         texture = fpv/fpv_drone_pred_mred,
-        scale = 1.1,
+        scale = 0.385,
     }
     model VFPVTablasHeld_pred_morange
     {
         mesh = fpv/variants/Tablas_props,
         texture = fpv/fpv_drone_pred_morange,
-        scale = 1.1,
+        scale = 0.385,
     }
     model VFPVTablasHeld_porange_mblack
     {
         mesh = fpv/variants/Tablas_props,
         texture = fpv/fpv_drone_porange_mblack,
-        scale = 1.1,
+        scale = 0.385,
     }
     model VFPVTablasHeld_porange_mgrey
     {
         mesh = fpv/variants/Tablas_props,
         texture = fpv/fpv_drone_porange_mgrey,
-        scale = 1.1,
+        scale = 0.385,
     }
     model VFPVTablasHeld_porange_mwhite
     {
         mesh = fpv/variants/Tablas_props,
         texture = fpv/fpv_drone_porange_mwhite,
-        scale = 1.1,
+        scale = 0.385,
     }
     model VFPVTablasHeld_porange_mblue
     {
         mesh = fpv/variants/Tablas_props,
         texture = fpv/fpv_drone_porange_mblue,
-        scale = 1.1,
+        scale = 0.385,
     }
     model VFPVTablasHeld_porange_mgreen
     {
         mesh = fpv/variants/Tablas_props,
         texture = fpv/fpv_drone_porange_mgreen,
-        scale = 1.1,
+        scale = 0.385,
     }
     model VFPVTablasHeld_porange_mred
     {
         mesh = fpv/variants/Tablas_props,
         texture = fpv/fpv_drone_porange_mred,
-        scale = 1.1,
+        scale = 0.385,
     }
     model VFPVTablasHeld_porange_morange
     {
         mesh = fpv/variants/Tablas_props,
         texture = fpv/fpv_drone_porange_morange,
-        scale = 1.1,
+        scale = 0.385,
     }
     model VFPVPillBodyHeld_pblack_mblack
     {
         mesh = fpv/variants/PillBody_props,
         texture = fpv/fpv_drone_pblack_mblack,
-        scale = 1.1,
+        scale = 0.454,
     }
     model VFPVPillBodyHeld_pblack_mgrey
     {
         mesh = fpv/variants/PillBody_props,
         texture = fpv/fpv_drone_pblack_mgrey,
-        scale = 1.1,
+        scale = 0.454,
     }
     model VFPVPillBodyHeld_pblack_mwhite
     {
         mesh = fpv/variants/PillBody_props,
         texture = fpv/fpv_drone_pblack_mwhite,
-        scale = 1.1,
+        scale = 0.454,
     }
     model VFPVPillBodyHeld_pblack_mblue
     {
         mesh = fpv/variants/PillBody_props,
         texture = fpv/fpv_drone_pblack_mblue,
-        scale = 1.1,
+        scale = 0.454,
     }
     model VFPVPillBodyHeld_pblack_mgreen
     {
         mesh = fpv/variants/PillBody_props,
         texture = fpv/fpv_drone_pblack_mgreen,
-        scale = 1.1,
+        scale = 0.454,
     }
     model VFPVPillBodyHeld_pblack_mred
     {
         mesh = fpv/variants/PillBody_props,
         texture = fpv/fpv_drone_pblack_mred,
-        scale = 1.1,
+        scale = 0.454,
     }
     model VFPVPillBodyHeld_pblack_morange
     {
         mesh = fpv/variants/PillBody_props,
         texture = fpv/fpv_drone_pblack_morange,
-        scale = 1.1,
+        scale = 0.454,
     }
     model VFPVPillBodyHeld_pgrey_mblack
     {
         mesh = fpv/variants/PillBody_props,
         texture = fpv/fpv_drone_pgrey_mblack,
-        scale = 1.1,
+        scale = 0.454,
     }
     model VFPVPillBodyHeld_pgrey_mgrey
     {
         mesh = fpv/variants/PillBody_props,
         texture = fpv/fpv_drone_pgrey_mgrey,
-        scale = 1.1,
+        scale = 0.454,
     }
     model VFPVPillBodyHeld_pgrey_mwhite
     {
         mesh = fpv/variants/PillBody_props,
         texture = fpv/fpv_drone_pgrey_mwhite,
-        scale = 1.1,
+        scale = 0.454,
     }
     model VFPVPillBodyHeld_pgrey_mblue
     {
         mesh = fpv/variants/PillBody_props,
         texture = fpv/fpv_drone_pgrey_mblue,
-        scale = 1.1,
+        scale = 0.454,
     }
     model VFPVPillBodyHeld_pgrey_mgreen
     {
         mesh = fpv/variants/PillBody_props,
         texture = fpv/fpv_drone_pgrey_mgreen,
-        scale = 1.1,
+        scale = 0.454,
     }
     model VFPVPillBodyHeld_pgrey_mred
     {
         mesh = fpv/variants/PillBody_props,
         texture = fpv/fpv_drone_pgrey_mred,
-        scale = 1.1,
+        scale = 0.454,
     }
     model VFPVPillBodyHeld_pgrey_morange
     {
         mesh = fpv/variants/PillBody_props,
         texture = fpv/fpv_drone_pgrey_morange,
-        scale = 1.1,
+        scale = 0.454,
     }
     model VFPVPillBodyHeld_pwhite_mblack
     {
         mesh = fpv/variants/PillBody_props,
         texture = fpv/fpv_drone_pwhite_mblack,
-        scale = 1.1,
+        scale = 0.454,
     }
     model VFPVPillBodyHeld_pwhite_mgrey
     {
         mesh = fpv/variants/PillBody_props,
         texture = fpv/fpv_drone_pwhite_mgrey,
-        scale = 1.1,
+        scale = 0.454,
     }
     model VFPVPillBodyHeld_pwhite_mwhite
     {
         mesh = fpv/variants/PillBody_props,
         texture = fpv/fpv_drone_pwhite_mwhite,
-        scale = 1.1,
+        scale = 0.454,
     }
     model VFPVPillBodyHeld_pwhite_mblue
     {
         mesh = fpv/variants/PillBody_props,
         texture = fpv/fpv_drone_pwhite_mblue,
-        scale = 1.1,
+        scale = 0.454,
     }
     model VFPVPillBodyHeld_pwhite_mgreen
     {
         mesh = fpv/variants/PillBody_props,
         texture = fpv/fpv_drone_pwhite_mgreen,
-        scale = 1.1,
+        scale = 0.454,
     }
     model VFPVPillBodyHeld_pwhite_mred
     {
         mesh = fpv/variants/PillBody_props,
         texture = fpv/fpv_drone_pwhite_mred,
-        scale = 1.1,
+        scale = 0.454,
     }
     model VFPVPillBodyHeld_pwhite_morange
     {
         mesh = fpv/variants/PillBody_props,
         texture = fpv/fpv_drone_pwhite_morange,
-        scale = 1.1,
+        scale = 0.454,
     }
     model VFPVPillBodyHeld_pblue_mblack
     {
         mesh = fpv/variants/PillBody_props,
         texture = fpv/fpv_drone_pblue_mblack,
-        scale = 1.1,
+        scale = 0.454,
     }
     model VFPVPillBodyHeld_pblue_mgrey
     {
         mesh = fpv/variants/PillBody_props,
         texture = fpv/fpv_drone_pblue_mgrey,
-        scale = 1.1,
+        scale = 0.454,
     }
     model VFPVPillBodyHeld_pblue_mwhite
     {
         mesh = fpv/variants/PillBody_props,
         texture = fpv/fpv_drone_pblue_mwhite,
-        scale = 1.1,
+        scale = 0.454,
     }
     model VFPVPillBodyHeld_pblue_mblue
     {
         mesh = fpv/variants/PillBody_props,
         texture = fpv/fpv_drone_pblue_mblue,
-        scale = 1.1,
+        scale = 0.454,
     }
     model VFPVPillBodyHeld_pblue_mgreen
     {
         mesh = fpv/variants/PillBody_props,
         texture = fpv/fpv_drone_pblue_mgreen,
-        scale = 1.1,
+        scale = 0.454,
     }
     model VFPVPillBodyHeld_pblue_mred
     {
         mesh = fpv/variants/PillBody_props,
         texture = fpv/fpv_drone_pblue_mred,
-        scale = 1.1,
+        scale = 0.454,
     }
     model VFPVPillBodyHeld_pblue_morange
     {
         mesh = fpv/variants/PillBody_props,
         texture = fpv/fpv_drone_pblue_morange,
-        scale = 1.1,
+        scale = 0.454,
     }
     model VFPVPillBodyHeld_pgreen_mblack
     {
         mesh = fpv/variants/PillBody_props,
         texture = fpv/fpv_drone_pgreen_mblack,
-        scale = 1.1,
+        scale = 0.454,
     }
     model VFPVPillBodyHeld_pgreen_mgrey
     {
         mesh = fpv/variants/PillBody_props,
         texture = fpv/fpv_drone_pgreen_mgrey,
-        scale = 1.1,
+        scale = 0.454,
     }
     model VFPVPillBodyHeld_pgreen_mwhite
     {
         mesh = fpv/variants/PillBody_props,
         texture = fpv/fpv_drone_pgreen_mwhite,
-        scale = 1.1,
+        scale = 0.454,
     }
     model VFPVPillBodyHeld_pgreen_mblue
     {
         mesh = fpv/variants/PillBody_props,
         texture = fpv/fpv_drone_pgreen_mblue,
-        scale = 1.1,
+        scale = 0.454,
     }
     model VFPVPillBodyHeld_pgreen_mgreen
     {
         mesh = fpv/variants/PillBody_props,
         texture = fpv/fpv_drone_pgreen_mgreen,
-        scale = 1.1,
+        scale = 0.454,
     }
     model VFPVPillBodyHeld_pgreen_mred
     {
         mesh = fpv/variants/PillBody_props,
         texture = fpv/fpv_drone_pgreen_mred,
-        scale = 1.1,
+        scale = 0.454,
     }
     model VFPVPillBodyHeld_pgreen_morange
     {
         mesh = fpv/variants/PillBody_props,
         texture = fpv/fpv_drone_pgreen_morange,
-        scale = 1.1,
+        scale = 0.454,
     }
     model VFPVPillBodyHeld_pred_mblack
     {
         mesh = fpv/variants/PillBody_props,
         texture = fpv/fpv_drone_pred_mblack,
-        scale = 1.1,
+        scale = 0.454,
     }
     model VFPVPillBodyHeld_pred_mgrey
     {
         mesh = fpv/variants/PillBody_props,
         texture = fpv/fpv_drone_pred_mgrey,
-        scale = 1.1,
+        scale = 0.454,
     }
     model VFPVPillBodyHeld_pred_mwhite
     {
         mesh = fpv/variants/PillBody_props,
         texture = fpv/fpv_drone_pred_mwhite,
-        scale = 1.1,
+        scale = 0.454,
     }
     model VFPVPillBodyHeld_pred_mblue
     {
         mesh = fpv/variants/PillBody_props,
         texture = fpv/fpv_drone_pred_mblue,
-        scale = 1.1,
+        scale = 0.454,
     }
     model VFPVPillBodyHeld_pred_mgreen
     {
         mesh = fpv/variants/PillBody_props,
         texture = fpv/fpv_drone_pred_mgreen,
-        scale = 1.1,
+        scale = 0.454,
     }
     model VFPVPillBodyHeld_pred_mred
     {
         mesh = fpv/variants/PillBody_props,
         texture = fpv/fpv_drone_pred_mred,
-        scale = 1.1,
+        scale = 0.454,
     }
     model VFPVPillBodyHeld_pred_morange
     {
         mesh = fpv/variants/PillBody_props,
         texture = fpv/fpv_drone_pred_morange,
-        scale = 1.1,
+        scale = 0.454,
     }
     model VFPVPillBodyHeld_porange_mblack
     {
         mesh = fpv/variants/PillBody_props,
         texture = fpv/fpv_drone_porange_mblack,
-        scale = 1.1,
+        scale = 0.454,
     }
     model VFPVPillBodyHeld_porange_mgrey
     {
         mesh = fpv/variants/PillBody_props,
         texture = fpv/fpv_drone_porange_mgrey,
-        scale = 1.1,
+        scale = 0.454,
     }
     model VFPVPillBodyHeld_porange_mwhite
     {
         mesh = fpv/variants/PillBody_props,
         texture = fpv/fpv_drone_porange_mwhite,
-        scale = 1.1,
+        scale = 0.454,
     }
     model VFPVPillBodyHeld_porange_mblue
     {
         mesh = fpv/variants/PillBody_props,
         texture = fpv/fpv_drone_porange_mblue,
-        scale = 1.1,
+        scale = 0.454,
     }
     model VFPVPillBodyHeld_porange_mgreen
     {
         mesh = fpv/variants/PillBody_props,
         texture = fpv/fpv_drone_porange_mgreen,
-        scale = 1.1,
+        scale = 0.454,
     }
     model VFPVPillBodyHeld_porange_mred
     {
         mesh = fpv/variants/PillBody_props,
         texture = fpv/fpv_drone_porange_mred,
-        scale = 1.1,
+        scale = 0.454,
     }
     model VFPVPillBodyHeld_porange_morange
     {
         mesh = fpv/variants/PillBody_props,
         texture = fpv/fpv_drone_porange_morange,
-        scale = 1.1,
+        scale = 0.454,
     }
     model VFPVBack_Bleatley_on_schoolbag_pblack_mblack
     {
@@ -5003,589 +5003,589 @@ module Base
     {
         mesh = fpv/back/Tablas_hang,
         texture = fpv/fpv_back_pblack_mblack,
-        scale = 0.77,
+        scale = 0.27,
     }
     model VFPVBack_Tablas_hang_pblack_mgrey
     {
         mesh = fpv/back/Tablas_hang,
         texture = fpv/fpv_back_pblack_mgrey,
-        scale = 0.77,
+        scale = 0.27,
     }
     model VFPVBack_Tablas_hang_pblack_mwhite
     {
         mesh = fpv/back/Tablas_hang,
         texture = fpv/fpv_back_pblack_mwhite,
-        scale = 0.77,
+        scale = 0.27,
     }
     model VFPVBack_Tablas_hang_pblack_mblue
     {
         mesh = fpv/back/Tablas_hang,
         texture = fpv/fpv_back_pblack_mblue,
-        scale = 0.77,
+        scale = 0.27,
     }
     model VFPVBack_Tablas_hang_pblack_mgreen
     {
         mesh = fpv/back/Tablas_hang,
         texture = fpv/fpv_back_pblack_mgreen,
-        scale = 0.77,
+        scale = 0.27,
     }
     model VFPVBack_Tablas_hang_pblack_mred
     {
         mesh = fpv/back/Tablas_hang,
         texture = fpv/fpv_back_pblack_mred,
-        scale = 0.77,
+        scale = 0.27,
     }
     model VFPVBack_Tablas_hang_pblack_morange
     {
         mesh = fpv/back/Tablas_hang,
         texture = fpv/fpv_back_pblack_morange,
-        scale = 0.77,
+        scale = 0.27,
     }
     model VFPVBack_Tablas_hang_pgrey_mblack
     {
         mesh = fpv/back/Tablas_hang,
         texture = fpv/fpv_back_pgrey_mblack,
-        scale = 0.77,
+        scale = 0.27,
     }
     model VFPVBack_Tablas_hang_pgrey_mgrey
     {
         mesh = fpv/back/Tablas_hang,
         texture = fpv/fpv_back_pgrey_mgrey,
-        scale = 0.77,
+        scale = 0.27,
     }
     model VFPVBack_Tablas_hang_pgrey_mwhite
     {
         mesh = fpv/back/Tablas_hang,
         texture = fpv/fpv_back_pgrey_mwhite,
-        scale = 0.77,
+        scale = 0.27,
     }
     model VFPVBack_Tablas_hang_pgrey_mblue
     {
         mesh = fpv/back/Tablas_hang,
         texture = fpv/fpv_back_pgrey_mblue,
-        scale = 0.77,
+        scale = 0.27,
     }
     model VFPVBack_Tablas_hang_pgrey_mgreen
     {
         mesh = fpv/back/Tablas_hang,
         texture = fpv/fpv_back_pgrey_mgreen,
-        scale = 0.77,
+        scale = 0.27,
     }
     model VFPVBack_Tablas_hang_pgrey_mred
     {
         mesh = fpv/back/Tablas_hang,
         texture = fpv/fpv_back_pgrey_mred,
-        scale = 0.77,
+        scale = 0.27,
     }
     model VFPVBack_Tablas_hang_pgrey_morange
     {
         mesh = fpv/back/Tablas_hang,
         texture = fpv/fpv_back_pgrey_morange,
-        scale = 0.77,
+        scale = 0.27,
     }
     model VFPVBack_Tablas_hang_pwhite_mblack
     {
         mesh = fpv/back/Tablas_hang,
         texture = fpv/fpv_back_pwhite_mblack,
-        scale = 0.77,
+        scale = 0.27,
     }
     model VFPVBack_Tablas_hang_pwhite_mgrey
     {
         mesh = fpv/back/Tablas_hang,
         texture = fpv/fpv_back_pwhite_mgrey,
-        scale = 0.77,
+        scale = 0.27,
     }
     model VFPVBack_Tablas_hang_pwhite_mwhite
     {
         mesh = fpv/back/Tablas_hang,
         texture = fpv/fpv_back_pwhite_mwhite,
-        scale = 0.77,
+        scale = 0.27,
     }
     model VFPVBack_Tablas_hang_pwhite_mblue
     {
         mesh = fpv/back/Tablas_hang,
         texture = fpv/fpv_back_pwhite_mblue,
-        scale = 0.77,
+        scale = 0.27,
     }
     model VFPVBack_Tablas_hang_pwhite_mgreen
     {
         mesh = fpv/back/Tablas_hang,
         texture = fpv/fpv_back_pwhite_mgreen,
-        scale = 0.77,
+        scale = 0.27,
     }
     model VFPVBack_Tablas_hang_pwhite_mred
     {
         mesh = fpv/back/Tablas_hang,
         texture = fpv/fpv_back_pwhite_mred,
-        scale = 0.77,
+        scale = 0.27,
     }
     model VFPVBack_Tablas_hang_pwhite_morange
     {
         mesh = fpv/back/Tablas_hang,
         texture = fpv/fpv_back_pwhite_morange,
-        scale = 0.77,
+        scale = 0.27,
     }
     model VFPVBack_Tablas_hang_pblue_mblack
     {
         mesh = fpv/back/Tablas_hang,
         texture = fpv/fpv_back_pblue_mblack,
-        scale = 0.77,
+        scale = 0.27,
     }
     model VFPVBack_Tablas_hang_pblue_mgrey
     {
         mesh = fpv/back/Tablas_hang,
         texture = fpv/fpv_back_pblue_mgrey,
-        scale = 0.77,
+        scale = 0.27,
     }
     model VFPVBack_Tablas_hang_pblue_mwhite
     {
         mesh = fpv/back/Tablas_hang,
         texture = fpv/fpv_back_pblue_mwhite,
-        scale = 0.77,
+        scale = 0.27,
     }
     model VFPVBack_Tablas_hang_pblue_mblue
     {
         mesh = fpv/back/Tablas_hang,
         texture = fpv/fpv_back_pblue_mblue,
-        scale = 0.77,
+        scale = 0.27,
     }
     model VFPVBack_Tablas_hang_pblue_mgreen
     {
         mesh = fpv/back/Tablas_hang,
         texture = fpv/fpv_back_pblue_mgreen,
-        scale = 0.77,
+        scale = 0.27,
     }
     model VFPVBack_Tablas_hang_pblue_mred
     {
         mesh = fpv/back/Tablas_hang,
         texture = fpv/fpv_back_pblue_mred,
-        scale = 0.77,
+        scale = 0.27,
     }
     model VFPVBack_Tablas_hang_pblue_morange
     {
         mesh = fpv/back/Tablas_hang,
         texture = fpv/fpv_back_pblue_morange,
-        scale = 0.77,
+        scale = 0.27,
     }
     model VFPVBack_Tablas_hang_pgreen_mblack
     {
         mesh = fpv/back/Tablas_hang,
         texture = fpv/fpv_back_pgreen_mblack,
-        scale = 0.77,
+        scale = 0.27,
     }
     model VFPVBack_Tablas_hang_pgreen_mgrey
     {
         mesh = fpv/back/Tablas_hang,
         texture = fpv/fpv_back_pgreen_mgrey,
-        scale = 0.77,
+        scale = 0.27,
     }
     model VFPVBack_Tablas_hang_pgreen_mwhite
     {
         mesh = fpv/back/Tablas_hang,
         texture = fpv/fpv_back_pgreen_mwhite,
-        scale = 0.77,
+        scale = 0.27,
     }
     model VFPVBack_Tablas_hang_pgreen_mblue
     {
         mesh = fpv/back/Tablas_hang,
         texture = fpv/fpv_back_pgreen_mblue,
-        scale = 0.77,
+        scale = 0.27,
     }
     model VFPVBack_Tablas_hang_pgreen_mgreen
     {
         mesh = fpv/back/Tablas_hang,
         texture = fpv/fpv_back_pgreen_mgreen,
-        scale = 0.77,
+        scale = 0.27,
     }
     model VFPVBack_Tablas_hang_pgreen_mred
     {
         mesh = fpv/back/Tablas_hang,
         texture = fpv/fpv_back_pgreen_mred,
-        scale = 0.77,
+        scale = 0.27,
     }
     model VFPVBack_Tablas_hang_pgreen_morange
     {
         mesh = fpv/back/Tablas_hang,
         texture = fpv/fpv_back_pgreen_morange,
-        scale = 0.77,
+        scale = 0.27,
     }
     model VFPVBack_Tablas_hang_pred_mblack
     {
         mesh = fpv/back/Tablas_hang,
         texture = fpv/fpv_back_pred_mblack,
-        scale = 0.77,
+        scale = 0.27,
     }
     model VFPVBack_Tablas_hang_pred_mgrey
     {
         mesh = fpv/back/Tablas_hang,
         texture = fpv/fpv_back_pred_mgrey,
-        scale = 0.77,
+        scale = 0.27,
     }
     model VFPVBack_Tablas_hang_pred_mwhite
     {
         mesh = fpv/back/Tablas_hang,
         texture = fpv/fpv_back_pred_mwhite,
-        scale = 0.77,
+        scale = 0.27,
     }
     model VFPVBack_Tablas_hang_pred_mblue
     {
         mesh = fpv/back/Tablas_hang,
         texture = fpv/fpv_back_pred_mblue,
-        scale = 0.77,
+        scale = 0.27,
     }
     model VFPVBack_Tablas_hang_pred_mgreen
     {
         mesh = fpv/back/Tablas_hang,
         texture = fpv/fpv_back_pred_mgreen,
-        scale = 0.77,
+        scale = 0.27,
     }
     model VFPVBack_Tablas_hang_pred_mred
     {
         mesh = fpv/back/Tablas_hang,
         texture = fpv/fpv_back_pred_mred,
-        scale = 0.77,
+        scale = 0.27,
     }
     model VFPVBack_Tablas_hang_pred_morange
     {
         mesh = fpv/back/Tablas_hang,
         texture = fpv/fpv_back_pred_morange,
-        scale = 0.77,
+        scale = 0.27,
     }
     model VFPVBack_Tablas_hang_porange_mblack
     {
         mesh = fpv/back/Tablas_hang,
         texture = fpv/fpv_back_porange_mblack,
-        scale = 0.77,
+        scale = 0.27,
     }
     model VFPVBack_Tablas_hang_porange_mgrey
     {
         mesh = fpv/back/Tablas_hang,
         texture = fpv/fpv_back_porange_mgrey,
-        scale = 0.77,
+        scale = 0.27,
     }
     model VFPVBack_Tablas_hang_porange_mwhite
     {
         mesh = fpv/back/Tablas_hang,
         texture = fpv/fpv_back_porange_mwhite,
-        scale = 0.77,
+        scale = 0.27,
     }
     model VFPVBack_Tablas_hang_porange_mblue
     {
         mesh = fpv/back/Tablas_hang,
         texture = fpv/fpv_back_porange_mblue,
-        scale = 0.77,
+        scale = 0.27,
     }
     model VFPVBack_Tablas_hang_porange_mgreen
     {
         mesh = fpv/back/Tablas_hang,
         texture = fpv/fpv_back_porange_mgreen,
-        scale = 0.77,
+        scale = 0.27,
     }
     model VFPVBack_Tablas_hang_porange_mred
     {
         mesh = fpv/back/Tablas_hang,
         texture = fpv/fpv_back_porange_mred,
-        scale = 0.77,
+        scale = 0.27,
     }
     model VFPVBack_Tablas_hang_porange_morange
     {
         mesh = fpv/back/Tablas_hang,
         texture = fpv/fpv_back_porange_morange,
-        scale = 0.77,
+        scale = 0.27,
     }
     model VFPVBack_PillBody_hang_pblack_mblack
     {
         mesh = fpv/back/PillBody_hang,
         texture = fpv/fpv_back_pblack_mblack,
-        scale = 0.77,
+        scale = 0.318,
     }
     model VFPVBack_PillBody_hang_pblack_mgrey
     {
         mesh = fpv/back/PillBody_hang,
         texture = fpv/fpv_back_pblack_mgrey,
-        scale = 0.77,
+        scale = 0.318,
     }
     model VFPVBack_PillBody_hang_pblack_mwhite
     {
         mesh = fpv/back/PillBody_hang,
         texture = fpv/fpv_back_pblack_mwhite,
-        scale = 0.77,
+        scale = 0.318,
     }
     model VFPVBack_PillBody_hang_pblack_mblue
     {
         mesh = fpv/back/PillBody_hang,
         texture = fpv/fpv_back_pblack_mblue,
-        scale = 0.77,
+        scale = 0.318,
     }
     model VFPVBack_PillBody_hang_pblack_mgreen
     {
         mesh = fpv/back/PillBody_hang,
         texture = fpv/fpv_back_pblack_mgreen,
-        scale = 0.77,
+        scale = 0.318,
     }
     model VFPVBack_PillBody_hang_pblack_mred
     {
         mesh = fpv/back/PillBody_hang,
         texture = fpv/fpv_back_pblack_mred,
-        scale = 0.77,
+        scale = 0.318,
     }
     model VFPVBack_PillBody_hang_pblack_morange
     {
         mesh = fpv/back/PillBody_hang,
         texture = fpv/fpv_back_pblack_morange,
-        scale = 0.77,
+        scale = 0.318,
     }
     model VFPVBack_PillBody_hang_pgrey_mblack
     {
         mesh = fpv/back/PillBody_hang,
         texture = fpv/fpv_back_pgrey_mblack,
-        scale = 0.77,
+        scale = 0.318,
     }
     model VFPVBack_PillBody_hang_pgrey_mgrey
     {
         mesh = fpv/back/PillBody_hang,
         texture = fpv/fpv_back_pgrey_mgrey,
-        scale = 0.77,
+        scale = 0.318,
     }
     model VFPVBack_PillBody_hang_pgrey_mwhite
     {
         mesh = fpv/back/PillBody_hang,
         texture = fpv/fpv_back_pgrey_mwhite,
-        scale = 0.77,
+        scale = 0.318,
     }
     model VFPVBack_PillBody_hang_pgrey_mblue
     {
         mesh = fpv/back/PillBody_hang,
         texture = fpv/fpv_back_pgrey_mblue,
-        scale = 0.77,
+        scale = 0.318,
     }
     model VFPVBack_PillBody_hang_pgrey_mgreen
     {
         mesh = fpv/back/PillBody_hang,
         texture = fpv/fpv_back_pgrey_mgreen,
-        scale = 0.77,
+        scale = 0.318,
     }
     model VFPVBack_PillBody_hang_pgrey_mred
     {
         mesh = fpv/back/PillBody_hang,
         texture = fpv/fpv_back_pgrey_mred,
-        scale = 0.77,
+        scale = 0.318,
     }
     model VFPVBack_PillBody_hang_pgrey_morange
     {
         mesh = fpv/back/PillBody_hang,
         texture = fpv/fpv_back_pgrey_morange,
-        scale = 0.77,
+        scale = 0.318,
     }
     model VFPVBack_PillBody_hang_pwhite_mblack
     {
         mesh = fpv/back/PillBody_hang,
         texture = fpv/fpv_back_pwhite_mblack,
-        scale = 0.77,
+        scale = 0.318,
     }
     model VFPVBack_PillBody_hang_pwhite_mgrey
     {
         mesh = fpv/back/PillBody_hang,
         texture = fpv/fpv_back_pwhite_mgrey,
-        scale = 0.77,
+        scale = 0.318,
     }
     model VFPVBack_PillBody_hang_pwhite_mwhite
     {
         mesh = fpv/back/PillBody_hang,
         texture = fpv/fpv_back_pwhite_mwhite,
-        scale = 0.77,
+        scale = 0.318,
     }
     model VFPVBack_PillBody_hang_pwhite_mblue
     {
         mesh = fpv/back/PillBody_hang,
         texture = fpv/fpv_back_pwhite_mblue,
-        scale = 0.77,
+        scale = 0.318,
     }
     model VFPVBack_PillBody_hang_pwhite_mgreen
     {
         mesh = fpv/back/PillBody_hang,
         texture = fpv/fpv_back_pwhite_mgreen,
-        scale = 0.77,
+        scale = 0.318,
     }
     model VFPVBack_PillBody_hang_pwhite_mred
     {
         mesh = fpv/back/PillBody_hang,
         texture = fpv/fpv_back_pwhite_mred,
-        scale = 0.77,
+        scale = 0.318,
     }
     model VFPVBack_PillBody_hang_pwhite_morange
     {
         mesh = fpv/back/PillBody_hang,
         texture = fpv/fpv_back_pwhite_morange,
-        scale = 0.77,
+        scale = 0.318,
     }
     model VFPVBack_PillBody_hang_pblue_mblack
     {
         mesh = fpv/back/PillBody_hang,
         texture = fpv/fpv_back_pblue_mblack,
-        scale = 0.77,
+        scale = 0.318,
     }
     model VFPVBack_PillBody_hang_pblue_mgrey
     {
         mesh = fpv/back/PillBody_hang,
         texture = fpv/fpv_back_pblue_mgrey,
-        scale = 0.77,
+        scale = 0.318,
     }
     model VFPVBack_PillBody_hang_pblue_mwhite
     {
         mesh = fpv/back/PillBody_hang,
         texture = fpv/fpv_back_pblue_mwhite,
-        scale = 0.77,
+        scale = 0.318,
     }
     model VFPVBack_PillBody_hang_pblue_mblue
     {
         mesh = fpv/back/PillBody_hang,
         texture = fpv/fpv_back_pblue_mblue,
-        scale = 0.77,
+        scale = 0.318,
     }
     model VFPVBack_PillBody_hang_pblue_mgreen
     {
         mesh = fpv/back/PillBody_hang,
         texture = fpv/fpv_back_pblue_mgreen,
-        scale = 0.77,
+        scale = 0.318,
     }
     model VFPVBack_PillBody_hang_pblue_mred
     {
         mesh = fpv/back/PillBody_hang,
         texture = fpv/fpv_back_pblue_mred,
-        scale = 0.77,
+        scale = 0.318,
     }
     model VFPVBack_PillBody_hang_pblue_morange
     {
         mesh = fpv/back/PillBody_hang,
         texture = fpv/fpv_back_pblue_morange,
-        scale = 0.77,
+        scale = 0.318,
     }
     model VFPVBack_PillBody_hang_pgreen_mblack
     {
         mesh = fpv/back/PillBody_hang,
         texture = fpv/fpv_back_pgreen_mblack,
-        scale = 0.77,
+        scale = 0.318,
     }
     model VFPVBack_PillBody_hang_pgreen_mgrey
     {
         mesh = fpv/back/PillBody_hang,
         texture = fpv/fpv_back_pgreen_mgrey,
-        scale = 0.77,
+        scale = 0.318,
     }
     model VFPVBack_PillBody_hang_pgreen_mwhite
     {
         mesh = fpv/back/PillBody_hang,
         texture = fpv/fpv_back_pgreen_mwhite,
-        scale = 0.77,
+        scale = 0.318,
     }
     model VFPVBack_PillBody_hang_pgreen_mblue
     {
         mesh = fpv/back/PillBody_hang,
         texture = fpv/fpv_back_pgreen_mblue,
-        scale = 0.77,
+        scale = 0.318,
     }
     model VFPVBack_PillBody_hang_pgreen_mgreen
     {
         mesh = fpv/back/PillBody_hang,
         texture = fpv/fpv_back_pgreen_mgreen,
-        scale = 0.77,
+        scale = 0.318,
     }
     model VFPVBack_PillBody_hang_pgreen_mred
     {
         mesh = fpv/back/PillBody_hang,
         texture = fpv/fpv_back_pgreen_mred,
-        scale = 0.77,
+        scale = 0.318,
     }
     model VFPVBack_PillBody_hang_pgreen_morange
     {
         mesh = fpv/back/PillBody_hang,
         texture = fpv/fpv_back_pgreen_morange,
-        scale = 0.77,
+        scale = 0.318,
     }
     model VFPVBack_PillBody_hang_pred_mblack
     {
         mesh = fpv/back/PillBody_hang,
         texture = fpv/fpv_back_pred_mblack,
-        scale = 0.77,
+        scale = 0.318,
     }
     model VFPVBack_PillBody_hang_pred_mgrey
     {
         mesh = fpv/back/PillBody_hang,
         texture = fpv/fpv_back_pred_mgrey,
-        scale = 0.77,
+        scale = 0.318,
     }
     model VFPVBack_PillBody_hang_pred_mwhite
     {
         mesh = fpv/back/PillBody_hang,
         texture = fpv/fpv_back_pred_mwhite,
-        scale = 0.77,
+        scale = 0.318,
     }
     model VFPVBack_PillBody_hang_pred_mblue
     {
         mesh = fpv/back/PillBody_hang,
         texture = fpv/fpv_back_pred_mblue,
-        scale = 0.77,
+        scale = 0.318,
     }
     model VFPVBack_PillBody_hang_pred_mgreen
     {
         mesh = fpv/back/PillBody_hang,
         texture = fpv/fpv_back_pred_mgreen,
-        scale = 0.77,
+        scale = 0.318,
     }
     model VFPVBack_PillBody_hang_pred_mred
     {
         mesh = fpv/back/PillBody_hang,
         texture = fpv/fpv_back_pred_mred,
-        scale = 0.77,
+        scale = 0.318,
     }
     model VFPVBack_PillBody_hang_pred_morange
     {
         mesh = fpv/back/PillBody_hang,
         texture = fpv/fpv_back_pred_morange,
-        scale = 0.77,
+        scale = 0.318,
     }
     model VFPVBack_PillBody_hang_porange_mblack
     {
         mesh = fpv/back/PillBody_hang,
         texture = fpv/fpv_back_porange_mblack,
-        scale = 0.77,
+        scale = 0.318,
     }
     model VFPVBack_PillBody_hang_porange_mgrey
     {
         mesh = fpv/back/PillBody_hang,
         texture = fpv/fpv_back_porange_mgrey,
-        scale = 0.77,
+        scale = 0.318,
     }
     model VFPVBack_PillBody_hang_porange_mwhite
     {
         mesh = fpv/back/PillBody_hang,
         texture = fpv/fpv_back_porange_mwhite,
-        scale = 0.77,
+        scale = 0.318,
     }
     model VFPVBack_PillBody_hang_porange_mblue
     {
         mesh = fpv/back/PillBody_hang,
         texture = fpv/fpv_back_porange_mblue,
-        scale = 0.77,
+        scale = 0.318,
     }
     model VFPVBack_PillBody_hang_porange_mgreen
     {
         mesh = fpv/back/PillBody_hang,
         texture = fpv/fpv_back_porange_mgreen,
-        scale = 0.77,
+        scale = 0.318,
     }
     model VFPVBack_PillBody_hang_porange_mred
     {
         mesh = fpv/back/PillBody_hang,
         texture = fpv/fpv_back_porange_mred,
-        scale = 0.77,
+        scale = 0.318,
     }
     model VFPVBack_PillBody_hang_porange_morange
     {
         mesh = fpv/back/PillBody_hang,
         texture = fpv/fpv_back_porange_morange,
-        scale = 0.77,
+        scale = 0.318,
     }
     model VFPVBleatleyParked_pblack_mblack
     {
@@ -10623,1177 +10623,1177 @@ module Base
     {
         mesh = fpv/variants/Tablas_nobattery_props,
         texture = fpv/fpv_drone_pblack_mblack,
-        scale = 1.1,
+        scale = 0.385,
     }
     model VFPVTablasBareParked_pblack_mgrey
     {
         mesh = fpv/variants/Tablas_nobattery_props,
         texture = fpv/fpv_drone_pblack_mgrey,
-        scale = 1.1,
+        scale = 0.385,
     }
     model VFPVTablasBareParked_pblack_mwhite
     {
         mesh = fpv/variants/Tablas_nobattery_props,
         texture = fpv/fpv_drone_pblack_mwhite,
-        scale = 1.1,
+        scale = 0.385,
     }
     model VFPVTablasBareParked_pblack_mblue
     {
         mesh = fpv/variants/Tablas_nobattery_props,
         texture = fpv/fpv_drone_pblack_mblue,
-        scale = 1.1,
+        scale = 0.385,
     }
     model VFPVTablasBareParked_pblack_mgreen
     {
         mesh = fpv/variants/Tablas_nobattery_props,
         texture = fpv/fpv_drone_pblack_mgreen,
-        scale = 1.1,
+        scale = 0.385,
     }
     model VFPVTablasBareParked_pblack_mred
     {
         mesh = fpv/variants/Tablas_nobattery_props,
         texture = fpv/fpv_drone_pblack_mred,
-        scale = 1.1,
+        scale = 0.385,
     }
     model VFPVTablasBareParked_pblack_morange
     {
         mesh = fpv/variants/Tablas_nobattery_props,
         texture = fpv/fpv_drone_pblack_morange,
-        scale = 1.1,
+        scale = 0.385,
     }
     model VFPVTablasBareParked_pgrey_mblack
     {
         mesh = fpv/variants/Tablas_nobattery_props,
         texture = fpv/fpv_drone_pgrey_mblack,
-        scale = 1.1,
+        scale = 0.385,
     }
     model VFPVTablasBareParked_pgrey_mgrey
     {
         mesh = fpv/variants/Tablas_nobattery_props,
         texture = fpv/fpv_drone_pgrey_mgrey,
-        scale = 1.1,
+        scale = 0.385,
     }
     model VFPVTablasBareParked_pgrey_mwhite
     {
         mesh = fpv/variants/Tablas_nobattery_props,
         texture = fpv/fpv_drone_pgrey_mwhite,
-        scale = 1.1,
+        scale = 0.385,
     }
     model VFPVTablasBareParked_pgrey_mblue
     {
         mesh = fpv/variants/Tablas_nobattery_props,
         texture = fpv/fpv_drone_pgrey_mblue,
-        scale = 1.1,
+        scale = 0.385,
     }
     model VFPVTablasBareParked_pgrey_mgreen
     {
         mesh = fpv/variants/Tablas_nobattery_props,
         texture = fpv/fpv_drone_pgrey_mgreen,
-        scale = 1.1,
+        scale = 0.385,
     }
     model VFPVTablasBareParked_pgrey_mred
     {
         mesh = fpv/variants/Tablas_nobattery_props,
         texture = fpv/fpv_drone_pgrey_mred,
-        scale = 1.1,
+        scale = 0.385,
     }
     model VFPVTablasBareParked_pgrey_morange
     {
         mesh = fpv/variants/Tablas_nobattery_props,
         texture = fpv/fpv_drone_pgrey_morange,
-        scale = 1.1,
+        scale = 0.385,
     }
     model VFPVTablasBareParked_pwhite_mblack
     {
         mesh = fpv/variants/Tablas_nobattery_props,
         texture = fpv/fpv_drone_pwhite_mblack,
-        scale = 1.1,
+        scale = 0.385,
     }
     model VFPVTablasBareParked_pwhite_mgrey
     {
         mesh = fpv/variants/Tablas_nobattery_props,
         texture = fpv/fpv_drone_pwhite_mgrey,
-        scale = 1.1,
+        scale = 0.385,
     }
     model VFPVTablasBareParked_pwhite_mwhite
     {
         mesh = fpv/variants/Tablas_nobattery_props,
         texture = fpv/fpv_drone_pwhite_mwhite,
-        scale = 1.1,
+        scale = 0.385,
     }
     model VFPVTablasBareParked_pwhite_mblue
     {
         mesh = fpv/variants/Tablas_nobattery_props,
         texture = fpv/fpv_drone_pwhite_mblue,
-        scale = 1.1,
+        scale = 0.385,
     }
     model VFPVTablasBareParked_pwhite_mgreen
     {
         mesh = fpv/variants/Tablas_nobattery_props,
         texture = fpv/fpv_drone_pwhite_mgreen,
-        scale = 1.1,
+        scale = 0.385,
     }
     model VFPVTablasBareParked_pwhite_mred
     {
         mesh = fpv/variants/Tablas_nobattery_props,
         texture = fpv/fpv_drone_pwhite_mred,
-        scale = 1.1,
+        scale = 0.385,
     }
     model VFPVTablasBareParked_pwhite_morange
     {
         mesh = fpv/variants/Tablas_nobattery_props,
         texture = fpv/fpv_drone_pwhite_morange,
-        scale = 1.1,
+        scale = 0.385,
     }
     model VFPVTablasBareParked_pblue_mblack
     {
         mesh = fpv/variants/Tablas_nobattery_props,
         texture = fpv/fpv_drone_pblue_mblack,
-        scale = 1.1,
+        scale = 0.385,
     }
     model VFPVTablasBareParked_pblue_mgrey
     {
         mesh = fpv/variants/Tablas_nobattery_props,
         texture = fpv/fpv_drone_pblue_mgrey,
-        scale = 1.1,
+        scale = 0.385,
     }
     model VFPVTablasBareParked_pblue_mwhite
     {
         mesh = fpv/variants/Tablas_nobattery_props,
         texture = fpv/fpv_drone_pblue_mwhite,
-        scale = 1.1,
+        scale = 0.385,
     }
     model VFPVTablasBareParked_pblue_mblue
     {
         mesh = fpv/variants/Tablas_nobattery_props,
         texture = fpv/fpv_drone_pblue_mblue,
-        scale = 1.1,
+        scale = 0.385,
     }
     model VFPVTablasBareParked_pblue_mgreen
     {
         mesh = fpv/variants/Tablas_nobattery_props,
         texture = fpv/fpv_drone_pblue_mgreen,
-        scale = 1.1,
+        scale = 0.385,
     }
     model VFPVTablasBareParked_pblue_mred
     {
         mesh = fpv/variants/Tablas_nobattery_props,
         texture = fpv/fpv_drone_pblue_mred,
-        scale = 1.1,
+        scale = 0.385,
     }
     model VFPVTablasBareParked_pblue_morange
     {
         mesh = fpv/variants/Tablas_nobattery_props,
         texture = fpv/fpv_drone_pblue_morange,
-        scale = 1.1,
+        scale = 0.385,
     }
     model VFPVTablasBareParked_pgreen_mblack
     {
         mesh = fpv/variants/Tablas_nobattery_props,
         texture = fpv/fpv_drone_pgreen_mblack,
-        scale = 1.1,
+        scale = 0.385,
     }
     model VFPVTablasBareParked_pgreen_mgrey
     {
         mesh = fpv/variants/Tablas_nobattery_props,
         texture = fpv/fpv_drone_pgreen_mgrey,
-        scale = 1.1,
+        scale = 0.385,
     }
     model VFPVTablasBareParked_pgreen_mwhite
     {
         mesh = fpv/variants/Tablas_nobattery_props,
         texture = fpv/fpv_drone_pgreen_mwhite,
-        scale = 1.1,
+        scale = 0.385,
     }
     model VFPVTablasBareParked_pgreen_mblue
     {
         mesh = fpv/variants/Tablas_nobattery_props,
         texture = fpv/fpv_drone_pgreen_mblue,
-        scale = 1.1,
+        scale = 0.385,
     }
     model VFPVTablasBareParked_pgreen_mgreen
     {
         mesh = fpv/variants/Tablas_nobattery_props,
         texture = fpv/fpv_drone_pgreen_mgreen,
-        scale = 1.1,
+        scale = 0.385,
     }
     model VFPVTablasBareParked_pgreen_mred
     {
         mesh = fpv/variants/Tablas_nobattery_props,
         texture = fpv/fpv_drone_pgreen_mred,
-        scale = 1.1,
+        scale = 0.385,
     }
     model VFPVTablasBareParked_pgreen_morange
     {
         mesh = fpv/variants/Tablas_nobattery_props,
         texture = fpv/fpv_drone_pgreen_morange,
-        scale = 1.1,
+        scale = 0.385,
     }
     model VFPVTablasBareParked_pred_mblack
     {
         mesh = fpv/variants/Tablas_nobattery_props,
         texture = fpv/fpv_drone_pred_mblack,
-        scale = 1.1,
+        scale = 0.385,
     }
     model VFPVTablasBareParked_pred_mgrey
     {
         mesh = fpv/variants/Tablas_nobattery_props,
         texture = fpv/fpv_drone_pred_mgrey,
-        scale = 1.1,
+        scale = 0.385,
     }
     model VFPVTablasBareParked_pred_mwhite
     {
         mesh = fpv/variants/Tablas_nobattery_props,
         texture = fpv/fpv_drone_pred_mwhite,
-        scale = 1.1,
+        scale = 0.385,
     }
     model VFPVTablasBareParked_pred_mblue
     {
         mesh = fpv/variants/Tablas_nobattery_props,
         texture = fpv/fpv_drone_pred_mblue,
-        scale = 1.1,
+        scale = 0.385,
     }
     model VFPVTablasBareParked_pred_mgreen
     {
         mesh = fpv/variants/Tablas_nobattery_props,
         texture = fpv/fpv_drone_pred_mgreen,
-        scale = 1.1,
+        scale = 0.385,
     }
     model VFPVTablasBareParked_pred_mred
     {
         mesh = fpv/variants/Tablas_nobattery_props,
         texture = fpv/fpv_drone_pred_mred,
-        scale = 1.1,
+        scale = 0.385,
     }
     model VFPVTablasBareParked_pred_morange
     {
         mesh = fpv/variants/Tablas_nobattery_props,
         texture = fpv/fpv_drone_pred_morange,
-        scale = 1.1,
+        scale = 0.385,
     }
     model VFPVTablasBareParked_porange_mblack
     {
         mesh = fpv/variants/Tablas_nobattery_props,
         texture = fpv/fpv_drone_porange_mblack,
-        scale = 1.1,
+        scale = 0.385,
     }
     model VFPVTablasBareParked_porange_mgrey
     {
         mesh = fpv/variants/Tablas_nobattery_props,
         texture = fpv/fpv_drone_porange_mgrey,
-        scale = 1.1,
+        scale = 0.385,
     }
     model VFPVTablasBareParked_porange_mwhite
     {
         mesh = fpv/variants/Tablas_nobattery_props,
         texture = fpv/fpv_drone_porange_mwhite,
-        scale = 1.1,
+        scale = 0.385,
     }
     model VFPVTablasBareParked_porange_mblue
     {
         mesh = fpv/variants/Tablas_nobattery_props,
         texture = fpv/fpv_drone_porange_mblue,
-        scale = 1.1,
+        scale = 0.385,
     }
     model VFPVTablasBareParked_porange_mgreen
     {
         mesh = fpv/variants/Tablas_nobattery_props,
         texture = fpv/fpv_drone_porange_mgreen,
-        scale = 1.1,
+        scale = 0.385,
     }
     model VFPVTablasBareParked_porange_mred
     {
         mesh = fpv/variants/Tablas_nobattery_props,
         texture = fpv/fpv_drone_porange_mred,
-        scale = 1.1,
+        scale = 0.385,
     }
     model VFPVTablasBareParked_porange_morange
     {
         mesh = fpv/variants/Tablas_nobattery_props,
         texture = fpv/fpv_drone_porange_morange,
-        scale = 1.1,
+        scale = 0.385,
     }
     model VFPVTablasBareHeld_pblack_mblack
     {
         mesh = fpv/variants/Tablas_nobattery_props,
         texture = fpv/fpv_drone_pblack_mblack,
-        scale = 1.1,
+        scale = 0.385,
     }
     model VFPVTablasBareHeld_pblack_mgrey
     {
         mesh = fpv/variants/Tablas_nobattery_props,
         texture = fpv/fpv_drone_pblack_mgrey,
-        scale = 1.1,
+        scale = 0.385,
     }
     model VFPVTablasBareHeld_pblack_mwhite
     {
         mesh = fpv/variants/Tablas_nobattery_props,
         texture = fpv/fpv_drone_pblack_mwhite,
-        scale = 1.1,
+        scale = 0.385,
     }
     model VFPVTablasBareHeld_pblack_mblue
     {
         mesh = fpv/variants/Tablas_nobattery_props,
         texture = fpv/fpv_drone_pblack_mblue,
-        scale = 1.1,
+        scale = 0.385,
     }
     model VFPVTablasBareHeld_pblack_mgreen
     {
         mesh = fpv/variants/Tablas_nobattery_props,
         texture = fpv/fpv_drone_pblack_mgreen,
-        scale = 1.1,
+        scale = 0.385,
     }
     model VFPVTablasBareHeld_pblack_mred
     {
         mesh = fpv/variants/Tablas_nobattery_props,
         texture = fpv/fpv_drone_pblack_mred,
-        scale = 1.1,
+        scale = 0.385,
     }
     model VFPVTablasBareHeld_pblack_morange
     {
         mesh = fpv/variants/Tablas_nobattery_props,
         texture = fpv/fpv_drone_pblack_morange,
-        scale = 1.1,
+        scale = 0.385,
     }
     model VFPVTablasBareHeld_pgrey_mblack
     {
         mesh = fpv/variants/Tablas_nobattery_props,
         texture = fpv/fpv_drone_pgrey_mblack,
-        scale = 1.1,
+        scale = 0.385,
     }
     model VFPVTablasBareHeld_pgrey_mgrey
     {
         mesh = fpv/variants/Tablas_nobattery_props,
         texture = fpv/fpv_drone_pgrey_mgrey,
-        scale = 1.1,
+        scale = 0.385,
     }
     model VFPVTablasBareHeld_pgrey_mwhite
     {
         mesh = fpv/variants/Tablas_nobattery_props,
         texture = fpv/fpv_drone_pgrey_mwhite,
-        scale = 1.1,
+        scale = 0.385,
     }
     model VFPVTablasBareHeld_pgrey_mblue
     {
         mesh = fpv/variants/Tablas_nobattery_props,
         texture = fpv/fpv_drone_pgrey_mblue,
-        scale = 1.1,
+        scale = 0.385,
     }
     model VFPVTablasBareHeld_pgrey_mgreen
     {
         mesh = fpv/variants/Tablas_nobattery_props,
         texture = fpv/fpv_drone_pgrey_mgreen,
-        scale = 1.1,
+        scale = 0.385,
     }
     model VFPVTablasBareHeld_pgrey_mred
     {
         mesh = fpv/variants/Tablas_nobattery_props,
         texture = fpv/fpv_drone_pgrey_mred,
-        scale = 1.1,
+        scale = 0.385,
     }
     model VFPVTablasBareHeld_pgrey_morange
     {
         mesh = fpv/variants/Tablas_nobattery_props,
         texture = fpv/fpv_drone_pgrey_morange,
-        scale = 1.1,
+        scale = 0.385,
     }
     model VFPVTablasBareHeld_pwhite_mblack
     {
         mesh = fpv/variants/Tablas_nobattery_props,
         texture = fpv/fpv_drone_pwhite_mblack,
-        scale = 1.1,
+        scale = 0.385,
     }
     model VFPVTablasBareHeld_pwhite_mgrey
     {
         mesh = fpv/variants/Tablas_nobattery_props,
         texture = fpv/fpv_drone_pwhite_mgrey,
-        scale = 1.1,
+        scale = 0.385,
     }
     model VFPVTablasBareHeld_pwhite_mwhite
     {
         mesh = fpv/variants/Tablas_nobattery_props,
         texture = fpv/fpv_drone_pwhite_mwhite,
-        scale = 1.1,
+        scale = 0.385,
     }
     model VFPVTablasBareHeld_pwhite_mblue
     {
         mesh = fpv/variants/Tablas_nobattery_props,
         texture = fpv/fpv_drone_pwhite_mblue,
-        scale = 1.1,
+        scale = 0.385,
     }
     model VFPVTablasBareHeld_pwhite_mgreen
     {
         mesh = fpv/variants/Tablas_nobattery_props,
         texture = fpv/fpv_drone_pwhite_mgreen,
-        scale = 1.1,
+        scale = 0.385,
     }
     model VFPVTablasBareHeld_pwhite_mred
     {
         mesh = fpv/variants/Tablas_nobattery_props,
         texture = fpv/fpv_drone_pwhite_mred,
-        scale = 1.1,
+        scale = 0.385,
     }
     model VFPVTablasBareHeld_pwhite_morange
     {
         mesh = fpv/variants/Tablas_nobattery_props,
         texture = fpv/fpv_drone_pwhite_morange,
-        scale = 1.1,
+        scale = 0.385,
     }
     model VFPVTablasBareHeld_pblue_mblack
     {
         mesh = fpv/variants/Tablas_nobattery_props,
         texture = fpv/fpv_drone_pblue_mblack,
-        scale = 1.1,
+        scale = 0.385,
     }
     model VFPVTablasBareHeld_pblue_mgrey
     {
         mesh = fpv/variants/Tablas_nobattery_props,
         texture = fpv/fpv_drone_pblue_mgrey,
-        scale = 1.1,
+        scale = 0.385,
     }
     model VFPVTablasBareHeld_pblue_mwhite
     {
         mesh = fpv/variants/Tablas_nobattery_props,
         texture = fpv/fpv_drone_pblue_mwhite,
-        scale = 1.1,
+        scale = 0.385,
     }
     model VFPVTablasBareHeld_pblue_mblue
     {
         mesh = fpv/variants/Tablas_nobattery_props,
         texture = fpv/fpv_drone_pblue_mblue,
-        scale = 1.1,
+        scale = 0.385,
     }
     model VFPVTablasBareHeld_pblue_mgreen
     {
         mesh = fpv/variants/Tablas_nobattery_props,
         texture = fpv/fpv_drone_pblue_mgreen,
-        scale = 1.1,
+        scale = 0.385,
     }
     model VFPVTablasBareHeld_pblue_mred
     {
         mesh = fpv/variants/Tablas_nobattery_props,
         texture = fpv/fpv_drone_pblue_mred,
-        scale = 1.1,
+        scale = 0.385,
     }
     model VFPVTablasBareHeld_pblue_morange
     {
         mesh = fpv/variants/Tablas_nobattery_props,
         texture = fpv/fpv_drone_pblue_morange,
-        scale = 1.1,
+        scale = 0.385,
     }
     model VFPVTablasBareHeld_pgreen_mblack
     {
         mesh = fpv/variants/Tablas_nobattery_props,
         texture = fpv/fpv_drone_pgreen_mblack,
-        scale = 1.1,
+        scale = 0.385,
     }
     model VFPVTablasBareHeld_pgreen_mgrey
     {
         mesh = fpv/variants/Tablas_nobattery_props,
         texture = fpv/fpv_drone_pgreen_mgrey,
-        scale = 1.1,
+        scale = 0.385,
     }
     model VFPVTablasBareHeld_pgreen_mwhite
     {
         mesh = fpv/variants/Tablas_nobattery_props,
         texture = fpv/fpv_drone_pgreen_mwhite,
-        scale = 1.1,
+        scale = 0.385,
     }
     model VFPVTablasBareHeld_pgreen_mblue
     {
         mesh = fpv/variants/Tablas_nobattery_props,
         texture = fpv/fpv_drone_pgreen_mblue,
-        scale = 1.1,
+        scale = 0.385,
     }
     model VFPVTablasBareHeld_pgreen_mgreen
     {
         mesh = fpv/variants/Tablas_nobattery_props,
         texture = fpv/fpv_drone_pgreen_mgreen,
-        scale = 1.1,
+        scale = 0.385,
     }
     model VFPVTablasBareHeld_pgreen_mred
     {
         mesh = fpv/variants/Tablas_nobattery_props,
         texture = fpv/fpv_drone_pgreen_mred,
-        scale = 1.1,
+        scale = 0.385,
     }
     model VFPVTablasBareHeld_pgreen_morange
     {
         mesh = fpv/variants/Tablas_nobattery_props,
         texture = fpv/fpv_drone_pgreen_morange,
-        scale = 1.1,
+        scale = 0.385,
     }
     model VFPVTablasBareHeld_pred_mblack
     {
         mesh = fpv/variants/Tablas_nobattery_props,
         texture = fpv/fpv_drone_pred_mblack,
-        scale = 1.1,
+        scale = 0.385,
     }
     model VFPVTablasBareHeld_pred_mgrey
     {
         mesh = fpv/variants/Tablas_nobattery_props,
         texture = fpv/fpv_drone_pred_mgrey,
-        scale = 1.1,
+        scale = 0.385,
     }
     model VFPVTablasBareHeld_pred_mwhite
     {
         mesh = fpv/variants/Tablas_nobattery_props,
         texture = fpv/fpv_drone_pred_mwhite,
-        scale = 1.1,
+        scale = 0.385,
     }
     model VFPVTablasBareHeld_pred_mblue
     {
         mesh = fpv/variants/Tablas_nobattery_props,
         texture = fpv/fpv_drone_pred_mblue,
-        scale = 1.1,
+        scale = 0.385,
     }
     model VFPVTablasBareHeld_pred_mgreen
     {
         mesh = fpv/variants/Tablas_nobattery_props,
         texture = fpv/fpv_drone_pred_mgreen,
-        scale = 1.1,
+        scale = 0.385,
     }
     model VFPVTablasBareHeld_pred_mred
     {
         mesh = fpv/variants/Tablas_nobattery_props,
         texture = fpv/fpv_drone_pred_mred,
-        scale = 1.1,
+        scale = 0.385,
     }
     model VFPVTablasBareHeld_pred_morange
     {
         mesh = fpv/variants/Tablas_nobattery_props,
         texture = fpv/fpv_drone_pred_morange,
-        scale = 1.1,
+        scale = 0.385,
     }
     model VFPVTablasBareHeld_porange_mblack
     {
         mesh = fpv/variants/Tablas_nobattery_props,
         texture = fpv/fpv_drone_porange_mblack,
-        scale = 1.1,
+        scale = 0.385,
     }
     model VFPVTablasBareHeld_porange_mgrey
     {
         mesh = fpv/variants/Tablas_nobattery_props,
         texture = fpv/fpv_drone_porange_mgrey,
-        scale = 1.1,
+        scale = 0.385,
     }
     model VFPVTablasBareHeld_porange_mwhite
     {
         mesh = fpv/variants/Tablas_nobattery_props,
         texture = fpv/fpv_drone_porange_mwhite,
-        scale = 1.1,
+        scale = 0.385,
     }
     model VFPVTablasBareHeld_porange_mblue
     {
         mesh = fpv/variants/Tablas_nobattery_props,
         texture = fpv/fpv_drone_porange_mblue,
-        scale = 1.1,
+        scale = 0.385,
     }
     model VFPVTablasBareHeld_porange_mgreen
     {
         mesh = fpv/variants/Tablas_nobattery_props,
         texture = fpv/fpv_drone_porange_mgreen,
-        scale = 1.1,
+        scale = 0.385,
     }
     model VFPVTablasBareHeld_porange_mred
     {
         mesh = fpv/variants/Tablas_nobattery_props,
         texture = fpv/fpv_drone_porange_mred,
-        scale = 1.1,
+        scale = 0.385,
     }
     model VFPVTablasBareHeld_porange_morange
     {
         mesh = fpv/variants/Tablas_nobattery_props,
         texture = fpv/fpv_drone_porange_morange,
-        scale = 1.1,
+        scale = 0.385,
     }
     model VFPVPillBodyBareParked_pblack_mblack
     {
         mesh = fpv/variants/PillBody_nobattery_props,
         texture = fpv/fpv_drone_pblack_mblack,
-        scale = 1.1,
+        scale = 0.454,
     }
     model VFPVPillBodyBareParked_pblack_mgrey
     {
         mesh = fpv/variants/PillBody_nobattery_props,
         texture = fpv/fpv_drone_pblack_mgrey,
-        scale = 1.1,
+        scale = 0.454,
     }
     model VFPVPillBodyBareParked_pblack_mwhite
     {
         mesh = fpv/variants/PillBody_nobattery_props,
         texture = fpv/fpv_drone_pblack_mwhite,
-        scale = 1.1,
+        scale = 0.454,
     }
     model VFPVPillBodyBareParked_pblack_mblue
     {
         mesh = fpv/variants/PillBody_nobattery_props,
         texture = fpv/fpv_drone_pblack_mblue,
-        scale = 1.1,
+        scale = 0.454,
     }
     model VFPVPillBodyBareParked_pblack_mgreen
     {
         mesh = fpv/variants/PillBody_nobattery_props,
         texture = fpv/fpv_drone_pblack_mgreen,
-        scale = 1.1,
+        scale = 0.454,
     }
     model VFPVPillBodyBareParked_pblack_mred
     {
         mesh = fpv/variants/PillBody_nobattery_props,
         texture = fpv/fpv_drone_pblack_mred,
-        scale = 1.1,
+        scale = 0.454,
     }
     model VFPVPillBodyBareParked_pblack_morange
     {
         mesh = fpv/variants/PillBody_nobattery_props,
         texture = fpv/fpv_drone_pblack_morange,
-        scale = 1.1,
+        scale = 0.454,
     }
     model VFPVPillBodyBareParked_pgrey_mblack
     {
         mesh = fpv/variants/PillBody_nobattery_props,
         texture = fpv/fpv_drone_pgrey_mblack,
-        scale = 1.1,
+        scale = 0.454,
     }
     model VFPVPillBodyBareParked_pgrey_mgrey
     {
         mesh = fpv/variants/PillBody_nobattery_props,
         texture = fpv/fpv_drone_pgrey_mgrey,
-        scale = 1.1,
+        scale = 0.454,
     }
     model VFPVPillBodyBareParked_pgrey_mwhite
     {
         mesh = fpv/variants/PillBody_nobattery_props,
         texture = fpv/fpv_drone_pgrey_mwhite,
-        scale = 1.1,
+        scale = 0.454,
     }
     model VFPVPillBodyBareParked_pgrey_mblue
     {
         mesh = fpv/variants/PillBody_nobattery_props,
         texture = fpv/fpv_drone_pgrey_mblue,
-        scale = 1.1,
+        scale = 0.454,
     }
     model VFPVPillBodyBareParked_pgrey_mgreen
     {
         mesh = fpv/variants/PillBody_nobattery_props,
         texture = fpv/fpv_drone_pgrey_mgreen,
-        scale = 1.1,
+        scale = 0.454,
     }
     model VFPVPillBodyBareParked_pgrey_mred
     {
         mesh = fpv/variants/PillBody_nobattery_props,
         texture = fpv/fpv_drone_pgrey_mred,
-        scale = 1.1,
+        scale = 0.454,
     }
     model VFPVPillBodyBareParked_pgrey_morange
     {
         mesh = fpv/variants/PillBody_nobattery_props,
         texture = fpv/fpv_drone_pgrey_morange,
-        scale = 1.1,
+        scale = 0.454,
     }
     model VFPVPillBodyBareParked_pwhite_mblack
     {
         mesh = fpv/variants/PillBody_nobattery_props,
         texture = fpv/fpv_drone_pwhite_mblack,
-        scale = 1.1,
+        scale = 0.454,
     }
     model VFPVPillBodyBareParked_pwhite_mgrey
     {
         mesh = fpv/variants/PillBody_nobattery_props,
         texture = fpv/fpv_drone_pwhite_mgrey,
-        scale = 1.1,
+        scale = 0.454,
     }
     model VFPVPillBodyBareParked_pwhite_mwhite
     {
         mesh = fpv/variants/PillBody_nobattery_props,
         texture = fpv/fpv_drone_pwhite_mwhite,
-        scale = 1.1,
+        scale = 0.454,
     }
     model VFPVPillBodyBareParked_pwhite_mblue
     {
         mesh = fpv/variants/PillBody_nobattery_props,
         texture = fpv/fpv_drone_pwhite_mblue,
-        scale = 1.1,
+        scale = 0.454,
     }
     model VFPVPillBodyBareParked_pwhite_mgreen
     {
         mesh = fpv/variants/PillBody_nobattery_props,
         texture = fpv/fpv_drone_pwhite_mgreen,
-        scale = 1.1,
+        scale = 0.454,
     }
     model VFPVPillBodyBareParked_pwhite_mred
     {
         mesh = fpv/variants/PillBody_nobattery_props,
         texture = fpv/fpv_drone_pwhite_mred,
-        scale = 1.1,
+        scale = 0.454,
     }
     model VFPVPillBodyBareParked_pwhite_morange
     {
         mesh = fpv/variants/PillBody_nobattery_props,
         texture = fpv/fpv_drone_pwhite_morange,
-        scale = 1.1,
+        scale = 0.454,
     }
     model VFPVPillBodyBareParked_pblue_mblack
     {
         mesh = fpv/variants/PillBody_nobattery_props,
         texture = fpv/fpv_drone_pblue_mblack,
-        scale = 1.1,
+        scale = 0.454,
     }
     model VFPVPillBodyBareParked_pblue_mgrey
     {
         mesh = fpv/variants/PillBody_nobattery_props,
         texture = fpv/fpv_drone_pblue_mgrey,
-        scale = 1.1,
+        scale = 0.454,
     }
     model VFPVPillBodyBareParked_pblue_mwhite
     {
         mesh = fpv/variants/PillBody_nobattery_props,
         texture = fpv/fpv_drone_pblue_mwhite,
-        scale = 1.1,
+        scale = 0.454,
     }
     model VFPVPillBodyBareParked_pblue_mblue
     {
         mesh = fpv/variants/PillBody_nobattery_props,
         texture = fpv/fpv_drone_pblue_mblue,
-        scale = 1.1,
+        scale = 0.454,
     }
     model VFPVPillBodyBareParked_pblue_mgreen
     {
         mesh = fpv/variants/PillBody_nobattery_props,
         texture = fpv/fpv_drone_pblue_mgreen,
-        scale = 1.1,
+        scale = 0.454,
     }
     model VFPVPillBodyBareParked_pblue_mred
     {
         mesh = fpv/variants/PillBody_nobattery_props,
         texture = fpv/fpv_drone_pblue_mred,
-        scale = 1.1,
+        scale = 0.454,
     }
     model VFPVPillBodyBareParked_pblue_morange
     {
         mesh = fpv/variants/PillBody_nobattery_props,
         texture = fpv/fpv_drone_pblue_morange,
-        scale = 1.1,
+        scale = 0.454,
     }
     model VFPVPillBodyBareParked_pgreen_mblack
     {
         mesh = fpv/variants/PillBody_nobattery_props,
         texture = fpv/fpv_drone_pgreen_mblack,
-        scale = 1.1,
+        scale = 0.454,
     }
     model VFPVPillBodyBareParked_pgreen_mgrey
     {
         mesh = fpv/variants/PillBody_nobattery_props,
         texture = fpv/fpv_drone_pgreen_mgrey,
-        scale = 1.1,
+        scale = 0.454,
     }
     model VFPVPillBodyBareParked_pgreen_mwhite
     {
         mesh = fpv/variants/PillBody_nobattery_props,
         texture = fpv/fpv_drone_pgreen_mwhite,
-        scale = 1.1,
+        scale = 0.454,
     }
     model VFPVPillBodyBareParked_pgreen_mblue
     {
         mesh = fpv/variants/PillBody_nobattery_props,
         texture = fpv/fpv_drone_pgreen_mblue,
-        scale = 1.1,
+        scale = 0.454,
     }
     model VFPVPillBodyBareParked_pgreen_mgreen
     {
         mesh = fpv/variants/PillBody_nobattery_props,
         texture = fpv/fpv_drone_pgreen_mgreen,
-        scale = 1.1,
+        scale = 0.454,
     }
     model VFPVPillBodyBareParked_pgreen_mred
     {
         mesh = fpv/variants/PillBody_nobattery_props,
         texture = fpv/fpv_drone_pgreen_mred,
-        scale = 1.1,
+        scale = 0.454,
     }
     model VFPVPillBodyBareParked_pgreen_morange
     {
         mesh = fpv/variants/PillBody_nobattery_props,
         texture = fpv/fpv_drone_pgreen_morange,
-        scale = 1.1,
+        scale = 0.454,
     }
     model VFPVPillBodyBareParked_pred_mblack
     {
         mesh = fpv/variants/PillBody_nobattery_props,
         texture = fpv/fpv_drone_pred_mblack,
-        scale = 1.1,
+        scale = 0.454,
     }
     model VFPVPillBodyBareParked_pred_mgrey
     {
         mesh = fpv/variants/PillBody_nobattery_props,
         texture = fpv/fpv_drone_pred_mgrey,
-        scale = 1.1,
+        scale = 0.454,
     }
     model VFPVPillBodyBareParked_pred_mwhite
     {
         mesh = fpv/variants/PillBody_nobattery_props,
         texture = fpv/fpv_drone_pred_mwhite,
-        scale = 1.1,
+        scale = 0.454,
     }
     model VFPVPillBodyBareParked_pred_mblue
     {
         mesh = fpv/variants/PillBody_nobattery_props,
         texture = fpv/fpv_drone_pred_mblue,
-        scale = 1.1,
+        scale = 0.454,
     }
     model VFPVPillBodyBareParked_pred_mgreen
     {
         mesh = fpv/variants/PillBody_nobattery_props,
         texture = fpv/fpv_drone_pred_mgreen,
-        scale = 1.1,
+        scale = 0.454,
     }
     model VFPVPillBodyBareParked_pred_mred
     {
         mesh = fpv/variants/PillBody_nobattery_props,
         texture = fpv/fpv_drone_pred_mred,
-        scale = 1.1,
+        scale = 0.454,
     }
     model VFPVPillBodyBareParked_pred_morange
     {
         mesh = fpv/variants/PillBody_nobattery_props,
         texture = fpv/fpv_drone_pred_morange,
-        scale = 1.1,
+        scale = 0.454,
     }
     model VFPVPillBodyBareParked_porange_mblack
     {
         mesh = fpv/variants/PillBody_nobattery_props,
         texture = fpv/fpv_drone_porange_mblack,
-        scale = 1.1,
+        scale = 0.454,
     }
     model VFPVPillBodyBareParked_porange_mgrey
     {
         mesh = fpv/variants/PillBody_nobattery_props,
         texture = fpv/fpv_drone_porange_mgrey,
-        scale = 1.1,
+        scale = 0.454,
     }
     model VFPVPillBodyBareParked_porange_mwhite
     {
         mesh = fpv/variants/PillBody_nobattery_props,
         texture = fpv/fpv_drone_porange_mwhite,
-        scale = 1.1,
+        scale = 0.454,
     }
     model VFPVPillBodyBareParked_porange_mblue
     {
         mesh = fpv/variants/PillBody_nobattery_props,
         texture = fpv/fpv_drone_porange_mblue,
-        scale = 1.1,
+        scale = 0.454,
     }
     model VFPVPillBodyBareParked_porange_mgreen
     {
         mesh = fpv/variants/PillBody_nobattery_props,
         texture = fpv/fpv_drone_porange_mgreen,
-        scale = 1.1,
+        scale = 0.454,
     }
     model VFPVPillBodyBareParked_porange_mred
     {
         mesh = fpv/variants/PillBody_nobattery_props,
         texture = fpv/fpv_drone_porange_mred,
-        scale = 1.1,
+        scale = 0.454,
     }
     model VFPVPillBodyBareParked_porange_morange
     {
         mesh = fpv/variants/PillBody_nobattery_props,
         texture = fpv/fpv_drone_porange_morange,
-        scale = 1.1,
+        scale = 0.454,
     }
     model VFPVPillBodyBareHeld_pblack_mblack
     {
         mesh = fpv/variants/PillBody_nobattery_props,
         texture = fpv/fpv_drone_pblack_mblack,
-        scale = 1.1,
+        scale = 0.454,
     }
     model VFPVPillBodyBareHeld_pblack_mgrey
     {
         mesh = fpv/variants/PillBody_nobattery_props,
         texture = fpv/fpv_drone_pblack_mgrey,
-        scale = 1.1,
+        scale = 0.454,
     }
     model VFPVPillBodyBareHeld_pblack_mwhite
     {
         mesh = fpv/variants/PillBody_nobattery_props,
         texture = fpv/fpv_drone_pblack_mwhite,
-        scale = 1.1,
+        scale = 0.454,
     }
     model VFPVPillBodyBareHeld_pblack_mblue
     {
         mesh = fpv/variants/PillBody_nobattery_props,
         texture = fpv/fpv_drone_pblack_mblue,
-        scale = 1.1,
+        scale = 0.454,
     }
     model VFPVPillBodyBareHeld_pblack_mgreen
     {
         mesh = fpv/variants/PillBody_nobattery_props,
         texture = fpv/fpv_drone_pblack_mgreen,
-        scale = 1.1,
+        scale = 0.454,
     }
     model VFPVPillBodyBareHeld_pblack_mred
     {
         mesh = fpv/variants/PillBody_nobattery_props,
         texture = fpv/fpv_drone_pblack_mred,
-        scale = 1.1,
+        scale = 0.454,
     }
     model VFPVPillBodyBareHeld_pblack_morange
     {
         mesh = fpv/variants/PillBody_nobattery_props,
         texture = fpv/fpv_drone_pblack_morange,
-        scale = 1.1,
+        scale = 0.454,
     }
     model VFPVPillBodyBareHeld_pgrey_mblack
     {
         mesh = fpv/variants/PillBody_nobattery_props,
         texture = fpv/fpv_drone_pgrey_mblack,
-        scale = 1.1,
+        scale = 0.454,
     }
     model VFPVPillBodyBareHeld_pgrey_mgrey
     {
         mesh = fpv/variants/PillBody_nobattery_props,
         texture = fpv/fpv_drone_pgrey_mgrey,
-        scale = 1.1,
+        scale = 0.454,
     }
     model VFPVPillBodyBareHeld_pgrey_mwhite
     {
         mesh = fpv/variants/PillBody_nobattery_props,
         texture = fpv/fpv_drone_pgrey_mwhite,
-        scale = 1.1,
+        scale = 0.454,
     }
     model VFPVPillBodyBareHeld_pgrey_mblue
     {
         mesh = fpv/variants/PillBody_nobattery_props,
         texture = fpv/fpv_drone_pgrey_mblue,
-        scale = 1.1,
+        scale = 0.454,
     }
     model VFPVPillBodyBareHeld_pgrey_mgreen
     {
         mesh = fpv/variants/PillBody_nobattery_props,
         texture = fpv/fpv_drone_pgrey_mgreen,
-        scale = 1.1,
+        scale = 0.454,
     }
     model VFPVPillBodyBareHeld_pgrey_mred
     {
         mesh = fpv/variants/PillBody_nobattery_props,
         texture = fpv/fpv_drone_pgrey_mred,
-        scale = 1.1,
+        scale = 0.454,
     }
     model VFPVPillBodyBareHeld_pgrey_morange
     {
         mesh = fpv/variants/PillBody_nobattery_props,
         texture = fpv/fpv_drone_pgrey_morange,
-        scale = 1.1,
+        scale = 0.454,
     }
     model VFPVPillBodyBareHeld_pwhite_mblack
     {
         mesh = fpv/variants/PillBody_nobattery_props,
         texture = fpv/fpv_drone_pwhite_mblack,
-        scale = 1.1,
+        scale = 0.454,
     }
     model VFPVPillBodyBareHeld_pwhite_mgrey
     {
         mesh = fpv/variants/PillBody_nobattery_props,
         texture = fpv/fpv_drone_pwhite_mgrey,
-        scale = 1.1,
+        scale = 0.454,
     }
     model VFPVPillBodyBareHeld_pwhite_mwhite
     {
         mesh = fpv/variants/PillBody_nobattery_props,
         texture = fpv/fpv_drone_pwhite_mwhite,
-        scale = 1.1,
+        scale = 0.454,
     }
     model VFPVPillBodyBareHeld_pwhite_mblue
     {
         mesh = fpv/variants/PillBody_nobattery_props,
         texture = fpv/fpv_drone_pwhite_mblue,
-        scale = 1.1,
+        scale = 0.454,
     }
     model VFPVPillBodyBareHeld_pwhite_mgreen
     {
         mesh = fpv/variants/PillBody_nobattery_props,
         texture = fpv/fpv_drone_pwhite_mgreen,
-        scale = 1.1,
+        scale = 0.454,
     }
     model VFPVPillBodyBareHeld_pwhite_mred
     {
         mesh = fpv/variants/PillBody_nobattery_props,
         texture = fpv/fpv_drone_pwhite_mred,
-        scale = 1.1,
+        scale = 0.454,
     }
     model VFPVPillBodyBareHeld_pwhite_morange
     {
         mesh = fpv/variants/PillBody_nobattery_props,
         texture = fpv/fpv_drone_pwhite_morange,
-        scale = 1.1,
+        scale = 0.454,
     }
     model VFPVPillBodyBareHeld_pblue_mblack
     {
         mesh = fpv/variants/PillBody_nobattery_props,
         texture = fpv/fpv_drone_pblue_mblack,
-        scale = 1.1,
+        scale = 0.454,
     }
     model VFPVPillBodyBareHeld_pblue_mgrey
     {
         mesh = fpv/variants/PillBody_nobattery_props,
         texture = fpv/fpv_drone_pblue_mgrey,
-        scale = 1.1,
+        scale = 0.454,
     }
     model VFPVPillBodyBareHeld_pblue_mwhite
     {
         mesh = fpv/variants/PillBody_nobattery_props,
         texture = fpv/fpv_drone_pblue_mwhite,
-        scale = 1.1,
+        scale = 0.454,
     }
     model VFPVPillBodyBareHeld_pblue_mblue
     {
         mesh = fpv/variants/PillBody_nobattery_props,
         texture = fpv/fpv_drone_pblue_mblue,
-        scale = 1.1,
+        scale = 0.454,
     }
     model VFPVPillBodyBareHeld_pblue_mgreen
     {
         mesh = fpv/variants/PillBody_nobattery_props,
         texture = fpv/fpv_drone_pblue_mgreen,
-        scale = 1.1,
+        scale = 0.454,
     }
     model VFPVPillBodyBareHeld_pblue_mred
     {
         mesh = fpv/variants/PillBody_nobattery_props,
         texture = fpv/fpv_drone_pblue_mred,
-        scale = 1.1,
+        scale = 0.454,
     }
     model VFPVPillBodyBareHeld_pblue_morange
     {
         mesh = fpv/variants/PillBody_nobattery_props,
         texture = fpv/fpv_drone_pblue_morange,
-        scale = 1.1,
+        scale = 0.454,
     }
     model VFPVPillBodyBareHeld_pgreen_mblack
     {
         mesh = fpv/variants/PillBody_nobattery_props,
         texture = fpv/fpv_drone_pgreen_mblack,
-        scale = 1.1,
+        scale = 0.454,
     }
     model VFPVPillBodyBareHeld_pgreen_mgrey
     {
         mesh = fpv/variants/PillBody_nobattery_props,
         texture = fpv/fpv_drone_pgreen_mgrey,
-        scale = 1.1,
+        scale = 0.454,
     }
     model VFPVPillBodyBareHeld_pgreen_mwhite
     {
         mesh = fpv/variants/PillBody_nobattery_props,
         texture = fpv/fpv_drone_pgreen_mwhite,
-        scale = 1.1,
+        scale = 0.454,
     }
     model VFPVPillBodyBareHeld_pgreen_mblue
     {
         mesh = fpv/variants/PillBody_nobattery_props,
         texture = fpv/fpv_drone_pgreen_mblue,
-        scale = 1.1,
+        scale = 0.454,
     }
     model VFPVPillBodyBareHeld_pgreen_mgreen
     {
         mesh = fpv/variants/PillBody_nobattery_props,
         texture = fpv/fpv_drone_pgreen_mgreen,
-        scale = 1.1,
+        scale = 0.454,
     }
     model VFPVPillBodyBareHeld_pgreen_mred
     {
         mesh = fpv/variants/PillBody_nobattery_props,
         texture = fpv/fpv_drone_pgreen_mred,
-        scale = 1.1,
+        scale = 0.454,
     }
     model VFPVPillBodyBareHeld_pgreen_morange
     {
         mesh = fpv/variants/PillBody_nobattery_props,
         texture = fpv/fpv_drone_pgreen_morange,
-        scale = 1.1,
+        scale = 0.454,
     }
     model VFPVPillBodyBareHeld_pred_mblack
     {
         mesh = fpv/variants/PillBody_nobattery_props,
         texture = fpv/fpv_drone_pred_mblack,
-        scale = 1.1,
+        scale = 0.454,
     }
     model VFPVPillBodyBareHeld_pred_mgrey
     {
         mesh = fpv/variants/PillBody_nobattery_props,
         texture = fpv/fpv_drone_pred_mgrey,
-        scale = 1.1,
+        scale = 0.454,
     }
     model VFPVPillBodyBareHeld_pred_mwhite
     {
         mesh = fpv/variants/PillBody_nobattery_props,
         texture = fpv/fpv_drone_pred_mwhite,
-        scale = 1.1,
+        scale = 0.454,
     }
     model VFPVPillBodyBareHeld_pred_mblue
     {
         mesh = fpv/variants/PillBody_nobattery_props,
         texture = fpv/fpv_drone_pred_mblue,
-        scale = 1.1,
+        scale = 0.454,
     }
     model VFPVPillBodyBareHeld_pred_mgreen
     {
         mesh = fpv/variants/PillBody_nobattery_props,
         texture = fpv/fpv_drone_pred_mgreen,
-        scale = 1.1,
+        scale = 0.454,
     }
     model VFPVPillBodyBareHeld_pred_mred
     {
         mesh = fpv/variants/PillBody_nobattery_props,
         texture = fpv/fpv_drone_pred_mred,
-        scale = 1.1,
+        scale = 0.454,
     }
     model VFPVPillBodyBareHeld_pred_morange
     {
         mesh = fpv/variants/PillBody_nobattery_props,
         texture = fpv/fpv_drone_pred_morange,
-        scale = 1.1,
+        scale = 0.454,
     }
     model VFPVPillBodyBareHeld_porange_mblack
     {
         mesh = fpv/variants/PillBody_nobattery_props,
         texture = fpv/fpv_drone_porange_mblack,
-        scale = 1.1,
+        scale = 0.454,
     }
     model VFPVPillBodyBareHeld_porange_mgrey
     {
         mesh = fpv/variants/PillBody_nobattery_props,
         texture = fpv/fpv_drone_porange_mgrey,
-        scale = 1.1,
+        scale = 0.454,
     }
     model VFPVPillBodyBareHeld_porange_mwhite
     {
         mesh = fpv/variants/PillBody_nobattery_props,
         texture = fpv/fpv_drone_porange_mwhite,
-        scale = 1.1,
+        scale = 0.454,
     }
     model VFPVPillBodyBareHeld_porange_mblue
     {
         mesh = fpv/variants/PillBody_nobattery_props,
         texture = fpv/fpv_drone_porange_mblue,
-        scale = 1.1,
+        scale = 0.454,
     }
     model VFPVPillBodyBareHeld_porange_mgreen
     {
         mesh = fpv/variants/PillBody_nobattery_props,
         texture = fpv/fpv_drone_porange_mgreen,
-        scale = 1.1,
+        scale = 0.454,
     }
     model VFPVPillBodyBareHeld_porange_mred
     {
         mesh = fpv/variants/PillBody_nobattery_props,
         texture = fpv/fpv_drone_porange_mred,
-        scale = 1.1,
+        scale = 0.454,
     }
     model VFPVPillBodyBareHeld_porange_morange
     {
         mesh = fpv/variants/PillBody_nobattery_props,
         texture = fpv/fpv_drone_porange_morange,
-        scale = 1.1,
+        scale = 0.454,
     }
     model VFPVDelivery7Parked_bblue
     {

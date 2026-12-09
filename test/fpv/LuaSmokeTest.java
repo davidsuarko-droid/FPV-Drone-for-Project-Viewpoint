@@ -1222,6 +1222,14 @@ public final class LuaSmokeTest {
                 "local invWas, got = getPlayer().getInventory, {}",
                 "getPlayer().getInventory = function() return { AddItem = function(_, t) got[#got + 1] = t end } end",
                 "for i = 1, 4 do onTab('drone' .. i) end",
+                // And a click lands on it: the first target under its middle is that button, and
+                // it is inside the window (DVD 09.12.2026: the 5" never came).
+                "__clicks = ''",
+                "for t = 1, 4 do hit('dbg' .. t) w:render() for _, h in ipairs(w.hits) do if h.id:find('^drone') then",
+                "  local cx, cy = h.x + h.w / 2, h.y + h.h / 2 local first",
+                "  for _, r in ipairs(w.hits) do if cx >= r.x and cx < r.x + r.w and cy >= r.y and cy < r.y + r.h then first = r break end end",
+                "  if first ~= h or h.y + h.h > w.height or h.x + h.w > w.width then __clicks = __clicks .. h.id .. '>' .. tostring(first and first.id) .. ' ' end",
+                "end end end",
                 "getPlayer().getInventory = invWas",
                 "__drones = table.concat(got, ' ')",
                 "onTab('hit')",
@@ -1368,6 +1376,7 @@ public final class LuaSmokeTest {
             if (!java.nio.file.Files.isRegularFile(root.resolve("mod/42/media/lua/" + f + ".lua"))) lost.add(f);
         }
         check("every file the bench reads again is where it says, shared ones too" + lost, lost.isEmpty());
+        check("a click on each drone button reaches that button: " + rawget.invoke(env, "__clicks"), "".equals(rawget.invoke(env, "__clicks")));
         check("each drone into the bag by its own button: " + rawget.invoke(env, "__drones"),
                 "Base.VFPVBleatley Base.VFPVTablas Base.VFPVPillBody Base.VFPVDelivery7".equals(rawget.invoke(env, "__drones")));
         check("the bench is there alone and for an admin, and on a server hidden from a player: " + rawget.invoke(env, "__bench"),

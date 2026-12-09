@@ -66,13 +66,17 @@ GEAR = 'fpv/fpv_gear'
 model('VFPVGogglesOpen', 'fpv/gear/Goggles_item_open', GEAR, 0.9)
 model('VFPVGogglesDown', 'fpv/gear/Goggles_item_closed', GEAR, 0.9)
 model('VFPVController', 'fpv/gear/Controller', GEAR, 0.9)
-model('VFPVTablasParked', 'fpv/variants/Tablas_props', 'fpv/fpv_drone', 1.1)
-model('VFPVPillBodyParked', 'fpv/variants/PillBody_props', 'fpv/fpv_drone', 1.1)
+# A Tinywhoop as big as a real 65 mm one, 9 cm across (DVD 09.12.2026: "как настоящий"); it
+# used to be drawn at 1.1 like the 5" and looked bigger than it.
+WHOOP = {'Tablas': 0.385, 'PillBody': 0.454}
+model('VFPVTablasParked', 'fpv/variants/Tablas_props', 'fpv/fpv_drone', WHOOP['Tablas'])
+model('VFPVPillBodyParked', 'fpv/variants/PillBody_props', 'fpv/fpv_drone', WHOOP['PillBody'])
 for c in ('Green', 'Yellow', 'Red', 'Blue'):
     model('VFPVModule' + c, 'fpv/gear/fpv_module_' + c.lower(), 'fpv/fpv_module_' + c.lower(), 0.9)
 for name, m in back['models'].items():
     # Hung from a rope the drone is drawn at the size the modeller gave for that.
-    model('VFPVBack_' + name, 'fpv/back/' + name, 'fpv/fpv_back', 0.77 if name.endswith('_hang') else 0.6545)
+    whoop = next((v / 1.1 for k, v in WHOOP.items() if name.startswith(k + '_')), 1)
+    model('VFPVBack_' + name, 'fpv/back/' + name, 'fpv/fpv_back', round((0.77 if name.endswith('_hang') else 0.6545) * whoop, 3))
 
 goggles = dict(DisplayCategory='Electronics', ItemType='base:clothing', Weight=0.4, Icon='SafetyGoggles',
                BloodLocation='Head', BodyLocation='base:maskeyes', CanHaveHoles='false', Cosmetic='true')

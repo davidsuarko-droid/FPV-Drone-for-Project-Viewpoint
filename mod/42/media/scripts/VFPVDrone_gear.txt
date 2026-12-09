@@ -34,14 +34,14 @@ module Base
     {
         mesh = fpv/variants/Tablas_props,
         texture = fpv/fpv_drone,
-        scale = 1.1,
+        scale = 0.385,
     }
 
     model VFPVPillBodyParked
     {
         mesh = fpv/variants/PillBody_props,
         texture = fpv/fpv_drone,
-        scale = 1.1,
+        scale = 0.454,
     }
 
     /* In the hand: the same mesh and size as on the floor, its centre on the palm. The hand
@@ -51,14 +51,14 @@ module Base
     {
         mesh = fpv/variants/Tablas_props,
         texture = fpv/fpv_drone,
-        scale = 1.1,
+        scale = 0.385,
     }
 
     model VFPVPillBodyHeld
     {
         mesh = fpv/variants/PillBody_props,
         texture = fpv/fpv_drone,
-        scale = 1.1,
+        scale = 0.454,
     }
 
     model VFPVModuleGreen
@@ -184,14 +184,14 @@ module Base
     {
         mesh = fpv/back/Tablas_hang,
         texture = fpv/fpv_back,
-        scale = 0.77,
+        scale = 0.27,
     }
 
     model VFPVBack_PillBody_hang
     {
         mesh = fpv/back/PillBody_hang,
         texture = fpv/fpv_back,
-        scale = 0.77,
+        scale = 0.318,
     }
 
     item VFPVGoggles
