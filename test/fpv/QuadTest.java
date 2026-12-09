@@ -482,6 +482,13 @@ public final class QuadTest {
         double[] push = new double[3];
         theGroundTripsIt();
 
+        // A drone smaller than the lens may come to a wall: it stops where the camera does.
+        Drone.applySpec("hitRadius=0.045;");
+        world(10, 20, "000000000", oneEdge(0, 0, 0, WorldRules.BLOCKED));
+        check("a 4.5 cm Tinywhoop keeps its camera out of the wall: 10 cm off it is still a hit",
+                Drone.touchesSolid(10.5, 20.10) && !Drone.touchesSolid(10.5, 20.13));
+        Drone.applySpec("hitRadius=0.15;");
+
         // The north side of the square the drone is over: the line y = 20, x from 10 to 11.
         world(10, 20, "000000000", oneEdge(0, 0, 0, WorldRules.BLOCKED));
         check("the middle of the square is clear - a wall is not a solid square",

@@ -35,7 +35,7 @@
 
 | № | Что должно быть | В игре | Следит |
 |---|---|---|---|
-| С1 | Сквозь стену не пройти, ни носом, ни боком, ни спиной | 🔧 | `Drone.java#walls` `Drone.java#pushAt` `VFPV_OSD.lua#edgeFacts` `WorldRules.java#edge` «two squares west is caught when it is crossed» |
+| С1 | Сквозь стену не пройти, ни носом, ни боком, ни спиной | 🔧 | `Drone.java#walls` `Drone.java#pushAt` `VFPV_OSD.lua#edgeFacts` `WorldRules.java#edge` «two squares west is caught when it is crossed» «a 4.5 cm Tinywhoop keeps its camera out of the wall» |
 | С2 | Открытое и выбитое окно — проём, на любом этаже | ✅ 27.11 `62fe9e3` | `VFPV_OSD.lua#edgeFacts` `WorldRules.java#edge` «broken glass opens the hole» «a smashed window is an opening» |
 | С3 | Стекло на скорости бьётся с первого раза, и именно то, в которое влетел | ✅ 27.11 `62fe9e3` | `Drone.java#hitSolid` `Drone.java#smash` `Drone.java#takeSmashed` «two panes flown through in one frame» «a pane taken tail first counts the same» |
 | С4 | Медленно в стекло — обычный удар | ✅ 21.11 `4d66182` | `Drone.java#intoSpeed` «a pane stops the drone like a wall does» |

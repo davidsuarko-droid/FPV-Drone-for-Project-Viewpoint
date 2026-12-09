@@ -1420,6 +1420,16 @@ public final class Drone {
      */
     public static void floorAt(double metres) { floorAtM = metres; }
 
+    /**
+     * How near a wall or a solid square the drone may come: its own radius, but never under the
+     * camera's. Shrunk to a real 65 mm Tinywhoop the radius was 4.5 cm, and the lens went into
+     * the wall and showed the room behind it (DVD 09.12.2026: "смотреть сквозь стены"). The model
+     * pack's shapes - a hoop, a railing, a table leg - still take the drone's own radius, which
+     * is where being small is the point.
+     */
+    static final double WALL_EYE = 0.12;
+    static double wallRadius() { return Math.max(hitRadius, WALL_EYE); }
+
     /** Does the airframe, as a disc of hitRadius, reach into a solid square? (QuadTest checks it.) */
     static boolean touchesSolid(double gx, double gy) {
         return solidPush(gx, gy, new double[3]);
@@ -1500,6 +1510,7 @@ public final class Drone {
 
     /** The test at one point on the path. See solidPush, which is what callers want. */
     private static boolean pushAt(double prevX, double prevY, double gx, double gy, double[] push) {
+        double wall = wallRadius();
         Obstacles map = around;                 // one read: everything below agrees with itself
         int bits = map.squares();
         long walls = map.edges();
@@ -1534,8 +1545,8 @@ public final class Drone {
                 double near = Math.max(lo, Math.min(lo + 1, along));
                 double ea = along - near, eb = across - line;
                 double d = Math.sqrt(ea * ea + eb * eb);
-                if (d < hitRadius) {
-                    depth = hitRadius - d;
+                if (d < wall) {
+                    depth = wall - d;
                     if (d > 1e-6) {
                         if (flat) { nx = ea / d; ny = eb / d; } else { nx = eb / d; ny = ea / d; }
                     } else {
@@ -1549,8 +1560,8 @@ public final class Drone {
                 if (sweep && (pAcross - line) * (across - line) < 0) {
                     double t = (pAcross - line) / (pAcross - across);
                     double at = pAlong + (along - pAlong) * t;
-                    if (at >= lo - hitRadius && at <= lo + 1 + hitRadius) {
-                        double back = Math.abs(across - line) + hitRadius;
+                    if (at >= lo - wall && at <= lo + 1 + wall) {
+                        double back = Math.abs(across - line) + wall;
                         if (back > depth) {
                             depth = back;
                             squarely = at >= lo && at <= lo + 1;
@@ -1577,8 +1588,8 @@ public final class Drone {
                 double cy = Math.max(ty, Math.min(ty + 1, gy));
                 double ex = gx - cx, ey = gy - cy;
                 double d = Math.sqrt(ex * ex + ey * ey);
-                if (d >= hitRadius) continue;
-                double depth = hitRadius - d;
+                if (d >= wall) continue;
+                double depth = wall - d;
                 if (depth <= best) continue;
                 best = depth;
                 glass = false;                                  // a table is not a window
