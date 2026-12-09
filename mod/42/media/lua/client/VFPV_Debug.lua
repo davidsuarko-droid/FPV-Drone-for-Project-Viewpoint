@@ -104,8 +104,6 @@ VFPVDebug.builds = {
     -- the progression where it can be both a prize and a handful.
     { key = "UI_VFPV_BuildStock",
       spec = "mass=0.65;twr=4;drag=1.0;cells=4;capacity=2200;maxAmps=85;packR=14;maxLean=70;hitRadius=0.15;" },
-    { key = "UI_VFPV_BuildJunk",
-      spec = "mass=0.55;twr=2.6;drag=1.4;cells=3;capacity=1100;maxAmps=40;packR=42;maxLean=45;hitRadius=0.15;" },
     -- Tinywhoop on one cell, as the real 65 mm ones fly (DVD 27.11.2026): 30 g with a 300 mAh
     -- 1S pack, about 12 A on a punch and 55 mOhm in the pack and its plug, so a punch sags it to
     -- about 3.5 V. Predict: 30 km/h in angle, four and a half minutes. Drag 0.6: the rotor
@@ -119,12 +117,6 @@ VFPVDebug.builds = {
     -- wide arms, a plate, a load hanging in the airstream - and a heavy drone cannot be thrown
     -- onto its side the way a 650 gram one can without the whole thing wallowing. Predict now
     -- gives 53 km/h in a lean, which is what a real lifter cruises at.
-    --
-    -- Cinewhoop: three inches in ducts. The ducts cost drag and the mass is mostly guards, so
-    -- it is slow and short of thrust - which is the point of it on the bench, because a class
-    -- that cannot outrun anything has to be flown through gaps instead.
-    { key = "UI_VFPV_BuildRacer",
-      spec = "mass=0.30;twr=3.5;drag=1.3;cells=4;capacity=850;maxAmps=35;packR=25;maxLean=45;hitRadius=0.12;" },
     { key = "UI_VFPV_BuildHeavy",
     -- Drag 2.1 since the rotor drag goes with the mass: the same 53 km/h as at 2.4 before.
     -- It is the Delivery 7" now (DVD 27.11.2026), whose model reaches 0.238 m: 0.21, the same
@@ -198,10 +190,11 @@ function VFPVDebug.build(i)
     local clamped = VFPVDroneJ.applySpec(b.spec)
     VFPVDebug.lastBuild = i
     VFPVDrone = VFPVDrone or {}
-    -- Junk is a 5" too, so a 5" after it keeps it. Heavy is the Delivery's and lets its charge go:
-    -- kept as "Stock", it was never taken off, and a Kamikaze flown after a Delivery dropped its
-    -- bomb instead of going off with it (DVD 06.12.2026).
-    VFPVDrone.flownAs = b.key == "UI_VFPV_BuildJunk" and "UI_VFPV_BuildStock" or b.key
+    -- Heavy is the Delivery's and lets its charge go: kept as "Stock", it was never taken off,
+    -- and a Kamikaze flown after a Delivery dropped its bomb instead of going off with it
+    -- (DVD 06.12.2026). Only the drones there are: the homemade 5" and the cinewhoop had no
+    -- item behind them and went (DVD 09.12.2026: "какие-то устаревшие").
+    VFPVDrone.flownAs = b.key
     VFPVDebug.setDropper(b.key == "UI_VFPV_BuildHeavy")
     -- Asked rather than worked out here: the screen has no model of its own, and this is the
     -- same call the build page uses.
