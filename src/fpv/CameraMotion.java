@@ -1,6 +1,7 @@
 package fpv;
 
 import java.lang.reflect.Field;
+import java.lang.reflect.Method;
 
 /**
  * Viewpoint Immersive Camera Motion (Bodycam, workshop 3818432217) turns Viewpoint's view after it is
@@ -47,14 +48,53 @@ final class CameraMotion {
         return enabled != null;
     }
 
-    private static Field field(String cls, String name) {
+    /**
+     * OldPoint (workshop 3815999052): while its overhead view is on, it rewrites Viewpoint's eye,
+     * direction and field of view every frame, whatever view the drone asked for - the goggles
+     * would show the pilot from above. Its own mode switch takes it out (1 = first person) and
+     * puts it back after (3 = overhead); asking twice is harmless, and a refusal (paused, a window
+     * open) is just asked again the next frame.
+     */
+    static String oldPoint = "oldpoint.viewpoint.Bridge";
+    private static Method overhead, mode;
+    private static boolean opLooked, opHeld, opWas;
+
+    /** Every frame. True while the drone has the camera, its hand-back included. */
+    static void holdOverhead(boolean on) {
+        if (!on && !opHeld) return;
+        if (!opLooked) {
+            opLooked = true;
+            Class<?> c = find(oldPoint);
+            try {
+                overhead = c.getMethod("topDownActive");
+                mode = c.getMethod("requestCameraMode", int.class);
+                Main.info("OldPoint found: its overhead view steps aside while the goggles are on");
+            } catch (Throwable t) {
+                overhead = mode = null;
+            }
+        }
+        if (overhead == null) return;
+        try {
+            boolean over = (Boolean) overhead.invoke(null);
+            if (on) {
+                if (!opHeld) opWas = over;
+                if (over) mode.invoke(null, 1);
+            } else if (opWas && !over && !(Boolean) mode.invoke(null, 3)) {
+                return;                         // not now: the next frame asks again
+            }
+            opHeld = on;
+        } catch (Throwable t) {
+            overhead = null;
+            Main.warn("OldPoint: could not " + (on ? "leave" : "return to") + " its overhead view (" + t + ")");
+        }
+    }
+
+    private static Class<?> find(String cls) {
         // ZombieBuddy may load each mod's jar apart: ours first, then the thread's, then the game's.
         for (ClassLoader l : new ClassLoader[] { CameraMotion.class.getClassLoader(),
                 Thread.currentThread().getContextClassLoader(), ClassLoader.getSystemClassLoader() }) {
             try {
-                Field f = Class.forName(cls, false, l).getDeclaredField(name);
-                f.setAccessible(true);
-                return f;
+                return Class.forName(cls, false, l);
             } catch (Throwable t) {
                 // not in this one
             }
@@ -62,8 +102,21 @@ final class CameraMotion {
         return null;
     }
 
+    private static Field field(String cls, String name) {
+        try {
+            Field f = find(cls).getDeclaredField(name);
+            f.setAccessible(true);
+            return f;
+        } catch (Throwable t) {
+            return null;
+        }
+    }
+
     /** Tests only. */
-    static void forget() { looked = held = was = false; enabled = lastSig = null; }
+    static void forget() {
+        looked = held = was = false; enabled = lastSig = null;
+        opLooked = opHeld = opWas = false; overhead = mode = null;
+    }
 
     private CameraMotion() {}
 }

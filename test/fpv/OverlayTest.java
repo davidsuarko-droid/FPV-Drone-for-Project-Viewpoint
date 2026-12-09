@@ -74,6 +74,7 @@ public final class OverlayTest {
         theCameraCatchesUpWithTheLight();
         theLensWaitsForTheDronesPicture();
         cameraMotionSitsOutTheFlight();
+        oldPointStepsAside();
         eyesFollowTheDrone();
 
         theAirframeStandsWhereTheDroneFlies();
@@ -382,6 +383,50 @@ public final class OverlayTest {
         check("in the pilot's hands there is no direction", Drone.lookGap(0, 0, 0, 0, 0, 0.1, 0.1, 0) == null);
     }
 
+
+    public static final class FakeOldPoint {
+        static boolean over = true, paused;
+        static String asked = "";
+        public static boolean topDownActive() { return over; }
+        public static boolean requestCameraMode(int m) {
+            asked += m;
+            if (paused) return false;
+            over = m == 3;
+            return true;
+        }
+    }
+
+    private static void oldPointStepsAside() {
+        try {
+            CameraMotion.oldPoint = FakeOldPoint.class.getName();
+            CameraMotion.forget();
+            CameraMotion.holdOverhead(false);
+            CameraMotion.holdOverhead(true);
+            FakeOldPoint.over = true;            // its automatic camera went back up mid-flight
+            CameraMotion.holdOverhead(true);
+            FakeOldPoint.paused = true;
+            CameraMotion.holdOverhead(false);    // paused on landing: not yet
+            FakeOldPoint.paused = false;
+            CameraMotion.holdOverhead(false);
+            CameraMotion.holdOverhead(false);
+            check("OldPoint overhead: out for the flight, out again if it comes back, up again after, "
+                    + "a paused game asked again: " + FakeOldPoint.asked + " " + FakeOldPoint.over,
+                    FakeOldPoint.asked.equals("1133") && FakeOldPoint.over);
+            FakeOldPoint.over = false;
+            FakeOldPoint.asked = "";
+            CameraMotion.holdOverhead(true);
+            CameraMotion.holdOverhead(false);
+            check("OldPoint not overhead before the flight: left alone: " + FakeOldPoint.asked,
+                    FakeOldPoint.asked.isEmpty() && !FakeOldPoint.over);
+            CameraMotion.oldPoint = "no.such.Mod";
+            CameraMotion.forget();
+            CameraMotion.holdOverhead(true);    // without the mod: no throw is the whole check
+            CameraMotion.holdOverhead(false);
+        } finally {
+            CameraMotion.oldPoint = "oldpoint.viewpoint.Bridge";
+            CameraMotion.forget();
+        }
+    }
 
     private static void cameraMotionSitsOutTheFlight() {
         String fake = FakeBodycam.class.getName();

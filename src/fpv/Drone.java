@@ -2204,6 +2204,7 @@ public final class Drone {
     private static void onFrame(ViewState state) {
         try {
             CameraMotion.hold(seeing());
+            CameraMotion.holdOverhead(claim != null || viewLock != null);
             // DVD 06.12.2026: out of the bag the picture went far back before the drone's came.
             // That is Viewpoint's own switch to and from the isometric view; who asked for it shows here.
             // ponytail: a log line, not a fix; goes once the cause is known.
