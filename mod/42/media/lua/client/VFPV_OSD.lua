@@ -1739,23 +1739,36 @@ function VFPVDrone.meshSquare(sq)
     return drawn and table.concat(out) or ""
 end
 
+--- Is the model pack among the mods switched on? The game's list does not keep the bare id: the
+--- pack was installed, switched on and drawn by Viewpoint, and a plain "==" never found it
+--- (DVD 09.12.2026, the log: "not used"). So the id is looked for as a whole word, whatever the
+--- game puts around it.
+local PACK = "PZVoxelStudioViewpoint"
+function VFPVDrone.packOn(mods)
+    for i = 0, mods:size() - 1 do
+        if (" " .. tostring(mods:get(i)) .. " "):find("[^%w_]" .. PACK .. "[^%w_]") then return true end
+    end
+    return false
+end
+
 --- Is the pack there and read? Asked of the game once, of Java until it says yes.
 local meshWanted, meshReady = nil, false
 function VFPVDrone.meshesOn()
     if meshWanted == nil then
         meshWanted = false
-        local info = getModInfoByID("PZVoxelStudioViewpoint")
-        if info then
+        local info = getModInfoByID(PACK)
+        local on = info and VFPVDrone.packOn(getActivatedMods())
+        if on then meshWanted = VFPVDroneJ.meshPack(info:getDir()) == true
+        elseif info then
+            -- Say how the game did write it, so the next guess is not one.
             local mods = getActivatedMods()
             for i = 0, mods:size() - 1 do
                 local id = tostring(mods:get(i))
-                if id == "PZVoxelStudioViewpoint" or id == "\\PZVoxelStudioViewpoint" then
-                    meshWanted = VFPVDroneJ.meshPack(info:getDir()) == true
-                end
+                if id:find("oxel", 1, true) then print("[FPVDrone] model pack: switched on as '" .. id .. "'?") end
             end
         end
         print("[FPVDrone] model pack: " .. (info and ("at " .. tostring(info:getDir())) or "not installed")
-              .. ", " .. (meshWanted and "read" or "not used"))
+              .. (on and ", switched on" or ", not switched on") .. ", " .. (meshWanted and "read" or "not used"))
     end
     if meshWanted and not meshReady then meshReady = VFPVDroneJ.meshesReady() == true end
     return meshReady
