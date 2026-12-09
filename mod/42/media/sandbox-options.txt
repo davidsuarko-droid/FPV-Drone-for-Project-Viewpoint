@@ -5,3 +5,6 @@ option VFPVDrone.Wind
 
 option VFPVDrone.Battery
 {type = enum, numValues = 3, default = 1, page = VFPVDrone, translation = VFPVDrone_Battery, valueTranslation = VFPVDrone_Battery_Values,}
+
+option VFPVDrone.Rain
+{type = enum, numValues = 3, default = 1, page = VFPVDrone, translation = VFPVDrone_Rain, valueTranslation = VFPVDrone_Rain_Values,}

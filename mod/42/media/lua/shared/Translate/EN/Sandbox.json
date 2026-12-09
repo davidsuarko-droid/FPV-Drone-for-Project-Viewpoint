@@ -9,5 +9,10 @@
     "Sandbox_VFPVDrone_Battery_tooltip": "How fast a drone's pack runs down. Realistic is the default.",
     "Sandbox_VFPVDrone_Battery_Values_option1": "Realistic",
     "Sandbox_VFPVDrone_Battery_Values_option2": "Weak (lasts twice as long)",
-    "Sandbox_VFPVDrone_Battery_Values_option3": "Strong (runs down half as fast again)"
+    "Sandbox_VFPVDrone_Battery_Values_option3": "Strong (runs down half as fast again)",
+    "Sandbox_VFPVDrone_Rain": "Rain in the motors",
+    "Sandbox_VFPVDrone_Rain_tooltip": "A drone soaked in the rain has a motor miss a beat now and then, and that corner drops. It dries flown under a roof.",
+    "Sandbox_VFPVDrone_Rain_Values_option1": "Realistic",
+    "Sandbox_VFPVDrone_Rain_Values_option2": "Rare",
+    "Sandbox_VFPVDrone_Rain_Values_option3": "Off"
 }

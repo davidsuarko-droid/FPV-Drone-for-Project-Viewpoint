@@ -1052,9 +1052,10 @@ public final class Drone {
      */
     /** The server's sandbox: the wind it allows, 0 to 1, and the pack's drain, 1 as it is. */
     private static double serverWind = 1;
-    static void rules(double wind, double drain) {
+    static void rules(double wind, double drain, double rain) {
         serverWind = Double.isFinite(wind) ? Math.max(0, Math.min(1, wind)) : 1;
         quad.drain = Double.isFinite(drain) && drain > 0 ? Math.min(3, drain) : 1;
+        quad.misfires = Double.isFinite(rain) ? Math.max(0, Math.min(1, rain)) : 1;
     }
 
     public static void wind(double kph, double towardsDeg) {

@@ -9,5 +9,10 @@
     "Sandbox_VFPVDrone_Battery_tooltip": "Как быстро садится аккумулятор дрона. По умолчанию реалистично.",
     "Sandbox_VFPVDrone_Battery_Values_option1": "Реалистичный",
     "Sandbox_VFPVDrone_Battery_Values_option2": "Слабый (хватает вдвое дольше)",
-    "Sandbox_VFPVDrone_Battery_Values_option3": "Сильный (садится в полтора раза быстрее)"
+    "Sandbox_VFPVDrone_Battery_Values_option3": "Сильный (садится в полтора раза быстрее)",
+    "Sandbox_VFPVDrone_Rain": "Дождь в моторах",
+    "Sandbox_VFPVDrone_Rain_tooltip": "У промокшего под дождём дрона иногда на миг глохнет мотор, и этот угол проседает. Сохнет, если полетать под крышей.",
+    "Sandbox_VFPVDrone_Rain_Values_option1": "Реалистично",
+    "Sandbox_VFPVDrone_Rain_Values_option2": "Редко",
+    "Sandbox_VFPVDrone_Rain_Values_option3": "Выключено"
 }

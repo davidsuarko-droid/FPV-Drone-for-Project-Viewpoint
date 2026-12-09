@@ -63,7 +63,7 @@
 | Б2 | Осталось лететь: время не копится, когда дрон стоит; не пропадает с экрана; батарея с прошлого полёта считает только этот полёт | 🔧 08.12: показывало «0:14» и пропадало | `VFPV_OSD.lua#minutesLeft` `VFPV_OSD.lua#forgetLastFlight` «time left stays on» |
 | Б3 | Пустая не даёт лететь | ❔ | «at nought per cent, full throttle will not hold it up» |
 | Б4 | Мороз виден: меньше ёмкость, сильнее просадка | 🔧 | `Quad.java#sub` «a frozen pack holds far less» |
-| Б5 | Дождь мочит моторы, мокрый мотор иногда встаёт | 🔧 | `Quad.java#sub` `VFPV_OSD.lua#pushWind` «soaked, a motor stops now and then» |
+| Б5 | Дождь мочит моторы, мокрый мотор иногда встаёт — мягко, раз в 2–3 секунды, без бросков; в песочнице «Дождь в моторах»: реалистично, редко, выключено | 🔧 09.12 мягче, песочница | `Quad.java#sub` `VFPV_OSD.lua#pushWind` «soaked, a motor stops now and then» «with the server's rain in the motors off» |
 | Б6 | Под крышей не мокнет, в полёте сохнет за полторы минуты | 🔧 | `Quad.java#sub` `VFPV_OSD.lua#pushWind` «flown under a roof it blows itself dry» |
 | Б7 | Моторы греются, на пределе теряют тягу | ❔ | `Quad.java#hottestMotor` «the motors do not run away in temperature» |
 | Б8 | Огонь рядом быстро греет моторы и батарею, тяга падает; отлетел — остыл | ❔ | `VFPV_OSD.lua#fireAt` `Quad.java#sub` «eight seconds in a fire» «fire is felt in it» |
