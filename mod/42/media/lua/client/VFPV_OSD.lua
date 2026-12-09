@@ -1747,6 +1747,9 @@ function VFPVDrone.meshRolesOf(spr)
         r = got
     end)
     meshRoles[name] = r
+    -- Once a sprite: what the drone will fly straight through and why - no model in the pack and
+    -- nothing in the game's own rules - so the next "насквозь" comes with its name.
+    if r == 0 and VFPVDrone.meshSolidByShape(name) then print("[FPVDrone] no shape, flown through: " .. name) end
     return r, name
 end
 
@@ -2183,20 +2186,17 @@ local function pushSolidMap()
     VFPVDroneJ.worldFacts(ix, iy, table.concat(squares), table.concat(tops, ","),
             table.concat(edges))
 
-    -- What the model pack drew on them, for every square something solid stands on or whose
-    -- own north or west line is shut. After worldFacts, which forgets the last frame's.
+    -- What the model pack drew on them, on every square: a pole or the builders' scaffolding
+    -- blocks nothing in the game, so asking only where the tiles said solid never saw them (DVD
+    -- 09.12.2026: "столбы насквозь"). meshPiece remembers a square, so this is not 25 reads a
+    -- frame. After worldFacts, which forgets the last frame's.
     if VFPVDrone.meshesOn() then
         meshFrame = meshFrame + 1
         local pieces = {}
         for k = 1, 25 do
             local dx, dy = (k - 1) % 5 - 2, math.floor((k - 1) / 5) - 2
             local sq = at(dx, dy)
-            local north, west = tonumber(edges[k * 2 - 1], 16), tonumber(edges[k * 2], 16)
-            local shut = function(e) return e % 16 >= 8 or e % 64 >= 32 end   -- BLOCKED, HOPPABLE
-            pieces[k] = ""
-            if sq and (tonumber(squares[k], 16) % 8 >= 2 or shut(north) or shut(west)) then
-                pieces[k] = meshPiece(sq, ix + dx, iy + dy, lvl)
-            end
+            pieces[k] = sq and meshPiece(sq, ix + dx, iy + dy, lvl) or ""
         end
         VFPVDroneJ.meshFacts(ix, iy, lvl, table.concat(pieces, "/"))
     end
