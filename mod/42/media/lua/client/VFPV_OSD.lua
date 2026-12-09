@@ -1711,6 +1711,19 @@ local MESH_FLAGS = {
 local MESH_KEEP_TYPES = { "wall", "doorFrN", "doorFrW", "doorN", "doorW", "windowFN", "windowFW",
                           "stairsBN", "stairsMN", "stairsTN", "stairsBW", "stairsMW", "stairsTW", "tree" }
 local meshRoles = {}
+
+--- Drawn by the pack and blocking nothing in the game: still in the way, by its shape (DVD
+--- 09.12.2026: a basketball hoop, poles and the builders' railings flown straight through). Not
+--- what lies flat or is only paint - nothing to hit there - and not bushes and plants, which
+--- would catch the drone in every hedge.
+local MESH_SOFT = { "floors_", "floor_", "rugs_", "blends_", "overlay_", "object_snow_overlay",
+                    "d_floorleaves", "brokenglass", "papernotices", "f_bushes", "vegetation_" }
+function VFPVDrone.meshSolidByShape(name)
+    for _, p in ipairs(MESH_SOFT) do
+        if name:sub(1, #p) == p then return false end
+    end
+    return true
+end
 function VFPVDrone.meshRolesOf(spr)
     local name = spr:getName()
     if not name then return 0, nil end
@@ -1727,7 +1740,10 @@ function VFPVDrone.meshRolesOf(spr)
         for _, kind in ipairs(MESH_KEEP_TYPES) do
             if got % 16 < MESH_KEEP and t == IsoObjectType[kind] then got = got + MESH_KEEP end
         end
-        if VFPVDroneJ.meshed(name) == true then got = got + MESH_BOUND end
+        if VFPVDroneJ.meshed(name) == true then
+            got = got + MESH_BOUND
+            if got % 16 == 0 and VFPVDrone.meshSolidByShape(name) then got = got + MESH_SQUARE end
+        end
         r = got
     end)
     meshRoles[name] = r
