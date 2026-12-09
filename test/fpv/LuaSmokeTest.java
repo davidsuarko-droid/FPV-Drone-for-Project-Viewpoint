@@ -284,14 +284,6 @@ public final class LuaSmokeTest {
                 + " " + rawget.invoke(env, "__bedTop"),
                 (Double) rawget.invoke(env, "__tableTop") > 0.6 && (Double) rawget.invoke(env, "__bedTop") < -0.6);
         check("a table stands on legs and a bed does not, so a bed is in the way from the side", is("__legs", 1));
-        run("local function list(...) local t = { ... } return { size = function() return #t end, "
-                + "get = function(_, i) return t[i + 1] end } end "
-                + "__packOn = (VFPVDrone.packOn(list('Viewpoint', 'PZVoxelStudioViewpoint')) "
-                + "and VFPVDrone.packOn(list('\\\\PZVoxelStudioViewpoint')) "
-                + "and VFPVDrone.packOn(list('3837839594\\\\PZVoxelStudioViewpoint')) "
-                + "and not VFPVDrone.packOn(list('Viewpoint')) "
-                + "and not VFPVDrone.packOn(list('PZVoxelStudioViewpointExtras'))) and 1 or 0", "pack on");
-        check("the model pack is found switched on however the game writes its id, and only it", is("__packOn", 1));
 
         // The model pack's sensor: what stands on a square, in the words Drone.meshFacts reads
         // (MeshesTest sends it the same words). A railing and a table the pack draws, a wall that
@@ -1348,11 +1340,6 @@ public final class LuaSmokeTest {
                 + "get = function(_, i) return { getSprite = function() return names[i + 1] and { getName = function() return names[i + 1] end } end } end } end } end "
                 + "__roof = (VFPVDrone.roofTile(sq('floors_exterior_01_1', 'roofs_01_23')) and not VFPVDrone.roofTile(sq('floors_exterior_01_1')) "
                 + "and not VFPVDrone.roofTile(nil) and not VFPVDrone.roofTile(sq(nil))) and 1 or 0", "roof");
-        run("local was = ActiveMods "
-                + "ActiveMods = { getById = function(n) return { isModActive = function(_, id) return n == 'currentGame' and id == 'PZVoxelStudioViewpoint' end } end } "
-                + "local yes = VFPVDrone.packActive() ActiveMods = nil local none = VFPVDrone.packActive() ActiveMods = was "
-                + "__active = (yes and not none) and 1 or 0", "active mods");
-        check("the save's own mod list says the pack is on, and no list at all says nothing", is("__active", 1));
         check("a roof tile over a square the game calls outside is still a roof", is("__roof", 1));
         // And it is the drone's ceiling: under a carport, both squares outside, a roof tile over it.
         run("local T, cellWas, ceilWas = VFPVDrone.T(), getCell, VFPVDroneJ.ceiling "

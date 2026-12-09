@@ -1759,43 +1759,22 @@ function VFPVDrone.meshSquare(sq)
     return drawn and table.concat(out) or ""
 end
 
---- Is the model pack among the mods switched on? The game's list does not keep the bare id: the
---- pack was installed, switched on and drawn by Viewpoint, and a plain "==" never found it
---- (DVD 09.12.2026, the log: "not used"). So the id is looked for as a whole word, whatever the
---- game puts around it.
 local PACK = "PZVoxelStudioViewpoint"
-function VFPVDrone.packOn(mods)
-    for i = 0, mods:size() - 1 do
-        if (" " .. tostring(mods:get(i)) .. " "):find("[^%w_]" .. PACK .. "[^%w_]") then return true end
-    end
-    return false
-end
 
 --- Is the pack there and read? Asked of the game once, of Java until it says yes.
 local meshWanted, meshReady = nil, false
---- The game's own word on the save's mods (B42): getActivatedMods can be the list of another
---- set than the one loaded, and the pack was not in it while the game had loaded it.
-function VFPVDrone.packActive()
-    local ok, on = pcall(function() return ActiveMods.getById("currentGame"):isModActive(PACK) end)
-    return ok and on == true
-end
-
 function VFPVDrone.meshesOn()
     if meshWanted == nil then
         meshWanted = false
+        -- Installed is enough. Viewpoint reads every model pack at the start of the game, for
+        -- every save, and draws it: DVD's save listed five mods, the pack not among them, and the
+        -- log had all five of its packages loaded and drawn (09.12.2026).
+        -- ponytail: a pack installed but switched off in the main menu is read here and not drawn
+        -- by Viewpoint; ask Viewpoint which packs it loaded if that ever matters.
         local info = getModInfoByID(PACK)
-        local on = info and (VFPVDrone.packOn(getActivatedMods()) or VFPVDrone.packActive())
-        if on then meshWanted = VFPVDroneJ.meshPack(info:getDir()) == true
-        elseif info then
-            -- Say how the game did write it, so the next guess is not one. DVD 09.12.2026: the pack
-            -- loaded, and no id with "oxel" in it was in the list at all - so say what is.
-            local mods = getActivatedMods()
-            local some = {}
-            for i = 0, math.min(4, mods:size() - 1) do some[#some + 1] = tostring(mods:get(i)) end
-            print("[FPVDrone] model pack: the list has " .. mods:size() .. ", first " .. table.concat(some, " | "))
-        end
+        if info then meshWanted = VFPVDroneJ.meshPack(info:getDir()) == true end
         print("[FPVDrone] model pack: " .. (info and ("at " .. tostring(info:getDir())) or "not installed")
-              .. (on and ", switched on" or ", not switched on") .. ", " .. (meshWanted and "read" or "not used"))
+              .. ", " .. (meshWanted and "read" or "not used"))
     end
     if meshWanted and not meshReady then meshReady = VFPVDroneJ.meshesReady() == true end
     return meshReady
