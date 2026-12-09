@@ -447,6 +447,23 @@ public final class QuadTest {
                 Drone.solidPush(10.5, 20.95, push) && push[1] < -0.99 && Math.abs(push[0]) < 0.01);
 
         check("open air pushes nowhere", !Drone.solidPush(10.5, 20.08, push));
+
+        // Held against a wall at an angle for a second, as a pilot does rounding a corner: it
+        // slides along it (DVD 09.12.2026: stuck in walls). A wall to the east, flying north-east.
+        Quad q = Drone.quad;
+        double[] east = { -1, 0, 0.001 };
+        for (int frame = 0; frame < 60; frame++) {
+            // The pilot keeps pressing into it: a 30 degree lean is 5 m/s2, 0.08 m/s a frame.
+            q.vel[0] = Math.max(q.vel[0], 0.08);
+            if (frame == 0) q.vel[1] = 5;
+            Drone.hitSolid(east);
+        }
+        check("pressed into a wall it slides along it, " + r(q.vel[1]) + " m/s of 5 left after a second",
+                q.vel[1] > 2.5);
+        q.vel[0] = 8; q.vel[1] = 4;
+        Drone.hitSolid(east);
+        check("a hard hit still loses the way along it, " + r(q.vel[1]) + " m/s of 4", q.vel[1] < 1.5);
+        q.vel[0] = q.vel[1] = q.vel[2] = 0;
     }
 
     /**

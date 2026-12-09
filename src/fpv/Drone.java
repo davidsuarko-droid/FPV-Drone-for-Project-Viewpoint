@@ -2873,7 +2873,7 @@ public final class Drone {
      * budge, which is no way to turn round a post. Now it slides along what it is touching, the
      * way a quad brushing a wall does, and bleeds a little speed into the scrape.
      */
-    private static void hitSolid(double[] push) {
+    static void hitSolid(double[] push) {
         double nx = push[0], ny = push[1], depth = push[2];
         // The map counts y southwards, the flight model northwards.
         double fx = nx, fy = -ny;
@@ -2884,7 +2884,19 @@ public final class Drone {
             scrubs++;
             quad.vel[0] -= fx * into * 1.2;              // stop it, with a fifth of it back
             quad.vel[1] -= fy * into * 1.2;
-            quad.vel[0] *= 0.85; quad.vel[1] *= 0.85;    // and a scrape along the surface
+            // And a scrape along the surface, as hard as the hit was. It was 15 per cent of the
+            // speed every frame it touched: held against a wall at an angle that is nothing left
+            // in a second, and the drone stuck in walls and corners instead of sliding off them
+            // (DVD 09.12.2026: "иногда застряю в стенах"). Friction goes with how hard it is
+            // pressed, so a brush keeps its way and a crash still loses it.
+            double ax = quad.vel[0] - fx * (quad.vel[0] * fx + quad.vel[1] * fy);
+            double ay = quad.vel[1] - fy * (quad.vel[0] * fx + quad.vel[1] * fy);
+            double along = Math.hypot(ax, ay);
+            if (along > 1e-9) {
+                double keep = Math.max(0, along - WALL_GRIP * -into) / along;
+                quad.vel[0] -= ax * (1 - keep);
+                quad.vel[1] -= ay * (1 - keep);
+            }
 
             // Hard enough to break something, or just a brush?
             //
@@ -2897,6 +2909,9 @@ public final class Drone {
             else if (!crashed) status = "scraped a wall";
         }
     }
+
+    /** How much of the speed into a wall is taken off the speed along it: a scrape, not glue. */
+    static final double WALL_GRIP = 0.4;
 
     // ---- what goes off
 
