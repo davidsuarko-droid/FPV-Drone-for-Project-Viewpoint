@@ -444,6 +444,7 @@ public final class Quad {
 
     /** On the ground with the motors running: it takes what its weight on it allows. */
     public void touch(double dt) {
+        tipping = 0;
         double speed = groundSpeed();
         if (speed < 0.05) return;
         double weight = Math.max(0, G - thrustNow * bodyAxis(2)[2] / (mass + loadKg));
@@ -454,13 +455,21 @@ public final class Quad {
     /**
      * Left alone on the ground it lies flat, on its belly or on its back, whichever is nearer.
      * Standing on one propeller at thirty degrees it took off sideways into the ground again.
+     *
+     * It falls flat, the way a thing tipped on an edge does: slow to start, quickest as it lands.
+     * It used to swing level at one even rate and stop dead, which in the goggles was the camera
+     * being straightened by a hand (DVD 09.12.2026: "должен как бы упасть").
      */
+    private double tipping;                  // radians a second it is falling over at
     public void settle(double dt) {
         double[] up = bodyAxis(2);
         double side = up[2] < -0.2 ? -1 : 1;
         double ax = up[1] * side, ay = -up[0] * side;                // up x (0, 0, side)
         double sin = Math.sqrt(ax * ax + ay * ay);
-        double turn = Math.min(6 * dt, Math.atan2(sin, up[2] * side));
+        double off = Math.atan2(sin, up[2] * side);
+        tipping = Math.min(14, tipping + (8 + 90 * Math.sin(off)) * dt);   // g over a rim's ten centimetres
+        double turn = Math.min(tipping * dt, off);
+        if (turn >= off) tipping = 0;                               // down: the fall ends on the floor
         if (turn < 1e-6) return;
         // Dead on its edge there is no nearer way: over its own left.
         double[] left = bodyAxis(1);

@@ -1749,6 +1749,18 @@ public final class QuadTest {
             nearer &= lies.bodyAxis(2)[2] > 0 == was > -0.2;
         }
         check("left alone it lies flat, " + r(worst), worst > 0.999);
+
+        // And it falls there: from forty degrees the first twentieth of a second turns it less
+        // than the last one before it is down, and it is down inside a third of a second.
+        Quad tips = new Quad();
+        tips.q = new double[] { Math.cos(Math.toRadians(20)), Math.sin(Math.toRadians(20)), 0, 0 };
+        double[] angles = new double[30];
+        for (int i = 0; i < 30; i++) { tips.settle(1 / 60.0); angles[i] = Math.toDegrees(Math.acos(Math.min(1, tips.bodyAxis(2)[2]))); }
+        int down = 0;
+        while (down < 29 && angles[down] > 0.01) down++;
+        double first = 40 - angles[2], last = down >= 3 ? angles[down - 3] : 0;
+        check("it falls flat rather than being swung level: first " + r(first) + " deg, last " + r(last)
+                + ", down in " + down + " frames", first < last && down < 20);
         check("on the side it came down nearer to", nearer);
     }
 }
