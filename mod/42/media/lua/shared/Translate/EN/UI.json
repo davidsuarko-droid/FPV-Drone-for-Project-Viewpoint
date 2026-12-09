@@ -127,6 +127,7 @@
     "UI_VFPV_DebugTabLoad": "PAYLOAD",
     "UI_VFPV_DebugTabWorld": "WORLD",
     "UI_VFPV_DebugTabTools": "TOOLS",
+    "UI_VFPV_DebugDrones": "A DRONE INTO THE BAG",
     "UI_VFPV_DebugKits": "GIVE A KIT",
     "UI_VFPV_DebugTools": "TOOLS",
     "UI_VFPV_DebugWinter": "January, snow",

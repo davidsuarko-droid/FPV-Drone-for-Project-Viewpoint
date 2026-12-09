@@ -261,6 +261,16 @@ end
 --- row, every charge and tape beside them, the gear in the bag, and a car a few squares off -
 --- everything there is to try, in one press, instead of an hour of looting.
 VFPVDebug.GROUND = { "Base.VFPVBleatley", "Base.VFPVTablas", "Base.VFPVPillBody", "Base.VFPVDelivery7" }
+
+--- One drone of the pilot's choosing into the bag, ready to fly (DVD 09.12.2026: "каждого дрона
+--- отдельно себе в инвентарь"), rather than the whole box "give" hands over.
+function VFPVDebug.giveDrone(i)
+    local t = VFPVDebug.GROUND[i]
+    local p = getPlayer()
+    if not t or not p then return end
+    p:getInventory():AddItem(t)
+    VFPVDebug.note = getText("UI_VFPV_DebugGiven", 1)
+end
 function VFPVDebug.provingGround()
     local p = getPlayer()
     local here = p and p:getCurrentSquare()

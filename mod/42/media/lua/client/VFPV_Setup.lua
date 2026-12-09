@@ -440,6 +440,7 @@ end
 function VFPVSetup:onGive()
     VFPVDebug.note = getText("UI_VFPV_DebugGiven", VFPVWear.giveAll())
 end
+function VFPVSetup:onDrone(i) VFPVDebug.giveDrone(i) end
 function VFPVSetup:onKit(name)
     VFPVDebug.note = getText("UI_VFPV_DebugGiven", VFPVCraft.giveKit(getPlayer(), name))
 end
@@ -1346,6 +1347,11 @@ function VFPVSetup:debugPage()
         y = row(R, y, { { "kitP", getText("UI_VFPV_DebugKit", "PillBody"), VFPVSetup.onKit, "PillBody" } })
         y = row(R, y, { { "kit5", getText("UI_VFPV_DebugKit", "5\""), VFPVSetup.onKit, "Bleatley" } })
         y = row(R, y, { { "kit7", getText("UI_VFPV_DebugKit", "7\""), VFPVSetup.onKit, "Delivery7" } })
+        y = y + 10
+        -- Same order as VFPVDebug.GROUND.
+        y = head(R, y, "UI_VFPV_DebugDrones")
+        y = row(R, y, { { "drone1", "5\"", VFPVSetup.onDrone, 1 }, { "drone4", "7\"", VFPVSetup.onDrone, 4 } })
+        y = row(R, y, { { "drone2", "Tablas", VFPVSetup.onDrone, 2 }, { "drone3", "PillBody", VFPVSetup.onDrone, 3 } })
     elseif tab == 3 then
         left = head(L, top, "UI_VFPV_BenchZombies")
         left = row(L, left, { { "ghost", getText(VFPVDebug.ghost() and "UI_VFPV_DebugGhostOn" or "UI_VFPV_DebugGhostOff"),

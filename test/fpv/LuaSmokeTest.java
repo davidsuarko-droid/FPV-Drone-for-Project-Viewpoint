@@ -1224,6 +1224,12 @@ public final class LuaSmokeTest {
                 "for i = 1, 4 do onTab('wx' .. i) end",
                 "for _, id in ipairs({ 'pack', 'uncrash', 'park', 'unpark', 'watch', 'watch', 'endless', 'endless', 'bomber' }) do onTab(id) end",
                 "for i = 1, 9 do onTab('kind') end; onTab('give')",
+                // One drone of each, by its own button, and that one only.
+                "local invWas, got = getPlayer().getInventory, {}",
+                "getPlayer().getInventory = function() return { AddItem = function(_, t) got[#got + 1] = t end } end",
+                "for i = 1, 4 do onTab('drone' .. i) end",
+                "getPlayer().getInventory = invWas",
+                "__drones = table.concat(got, ' ')",
                 "onTab('hit')",
                 "w.page = 1",
                 "w:render()",
@@ -1338,6 +1344,8 @@ public final class LuaSmokeTest {
                 "__setupPages = 6",
                 "__setupClosed = VFPVSetup.instance == nil"),
             "the setup window: open, draw every page, press every target, close");
+        check("each drone into the bag by its own button: " + rawget.invoke(env, "__drones"),
+                "Base.VFPVBleatley Base.VFPVTablas Base.VFPVPillBody Base.VFPVDelivery7".equals(rawget.invoke(env, "__drones")));
         check("the bench is there alone and for an admin, and on a server hidden from a player: " + rawget.invoke(env, "__bench"),
                 "true/true/true false/false/false true/true/true".equals(rawget.invoke(env, "__bench")));
         check("the device button goes round, any, the radio, the gamepad, the keyboard: " + rawget.invoke(env, "__devices"),
