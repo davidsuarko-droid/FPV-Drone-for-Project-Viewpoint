@@ -673,6 +673,14 @@ public final class Main {
         return sprite != null && Meshes.bound(sprite.toString());
     }
 
+    /** A thing on a line the pack has no model of: is its picture a shape? See Meshes.trace. */
+    public static Boolean trace(Object sprite, Object name, Object north, Object west) {
+        try {
+            return sprite != null && name != null && Meshes.trace(name.toString(), sprite,
+                    Boolean.TRUE.equals(north), Boolean.TRUE.equals(west)) != null;
+        } catch (Throwable t) { error("trace", t); return false; }
+    }
+
     public static void meshFacts(Object ix, Object iy, Object level, Object things) {
         try {
             Drone.meshFacts((int) num(ix), (int) num(iy), (int) num(level),

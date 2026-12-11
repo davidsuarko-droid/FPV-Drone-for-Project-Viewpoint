@@ -1783,6 +1783,10 @@ function VFPVDrone.meshRolesOf(spr)
         if VFPVDroneJ.meshed(name) == true then
             got = got + MESH_BOUND
             if got % 16 == 0 and VFPVDrone.meshSolidByShape(name) then got = got + MESH_SQUARE end
+        elseif (got == MESH_NORTH or got == MESH_WEST or got == MESH_NORTH + MESH_WEST)
+                and VFPVDroneJ.trace(spr, name, got ~= MESH_WEST, got ~= MESH_NORTH) == true then
+            -- No model, only a line it stands on: its own picture is its shape (Meshes.trace).
+            got = got + MESH_BOUND
         end
         r = got
     end)
@@ -2241,8 +2245,10 @@ local function pushSolidMap()
     -- What the model pack drew on them, on every square: a pole or the builders' scaffolding
     -- blocks nothing in the game, so asking only where the tiles said solid never saw them (DVD
     -- 09.12.2026: "столбы насквозь"). meshPiece remembers a square, so this is not 25 reads a
-    -- frame. After worldFacts, which forgets the last frame's.
-    if VFPVDrone.meshesOn() then
+    -- frame. After worldFacts, which forgets the last frame's. Without the pack too, for the
+    -- fences traced off their pictures; only not while the pack is still being read, or what
+    -- it draws would be remembered as undrawn.
+    if VFPVDrone.meshesOn() or not meshWanted then
         meshFrame = meshFrame + 1
         local pieces = {}
         for k = 1, 25 do

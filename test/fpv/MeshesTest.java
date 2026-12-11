@@ -37,6 +37,7 @@ public final class MeshesTest {
     public static void main(String[] args) throws Exception {
         Meshes.loader = Runnable::run;          // read where it is asked, so a test can wait for it
         placementOfMadeUpModels();
+        aFenceFromItsPicture();
 
         Path pack = null;
         if (args.length > 0) {
@@ -256,6 +257,45 @@ public final class MeshesTest {
         Drone.meshFacts(IX, IY, 1, "/".repeat(HERE) + table + "/".repeat(Drone.SQUARES - 1 - HERE));
         double[] upstairs = Drone.meshLevels(IX + 0.5, IY + 0.3, Drone.LEVEL_M + 1.0);
         check("and a storey up it is a storey up", Math.abs(upstairs[0] - over[0] - Drone.LEVEL_M) < 1e-9);
+    }
+
+    /**
+     * A fence no pack draws, from its picture: posts at both ends of the north line up to a rail
+     * at a metre, and a post in the middle of the west line. Painted the way the game's iso view
+     * paints a 2x tile - a point (x east, y south, up) at 64 + 64(x - y), 192 + 32(x + y) - 192
+     * up / storey - and nothing of Meshes in the painting.
+     */
+    private static void aFenceFromItsPicture() {
+        boolean[] pic = new boolean[128 * 256];
+        double[][] parts = { // x0, x1, y0, y1, up0, up1
+            { 0, 0.06, 0, 0, 0, 1.0 }, { 0.94, 1, 0, 0, 0, 1.0 }, { 0, 1, 0, 0, 0.95, 1.05 },
+            { 0, 0, 0.47, 0.53, 0, 1.0 } };
+        for (double[] p : parts) {
+            for (double x = p[0]; x <= p[1]; x += 0.002) {
+                for (double y = p[2]; y <= p[3]; y += 0.002) {
+                    for (double up = p[4]; up <= p[5]; up += 0.002) {
+                        int sx = (int) (64 + 64 * (x - y)), sy = (int) (192 + 32 * (x + y) - 192 * up / Drone.LEVEL_M);
+                        if (sx >= 0 && sx < 128 && sy >= 0 && sy < 256) pic[sy * 128 + sx] = true;
+                    }
+                }
+            }
+        }
+        Meshes.pictures.put("picture_fence_1", Meshes.fromPicture(pic, 128, 256, true, false));
+        Meshes.pictures.put("picture_corner_1", Meshes.fromPicture(pic, 128, 256, true, true));
+        facts(0, 0, FENCE);
+        shapes("18,0,picture_fence_1;");
+        Drone.ruleOnWhatWasSeen(0.5);
+        check("a fence off its picture: between its posts flies", !Drone.touchesSolid(IX + 0.5, IY));
+        check("into its post is a hit", Drone.touchesSolid(IX + 0.97, IY));
+        check("and the west half of a north fence's picture is not on the west line",
+                !Drone.touchesSolid(IX, IY + 0.5));
+        Drone.ruleOnWhatWasSeen(1.0);
+        check("its rail is where the picture has it", Drone.touchesSolid(IX + 0.5, IY));
+        facts(0, 0, FENCE);
+        shapes("22,0,picture_corner_1;");
+        Drone.ruleOnWhatWasSeen(0.5);
+        check("a corner piece's left half is the west line", Drone.touchesSolid(IX, IY + 0.5)
+                && !Drone.touchesSolid(IX, IY + 0.28));
     }
 
     /** Where the shapes cannot rule alone, the tiles still do - all of it, not half. */

@@ -56,6 +56,7 @@
 | С19 | Прижатый к стене под углом дрон скользит вдоль неё и не залипает в стенах и углах; сильный удар всё так же гасит скорость | 🔧 09.12 | `Drone.java#hitSolid` «pressed into a wall it slides along it» «a hard hit still loses the way along it» |
 | С20 | Посадка на стол или шкаф с газом вниз: дрон заваливается плашмя, как падающая вещь (медленно в начале, быстро в конце), камеру не «выпрямляет рукой» и не дёргает | 🔧 09.12 | `Quad.java#settle` «it falls flat rather than being swung level» |
 | С21 | Над крышей гаража и дома нет невидимой стены: торцевой треугольник крыши (фронтон) дрон не держит, настоящая стена на той же линии держит | 🔧 11.12 | `VFPV_OSD.lua#gableOnly` `VFPV_OSD.lua#edgeFacts` «a gable over a roof is not a wall» |
+| С22 | Заборы и перила без 3D-модели (леса, решётки, перила из любых модов) — по их картинке: между прутьями и под перекладиной пролетает, в прут и перекладину бьётся; работает и без пака моделей | 🔧 11.12 форма по картинке спрайта | `Meshes.java#fromPicture` `Meshes.java#trace` `Main.java#trace` `VFPV_OSD.lua#meshRolesOf` «a fence off its picture: between its posts flies» «its rail is where the picture has it» «a corner piece's left half is the west line» «or a picture» |
 
 ## Батарея и погода
 

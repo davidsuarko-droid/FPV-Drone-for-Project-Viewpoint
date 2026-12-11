@@ -302,21 +302,22 @@ public final class LuaSmokeTest {
                 + "  obj(spr('furniture_tables_high_01_14', { 'solidtrans' }), 9.6), "
                 + "  obj(spr('floors_rugs_01_1', {})), { getSprite = function() return nil end }, "
                 + "  obj(spr('crate_not_in_the_pack_01_1', { 'solid' })), obj(spr('trees_01_1', { 'solid' }, 'tree')), "
-                + "  obj(spr('recreational_sports_01_4', {})) } "
+                + "  obj(spr('recreational_sports_01_4', {})), obj(spr('fence_drawn_by_nobody_01_1', { 'collideN' })) } "
                 + "local function sq(list) return { getObjects = function() return { size = function() return #list end, "
                 + "  get = function(_, i) return list[i + 1] end } end } end "
                 + "VFPVDroneJ.meshed = function(n) return n == 'fixtures_railings_01_49' or n == 'furniture_tables_high_01_14' "
                 + "  or n == 'floors_rugs_01_1' or n == 'recreational_sports_01_4' end "
+                + "VFPVDroneJ.trace = function(s, n, north, west) return n == 'fence_drawn_by_nobody_01_1' and north and not west end "
                 + "__meshed = VFPVDrone.meshSquare(sq(things)) "
                 + "local before = calls "
                 + "__meshedAgain = VFPVDrone.meshSquare(sq(things)) "
                 + "__askedAgain = calls - before "
                 + "__undrawn = VFPVDrone.meshSquare(sq({ things[2], things[6] })) "
-                + "VFPVDroneJ.meshed = nil", "the model pack's sensor");
+                + "VFPVDroneJ.meshed = nil VFPVDroneJ.trace = nil", "the model pack's sensor");
         Object meshed = rawget.invoke(env, "__meshed");
-        check("the sensor says what blocks and what the pack draws: " + meshed,
+        check("the sensor says what blocks and what the pack draws, or a picture: " + meshed,
                 ("18,0,fixtures_railings_01_49;10,0,walls_exterior_house_01_1;"
-                        + "17,24,furniture_tables_high_01_14;1,0,crate_not_in_the_pack_01_1;9,0,trees_01_1;17,0,recreational_sports_01_4;").equals(meshed)
+                        + "17,24,furniture_tables_high_01_14;1,0,crate_not_in_the_pack_01_1;9,0,trees_01_1;17,0,recreational_sports_01_4;18,0,fence_drawn_by_nobody_01_1;").equals(meshed)
                 && meshed.equals(rawget.invoke(env, "__meshedAgain")));
         check("a sprite is asked what it blocks once, not once a frame", is("__askedAgain", 0));
         check("nothing drawn there, nothing sent", "".equals(rawget.invoke(env, "__undrawn")));

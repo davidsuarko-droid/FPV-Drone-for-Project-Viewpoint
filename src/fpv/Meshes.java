@@ -159,6 +159,8 @@ final class Meshes {
      * pack has nothing for it. Null is the tile, so the first sight of a model costs nothing here.
      */
     static Shape shape(String sprite) {
+        Shape drawn = sprite == null ? null : pictures.get(sprite);
+        if (drawn != null) return drawn;
         Bind b = sprite == null ? null : binds.get(sprite);
         if (b == null) return null;
         synchronized (shapes) {
@@ -271,6 +273,84 @@ final class Meshes {
                 }
             }
         }
+        return s;
+    }
+
+    // ---- a shape off the sprite's own picture, for what the pack has no model of (DVD
+    // 11.12.2026: "можно ли это сделать универсальным? у всех моделей есть часть с пустотой и
+    // часть где что-то есть" - the scaffolding's upper railings, from no pack at all).
+
+    /**
+     * Traced pictures by sprite, null where there was nothing to trace. Asked and filled on the
+     * game thread only, so a plain map; ponytail: never emptied, one entry a kind of fence.
+     */
+    static final Map<String, Shape> pictures = new HashMap<>();
+
+    /**
+     * A thing standing on the north or west line of its square, as its picture draws it. A
+     * line is a plane, and the tile's view of a plane is one to one - across the picture is along
+     * the line, up the picture is up it - so every pixel the picture fills goes back where it
+     * stands, and a railing comes out bars and gaps whoever made it and whatever it is called.
+     * Right of the middle is the north line, left of it the west. A sheet ten centimetres thick.
+     *
+     * The canvas, measured on walls_exterior_house_01_1 in Tiles2x: 128 by 256, the square's
+     * north-west corner at (64, 192), its north-east at (128, 224), a storey 192 high. A 1x
+     * picture is the same at half.
+     */
+    static Shape fromPicture(boolean[] solid, int w, int h, boolean north, boolean west) {
+        double mid = w / 2.0, storey = w * 1.5;
+        Shape s = new Shape();
+        boolean any = false;
+        for (int y = 0; y < h; y++) {
+            for (int x = 0; x < w; x++) {
+                if (!solid[y * w + x]) continue;
+                double px = x + 0.5;
+                boolean n = px >= mid;
+                if (n ? !north : !west) continue;
+                double t = Math.abs(px - mid) / mid;            // along the line from its north-west end
+                double up = (storey + t * mid / 2 - (y + 0.5)) / storey * Drone.LEVEL_M;
+                if (up < 0) continue;
+                for (double across = -0.02; across < 0.03; across += 0.04) {
+                    if (n) s.mark(t, across, up); else s.mark(across, t, up);
+                }
+                any = true;
+            }
+        }
+        return any ? s : null;
+    }
+
+    /** The same, off the game's sprite: its texture's mask, which the game keeps for clicks. */
+    @SuppressWarnings({ "unchecked", "rawtypes" })
+    static Shape trace(String name, Object sprite, boolean north, boolean west) {
+        if (pictures.containsKey(name)) return pictures.get(name);
+        Shape s = null;
+        try {
+            Class dirs = Class.forName("zombie.iso.IsoDirections", false, sprite.getClass().getClassLoader());
+            Object tex = sprite.getClass().getMethod("getTextureForCurrentFrame", dirs)
+                    .invoke(sprite, Enum.valueOf(dirs, "N"));
+            Object mask = tex == null ? null : tex.getClass().getMethod("getMask").invoke(tex);
+            if (mask != null) {
+                int w = (Integer) tex.getClass().getMethod("getWidthOrig").invoke(tex);
+                int h = (Integer) tex.getClass().getMethod("getHeightOrig").invoke(tex);
+                int ox = (int) (float) (Float) tex.getClass().getMethod("getOffsetX").invoke(tex);
+                int oy = (int) (float) (Float) tex.getClass().getMethod("getOffsetY").invoke(tex);
+                int mw = (Integer) mask.getClass().getMethod("getWidth").invoke(mask);
+                int mh = (Integer) mask.getClass().getMethod("getHeight").invoke(mask);
+                java.lang.reflect.Method get = mask.getClass().getMethod("get", int.class, int.class);
+                boolean[] solid = new boolean[w * h];
+                for (int y = 0; y < mh; y++) {
+                    for (int x = 0; x < mw; x++) {
+                        int cx = x + ox, cy = y + oy;
+                        if (cx >= 0 && cy >= 0 && cx < w && cy < h && (Boolean) get.invoke(mask, x, y)) solid[cy * w + cx] = true;
+                    }
+                }
+                s = fromPicture(solid, w, h, north, west);
+            }
+        } catch (Throwable t) {
+            Main.warn("meshes: " + name + " could not be traced: " + t);
+        }
+        pictures.put(name, s);
+        Main.info("meshes: " + name + (s != null ? " traced from its picture" : " has no picture to trace"));
         return s;
     }
 
