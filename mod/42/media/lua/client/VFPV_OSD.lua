@@ -1660,6 +1660,37 @@ local function squareFacts(sq, hasWindow, ax, ay)
     return f, top
 end
 
+--- Is the wall between two squares only a gable - the triangle under the end of a pitched roof?
+---
+--- The game calls it a wall like any other, floor to ceiling, so over a garage there stood one
+--- straight up into the sky (DVD 11.12.2026: "упираюсь в невидимую стенку", over a roof; the
+--- recording stopped dead at 4.5 metres, two over the garage, on the line of its
+--- walls_exterior_roofs_05). ponytail: flown through whole, because its slope is not known here;
+--- give it a height when the roof's shape is. A real wall on the same line keeps the line a wall.
+function VFPVDrone.gableOnly(a, b)
+    if not a or not b then return false end
+    local gable, real = false, false
+    pcall(function()
+        -- A wall on the north side belongs to the square south of the line, on the west side to
+        -- the one east of it.
+        local own, side = a, "WallN"
+        if a:getX() ~= b:getX() then
+            side = "WallW"
+            if b:getX() > a:getX() then own = b end
+        elseif b:getY() > a:getY() then own = b end
+        local objects = own:getObjects()
+        for i = 0, objects:size() - 1 do
+            local spr = objects:get(i):getSprite()
+            local p = spr and spr:getProperties()
+            if p and (p:has(IsoFlagType[side]) or p:has(IsoFlagType.WallNW)) then
+                local name = spr:getName() or ""
+                if name:sub(1, 21) == "walls_exterior_roofs_" then gable = true else real = true end
+            end
+        end
+    end)
+    return gable and not real
+end
+
 --- What is on the line between two squares, as six yes-or-no answers.
 ---
 --- The bits are WorldRules.WINDOW, GONE, FRAME, BLOCKED, DOOR_OPEN and HOPPABLE.
@@ -1689,7 +1720,7 @@ local function edgeFacts(a, b)
     -- that side of the square, from floor to ceiling. Read as a wall it stood across every
     -- landing, and the next flight up, whose top step is in the same column, stood over it.
     if tryNum(function()
-                return (a:isWallTo(b) or a:isWindowBlockedTo(b) or a:isDoorBlockedTo(b)) and 1 or 0
+                return ((a:isWallTo(b) and not VFPVDrone.gableOnly(a, b)) or a:isWindowBlockedTo(b) or a:isDoorBlockedTo(b)) and 1 or 0
             end, 0) == 1 then f = f + 8 end
     local door = nil
     pcall(function() door = a:getDoorTo(b) end)
@@ -1897,7 +1928,11 @@ function VFPVDrone.roofTile(sq)
         for i = 0, objects:size() - 1 do
             local spr = objects:get(i):getSprite()
             local name = spr and spr:getName()
-            if name and name:sub(1, 6) == "roofs_" then found = true return end
+            -- Or the ceiling B42 lays under a roof, on the storey over the top floor. Over a stairwell
+            -- it is the only thing there: the hole is not a room, so it is "outside" like the roof
+            -- storey over it, there is no covered-to-open line, and the drone flew up the stairs and
+            -- on through the ceiling (DVD 11.12.2026; the map: ceilings_01_0 over 2149,6088).
+            if name and (name:sub(1, 6) == "roofs_" or name:sub(1, 9) == "ceilings_") then found = true return end
         end
     end)
     return found

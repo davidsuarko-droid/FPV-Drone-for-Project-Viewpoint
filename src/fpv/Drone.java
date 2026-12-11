@@ -2204,7 +2204,7 @@ public final class Drone {
     private static void onFrame(ViewState state) {
         try {
             CameraMotion.hold(seeing());
-            CameraMotion.holdOverhead(claim != null || viewLock != null);
+            CameraMotion.holdOverhead(viewLock != null);          // the goggles' view, not the overhead anchor
             // DVD 06.12.2026: out of the bag the picture went far back before the drone's came.
             // That is Viewpoint's own switch to and from the isometric view; who asked for it shows here.
             // ponytail: a log line, not a fix; goes once the cause is known.
@@ -2239,7 +2239,8 @@ public final class Drone {
             // Whether Viewpoint is looking out of the drone yet: the claim is held a few frames
             // before the view has gone over, and in those frames it was the pilot from behind.
             firstPerson = state.mode() == ViewMode.FIRST_PERSON;
-            if (!eyesOn && !watch) keepInSight(state);
+            // Under OldPoint's overhead view the look is its orbit, and turning it spun the map.
+            if (!eyesOn && !watch && claim == null) keepInSight(state);
             // The sticks fly the drone and nothing else while it is up.
             if (radio.connected()) GamePad.mute(true);
 
@@ -3127,9 +3128,12 @@ public final class Drone {
 
     private static void pose() {
         if (watch || !eyesOn) {
+            if (!watch && viewLock == null && CameraMotion.overheadOn()) { anchorOverhead(); return; }
             if (claim != null) { restoreFrames = 0; releaseCamera(); }
             return;
         }
+        // Goggles down from under OldPoint's view: that claim was only an anchor, start over.
+        if (claim != null && viewLock == null) { claim.close(); claim = null; }
         if (claim == null) {
             claim = ctx.camera().claim(physicalCamera);
             Main.info("view: the drone's camera taken, view lock " + (viewLock != null ? "held" : "new"));
@@ -3180,6 +3184,23 @@ public final class Drone {
                    quad.vpYaw() + Math.sin(t * 71) * 3.4 * sh,
                    quad.vpPitch() + Math.sin(t * 97 + 1.3) * 2.6 * sh,
                    quad.vpRoll() + Math.sin(t * 53 + 2.1) * 6.0 * sh).fov(Fisheye.verticalFov());
+    }
+
+    /**
+     * Flown without the goggles under OldPoint's overhead view, the drone in the middle of it
+     * (DVD 11.12.2026: "чтобы он был в центре в режиме олдпоинт"). OldPoint hangs its camera off
+     * Viewpoint's eye - CameraDrawing.position is Frame.eye plus its own orbit - so holding a
+     * camera at the drone moves the whole overhead view onto it, and OldPoint still has the
+     * angle, the height and the cut-away. No view lock: first person would take it down.
+     */
+    private static void anchorOverhead() {
+        if (claim == null) {
+            claim = ctx.camera().claim(physicalCamera);
+            Main.info("view: OldPoint's overhead view hung over the drone");
+        }
+        if (!claim.held()) return;
+        claim.pose(homeX + quad.pos[0], homeY - quad.pos[1], homeZ + quad.pos[2] / LEVEL_M,
+                   quad.vpYaw(), 0, 0);
     }
 
     // ---- telemetry for the OSD (FPV_OSD.lua names the fields in this order)

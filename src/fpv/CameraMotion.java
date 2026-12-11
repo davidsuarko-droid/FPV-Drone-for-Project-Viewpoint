@@ -52,16 +52,21 @@ final class CameraMotion {
      * OldPoint (workshop 3815999052): while its overhead view is on, it rewrites Viewpoint's eye,
      * direction and field of view every frame, whatever view the drone asked for - the goggles
      * would show the pilot from above. Its own mode switch takes it out (1 = first person) and
-     * puts it back after (3 = overhead); asking twice is harmless, and a refusal (paused, a window
-     * open) is just asked again the next frame.
+     * puts it back after (3 = overhead).
+     *
+     * Putting it back is asked a quarter of a second after the drone has let go, and again every
+     * quarter second until it holds, for a second and a half (DVD 11.12.2026: off the goggles it
+     * came back in third person). Asked in the same frame, it went up and was knocked straight
+     * back down: the log has Viewpoint's own hand-back, first person then third, in the very next
+     * two frames. A refusal (paused, a window open) does not count against the second and a half.
      */
     static String oldPoint = "oldpoint.viewpoint.Bridge";
     private static Method overhead, mode;
     private static boolean opLooked, opHeld, opWas;
+    private static int opWait;
+    static final int OP_EVERY = 15, OP_GIVE_UP = 90;   // frames
 
-    /** Every frame. True while the drone has the camera, its hand-back included. */
-    static void holdOverhead(boolean on) {
-        if (!on && !opHeld) return;
+    private static boolean opFound() {
         if (!opLooked) {
             opLooked = true;
             Class<?> c = find(oldPoint);
@@ -73,16 +78,30 @@ final class CameraMotion {
                 overhead = mode = null;
             }
         }
-        if (overhead == null) return;
+        return overhead != null;
+    }
+
+    /** OldPoint's overhead view is on now. False without the mod. */
+    static boolean overheadOn() {
+        if (!opFound()) return false;
+        try { return (Boolean) overhead.invoke(null); } catch (Throwable t) { return false; }
+    }
+
+    /** Every frame. True while the goggles have the view, its hand-back included. */
+    static void holdOverhead(boolean on) {
+        if (!on && !opHeld) return;
+        if (!opFound()) return;
         try {
             boolean over = (Boolean) overhead.invoke(null);
             if (on) {
                 if (!opHeld) opWas = over;
                 if (over) mode.invoke(null, 1);
-            } else if (opWas && !over && !(Boolean) mode.invoke(null, 3)) {
-                return;                         // not now: the next frame asks again
+                opHeld = true;
+                opWait = 0;
+                return;
             }
-            opHeld = on;
+            if (!opWas || over || ++opWait > OP_GIVE_UP) { opHeld = false; return; }
+            if (opWait % OP_EVERY == 0 && !(Boolean) mode.invoke(null, 3)) opWait = 1;   // refused: wait on
         } catch (Throwable t) {
             overhead = null;
             Main.warn("OldPoint: could not " + (on ? "leave" : "return to") + " its overhead view (" + t + ")");
@@ -115,7 +134,7 @@ final class CameraMotion {
     /** Tests only. */
     static void forget() {
         looked = held = was = false; enabled = lastSig = null;
-        opLooked = opHeld = opWas = false; overhead = mode = null;
+        opLooked = opHeld = opWas = false; opWait = 0; overhead = mode = null;
     }
 
     private CameraMotion() {}

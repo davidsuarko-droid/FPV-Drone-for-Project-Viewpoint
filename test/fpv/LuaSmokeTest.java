@@ -1349,7 +1349,21 @@ public final class LuaSmokeTest {
         run("local function sq(...) local names = { ... } return { getObjects = function() return { size = function() return #names end, "
                 + "get = function(_, i) return { getSprite = function() return names[i + 1] and { getName = function() return names[i + 1] end } end } end } end } end "
                 + "__roof = (VFPVDrone.roofTile(sq('floors_exterior_01_1', 'roofs_01_23')) and not VFPVDrone.roofTile(sq('floors_exterior_01_1')) "
+                + "and VFPVDrone.roofTile(sq('ceilings_01_0')) "
                 + "and not VFPVDrone.roofTile(nil) and not VFPVDrone.roofTile(sq(nil))) and 1 or 0", "roof");
+        // A square at x, y holding sprites named by "name:Flag" - the flag the wall stands by.
+        run("local function at(x, y, ...) local o = { ... } return { getX = function() return x end, getY = function() return y end, "
+                + "getObjects = function() return { size = function() return #o end, get = function(_, i) "
+                + "local name, flag = o[i + 1]:match('([^:]+):(.+)') return { getSprite = function() return { getName = function() return name end, "
+                + "getProperties = function() return { has = function(_, f) return f == IsoFlagType[flag] end } end } end } end } end } end "
+                + "local g, w, gw = 'walls_exterior_roofs_05_70:WallN', 'walls_exterior_01_0:WallN', 'walls_exterior_roofs_05_66:WallW' "
+                + "__gable = table.concat({ tostring(VFPVDrone.gableOnly(at(5, 5, g), at(5, 4))), tostring(VFPVDrone.gableOnly(at(5, 4), at(5, 5, g))), "
+                + "tostring(VFPVDrone.gableOnly(at(5, 5, w), at(5, 4))), tostring(VFPVDrone.gableOnly(at(5, 5, g, w), at(5, 4))), "
+                + "tostring(VFPVDrone.gableOnly(at(5, 5, g), at(4, 5))), tostring(VFPVDrone.gableOnly(at(4, 5), at(5, 5, gw))), "
+                + "tostring(VFPVDrone.gableOnly(nil, at(5, 4))) }, ' ')", "gable");
+        check("a gable over a roof is not a wall, from either side; a real wall is, and so is the line it shares "
+                + "with one; the west side is not the north one, and belongs to the square east of the line: " + rawget.invoke(env, "__gable"),
+                "true true false false false true false".equals(rawget.invoke(env, "__gable")));
         run("local was = SandboxVars "
                 + "SandboxVars = { VFPVDrone = { Wind = 3, Battery = 2, Rain = 3 } } local w1, d1, r1 = VFPVDrone.serverRules() "
                 + "SandboxVars = { VFPVDrone = { Wind = 2, Battery = 3, Rain = 2 } } local w2, d2, r2 = VFPVDrone.serverRules() "
@@ -1357,7 +1371,7 @@ public final class LuaSmokeTest {
                 + "__rules = table.concat({ w1, d1, r1, w2, d2, r2, w3, d3, r3 }, ' ')", "server rules");
         check("the server's sandbox: no wind and a weak drain, half the wind and a strong one, and with no sandbox as it is: "
                 + rawget.invoke(env, "__rules"), "0 0.5 0 0.5 1.5 0.5 1 1 1".equals(rawget.invoke(env, "__rules")));
-        check("a roof tile over a square the game calls outside is still a roof", is("__roof", 1));
+        check("a roof tile over a square the game calls outside is still a roof, and so is B42's ceiling under one", is("__roof", 1));
         // And it is the drone's ceiling: under a carport, both squares outside, a roof tile over it.
         run("local T, cellWas, ceilWas = VFPVDrone.T(), getCell, VFPVDroneJ.ceiling "
                 + "local keep = { T.wx, T.wy, T.wlevel } "

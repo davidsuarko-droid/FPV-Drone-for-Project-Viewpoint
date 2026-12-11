@@ -385,18 +385,21 @@ public final class OverlayTest {
 
 
     public static final class FakeOldPoint {
-        static boolean over = true, paused;
+        static boolean over = true, paused, stubborn;
         static String asked = "";
         public static boolean topDownActive() { return over; }
         public static boolean requestCameraMode(int m) {
             asked += m;
             if (paused) return false;
-            over = m == 3;
+            over = m == 3 && !stubborn;
             return true;
         }
     }
 
+    private static void offFor(int frames) { for (int i = 0; i < frames; i++) CameraMotion.holdOverhead(false); }
+
     private static void oldPointStepsAside() {
+        int every = CameraMotion.OP_EVERY;
         try {
             CameraMotion.oldPoint = FakeOldPoint.class.getName();
             CameraMotion.forget();
@@ -404,26 +407,59 @@ public final class OverlayTest {
             CameraMotion.holdOverhead(true);
             FakeOldPoint.over = true;            // its automatic camera went back up mid-flight
             CameraMotion.holdOverhead(true);
+            offFor(every - 1);
+            String early = FakeOldPoint.asked;
             FakeOldPoint.paused = true;
-            CameraMotion.holdOverhead(false);    // paused on landing: not yet
+            offFor(1);                           // paused on landing: not yet
             FakeOldPoint.paused = false;
-            CameraMotion.holdOverhead(false);
-            CameraMotion.holdOverhead(false);
-            check("OldPoint overhead: out for the flight, out again if it comes back, up again after, "
-                    + "a paused game asked again: " + FakeOldPoint.asked + " " + FakeOldPoint.over,
-                    FakeOldPoint.asked.equals("1133") && FakeOldPoint.over);
+            offFor(every);
+            offFor(1);
+            check("OldPoint overhead: out for the flight, out again if it comes back, not asked back in the "
+                    + "frames Viewpoint is still handing over, a paused game asked again: " + early + " "
+                    + FakeOldPoint.asked + " " + FakeOldPoint.over + " " + CameraMotion.overheadOn(),
+                    early.equals("11") && FakeOldPoint.asked.equals("1133") && FakeOldPoint.over && CameraMotion.overheadOn());
+
+            FakeOldPoint.asked = "";
+            CameraMotion.holdOverhead(true);
+            offFor(every);
+            FakeOldPoint.over = false;           // knocked back down by Viewpoint's hand-back
+            offFor(every);
+            offFor(1);
+            check("OldPoint knocked back down after going up is asked again: " + FakeOldPoint.asked + " " + FakeOldPoint.over,
+                    FakeOldPoint.asked.equals("133") && FakeOldPoint.over);
+
+            FakeOldPoint.asked = "";
+            FakeOldPoint.stubborn = true;
+            CameraMotion.holdOverhead(true);
+            offFor(CameraMotion.OP_GIVE_UP * 3);
+            check("OldPoint that never stays up is given up on, not asked for ever: " + FakeOldPoint.asked,
+                    FakeOldPoint.asked.equals("1" + "3".repeat(CameraMotion.OP_GIVE_UP / every)));
+            FakeOldPoint.stubborn = false;
+
+            FakeOldPoint.over = true;
+            CameraMotion.holdOverhead(true);
+            FakeOldPoint.paused = true;          // the menu open on landing for longer than the give-up
+            offFor(CameraMotion.OP_GIVE_UP * 2);
+            FakeOldPoint.paused = false;
+            offFor(every + 1);
+            check("OldPoint refused for a long pause is still put back after it: " + FakeOldPoint.over, FakeOldPoint.over);
+
             FakeOldPoint.over = false;
             FakeOldPoint.asked = "";
             CameraMotion.holdOverhead(true);
-            CameraMotion.holdOverhead(false);
+            offFor(CameraMotion.OP_GIVE_UP);
             check("OldPoint not overhead before the flight: left alone: " + FakeOldPoint.asked,
-                    FakeOldPoint.asked.isEmpty() && !FakeOldPoint.over);
+                    FakeOldPoint.asked.isEmpty() && !FakeOldPoint.over && !CameraMotion.overheadOn());
             CameraMotion.oldPoint = "no.such.Mod";
             CameraMotion.forget();
             CameraMotion.holdOverhead(true);    // without the mod: no throw is the whole check
             CameraMotion.holdOverhead(false);
+            check("without OldPoint there is no overhead view", !CameraMotion.overheadOn());
         } finally {
             CameraMotion.oldPoint = "oldpoint.viewpoint.Bridge";
+            FakeOldPoint.over = true;
+            FakeOldPoint.paused = FakeOldPoint.stubborn = false;
+            FakeOldPoint.asked = "";
             CameraMotion.forget();
         }
     }
