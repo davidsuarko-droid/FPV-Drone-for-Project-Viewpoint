@@ -1183,7 +1183,7 @@ public final class LuaSmokeTest {
                 "VFPVSetup.toggle()",
                 "local w = VFPVSetup.instance",
                 "if not w then error('the setup window did not open') end",
-                "for page = 1, 6 do",
+                "for page = 1, 10 do",
                 "  w.page = page",
                 "  w:render()",
                 "  w:render()",
@@ -1201,6 +1201,16 @@ public final class LuaSmokeTest {
                 "local function hit(id)",
                 "  if not w:press(id) then error('no target on the screen: ' .. id) end",
                 "end",
+                // The guide: every topic, round its slides both ways and back where it began.
+                // The transmitter's pages are listed only while one of them is open.
+                "local function listed(id) for _, h in ipairs(w.hits) do if h.id == id then return true end end return false end",
+                "w.page = 7 w:render() local folded = not listed('page2') and listed('headradio')",
+                "hit('headradio') w:render() local unfolded = w.page == 1 and listed('page2') and listed('page8')",
+                "w.page = 7 w:render() local round = 0",
+                "for t = 1, 5 do hit('gtab' .. t) w:render() local n = 0 repeat hit('gnext') w:render() n = n + 1 until w.slide == 1 or n > 9",
+                "  hit('gprev') local last = w.slide hit('gnext') if n <= 9 and last == n and w.slide == 1 then round = round + 1 end end",
+                "__guide = tostring(folded) .. ' ' .. tostring(unfolded) .. ' ' .. w.topic .. ' ' .. round",
+                "w.page = 9 w:render() hit('toRoad') __road = w.page",
                 "w.page = 5",
                 "w:render()",
                 // The bench is on four tabs (DVD 05.12.2026): each button is on exactly one, and
@@ -1335,7 +1345,7 @@ public final class LuaSmokeTest {
                 "VFPVSetup.toggle()",
                 "local cold = VFPVSetup.instance",
                 "if not cold then error('the window refused to open with no addon') end",
-                "for page = 1, 6 do cold.page = page; cold:render(); cold:render() end",
+                "for page = 1, 10 do cold.page = page; cold:render(); cold:render() end",
                 "cold.page = 1",
                 "cold:render()",
                 "if not cold:press('bind0') then error('no bind row with no addon') end",
@@ -1344,7 +1354,7 @@ public final class LuaSmokeTest {
                 "cold:onClose()",
                 "VFPVDroneJ = warm",
                 "__coldOpened = true",
-                "__setupPages = 6",
+                "__setupPages = 10",
                 "__setupClosed = VFPVSetup.instance == nil"),
             "the setup window: open, draw every page, press every target, close");
         run("local function sq(...) local names = { ... } return { getObjects = function() return { size = function() return #names end, "
@@ -1407,8 +1417,11 @@ public final class LuaSmokeTest {
                 "RADIOMASTER SIM>Xbox Controller>keyboard>".equals(rawget.invoke(env, "__devices")));
         check("and one chosen then unplugged starts the round over", "".equals(rawget.invoke(env, "__gone")));
         Object pages = rawget.invoke(env, "__setupPages");
-        check("the setup window drew all six of its pages twice over",
-                pages instanceof Double && ((Double) pages) == 6);
+        check("the setup window drew all ten of its pages twice over",
+                pages instanceof Double && ((Double) pages) == 10);
+        check("the transmitter's pages fold under their heading, and the guide goes round every topic's slides: " + rawget.invoke(env, "__guide"),
+                "true true 5 5".equals(String.valueOf(rawget.invoke(env, "__guide"))));
+        check("what is new leads to the road", is("__road", 10));
         check("it opens and draws in a game with no addon attached, and closes again",
                 Boolean.TRUE.equals(rawget.invoke(env, "__coldOpened")));
         check("the wizard is used only when it has found something, and says what is left without", is("__wizard", 1) && is("__rest", 1));
@@ -1612,14 +1625,15 @@ public final class LuaSmokeTest {
           + "local ctx = { addOption = function(_, name, _, f) opts[#opts + 1] = { name, f } end }\n"
           + "local radio = { getFullType = function() return 'Base.VFPVController' end }\n"
           + "VFPVDrone.want = 'x' VFPVDrone.inventoryMenu(0, ctx, { radio })\n"
-          + "__queued = nil if opts[1] then opts[1][2](getPlayer()) end local before = forgot\n"
+          + "__queued = nil if opts[2] then opts[2][2](getPlayer()) end local before = forgot\n"
           + "if __queued then __queued:perform() end\n"
-          + "__parked = '' VFPVDrone.inventoryMenu(0, ctx, { radio })\n"
-          + "__letGo = #opts .. ' ' .. tostring(opts[1] and opts[1][1]) .. ' ' .. before .. ' ' .. forgot .. ' ' .. tostring(VFPVDrone.want)\n"
+          + "opts = {} __parked = '' VFPVDrone.inventoryMenu(0, ctx, { radio })\n"
+          + "opts[1][2]() local opened = VFPVSetup.instance ~= nil if opened then VFPVSetup.instance:onClose() end\n"
+          + "__letGo = #opts .. ' ' .. tostring(opts[1] and opts[1][1]) .. ' ' .. tostring(opened) .. ' ' .. before .. ' ' .. forgot .. ' ' .. tostring(VFPVDrone.want)\n"
           + "VFPVDroneJ.forget = nil __flying = flew __parked = was", "letGo");
         Object letGo = rawget.invoke(env, "__letGo");
-        check("the transmitter's menu lets go of the connected drone after a moment, and is not there with none: " + letGo,
-                "1 UI_VFPV_LetGo 0 1 nil".equals(String.valueOf(letGo)));
+        check("the transmitter's menu opens its screen, and lets go of the connected drone after a moment, and not with none: " + letGo,
+                "1 UI_VFPV_OpenScreen true 0 1 nil".equals(String.valueOf(letGo)));
 
         // A key another mod hides from the game still flies the drone, read off the keyboard itself
         // (DVD 04.12.2026: Advanced Movement keeps Space, its jump, from the game, and Space never climbed).

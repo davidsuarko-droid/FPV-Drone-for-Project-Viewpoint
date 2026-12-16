@@ -62,6 +62,9 @@ local BINDS = {
     { id = "FPV Fire",         key = Keyboard.KEY_F },
 }
 
+-- The keys page of the setup window lists them from here.
+VFPVBinds = BINDS
+
 --- Declare them. The game reads this table when the options screen is built, and the label for
 --- each one comes from UI_optionscreen_binding_<id> - which is why those keys exist in UI.json
 --- with spaces in them, matching how the game writes its own.

@@ -37,18 +37,67 @@
 ]]
 
 local PAGE_CONTROL, PAGE_RATES, PAGE_CHECKS, PAGE_STATE, PAGE_DEBUG, PAGE_WIZARD = 1, 2, 3, 4, 5, 6
+local PAGE_GUIDE, PAGE_KEYS, PAGE_NEWS, PAGE_ROAD = 7, 8, 9, 10
 
---- The sections, in two groups. The group is the rule: lose the drone and only the lower group
---- goes with it.
----
---- Each has one of the mod's own item icons beside its name (DVD 05.12.2026, after Cheat Menu).
+--- The sections. Five at the top, each with one of the mod's own item icons (DVD 05.12.2026,
+--- after Cheat Menu); the transmitter's six pages fold under CONTROL and are only listed while
+--- one of them is open (DVD 16.12.2026, after Press F: "перегружено").
 local SECTIONS = {
-    { page = PAGE_CONTROL, key = "UI_VFPV_PageControl", group = "UI_VFPV_GroupRadio", icon = "VFPVController" },
-    { page = PAGE_WIZARD,  key = "UI_VFPV_PageWizard",  icon = "VFPVMagazine" },
-    { page = PAGE_RATES,   key = "UI_VFPV_PageRates",   icon = "VFPVMotor5" },
-    { page = PAGE_CHECKS,  key = "UI_VFPV_PageChecks",  icon = "VFPVAntenna" },
-    { page = PAGE_STATE,   key = "UI_VFPV_PageState",   group = "UI_VFPV_GroupDrone", icon = "VFPVBatteryBleatley" },
-    { page = PAGE_DEBUG,   key = "UI_VFPV_PageDebug",   group = "UI_VFPV_GroupBench", icon = "VFPVBleatley" },
+    { page = PAGE_GUIDE,   key = "UI_VFPV_PageGuide",   icon = "VFPVGoggles" },
+    { page = PAGE_CONTROL, key = "UI_VFPV_PageControl", icon = "VFPVController", head = "radio" },
+    { page = PAGE_CONTROL, key = "UI_VFPV_PageRadio",   sub = "radio" },
+    { page = PAGE_WIZARD,  key = "UI_VFPV_PageWizard",  sub = "radio" },
+    { page = PAGE_KEYS,    key = "UI_VFPV_PageKeys",    sub = "radio" },
+    { page = PAGE_RATES,   key = "UI_VFPV_PageRates",   sub = "radio" },
+    { page = PAGE_CHECKS,  key = "UI_VFPV_PageChecks",  sub = "radio" },
+    { page = PAGE_STATE,   key = "UI_VFPV_PageState",   sub = "radio" },
+    { page = PAGE_NEWS,    key = "UI_VFPV_PageNews",    icon = "VFPVMagazine" },
+    { page = PAGE_ROAD,    key = "UI_VFPV_PageRoad",    icon = "VFPVModuleGreen" },
+    { page = PAGE_DEBUG,   key = "UI_VFPV_PageDebug",   icon = "VFPVBleatley" },
+}
+
+--- The guide: topics along the top, a few slides each. A slide is a clip recorded in the game
+--- (media/ui/VFPV/Guide/<clip>/1.png, 2.png ... played round, the way Press F shows its
+--- examples), one line of text and the keys it needs, read off the game's own bindings so a
+--- pilot who moved one sees where he moved it. A clip not recorded yet is an empty frame.
+local GUIDE = {
+    { key = "UI_VFPV_GuideStart", slides = {
+        { clip = "connect", text = "UI_VFPV_GuideConnect" },
+        { clip = "takeoff", text = "UI_VFPV_GuideTakeoff", keys = { "FPV Drone Out" } },
+        { clip = "arm",     text = "UI_VFPV_GuideArm",     keys = { "FPV Arm" } },
+    } },
+    { key = "UI_VFPV_GuideFly", slides = {
+        { clip = "keyboard", text = "UI_VFPV_GuideKeyboard",
+          keys = { "FPV Forward", "FPV Left", "FPV Back", "FPV Right", "FPV Up", "FPV Down" } },
+        { clip = "radio",    text = "UI_VFPV_GuideRadio",  keys = { "FPV Setup" } },
+        { clip = "modes",    text = "UI_VFPV_GuideModes",  keys = { "FPV Flight Mode", "FPV HUD" } },
+    } },
+    { key = "UI_VFPV_GuideLoad", slides = {
+        { clip = "payload", text = "UI_VFPV_GuidePayload", keys = { "FPV Payload", "FPV Fire" } },
+        { clip = "drop",    text = "UI_VFPV_GuideDrop",    keys = { "FPV Target", "FPV Drop" } },
+    } },
+    { key = "UI_VFPV_GuidePower", slides = {
+        { clip = "battery", text = "UI_VFPV_GuideBattery" },
+    } },
+    { key = "UI_VFPV_GuideBuild", slides = {
+        { clip = "craft", text = "UI_VFPV_GuideCraft" },
+    } },
+}
+
+--- What changed, newest first. The window opens on it once after an update: see toggle().
+local NEWS = { { ver = "0.6", key = "UI_VFPV_News06" } }
+
+--- The road so far and ahead. `at`: 1 done, 2 now, 3 later. A picture at
+--- media/ui/VFPV/Road/<n>.png is drawn in the ink when there is one.
+local ROAD = {
+    { ver = "0.1", key = "UI_VFPV_Road1", at = 1 },
+    { ver = "0.2", key = "UI_VFPV_Road2", at = 1 },
+    { ver = "0.3", key = "UI_VFPV_Road3", at = 1 },
+    { ver = "0.4", key = "UI_VFPV_Road4", at = 1 },
+    { ver = "0.5", key = "UI_VFPV_Road5", at = 1 },
+    { ver = "0.6", key = "UI_VFPV_Road6", at = 2 },
+    { ver = "1.0", key = "UI_VFPV_Road7", at = 3 },
+    { ver = "1.x", key = "UI_VFPV_Road8", at = 3 },
 }
 
 --- The control page in three tabs. All ten roles on one page ran off the bottom of the window,
@@ -130,8 +179,9 @@ function VFPVSetup:new()
     o.backgroundColor = { r = BG[1], g = BG[2], b = BG[3], a = 0.96 }
     o.borderColor = { r = INK[1], g = INK[2], b = INK[3], a = 1 }
     o.moveWithMouse = true
-    o.page = PAGE_CONTROL
+    o.page = PAGE_GUIDE
     o.tab = 1
+    o.topic, o.slide = 1, 1
     o.note = getText("UI_VFPV_Hint")
     o.checkLines = {}
     -- Every rectangle that can be pressed, rebuilt every frame. Rebuilding rather than keeping
@@ -178,6 +228,57 @@ end
 
 local function num(diag, key, fallback)
     return tonumber(diag[key] or "") or fallback
+end
+
+--- Words into lines no wider than w. The pattern cannot match nothing, so the scan moves on.
+local function wrap(s, w)
+    local lines, cur = {}, ""
+    for word in string.gmatch(tostring(s or ""), "%S+") do
+        local try = cur == "" and word or cur .. " " .. word
+        if cur ~= "" and measure(try) > w then
+            lines[#lines + 1] = cur
+            cur = word
+        else
+            cur = try
+        end
+    end
+    if cur ~= "" then lines[#lines + 1] = cur end
+    return lines
+end
+
+--- A binding's key as the keyboard names it, or a dash for none.
+local function keyName(id)
+    local name
+    pcall(function()
+        local k = getCore():getKey(id) or 0
+        if k > 0 then name = Keyboard.getKeyName(k) end
+    end)
+    return name and tostring(name) or "-"
+end
+
+--- A binding's label, the short part: "Drone Out" of "Drone Out · ...", "вперёд" of
+--- "клавиатура: вперёд".
+local function keyLabel(id)
+    local s = getText("UI_optionscreen_binding_" .. id)
+    local dot = string.find(s, " · ", 1, true)
+    if dot then return string.sub(s, 1, dot - 1) end
+    local colon = string.find(s, ": ", 1, true)
+    if colon then return string.sub(s, colon + 2) end
+    return s
+end
+
+--- The frames of a clip, counted once. Missing ones are not looked for again.
+local clips = {}
+local function clipFrames(name)
+    if clips[name] then return clips[name] end
+    local out = {}
+    for i = 1, 120 do
+        local t = getTexture and getTexture("media/ui/VFPV/Guide/" .. name .. "/" .. i .. ".png")
+        if not t then break end
+        out[i] = t
+    end
+    clips[name] = out
+    return out
 end
 
 -- ---------------------------------------------------------------- what a text mode could draw
@@ -280,6 +381,7 @@ end
 --- screen not in the phosphor.
 local icons = {}
 function VFPVSetup:icon(name, x, y, size, c)
+    if not name then return end
     if icons[name] == nil then
         icons[name] = getTexture and (getTexture("Item_" .. name)
                 or getTexture("media/textures/Item_" .. name .. ".png")) or false
@@ -349,6 +451,15 @@ end
 function VFPVSetup:onTab(i)
     self.tab = i
     VFPVDroneJ.bindCancel()
+end
+
+function VFPVSetup:onTopic(i) self.topic, self.slide = i, 1 end
+
+--- One slide on or back, round the topic. Plus n before the remainder: the game's Lua keeps
+--- the sign of a negative one, so back from the first slide came out as slide nought.
+function VFPVSetup:onSlide(step)
+    local n = #GUIDE[self.topic].slides
+    self.slide = (self.slide - 1 + step + n) % n + 1
 end
 
 function VFPVSetup:onSurvey() VFPVDroneJ.surveyStart() end
@@ -474,6 +585,16 @@ function VFPVSetup:action(id, x, y, label, fn, arg, lit)
     return w
 end
 
+--- The open page's name: the last section that has it, so a page under a heading is called by
+--- its own name and not the heading's.
+function VFPVSetup:pageName()
+    local page = ""
+    for _, s in ipairs(SECTIONS) do
+        if s.page == self.page then page = getText(s.key) end
+    end
+    return page
+end
+
 function VFPVSetup:titleBar()
     local clock = ""
     if getGameTime then
@@ -483,11 +604,7 @@ function VFPVSetup:titleBar()
             clock = string.format("%02d:%02d", math.floor(hour) % 24, math.floor(hour % 1 * 60))
         end
     end
-    local page = ""
-    for _, s in ipairs(SECTIONS) do
-        if s.page == self.page then page = getText(s.key) end
-    end
-    self:inverse(0, 0, W, BAR, "VFPVCTL " .. VFPVDroneJ.version(), page .. "   " .. clock)
+    self:inverse(0, 0, W, BAR, "VFPVCTL " .. VFPVDroneJ.version(), self:pageName() .. "   " .. clock)
 end
 
 function VFPVSetup:keyBar()
@@ -528,36 +645,44 @@ end
 
 function VFPVSetup:nav(diag)
     self:frame(NAV_X, TOP, NAV_W, BOT - TOP, getText("UI_VFPV_NavTitle"))
+    local open
+    for _, s in ipairs(SECTIONS) do if s.sub and s.page == self.page then open = s.sub end end
     local y = TOP + 14
     for _, s in ipairs(shown()) do
-        if s.group then
-            y = y + 8
-            self:say(getText(s.group), NAV_X + 8, y, false, 0.8)
-            y = y + LINE
+        if not s.sub or s.sub == open then
+            local label = getText(s.key)
+            local indent = s.sub and 16 or 0
+            local w, h = NAV_W - 12 - indent, s.sub and LINE + 3 or LINE + 7
+            local x = NAV_X + 6 + indent
+            local tx = x + (s.icon and 30 or 8)
+            -- The page you are on is solid inverse video; the one under the pointer is only half
+            -- lit. Drawing both the same way made it look as though two sections were open at
+            -- once. A heading whose group is open is only bright: its page is lit below it.
+            -- No line under the name saying what is inside: DVD did not like them (05.12.2026).
+            if self.page == s.page and not s.head then
+                self:drawRect(x, y, w, h, 1, INK[1], INK[2], INK[3])
+                self:icon(s.icon, x + 4, y + 3, 20, BG)
+                self:drawText(label, tx, y + (s.sub and 1 or 3), BG[1], BG[2], BG[3], 1, font())
+            else
+                local lit = self:over(x, y, w, h) or (s.head and s.head == open)
+                if self:over(x, y, w, h) then self:drawRect(x, y, w, h, 0.35, INK[1], INK[2], INK[3]) end
+                self:icon(s.icon, x + 4, y + 3, 20, lit and HI or INK)
+                self:say(label, tx, y + (s.sub and 1 or 3), lit)
+            end
+            self:target(s.head and ("head" .. s.head) or ("page" .. s.page), x, y, w, h, VFPVSetup.onSection, s.page)
+            y = y + h + 2
         end
-        local label = getText(s.key)
-        local w, h = NAV_W - 12, LINE + 7
-        local x = NAV_X + 6
-        local tx = x + 30
-        -- The page you are on is solid inverse video; the one under the pointer is only half
-        -- lit. Drawing both the same way made it look as though two sections were open at once.
-        -- No line under the name saying what is inside: DVD did not like them (05.12.2026).
-        if self.page == s.page then
-            self:drawRect(x, y, w, h, 1, INK[1], INK[2], INK[3])
-            self:icon(s.icon, x + 4, y + 3, 20, BG)
-            self:drawText(label, tx, y + 3, BG[1], BG[2], BG[3], 1, font())
-        else
-            local lit = self:over(x, y, w, h)
-            if lit then self:drawRect(x, y, w, h, 0.35, INK[1], INK[2], INK[3]) end
-            self:icon(s.icon, x + 4, y + 3, 20, lit and HI or INK)
-            self:say(label, tx, y + 3, lit)
-        end
-        self:target("page" .. s.page, x, y, w, h, VFPVSetup.onSection, s.page)
-        y = y + h + 2
     end
 
-    -- The transmitter itself, down the empty half of this column. It used to be written along
-    -- the top of the frame beside its title, where the two ran into each other.
+    -- Said once, where it cannot be missed, rather than left to be guessed from empty pages.
+    if not self.ready then
+        self:say("!", NAV_X + 8, BOT - 96, true)
+        self:say(getText("UI_VFPV_NoAddon"), NAV_X + 8, BOT - 76, true, 0.9)
+    end
+
+    -- The transmitter itself, under its own pages and only with them open: everywhere else it
+    -- was one more thing to read (DVD 16.12.2026).
+    if open ~= "radio" then return end
     y = y + 14
     self:rule(NAV_X + 6, NAV_W - 12, y, getText("UI_VFPV_GroupRadio"))
     y = y + LINE + 4
@@ -576,12 +701,6 @@ function VFPVSetup:nav(diag)
     local label = pick == "" and getText("UI_VFPV_PickAuto")
             or pick == "keyboard" and getText("UI_VFPV_PickKeyboard") or pick
     self:action("device", NAV_X + 6, y, fit(label, NAV_W - 40), VFPVSetup.onDevice)
-
-    -- Said once, where it cannot be missed, rather than left to be guessed from empty pages.
-    if not self.ready then
-        self:say("!", NAV_X + 8, BOT - 96, true)
-        self:say(getText("UI_VFPV_NoAddon"), NAV_X + 8, BOT - 76, true, 0.9)
-    end
 end
 
 -- ---------------------------------------------------------------- the pages
@@ -1386,6 +1505,121 @@ function VFPVSetup:debugPage()
     if VFPVDebug.hitboxes then self:say(getText("UI_VFPV_DebugLegend"), L, BOT - LINE - 8, false, 0.8) end
 end
 
+-- ---------------------------------------------------------------- guide, keys, news, road
+
+local FW = BOX_W - 24                 -- these four pages have the whole frame, no right panel
+
+--- A topic at a time: its clip played round, what to do, the keys, and the way through.
+function VFPVSetup:guidePage()
+    local labels = {}
+    for i, t in ipairs(GUIDE) do labels[i] = getText(t.key) end
+    local y = TOP + 16
+    self:tabs(CX, y, labels, self.topic, "gtab", VFPVSetup.onTopic)
+    y = y + LINE + 14
+
+    local topic = GUIDE[self.topic]
+    local slide = topic.slides[self.slide] or topic.slides[1]
+    local cw, ch = 576, 324           -- the clips are 16:9
+    self:frame(CX, y, cw, ch)
+    local frames = clipFrames(slide.clip)
+    if #frames > 0 then
+        -- Ten frames a second, in the game's own colours: a picture tinted green would not
+        -- show which thing is which, and showing that is all a clip is for.
+        local f = frames[math.floor(getTimestampMs() / 100) % #frames + 1]
+        self:drawTextureScaled(f, CX + 1, y + 1, cw - 2, ch - 2, 1, 1, 1, 1)
+    else
+        local t = getText("UI_VFPV_GuideNoClip")
+        self:say(t, CX + (cw - measure(t)) / 2, y + (ch - LINE) / 2, false, 0.6)
+    end
+    y = y + ch + 10
+
+    for _, line in ipairs(wrap(getText(slide.text), FW)) do
+        self:say(line, CX, y, true)
+        y = y + LINE
+    end
+    y = y + 8
+    local x = CX
+    for _, id in ipairs(slide.keys or {}) do
+        local k, l = keyName(id), keyLabel(id)
+        local kw = measure(k) + 12
+        if x > CX and x + kw + measure(l) + 6 > CX + FW then x, y = CX, y + LINE + 6 end
+        self:drawRectBorder(x, y, kw, LINE + 1, 1, INK[1], INK[2], INK[3])
+        self:say(k, x + 6, y, true)
+        self:say(l, x + kw + 6, y)
+        x = x + kw + measure(l) + 22
+    end
+
+    local ny = BOT - LINE - 14
+    local count = self.slide .. " / " .. #topic.slides
+    local w = self:action("gprev", CX, ny, "<", VFPVSetup.onSlide, -1)
+    self:say(count, CX + w + 8, ny)
+    self:action("gnext", CX + w + 16 + measure(count), ny, ">", VFPVSetup.onSlide, 1)
+end
+
+--- Every key of the mod and what it is on now. Moved in the game's own options, not here: two
+--- places to set one key is one too many.
+function VFPVSetup:keysPage()
+    local y = TOP + 16
+    for _, b in ipairs(VFPVBinds or {}) do
+        self:field(CX, FW, y, getText("UI_optionscreen_binding_" .. b.id), keyName(b.id), true)
+        y = y + LINE + 2
+    end
+    y = y + 8
+    for _, line in ipairs(wrap(getText("UI_VFPV_KeysWhere"), FW)) do
+        self:say(line, CX, y, false, 0.8)
+        y = y + LINE
+    end
+end
+
+function VFPVSetup:newsPage()
+    local y = TOP + 16
+    for _, n in ipairs(NEWS) do
+        self:rule(CX, FW, y, n.ver)
+        y = y + LINE + 6
+        for _, item in ipairs((splitOn(getText(n.key), "|"))) do
+            for i, line in ipairs(wrap(item, FW - 20)) do
+                if i == 1 then self:say(">", CX, y, true) end
+                self:say(line, CX + 20, y)
+                y = y + LINE
+            end
+            y = y + 4
+        end
+    end
+    self:action("toRoad", CX, BOT - LINE - 14, getText("UI_VFPV_PageRoad"), VFPVSetup.onSection, PAGE_ROAD)
+end
+
+local roadPics = {}
+local function roadPic(i)
+    if roadPics[i] == nil then
+        roadPics[i] = getTexture and getTexture("media/ui/VFPV/Road/" .. i .. ".png") or false
+    end
+    return roadPics[i]
+end
+
+--- The versions down one line, a picture each: done, now (inverse), and later (dim).
+function VFPVSetup:roadPage()
+    local size, step = 48, 64
+    local y = TOP + 14
+    self:drawRect(CX + size / 2, y + size / 2, 1, (#ROAD - 1) * step, DIM, INK[1], INK[2], INK[3])
+    for i, r in ipairs(ROAD) do
+        local now, later = r.at == 2, r.at == 3
+        self:drawRect(CX, y, size, size, 1, BG[1], BG[2], BG[3])
+        self:drawRectBorder(CX, y, size, size, now and 1 or DIM, INK[1], INK[2], INK[3])
+        local pic = roadPic(i)
+        if pic then
+            self:drawTextureScaled(pic, CX + 1, y + 1, size - 2, size - 2, later and 0.5 or 1, INK[1], INK[2], INK[3])
+        else
+            self:say(r.ver, CX + (size - measure(r.ver)) / 2, y + (size - LINE) / 2, now)
+        end
+        local parts = splitOn(getText(r.key), "|")
+        local tx, tw = CX + size + 14, FW - size - 14
+        local head = (r.at == 1 and "[x] " or now and "[>] " or "[ ] ") .. r.ver .. "  " .. (parts[1] or "")
+        if now then self:inverse(tx, y + 2, tw, LINE, head) else self:say(head, tx, y + 2, false, later and 0.6 or 1) end
+        self:say(fit(parts[2] or "", tw), tx, y + LINE + 8, false, later and 0.5 or 0.8)
+        y = y + step
+    end
+end
+
 -- ---------------------------------------------------------------- the frame of it
 
 function VFPVSetup:render()
@@ -1413,7 +1647,7 @@ function VFPVSetup:render()
     self:titleBar()
     self:nav(diag)
 
-    self:frame(BOX_X, TOP, BOX_W, BOT - TOP, getText("UI_VFPV_Setup"), true)
+    self:frame(BOX_X, TOP, BOX_W, BOT - TOP, self:pageName(), true)
 
     if self.rateEntry then self.rateEntry:setVisible(self.page == PAGE_RATES) end
     if self.page ~= PAGE_RATES then self.numEdit = nil end
@@ -1431,6 +1665,14 @@ function VFPVSetup:render()
         self:checksPage()
     elseif self.page == PAGE_DEBUG then
         self:debugPage()
+    elseif self.page == PAGE_GUIDE then
+        self:guidePage()
+    elseif self.page == PAGE_KEYS then
+        self:keysPage()
+    elseif self.page == PAGE_NEWS then
+        self:newsPage()
+    elseif self.page == PAGE_ROAD then
+        self:roadPage()
     else
         self:statePage(diag)
     end
@@ -1466,6 +1708,19 @@ function VFPVSetup.toggle()
         return
     end
     local w = VFPVSetup:new()
+    -- After an update the window opens on what is new, once; the very first time, on the guide.
+    local seen
+    pcall(function()
+        local r = getFileReader("fpv-news.txt", false)
+        if r then seen = r:readLine() r:close() end
+    end)
+    if seen ~= NEWS[1].ver then
+        if seen then w.page = PAGE_NEWS end
+        pcall(function()
+            local f = getFileWriter("fpv-news.txt", true, false)
+            if f then f:write(NEWS[1].ver) f:close() end
+        end)
+    end
     w:initialise()
     w:instantiate()
     w:setWantKeyEvents(true)

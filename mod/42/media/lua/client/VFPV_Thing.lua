@@ -749,6 +749,9 @@ function VFPVDrone.inventoryMenu(playerNum, context, items)
         local item = type(v) == "table" and v.items and v.items[1] or v
         if ours(item) then connectOption(context, item) return end
         if item and item.getFullType and RADIOS[item:getFullType()] then
+            -- Its own screen, the same one F10 opens (DVD 16.12.2026).
+            context:addOption(getText("UI_VFPV_OpenScreen"), nil,
+                    function() if not VFPVSetup.instance then VFPVSetup.toggle() end end)
             local name = VFPVDrone.connectedTo(getPlayer())
             if name then
                 context:addOption(getText("UI_VFPV_LetGo", name), getPlayer(),
