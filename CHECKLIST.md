@@ -182,7 +182,7 @@
 | Г8 | С грузом тяжелее | ✅ 27.11 `62fe9e3` | «with a pipe bomb on it climbs slower» |
 | Г9 | Клавиша Payload (по умолчанию не назначена): на земле вешает груз, в полёте взводит, не теряет | 🔧 | `VFPV_OSD.lua#nextPayload` «F6 hangs it on the ground and makes it live in the air» |
 | Г10 | Один тумблер на всё: Kamikaze — взводит, взрыв от удара; Drop (Lifter) — сбрасывает, и груз уже активен (горит, звенит); положение 1 — выключено, 3 — включено | ✅ 25.11 `7899f85` | `Drone.java#oneSwitch` `Drone.java#oneControl` `Drone.java#payloadSwitch` «: a switch left up at take-off lets nothing go» «: and it leaves live» |
-| Г11 | Взвод сразу, как щёлкнул: не раньше 2 с от вылета и не ближе 3 м, дальше без задержки | 🔧 | `Drone.java#payloadFromPilot` `Drone.java#armWait` «: and in the first two seconds it is refused» |
+| Г11 | Взвод сразу, как щёлкнул, и сразу после взлёта: только не ближе 1 клетки (1 м) к пилоту; сам без нажатия не взводится | 🔧 18.12 | `Drone.java#payloadFromPilot` `Drone.java#armNear` «: up lets it go» «: a switch left up at take-off lets nothing go» |
 | Г12 | Сброшенные Noise Maker, Alarm Clock, Siren лежат на полу, можно поднять | ❔ | `VFPV_Boom.lua#at` «and dropped it lies there» |
 
 ## Снаряжение

@@ -101,12 +101,14 @@ public final class InputTest {
         Drone.payload(2);
         Drone.payloadLatch(false);
         check("latch down is safe, at once", Drone.payload() == 1);
+        Drone.payloadLatch(true);
+        check("and only a flick up in the air makes it live", Drone.payload() == 2);
         Drone.payload(2);
         Drone.land();
         Drone.payloadLatch(true);
         check("landing with the latch up stays safe", Drone.payload() == 1);
         Drone.payload(0);
-        Drone.armNear = 3;
+        Drone.armNear = 1;
     }
 
     /**
@@ -681,10 +683,7 @@ public final class InputTest {
         Drone.loose.clear();
         Drone.launch(100, 100, 0, 0);
         Drone.payload(1);
-        f.setDouble(null, 1);
-        Drone.fire();
-        check("in the first seconds the trigger lets nothing go", Drone.payload() == 1 && Drone.loose.kind == 0);
-        f.setDouble(null, 60);
+        f.setDouble(null, 0.1);                         // straight after take-off: no wait any more
         Drone.fire();
         check("a Drop: one press lets it go", Drone.payload() == 0 && Drone.loose.kind == 1);
         Drone.loose.clear();
@@ -784,11 +783,7 @@ public final class InputTest {
             check(kind + ": a switch left up at take-off lets nothing go", Drone.payload() == 1);
             Drone.oneSwitch(false);
             check(kind + ": nor does putting it down", Drone.payload() == 1 && Drone.loose.kind == 0);
-            f.setDouble(null, 1);
-            Drone.oneSwitch(true);
-            check(kind + ": and in the first two seconds it is refused", Drone.payload() == 1);
-            Drone.oneSwitch(false);
-            f.setDouble(null, 2.1);
+            f.setDouble(null, 0.1);                     // no wait after take-off any more
             Drone.oneSwitch(true);
             check(kind + ": up lets it go", Drone.payload() == 0 && Drone.loose.kind == kind);
             check(kind + ": and it leaves live", kind == 1 ? Drone.loose.knocked() : Drone.loose.fuse > 0);
@@ -844,7 +839,7 @@ public final class InputTest {
         Drone.payload(0);
         Drone.land();
         Drone.choose(1);
-        Drone.armNear = 3;
+        Drone.armNear = 1;
 
         Radio r = Drone.radio;
         int ch = r.chDrop, btn = r.dropButton, pch = r.chPayload, pbtn = r.payloadButton;

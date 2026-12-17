@@ -736,9 +736,10 @@ public final class Drone {
      * game can hitch, the connection can stall, something of ours can misfire - and if the
      * charge is live in that second, the player blows himself up for a fault that is not his.
      * Two seconds covers the hitch. It was ten, and then the switch was a switch that did nothing
-     * for ten seconds: DVD took it for lag.
+     * for ten seconds: DVD took it for lag. And two still read as lag, so now none: the charge
+     * hangs safe until the pilot himself flips it, and that is the protection (DVD 18.12.2026).
      */
-    public static final double ARM_DELAY = 2;
+    public static final double ARM_DELAY = 0;
 
     /**
      * And how close to the pilot a charge refuses to go live, metres. Part of the build.
@@ -759,7 +760,7 @@ public final class Drone {
      * first drone has nothing but tape, while a proper release has its own safeties. Three metres
      * taped, five with a switch, ten on a rig with claws - set from the build spec as armNear.
      */
-    public static double armNear = 3;
+    public static double armNear = 1;   // one tile (DVD 18.12.2026)
 
     /** How long until a charge may be made live, seconds; 0 when the wait is over. */
     public static double armWait() {
@@ -1925,6 +1926,7 @@ public final class Drone {
         prevGx = x; prevGy = y;
         crashed = false;
         flightSeconds = 0;
+        oneWas = null; latchWas = null;     // a switch is read fresh each flight, never from the last one
         topKph = 0; scrubs = 0; groundings = 0; onGround = false;
         signal = 1;
         worldLeft = 1;
@@ -2347,10 +2349,17 @@ public final class Drone {
      * made it safe, and the next flight then started live, past both safeties.
      */
     static void payloadLatch(boolean live) {
+        // Live only on a flick made in the air: with no wait after take-off any more, a latch
+        // left up would otherwise go live by itself the moment the drone is a tile away, and
+        // the pilot asked for exactly that never to happen (DVD 18.12.2026).
+        boolean flicked = flying && latchWas != null && !latchWas && live;
+        latchWas = flying ? live : null;
         if (payload == 0) return;
         if (!live) payload(1);
-        else if (flying && payload != 2) payloadFromPilot(2);
+        else if (flicked && payload != 2) payloadFromPilot(2);
     }
+
+    private static Boolean latchWas;
 
     private static boolean dropWasOn;
 
