@@ -137,9 +137,11 @@ local ROLES = {
 -- colour anywhere in this file - when something is wrong it goes bright and gets a marker, which
 -- is what the hardware of the period left you.
 
-local INK  = { 0.282, 0.831, 0.439 }
-local HI   = { 0.631, 1.000, 0.741 }
-local BG   = { 0.024, 0.039, 0.027 }
+-- The colours of the Workshop cover (DVD 18.12.2026): its orange sky for the ink, the sun for the
+-- bright, the silhouettes for the ground. Was phosphor green until then.
+local INK  = { 0.922, 0.471, 0.157 }
+local HI   = { 1.000, 0.839, 0.627 }
+local BG   = { 0.110, 0.055, 0.031 }
 local DIM  = 0.5                      -- the leaders and the rules: same ink, less of it
 
 local BAR  = 18                       -- the title bar and the key bar
