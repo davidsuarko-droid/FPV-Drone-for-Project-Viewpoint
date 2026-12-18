@@ -1213,13 +1213,13 @@ public final class LuaSmokeTest {
                 "w.page = 9 w:render() hit('toRoad') __road = w.page",
                 "w.page = 5",
                 "w:render()",
-                // The bench is on four tabs (DVD 05.12.2026): each button is on exactly one, and
+                // The bench is on five tabs (DVD 05.12.2026, the give tab 18.12): each button is on exactly one, and
                 // pressing it means opening that tab first, the way a pilot would.
                 "local function onTab(id)",
                 "  local found = 0",
-                "  for t = 1, 4 do hit('dbg' .. t) w:render() for _, h in ipairs(w.hits) do if h.id == id then found = found + 1 end end end",
+                "  for t = 1, 5 do hit('dbg' .. t) w:render() for _, h in ipairs(w.hits) do if h.id == id then found = found + 1 end end end",
                 "  if found ~= 1 then error(id .. ' is on ' .. found .. ' debug tabs, not one') end",
-                "  for t = 1, 4 do hit('dbg' .. t) w:render() if w:press(id) then w:render() return end end",
+                "  for t = 1, 5 do hit('dbg' .. t) w:render() if w:press(id) then w:render() return end end",
                 "end",
                 "onTab('hit')",
                 // Every airframe on the bench, however many there are: a count written out
@@ -1232,11 +1232,11 @@ public final class LuaSmokeTest {
                 // One drone of each, by its own button, and that one only.
                 "local invWas, got = getPlayer().getInventory, {}",
                 "getPlayer().getInventory = function() return { AddItem = function(_, t) got[#got + 1] = t end } end",
-                "for i = 1, 4 do onTab('drone' .. i) end",
+                "for i = 1, 4 do onTab('droneB' .. i) end",
                 // And a click lands on it: the first target under its middle is that button, and
                 // it is inside the window (DVD 09.12.2026: the 5" never came).
                 "__clicks = ''",
-                "for t = 1, 4 do hit('dbg' .. t) w:render() for _, h in ipairs(w.hits) do if h.id:find('^drone') then",
+                "for t = 1, 5 do hit('dbg' .. t) w:render() for _, h in ipairs(w.hits) do if h.id:find('^drone') then",
                 "  local cx, cy = h.x + h.w / 2, h.y + h.h / 2 local first",
                 "  for _, r in ipairs(w.hits) do if cx >= r.x and cx < r.x + r.w and cy >= r.y and cy < r.y + r.h then first = r break end end",
                 "  if first ~= h or h.y + h.h > w.height or h.x + h.w > w.width then __clicks = __clicks .. h.id .. '>' .. tostring(first and first.id) .. ' ' end",
@@ -1331,6 +1331,15 @@ public final class LuaSmokeTest {
                 "local admin = bench()",
                 "isClient, getPlayer().getRole, Capability = client, role, cap",
                 "__bench = bench() .. ' ' .. player .. ' ' .. admin",
+                // The give tab lays out the picked drone's build part by part (DVD 18.12.2026):
+                // every tab drawn, every drone picked, and the 7"'s parts all there to click.
+                "w.page = 5",
+                "for tab = 1, 5 do w.debugTab = tab for pick = 1, 4 do w.giveFor = pick w:render() end end",
+                "w.debugTab = 1 w.giveFor = 4 w:render()",
+                "local raw, made = 0, 0",
+                "for _, h in ipairs(w.hits) do if h.id:sub(1, 3) == 'raw' then raw = raw + 1 elseif h.id:sub(1, 4) == 'made' then made = made + 1 end end",
+                "hit('pick2') __give = raw .. ' ' .. made .. ' ' .. tostring(w.giveFor)",
+                "w.page, w.debugTab, w.giveFor = 1, nil, nil",
                 "w:onClose()",
                 // And now the same window in a game with no addon attached: Viewpoint not
                 // running, nothing to fly, every call answering an empty string. This is the
@@ -1422,6 +1431,8 @@ public final class LuaSmokeTest {
         check("the transmitter's pages fold under their heading, and the guide goes round every topic's slides: " + rawget.invoke(env, "__guide"),
                 "true true 5 5".equals(String.valueOf(rawget.invoke(env, "__guide"))));
         check("what is new leads to the road", is("__road", 10));
+        check("the bench gives a drone's build part by part, and a card picks the drone: " + rawget.invoke(env, "__give"),
+                "15 5 2".equals(rawget.invoke(env, "__give")));
         check("it opens and draws in a game with no addon attached, and closes again",
                 Boolean.TRUE.equals(rawget.invoke(env, "__coldOpened")));
         check("the wizard is used only when it has found something, and says what is left without", is("__wizard", 1) && is("__rest", 1));

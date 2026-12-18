@@ -551,7 +551,8 @@ end
 function VFPVSetup:onGive()
     VFPVDebug.note = getText("UI_VFPV_DebugGiven", VFPVWear.giveAll())
 end
-function VFPVSetup:onDrone(i) VFPVDebug.giveDrone(i) end
+function VFPVSetup:onDrone(arg) VFPVDebug.giveDrone(arg[1], arg[2]) end
+function VFPVSetup:onSkill(step) VFPVDebug.skill(step) end
 function VFPVSetup:onKit(name)
     VFPVDebug.note = getText("UI_VFPV_DebugGiven", VFPVCraft.giveKit(getPlayer(), name))
 end
@@ -1408,7 +1409,137 @@ end
 --- The bench on four tabs, a category each, so a page holds one kind of thing and the eye does
 --- not hunt across all of them (DVD 05.12.2026: "вкладыши категории ... более конкретное").
 --- Inside a tab, two columns, every switch saying whether it is on.
-local DEBUG_TABS = { "UI_VFPV_DebugTabFlight", "UI_VFPV_DebugTabLoad", "UI_VFPV_DebugTabWorld", "UI_VFPV_DebugTabTools" }
+local FW_DEBUG = BOX_W - 24
+
+local DEBUG_TABS = { "UI_VFPV_DebugTabGive", "UI_VFPV_DebugTabFlight", "UI_VFPV_DebugTabLoad",
+                     "UI_VFPV_DebugTabWorld", "UI_VFPV_DebugTabTools" }
+
+-- What the give tab hands out, as pictures (DVD 18.12.2026: "с дронами, с иконками, какого
+-- выдать, куда выдать", and then "не сразу все предметы ... по частям по порядку"). A drone is
+-- picked on its card, and under the cards its build is laid out as it goes: what is looted, then
+-- what is made of it, each part a click. The drones in VFPVDebug.GROUND's order.
+local GIVE_DRONES = {
+    { kit = "Bleatley", skill = 3, parts = { { "VFPVFrameBleatley", 1 }, { "VFPVMotor5", 4 }, { "VFPVCamera", 1 },
+                                             { "VFPVAntenna", 1 }, { "VFPVPack5", 1 } } },
+    { kit = "Tablas", skill = 1, parts = { { "VFPVFrameTablas", 1 }, { "VFPVMotorWhoop", 4 }, { "VFPVCameraWhoop", 1 },
+                                           { "VFPVAntennaWhoop", 1 } } },
+    { kit = "PillBody", skill = 1, parts = { { "VFPVFramePillBody", 1 }, { "VFPVMotorWhoop", 4 }, { "VFPVCameraWhoop", 1 },
+                                             { "VFPVAntennaWhoop", 1 } } },
+    { kit = "Delivery7", skill = 5, parts = { { "VFPVFrameDelivery7", 1 }, { "VFPVMotor5", 4 }, { "VFPVCamera", 1 },
+                                              { "VFPVAntennaLong", 1 }, { "VFPVPack7", 1 } } },
+}
+local GIVE_GEAR = { "Base.VFPVGoggles", "Base.VFPVController", "Base.VFPVPack5", "Base.VFPVPack7",
+                    "Base.CarBatteryCharger", "Base.VFPVAntennaLong", "Base.VFPVModuleGreen",
+                    "Base.VFPVModuleYellow", "Base.VFPVModuleRed", "Base.VFPVModuleBlue",
+                    "Base.VFPVMagazine", "Base.VFPVMagazineAdvanced", "Base.VFPVMagazineSecret" }
+
+local itemTexes = {}
+local function itemTex(t)
+    if itemTexes[t] == nil then
+        local it = instanceItem and instanceItem(t)
+        itemTexes[t] = it and it.getTex and it:getTex() or false
+    end
+    return itemTexes[t] or nil
+end
+local function itemName(t)
+    return getItemNameFromFullType and getItemNameFromFullType(t) or t
+end
+
+--- A kit as its parts in the order they first appear, each with how many: { { "Base.Wire", 1 }, ... }.
+local function kitParts(kit)
+    local out, at = {}, {}
+    local list = {}
+    for _, t in ipairs(VFPVCraft and VFPVCraft.KITS[kit] or {}) do list[#list + 1] = t end
+    for _, t in ipairs(VFPVCraft and VFPVCraft.TOOLS or {}) do list[#list + 1] = t end
+    for _, t in ipairs(list) do
+        if at[t] then out[at[t]][2] = out[at[t]][2] + 1
+        else out[#out + 1] = { t, 1 } at[t] = #out end
+    end
+    return out
+end
+
+function VFPVSetup:onGiveOne(arg) VFPVDebug.give(arg[1], false, arg[2]) end
+function VFPVSetup:onPickDrone(i) self.giveFor = i end
+
+--- One item as its own picture, in its own colours, clicked to take it (as many as `n`).
+function VFPVSetup:itemButton(id, t, x, y, size, n)
+    local over = self:over(x - 2, y - 2, size + 4, size + 4)
+    self:drawRectBorder(x - 2, y - 2, size + 4, size + 4, over and 1 or DIM * 0.6, INK[1], INK[2], INK[3])
+    local tex = itemTex(t)
+    if tex then self:drawTextureScaled(tex, x, y, size, size, 1, 1, 1, 1) end
+    if n and n > 1 then self:sayRight("x" .. n, x + size + 1, y + size - LINE + 4, true) end
+    self:target(id, x - 2, y - 2, size + 4, size + 4, VFPVSetup.onGiveOne, { t, n or 1 })
+    if over then self.hover = itemName(t) .. (n and n > 1 and (" x" .. n) or "") end
+end
+
+--- The give tab: a card for each drone, the picked one's build part by part, Electricity, the
+--- gear and the charges.
+function VFPVSetup:givePage(top)
+    local W4 = math.floor((FW_DEBUG - 30) / 4)
+    local pick = self.giveFor or 1
+    local y = top
+    self:rule(CX, FW_DEBUG, y, getText("UI_VFPV_GiveDrones"))
+    y = y + LINE + 4
+    local CH = 8 + 40 + 6 + 2 * LINE + 4 + 2 * (LINE + 4) + 4
+    for i, d in ipairs(GIVE_DRONES) do
+        local t = VFPVDebug.GROUND[i]
+        local x = CX + (i - 1) * (W4 + 10)
+        -- The buttons are targets before the card is, so a press on one is not also a pick.
+        local by = y + 58 + 2 * LINE
+        self:action("droneB" .. i, x + 8, by, fit(getText("UI_VFPV_GiveDroneBag"), W4 - 16 - measure("[  ]") - 4), VFPVSetup.onDrone, { i, false })
+        self:action("droneF" .. i, x + 8, by + LINE + 4, fit(getText("UI_VFPV_GiveDroneFloor"), W4 - 16 - measure("[  ]") - 4), VFPVSetup.onDrone, { i, true })
+        local picked = i == pick
+        self:drawRectBorder(x, y, W4, CH, (picked or self:over(x, y, W4, CH)) and 1 or DIM, INK[1], INK[2], INK[3])
+        if picked then self:drawRectBorder(x + 2, y + 2, W4 - 4, CH - 4, DIM, INK[1], INK[2], INK[3]) end
+        self:target("pick" .. i, x, y, W4, CH, VFPVSetup.onPickDrone, i)
+        local tex = itemTex(t)
+        if tex then self:drawTextureScaled(tex, x + (W4 - 40) / 2, y + 8, 40, 40, 1, 1, 1, 1) end
+        local name = fit(itemName(t), W4 - 12)
+        self:say(name, x + (W4 - measure(name)) / 2, y + 52, picked)
+        local need = getText("UI_VFPV_GiveNeeds", d.skill)
+        self:say(need, x + (W4 - measure(need)) / 2, y + 52 + LINE, false, 0.75)
+    end
+    y = y + CH + 12
+
+    -- ---- the picked drone's build: what is looted, then what is made of it
+    local d = GIVE_DRONES[pick]
+    self:rule(CX, FW_DEBUG - 130, y, getText("UI_VFPV_GiveBuild", itemName(VFPVDebug.GROUND[pick])))
+    self:action("kit", CX + FW_DEBUG - 120, y - 1, getText("UI_VFPV_GiveKit"), VFPVSetup.onKit, d.kit)
+    y = y + LINE + 6
+    local IX, STEP, S = CX + 70, 40, 32
+    self:say(getText("UI_VFPV_GiveRaw"), CX, y + 7, false, 0.75)
+    for i, p in ipairs(kitParts(d.kit)) do self:itemButton("raw" .. i, "Base." .. p[1], IX + (i - 1) * STEP, y, S, p[2]) end
+    y = y + S + 10
+    self:say(getText("UI_VFPV_GiveMade"), CX, y + 7, false, 0.75)
+    for i, p in ipairs(d.parts) do self:itemButton("made" .. i, "Base." .. p[1], IX + (i - 1) * STEP, y, S, p[2]) end
+    y = y + S + 14
+
+    -- ---- Electricity, which every craft asks for
+    local pl = getPlayer()
+    local lvl = (Perks and pl and pl.getPerkLevel) and pl:getPerkLevel(Perks.Electricity) or 0
+    self:rule(CX, FW_DEBUG, y, getText("UI_VFPV_GiveSkill"))
+    y = y + LINE + 4
+    local x = CX + self:action("skillDown", CX, y, "-", VFPVSetup.onSkill, -1) + 10
+    local level = getText("UI_VFPV_GiveLevel", lvl)
+    self:say(level, x, y + 1, true)
+    x = x + measure(level) + 10
+    x = x + self:action("skillUp", x, y, "+", VFPVSetup.onSkill, 1) + 20
+    self:say(getText("UI_VFPV_GiveSkillHint"), x, y + 1, false, 0.75)
+    y = y + LINE + 14
+
+    self:rule(CX, FW_DEBUG - 130, y, getText("UI_VFPV_GiveGear"))
+    self:action("give", CX + FW_DEBUG - 120, y - 1, getText("UI_VFPV_GiveAllShort"), VFPVSetup.onGive)
+    y = y + LINE + 6
+    for i, t in ipairs(GIVE_GEAR) do self:itemButton("gear" .. i, t, CX + 2 + (i - 1) * STEP, y, S) end
+    y = y + S + 14
+
+    self:rule(CX, FW_DEBUG, y, getText("UI_VFPV_GiveCargo"))
+    y = y + LINE + 6
+    local cargo = VFPVTape and VFPVTape.KINDS or {}
+    for i, t in ipairs(cargo) do self:itemButton("cargo" .. i, t, CX + 2 + (i - 1) * STEP, y, S) end
+    self:itemButton("tape", "Base.DuctTape", CX + 2 + #cargo * STEP + 14, y, S)
+    return y + S + 6
+end
 
 function VFPVSetup:onDebugTab(i) self.debugTab = i end
 
@@ -1436,8 +1567,11 @@ function VFPVSetup:debugPage()
     self:tabs(L, TOP + 14, labels, tab, "dbg", VFPVSetup.onDebugTab)
     local top = TOP + 14 + LINE + 16
     local left, y = top, top
+    self.hover = nil
 
     if tab == 1 then
+        left = self:givePage(top)
+    elseif tab == 2 then
         left = head(L, top, "UI_VFPV_BenchFlight")
         left = row(L, left, { { "pack", getText("UI_VFPV_DebugPack"), VFPVSetup.onFreshPack },
                               { "uncrash", getText("UI_VFPV_DebugUncrash"), VFPVSetup.onUncrash } })
@@ -1453,25 +1587,14 @@ function VFPVSetup:debugPage()
         for i, b in ipairs(VFPVDebug.builds) do
             y = row(R, y, { { "build" .. i, getText(b.key), VFPVSetup.onBuild, i } })
         end
-    elseif tab == 2 then
+    elseif tab == 3 then
         left = head(L, top, "UI_VFPV_BenchLoad")
         left = row(L, left, { { "bomber", getText("UI_VFPV_DebugBomber"), VFPVSetup.onBomber } })
         left = row(L, left, { { "kind", VFPVDroneJ.payloadName(VFPVDebug.kind), VFPVSetup.onKind },
                               { "dropper", getText(VFPVDebug.dropper and "UI_VFPV_DebugDropper" or "UI_VFPV_DebugKamikaze"),
                                 VFPVSetup.onDropper, nil, VFPVDebug.dropper } })
-        left = row(L, left, { { "give", getText("UI_VFPV_DebugGive"), VFPVSetup.onGive } })
         left = row(L, left, { { "selftest", getText("UI_VFPV_DebugSelfTest"), VFPVSetup.onSelfTest } })
-        y = head(R, top, "UI_VFPV_DebugKits")
-        y = row(R, y, { { "kitT", getText("UI_VFPV_DebugKit", "Tablas"), VFPVSetup.onKit, "Tablas" } })
-        y = row(R, y, { { "kitP", getText("UI_VFPV_DebugKit", "PillBody"), VFPVSetup.onKit, "PillBody" } })
-        y = row(R, y, { { "kit5", getText("UI_VFPV_DebugKit", "5\""), VFPVSetup.onKit, "Bleatley" } })
-        y = row(R, y, { { "kit7", getText("UI_VFPV_DebugKit", "7\""), VFPVSetup.onKit, "Delivery7" } })
-        y = y + 10
-        -- Same order as VFPVDebug.GROUND.
-        y = head(R, y, "UI_VFPV_DebugDrones")
-        y = row(R, y, { { "drone1", "5\"", VFPVSetup.onDrone, 1 }, { "drone4", "7\"", VFPVSetup.onDrone, 4 } })
-        y = row(R, y, { { "drone2", "Tablas", VFPVSetup.onDrone, 2 }, { "drone3", "PillBody", VFPVSetup.onDrone, 3 } })
-    elseif tab == 3 then
+    elseif tab == 4 then
         left = head(L, top, "UI_VFPV_BenchZombies")
         left = row(L, left, { { "ghost", getText(VFPVDebug.ghost() and "UI_VFPV_DebugGhostOn" or "UI_VFPV_DebugGhostOff"),
                                 VFPVSetup.onGhost, nil, VFPVDebug.ghost() } })
@@ -1500,7 +1623,7 @@ function VFPVSetup:debugPage()
 
     -- ---- under both: what the bench last did, and what the collision colours mean
     y = math.max(left, y) + 8
-    local note = VFPVDebug.note or ""
+    local note = self.hover or VFPVDebug.note or ""
     if note ~= "" then self:say(note, L, y, true) end
     if VFPVDebug.hitboxes then self:say(getText("UI_VFPV_DebugLegend"), L, BOT - LINE - 8, false, 0.8) end
 end

@@ -30,8 +30,17 @@ VFPVDebug = VFPVDebug or {}
 --- turns the weather and fills the pack, which is cheating for everyone else, and a teleport from
 --- the client can get the player kicked: so only those the server lets teleport (DVD 08.12.2026,
 --- before the closed beta on his server).
+-- Alone, a tick in Options, Mods: on while the mod is a beta, so testers have it at once and
+-- can find out how the crafts go; whoever wants a straight game turns it off (DVD 18.12.2026).
+local benchTick
+if PZAPI and PZAPI.ModOptions then
+    local had = PZAPI.ModOptions:getOptions("ViewpointFPVDrone")     -- the bench's "read Lua again"
+    benchTick = had and had:getOption("bench") or PZAPI.ModOptions:create("ViewpointFPVDrone", "FPV Drone")
+            :addTickBox("bench", getText("UI_VFPV_OptBench"), true, getText("UI_VFPV_OptBenchTip"))
+end
+
 function VFPVDebug.allowed()
-    if not (isClient and isClient()) then return true end
+    if not (isClient and isClient()) then return not benchTick or benchTick:getValue() ~= false end
     local ok, yes = pcall(function()
         return getPlayer():getRole():hasCapability(Capability.TeleportToCoordinates)
     end)
@@ -264,12 +273,39 @@ VFPVDebug.GROUND = { "Base.VFPVBleatley", "Base.VFPVTablas", "Base.VFPVPillBody"
 
 --- One drone of the pilot's choosing into the bag, ready to fly (DVD 09.12.2026: "каждого дрона
 --- отдельно себе в инвентарь"), rather than the whole box "give" hands over.
-function VFPVDebug.giveDrone(i)
+function VFPVDebug.giveDrone(i, floor)
     local t = VFPVDebug.GROUND[i]
+    if t then VFPVDebug.give(t, floor) end
+end
+
+--- One thing, into the bag or onto the floor at the character's feet (DVD 18.12.2026: "куда
+--- выдать"). On the floor a drone is a drone lying there, to be picked up or flown from there.
+function VFPVDebug.give(t, floor, n)
     local p = getPlayer()
-    if not t or not p then return end
-    p:getInventory():AddItem(t)
-    VFPVDebug.note = getText("UI_VFPV_DebugGiven", 1)
+    if not p then return end
+    local sq = floor and p:getCurrentSquare()
+    for _ = 1, n or 1 do
+        if sq then
+            local it = instanceItem(t)
+            if it then sq:AddWorldInventoryItem(it, 0.5, 0.5, 0) end
+        else
+            p:getInventory():AddItem(t)
+        end
+    end
+    VFPVDebug.note = getText("UI_VFPV_GiveDone", getItemNameFromFullType(t) .. ((n or 1) > 1 and (" x" .. n) or ""),
+                             getText(sq and "UI_VFPV_GiveFloor" or "UI_VFPV_GiveBag"))
+end
+
+--- Electricity, up or down a level: the crafts ask for 1, 3 and 5, and the testers have no
+--- debug skills window to set it with.
+function VFPVDebug.skill(step)
+    local p = getPlayer()
+    if not p then return end
+    local perk = Perks.Electricity
+    if step > 0 and p:getPerkLevel(perk) < 10 then p:LevelPerk(perk)
+    elseif step < 0 and p:getPerkLevel(perk) > 0 then p:LoseLevel(perk) end
+    p:getXp():setXPToLevel(perk, p:getPerkLevel(perk))
+    if SyncXp then SyncXp(p) end
 end
 function VFPVDebug.provingGround()
     local p = getPlayer()
