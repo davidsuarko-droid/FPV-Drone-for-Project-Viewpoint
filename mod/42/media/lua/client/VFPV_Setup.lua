@@ -53,7 +53,12 @@ local SECTIONS = {
     { page = PAGE_STATE,   key = "UI_VFPV_PageState",   sub = "radio" },
     { page = PAGE_NEWS,    key = "UI_VFPV_PageNews",    icon = "VFPVMagazine" },
     { page = PAGE_ROAD,    key = "UI_VFPV_PageRoad",    icon = "VFPVModuleGreen" },
-    { page = PAGE_DEBUG,   key = "UI_VFPV_PageDebug",   icon = "VFPVBleatley" },
+    { page = PAGE_DEBUG,   key = "UI_VFPV_PageDebug",   icon = "VFPVBleatley", head = "bench" },
+    { page = PAGE_DEBUG,   key = "UI_VFPV_DebugTabGive",   sub = "bench", tab = 1 },
+    { page = PAGE_DEBUG,   key = "UI_VFPV_DebugTabFlight", sub = "bench", tab = 2 },
+    { page = PAGE_DEBUG,   key = "UI_VFPV_DebugTabLoad",   sub = "bench", tab = 3 },
+    { page = PAGE_DEBUG,   key = "UI_VFPV_DebugTabWorld",  sub = "bench", tab = 4 },
+    { page = PAGE_DEBUG,   key = "UI_VFPV_DebugTabTools",  sub = "bench", tab = 5 },
 }
 
 --- The guide: topics along the top, a few slides each. A slide is a clip recorded in the game
@@ -591,7 +596,7 @@ end
 function VFPVSetup:pageName()
     local page = ""
     for _, s in ipairs(SECTIONS) do
-        if s.page == self.page then page = getText(s.key) end
+        if s.page == self.page and (not s.tab or s.tab == (self.debugTab or 1)) then page = getText(s.key) end
     end
     return page
 end
@@ -660,7 +665,7 @@ function VFPVSetup:nav(diag)
             -- lit. Drawing both the same way made it look as though two sections were open at
             -- once. A heading whose group is open is only bright: its page is lit below it.
             -- No line under the name saying what is inside: DVD did not like them (05.12.2026).
-            if self.page == s.page and not s.head then
+            if self.page == s.page and not s.head and (not s.tab or s.tab == (self.debugTab or 1)) then
                 self:drawRect(x, y, w, h, 1, INK[1], INK[2], INK[3])
                 self:icon(s.icon, x + 4, y + 3, 20, BG)
                 self:drawText(label, tx, y + (s.sub and 1 or 3), BG[1], BG[2], BG[3], 1, font())
@@ -670,7 +675,11 @@ function VFPVSetup:nav(diag)
                 self:icon(s.icon, x + 4, y + 3, 20, lit and HI or INK)
                 self:say(label, tx, y + (s.sub and 1 or 3), lit)
             end
-            self:target(s.head and ("head" .. s.head) or ("page" .. s.page), x, y, w, h, VFPVSetup.onSection, s.page)
+            if s.tab then
+                self:target("dbg" .. s.tab, x, y, w, h, VFPVSetup.onDebugTab, s.tab)
+            else
+                self:target(s.head and ("head" .. s.head) or ("page" .. s.page), x, y, w, h, VFPVSetup.onSection, s.page)
+            end
             y = y + h + 2
         end
     end
@@ -1406,13 +1415,9 @@ function VFPVSetup:statePage(diag)
     if status ~= "" then self:say(status, CX, y + LINE + 4, false, 0.85) end
 end
 
---- The bench on four tabs, a category each, so a page holds one kind of thing and the eye does
---- not hunt across all of them (DVD 05.12.2026: "вкладыши категории ... более конкретное").
---- Inside a tab, two columns, every switch saying whether it is on.
+--- The bench in five parts, each its own entry under it in the menu on the left (DVD 05.12.2026:
+--- "вкладыши категории", and 18.12.2026: like УПРАВЛЕНИЕ, with pictures).
 local FW_DEBUG = BOX_W - 24
-
-local DEBUG_TABS = { "UI_VFPV_DebugTabGive", "UI_VFPV_DebugTabFlight", "UI_VFPV_DebugTabLoad",
-                     "UI_VFPV_DebugTabWorld", "UI_VFPV_DebugTabTools" }
 
 -- What the give tab hands out, as pictures (DVD 18.12.2026: "с дронами, с иконками, какого
 -- выдать, куда выдать", and then "не сразу все предметы ... по частям по порядку"). A drone is
@@ -1541,91 +1546,132 @@ function VFPVSetup:givePage(top)
     return y + S + 6
 end
 
-function VFPVSetup:onDebugTab(i) self.debugTab = i end
 
-function VFPVSetup:debugPage()
-    local GAP = LINE + 4
-    -- The left is wider: an airframe's name is the longest thing on the page.
-    local L, R = CX, CX + 380
-    local LW, RW = 370, BOX_X + BOX_W - 10 - R
 
-    local function head(x, y, key)
-        self:rule(x, x == L and LW or RW, y, getText(key))
-        return y + GAP
-    end
-    -- A row of actions, each after the last, starting at x.
-    local function row(x, y, items)
-        for _, it in ipairs(items) do
-            x = x + self:action(it[1], x, y, it[2], it[3], it[4], it[5]) + 8
-        end
-        return y + GAP
-    end
+function VFPVSetup:onDebugTab(i)
+    if not VFPVDebug.allowed() then return end
+    self.page, self.debugTab = PAGE_DEBUG, i
+end
 
-    local tab = self.debugTab or 1
-    local labels = {}
-    for i, key in ipairs(DEBUG_TABS) do labels[i] = getText(key) end
-    self:tabs(L, TOP + 14, labels, tab, "dbg", VFPVSetup.onDebugTab)
-    local top = TOP + 14 + LINE + 16
-    local left, y = top, top
-    self.hover = nil
-
-    if tab == 1 then
-        left = self:givePage(top)
-    elseif tab == 2 then
-        left = head(L, top, "UI_VFPV_BenchFlight")
-        left = row(L, left, { { "pack", getText("UI_VFPV_DebugPack"), VFPVSetup.onFreshPack },
-                              { "uncrash", getText("UI_VFPV_DebugUncrash"), VFPVSetup.onUncrash } })
-        left = row(L, left, { { "endless", getText(VFPVDebug.endless and "UI_VFPV_DebugEndlessOn" or "UI_VFPV_DebugEndlessOff"),
-                                VFPVSetup.onEndless, nil, VFPVDebug.endless } })
-        left = row(L, left, { { "watch", getText(VFPVDebug.watching and "UI_VFPV_DebugInside" or "UI_VFPV_DebugWatch"),
-                                VFPVSetup.onWatch } })
-        left = row(L, left, { { "hit", getText("UI_VFPV_DebugHitboxes", getText(VFPVDebug.hitboxes and "UI_VFPV_DebugOn" or "UI_VFPV_DebugOff")),
-                                VFPVSetup.onHitboxes, nil, VFPVDebug.hitboxes } })
-        left = row(L, left, { { "echo", getText(VFPVNet.echo and "UI_VFPV_DebugEchoOn" or "UI_VFPV_DebugEchoOff"),
-                                VFPVSetup.onEcho, nil, VFPVNet.echo } })
-        y = head(R, top, "UI_VFPV_DebugBuilds")
+-- The four other parts of the bench as tiles (DVD 18.12.2026: "по-дизайнерски ... не сплошной
+-- текст"): a picture, what it does, a line on what for, and a switch where it is one. A head
+-- starts a new row under its own rule.
+local BUILD_ICON = { UI_VFPV_BuildStock = "Base.VFPVBleatley", UI_VFPV_BuildWhoop = "Base.VFPVTablas",
+                     UI_VFPV_BuildHeavy = "Base.VFPVDelivery7" }
+local function benchTiles(tab)
+    if tab == 2 then
+        local t = {
+            { head = "UI_VFPV_BenchFlight" },
+            { id = "pack", icon = "Base.VFPVPack5", t = "UI_VFPV_TPack", d = "UI_VFPV_TPackD", fn = VFPVSetup.onFreshPack },
+            { id = "uncrash", icon = "Base.Screwdriver", t = "UI_VFPV_TUncrash", d = "UI_VFPV_TUncrashD", fn = VFPVSetup.onUncrash },
+            { id = "endless", icon = "Base.CarBatteryCharger", t = "UI_VFPV_TEndless", d = "UI_VFPV_TEndlessD",
+              fn = VFPVSetup.onEndless, on = VFPVDebug.endless },
+            { id = "watch", icon = "Base.VFPVGoggles", t = "UI_VFPV_TWatch", d = "UI_VFPV_TWatchD",
+              fn = VFPVSetup.onWatch, on = VFPVDebug.watching },
+            { id = "hit", icon = "Base.VFPVModuleRed", t = "UI_VFPV_THit", d = "UI_VFPV_THitD",
+              fn = VFPVSetup.onHitboxes, on = VFPVDebug.hitboxes },
+            { id = "echo", icon = "Base.VFPVAntennaLong", t = "UI_VFPV_TEcho", d = "UI_VFPV_TEchoD",
+              fn = VFPVSetup.onEcho, on = VFPVNet.echo },
+            { head = "UI_VFPV_DebugBuilds" },
+        }
         for i, b in ipairs(VFPVDebug.builds) do
-            y = row(R, y, { { "build" .. i, getText(b.key), VFPVSetup.onBuild, i } })
+            t[#t + 1] = { id = "build" .. i, icon = BUILD_ICON[b.key], t = b.key, d = "UI_VFPV_TBuildD",
+                          fn = VFPVSetup.onBuild, arg = i }
         end
+        return t
     elseif tab == 3 then
-        left = head(L, top, "UI_VFPV_BenchLoad")
-        left = row(L, left, { { "bomber", getText("UI_VFPV_DebugBomber"), VFPVSetup.onBomber } })
-        left = row(L, left, { { "kind", VFPVDroneJ.payloadName(VFPVDebug.kind), VFPVSetup.onKind },
-                              { "dropper", getText(VFPVDebug.dropper and "UI_VFPV_DebugDropper" or "UI_VFPV_DebugKamikaze"),
-                                VFPVSetup.onDropper, nil, VFPVDebug.dropper } })
-        left = row(L, left, { { "selftest", getText("UI_VFPV_DebugSelfTest"), VFPVSetup.onSelfTest } })
+        return {
+            { head = "UI_VFPV_BenchLoad" },
+            { id = "bomber", icon = "Base.PipeBomb", t = "UI_VFPV_TBomber", d = "UI_VFPV_TBomberD", fn = VFPVSetup.onBomber },
+            { id = "kind", icon = VFPVTape and VFPVTape.KINDS[VFPVDebug.kind], text = VFPVDroneJ.payloadName(VFPVDebug.kind),
+              d = "UI_VFPV_TKindD", fn = VFPVSetup.onKind },
+            { id = "dropper", icon = VFPVDebug.dropper and "Base.VFPVDelivery7" or "Base.VFPVBleatley",
+              t = VFPVDebug.dropper and "UI_VFPV_DebugDropper" or "UI_VFPV_DebugKamikaze", d = "UI_VFPV_TDropperD",
+              fn = VFPVSetup.onDropper, on = VFPVDebug.dropper },
+            { id = "selftest", icon = "Base.VFPVMagazine", t = "UI_VFPV_TSelfTest", d = "UI_VFPV_TSelfTestD", fn = VFPVSetup.onSelfTest },
+        }
     elseif tab == 4 then
-        left = head(L, top, "UI_VFPV_BenchZombies")
-        left = row(L, left, { { "ghost", getText(VFPVDebug.ghost() and "UI_VFPV_DebugGhostOn" or "UI_VFPV_DebugGhostOff"),
-                                VFPVSetup.onGhost, nil, VFPVDebug.ghost() } })
-        left = left + 10
-        left = head(L, left, "UI_VFPV_DebugWeather")
-        left = row(L, left, { { "wx1", getText("UI_VFPV_DebugWinter"), VFPVSetup.onWeather, "winter" },
-                              { "wx2", getText("UI_VFPV_DebugSummer"), VFPVSetup.onWeather, "summer" } })
-        left = row(L, left, { { "wx3", getText("UI_VFPV_DebugSnow"), VFPVSetup.onWeather, "snow" },
-                              { "wx4", getText("UI_VFPV_DebugStorm"), VFPVSetup.onWeather, "storm" } })
-        self:say(getText("UI_VFPV_DebugServerNote"), L, left, false, 0.7)
-        left = left + GAP
-        y = head(R, top, "UI_VFPV_DebugMarks")
-        for i = 1, 4 do
-            local w = self:action("mark" .. i, R, y, getText("UI_VFPV_DebugMark", i), VFPVSetup.onMark, i)
-            self:action("go" .. i, R + w + 8, y, getText("UI_VFPV_DebugGo", i), VFPVSetup.onGoMark, i, VFPVDebug.marks[i] ~= nil)
-            y = y + GAP
-        end
+        local t = {
+            { head = "UI_VFPV_BenchZombies" },
+            { id = "ghost", t = "UI_VFPV_TGhost", d = "UI_VFPV_TGhostD", fn = VFPVSetup.onGhost, on = VFPVDebug.ghost() },
+            { head = "UI_VFPV_DebugWeather", note = "UI_VFPV_DebugServerNote" },
+            { id = "wx1", t = "UI_VFPV_DebugWinter", d = "UI_VFPV_TWinterD", fn = VFPVSetup.onWeather, arg = "winter" },
+            { id = "wx2", t = "UI_VFPV_DebugSummer", d = "UI_VFPV_TSummerD", fn = VFPVSetup.onWeather, arg = "summer" },
+            { id = "wx3", t = "UI_VFPV_DebugSnow", d = "UI_VFPV_TSnowD", fn = VFPVSetup.onWeather, arg = "snow" },
+            { id = "wx4", t = "UI_VFPV_DebugStorm", d = "UI_VFPV_TStormD", fn = VFPVSetup.onWeather, arg = "storm" },
+            { head = "UI_VFPV_DebugMarks" },
+        }
+        for i = 1, 4 do t[#t + 1] = { mark = i } end
+        return t
+    end
+    return {
+        { head = "UI_VFPV_BenchModel" },
+        { id = "park", icon = "Base.VFPVBleatley", t = "UI_VFPV_TPark", d = "UI_VFPV_TParkD", fn = VFPVSetup.onPark },
+        { id = "unpark", t = "UI_VFPV_TUnpark", d = "UI_VFPV_TUnparkD", fn = VFPVSetup.onUnpark },
+        { head = "UI_VFPV_DebugTools" },
+        { id = "ground", icon = "Base.CarBatteryCharger", t = "UI_VFPV_TGround", d = "UI_VFPV_TGroundD", fn = VFPVSetup.onGround },
+        { id = "reload", t = "UI_VFPV_TReload", d = "UI_VFPV_TReloadD", fn = VFPVSetup.onReload },
+    }
+end
+
+--- One tile: the whole of it is the button, except a mark's, which holds two.
+function VFPVSetup:tile(it, x, y, w, h)
+    local over = self:over(x, y, w, h)
+    if over then self:drawRect(x, y, w, h, 0.15, INK[1], INK[2], INK[3]) end
+    self:drawRectBorder(x, y, w, h, (over or it.on) and 1 or DIM, INK[1], INK[2], INK[3])
+    local tx = x + 10
+    if it.mark then
+        self:say(getText("UI_VFPV_TMark", it.mark), tx, y + 6, VFPVDebug.marks[it.mark] ~= nil)
+        local bw = self:action("mark" .. it.mark, tx, y + 8 + LINE, getText("UI_VFPV_TMarkSet"), VFPVSetup.onMark, it.mark)
+        self:action("go" .. it.mark, tx + bw + 6, y + 8 + LINE, getText("UI_VFPV_TMarkGo"), VFPVSetup.onGoMark, it.mark,
+                    VFPVDebug.marks[it.mark] ~= nil)
+        return
+    end
+    local tex = it.icon and itemTex(it.icon)
+    if tex then
+        self:drawTextureScaled(tex, x + 8, y + (h - 36) / 2, 36, 36, 1, 1, 1, 1)
+        tx = x + 52
+    end
+    local right = it.on ~= nil and 36 or 8
+    self:say(fit(it.text or getText(it.t), x + w - right - tx), tx, y + 8, true)
+    self:say(fit(getText(it.d), x + w - 8 - tx), tx, y + 10 + LINE, false, 0.75)
+    if it.on ~= nil then self:switch(x + w - 32, y + 10, it.on) end
+    self:target(it.id, x, y, w, h, it.fn, it.arg)
+end
+
+--- The bench: what its part in the menu on the left has picked. The give tab is its own page;
+--- the others are tiles, three to a row.
+function VFPVSetup:debugPage()
+    local tab = self.debugTab or 1
+    local y = TOP + 14
+    self.hover = nil
+    if tab == 1 then
+        y = self:givePage(y)
     else
-        left = head(L, top, "UI_VFPV_BenchModel")
-        left = row(L, left, { { "park", getText("UI_VFPV_DebugPark"), VFPVSetup.onPark } })
-        left = row(L, left, { { "unpark", getText("UI_VFPV_DebugUnpark"), VFPVSetup.onUnpark } })
-        y = head(R, top, "UI_VFPV_DebugTools")
-        y = row(R, y, { { "ground", getText("UI_VFPV_DebugGroundKey"), VFPVSetup.onGround } })
-        y = row(R, y, { { "reload", getText("UI_VFPV_DebugReload"), VFPVSetup.onReload } })
+        local TW, TH, GAP = math.floor((FW_DEBUG - 20) / 3), 58, 10
+        local col = 0
+        for _, it in ipairs(benchTiles(tab)) do
+            if it.head then
+                if col > 0 then y = y + TH + GAP end
+                if y > TOP + 14 then y = y + 6 end
+                self:rule(CX, FW_DEBUG, y, getText(it.head))
+                if it.note then self:sayRight(getText(it.note), CX + FW_DEBUG, y, false, 0.6) end
+                y = y + LINE + 6
+                col = 0
+            else
+                self:tile(it, CX + col * (TW + GAP), y, TW, TH)
+                col = col + 1
+                if col == 3 then col = 0 y = y + TH + GAP end
+            end
+        end
+        if col > 0 then y = y + TH + GAP end
     end
 
-    -- ---- under both: what the bench last did, and what the collision colours mean
-    y = math.max(left, y) + 8
+    -- ---- under it all: what is under the pointer or what the bench last did, and the colours
+    y = y + 8
     local note = self.hover or VFPVDebug.note or ""
-    if note ~= "" then self:say(note, L, y, true) end
-    if VFPVDebug.hitboxes then self:say(getText("UI_VFPV_DebugLegend"), L, BOT - LINE - 8, false, 0.8) end
+    if note ~= "" then self:say(note, CX, y, true) end
+    if VFPVDebug.hitboxes then self:say(getText("UI_VFPV_DebugLegend"), CX, BOT - LINE - 8, false, 0.8) end
 end
 
 -- ---------------------------------------------------------------- guide, keys, news, road

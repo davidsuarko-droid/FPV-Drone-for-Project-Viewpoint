@@ -1315,7 +1315,7 @@ public final class LuaSmokeTest {
                 "local function bench()",
                 "  local nav, key, drawn = false, false, false",
                 "  w.page = 1 w:render()",
-                "  for _, h in ipairs(w.hits) do nav = nav or h.id == 'page5' end",
+                "  for _, h in ipairs(w.hits) do nav = nav or h.id == 'headbench' end",
                 "  local keys = 0 for _, h in ipairs(w.hits) do if h.id:sub(1, 3) == 'key' then keys = keys + 1 end end key = keys == 5",
                 "  w:onSection(5) w:render()",
                 "  for _, h in ipairs(w.hits) do drawn = drawn or h.id == 'dbg1' end drawn = drawn and w.page == 5",
