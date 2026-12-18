@@ -1167,9 +1167,9 @@
     "drone": {
      "model": "Bleatley_on_duffelbag",
      "offset": [
-      0.1501,
+      0.1551,
       0.0,
-      -0.0183
+      -0.0483
      ],
      "scale": 0.6545,
      "right": [
@@ -1256,9 +1256,9 @@
     "drone": {
      "model": "Bleatley_on_duffelbag",
      "offset": [
-      0.1461,
+      0.1511,
       0.0,
-      -0.0619
+      -0.0919
      ],
      "scale": 0.6545,
      "right": [

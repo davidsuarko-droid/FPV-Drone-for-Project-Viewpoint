@@ -1954,6 +1954,7 @@ function VFPVDrone.isLanding(me, slab, msSinceStairs, top)
             and top ~= nil and math.abs(slab - top) < 0.1
 end
 
+local lastRoofLvl
 function VFPVDrone.pushLevels()
     -- The ceiling, which is the floor of the storey above, and the floor of this one. Given as
     -- heights over the world's zero, not over the floor: the flight model measures clearance
@@ -2015,6 +2016,17 @@ function VFPVDrone.pushLevels()
         top, room = VFPVDrone.furnitureAt(under, tx, ty)
     end
     local ceilingM = roofed and not landing and slab or 9999
+    -- What the ceiling was decided from, once a storey: a roof over the hospital's hall let the
+    -- drone up through it from inside and held it from above (DVD 18.12.2026), and the recording
+    -- cannot say which of these it was.
+    if lvl ~= lastRoofLvl then
+        lastRoofLvl = lvl
+        print(string.format("[FPVDrone] roof %d,%d,%d over=%s floor=%d tile=%s outUnder=%s outOver=%s hole=%s landing=%s ceil=%.2f",
+                ix, iy, lvl, tostring(over ~= nil),
+                over and tryNum(function() return over:hasFloor() and 1 or 0 end, -1) or -1,
+                tostring(VFPVDrone.roofTile(over) == true), tostring(outside(under)), tostring(outside(over)),
+                tostring(hole), tostring(landing == true), ceilingM))
+    end
     if top and room and me < lvl * STOREY + top - 0.12 then
         ceilingM = math.min(ceilingM, lvl * STOREY + top - 0.06)
     end

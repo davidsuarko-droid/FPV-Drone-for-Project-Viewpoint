@@ -74,12 +74,12 @@ VFPVBackData = {
     },
     ["duffelbag"] = {
         M = {
-            drone = { model = "VFPVBack_Bleatley_on_duffelbag", at = { 0.1501, 0.0000, -0.0183 }, turn = { -62.6, -6.2, -101.8 } },
+            drone = { model = "VFPVBack_Bleatley_on_duffelbag", at = { 0.1551, 0.0000, -0.0483 }, turn = { -62.6, -6.2, -101.8 } },
             whoop = { model = "VFPVBack_Tablas_hang", at = { 0.0967, -0.1265, -0.0869 }, turn = { -6.5, -12.7, -117.3 } },
             whoop_orange = { model = "VFPVBack_PillBody_hang", at = { 0.1436, 0.1328, -0.0138 }, turn = { -0.0, 0.0, -81.5 } },
         },
         F = {
-            drone = { model = "VFPVBack_Bleatley_on_duffelbag", at = { 0.1461, 0.0000, -0.0619 }, turn = { -62.1, -2.0, -93.8 } },
+            drone = { model = "VFPVBack_Bleatley_on_duffelbag", at = { 0.1511, 0.0000, -0.0919 }, turn = { -62.1, -2.0, -93.8 } },
             whoop = { model = "VFPVBack_Tablas_hang", at = { 0.1013, -0.1342, -0.0869 }, turn = { -5.8, -11.4, -117.1 } },
             whoop_orange = { model = "VFPVBack_PillBody_hang", at = { 0.1304, 0.1324, -0.0138 }, turn = { -0.0, 0.0, -81.5 } },
         },
