@@ -26,7 +26,10 @@ for line in io.open(os.path.join(WS, 'workshop.txt'), encoding='utf-8'):
 
 
 def q(s):
-    return '"' + s.replace('\\', '\\\\').replace('"', '\\"') + '"'
+    # Steam's KeyValues reader takes no escapes: a \" ends the string and the rest of the text is
+    # read as keys (5" in the description did that). So a double prime for the inch, and paths as
+    # they are.
+    return '"' + s.replace('"', '\u2033') + '"'
 
 
 fields = [('appid', '108600'), ('publishedfileid', item),
