@@ -10,7 +10,7 @@ description=
 description=[img]https://i.imgur.com/SJ8yYeD.png[/img]
 description=[list]
 description=[*][url=https://steamcommunity.com/sharedfiles/filedetails/?id=3809306528]Project Viewpoint[/url] 0.1.7+
-description=[*][url=https://steamcommunity.com/sharedfiles/filedetails/?id=3619862853]ZombieBuddy[/url] 2.3.4+ - FPV Drone is a Java mod: approve it in ZombieBuddy when it asks.
+description=[*][url=https://steamcommunity.com/sharedfiles/filedetails/?id=3619862853]ZombieBuddy[/url] 2.3.4+ - needs a one-time setup: run its installer (Step 2 on its page). Then approve FPV Drone when it asks.
 description=[/list]
 description=
 description=[img]https://i.imgur.com/dDinONU.png[/img]
@@ -72,7 +72,7 @@ description=
 description=[img]https://i.imgur.com/SJ8yYeD.png[/img]
 description=[list]
 description=[*][b]Project Viewpoint[/b] 0.1.7+
-description=[*][b]ZombieBuddy[/b] 2.3.4+ - мод на Java: когда ZombieBuddy спросит, разрешите его.
+description=[*][b]ZombieBuddy[/b] 2.3.4+ - один раз запустить его установщик (Step 2 на его странице), потом разрешить FPV Drone.
 description=[/list]
 description=
 description=[img]https://i.imgur.com/dDinONU.png[/img]
@@ -105,7 +105,6 @@ description=Также: OldPoint, Immersive Camera Motion, Deep Snow, Advanced M
 description=
 description=[img]https://i.imgur.com/g9U7WSs.png[/img]
 description=[list]
-description=[*]На скорости дрон может проскочить тонкий столб.
 description=[*]Крыши пролетаются насквозь, изнутри дрон иногда выталкивает сквозь потолок. С 3D Rooftops должно стать лучше.
 description=[*]Столбы и леса пока пролетаются насквозь.
 description=[/list]
