@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """The Workshop upload for SteamCMD, made from the same workshop.txt the game's own uploader reads.
 
-    python tools/workshop_vdf.py "change note"
+    python tools/workshop_vdf.py "change note"      (or --text: the page only - title, description, picture)
 
 Writes out/workshop.vdf. Then, logged in once by hand (DVD 18.12.2026):
 
@@ -36,6 +36,11 @@ fields = [('appid', '108600'), ('publishedfileid', item),
           ('contentfolder', os.path.join(WS, 'Contents')), ('previewfile', os.path.join(WS, 'preview.png')),
           ('visibility', str(VISIBILITY[vis])), ('title', title), ('description', '\n'.join(desc)),
           ('changenote', sys.argv[1] if len(sys.argv) > 1 else '')]
+if '--text' in sys.argv:   # the page only: Steam keeps the mod's files it has
+    fields = [f for f in fields if f[0] not in ('contentfolder', 'changenote')]
+size = len(q('\n'.join(desc)).encode('utf-8'))
+# Steam answers "Invalid Parameter" past 8000 bytes, and Cyrillic is two bytes a letter.
+assert size <= 8000, 'description is %d bytes, Steam takes 8000' % size
 os.makedirs(os.path.dirname(OUT), exist_ok=True)
 io.open(OUT, 'w', encoding='utf-8', newline='\n').write(
     '"workshopitem"\n{\n' + ''.join('\t%s\t%s\n' % (q(k), q(v)) for k, v in fields) + '}\n')
