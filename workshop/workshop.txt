@@ -44,4 +44,4 @@ description=FPV-дрон в Project Zomboid через 3D Project Viewpoint: п�
 description=
 description=Mod ID: ViewpointFPVDrone
 tags=Build 42;Misc;Multiplayer
-visibility=public
+visibility=unlisted
