@@ -59,7 +59,9 @@ local BINDS = {
     { id = "FPV Right",        key = Keyboard.KEY_D },
     { id = "FPV Up",           key = Keyboard.KEY_SPACE },
     { id = "FPV Down",         key = Keyboard.KEY_LCONTROL },
-    { id = "FPV Fire",         key = Keyboard.KEY_F },
+    -- On nothing: the mouse buttons do it, and F is Interact for Viewpoint Advanced Movement
+    -- (Literally Shotai's log, 19.12.2026: "Interact: E -> F (shared with FPV Fire)").
+    { id = "FPV Fire",         key = 0 },
 }
 
 -- The keys page of the setup window lists them from here.
@@ -1110,7 +1112,7 @@ function VFPVOsd:render()
                 .. k("FPV Back", Keyboard.KEY_S) .. k("FPV Right", Keyboard.KEY_D)
         self:text(k("FPV Drone Out", Keyboard.KEY_X) .. " land and leave", 40, h - 20)
         self:text(move .. " move   " .. k("FPV Up", Keyboard.KEY_SPACE) .. "/" .. k("FPV Down", Keyboard.KEY_LCONTROL)
-                .. " up/down   mouse turns   click/" .. k("FPV Fire", Keyboard.KEY_F) .. " fires   right click safety", 40, line)
+                .. " up/down   mouse turns   LMB arm/drop   RMB safety", 40, line)
         line = line - 18
     else
         local out = "X"
@@ -1176,6 +1178,13 @@ VFPVDrone = VFPVDrone or {}
 --- Which drone that is, is VFPV_Thing.lua's to say.
 function VFPVDrone.goOut()
     local p = getPlayer()
+    -- Without the addon nothing can fly: say once, calmly, what to switch on (Literally Shotai,
+    -- 19.12.2026, got a red line on every drone key and could not tell why).
+    if not VFPVDroneJ.ready() then
+        print("[FPVDrone] take-off asked, the addon is not connected")
+        if p then pcall(function() p:setHaloNote(getText("UI_VFPV_NoAddon"), 255, 200, 120, 600) end) end
+        return
+    end
     -- A drone in the hands is the one meant (DVD 27.11.2026: with one lying connected, F8 sent
     -- that one up instead). flyThis lets go of the lying one and comes back here.
     -- A stale pick from a menu does not outrank the hand; once picked, the same one is not again.
@@ -1227,13 +1236,11 @@ local function onKey(key)
     -- never there. Viewpoint keeps an addon switched off after its jar changes until it is
     -- accepted again, so after every build of ours this is exactly the state the game is in,
     -- and silence is the worst possible answer to it.
+    -- Without the addon the keys stay quiet: they are W, A, Space and friends, and a red line on
+    -- every one of them while walking about was the tester's first complaint (Literally Shotai,
+    -- 19.12.2026). Only taking off says what is missing - goOut does.
     if not VFPVDroneJ.ready() then
-        local why = getText("UI_VFPV_NoAddon")
-        print("[FPVDrone] " .. why)
-        if HaloTextHelper and HaloTextHelper.addBadText then
-            local p = getPlayer()
-            if p then HaloTextHelper.addBadText(p, why) end
-        end
+        if key == keyFor("FPV Drone Out", Keyboard.KEY_X) then VFPVDrone.goOut() end
         return
     end
     if key == keyFor("FPV Drone Out", Keyboard.KEY_X) then
@@ -1248,7 +1255,7 @@ local function onKey(key)
         print("[FPVDrone] collision view: " .. tostring(VFPVDebug.toggleHitboxes()))
     elseif key == keyFor("FPV Target", Keyboard.KEY_F4) then
         VFPVDroneJ.target()
-    elseif key == keyFor("FPV Fire", Keyboard.KEY_F) and VFPVDroneJ.keyboardMode() then
+    elseif key == keyFor("FPV Fire", 0) and VFPVDroneJ.keyboardMode() then
         VFPVDroneJ.fire()
     elseif key == keyFor("FPV Drop", Keyboard.KEY_F5) then
         VFPVDroneJ.drop()

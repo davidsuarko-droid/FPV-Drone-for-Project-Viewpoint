@@ -145,7 +145,7 @@
     "UI_VFPV_DebugParkFailed": "failed: item Base.VFPVBleatley was not created, see the console",
     "UI_VFPV_DebugUnpark": "remove the models from the ground",
     "UI_VFPV_DebugUnparked": "models removed: %1",
-    "UI_VFPV_NoAddon": "The FPV Drone addon is not connected: check that it is enabled in the Viewpoint addon list.",
+    "UI_VFPV_NoAddon": "To fly the drone, switch on its addon: Delete > Add-ons > FPV Drone. The addon runs the flight and the drone's camera.",
     "Tooltip_VFPVDelivery7": "Delivery with no courier, no tip and no surviving customers. Holds its load in a claw and drops it where you say. Needs a 7\" battery. Right-click it to connect the transmitter, X to take off. Goggles and transmitter on.",
     "Tooltip_VFPVBleatley": "Five inches of speed and bad decisions. A charge can be taped under it (right-click): the dead will appreciate it, briefly. Needs a 5\" battery. Right-click it to connect the transmitter, X to take off. Goggles and transmitter on.",
     "UI_VFPV_NavTitle": "SECTIONS",
