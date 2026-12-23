@@ -1,6 +1,7 @@
 -- FPV Drone for Project Viewpoint
 -- Copyright (C) 2026 ViewpointFPVDrone authors
 -- SPDX-License-Identifier: GPL-3.0-or-later
+-- With the linking exception in LICENSE-EXCEPTION.md (GPL section 7).
 
 --[[
     What an explosion does to the world. The flight model says where one happened - a Payload let

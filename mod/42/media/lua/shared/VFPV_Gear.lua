@@ -1,6 +1,7 @@
 -- FPV Drone for Project Viewpoint
 -- Copyright (C) 2026 ViewpointFPVDrone authors
 -- SPDX-License-Identifier: GPL-3.0-or-later
+-- With the linking exception in LICENSE-EXCEPTION.md (GPL section 7).
 
 --[[
     Where the gear goes on a body: the strap the transmitter hangs on, and three places for drones

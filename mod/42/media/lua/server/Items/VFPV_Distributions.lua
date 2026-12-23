@@ -7,6 +7,7 @@
 -- version. See <https://www.gnu.org/licenses/> for the full text.
 --
 -- SPDX-License-Identifier: GPL-3.0-or-later
+-- With the linking exception in LICENSE-EXCEPTION.md (GPL section 7).
 
 --[[ FPV Drone: where the drones, their parts and the magazines are found (DVD 28.11.2026,
      the second go 30.11.2026).

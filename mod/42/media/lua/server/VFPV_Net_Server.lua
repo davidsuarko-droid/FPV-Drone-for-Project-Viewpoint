@@ -7,6 +7,7 @@
 -- version. See <https://www.gnu.org/licenses/> for the full text.
 --
 -- SPDX-License-Identifier: GPL-3.0-or-later
+-- With the linking exception in LICENSE-EXCEPTION.md (GPL section 7).
 
 --[[
     Passing drone positions between players (DVD 07.12.2026: ten drones up at once, in

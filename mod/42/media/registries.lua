@@ -1,5 +1,6 @@
 -- FPV Drone for Project Viewpoint
 -- SPDX-License-Identifier: GPL-3.0-or-later
+-- With the linking exception in LICENSE-EXCEPTION.md (GPL section 7).
 -- The strap the transmitter hangs on is a place of its own to wear something: every place the game
 -- has round the neck is hidden under a jacket. The game runs this file before it reads the item
 -- scripts, which name it. Registering twice throws.

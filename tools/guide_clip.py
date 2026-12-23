@@ -1,5 +1,6 @@
 # -*- coding: utf-8 -*-
 # SPDX-License-Identifier: GPL-3.0-or-later
+# With the linking exception in LICENSE-EXCEPTION.md (GPL section 7).
 """Clips for the guide in F10: pick a slide, press Record, go back to the game and fly.
 
     python tools/guide_clip.py            the window

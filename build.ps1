@@ -19,17 +19,12 @@ $java = Join-Path $jdk.Directory "java.exe"
 # Only ZombieBuddy and Viewpoint are compiled against. The game's own jar is deliberately not:
 # Build 42 ships class files newer than this JDK can read, which is why the two places that need
 # the game (GLFW for the transmitter, the world around the drone) go through reflection and Lua.
-$game = "C:\Program Files (x86)\Steam\steamapps\common\ProjectZomboid"
-if (-not (Test-Path $game)) { $game = "D:\SteamLibrary\steamapps\common\ProjectZomboid" }
+. "$root\tools\find-game.ps1"
 $zbJar = Join-Path $game "ZombieBuddy.jar"
 
 $vpJar = Join-Path $env:USERPROFILE "Zomboid\mods\Viewpoint\42\media\java\client\Viewpoint.jar"
 if (-not (Test-Path $vpJar)) {
-    $vpJar = Get-ChildItem "$([IO.Path]::GetDirectoryName($game))\..\workshop\content\108600\*\mods\Viewpoint\42\media\java\client\Viewpoint.jar" -ErrorAction SilentlyContinue |
-             Select-Object -First 1 -ExpandProperty FullName
-}
-if (-not (Test-Path $vpJar)) {
-    $vpJar = Get-ChildItem "C:\Program Files (x86)\Steam\steamapps\workshop\content\108600\*\mods\Viewpoint\42\media\java\client\Viewpoint.jar", "D:\SteamLibrary\steamapps\workshop\content\108600\*\mods\Viewpoint\42\media\java\client\Viewpoint.jar" -ErrorAction SilentlyContinue |
+    $vpJar = Get-ChildItem "$workshopMods\*\mods\Viewpoint\42\media\java\client\Viewpoint.jar" -ErrorAction SilentlyContinue |
              Select-Object -First 1 -ExpandProperty FullName
 }
 foreach ($p in @($zbJar, $vpJar)) {
@@ -118,6 +113,9 @@ Copy-Item "$root\src\fpv\airframe.mesh", "$root\mod\42\media\textures\fpv\fpv_dr
 # The propellers and their blurred discs in each colour the Looks menu offers.
 Copy-Item "$root\mod\42\media\textures\fpv\fpv_prop_*.png", "$root\mod\42\media\textures\fpv\fpv_disc_*.png", `
     "$root\mod\42\media\textures\fpv\fpv_drone_pblack_m*.png" "$out\zb\fpv"
+# The calibration window for outside the game (calibrate.ps1) is no business of the mod's own jar.
+New-Item -ItemType Directory -Path "$out\calibrate\fpv" -Force | Out-Null
+Move-Item "$out\zb\fpv\Calibrate*.class" "$out\calibrate\fpv"
 New-Item -ItemType Directory -Path "$out\test\fpv" -Force | Out-Null
 Copy-Item "$root\src\fpv\airframe.mesh" "$out\test\fpv"
 & $jar --create --file "$root\mod\42\media\java\client\FPVDrone.jar" -C "$out\zb" .

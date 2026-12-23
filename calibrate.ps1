@@ -11,18 +11,18 @@ param([int]$Joystick = -1, [switch]$Console)
 $ErrorActionPreference = "Stop"
 $root = $PSScriptRoot
 
-$game = "C:\Program Files (x86)\Steam\steamapps\common\ProjectZomboid"
-if (-not (Test-Path $game)) { $game = "D:\SteamLibrary\steamapps\common\ProjectZomboid" }
+. "$root\tools\find-game.ps1"
 $java = Join-Path $game "jre64\bin\java.exe"
 $jar = Join-Path $root "mod\42\media\java\client\FPVDrone.jar"
-foreach ($p in @($java, $jar, (Join-Path $game "projectzomboid.jar"))) {
+$own = Join-Path $root "out\calibrate"
+foreach ($p in @($java, $jar, $own, (Join-Path $game "projectzomboid.jar"))) {
     if (-not (Test-Path $p)) { throw "Cannot find $p - build the mod first with .\build.ps1" }
 }
 
 # The game's own Java and its own GLFW, so the channel numbers match what the mod will see.
 Push-Location $game
 try {
-    $cp = "$game\projectzomboid.jar;$jar"
+    $cp = "$game\projectzomboid.jar;$own;$jar"
     $main = if ($Console) { "fpv.Calibrate" } else { "fpv.CalibrateUI" }
     if ($Joystick -ge 0) {
         & $java "-Djava.library.path=$game\win64;$game" -cp $cp $main $Joystick

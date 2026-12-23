@@ -8,6 +8,7 @@
  * version. See <https://www.gnu.org/licenses/> for the full text.
  *
  * SPDX-License-Identifier: GPL-3.0-or-later
+ * With the linking exception in LICENSE-EXCEPTION.md (GPL section 7).
  */
 
 import com.sun.jdi.Bootstrap;

@@ -7,6 +7,7 @@
 -- version. See <https://www.gnu.org/licenses/> for the full text.
 --
 -- SPDX-License-Identifier: GPL-3.0-or-later
+-- With the linking exception in LICENSE-EXCEPTION.md (GPL section 7).
 
 --[[
     The drone as a thing, on a server (docs/multiplayer.md, stage 2). In single player

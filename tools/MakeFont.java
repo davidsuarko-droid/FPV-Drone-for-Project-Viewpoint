@@ -13,6 +13,7 @@
  * this program. If not, see <https://www.gnu.org/licenses/>.
  *
  * SPDX-License-Identifier: GPL-3.0-or-later
+ * With the linking exception in LICENSE-EXCEPTION.md (GPL section 7).
  */
 
 import java.awt.Color;

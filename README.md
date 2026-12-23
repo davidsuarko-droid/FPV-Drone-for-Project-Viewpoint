@@ -1,188 +1,102 @@
-# FPV Drone для Project Zomboid (на Project Viewpoint)
+<p align="center">
+  <img src="docs/github/img/header.png" alt="FPV Drone for Project Viewpoint" width="100%">
+</p>
 
-Настоящий FPV-квадрокоптер внутри Zomboid: летаешь в 3D через рендер Project Viewpoint,
-с аппаратуры RadioMaster (или любой EdgeTX) в режиме USB Joystick, с реальной физикой,
-просадкой банки, ветром, крашами и OSD как в очках.
+<p align="center">
+  <a href="https://steamcommunity.com/sharedfiles/filedetails/?id=3857972119"><img src="https://img.shields.io/badge/Steam_Workshop-Subscribe-E85614?style=for-the-badge&logo=steam&logoColor=white" alt="Subscribe on the Steam Workshop"></a>
+</p>
+<p align="center">
+  <img src="https://img.shields.io/badge/Project_Zomboid-Build_42-1C0E08?style=flat-square" alt="Project Zomboid Build 42">
+  <img src="https://img.shields.io/badge/status-beta-E85614?style=flat-square" alt="Beta">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-GPL--3.0-1C0E08?style=flat-square" alt="GPL-3.0"></a>
+</p>
 
-## Что уже работает (фаза 1)
+<p align="center"><i>Goggles on, radio in hand: the view leaves your character and a quadcopter takes off through Knox County, in Project Viewpoint's 3D.</i></p>
 
-- **Полёт в 3D.** Аддон Viewpoint забирает камеру и каждый кадр ставит её в позу дрона
-  (позиция + курс/тангаж/крен + FOV). Лупы, роллы и полёт вверх ногами — работают.
-- **Камера как на раме.** Настраиваемый наклон камеры (по умолчанию 25°) и FOV: с наклоном
-  дрон держит нос вниз и летит быстро, а картинка смотрит вперёд — ровно как в реальности.
-- **Аппаратура.** Каналы читаются сырыми через GLFW (та же библиотека, на которой у игры окно):
-  все 8–16 каналов, своя калибровка (центр → края), назначение каналов AETR + arm + режим,
-  реверсы. Без аппаратуры летается с клавиатуры.
-- **Физика.** Твёрдое тело на кватернионах, контур на 500 Гц: тяга ∝ стику в квадрате (висение
-  около половины стика при 4:1), четыре вида рейтов Betaflight и его кривая газа, acro и angle,
-  микшер на четыре мотора, сопротивление корпуса и винтов, нагрев моторов, просадка и усталость
-  банки, холод, дождь, ветер с порывами, подпор земли, подсос потолка, вихревое кольцо
-  (propwash) и свой след в воздухе, в который можно влететь. Что считается, почему так и откуда
-  каждое число — в [docs/physics.md](docs/physics.md).
-- **Хитбокс.** Дрон — диск радиусом 15 см (настраивается) на метровой сетке тайлов; Lua отдаёт
-  физике 3×3 тайла вокруг, краш считается по касанию корпуса, а не центра. Подробности и
-  порядок тестирования — в [TESTING.md](TESTING.md).
-- **Мир.** Земля по рельефу Viewpoint, краш о стены/окна/деревья, звук пропеллеров приманивает
-  зомби (громкость от стика), радиолинк с замиранием по расстоянию, стенам и краю
-  загруженного мира.
-- **OSD.** Авиагоризонт, высота, вертикальная скорость, скорость, удаление, ветер, напряжение,
-  мАч, ток, заряд, стик газа, RSSI, таймер, режим и статус. Плюс экран калибровки с полосками
-  по каналам.
+**Beta:** it flies, but expect rough edges.
 
-## Что нужно
+<img src="docs/github/img/b1_requires.png" alt="Requires" width="100%">
 
-- Project Zomboid 42.21+
 - [Project Viewpoint](https://steamcommunity.com/sharedfiles/filedetails/?id=3809306528) 0.1.7+
-- [ZombieBuddy](https://steamcommunity.com/sharedfiles/filedetails/?id=3619862853) 2.3.4+
-- JDK 21+ для сборки (игровой jar для сборки **не нужен** — см. ниже)
+- [ZombieBuddy](https://steamcommunity.com/sharedfiles/filedetails/?id=3619862853) 2.3.4+ — a Java mod loader
 
-## Сборка и установка
+### Install
 
-```powershell
-.\build.ps1            # собрать два jar-а и прогнать самопроверку физики
-.\build.ps1 -Install   # ещё и скопировать в %USERPROFILE%\Zomboid\mods\ViewpointFPVDrone
-```
+1. Subscribe to all three mods on the Workshop. Run ZombieBuddy's installer once (Step 2 on its page).
+2. Enable the mods in the game and approve FPV Drone when ZombieBuddy asks. Restart the game.
+3. In the game press `Delete` → **Add-ons** → **FPV Drone**, turn it on and accept. Without this step the keys do nothing.
 
-После установки: перезапустить игру → включить мод **FPV Drone for Project Viewpoint** →
-подтвердить его в ZombieBuddy (он спросит про неподписанный Java-мод) → порядок загрузки
-после Viewpoint.
+You do this once: ordinary updates do not ask again.
 
-## Управление
+<img src="docs/github/img/b2_flying.png" alt="Flying" width="100%">
 
-| Клавиша | Что делает |
+- **A real radio:** RadioMaster or any EdgeTX radio in USB Joystick mode, read channel by channel — calibration, channel mapping, arm and mode switches, Betaflight rates.
+- **Or the keyboard:** see the table below.
+- **500 Hz flight model:** motors mixed like a flight controller, a pack that sags and runs out, cold, rain, gusting wind, ground effect, propwash. How and why: [docs/physics.md](docs/physics.md).
+- **The world is solid:** walls, windows and doors are where the game keeps them. Fly through a doorway, or fast enough into glass and take the pane with you.
+- **Crashes cost something:** hard hits wear the drone, water makes it worse. Mend it with a screwdriver and electronics scrap; Electrical decides how well it goes.
+
+| Key | Action |
 |---|---|
-| `X` | вызвать дрон (в руке, иначе последний — хоть с рюкзака) / убрать; было F8 |
-| `F7` | acro / angle (если на аппаратуре нет свободного тумблера) |
-| `F10` | окно привязки каналов |
+| `X` | take off / land |
+| `W` `S` | forward / back |
+| `A` `D` | sideways |
+| `Space` / `Ctrl` | up / down |
+| mouse or arrows | turn |
+| left mouse button | payload |
+| `F10` | the drone's screen: short guide, every key, radio setup |
 
-Отдельной клавиши арма нет. Газ, удержанный внизу около полусекунды, армит сам — так же,
-как это делает настоящий полётный контроллер; на аппаратуре для этого есть тумблер.
+<img src="docs/github/img/b3_get.png" alt="Getting a drone" width="100%">
 
-Без аппаратуры: `W`/`S` — газ, стрелки — крен и тангаж, `A`/`D` — рыскание.
+- **Build it:** tiny whoops, a 5" and a 7" from parts, with Electrical and three magazines ("Tiny Copters You Can Build" and two harder ones).
+- **Find it:** whoops in shops and among toys, rarely a 5" in a garage.
+- **Start with it:** the **Drone Pilot** profession has a 5", the goggles and the radio from day one.
 
-На аппаратуре по умолчанию: кан. 1 крен, 2 тангаж, 3 газ, 4 рыскание, 5 arm, 6 режим
-(низ angle, середина acro, верх 3D). Калибровка: кнопка на странице настроек Viewpoint,
-2.5 с держать
-стики в центре с газом вниз, потом 8 с прогнать все стики и тумблеры по крайним положениям.
-Сохраняется в `Zomboid/fpv-radio.cfg`.
+<img src="docs/github/img/b4_payloads.png" alt="Payloads" width="100%">
 
-Настройки — в окне Viewpoint (`Delete`) → Addons → FPV Drone: масса, тяговооружённость, FOV,
-наклон камеры, рейты, expo, центральная чувствительность, лимит наклона в angle, банка, ток,
-дальность линка, каналы, реверсы.
+Nothing to craft: pipe bombs, Molotovs, smoke bombs, noise makers and more, straight from the game. Tape one under a 5" or let the 7" hold it in its claw, arm it in the air, then drop it or hit something. Zombies hear the motors — a whoop makes a fine lure.
 
-## Про конкретную аппаратуру
+<img src="docs/github/img/b5_server.png" alt="Sandbox settings" width="100%">
 
-`tools/probe-radio.ps1` читает аппаратуру мимо игры (только чтение, 30 с сэмплов, сводка по
-осям) — удобно, чтобы понять, что именно она отдаёт:
+Realism is on by default; turn it down towards arcade in the sandbox options, page "FPV Drone":
+
+- **Wind:** realistic, light or off.
+- **Battery drain:** realistic, slow or fast. Cold always counts — a frozen pack sags sooner.
+- **Rain in the motors:** realistic, mild or off.
+
+<img src="docs/github/img/b6_works.png" alt="Works with" width="100%">
+
+- **Tested with** [6336 3D models for Viewpoint](https://steamcommunity.com/sharedfiles/filedetails/?id=3837839594): fly under a table, over it, under a chair, land on a sofa. Without it furniture is still solid, by the heights the game itself keeps.
+- Made to work together: [OldPoint](https://steamcommunity.com/sharedfiles/filedetails/?id=3815999052), [Viewpoint Immersive Camera Motion](https://steamcommunity.com/sharedfiles/filedetails/?id=3818432217), [Deep Snow](https://steamcommunity.com/sharedfiles/filedetails/?id=3841675458), [Viewpoint Advanced Movement](https://steamcommunity.com/sharedfiles/filedetails/?id=3812702301), Project Crossed.
+- **Multiplayer is experimental:** written, never tried on a real server with several pilots. Single player is the safe bet for now.
+
+<img src="docs/github/img/b7_issues.png" alt="Known issues" width="100%">
+
+- Fast enough, the drone can slip through a thin ring or post.
+- Roofs aren't objects in the game, so the drone flies through them; indoors it is sometimes pushed up through the ceiling.
+- Poles and scaffolding are flown through for now.
+
+**Found a bug?** [Open an issue](../../issues) with what you were doing when it broke and attach `console.txt` (`C:\Users\<you>\Zomboid\console.txt` on Windows).
+
+## Building from source
+
+Needs JDK 21+ and the game with ZombieBuddy and Project Viewpoint installed. The build finds the game in your Steam
+libraries; if it does not, set `PZ_DIR` to the game's folder.
 
 ```powershell
-powershell -NoProfile -File tools\probe-radio.ps1 30
+.\build.ps1            # build both jars and run all the tests
+.\build.ps1 -Install   # also copy the mod to %USERPROFILE%\Zomboid\mods\ViewpointFPVDrone
 ```
 
-Пульт, на котором мод проверяется, — RadioMaster T8 Lite (VID 0x03EB / PID 0x6200, имя
-`RADIOMASTER SIM`, замер 30.11.2026). Он объявляет **8 осей** (16 бит, 988..2012 мкс) и **8 кнопок**,
-и все тумблеры приходят **осями** CH5–CH8; кнопки при этом не приходят. Старый `probe-radio.ps1`
-видел только 4–6 осей: winmm отдаёт не больше шести, в игре GLFW видит все восемь. На других
-пультах тумблер может приехать и **кнопкой** (EdgeTX: всё, что в микшере выше CH8), поэтому arm
-и режим привязываются и к кнопке (`armButton` / `modeButton` в настройках, 0 = брать с канала).
-Экран калибровки показывает и каналы, и кнопки живыми полосками — щёлкнул тумблером, увидел, что
-шевельнулось.
+How the pieces fit together: [CONTRIBUTING.md](CONTRIBUTING.md) and [docs/how-it-works.md](docs/how-it-works.md)
+(the developer docs are in Russian). What works and what has been checked in the game: [CHECKLIST.md](CHECKLIST.md).
 
-Какой канал за что отвечает (AETR или TAER) — зависит от модели в аппаратуре, поэтому дефолт
-AETR, а порядок меняется в настройках без пересборки.
+## License
 
-## Как это устроено
+GPL-3.0-or-later ([LICENSE](LICENSE)) with a linking exception ([LICENSE-EXCEPTION.md](LICENSE-EXCEPTION.md)): the mod runs inside the closed-source game and loads alongside it. No game files are included in this repository.
 
-Две части, обе собираются из одного дерева `src/`:
+The models, textures, sounds and animations of the mod were made for it and are under the same license. The pictures in
+`docs/github/img` and `workshop/` are not: they show Project Zomboid, whose look belongs to The Indie Stone, and some
+3D models from other Workshop mods. They are here to show the mod, not for reuse.
 
-- `mod/42/media/java/client/FPVDrone.jar` — грузит ZombieBuddy. Физика (`Quad`), аппаратура
-  (`Radio`), связка с камерой (`Drone`), мост в Lua (`Main`, таблица `VFPVDroneJ`).
-- `mod/42/media/viewpoint/addons/fpv-drone/FPVDroneAddon.jar` — аддон Viewpoint, одна точка
-  входа `fpvaddon.Entry`: отдаёт контекст в `fpv.Drone` и строит страницу настроек.
-- `mod/42/media/lua/client/VFPV_OSD.lua` — OSD, клавиши, звук пропеллеров, подача в физику
-  позиции игрока / ветра / «тут стена», сохранение калибровки.
-
-**Почему Java-часть вообще не знает про игру.** Классы Build 42 собраны под Java 25, а JDK на
-машине 21 — компилятор их просто не читает. Поэтому всё игровое ушло в Lua (она и так крутится
-в игровом потоке), а GLFW берётся по имени через reflection. Побочный эффект приятный: из
-рендер-потока Viewpoint мы не трогаем мир вообще, то есть нечему падать на подмене чанков.
-
-**Единицы.** Игра считает x на восток, y на юг, z этажами; Viewpoint рендерит этаж как
-2.4494896 м, тайл ≈ 1 м. Физика внутри — метры в правой тройке (восток, север, верх),
-пересчёт только на границе.
-
-**Лупы и лимит камеры.** Viewpoint не принимает |тангаж| > 89°, то есть «нос строго в зенит»
-выразить нельзя. Всё остальное — можно, включая полёт вверх ногами (это просто крен 180°, а
-крен не ограничен). Через верхнюю точку atan2 сам переворачивает курс и крен на 180°, что при
-тангаже 89° отличается от соседнего кадра всего на 2°, поэтому луп визуально непрерывный.
-В последнем градусе у зенита курс и крен перестают разделяться — там держится последняя
-хорошая пара (нос проводит в этой зоне 2.5 мс на 800 °/с). Проверено тестом: максимальный
-шаг взгляда между кадрами 12°, то есть ровно рейт, без рывков.
-
-## Самопроверка
-
-`test/fpv/QuadTest.java` гоняет физику без игры: где висит газ, совпадает ли рейт с настройкой,
-куда идёт каждый стик, держит ли angle лимит и выравнивается ли, проходит ли луп без рывка и
-переворачивается ли дрон, падает ли задизармленный, садится ли банка. Вместе с проверками
-правил мира и шва Lua↔Java это 172 проверки, запускается
-из `build.ps1`.
-
-## Известные ограничения
-
-- Мир подгружается вокруг персонажа — улетать дальше нескольких сотен метров некуда, поэтому
-  дальность линка берётся из настроек, и картинка честно гаснет по мере её исчерпания.
-- Если горизонт кренится не в ту сторону — включить **Mirror roll** в настройках (знак крена
-  камеры я без полёта в игре не проверил).
-- Своей 3D-модели дрона в кадре нет — камера летает «бестелесно». API моделей у Viewpoint есть,
-  нужен .obj.
-- Вместо PID — фильтр первого порядка с ограничением угловой скорости. Летает как настроенный
-  квад, но «потюнить ПИДы» нельзя.
-- Мультиплеер не пробовал. Чужие дроны другие игроки видят и слышат: модель, наклон, винты,
-  раскраска. Сервер шлёт их только тем, кто рядом: до 60 клеток 10 раз в секунду, до 150 клеток
-  2 раза, дальше ничего (`VFPV_Net_Server.lua`). Взрывы делает сервер, их видят и слышат все
-  рядом; шум для зомби и разбитое стекло игра передаёт серверу сама. Севший дрон, банку, заряд,
-  ремонт, раскраску, очки и пульт меняет сервер (`VFPV_Thing_Server.lua`), так что их видят все и
-  они остаются после перезахода. На настоящем сервере ещё не проверялось — см. `docs/multiplayer.md`.
-  Дрон привязан к пилоту: чужой можно взять, но летать на нём — только перепрошив на себя (30 с).
-- Все имена мода — с приставкой `VFPV` (предметы, рецепты, файлы Lua, переводы, модели, звуки),
-  чтобы не пересечься с другими модами. Не тронуты имена анимаций (`FPV_…`, их несут клипы) и Java.
-  Сохранения до 07.12.2026 теряют вещи мода.
-
-## Дальше (фазы 2–4)
-
-**Фаза 2. Предметы и крафт.** Корпус, мотор-комплект, полётный контроллер, камера, VTX,
-очки, аппаратура, банки как предметы со спавном в гаражах/радиомагазинах/военке. Сборка через
-крафт с требованием Electrical (с 1 уровня — простейший «сарайный» дрон, выше уровень — лучше
-TWR, ёмче банки, дальше линк). Банки садятся и заряжаются; дрон после краша ломается на части.
-Запуск — через контекстное меню предмета, а не F8. Очки надеваются как одежда и без них не
-видно картинки.
-
-**Фаза 3. Аналоговая картинка.** Фуллскрин-шейдер поверх кадра: развёртка, шум и полосы RF
-от уровня сигнала, хроматические расхождения по краям, виньетка, 4:3 кроп, срыв синхры при
-потере линка. У Viewpoint для этого есть `AddonRender` + `Gpu` (и живой пример — аддон
-Bodycam делает так же свой fisheye).
-
-**Фаза 4. Отыгрыш.** Разведка: что увидел дрон — отмечается на карте; метки зомби/лута;
-дрон как приманка (шум); ночной полёт с фарой; передача картинки напарнику в MP.
-
-## Перед публикацией
-
-Репозиторий приватный, в мастерскую мод не выложен. Всё, что надо вычистить до первого
-публичного коммита — личные пути, чужая картинка, устаревшие инструкции, лишний код в jar —
-собрано в [docs/before-publishing.md](docs/before-publishing.md). Список пополняется по ходу
-работы: нашёл что-то, что помешает публикации — дописал туда сразу.
-
-## Лицензия
-
-Код под **GPL-3.0-or-later**, полный текст в `LICENSE`, и в каждом файле стоит короткое
-уведомление с той же ссылкой.
-
-Что это значит на практике. Берите, изучайте, меняйте, собирайте своё. Но если вы **раздаёте**
-производное — мод, форк, что угодно, где есть наш код, — исходники вашего тоже должны быть
-открыты и на тех же условиях. Закрыть производное нельзя. Это выбрано сознательно: мод задуман
-как основа, на которой строят, и всё, что на ней построят, должно оставаться доступным так же,
-как доступно это.
-
-Физика и числа выведены самостоятельно по открытым данным Betaflight и обычным параметрам
-5-дюймовых квадов. Чужой код не использован: в частности, из разобранных в `docs/analog-look.md`
-шейдеров ничего не взято, и шейдер под CC BY-NC-SA там помечен как непригодный даже под основу.
+Not affiliated with The Indie Stone, Project Viewpoint or ZombieBuddy.

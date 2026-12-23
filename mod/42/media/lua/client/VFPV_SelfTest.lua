@@ -7,6 +7,7 @@
 -- version. See <https://www.gnu.org/licenses/> for the full text.
 --
 -- SPDX-License-Identifier: GPL-3.0-or-later
+-- With the linking exception in LICENSE-EXCEPTION.md (GPL section 7).
 
 --[[ FPV Drone: the crafts tried in the game by the game itself (DVD 02.12.2026: "a full round of
      crafting with no errors and no lag in the animations", while nobody is at the computer).

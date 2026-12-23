@@ -11,21 +11,27 @@ description=[img]https://i.imgur.com/HjeWMOx.png[/img]
 description=[img]https://i.imgur.com/lNsc7Ve.png[/img]
 description=[list]
 description=[*][url=https://steamcommunity.com/sharedfiles/filedetails/?id=3809306528]Project Viewpoint[/url] 0.1.7+
-description=[*][url=https://steamcommunity.com/sharedfiles/filedetails/?id=3619862853]ZombieBuddy[/url] 2.3.4+ - needs a one-time setup: run its installer (Step 2 on its page). Then approve FPV Drone when it asks.
+description=[*][url=https://steamcommunity.com/sharedfiles/filedetails/?id=3619862853]ZombieBuddy[/url] 2.3.4+ - run its installer once (Step 2 on its page).
 description=[/list]
+description=[b]First start, once:[/b]
+description=[olist]
+description=[*]Enable the mods, approve FPV Drone when ZombieBuddy asks, restart the game.
+description=[*]In the game: [b]Delete[/b] > Add-ons > [b]FPV Drone[/b], turn it on and accept. Without this the keys do nothing.
+description=[/olist]
 description=
 description=[img]https://i.imgur.com/nhwyt53.png[/img]
 description=[list]
-description=[*][b]A real radio:[/b] RadioMaster or any EdgeTX radio in USB Joystick mode, read channel by channel - calibration, channel mapping, arm and mode switches, Betaflight rates.
+description=[*][b]A real radio:[/b] RadioMaster or any EdgeTX radio in USB Joystick mode, with calibration, channel mapping, arm and mode switches, Betaflight rates.
 description=[*][b]Or the keyboard:[/b] W S forward and back, A D sideways, Space up, Ctrl down, mouse or arrows to turn, left mouse button for the payload. X takes off and lands.
 description=[*][b]F10[/b] opens the drone's screen: a short guide, every key, the radio setup.
 description=[*][b]500 Hz flight model:[/b] motors mixed like a flight controller, a pack that sags and runs out, cold, rain, gusting wind, ground effect, propwash.
 description=[*][b]The world is solid:[/b] walls, windows and doors are where the game keeps them. Fly through a doorway - or fast enough into glass and take the pane with you.
+description=[*][b]Crashes wear it:[/b] mend with a screwdriver and electronics scrap.
 description=[/list]
 description=
 description=[img]https://i.imgur.com/jr9aF5T.png[/img]
 description=[list]
-description=[*][b]Build it:[/b] tiny whoops, a 5" and a 7" from parts, with Electrical and three magazines (“Tiny Copters You Can Build” and two harder ones).
+description=[*][b]Build it:[/b] tiny whoops, a 5" and a 7" from parts, with Electrical and three magazines.
 description=[*][b]Find it:[/b] whoops in shops and among toys, rarely a 5" in a garage.
 description=[*][b]Start with it:[/b] the [b]Drone Pilot[/b] profession has a 5", the goggles and the radio from day one.
 description=[/list]
@@ -38,18 +44,17 @@ description=[img]https://i.imgur.com/Os2dPX1.png[/img]
 description=Nothing to craft: any of these from the game. Zombies hear the motors - a whoop makes a fine lure.
 description=
 description=[img]https://i.imgur.com/jCLX2hJ.png[/img]
-description=Realism is on by default; turn it down towards arcade, like the realism settings of a freestyle sim. Sandbox options, page “FPV Drone”:
+description=Realism is on by default; turn it down towards arcade in the sandbox options, page “FPV Drone”:
 description=[list][*][b]Wind[/b] - gusts push the drone about: realistic, light or off.
 description=[*][b]Battery drain[/b]: realistic, slow or fast. Cold always counts - a frozen pack sags sooner.
 description=[*][b]Rain in the motors[/b] - a soaked motor skips now and then and that corner drops: realistic, mild or off.[/list]
-description=Always on: zombies hear the motors - the more throttle, the farther.
 description=
 description=[img]https://i.imgur.com/JWs6Mr5.png[/img]
-description=[b]Tested with[/b] [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3837839594]6336 3D models for Viewpoint[/url] - the drone hits real 3D furniture: fly under a table, over it, under a chair, land on a sofa. Without it the drone passes through furniture. Other 3D model mods should work too, not tested yet.
+description=[b]Tested with[/b] [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3837839594]6336 3D models for Viewpoint[/url] - the drone hits real 3D furniture: fly under a table, over it, under a chair, land on a sofa. Without it furniture is solid too, only plainer.
 description=Also made to work together:
 description=[list]
-description=[*][url=https://steamcommunity.com/sharedfiles/filedetails/?id=3815999052]OldPoint[/url] - its overhead view steps aside while the goggles are on and comes back after the flight, turned the same way.
-description=[*][url=https://steamcommunity.com/sharedfiles/filedetails/?id=3818432217]Viewpoint Immersive Camera Motion[/url] - paused while you fly, so its head sway and footsteps don't shake the drone's camera.
+description=[*][url=https://steamcommunity.com/sharedfiles/filedetails/?id=3815999052]OldPoint[/url] - its overhead view steps aside for the flight.
+description=[*][url=https://steamcommunity.com/sharedfiles/filedetails/?id=3818432217]Viewpoint Immersive Camera Motion[/url] - paused while you fly.
 description=[*][url=https://steamcommunity.com/sharedfiles/filedetails/?id=3841675458]Deep Snow[/url] - deep snow, trails, and a mark where the drone lands.
 description=[*][url=https://steamcommunity.com/sharedfiles/filedetails/?id=3812702301]Viewpoint Advanced Movement[/url] - the pilot can lie prone while flying.
 description=[*]Project Crossed - its infected hear the drone.
@@ -60,10 +65,10 @@ description=
 description=[img]https://i.imgur.com/OqwxPVL.png[/img]
 description=[list]
 description=[*]Fast enough, the drone can slip through a thin ring or post.
-description=[*]Roofs aren't objects in the game, so the drone flies through them, and inside a building it is sometimes pushed up through the ceiling. A 3D roofs mod (3D Rooftops) should help - not tested yet.
+description=[*]Roofs aren't objects in the game, so the drone flies through them, and inside a building it is sometimes pushed up through the ceiling.
 description=[*]Poles and scaffolding are flown through for now.
 description=[/list]
-description=[b]Found a bug?[/b] This helps most: write in the comments what you were doing when it broke and attach [b]console.txt[/b] - Zomboid folder in your user folder, on Windows C:\Users\YOUR NAME\Zomboid\console.txt.
+description=[b]Found a bug?[/b] Write in the comments what you were doing when it broke and attach [b]console.txt[/b] - C:\Users\YOUR NAME\Zomboid\console.txt.
 description=
 description=[hr][/hr]
 description=
@@ -75,15 +80,17 @@ description=
 description=[img]https://i.imgur.com/HjeWMOx.png[/img]
 description=[list]
 description=[*][b]Project Viewpoint[/b] 0.1.7+
-description=[*][b]ZombieBuddy[/b] 2.3.4+ - один раз запустить его установщик (Step 2 на его странице), потом разрешить FPV Drone.
+description=[*][b]ZombieBuddy[/b] 2.3.4+ - один раз запустить его установщик (Step 2 на его странице).
 description=[/list]
+description=[b]Первый запуск, один раз:[/b] включить моды, разрешить FPV Drone в ZombieBuddy, перезапустить игру. В игре: [b]Delete[/b] > Add-ons > [b]FPV Drone[/b], включить и принять. Без этого клавиши молчат.
 description=
 description=[img]https://i.imgur.com/nhwyt53.png[/img]
 description=[list]
 description=[*][b]Пульт[/b] RadioMaster или любой EdgeTX по USB - или [b]клавиатура[/b]: WASD, Пробел/Ctrl, мышь, X - взлёт и посадка.
 description=[*][b]F10[/b] - гайд, клавиши, настройка пульта.
 description=[*][b]Физика 500 Гц:[/b] батарея проседает, холод, дождь, порывы ветра.
-description=[*][b]Мир твёрдый:[/b] можно влететь в дверь, а на скорости выбить стекло.
+description=[*][b]Мир твёрдый:[/b] можно влететь в дверь или выбить стекло.
+description=[*][b]Удары изнашивают дрон:[/b] чинится отвёрткой и электродеталями.
 description=[/list]
 description=
 description=[img]https://i.imgur.com/jr9aF5T.png[/img]
@@ -103,15 +110,15 @@ description=[*][b]Батарея[/b]: на морозе садится рань�
 description=[*][b]Дождь[/b]: мокрый мотор сбоит.[/list]
 description=
 description=[img]https://i.imgur.com/JWs6Mr5.png[/img]
-description=[b]Проверено с 6336 3D models for Viewpoint:[/b] дрон летает под столами и садится на диван, без него мебель пролетается насквозь.
+description=[b]Проверено с 6336 3D models for Viewpoint:[/b] дрон летает под столами и садится на диван.
 description=Также: OldPoint, Immersive Camera Motion, Deep Snow, Advanced Movement, Project Crossed.
 description=
 description=[img]https://i.imgur.com/OqwxPVL.png[/img]
 description=[list]
-description=[*]Крыши пролетаются насквозь, изнутри дрон иногда выталкивает сквозь потолок. С 3D Rooftops должно стать лучше.
+description=[*]Крыши пролетаются насквозь, изнутри дрон иногда выталкивает сквозь потолок.
 description=[*]Столбы и леса пока пролетаются насквозь.
 description=[/list]
-description=[b]Нашли баг?[/b] Это важнее всего: напишите в комментариях, что делали, и приложите [b]console.txt[/b] - C:\Users\ИМЯ\Zomboid\console.txt.
+description=[b]Нашли баг?[/b] Напишите в комментариях, что делали, и приложите [b]console.txt[/b] - C:\Users\ИМЯ\Zomboid\console.txt.
 description=
 description=Mod ID: ViewpointFPVDrone
 tags=Build 42;Misc;Multiplayer

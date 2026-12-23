@@ -7,6 +7,7 @@
 -- version. See <https://www.gnu.org/licenses/> for the full text.
 --
 -- SPDX-License-Identifier: GPL-3.0-or-later
+-- With the linking exception in LICENSE-EXCEPTION.md (GPL section 7).
 
 --[[ FPV Drone: what the crafts in VFPVDrone_recipes.txt do besides swapping items (DVD 28.11.2026).
 
