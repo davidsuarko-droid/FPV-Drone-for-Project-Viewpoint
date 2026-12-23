@@ -173,7 +173,7 @@ local function putDown(at)
     end
     local id = idOf(item)
     local state = VFPVDroneJ.state()
-    item:getModData().fpvState = state
+    item:getModData().fpvState, item:getModData().fpvWetAt = state, getGameTime():getWorldAgeHours()
     -- What came back still taped on: gone if it was dropped or went off.
     item:getModData().fpvCharge = VFPVDroneJ.loadKind and VFPVDroneJ.loadKind() or 0
     VFPVDrone.rename(item, item:getModData().fpvCharge)
@@ -530,7 +530,7 @@ end
 local function attach(obj, sq)
     local item = obj:getItem()
     local id = idOf(item)
-    VFPVDroneJ.lieHere(item:getModData().fpvState or "", obj:getWorldPosX(), obj:getWorldPosY(), sq:getZ())
+    VFPVDroneJ.lieHere(VFPVPack.stateOf(item), obj:getWorldPosX(), obj:getWorldPosY(), sq:getZ())
     lying = { id = id, x = sq:getX(), y = sq:getY(), z = sq:getZ(), state = item:getModData().fpvState,
               is = whatIs(item), md = flat(item:getModData()) }
     lastId, placedAt, seen = id, VFPVDroneJ.parkedAt(), true
@@ -583,7 +583,7 @@ function VFPVDrone.sendUp(p, yaw, how)
     if item and not wantFloor then
         if noPack(p, item) then return end
         become(item)
-        VFPVDroneJ.carry(item:getModData().fpvState or "")
+        VFPVDroneJ.carry(VFPVPack.stateOf(item))
         hangFrom(item)
         if how and how.kind == "place5" and VFPVDroneJ.launchOn then
             -- Ahead along the facing, and to the side of the hand that put it down: right of the

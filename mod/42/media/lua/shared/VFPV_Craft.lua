@@ -72,6 +72,11 @@ function VFPVCraft.repairPoints(p)
     return 10 + level
 end
 
+--- Out of a hundred, how often a go at it only makes it worse: the game's own mending slips too.
+function VFPVCraft.slipChance(p)
+    return math.max(0, 30 - 3 * (VFPVCraft.repairPoints(p) - 10))
+end
+
 local function notBroken(item) return not item:isBroken() end
 local function screwdriver(p) return p:getInventory():getFirstTagEvalRecurse(ItemTag.SCREWDRIVER, notBroken) end
 local function scrap(p) return p:getInventory():getFirstTypeRecurse("ElectronicsScrap") end
@@ -108,7 +113,12 @@ function VFPVCraft.repairOnce(p, drone)
         sendRemoveItemFromContainer(from, piece)
         from:DoRemoveItem(piece)
     end
-    drone:setCondition(math.min(drone:getConditionMax(), drone:getCondition() + VFPVCraft.repairPoints(p)))
+    if ZombRand(100) < VFPVCraft.slipChance(p) then
+        drone:setCondition(math.max(0, drone:getCondition() - 5))
+        pcall(function() p:setHaloNote(getText("UI_VFPV_RepairSlip"), 255, 160, 120, 300) end)
+    else
+        drone:setCondition(math.min(drone:getConditionMax(), drone:getCondition() + VFPVCraft.repairPoints(p)))
+    end
     pcall(function() addXp(p, Perks.Electricity, 5) end)
     return true
 end
@@ -121,6 +131,10 @@ function VFPVCraft.droneMenu(p, context, drone)
         o.notAvailable = true
         local tip = ISToolTip:new()
         tip.description = getText("UI_VFPV_RepairNeeds")
+        o.toolTip = tip
+    else
+        local tip = ISToolTip:new()
+        tip.description = getText("UI_VFPV_RepairOdds", VFPVCraft.repairPoints(p), VFPVCraft.slipChance(p))
         o.toolTip = tip
     end
 end

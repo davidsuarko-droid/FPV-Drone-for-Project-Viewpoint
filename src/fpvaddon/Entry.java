@@ -67,7 +67,7 @@ public final class Entry implements Addon {
            .section("Pack and link")
            .setting("cells").setting("packMah").setting("packR").setting("maxAmps")
            .setting("range")
-           .setting("hitRadius").setting("noCrash").setting("windScale")
+           .setting("hitRadius").setting("unbreakable").setting("windScale")
            // Both of these were declared, read, and on no page at all, so neither could be
            // changed from inside the game. wallLoss is how much a wall costs the video link;
            // record keeps the last five flights in Zomboid/fpv-flight*.csv, for bug reports.

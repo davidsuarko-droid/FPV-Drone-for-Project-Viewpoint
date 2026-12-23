@@ -750,12 +750,17 @@ public final class LuaSmokeTest {
                 + "local driver = nil ItemTag = { SCREWDRIVER = 'screwdriver' } "
                 + "p.getInventory = function() return { getFirstTypeRecurse = function(_, t) return t == 'ElectronicsScrap' and pieces > 0 and piece or nil end, "
                 + "  getFirstTagEvalRecurse = function(_, tag) return tag == 'screwdriver' and driver or nil end } end "
-                + "cond = 70 local noDriver = not VFPVCraft.repairOnce(p, drone) and cond == 70 and pieces == 2 driver = {} "
+                + "local dice = ZombRand ZombRand = function() return 99 end cond = 70 local noDriver = not VFPVCraft.repairOnce(p, drone) and cond == 70 and pieces == 2 driver = {} "
                 + "local one = VFPVCraft.repairOnce(p, drone) and cond == 84 "
                 + "cond = 95 VFPVCraft.repairOnce(p, drone) local capped = cond == 100 and pieces == 0 and xp == 10 "
                 + "local none = not VFPVCraft.repairOnce(p, drone) "
+                + "pieces = 1 cond = 50 ZombRand = function() return 17 end VFPVCraft.repairOnce(p, drone) local slips = cond == 45 and pieces == 0 "
+                + "lv.E = 10 slips = slips and VFPVCraft.slipChance(p) == 0 ZombRand = dice none = none and slips "
+                + "local wet = { fpvState = '1;2;3;0.500;0;1;0;0;0;0;0;0;0;0;0', fpvWetAt = 99.5 } local it = { getModData = function() return wet end } "
+                + "__wet = VFPVPack.wet(it) == 0.25 and VFPVPack.stateOf(it) == '1;2;3;0.250;0;1;0;0;0;0;0;0;0;0;0' and VFPVPack.stateOf({ getModData = function() return {} end }) == '' and 1 or 0 "
                 + "__repair = (slow and noDriver and one and capped and none) and 1 or 0 if __repair == 0 then print('repair:', slow, one, capped, none, cond, pieces, xp) end "
                 + "Perks, addXp, ItemTag = nil, nil, nil", "repair");
+        check("a wet drone dries in the bag by the hour, and goes up as dry as it says", is("__wet", 1));
         check("Maintenance makes the wear slower, and a piece of scrap repairs more with Electricity, never past whole, and not without a screwdriver", is("__repair", 1));
         run("local was = require require = function() end ProceduralDistributions = { list = { ElectronicStoreMisc = { items = { 'Remote', 20 } }, GarageTools = { items = {} } } }", "loot stubs");
         run(Files.readString(root.resolve("mod/42/media/lua/server/Items/VFPV_Distributions.lua"), StandardCharsets.UTF_8), "VFPV_Distributions");

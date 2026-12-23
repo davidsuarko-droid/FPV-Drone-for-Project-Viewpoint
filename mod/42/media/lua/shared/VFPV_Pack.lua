@@ -74,6 +74,21 @@ function VFPVPack.setSoc(pack, soc)
 end
 
 --- The hover text: what the item is, and how full, and what is taped on.
+--- How wet it is, 0..1: as it landed (Drone.state's fourth number), and dry again in two hours.
+function VFPVPack.wet(item)
+    local md = item:getModData()
+    local w = tonumber(string.match(md.fpvState or "", "^[^;]*;[^;]*;[^;]*;([^;]*)") or "") or 0
+    if w > 0 and md.fpvWetAt then w = w - (getGameTime():getWorldAgeHours() - md.fpvWetAt) / 2 end
+    return math.max(0, w)
+end
+
+--- The state it goes up with: what it landed with, as dry as it is by now.
+function VFPVPack.stateOf(item)
+    local state = item:getModData().fpvState or ""
+    local a, b = string.match(state, "^([^;]*;[^;]*;[^;]*;)[^;]*(.*)$")
+    return a and a .. string.format("%.3f", VFPVPack.wet(item)) .. b or state
+end
+
 function VFPVPack.describe(item)
     if isServer() or not item or not item.setTooltip then return end
     local base = getTextOrNull("Tooltip_" .. string.gsub(item:getFullType(), "^Base%.", "")) or ""
@@ -83,6 +98,8 @@ function VFPVPack.describe(item)
         parts[#parts + 1] = getText("UI_VFPV_PackLeft", pct(soc))
     elseif isDrone(item) then
         parts[#parts + 1] = soc and getText("UI_VFPV_PackOn", pct(soc)) or getText("UI_VFPV_PackNone")
+        local wet = VFPVPack.wet(item)
+        if wet > 0.02 then parts[#parts + 1] = getText("UI_VFPV_WetNow", pct(wet)) end
         -- Whose it is, on a server (VFPV_Thing_Server.lua).
         local who = item:getModData().fpvPilot
         if who and isClient() then parts[#parts + 1] = getText("UI_VFPV_PilotIs", who) end
@@ -270,4 +287,5 @@ if not isServer() then
         pcall(VFPVPack.describeAll, getPlayer())
         pcall(VFPVPack.befriendBatteryCharger)
     end)
+    VFPVHook.on("EveryTenMinutes", "VFPV_Pack.EveryTenMinutes", function() pcall(VFPVPack.describeAll, getPlayer()) end)
 end

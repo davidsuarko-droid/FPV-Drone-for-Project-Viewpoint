@@ -69,7 +69,11 @@ public final class Drone {
      * Lua takes it off the item when it lands, less for a pilot good at Maintenance.
      */
     private static double wear;
-    static final double WEAR_A_MINUTE = 0.3, WEAR_A_CRASH = 6;
+    static final double WEAR_A_MINUTE = 0.3;
+
+    /** What a blow at this many m/s takes off: 4 at a jog, 23 at 72 km/h, 48 at 108 (DVD 23.12.2026). */
+    static double blow(double mps) { return 3 + 0.05 * mps * mps; }
+
     private static double signal = 1;
     private static double distance;
     /**
@@ -137,7 +141,7 @@ public final class Drone {
     /** On the ground this frame, so that a touch is counted when it begins and not per frame. */
     private static boolean onGround;
     private static boolean modeSwitchPicksCamera = false;
-    private static boolean noCrash = true;
+    private static boolean noCrash;
     // Half what it was: raised when the wind was held steady by a cheat, and with the weather
     // changing it blew even the big drone about at 5 m/s (DVD 27.11.2026).
     // A fifth: at the 0.4 it was, a 3 m/s breeze shoved the drone about (DVD 09.12.2026: "как-то
@@ -500,7 +504,7 @@ public final class Drone {
         "rateRoll", "ratePitch", "rateYaw", "centreSens", "expo", "maxLean", "mirrorRoll",
         "cells", "packMah", "packR", "maxAmps", "range", "wallLoss", "hitRadius",
         "joystick", "chRoll", "chPitch", "chThrottle", "chYaw", "chArm", "chMode",
-        "modeSwitchCamera", "noCrash", "allow3D", "windScale", "deadband", "armButton", "modeButton", "chToggle", "toggleButton", "chDrop", "dropButton", "chPayload", "payloadButton", "invRoll", "invPitch", "invThrottle", "invYaw",
+        "modeSwitchCamera", "unbreakable", "allow3D", "windScale", "deadband", "armButton", "modeButton", "chToggle", "toggleButton", "chDrop", "dropButton", "chPayload", "payloadButton", "invRoll", "invPitch", "invThrottle", "invYaw",
     };
 
     private Drone() {}
@@ -574,7 +578,7 @@ public final class Drone {
             Recorder.enabled(s.toggle("record"));
             frame43 = s.toggle("frame43");
             modeSwitchPicksCamera = s.toggle("modeSwitchCamera");
-            noCrash = s.toggle("noCrash");
+            noCrash = s.toggle("unbreakable");
             allow3D = s.toggle("allow3D");
             // Through the same clamp as every other number: a key that is missing reads as 0,
             // and a dead band of zero turns a stick resting a percent off centre into a standing
@@ -2735,7 +2739,9 @@ public final class Drone {
         if (altM <= floorM + belly) {
             // Snow is the softest thing there is to come down in.
             boolean hard = !snow.in() && (quad.vel[2] < -3.0 || quad.groundSpeed() > 6.0);
-            if (hard && quad.armed) crash("hit the ground");
+            double fell = Math.hypot(quad.vel[2], quad.groundSpeed());
+            if (hard && quad.armed) crash("hit the ground", fell);
+            else if (hard && !onGround && !noCrash) wear += blow(fell);     // motors off, and down it came
 
             // A floor can be stood on. It cannot pick the drone up and carry it.
             //
@@ -2756,7 +2762,7 @@ public final class Drone {
             double lift = (floorM + belly) - altM;
             boolean cameUpAtIt = floorM - lastFloorM > 0.35;
             if (lift > 0.35 && cameUpAtIt) {
-                if (quad.armed && quad.groundSpeed() > 2.0) crash("flew into the steps");
+                if (quad.armed && quad.groundSpeed() > 2.0) crash("flew into the steps", quad.groundSpeed());
                 quad.pos[0] = prevGx - homeX;
                 quad.pos[1] = homeY - prevGy;
                 quad.vel[0] *= 0.1;
@@ -2806,7 +2812,7 @@ public final class Drone {
         // if it arrived hard - a quad brushing a ceiling indoors is an everyday thing.
         double roof = ceiling - 0.12;
         if (altM > roof) {
-            if (quad.vel[2] > 2.5 && quad.armed) crash("hit the ceiling");
+            if (quad.vel[2] > 2.5 && quad.armed) crash("hit the ceiling", quad.vel[2]);
             quad.pos[2] -= altM - roof;
             altM = roof;
             quad.clearance = altM - floorM;
@@ -2954,13 +2960,13 @@ public final class Drone {
                 // On the roof it rides along, the way anything set on a car does.
                 quad.vel[0] = cvx + (quad.vel[0] - cvx) * 0.85;
                 quad.vel[1] = cvy + (quad.vel[1] - cvy) * 0.85;
-                if (-into > 2.5 && quad.armed) crash("came down on a car");
+                if (-into > 2.5 && quad.armed) crash("came down on a car", -into);
                 else if (!crashed) status = "on a car";
                 continue;
             }
             boolean drivenAtIt = cvx * nx + cvy * ny > 8 / 3.6;
-            if (drivenAtIt) crash("hit by a car");
-            else if (-into > 4.0) crash("hit a car");
+            if (drivenAtIt) crash("hit by a car", -into);
+            else if (-into > 4.0) crash("hit a car", -into);
             else if (!crashed) status = "scraped a car";
         }
     }
@@ -3006,7 +3012,7 @@ public final class Drone {
             // Nudging a wall while turning round a post is the most ordinary thing a quad does
             // indoors, and it is the reason to fly a small one inside at all. Four metres a
             // second into a wall is a real crash; below that it is a scrape and a story.
-            if (-into > 4.0) crash("hit something solid");
+            if (-into > 4.0) crash("hit something solid", -into);
             else if (!crashed) status = "scraped a wall";
         }
     }
@@ -3100,7 +3106,7 @@ public final class Drone {
         return b.toString();
     }
 
-    private static void crash(String why) {
+    private static void crash(String why, double mps) {
         if (payload == 2 && flying && !wrecked && charge.knocked()) {
             goesOffAboard(why);
             if (wrecked) return;
@@ -3113,9 +3119,8 @@ public final class Drone {
         if (noCrash) { status = "bumped: " + why; return; }
         if (crashed) return;
         crashed = true;
-        wear += WEAR_A_CRASH;
-        payload = 0;                                // whatever was hanging under it is down there now
-        charge.clear();
+        wear += blow(mps);
+        // What is taped on stays on: a safe charge went into nothing here, out of the pilot's bag.
         setArmed(false, "the drone was put away");
         status = "crashed: " + why;
         Main.info(status + ", " + whereNow());

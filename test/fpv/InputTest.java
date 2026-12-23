@@ -671,6 +671,9 @@ public final class InputTest {
         Drone.quad.pos[0] = 0; Drone.quad.pos[1] = -0.95; Drone.quad.vel[1] = 6;
         Drone.carHits();
         check("flying into it at 22 km/h is a crash", crashed.getBoolean(null));
+        double soft = Drone.takeWear();
+        check("and wears it by how hard the hit was: 22 km/h " + soft + ", 72 km/h " + Drone.blow(20),
+                near(soft, Drone.blow(6)) && soft < 6 && Drone.blow(20) > 20 && Drone.takeWear() == 0);
         Drone.land();
 
         Drone.launch(100, 100, 0, 0);

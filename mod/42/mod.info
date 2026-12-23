@@ -1,6 +1,6 @@
 name=FPV Drone for Project Viewpoint
 id=ViewpointFPVDrone
-modversion=0.6.477
+modversion=0.6.478
 versionMin=42.21.0
 require=\ZombieBuddy,\Viewpoint
 loadModAfter=Viewpoint
@@ -15,7 +15,7 @@ description=Takes a transmitter. A RadioMaster (or any EdgeTX radio) in USB Joys
 description= <LINE>
 description=The flight model runs at 500 Hz: thrust with the square of the throttle, four motors mixed like a flight controller, rotor and body drag, motors that heat up, a pack that sags under load and gives out at the end, cold, rain and gusting wind, ground and ceiling effect, propwash, and the quad's own wake in the air behind it. <LINE>
 description= <LINE>
-description=Walls, windows and doors are where the game keeps them - on the lines between squares - so you fly through a doorway, not through the wall beside it, and fast enough into glass you take the pane with you. By default the drone does not break (a setting turns crashes on). <LINE>
+description=Walls, windows and doors are where the game keeps them - on the lines between squares - so you fly through a doorway, not through the wall beside it, and fast enough into glass you take the pane with you. Hit something hard and the drone goes down and wears; mend it with a screwdriver and electronics scrap. <LINE>
 description= <LINE>
 description=Optional: 6282 3D models for Viewpoint (Workshop 3837839594). With it the drone hits the real 3D shape of railings, tables, fences and the like, so you can fly between the posts of a railing or under a table. Without it everything still flies; those things are just solid blocks, the way the game itself sees them. It is optional because the drone does not need it and not everyone runs it. <LINE>
 description= <LINE>
