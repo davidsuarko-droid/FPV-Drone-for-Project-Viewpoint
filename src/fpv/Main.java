@@ -35,10 +35,10 @@ public final class Main {
      * and a version that lies is worse than no version at all.
      */
     /** Series and build count, written here by build.ps1. Do not edit by hand. */
-    public static final String VERSION = "0.6.483";
+    public static final String VERSION = "0.6.484";
 
     /** The commit it was built from, with a + if the working copy had changes. */
-    public static final String BUILD = "c89e0ae+";
+    public static final String BUILD = "9df2b87";
     private static boolean attached;
 
     public static void main(String[] args) {
