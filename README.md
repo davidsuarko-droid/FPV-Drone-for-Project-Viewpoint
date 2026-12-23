@@ -95,8 +95,9 @@ How the pieces fit together: [CONTRIBUTING.md](CONTRIBUTING.md) and [docs/how-it
 
 GPL-3.0-or-later ([LICENSE](LICENSE)) with a linking exception ([LICENSE-EXCEPTION.md](LICENSE-EXCEPTION.md)): the mod runs inside the closed-source game and loads alongside it. No game files are included in this repository.
 
-The models, textures, sounds and animations of the mod were made for it and are under the same license. The pictures in
-`docs/github/img` and `workshop/` are not: they show Project Zomboid, whose look belongs to The Indie Stone, and some
+The models, textures, sounds and animations of the mod were made for it and are under the same license; the animation
+files follow the game's skeleton (its bone names and rest pose), or the game would not play them. The pictures in
+`docs/github/img` and `workshop/` are not: they show Project Zomboid, whose look belongs to The Indie Stone, its items, and some
 3D models from other Workshop mods. They are here to show the mod, not for reuse.
 
 Not affiliated with The Indie Stone, Project Viewpoint or ZombieBuddy.
