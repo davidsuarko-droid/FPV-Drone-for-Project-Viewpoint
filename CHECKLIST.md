@@ -239,6 +239,7 @@
 | У29 | Клавиши дрона не меняют скорость времени: сброс груза — точка, метка — запятая, показ коллизий ни на чём (есть плитка на стенде). Раньше были F5, F4 и F3 | 🔧 23.12 | `VFPV_OSD.lua#declareKeys` «no key of the drone's is one of the game's time speeds» |
 | У30 | Взлёт при выключенном 3D-виде Viewpoint сам включает вид, после посадки возвращается изометрия и вид снова включается своей клавишей. Не включился за пару секунд — дрон лежит перед тобой и есть подсказка | 🔧 23.12: дрон пропадал (Literally Shotai) | `Drone.java#wakeView` `Drone.java#blind` `Drone.java#releaseCamera` «no frame from Viewpoint and it is put down» |
 | У31 | Аддон выключили в полёте с клавиатуры: персонаж снова ходит. В таком полёте Space, Ctrl и ЛКМ не толкают, не целятся и не бьют | 🔧 23.12 | `VFPV_OSD.lua#holdStill` «with the addon gone in mid-flight the character walks again» |
+| У32 | Клипы для гайда: `python tools/guide_clip.py` — окошко со списком слайдов, «Записать», 5 секунд вернуться в игру, сигнал, 3 секунды записи; после перезапуска игры клип крутится в F10 → Гайд | ❔ | `VFPV_Setup.lua#clipFrames` |
 
 ## Отладка
 
