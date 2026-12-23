@@ -145,57 +145,48 @@ Write-Host "running the self-check..."
 $testSources = (Get-ChildItem "$root\src\fpv\*.java").FullName + (Get-ChildItem "$root\test\fpv\*.java").FullName
 & $javac --release 21 -nowarn -cp "$zbJar;$vpJar" -d "$out\test" $testSources
 if ($LASTEXITCODE) { throw "test compile failed" }
-# The mod's own Lua, run on the game's own engine, before the game runs it. From the project
-# root, because it loads the files from mod/.
-Push-Location $root
-# Under the game's own Java, because the game's classes are built for a newer one than the
-# JDK that compiles this project, and neither our javac nor our java can touch them.
+# Each test is a process of its own and none needs another's result, so they run four at a time.
+# Under the game's own Java where the game's classes are needed: they are built for a newer one than
+# the JDK that compiles this project.
 $gameJava = Join-Path $game "jre64\bin\java.exe"
+$ours = "$out\test;$zbJar;$vpJar"
+$tests = @(
+    # the flight model and the hitbox; what a dropped Payload hits; the build screen's numbers
+    @{ name = "SoakTest" }, @{ name = "WorldRulesTest" }, @{ name = "QuadTest" }, @{ name = "PredictTest" },
+    # the collision view's projection; the input chain: channels, calibration, bindings, rates
+    @{ name = "OverlayTest" }, @{ name = "DropTest" }, @{ name = "InputTest" },
+    # the game's own charges, read from the install as the mod reads them in the game
+    @{ name = "VanillaTest"; arg = $game },
+    # the Lua half of the seam is read out of the shipped files, so this one runs from the root
+    @{ name = "SeamTest"; arg = "$game\media\scripts" }
+)
 if (Test-Path $gameJava) {
     # Kahlua reads stdlib.lua from the working directory, and that file belongs to the game.
     Copy-Item (Join-Path $game "stdlib.lua") (Join-Path $out "stdlib.lua") -Force
-    Push-Location $out
-    & $gameJava -cp "test;$game\projectzomboid.jar;$vpJar" fpv.LuaSmokeTest $root
-    Pop-Location
+    # The mod's own Lua on the game's own engine, and the model pack's shapes placed as Viewpoint does.
+    $tests = @(@{ name = "LuaSmokeTest"; java = $gameJava; arg = $root; dir = $out; cp = "test;$game\projectzomboid.jar;$vpJar" },
+        @{ name = "MeshesTest"; java = $gameJava; arg = $game; cp = "$ours;$game\projectzomboid.jar" }) + $tests
 } else {
-    Write-Host "no game Java found, skipping the Lua smoke test"
+    Write-Host "no game Java found, skipping the Lua smoke test and MeshesTest"
 }
-Pop-Location
-if ($LASTEXITCODE) { throw "the self-check failed" }
-& $java -cp "$out\test;$zbJar;$vpJar" fpv.SoakTest
-if ($LASTEXITCODE) { throw "the self-check failed" }
-& $java -cp "$out\test;$zbJar;$vpJar" fpv.WorldRulesTest
-if ($LASTEXITCODE) { throw "the self-check failed" }
-& $java -cp "$out\test;$zbJar;$vpJar" fpv.QuadTest
-if ($LASTEXITCODE) { throw "the self-check failed" }
-# The model pack's shapes: placed as Viewpoint places them, and flown against the pack's own files.
-# Under the game's Java, because Viewpoint's ObjReader and PackBind are what the placement is held to.
-if (Test-Path $gameJava) {
-    & $gameJava -cp "$out\test;$zbJar;$vpJar;$game\projectzomboid.jar" fpv.MeshesTest "$game"
-    if ($LASTEXITCODE) { throw "the self-check failed" }
-} else {
-    Write-Host "no game Java found, skipping MeshesTest"
+$running = @()
+foreach ($t in $tests) {
+    while (@($running | Where-Object { -not $_.p.HasExited }).Count -ge 4) { Start-Sleep -Milliseconds 100 }
+    $cp = if ($t.cp) { $t.cp } else { $ours }
+    $line = "-cp `"$cp`" fpv.$($t.name)" + $(if ($t.arg) { " `"$($t.arg)`"" })
+    $p = Start-Process $(if ($t.java) { $t.java } else { $java }) -ArgumentList $line -PassThru -NoNewWindow `
+        -WorkingDirectory $(if ($t.dir) { $t.dir } else { $root }) `
+        -RedirectStandardOutput "$out\$($t.name).log" -RedirectStandardError "$out\$($t.name).err"
+    $null = $p.Handle                   # without it PowerShell 5 forgets the exit code
+    $running += @{ name = $t.name; p = $p }
 }
-# The build screen's numbers, which have to keep coming out of the flight model itself.
-& $java -cp "$out\test;$zbJar;$vpJar" fpv.PredictTest
-if ($LASTEXITCODE) { throw "the self-check failed" }
-# The collision view's projection, against matrices built by hand.
-& $java -cp "$out\test;$zbJar;$vpJar" fpv.OverlayTest
-if ($LASTEXITCODE) { throw "the self-check failed" }
-# Where a dropped Payload lands: the arithmetic behind the CCIP mark.
-& $java -cp "$out\test;$zbJar;$vpJar" fpv.DropTest
-if ($LASTEXITCODE) { throw "the self-check failed" }
-# The input chain: channels, calibration, bindings, rates and the diagnostic contract.
-& $java -cp "$out\test;$zbJar;$vpJar" fpv.InputTest
-if ($LASTEXITCODE) { throw "the self-check failed" }
-# The game's own charges, read from the install as the mod reads them in the game.
-& $java -cp "$out\test;$zbJar;$vpJar" fpv.VanillaTest "$game"
-if ($LASTEXITCODE) { throw "the self-check failed" }
-# The Lua half of the seam is read out of the shipped files, so this one runs from the root.
-Push-Location $root
-& $java -cp "$out\test;$zbJar;$vpJar" fpv.SeamTest "$game\media\scripts"
-Pop-Location
-if ($LASTEXITCODE) { throw "the self-check failed" }
+$bad = @()
+foreach ($r in $running) {
+    $r.p.WaitForExit()
+    Get-Content "$out\$($r.name).log", "$out\$($r.name).err" -Encoding Default | Write-Host
+    if ($r.p.ExitCode -ne 0) { $bad += $r.name }
+}
+if ($bad) { throw "the self-check failed: $($bad -join ', ')" }
 
 # ---- 3b. the checklist: what is named there is still there, and what this edit touches
 if (Get-Command python -ErrorAction SilentlyContinue) {

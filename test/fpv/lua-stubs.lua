@@ -347,6 +347,7 @@ getText = function(key) return key end
 getTextOrNull = function(key) return key end
 getTimestampMs = function() return 1000 end
 isClient = no
+SandboxVars = { VFPVDrone = { Bench = true } }     -- the bench is off unless asked for
 isServer = no
 sendAddItemToContainer = nothing
 sendRemoveItemFromContainer = sendRemoveItemFromContainer or nothing

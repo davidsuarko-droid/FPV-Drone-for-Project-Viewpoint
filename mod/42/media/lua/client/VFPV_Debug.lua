@@ -26,21 +26,16 @@
 
 VFPVDebug = VFPVDebug or {}
 
---- Whether this player may have the bench at all. Alone, always. On a server it teleports and
+--- Whether this player may have the bench at all. On a server it teleports and
 --- turns the weather and fills the pack, which is cheating for everyone else, and a teleport from
 --- the client can get the player kicked: so only those the server lets teleport (DVD 08.12.2026,
 --- before the closed beta on his server).
--- Alone, a tick in Options, Mods: on while the mod is a beta, so testers have it at once and
--- can find out how the crafts go; whoever wants a straight game turns it off (DVD 18.12.2026).
-local benchTick
-if PZAPI and PZAPI.ModOptions then
-    local had = PZAPI.ModOptions:getOptions("ViewpointFPVDrone")     -- the bench's "read Lua again"
-    benchTick = had and had:getOption("bench") or PZAPI.ModOptions:create("ViewpointFPVDrone", "FPV Drone")
-            :addTickBox("bench", getText("UI_VFPV_OptBench"), true, getText("UI_VFPV_OptBenchTip"))
-end
-
+--- Alone, a sandbox option, off (DVD 23.12.2026), or the game's own debug mode, which gives all of
+--- this anyway and lets a save begun before the option have the bench.
 function VFPVDebug.allowed()
-    if not (isClient and isClient()) then return not benchTick or benchTick:getValue() ~= false end
+    if not (isClient and isClient()) then
+        return (SandboxVars and SandboxVars.VFPVDrone or {}).Bench == true or getDebug and getDebug() == true
+    end
     local ok, yes = pcall(function()
         return getPlayer():getRole():hasCapability(Capability.TeleportToCoordinates)
     end)

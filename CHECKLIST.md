@@ -247,7 +247,7 @@
 | Т3 | Зоны столкновений видно | 🔧 | `VFPV_Debug.lua#draw` `Overlay.java` «a point straight ahead lands in the middle» |
 | Т4 | Вид со стороны, бесконечная батарея, дрон с бомбой | ❔ | `VFPV_Debug.lua#watchToggle` `VFPV_Debug.lua#endlessToggle` `VFPV_Debug.lua#bomber` |
 | Т5 | Всё снаряжение в инвентарь одной кнопкой, с зарядами и скотчем | 🔧 27.11: не было рюкзака — теперь выдаётся школьный; добавлены все заряды и два скотча | `VFPV_Wear.lua#giveAll` |
-| Т6 | Чёрный ящик пишет полёт и не тормозит игру | 🔧 | `Recorder.java` «the black box wrote a file» |
+| Т6 | Чёрный ящик: пять последних полётов, каждый в своём файле (`Zomboid/fpv-flight.csv` — последний, `-1` … `-4` — раньше), игру не тормозит; перезапуск игры ничего не стирает | 🔧 23.12 | `Recorder.java` «the black box wrote a file» «the last five flights are kept, a file each» |
 | Т7 | Кнопка «зомби слышат, но не видят меня»: Ghost самой игры, зомби идут на звук дрона и не трогают пилота | 🔧 27.11: в Ghost зомби не слышали дрон — звук был от персонажа; теперь ничей | `VFPV_Debug.lua#ghostToggle` `VFPV_Debug.lua#ghost` «the bench's ghost is the game's own» |
 | Т8 | Код без перезапуска: при запущенной игре `build.ps1 -Hot` подменяет Java (физика, рендер, столкновения) за пару секунд; если нужен перезапуск — так и пишет | ❔ | `HotSwap.java` |
 | Т9 | F10 → стенд → «перечитать Lua»: меню, скотч, рюкзак, стенд обновляются без перезапуска; в воздухе не перечитывает; обработчики не двоятся; пишет «11 из 11» (с 09.12 и общие файлы: скотч, груз, крафт) | 🔧 09.12 пути shared | `VFPV_Debug.lua#reloadLua` `VFPV_Hook.lua` «a file read again is not hooked in twice» «every file the bench reads again is where it says» |
@@ -255,6 +255,8 @@
 | Т11 | F10 → стенд → «набор для крафта: Tablas / PillBody / 5" / 7"»: всё, из чего этот дрон собирается с нуля, его журнал, отвёртка и плоскогубцы. Уровень Электрики — F6 (чит-меню Rax) → «Навыки» | ❔ | `VFPV_Craft.lua#giveKit` «things the crafting kits hand out are there» |
 | Т12 | F10 → стенд → «самотест крафтов»: персонаж сам проходит все четыре дрона — набор, журнал, детали, сборка, износ, починка, разборка — настоящими крафтами игры, с анимацией. В конце на стенде «прошли N из 44 шагов, самый долгий кадр X мс», по шагу на строку в console.txt с меткой [VFPVTest]; шаг дольше 100 мс на кадр помечен LAG. Ставит Электрику 1/3/5 — для тестового персонажа | ❔ | `VFPV_SelfTest.lua#tick` «the crafts self-test walks every drone» |
 | Т13 | F10 → стенд → «ДРОН В ИНВЕНТАРЬ»: 5", 7", Tablas, PillBody — каждая кнопка кладёт в инвентарь ровно этот дрон | 🔧 09.12: 5" не выдавался | `VFPV_Debug.lua#giveDrone` `VFPV_Setup.lua#onDrone` «each drone into the bag by its own button» «a click on each drone button reaches that button» |
+| Т14 | В одиночной игре стенд виден, только если в настройках песочницы (FPV-дрон) стоит «Стенд в F10» или игра запущена в режиме отладки; по умолчанию его нет. На сервере он всегда есть у админа и никогда у игрока | 🔧 23.12 | `VFPV_Debug.lua#allowed` «the bench is there for an admin and alone when the sandbox» |
+| Т15 | В console.txt строка на взлёт, посадку, крушение, взрыв и потерю видео: какой дрон, где, сколько летал. Не каждый кадр | 🔧 23.12 | `Drone.java#whereNow` |
 
 ## Сеть
 

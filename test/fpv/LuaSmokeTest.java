@@ -1343,7 +1343,9 @@ public final class LuaSmokeTest {
                 "can = true",
                 "local admin = bench()",
                 "isClient, getPlayer().getRole, Capability = client, role, cap",
-                "__bench = bench() .. ' ' .. player .. ' ' .. admin",
+                "local alone, sand = bench(), SandboxVars SandboxVars = { VFPVDrone = {} } local off = bench()",
+                "local debug = getDebug getDebug = function() return true end local dev = bench() getDebug, SandboxVars = debug, sand",
+                "__bench = alone .. ' ' .. player .. ' ' .. admin .. ' ' .. off .. ' ' .. dev",
                 // The give tab lays out the picked drone's build part by part (DVD 18.12.2026):
                 // every tab drawn, every drone picked, and the 7"'s parts all there to click.
                 "w.page = 5",
@@ -1433,8 +1435,8 @@ public final class LuaSmokeTest {
         check("a click on each drone button reaches that button: " + rawget.invoke(env, "__clicks"), "".equals(rawget.invoke(env, "__clicks")));
         check("each drone into the bag by its own button: " + rawget.invoke(env, "__drones"),
                 "Base.VFPVBleatley Base.VFPVTablas Base.VFPVPillBody Base.VFPVDelivery7".equals(rawget.invoke(env, "__drones")));
-        check("the bench is there alone and for an admin, and on a server hidden from a player: " + rawget.invoke(env, "__bench"),
-                "true/true/true false/false/false true/true/true".equals(rawget.invoke(env, "__bench")));
+        check("the bench is there for an admin and alone when the sandbox or the debug mode says so, never otherwise: " + rawget.invoke(env, "__bench"),
+                "true/true/true false/false/false true/true/true false/false/false true/true/true".equals(rawget.invoke(env, "__bench")));
         check("the device button goes round, any, the radio, the gamepad, the keyboard: " + rawget.invoke(env, "__devices"),
                 "RADIOMASTER SIM>Xbox Controller>keyboard>".equals(rawget.invoke(env, "__devices")));
         check("and one chosen then unplugged starts the round over", "".equals(rawget.invoke(env, "__gone")));

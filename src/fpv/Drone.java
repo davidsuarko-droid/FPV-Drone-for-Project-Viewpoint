@@ -1893,6 +1893,14 @@ public final class Drone {
     /** The throttle that takes it off the hold. */
     static final double TAKE_THROTTLE = 0.3;
 
+    private static boolean saidLost;
+
+    /** Which drone, where and how long up: what a bug report's console.txt has to say. */
+    private static String whereNow() {
+        return String.format(java.util.Locale.ROOT, "%s at %.0f %.0f, %.1f m up, after %.0f s",
+                Airframe.frame, homeX + quad.pos[0], homeY - quad.pos[1], quad.pos[2], flightSeconds);
+    }
+
     private static void fresh(double x, double y, double level, double yawDeg) {
         handHold = false;
         mouseX = Double.NaN;
@@ -1911,6 +1919,10 @@ public final class Drone {
         quad.mode3D = false;
         armBlocked = false;
         armSwitchWas = null;
+        Recorder.flight();
+        saidLost = false;
+        Main.info(String.format(java.util.Locale.ROOT, "take-off: %s at %.0f %.0f level %.0f, %.0f%% pack, %s",
+                Airframe.frame, x, y, level, quad.soc() * 100, radio.connected() ? "radio" : "keyboard"));
         Recorder.event(0, "launch", String.format(java.util.Locale.ROOT,
                 "at %.1f %.1f level %.0f, %.0f C, %s", x, y, level, quad.ambientC,
                 radio.connected() ? "radio" : "keyboard"));
@@ -2011,8 +2023,8 @@ public final class Drone {
         cars = new double[0][];
         eyesOn = true;
         if (flying) {
-            Main.info(String.format(
-                    "flight over: top %.0f km/h, %d scrapes against geometry, %d touches of the"
+            Main.info(String.format(java.util.Locale.ROOT,
+                    "flight over: " + whereNow() + ", top %.0f km/h, %d scrapes against geometry, %d touches of the"
                     + " ground, %.0f%% pack left", topKph, scrubs, groundings, quad.soc() * 100));
             Recorder.event(flightSeconds, "land", String.format(java.util.Locale.ROOT,
                     "%.0f s, top %.0f km/h, %d scrapes, %d touches, %.0f%% left, %.0f C hottest",
@@ -2584,7 +2596,11 @@ public final class Drone {
             setArmed(false, crashed ? "crashed" : "no signal");
             quad.throttle = 0;
         }
-        if (signal <= 0) status = "no signal";
+        if (signal <= 0) {
+            status = "no signal";
+            if (!saidLost && !wrecked) Main.info("video link lost: " + whereNow());
+        }
+        saidLost = signal <= 0;
     }
 
     /**
@@ -3054,7 +3070,7 @@ public final class Drone {
         signal = 0;
         status = "no signal";
         boom(droneSquareX(), droneSquareY(), droneAltM(), kind, "the drone, " + why);
-        Main.info("the drone blew up: " + why);
+        Main.info("the drone blew up: " + why + ", " + whereNow());
     }
 
     /** The bench: a fresh drone at the pilot's place with a Payload that makes itself live. */
@@ -3102,7 +3118,7 @@ public final class Drone {
         charge.clear();
         setArmed(false, "the drone was put away");
         status = "crashed: " + why;
-        Main.info(status);
+        Main.info(status + ", " + whereNow());
     }
 
     /**

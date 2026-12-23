@@ -56,6 +56,13 @@ public final class Recorder {
 
     private static final int QUEUE_LIMIT = 20000;
 
+    /** Flights kept, a file each: fpv-flight.csv is the newest, -1 the one before it (DVD 23.12.2026). */
+    private static final int KEEP = 5;
+
+    /** Not a row: in the queue it says that what follows is another flight, for another file. */
+    private static final String NEXT = "NEXT";
+    private static boolean flown;           // the file has a flight in it; the writer's own
+
     private static volatile boolean on;
     private static volatile boolean broken;
     private static Path file;
@@ -73,6 +80,9 @@ public final class Recorder {
     }
 
     public static boolean on() { return on && !broken; }
+
+    /** Another flight begins: its rows go into a file of their own. */
+    public static void flight() { if (on()) put(NEXT); }
 
     /**
      * A line of its own, for something that happened rather than something that is.
@@ -165,15 +175,14 @@ public final class Recorder {
             flightStarted = System.currentTimeMillis();
             file = where();
             Files.createDirectories(file.getParent());
-            // Last night is not scrap.
-            //
-            // The file was written over the moment the game started again, and the one evening
-            // it mattered - "посмотри ещё лог" with the game already relaunched - the flights
-            // being asked about had been gone for about a minute. A black box that keeps only
-            // the session you are sitting in is half a black box, and keeping one generation
-            // back costs a rename. Same place the 24 MB rollover puts it.
+            // Last night is not scrap: the file is gone on with, and the next flight moves it back.
+            // Written over at the start of the game, it lost the very flights being asked about.
+            flown = false;
             if (Files.exists(file) && Files.size(file) > HEADER.length()) {
-                roll();
+                try (java.util.stream.Stream<String> lines = Files.lines(file)) {
+                    flown = lines.anyMatch(l -> l.startsWith("S,"));
+                }
+                written = Files.size(file);
             } else {
                 Files.writeString(file, HEADER + System.lineSeparator(), StandardCharsets.UTF_8);
             }
@@ -190,7 +199,9 @@ public final class Recorder {
     private static void stop() {
         Thread t = writer;
         writer = null;
-        if (t != null) t.interrupt();
+        // Not interrupted: that closes the file under a line half written. Told, and waited for.
+        synchronized (queue) { queue.notifyAll(); }
+        if (t != null) try { t.join(1000); } catch (InterruptedException e) { Thread.currentThread().interrupt(); }
         // Whatever was still queued belongs in the file. Interrupting the writer and walking
         // away threw those lines out, and they are the worst ones to lose: the last rows before
         // the recording stopped are the rows next to whatever made someone stop it. Writing them
@@ -207,16 +218,31 @@ public final class Recorder {
             queue.clear();
         }
         if (file == null || broken) return;
-        try (BufferedWriter out = Files.newBufferedWriter(file, StandardCharsets.UTF_8,
-                StandardOpenOption.CREATE, StandardOpenOption.APPEND)) {
-            for (String line : batch) {
-                out.write(line);
-                out.newLine();
-                written += line.length() + 1;
-            }
-        } catch (IOException e) {
+        try { write(batch); }
+        catch (IOException e) {
             broken = true;
             Main.warn("flight recorder could not write its last lines (" + e + ")");
+        }
+    }
+
+    /** The lines into the file, and into the next one from where another flight begins. */
+    private static void write(String[] batch) throws IOException {
+        int i = 0;
+        while (i < batch.length && !broken) {
+            if (batch[i].equals(NEXT)) {
+                i++;
+                if (flown) roll();
+                continue;
+            }
+            try (BufferedWriter out = Files.newBufferedWriter(file, StandardCharsets.UTF_8,
+                    StandardOpenOption.CREATE, StandardOpenOption.APPEND)) {
+                for (; i < batch.length && !batch[i].equals(NEXT); i++) {
+                    if (batch[i].startsWith("S,")) flown = true;
+                    out.write(batch[i]);
+                    out.newLine();
+                    written += batch[i].length() + 1;
+                }
+            }
         }
     }
 
@@ -250,14 +276,8 @@ public final class Recorder {
                 queue.clear();
             }
             if (batch.length == 0) continue;
-            try (BufferedWriter out = Files.newBufferedWriter(file, StandardCharsets.UTF_8,
-                    StandardOpenOption.CREATE, StandardOpenOption.APPEND)) {
-                for (String line : batch) {
-                    out.write(line);
-                    out.newLine();
-                    written += line.length() + 1;
-                }
-            } catch (IOException e) {
+            try { write(batch); }
+            catch (IOException e) {
                 broken = true;
                 Main.warn("flight recorder stopped writing (" + e + ")");
                 return;
@@ -268,10 +288,14 @@ public final class Recorder {
 
     private static void roll() {
         try {
-            Files.move(file, file.resolveSibling("fpv-flight-previous.csv"),
-                    java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+            for (int n = KEEP - 1; n > 0; n--) {
+                Path newer = n == 1 ? file : file.resolveSibling("fpv-flight-" + (n - 1) + ".csv");
+                if (Files.exists(newer)) Files.move(newer, file.resolveSibling("fpv-flight-" + n + ".csv"),
+                        java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+            }
             Files.writeString(file, HEADER + System.lineSeparator(), StandardCharsets.UTF_8);
             written = 0;
+            flown = false;
         } catch (Throwable t) {
             broken = true;
             Main.warn("flight recorder could not roll its file over (" + t + ")");

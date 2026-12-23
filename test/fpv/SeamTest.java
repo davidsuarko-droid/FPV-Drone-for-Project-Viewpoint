@@ -573,7 +573,7 @@ public final class SeamTest {
             "getFileWriter", "getOnlinePlayers", "getPlayer", "getTexture", "getText", "getTimestampMs",
             "triggerEvent", "instanceof", "getPlayerHotbar", "getScriptManager",
             "getModInfoByID", "getActivatedMods",
-            "getGameTime", "getWorld", "instanceItem", "getRandomUUID", "sendRemoveItemFromContainer", "sendAddItemToContainer", "sendClothing", "syncVisuals", "isClient", "isServer", "isKeyDown", "getMouseX", "setMouseXY", "isMouseButtonDown", "getItemNameFromFullType", "reloadLuaFile", "addXp", "getSpecificPlayer", "getTextOrNull", "addVehicleDebug", "ipairs",
+            "getGameTime", "getWorld", "instanceItem", "getRandomUUID", "sendRemoveItemFromContainer", "sendAddItemToContainer", "sendClothing", "syncVisuals", "isClient", "getDebug", "isServer", "isKeyDown", "getMouseX", "setMouseXY", "isMouseButtonDown", "getItemNameFromFullType", "reloadLuaFile", "addXp", "getSpecificPlayer", "getTextOrNull", "addVehicleDebug", "ipairs",
             "getTextManager", "table", "math", "string", "HaloTextHelper",
             "pairs",
             "pcall", "print",

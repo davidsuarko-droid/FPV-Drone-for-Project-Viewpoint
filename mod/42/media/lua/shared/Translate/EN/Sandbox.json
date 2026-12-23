@@ -14,5 +14,7 @@
     "Sandbox_VFPVDrone_Rain_tooltip": "A drone soaked by rain now and then has a motor skip a beat, and that corner drops. Fly it under a roof to dry it out.",
     "Sandbox_VFPVDrone_Rain_Values_option1": "Realistic",
     "Sandbox_VFPVDrone_Rain_Values_option2": "Mild (rarer and softer)",
-    "Sandbox_VFPVDrone_Rain_Values_option3": "Off"
+    "Sandbox_VFPVDrone_Rain_Values_option3": "Off",
+    "Sandbox_VFPVDrone_Bench": "Test bench in F10",
+    "Sandbox_VFPVDrone_Bench_tooltip": "Give drones and parts, weather, marks to teleport to. These are cheats, for trying the mod and not for a straight game. On a server the admins always have it."
 }

@@ -8,3 +8,6 @@ option VFPVDrone.Battery
 
 option VFPVDrone.Rain
 {type = enum, numValues = 3, default = 1, page = VFPVDrone, translation = VFPVDrone_Rain, valueTranslation = VFPVDrone_Rain_Values,}
+
+option VFPVDrone.Bench
+{type = boolean, default = false, page = VFPVDrone, translation = VFPVDrone_Bench,}

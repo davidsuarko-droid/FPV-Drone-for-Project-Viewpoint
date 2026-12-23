@@ -14,5 +14,7 @@
     "Sandbox_VFPVDrone_Rain_tooltip": "У промокшего под дождём дрона иногда на миг глохнет мотор, и этот угол проседает. Сохнет, если полетать под крышей.",
     "Sandbox_VFPVDrone_Rain_Values_option1": "Реалистично",
     "Sandbox_VFPVDrone_Rain_Values_option2": "Слабо (реже и мягче)",
-    "Sandbox_VFPVDrone_Rain_Values_option3": "Выключено"
+    "Sandbox_VFPVDrone_Rain_Values_option3": "Выключено",
+    "Sandbox_VFPVDrone_Bench": "Стенд в F10",
+    "Sandbox_VFPVDrone_Bench_tooltip": "Выдать дроны и детали, погода, метки для телепорта. Это читы: проверить мод, а не играть по-честному. На сервере стенд всегда есть у админов."
 }

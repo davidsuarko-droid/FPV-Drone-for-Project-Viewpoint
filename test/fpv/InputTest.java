@@ -46,6 +46,7 @@ public final class InputTest {
         armCanBeBoundLikeAnythingElse();
         theBlackBoxRowMatchesItsHeader();
         thePayloadOnlyLogsWhenItChanges();
+        theLastFiveFlightsAreKept();
         swappingThePackChargesIt();
         puttingTheDroneAwayTakesTheFuseOff();
         theReleaseNeedsTheSafetyOff();
@@ -950,6 +951,34 @@ public final class InputTest {
             Drone.payload(0);
         } catch (java.io.IOException e) {
             throw new AssertionError("payload log: " + e);
+        } finally {
+            Recorder.enabled(false);
+        }
+    }
+
+    /** A file a flight, the last five and no more (DVD 23.12.2026), and a restart costs none. */
+    private static void theLastFiveFlightsAreKept() {
+        try {
+            java.nio.file.Path dir = java.nio.file.Files.createTempDirectory("fpv-five");
+            System.setProperty("user.home", dir.toString());
+            for (int i = 1; i <= 7; i++) {
+                Recorder.enabled(true);
+                Recorder.flight();
+                Recorder.row(1.0, new Quad(), i, 0, 0, 1.0, 0, "0,0,0,0", "flight" + i);
+                Recorder.enabled(false);
+                Recorder.enabled(true);             // the game started again, and nobody flew
+                Recorder.enabled(false);
+            }
+            StringBuilder kept = new StringBuilder();
+            for (String n : new String[] { "", "-1", "-2", "-3", "-4", "-5" }) {
+                java.nio.file.Path f = dir.resolve("Zomboid/fpv-flight" + n + ".csv");
+                if (!java.nio.file.Files.exists(f)) { kept.append('-'); continue; }
+                for (String l : java.nio.file.Files.readAllLines(f))
+                    if (l.startsWith("S,")) kept.append(l.charAt(l.length() - 1));
+            }
+            check("the last five flights are kept, a file each, newest first: " + kept, kept.toString().equals("76543-"));
+        } catch (java.io.IOException e) {
+            throw new AssertionError("five flights: " + e);
         } finally {
             Recorder.enabled(false);
         }

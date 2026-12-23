@@ -369,8 +369,6 @@
     "UI_VFPV_GiveBag": "in the bag",
     "UI_VFPV_GiveFloor": "on the floor",
     "UI_VFPV_GiveDone": "%1 - %2",
-    "UI_VFPV_OptBench": "Developer bench in F10",
-    "UI_VFPV_OptBenchTip": "Give drones and parts, weather, marks to teleport to. These are cheats: for trying the mod, not for a straight game. On a server only admins have the bench.",
     "UI_VFPV_GiveBuild": "BUILD: %1 · click a part to take it",
     "UI_VFPV_GiveKit": "the whole kit",
     "UI_VFPV_GiveRaw": "looted",
