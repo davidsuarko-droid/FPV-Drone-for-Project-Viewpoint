@@ -44,6 +44,7 @@ local lying                 -- { id, x, y, z } of the one Java says is lying som
 local placedAt              -- the parkedAt() that item was put down for
 local seen = false          -- whether it has been seen lying: until it has, not seeing it says nothing
 local wasOut = false
+local notedAt = 0           -- when what lies connected was last written down
 local lastId                -- the one flown last, which is the one flown next if it is there
 local stale                 -- { id, x, y, z } to be taken away when that square is there again
 --- On a server: the item as it was landed. The server puts its own copy down (VFPV_Thing_Server.lua),
@@ -72,6 +73,22 @@ local function flat(md)
         if type(v) ~= "table" then copy[k] = v end
     end
     return copy
+end
+
+--- What it is besides its modData, for making it again when the item itself is out of reach.
+local function whatIs(item)
+    return { type = item:getFullType(), cond = item.getCondition and item:getCondition() or nil,
+             name = item.isCustomName and item:isCustomName() and item:getName() or nil }
+end
+
+--- And made again: the same drone, not a new 5" with its number (23.12.2026: a Tablas in the air
+--- when the game was closed was a Bleatley in the bag).
+local function again(is, md)
+    local item = instanceItem(is and is.type or TYPE)
+    for k, v in pairs(md or {}) do item:getModData()[k] = v end
+    if is and is.cond and item.setCondition then item:setCondition(is.cond) end
+    if is and is.name and item.setName then item:setName(is.name) item:setCustomName(true) end
+    return item
 end
 
 --- The drones lying on a square, however they came to be there.
@@ -116,11 +133,11 @@ end
 local function remember()
     local md = store()
     if air then
-        md.fpvAir = flat(air:getModData())
+        md.fpvAir, md.fpvAirIs = flat(air:getModData()), whatIs(air)
     else
-        md.fpvAir = nil
+        md.fpvAir, md.fpvAirIs = nil, nil
     end
-    md.fpvLies = lying and { id = lying.id, state = lying.state } or nil
+    md.fpvLies = lying and { id = lying.id, state = lying.state, is = lying.is, md = lying.md } or nil
     md.fpvStale = stale
     md.fpvLast = lastId
 end
@@ -149,8 +166,11 @@ local function putDown(at)
     -- Not loaded. Said nothing and tried again next tick: it usually arrives a moment later.
     if not sq then return false end
     -- The bench's own has no item until it lies somewhere.
-    local item = air or instanceItem(TYPE)
-    if not air and stale then item:getModData().fpvId = stale.id end
+    local item = air or again(stale and stale.is, stale and stale.md)
+    if not air and stale then
+        item:getModData().fpvId = stale.id
+        stale.landed = true             -- it is here now, and what is still there is to go
+    end
     local id = idOf(item)
     local state = VFPVDroneJ.state()
     item:getModData().fpvState = state
@@ -184,7 +204,8 @@ local function putDown(at)
         item:setWorldYRotation(n[7] or 0)
     end
     air = nil
-    lying = { id = id, x = math.floor(x), y = math.floor(y), z = level, state = state }
+    lying = { id = id, x = math.floor(x), y = math.floor(y), z = level, state = state,
+              is = whatIs(item), md = flat(item:getModData()) }
     lastId, placedAt, seen = id, at, false
     remember()
     print("[FPVDrone] parked at " .. at .. " as " .. id)
@@ -220,7 +241,9 @@ function VFPVDrone.syncParked()
     elseif wasOut and not out and at == "" then
         if air then print("[FPVDrone] there is no drone any more: " .. idOf(air)) end
         if air and isClient() then sendClientCommand(MODULE, "lost", {}) end
-        air, stale = nil, nil
+        air = nil
+        -- Sent up from an unloaded square and lost: what is still lying there goes when it loads.
+        if stale then stale.landed = true end
         remember()
     end
     wasOut = out
@@ -242,6 +265,13 @@ function VFPVDrone.syncParked()
         -- The server's copy, come over the wire: the model on an item is not sent with it.
         if not seen and isClient() then VFPVDrone.dress(obj:getItem()) end
         seen = true
+        -- As it is now, once a second: repaired, painted or taped here, it is that when it is
+        -- next sent up from where its square is not loaded.
+        if getTimestampMs() - notedAt > 1000 then
+            notedAt = getTimestampMs()
+            lying.is, lying.md = whatIs(obj:getItem()), flat(obj:getItem():getModData())
+            remember()
+        end
     elseif seen then
         print("[FPVDrone] picked up: the drone is with somebody now")
         lying, placedAt, seen = nil, nil, false
@@ -501,7 +531,8 @@ local function attach(obj, sq)
     local item = obj:getItem()
     local id = idOf(item)
     VFPVDroneJ.lieHere(item:getModData().fpvState or "", obj:getWorldPosX(), obj:getWorldPosY(), sq:getZ())
-    lying = { id = id, x = sq:getX(), y = sq:getY(), z = sq:getZ(), state = item:getModData().fpvState }
+    lying = { id = id, x = sq:getX(), y = sq:getY(), z = sq:getZ(), state = item:getModData().fpvState,
+              is = whatIs(item), md = flat(item:getModData()) }
     lastId, placedAt, seen = id, VFPVDroneJ.parkedAt(), true
     remember()
 end
@@ -532,8 +563,16 @@ function VFPVDrone.sendUp(p, yaw, how)
         -- The one lying connected goes up as what it is: its build, its model, its sound. It
         -- used to keep whatever was flown before - a Tablas came back as a 5" (DVD 28.11.2026).
         local obj = lying and lyingOn(getCell():getGridSquare(lying.x, lying.y, lying.z), lying.id)
-        if obj and noPack(p, obj:getItem()) then return end
-        if obj then become(obj:getItem()) hangFrom(obj:getItem()) end
+        -- Far off its square is not loaded: what was written down of it says what it is.
+        local item = obj and obj:getItem() or lying and lying.is and again(lying.is, lying.md)
+        if item and noPack(p, item) then return end
+        if item then
+            -- Another build is another pack to Java, a full one: what this one has left is put back.
+            local left = VFPVDroneJ.state()
+            become(item)
+            VFPVDroneJ.lieAt(left)
+            hangFrom(item)
+        end
         VFPVDroneJ.resume()
         return
     end
@@ -841,20 +880,22 @@ function VFPVDrone.wake()
         md.fpvAir = nil
     elseif md.fpvAir then
         -- The game was left in the middle of a flight, and the item was in nobody's container.
-        local item = instanceItem(TYPE)
-        for k, v in pairs(md.fpvAir) do item:getModData()[k] = v end
+        local item = again(md.fpvAirIs, md.fpvAir)
+        VFPVDrone.dress(item)
         p:getInventory():AddItem(item)
         print("[FPVDrone] the drone that was in the air is in the bag: " .. idOf(item))
-        md.fpvAir = nil
+        md.fpvAir, md.fpvAirIs = nil, nil
     end
+    -- Closed in mid-flight, before its square was ever loaded: it is still lying there, let it lie.
     stale = md.fpvStale
+    if stale and not stale.landed and not md.fpvLies then stale = nil end
     lastId = md.fpvLast or lastId
     if md.fpvLies and md.fpvLies.state then
         VFPVDroneJ.lieAt(md.fpvLies.state)
         local at = VFPVDroneJ.parkedAt() or ""
         local x, y, z = string.match(at, "^([%d%.%-]+),([%d%.%-]+),([%d%.%-]+)")
         if x then
-            lying = { id = md.fpvLies.id, state = md.fpvLies.state, x = math.floor(tonumber(x)),
+            lying = { id = md.fpvLies.id, state = md.fpvLies.state, is = md.fpvLies.is, md = md.fpvLies.md, x = math.floor(tonumber(x)),
                       y = math.floor(tonumber(y)), z = math.floor(tonumber(z)) }
             lastId = lying.id
             print("[FPVDrone] the drone lies where it was left: " .. at)

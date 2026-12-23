@@ -537,6 +537,8 @@ public final class Drone {
         Overlay.detach();
         Airframe.detach();
         Blast.detach();
+        if (viewLock != null) { viewLock.close(); viewLock = null; }
+        restoreFrames = 0;
         ctx = null;
     }
 
@@ -1753,7 +1755,10 @@ public final class Drone {
     public static synchronized void carry(String state) {
         if (flying) return;
         parked = false;
-        carried = recall(state);
+        // One that has never flown starts from nothing used up, and is kept from here on like any
+        // other: launched as a fresh one, it threw away the half pack just plugged into it.
+        if (!recall(state)) quad.reset(0, 0, 0, 0);
+        carried = true;
     }
 
     /** It lies where it was left. */
@@ -1937,6 +1942,40 @@ public final class Drone {
         leaving = false;
         wrecked = false;
         selfArming = false;
+        wakeView();
+    }
+
+    private static long frameAt = System.nanoTime() - 10_000_000_000L;
+    private static int blindTicks;
+
+    /**
+     * Viewpoint's 3D view on, if it is off. With it off Viewpoint sends no frames, and everything
+     * here happens on a frame: the drone left the bag and was nowhere (Literally Shotai,
+     * 19.12.2026). Asking for a view switches it on, and letting go of it switches it off again.
+     */
+    private static void wakeView() {
+        blindTicks = 0;
+        if (ctx == null || viewLock != null || System.nanoTime() - frameAt < 500_000_000L) return;
+        try {
+            viewLock = ctx.camera().view().request(ViewMode.FIRST_PERSON);
+            modeBefore = ViewMode.ISOMETRIC;
+            restoreFrames = 0;
+            Main.info("view: the 3D view was off, asked for");
+        } catch (Throwable t) { Main.warn("view: the 3D view is off and would not come on (" + t + ")"); }
+    }
+
+    /** Two seconds of ticks in the air with not one frame: Viewpoint cannot show it. */
+    static final int BLIND_TICKS = 120;
+
+    /**
+     * Asked once a game tick. Counted in ticks and not seconds, so that a long hitch, when neither
+     * comes, is not taken for it. The drone is put down where it is: nothing flies unseen.
+     */
+    static synchronized boolean blind() {
+        if (!flying || ++blindTicks < BLIND_TICKS) return false;
+        Main.warn("view: no frames from Viewpoint since take-off, the drone is put down");
+        land();
+        return true;
     }
 
     private static boolean leaving;
@@ -2186,6 +2225,9 @@ public final class Drone {
         if (viewLock != null && restoreFrames == 0) {
             ViewMode back = modeBefore == null ? ViewMode.ISOMETRIC : modeBefore;
             Main.info("view: the drone's camera let go, back to " + back);
+            // Back to no 3D view at all is letting go and nothing more: after that there are no
+            // frames to count the six on, and a hold never dropped kept the 3D view off for good.
+            if (back == ViewMode.ISOMETRIC) { viewLock.close(); viewLock = null; return; }
             try { viewLock.request(back); } catch (Throwable t) { Main.warn("view restore: " + t); }
             restoreFrames = 6;
         }
@@ -2204,6 +2246,8 @@ public final class Drone {
     private static ViewMode modeSeen;
 
     private static void onFrame(ViewState state) {
+        frameAt = System.nanoTime();
+        blindTicks = 0;
         try {
             CameraMotion.hold(seeing());
             CameraMotion.holdOverhead(viewLock != null);          // the goggles' view, not the overhead anchor

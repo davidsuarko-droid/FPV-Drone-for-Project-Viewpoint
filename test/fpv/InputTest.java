@@ -604,6 +604,20 @@ public final class InputTest {
                 Math.abs(Drone.packSoc() - 0.5) < 0.01
                 && Math.abs(Drone.quad.volts - Drone.quad.cells * Quad.restingCell(0.5)) < 1e-9);
         Drone.land();
+        // Plugged in before the first flight ever: the flight used to begin with a full one.
+        Drone.quad.wet = 0.7;
+        Drone.carry("");
+        check("a drone that has never flown is dry, whatever flew before it", Drone.quad.wet == 0);
+        Drone.packTo(0.5);
+        Drone.launch(100, 100, 0, 0);
+        check("a half pack put on a drone that has never flown goes up half, " + Drone.packSoc(),
+                Math.abs(Drone.packSoc() - 0.5) < 0.01);
+        Drone.land();
+        Drone.launch(100, 100, 0, 0);
+        int ticks = 1;
+        while (!Drone.blind() && ticks < 1000) ticks++;
+        check("two seconds in the air with no frame from Viewpoint and it is put down, " + ticks,
+                ticks == Drone.BLIND_TICKS && !Drone.flying() && !Drone.parkedAt().isEmpty() && !Drone.blind());
         Drone.launch(100, 100, 0, 0);
         double slow = 0, fast = 0;
         for (int i = 0; i < 30; i++) slow = Drone.mouseTurn(1, 1 / 60.0);

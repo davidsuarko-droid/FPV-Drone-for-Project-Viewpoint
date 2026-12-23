@@ -35,8 +35,8 @@
 --- flight, at the start and at the end, with your hands free and nothing chasing you. The
 --- switches are the scarce thing: the smaller radios have four.
 local BINDS = {
-    -- X: it is what a quad looks like from above, and on foot the game has nothing on it (only
-    -- racking a gun that is in the hands). F8 was too far from WASD (DVD 28.11.2026).
+    -- X: it is what a quad looks like from above. The game racks a gun with it, so with one in
+    -- the hands it is the gun's: see handsWanted. F8 was too far from WASD (DVD 28.11.2026).
     { id = "FPV Drone Out",    key = Keyboard.KEY_X },
     { id = "FPV Arm",          key = Keyboard.KEY_F9 },
     { id = "FPV Flight Mode",  key = Keyboard.KEY_F7 },
@@ -46,9 +46,12 @@ local BINDS = {
     -- On nothing. F6 is the game's fastest speed and other mods' menus, and a charge hung by
     -- somebody reaching for either is not worth a default.
     { id = "FPV Payload",      key = 0 },
-    { id = "FPV Drop",         key = Keyboard.KEY_F5 },
-    { id = "FPV Target",       key = Keyboard.KEY_F4 },
-    { id = "FPV Collisions",   key = Keyboard.KEY_F3 },
+    -- They were F5, F4 and F3, which are the game's own time speeds: a load let go with F5 also
+    -- ran the world twenty times faster (23.12.2026). These two the game has nothing on.
+    { id = "FPV Drop",         key = Keyboard.KEY_PERIOD },
+    { id = "FPV Target",       key = Keyboard.KEY_COMMA },
+    -- On nothing: a debug view, and the bench has a tile for it.
+    { id = "FPV Collisions",   key = 0 },
     { id = "FPV Beeper",       key = 0 },
     { id = "FPV Setup",        key = Keyboard.KEY_F10 },
     -- Flying on the keyboard, the way a shooter is played: the character hears none of these
@@ -1213,6 +1216,38 @@ function VFPVDrone.nextPayload(now, inTheAir)
     return 0
 end
 
+--- Whether the take-off key means something else right now, so that the drone stays down.
+---
+--- X racks a gun, trots a horse (HorseMod) and calls off a throw (Advanced Throwables). A pilot
+--- who wanted a round in the chamber and got goggles over their eyes is a dead pilot (DVD
+--- 23.12.2026). Only while the key really is shared: moved elsewhere, it takes off gun or no gun.
+local gunTold = false
+local function handsWanted(p, key)
+    if not p then return false end
+    if p:isAiming() or p:getVariableBoolean("HorseRiding") then return true end
+    local gun = p:getPrimaryHandItem()
+    if not (gun and instanceof(gun, "HandWeapon") and gun:isRanged()) then return false end
+    local rack = 0
+    pcall(function() rack = getCore():getKey("Rack Firearm") end)
+    if rack ~= key then return false end
+    -- Once a session, and only to somebody dressed to fly: otherwise it is a line on every shot.
+    if not gunTold and VFPVWear and not VFPVWear.missing(p) then
+        gunTold = true
+        pcall(function() p:setHaloNote(getText("UI_VFPV_GunInHands"), 255, 200, 120, 400) end)
+    end
+    return true
+end
+
+--- And the other way about: X in the air lands, and must not leave a rack waiting for the hands
+--- to come free - it threw a good round out as the goggles came off.
+if ISReloadWeaponAction and ISReloadWeaponAction.canRack and not VFPVDrone.canRackWas then
+    VFPVDrone.canRackWas = ISReloadWeaponAction.canRack
+    function ISReloadWeaponAction.canRack(gun)
+        if VFPVDroneJ and VFPVDroneJ.ready() and VFPVDroneJ.flying() then return false end
+        return VFPVDrone.canRackWas(gun)
+    end
+end
+
 local function onKey(key)
     if not VFPVDroneJ then return end
 
@@ -1231,6 +1266,9 @@ local function onKey(key)
         return
     end
 
+    -- With the game's own menu up the keys are the menu's.
+    if MainScreen and MainScreen.instance and MainScreen.instance:getIsVisible() then return end
+
     -- Nothing below this line works without the addon, and until now the key simply did
     -- nothing - which is how a whole evening went on the pilot pressing F8 at a drone that was
     -- never there. Viewpoint keeps an addon switched off after its jar changes until it is
@@ -1240,24 +1278,24 @@ local function onKey(key)
     -- every one of them while walking about was the tester's first complaint (Literally Shotai,
     -- 19.12.2026). Only taking off says what is missing - goOut does.
     if not VFPVDroneJ.ready() then
-        if key == keyFor("FPV Drone Out", Keyboard.KEY_X) then VFPVDrone.goOut() end
+        if key == keyFor("FPV Drone Out", Keyboard.KEY_X) and not handsWanted(getPlayer(), key) then VFPVDrone.goOut() end
         return
     end
     if key == keyFor("FPV Drone Out", Keyboard.KEY_X) then
         if VFPVDroneJ.flying() then
             VFPVDroneJ.land()
-        else
+        elseif not handsWanted(getPlayer(), key) then
             VFPVDrone.goOut()
         end
     elseif key == keyFor("FPV Arm", Keyboard.KEY_F9) then
         VFPVDroneJ.arm(T.armed ~= 1)
-    elseif key == keyFor("FPV Collisions", Keyboard.KEY_F3) then
+    elseif key == keyFor("FPV Collisions", 0) then
         print("[FPVDrone] collision view: " .. tostring(VFPVDebug.toggleHitboxes()))
-    elseif key == keyFor("FPV Target", Keyboard.KEY_F4) then
+    elseif key == keyFor("FPV Target", Keyboard.KEY_COMMA) then
         VFPVDroneJ.target()
     elseif key == keyFor("FPV Fire", 0) and VFPVDroneJ.keyboardMode() then
         VFPVDroneJ.fire()
-    elseif key == keyFor("FPV Drop", Keyboard.KEY_F5) then
+    elseif key == keyFor("FPV Drop", Keyboard.KEY_PERIOD) then
         VFPVDroneJ.drop()
     elseif key == keyFor("FPV Beeper", 0) then
         VFPVDroneJ.beep()
@@ -2379,8 +2417,32 @@ local function cameraKeys()
     if tilt ~= 0 or fov ~= 0 then VFPVDroneJ.tweakCamera(tilt, fov) end
 end
 
+--- Flying on the keyboard, WASD is the drone's and not the character's (DVD 27.11.2026: the
+--- character walked off while the drone was flown). fpvaddon.Hands meant to do this and is not
+--- reached in this build of the game; the game's own "do not move" is. Space, Ctrl and the left
+--- button are the drone's as well, and are the game's shove, aim and shot.
+local function holdStill(p, hold)
+    if p and hold ~= (VFPVDrone.heldStill or false) then
+        pcall(function() p:setBlockMovement(hold) p:setIgnoreMovement(hold) end)
+        pcall(function() p:setIgnoreAimingInput(hold) p:setAuthorizeMeleeAction(not hold) end)
+        VFPVDrone.heldStill = hold
+        -- And the way it faced: the mouse is the drone's now, and turned the character as well
+        -- (DVD 28.11.2026: it leaned off at an angle while the drone was steered).
+        VFPVDrone.facing = nil
+        if hold then pcall(function() local f = p:getForwardDirection() VFPVDrone.facing = { f:getX(), f:getY() } end) end
+    end
+    if p and hold and VFPVDrone.facing then
+        pcall(function() p:setForwardDirection(VFPVDrone.facing[1], VFPVDrone.facing[2]) end)
+    end
+end
+
 local function onTick()
-    if not VFPVDroneJ or not VFPVDroneJ.ready() then return end
+    if not VFPVDroneJ then return end
+    if not VFPVDroneJ.ready() then
+        -- The addon switched off in mid-flight: the character is let go, or it never walks again.
+        holdStill(getPlayer(), false)
+        return
+    end
 
     saveCalibrationIfFresh()
     pcall(soundTick, VFPVDroneJ.flying())   -- a sound that will not play must not stop the OSD
@@ -2391,27 +2453,16 @@ local function onTick()
     if p then VFPVDroneJ.pilot(p:getX(), p:getY(), p:getZ(), playerYawDegrees(p)) end
 
     if VFPVDroneJ.takeAsked() == true and not VFPVDroneJ.flying() then VFPVDrone.goOut() end
+    if p and VFPVDroneJ.blind and VFPVDroneJ.blind() == true then
+        pcall(function() p:setHaloNote(getText("UI_VFPV_NoView"), 255, 200, 120, 600) end)
+    end
 
     -- The drone lying on the floor, whoever put it there - a key, a switch on the transmitter,
     -- or the bench. One place, so the two paths cannot drift apart again.
     pcall(VFPVDrone.syncParked)
     pcall(VFPVDrone.dressNear, getTimestampMs())
 
-    -- Flying on the keyboard, WASD is the drone's and not the character's (DVD 27.11.2026: the
-    -- character walked off while the drone was flown). fpvaddon.Hands meant to do this and is not
-    -- reached in this build of the game; the game's own "do not move" is.
-    local hold = VFPVDroneJ.flying() and VFPVDroneJ.keyboardMode()
-    if p and hold ~= (VFPVDrone.heldStill or false) then
-        pcall(function() p:setBlockMovement(hold) p:setIgnoreMovement(hold) end)
-        VFPVDrone.heldStill = hold
-        -- And the way it faced: the mouse is the drone's now, and turned the character as well
-        -- (DVD 28.11.2026: it leaned off at an angle while the drone was steered).
-        VFPVDrone.facing = nil
-        if hold then pcall(function() local f = p:getForwardDirection() VFPVDrone.facing = { f:getX(), f:getY() } end) end
-    end
-    if p and hold and VFPVDrone.facing then
-        pcall(function() p:setForwardDirection(VFPVDrone.facing[1], VFPVDrone.facing[2]) end)
-    end
+    holdStill(p, VFPVDroneJ.flying() and VFPVDroneJ.keyboardMode())
 
     radioTick = radioTick + 1
     if p and radioTick >= 60 and VFPVDrone.radioTip then

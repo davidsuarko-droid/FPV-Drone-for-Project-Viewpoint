@@ -849,7 +849,7 @@ public final class LuaSmokeTest {
                 "  it.setWorldItem = function() end it.getAttachedSlot = function() return -1 end",
                 "  it.getContainer = function() for _, v in ipairs(bag) do if v == it then return { DoRemoveItem = function(_, x) without(bag, x) end } end end end",
                 "  return it end",
-                "instanceItem = function() return newItem() end",
+                "instanceItem = function(kind) return newItem(kind) end",
                 "local function square(x, y, z) local k = x .. ',' .. y .. ',' .. z squares[k] = squares[k] or { on = {},",
                 "  getX = function() return x end, getY = function() return y end, getZ = function() return z end,",
                 "  getWorldObjects = function(s) return list(s.on) end, removeWorldObject = function(s, o) without(s.on, o) end, transmitRemoveItemFromSquare = function() end,",
@@ -950,6 +950,19 @@ public final class LuaSmokeTest {
                 "VFPVDrone.goOut() tick() p.getPrimaryHandItem = function() return nil end p.isPrimaryHandItem = function() return false end",
                 "ok('but one in the hand goes before it', fly and #bag == 1 and bag[1] == b2)",
                 "fly = false at = '' tick() bag = {}",
+                // the game closed on a Tablas in the air: a Tablas in the bag, worn as it was (23.12.2026)
+                "local tab = newItem('Base.VFPVTablas') tab.getCondition = function() return 40 end bag = { tab } VFPVDrone.sendUp(p, 0) tick()",
+                "ok('what it is goes with it', kept.fpvAirIs and kept.fpvAirIs.type == 'Base.VFPVTablas' and kept.fpvAirIs.cond == 40)",
+                "VFPVDrone.wake() ok('a Tablas comes back a Tablas', #bag == 1 and bag[1]:getFullType() == 'Base.VFPVTablas' and not kept.fpvAirIs)",
+                // connected to on a square no longer loaded: it goes up, and lands, as what it is
+                "bag = {} at = '' tick() local far = newItem('Base.VFPVTablas') square(51, 52, 0):AddWorldInventoryItem(far, 0.5, 0.5)",
+                "VFPVDrone.connect(far, square(51, 52, 0).on[1], square(51, 52, 0)) tick() gone['51,52'] = true",
+                "VFPVDrone.flownAs, built = 'UI_VFPV_BuildStock', nil local before = onFloor() VFPVDrone.sendUp(p, 0) tick()",
+                "ok('far off it goes up as the whoop it is', fly and built == 'UI_VFPV_BuildWhoop')",
+                "local keptMid = kept.fpvStale and not kept.fpvStale.landed fly = false at = '60.5,60.5,0,0,0,0,0,0' tick()",
+                "ok('and lands as one', keptMid and square(60, 60, 0).on[1]:getItem():getFullType() == 'Base.VFPVTablas' and square(60, 60, 0).on[1]:getItem():getModData().fpvId == far:getModData().fpvId)",
+                "gone = {} tick() ok('with none left where it lay', onFloor() == before)",
+                "square(60, 60, 0).on = {} tick() at = '' tick() bag = {}",
                 // named for what hangs under it, and plain again without (DVD 27.11.2026)
                 "local named = newItem() bag = { named } VFPVDrone.sendUp(p, 0) tick() J.loadKind = function() return 4 end",
                 "fly = false at = '40.5,40.5,0,0,0,0,0,0' tick() ok('landed with a Molotov it is named for it', named.name ~= nil and named.name ~= 'name of Base.VFPVBleatley' and named.custom == true)",
@@ -1657,6 +1670,36 @@ public final class LuaSmokeTest {
           + "__hiddenUp = up", "hiddenKey");
         check("Space flies the drone up even when another mod hides it from the game",
                 is("__hiddenUp", 1));
+
+        // X is the game's too: it racks the gun in the hands (DVD 23.12.2026).
+        run("local p, wasP, core, inst = getPlayer(), getPlayer, getCore, instanceof\n"
+          + "local hand, aims, horse, went, landed, rack = nil, false, false, 0, 0, Keyboard.KEY_X\n"
+          + "local me = setmetatable({ getPrimaryHandItem = function() return hand end, isAiming = function() return aims end,\n"
+          + "  getVariableBoolean = function(_, n) return n == 'HorseRiding' and horse end, setHaloNote = function(_, t) __gunSaid = t end }, { __index = p })\n"
+          + "getPlayer = function() return me end instanceof = function(o, c) return o.class == c end\n"
+          + "getCore = function() local c = core() local k = c.getKey c.getKey = function(s, id) if id == 'Rack Firearm' then return rack end return k(s, id) end return c end\n"
+          + "local out, land, flew, ready, miss = VFPVDrone.goOut, VFPVDroneJ.land, __flying, VFPVDroneJ.ready, VFPVWear.missing\n"
+          + "VFPVDrone.goOut = function() went = went + 1 end VFPVDroneJ.land = function() landed = landed + 1 end VFPVWear.missing = function() return nil end\n"
+          + "__flying = false local x = VFPVHook.fn['VFPV_OSD.OnKeyPressed'] local r = {}\n"
+          + "local function press() local n = went x(Keyboard.KEY_X) r[#r + 1] = went > n and 'up' or '-' end\n"
+          + "press() hand = { class = 'HandWeapon', isRanged = function() return true end } press() rack = 0 press() rack = Keyboard.KEY_X\n"
+          + "hand = { class = 'HandWeapon', isRanged = function() return false end } press() hand = nil aims = true press() aims = false horse = true press() horse = false\n"
+          + "MainScreen = { instance = { getIsVisible = function() return true end } } press() MainScreen = nil press()\n"
+          + "hand = { class = 'HandWeapon', isRanged = function() return true end } __flying = true press()\n"
+          + "__xkey = table.concat(r, ' ') .. ' ' .. landed\n"
+          + "VFPVDrone.goOut, VFPVDroneJ.land, __flying, VFPVDroneJ.ready, VFPVWear.missing = out, land, flew, ready, miss\n"
+          + "getPlayer, getCore, instanceof = wasP, core, inst\n", "xKey");
+        check("no key of the drone's is one of the game's time speeds, F2 to F6",
+                !java.util.regex.Pattern.compile("KEY_F[2-6]\\b").matcher(Files.readString(
+                        root.resolve("mod/42/media/lua/client/VFPV_OSD.lua"), StandardCharsets.UTF_8)).find());
+        check("X takes off with free hands, a rebound rack or a bat; not with a gun, aiming, riding or in the menu; in the air it lands: "
+                + rawget.invoke(env, "__xkey"), "up - up up - - - up - 1".equals(String.valueOf(rawget.invoke(env, "__xkey"))));
+        check("a pilot dressed to fly is told once that X is the gun's", "UI_VFPV_GunInHands".equals(rawget.invoke(env, "__gunSaid")));
+        // The addon switched off in mid-flight must not leave the character rooted (23.12.2026).
+        run("local p, ready, flew, mode = getPlayer(), VFPVDroneJ.ready, __flying, VFPVDroneJ.keyboardMode\n"
+          + "VFPVDrone.heldStill = true p.blocked = true VFPVDroneJ.ready = function() return false end\n"
+          + "VFPVHook.fn['VFPV_OSD.OnTick']() __rooted = p.blocked and 1 or 0 VFPVDroneJ.ready = ready", "rooted");
+        check("with the addon gone in mid-flight the character walks again", is("__rooted", 0));
 
         // Last, because it puts a pretend crafting game in the globals (DVD 02.12.2026).
         run(Files.readString(root.resolve("test").resolve("fpv").resolve("selftest-check.lua"), StandardCharsets.UTF_8), "selftest-check");

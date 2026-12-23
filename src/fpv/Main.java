@@ -34,10 +34,10 @@ public final class Main {
      * and a version that lies is worse than no version at all.
      */
     /** Series and build count, written here by build.ps1. Do not edit by hand. */
-    public static final String VERSION = "0.6.473";
+    public static final String VERSION = "0.6.474";
 
     /** The commit it was built from, with a + if the working copy had changes. */
-    public static final String BUILD = "2795350";
+    public static final String BUILD = "b93bac1+";
     private static boolean attached;
 
     public static void main(String[] args) {
@@ -214,6 +214,11 @@ public final class Main {
     /** Take control of the drone lying in the world, from where it lies and as it is. */
     public static void resume() {
         try { if (attached) Drone.resume(); } catch (Throwable t) { error("resume", t); }
+    }
+
+    /** Whether the flight had to be called off because Viewpoint shows nothing. Once a tick. */
+    public static Boolean blind() {
+        try { return attached && Drone.blind(); } catch (Throwable t) { error("blind", t); return false; }
     }
 
     public static void land() {

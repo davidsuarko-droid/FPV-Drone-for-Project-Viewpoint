@@ -273,6 +273,8 @@ local player = {
     getWornItems = function() return { size = function() return 0 end } end,
     setBlockMovement = function(self, on) self.blocked = on end,
     setIgnoreMovement = function(self, on) self.ignored = on end,
+    setIgnoreAimingInput = function(self, on) self.noAim = on end,
+    setAuthorizeMeleeAction = function(self, on) self.shoves = on end,
     setGhostMode = function(self, on) self.ghost = on end,
     getEmitter = function() return nil end,
     getUsername = function() return "tester" end,
