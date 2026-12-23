@@ -89,7 +89,8 @@ function VFPVNetServer.command(module, command, player, args, now)
 
     -- A blast, a dropped thing or an alarm, and a Beeper starting (VFPV_Boom.lua): what it does to
     -- the world is done here, where it stays done, and the others near are shown it. Only near
-    -- the pilot or where their drone just was, not as often as asked, and only kinds there are.
+    -- the pilot or where their drone just was, not as often as asked, only kinds there are, and only
+    -- a charge the server saw taped to their drone.
     if command == "boom" or command == "beep" then
         local k = args.kind
         if command == "boom" and not (number(k) and k == math.floor(k) and VFPVBoom
@@ -101,6 +102,7 @@ function VFPVNetServer.command(module, command, player, args, now)
             reach = math.min(reach, math.max(math.abs(where.x - args.x), math.abs(where.y - args.y)))
         end
         if reach > BOOM_REACH then return end
+        if command == "boom" and not VFPVThingServer.spend(player, k) then return end
         boomed[owner] = now
         if command == "boom" then VFPVBoom.world(args.x, args.y, args.z, k, player) end
         local out = { owner = owner, x = args.x, y = args.y, z = args.z, kind = k }

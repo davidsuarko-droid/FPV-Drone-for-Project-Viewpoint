@@ -116,6 +116,30 @@ local function onFloor(sq, id, kind)
     return none
 end
 
+--- The charge a client says went off or was dropped, against what the server itself has seen taped to
+--- that pilot's drone (DVD 23.12.2026): the one in the air, the one just lost, the one put down last.
+--- Spent once. An alarm ringing does nothing to the world and is not asked about. The bench sends
+--- drones up with charges that were never items: whoever has the bench on a server may.
+VFPVThingServer.gone = VFPVThingServer.gone or {}
+function VFPVThingServer.spend(player, number)
+    local kind = VFPVBoom.KINDS[number]
+    if kind and kind.ring then return true end
+    if not kind then number = number - 100 end
+    local b, owner = VFPVThingServer.book(), player:getUsername()
+    local landed = b.landed[owner]
+    for _, d in pairs({ b.air[owner] or false, VFPVThingServer.gone[owner] or false, landed and landed.d or false }) do
+        if d and d.md and d.md.fpvCharge == number then
+            d.md.fpvCharge = 0
+            -- Lying with it still on: the thing on the floor has not got it any more either.
+            local obj = landed and d == landed.d and onFloor(getCell():getGridSquare(landed.x, landed.y, landed.z), d.id)
+            if obj then obj:getItem():getModData().fpvCharge = 0 end
+            return true
+        end
+    end
+    local ok, admin = pcall(function() return player:getRole():hasCapability(Capability.TeleportToCoordinates) end)
+    return ok and admin == true
+end
+
 --- The drone a player asks about: in their things by the game's number, or on a floor in reach.
 local function droneOf(player, a)
     if number(a.iid) then
@@ -289,6 +313,11 @@ function VFPVThingServer.command(command, player, args)
         local d = { id = id, type = was.type, md = VFPVThingServer.flat(args.md), cond = cond,
                     name = type(args.name) == "string" and #args.name < 128 and args.name or nil }
         d.md.fpvPilot = owner
+        -- What hangs on it is what the server saw taped on, or nothing: not a bomb out of thin air.
+        -- Let go of and still falling, it is remembered for when it goes off.
+        local had = was.md and was.md.fpvCharge or 0
+        if (d.md.fpvCharge or 0) ~= had then d.md.fpvCharge = 0 end
+        VFPVThingServer.gone[owner] = d.md.fpvCharge ~= had and was or nil
         local x, y, z = math.floor(args.x), math.floor(args.y), math.floor(args.z)
         b.air[owner] = nil
         b.landed[owner] = { d = d, x = x, y = y, z = z }
@@ -303,6 +332,7 @@ function VFPVThingServer.command(command, player, args)
         if id == was.id and type(args.md) == "table" then
             d = { id = was.id, type = was.type, md = VFPVThingServer.flat(args.md), cond = was.cond, name = was.name }
             d.md.fpvPilot = owner
+            if (d.md.fpvCharge or 0) ~= (was.md.fpvCharge or 0) then d.md.fpvCharge = 0 end
         end
         b.air[owner] = nil
         local item = make(d)
@@ -311,6 +341,7 @@ function VFPVThingServer.command(command, player, args)
         sendAddItemToContainer(player:getInventory(), item)
 
     elseif command == "lost" then
+        VFPVThingServer.gone[owner] = b.air[owner]      -- the blast that took it may be told of after
         b.air[owner] = nil
 
     elseif command == "pack" or command == "tape" or command == "repair" or command == "paint"

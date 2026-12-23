@@ -797,7 +797,7 @@ public final class LuaSmokeTest {
                 + "if __relay == 0 then print('relay:', near, far, none, stamped, once, fast, changed, junk, tooFar, fromDrone, notBack, echo, n('B'), n('C'), n('E')) end "
                 + "", "relay");
         // Booms on the server: done to the world there, shown to the others near, and only real ones.
-        run("local S, A = VFPVNetServer, getOnlinePlayers():get(0) local was = VFPVBoom.world local did = {} "
+        run("local S, A = VFPVNetServer, getOnlinePlayers():get(0) local was = VFPVBoom.world local did = {} local ts, has = VFPVThingServer, true VFPVThingServer = { spend = function() return has end } "
                 + "VFPVBoom.world = function(x, y, z, k, who) did[#did + 1] = { k, who } end __got = {} "
                 + "local function n(who) return #(__got[who] or {}) end "
                 + "S.command('VFPVDrone', 'boom', A, { x = 25, y = 0, z = 0, kind = 1 }, 5000) "
@@ -807,7 +807,8 @@ public final class LuaSmokeTest {
                 + "S.command('VFPVDrone', 'boom', A, { x = 300, y = 0, z = 0, kind = 1 }, 5700) local farOff = #did == 1 "
                 + "S.command('VFPVDrone', 'boom', A, { x = 25, y = 0, z = 0, kind = 107 }, 6000) local dropped = #did == 2 and did[2][1] == 107 "
                 + "S.command('VFPVDrone', 'beep', A, { x = 25, y = 0, z = 0 }, 6300) local beep = #did == 2 and n('B') == 3 "
-                + "VFPVBoom.world = was "
+                + "has = false S.command('VFPVDrone', 'boom', A, { x = 25, y = 0, z = 0, kind = 1 }, 6600) done = done and #did == 2 "
+                + "VFPVBoom.world, VFPVThingServer = was, ts "
                 + "__srvBoom = (done and paced and noKind and farOff and dropped and beep) and 1 or 0 "
                 + "if __srvBoom == 0 then print('srvBoom:', done, paced, noKind, farOff, dropped, beep, #did, n('B')) end "
                 + "getOnlinePlayers, sendServerCommand = nil, nil", "server boom");
@@ -1182,6 +1183,19 @@ public final class LuaSmokeTest {
                 "fl:start() T = 40000 fl:perform() ok('then it is the pilot own, and they are told', fb:getModData().fpvPilot == 'pilot' and #heard > h0)",
                 "VFPVDrone.sendUp(p, 0) tick() ok('and it flies', fly and B.air.pilot and B.air.pilot.id == 'f1') fly = false at = '' tick()",
                 "getTimestampMs, p.setHaloNote = tsWas, haloWas",
+                // a boom needs a charge the server saw taped on, and spends it (23.12.2026)
+                "local roleWas = p.getRole p.getRole = function() return { hasCapability = function() return false end } end",
+                "local function spend(k) onServer = true local r = VFPVThingServer.spend(p, k) onServer = false return r end",
+                "for _, sq in pairs(squares) do sq.on = {} end B.air, B.landed, B.waiting, VFPVThingServer.gone = {}, {}, {}, {}",
+                "local k = newItem() k:getModData().fpvId = 'k1' bag = { k } ok('no bomb, no boom', not spend(1))",
+                "local function up(c) k:getModData().fpvCharge = c bag = { k } onServer = true VFPVThingServer.command('up', p, { id = 'k1', iid = k:getID() }) onServer = false end",
+                "up(1) ok('the bomb it went up with goes off, once, and no other kind', not spend(2) and spend(1) and not spend(1))",
+                "up(1) onServer = true VFPVThingServer.command('lost', p, {}) onServer = false ok('told of after the drone is gone, too', spend(1) and not spend(1))",
+                "local function land(c) onServer = true VFPVThingServer.command('land', p, { id = 'k1', type = k:getFullType(), x = 10.5, y = 12.5, z = 0, fx = 0, fy = 0, fz = 0, rx = 0, ry = 0, rz = 0, md = { fpvCharge = c } }) onServer = false return square(10, 12, 0).on[#square(10, 12, 0).on]:getItem() end",
+                "up(1) land(0) ok('let go of and landed before it fell: once', spend(1) and not spend(1))",
+                "square(10, 12, 0).on = {} up(1) local lies = land(1) ok('landed with it on and set off there: once, and off the drone', spend(1) and not spend(1) and lies:getModData().fpvCharge == 0)",
+                "up(0) ok('a landing does not bring a bomb it never had', land(1):getModData().fpvCharge == 0 and not spend(1))",
+                "up(7) ok('an alarm rings as long as it likes and is dropped once', spend(7) and spend(7) and spend(107) and not spend(107)) p.getRole = roleWas",
                 "sendAddItemToContainer = sendAddWas",
                 "sendServerCommand, getOnlinePlayers, ItemTag, addXp = sendWas, onlineWas, tagWas, xpWas",
                 "__mpThing = table.concat(R, ', ')",
