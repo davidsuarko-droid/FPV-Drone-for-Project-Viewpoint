@@ -4,7 +4,7 @@ A working document for the transmitter setup screen. There is no interface here 
 none: only the data it can be drawn from, and an honest list of what in the input path already
 works, what is broken and what does not exist at all.
 
-Verified by reading the code and running the tests on 2026-11-23, version 0.5.115 (commit 7343a6e).
+Verified by reading the code and running the tests on 2026-11-23, version 0.5.115 (commit dbc2cf7).
 The agent has no radio hardware: everything that requires a live transmitter is marked separately.
 
 ## 1. How the path works now

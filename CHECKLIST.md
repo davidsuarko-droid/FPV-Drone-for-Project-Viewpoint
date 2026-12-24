@@ -18,15 +18,15 @@ In the last column: `File#function` is what the build watches, «quotes» are a 
 | # | What should happen | In game | Watched by |
 |---|---|---|---|
 | F1 | Nice to fly: weight, response, inertia, like a 5" | 🔧 27.11: default rates as the maintainer has them — 700/700/600, centre 180, expo 0.40 (values saved on the page stay) | `Quad.java#sub` «holds height within 1.5 m» «full tilt still reaches» |
-| F2 | Sticks: right — right side down, forward — nose down; full stick gives its own rate | ✅ 23.11 `cf39ffd` | `Quad.java#rateFor` `Radio.java#axis` «right roll stick puts the right side down» «roll rate reaches the setting» |
-| F3 | Flips and rolls complete, the picture does not tear near the vertical | ✅ 23.11 `cf39ffd` | `Quad.java#updatePose` «crossing it, the view creeps round» |
-| F4 | Arm on a switch, one flick is one arming; switched off, the motors stop at once | ✅ 25.11 `d79115b` | `Drone.java#arm` `Drone.java#setArmed` `Drone.java#sticks` «no current the frame after a disarm» |
+| F2 | Sticks: right — right side down, forward — nose down; full stick gives its own rate | ✅ 23.11 `7de6b0c` | `Quad.java#rateFor` `Radio.java#axis` «right roll stick puts the right side down» «roll rate reaches the setting» |
+| F3 | Flips and rolls complete, the picture does not tear near the vertical | ✅ 23.11 `7de6b0c` | `Quad.java#updatePose` «crossing it, the view creeps round» |
+| F4 | Arm on a switch, one flick is one arming; switched off, the motors stop at once | ✅ 25.11 `212963f` | `Drone.java#arm` `Drone.java#setArmed` `Drone.java#sticks` «no current the frame after a disarm» |
 | F5 | Arm with the throttle down, half a second, if there is no switch | 🔧 | `Drone.java#armOnThrottleDown` |
 | F6 | Acro and angle modes on a switch (3D is taken off the settings page); angle levels itself | 🔧 08.12: the 5" has a weak tilt in angle (RadioMaster) — the limit 55° → 70° | `Drone.java#modeSwitch` «and levels off when the stick is let go» «a button never asks for 3D» |
-| F7 | Motors one by one: rolling right, the left pair works | ✅ 25.11 `d79115b` | `Quad.java#sub` «rolling right, the left pair works harder» |
+| F7 | Motors one by one: rolling right, the left pair works | ✅ 25.11 `212963f` | `Quad.java#sub` «rolling right, the left pair works harder» |
 | F8 | Wind pushes, its direction taken from the game; no wind indoors; in the server's sandbox "Wind on the drone": realistic (default), light, off | 🔧 09.12: by default 0.2 of the weather's (was 0.4), no more than 5 m/s; windScale slider in the settings; sandbox | `Drone.java#applyWind` `VFPV_OSD.lua#pushWind` «a drone left alone drifts with the wind» `VFPV_OSD.lua#serverRules` «the server's sandbox: no wind and a weak drain» |
-| F9 | Held up near the ground, shakes on a fast descent | 🔧 08.12: the shaking now comes from its own wash (VRS): a drop at zero throttle is clean, throttle on the way out of a dive — it shakes and sags, flying forward cures it; the jitter is finer and faster; ground lift goes by prop size (whoop — 5 cm) (was ✅ 27.11 `62fe9e3`) | «ground effect holds it up near the floor» «propwash shakes it on a fast drop» |
-| F10 | Tumble off the ground: one per touch, then you can take off | ✅ 27.11 `62fe9e3` | `Quad.java#strike` `Quad.java#touch` `Quad.java#settle` «and half a second later the sticks have it again» |
+| F9 | Held up near the ground, shakes on a fast descent | 🔧 08.12: the shaking now comes from its own wash (VRS): a drop at zero throttle is clean, throttle on the way out of a dive — it shakes and sags, flying forward cures it; the jitter is finer and faster; ground lift goes by prop size (whoop — 5 cm) (was ✅ 27.11 `91a019f`) | «ground effect holds it up near the floor» «propwash shakes it on a fast drop» |
+| F10 | Tumble off the ground: one per touch, then you can take off | ✅ 27.11 `91a019f` | `Quad.java#strike` `Quad.java#touch` `Quad.java#settle` «and half a second later the sticks have it again» |
 | F11 | Without a transmitter — easy flight: W S forward and back, A D sideways, Space up, Ctrl down, mouse or arrows turn; let everything go and it brakes and hovers; on the ground it stands without hopping, and W/A/S/D lift it half a metre by themselves; the character does not walk meanwhile; it arms itself, without F9; the keys can be rebound in the game's settings (FPV Forward…), a hint with them at the bottom of the screen; the mouse turns it smoothly, exactly as far as it is moved, with no steps | 🔧 09.12 mouse without steps | `Assist.java#fly` `VFPV_OSD.lua#keyboardSticks` `VFPV_OSD.lua#mouseYaw` «W held four seconds» «let go it stops sideways too» «W is ahead, Space is up» «on the keys W alone takes a whoop off the ground» «flying on the keyboard the character does not walk» «the mouse turns it as far as it moved» |
 | F12 | Fire from the keyboard: the left mouse button (F was taken off on 20.12, it can be bound in the settings) — on Drop it releases the load with one press, on Kamikaze it makes it live and safe again; the character does not hit or switch on a flashlight meanwhile | ❔ | `Drone.java#fire` `VFPV_OSD.lua#keyboardSticks` «a click fires once» «a Drop: one press lets it go» «a Kamikaze: one press makes it live» |
 | F13 | Its own air ("it cuts the air and leaves a line… we can fly into our own air"): hover and come down to where you hovered — it sags and shakes; flying back through your own "line" (a turn, split-S, loop) — a short dip and jolts; in wind the wake drifts and dissipates sooner; under a ceiling indoors it gets sucked upwards, you have to ease off the throttle | 🔧 08.12: new — puffs of wake, VRS along the thrust axis, ceiling | `Quad.java#wake` `Quad.java#inducedV` `Quad.java#rotorR` `Drone.java#world` «punching out of a 6 m/s drop rings it» «and in the ring it sags» «dropped into the air it left, it loses lift» «a ceiling close above pulls it up» «the floor 10 cm under holds up a five inch» |
@@ -36,10 +36,10 @@ In the last column: `File#function` is what the build watches, «quotes» are a 
 | # | What should happen | In game | Watched by |
 |---|---|---|---|
 | C1 | No going through a wall, not nose first, not sideways, not backwards | 🔧 | `Drone.java#walls` `Drone.java#pushAt` `VFPV_OSD.lua#edgeFacts` `WorldRules.java#edge` «two squares west is caught when it is crossed» «a 4.5 cm Tinywhoop keeps its camera out of the wall» |
-| C2 | An open or broken window is an opening, on any floor | ✅ 27.11 `62fe9e3` | `VFPV_OSD.lua#edgeFacts` `WorldRules.java#edge` «broken glass opens the hole» «a smashed window is an opening» |
-| C3 | Glass at speed breaks first time, and it is the very pane you flew into | ✅ 27.11 `62fe9e3` | `Drone.java#hitSolid` `Drone.java#smash` `Drone.java#takeSmashed` «two panes flown through in one frame» «a pane taken tail first counts the same» |
-| C4 | Slowly into glass — an ordinary hit | ✅ 21.11 `4d66182` | `Drone.java#intoSpeed` «a pane stops the drone like a wall does» |
-| C5 | Below a windowsill and above a window there is wall | ✅ 22.11 `4900340` | `WorldRules.java#edge` «but not the wall under it - that was the bug» |
+| C2 | An open or broken window is an opening, on any floor | ✅ 27.11 `91a019f` | `VFPV_OSD.lua#edgeFacts` `WorldRules.java#edge` «broken glass opens the hole» «a smashed window is an opening» |
+| C3 | Glass at speed breaks first time, and it is the very pane you flew into | ✅ 27.11 `91a019f` | `Drone.java#hitSolid` `Drone.java#smash` `Drone.java#takeSmashed` «two panes flown through in one frame» «a pane taken tail first counts the same» |
+| C4 | Slowly into glass — an ordinary hit | ✅ 21.11 `855cd33` | `Drone.java#intoSpeed` «a pane stops the drone like a wall does» |
+| C5 | Below a windowsill and above a window there is wall | ✅ 22.11 `16792bf` | `WorldRules.java#edge` «but not the wall under it - that was the bug» |
 | C6 | The floor holds: it does not fall through a storey | 🔧 | `VFPV_OSD.lua#pushLevels` `Drone.java#floorUnder` `Drone.java#world` «a slab that appears under the drone is there at once» |
 | C7 | Ceilings and roofs hold from below; a carport and a porch (a square that is "outside" under roof tiles) too, full throttle does not get through; you can land on top of a carport | 🔧 09.12 carport | `Drone.java#world` `VFPV_OSD.lua#pushLevels` `VFPV_OSD.lua#roofTile` «a roof tile over a square the game calls outside is still a roof» «under a carport's roof there is a ceiling» |
 | C8 | Stairs up: flight after flight, with no hanging, jolt or invisible wall; from the lower flight at full throttle it does not go through the next floor's ceiling | 🔧 11.12 ceiling above the stairs under a roof (ceilings_ in B42) | `VFPV_OSD.lua#rampSurface` `VFPV_OSD.lua#isLanding` `VFPV_OSD.lua#pushLevels` `VFPV_OSD.lua#roofTile` «the top of a flight is not a wall» «and so is B42's ceiling under one» |
@@ -47,8 +47,8 @@ In the last column: `File#function` is what the build watches, «quotes» are a 
 | C10 | The opening between floors and the balcony: you can fall down | 🔧 | `VFPV_OSD.lua#pushLevels` `Drone.java#floorUnder` |
 | C11 | Fly under a table and a chair, land on them, hit the edge and the back; a bed is not a table: a hit from the side, land from above (08.12) | 🔧 08.12 bed from the side | `VFPV_OSD.lua#furnitureAt` `WorldRules.java#chair` `WorldRules.java#squareBlocks` «standing on a table it is not pushed off it» «under a chair there is room» `VFPV_OSD.lua#onLegs` `VFPV_OSD.lua#squareTop` «a bed is as low as a table» «a table stands on legs and a bed does not» «a bed's below nought» |
 | C12 | A fence can be flown over, a tree and a wardrobe cannot | ❔ | `WorldRules.java#squareBlocks` «and not one flying over it» «a tree is solid all the way up» |
-| C13 | A shut door is a wall, an open one is a way through | ✅ 27.11 `62fe9e3` | `WorldRules.java#edge` «a shut door is a wall» |
-| C14 | Lying on the floor, the camera does not see under the textures | ⚠️ 06.12 `a7b14e0`: it happens, but rarely and does no harm — not for the release | `Drone.java#pose` |
+| C13 | A shut door is a wall, an open one is a way through | ✅ 27.11 `91a019f` | `WorldRules.java#edge` «a shut door is a wall» |
+| C14 | Lying on the floor, the camera does not see under the textures | ⚠️ 06.12 `9cfe42a`: it happens, but rarely and does no harm — not for the release | `Drone.java#pose` |
 | C15 | Snow is soft: it sinks in and does not crash; with Deep Snow — to its depth, leaving a track | ❔ | `Snow.java` `VFPV_OSD.lua#pushSnow` `VFPV_OSD.lua#snowAt` «dropped from a height it goes in» «Deep Snow says how deep» |
 | C16 | Glass breaks from the hit, mass times speed: a 5" from 28 km/h, a Lifter more easily, a Tinywhoop bounces off | ❔ | `Drone.java#breaksGlass` «a Tinywhoop bounces off even at 100» «the Lifter goes through at 15» |
 | C17 | Cars: you hit a parked one like a wall (slowly — it scrapes, from 15 km/h — a crash), you can land on the roof and ride; a moving car knocks the drone down and throws it off; the same with cars from mods (by their physics box from the script) | ❔ | `Drone.java#carHits` `Drone.java#carPush` `VFPV_OSD.lua#carFacts` «and a mod's car by the box it really collides with» «drifting into a parked car is a scrape» «a car driven into it knocks it down and throws it on» «a car is told to the flight model as a box turned by its nose» |
@@ -62,7 +62,7 @@ In the last column: `File#function` is what the build watches, «quotes» are a 
 
 | # | What should happen | In game | Watched by |
 |---|---|---|---|
-| B1 | Drains honestly, sags under throttle and recovers | ✅ 23.11 `8b06715` | `Quad.java#restingCell` `Quad.java#sub` «a punch pulls the pack down» «so the pack lasts 4..8.5 minutes» |
+| B1 | Drains honestly, sags under throttle and recovers | ✅ 23.11 `1cbbcaa` | `Quad.java#restingCell` `Quad.java#sub` «a punch pulls the pack down» «so the pack lasts 4..8.5 minutes» |
 | B2 | Time left to fly: it does not pile up while the drone stands; does not vanish from the screen; a battery from a previous flight counts only this flight | 🔧 08.12: it showed "0:14" and vanished | `VFPV_OSD.lua#minutesLeft` `VFPV_OSD.lua#forgetLastFlight` «time left stays on» |
 | B3 | An empty one does not let you fly | ❔ | «at nought per cent, full throttle will not hold it up» |
 | B4 | Frost shows: less capacity, more sag | 🔧 | `Quad.java#sub` «a frozen pack holds far less» |
@@ -79,7 +79,7 @@ In the last column: `File#function` is what the build watches, «quotes» are a 
 
 | # | What should happen | In game | Watched by |
 |---|---|---|---|
-| L1 | Counted from the character, falls off with distance and walls | ✅ 21.11 `bbb0047` | `Drone.java#world` `VFPV_OSD.lua#pushLinkPath` |
+| L1 | Counted from the character, falls off with distance and walls | ✅ 21.11 `97e0212` | `Drone.java#world` `VFPV_OSD.lua#pushLinkPath` |
 | L2 | You can fly in a house: there is interference, the link holds | 🔧 | `Drone.java#world` `VFPV_OSD.lua#pushLinkPath` |
 | L3 | The link ends before the world does | ❔ | `VFPV_OSD.lua#worldAhead` |
 
@@ -87,12 +87,12 @@ In the last column: `File#function` is what the build watches, «quotes» are a 
 
 | # | What should happen | In game | Watched by |
 |---|---|---|---|
-| O1 | Layout: 4:3 corners, angle marks, FOV, degrees, wind | ✅ 23.11 `a55aadf` | `VFPV_OSD.lua#render` `VFPV_OSD.lua#aiming` «the goggles draw a frame outside the game» |
-| O2 | Motor circles, percentages inside | ✅ 25.11 `d79115b` | `VFPV_OSD.lua#motors` `VFPV_OSD.lua#dial` |
+| O1 | Layout: 4:3 corners, angle marks, FOV, degrees, wind | ✅ 23.11 `3b61b92` | `VFPV_OSD.lua#render` `VFPV_OSD.lua#aiming` «the goggles draw a frame outside the game» |
+| O2 | Motor circles, percentages inside | ✅ 25.11 `212963f` | `VFPV_OSD.lua#motors` `VFPV_OSD.lua#dial` |
 | O3 | Battery: filled by charge, blinks when empty | 🔧 27.11: at 3.72 V with 9 s to the end it did not blink; now blinks from 3.5 V per cell | `VFPV_OSD.lua#battery` `VFPV_OSD.lua#bar` |
 | O4 | The home arrow points at the pilot: up when the camera looks at them, by heading, regardless of height | 🔧 08.12: it went by the picture, at the bottom when looking at the pilot | `VFPV_OSD.lua#homeArrow` `Quad.java#headingBearing` «facing the pilot is up» «facing them from high above is still up» |
 | O5 | Wind: one arrow, strength as a number | 🔧 | `VFPV_OSD.lua#pushWind` |
-| O6 | Analog picture: the look of the player's shader barely changes; with a good link the picture is slightly soft, like an analog camera's, light scanlines, once every few seconds a soft interference band passes top to bottom, thin lines from the motors drift down (stronger on throttle), grain in the dark stretches along the lines, no dots, soft colour; with a weaker link — clicks across lines, colour blotches, lines lose sync, the picture goes black and white, snow, the frame tears and rolls; a light in the frame glows and washes it out a little, from dark into light — blown out, then adapting; slider film = 0 — the picture as it is | 🔧 08.12: redone from references, inside the lens pass, which has the picture itself (the maintainer: did not like the old noise, 21.11 `d5fad2e`) | `Fisheye.java#draw` `Drone.java#motorLoad` `Fisheye.java#meterRead` `Exposure.java#meter` `Exposure.java#step` `Film.java#attach` «a white snowfield is not a light» «out of the dark into daylight the picture is blown at first» «and settles back to the picture as drawn» «opening up is slower than closing down» «a light in the frame floods it within a tenth of a second» |
+| O6 | Analog picture: the look of the player's shader barely changes; with a good link the picture is slightly soft, like an analog camera's, light scanlines, once every few seconds a soft interference band passes top to bottom, thin lines from the motors drift down (stronger on throttle), grain in the dark stretches along the lines, no dots, soft colour; with a weaker link — clicks across lines, colour blotches, lines lose sync, the picture goes black and white, snow, the frame tears and rolls; a light in the frame glows and washes it out a little, from dark into light — blown out, then adapting; slider film = 0 — the picture as it is | 🔧 08.12: redone from references, inside the lens pass, which has the picture itself (the maintainer: did not like the old noise, 21.11 `fe5c847`) | `Fisheye.java#draw` `Drone.java#motorLoad` `Fisheye.java#meterRead` `Exposure.java#meter` `Exposure.java#step` `Film.java#attach` «a white snowfield is not a light» «out of the dark into daylight the picture is blown at first» «and settles back to the picture as drawn» «opening up is slower than closing down» «a light in the frame floods it within a tenth of a second» |
 | O7 | Fisheye is weak, adjustable | 🔧 | `Fisheye.java` «without a fisheye 90 across is 59 high» |
 | O8 | The mouse does not move the drone and does not show a cursor | 🔧 | `Drone.java#pose` `VFPV_OSD.lua#isMouseOver` |
 | O9 | Camera tilt by wheel or keys | ❔ | `Drone.java#tiltFromKnob` `VFPV_OSD.lua#cameraKeys` «a 25 degree camera looks 25 degrees up» |
@@ -123,11 +123,11 @@ In the last column: `File#function` is what the build watches, «quotes» are a 
 
 | # | What should happen | In game | Watched by |
 |---|---|---|---|
-| M1 | Looks good from outside, the parts are in place | ✅ 25.11 `d79115b` | `Airframe.java#draw` `airframe.mesh` «the mesh in the jar has four whole drones» |
+| M1 | Looks good from outside, the parts are in place | ✅ 25.11 `212963f` | `Airframe.java#draw` `airframe.mesh` «the mesh in the jar has four whole drones» |
 | M2 | The model's tilt matches the view from the goggles | 🔧 | `Airframe.java#matrix` `Drone.java#pose` «flown upside down, it is drawn upside down» |
 | M3 | Each prop is turned by its own motor | 🔧 | `Airframe.java#frame` `Airframe.java#hub` «the first propeller is front right» |
 | M4 | Props are visible from the goggles, camera on the nose | 🔧 | `Airframe.java#fromLens` «its rim is in the picture» |
-| M5 | While the drone flies, the character stands visible in place (in goggles, with the transmitter), their body is not drawn inside the drone | ✅ 27.11 `62fe9e3` | `Drone.java#pose` |
+| M5 | While the drone flies, the character stands visible in place (in goggles, with the transmitter), their body is not drawn inside the drone | ✅ 27.11 `91a019f` | `Drone.java#pose` |
 | M6 | In flight seen from outside, a Tinywhoop looks like Tablas or PillBody (not like a 5"), a Delivery 7" like a Delivery 7"; from the goggles each has its own props in their places; a Tinywhoop is life size, about 9 cm, on the floor, in the hand and on the backpack — noticeably smaller than a 5"; hitbox 4.5 cm | 🔧 09.12 size | `Airframe.java#draw` `VFPV_Thing.lua#become` «a Tinywhoop's props stand nearer in than a 5\"'s» |
 | M7 | The charge shows on the drone: on a 5" (Kamikaze) — the vanilla charge with tape and igniter underneath, on a Delivery 7" — in the claw; dropped — the claw is open. The charges are taken from the installed game, the mod ships none | 🔧 27.11: a Molotov was held by its edge in the claw and stuck out sideways — now the claw is under each charge's centre of mass | `Vanilla.java` `Airframe.java#readCharges` «bottom is where the modeller measured it» «under the frame and within it» |
 | M8 | Own icons for the goggles, transmitter, Tablas, PillBody, Bleatley, Delivery 7" and the four circuit boards (different colours); icons of drones and frames are a straight top view, readable in the inventory | 🔧 05.12: inventory icons were unreadable, the maintainer chose the top view | `VFPVDrone_gear.txt` `VFPVDrone_items.txt` |
@@ -150,7 +150,7 @@ In the last column: `File#function` is what the build watches, «quotes» are a 
 | D6 | Charge, water and load stay with the drone when it is picked up, put down and after rejoining the game | ❔ | `Drone.java#state` `Drone.java#recall` `Drone.java#lieAt` «with the pack and the water it had» |
 | D7 | Rejoined: the drone lies where you left it; quit the game in flight — it is in the bag | ❔ | `VFPV_Thing.lua#wake` `Drone.java#forget` «another world: nothing lies there» |
 | D8 | Right-click a drone on the floor or in the inventory — "Connect Transmitter: …", a 3-second progress bar: nothing takes off, above the head "Transmitter connected: …"; X raises it — from the floor where it lies, from the bag out of the bag; a drone in the hand still goes first; the previously connected one stays lying. Tablas and PillBody fly as Tinywhoop, Bleatley as 5" (the bench's build is kept until the type changes) | 🔧 08.12: walks up to a drone on the floor, crouches and fiddles over it, as when picking up from the floor; from the inventory — standing. 04.12: it was "Fly …" and took off at once — now connecting is separate, take-off is on X; 27.11: there was no menu | `VFPV_Thing.lua#connect` `VFPV_Thing.lua#become` `VFPV_Thing.lua#worldMenu` `VFPV_Thing.lua#crouchAt` «connected to on the floor, the pilot crouches over it» «the menus offer the one on the floor» «connecting from the menu flies nothing yet» «picked on the floor, it goes before the bag» «connected to one in the bag, X takes that one» «but one in the hand goes before it» «a 5\" after a 5\" keeps its build» |
-| D9 | A Tinywhoop (Tablas, PillBody) can be picked up from the floor into the inventory; "remove the models" on the bench removes them too | ✅ 06.12 `a7b14e0`: they are picked up | `VFPV_Thing.lua#sweep` |
+| D9 | A Tinywhoop (Tablas, PillBody) can be picked up from the floor into the inventory; "remove the models" on the bench removes them too | ✅ 06.12 `9cfe42a`: they are picked up | `VFPV_Thing.lua#sweep` |
 | D10 | Names: "Bleatley 5\" Drone", "Tinywhoop Tablas", "FPV Goggles", "FPV Controller"; landed with a load — "5\" Drone with Molotov Cocktail" and so on, without a load — just the drone again | ❔ | `VFPV_Thing.lua#rename` `Drone.java#loadKind` «landed with a Molotov it is named for it» |
 | D11 | A Tinywhoop in the hand takes off from the floor, like a 5": crouch, put it down, goggles, transmitter — not from the palm | 🔧 08.12: it rose from the palm as the goggles came down — now like the others. Palm take-off in Java (launchFromHand) remains, but Lua no longer calls it | `VFPV_Thing.lua#nextLaunch` «the whoop in the hand is put down on the floor too» «and not off the palm» |
 | D12 | Calling the drone: the one in the hand flies, even if another is connected; if the hand is empty — the connected one, then the last one flown (remembered in the save), even off the backpack. Any drone from hand or bag, a Tinywhoop too — crouch and put it down at your feet, then goggles and transmitter; the picture moves to the drone when the goggles are down. One connected from the floor flies with its own build and sounds with its own sound. A second press during the animation does nothing; walk off midway and it does not take off | 🔧 08.12: the Tinywhoop no longer goes from the palm (D11). 04.12: with a drone in the hand the old connected one took off — the game remembered it, the mod no longer did | `VFPV_Wear.lua#launchClip` `VFPV_Thing.lua#nextLaunch` `Drone.java#launchOn` `Drone.java#eyes` «put down first, on the clip's event» «the whoop lying connected goes up as a whoop» «a whoop in the bag is put down from the hand too» «the last one flown is kept with the save» «the one in the hand goes even when only Java remembers one connected» |
@@ -176,16 +176,16 @@ In the last column: `File#function` is what the build watches, «quotes» are a 
 
 | # | What should happen | In game | Watched by |
 |---|---|---|---|
-| P1 | The Payload switch is a safety, Drop does not release without it | ✅ 27.11 `62fe9e3` | `Drone.java#payloadSwitch` `Drone.java#dropSwitch` «a charge on its safety does not fall» |
-| P2 | The mark of where it will fall: visible and clear | ✅ 25.11 `14aedc2` | `Drop.java#impact` `Drone.java#dropAim` «standing still it lands underneath» |
+| P1 | The Payload switch is a safety, Drop does not release without it | ✅ 27.11 `91a019f` | `Drone.java#payloadSwitch` `Drone.java#dropSwitch` «a charge on its safety does not fall» |
+| P2 | The mark of where it will fall: visible and clear | ✅ 25.11 `1c07d44` | `Drop.java#impact` `Drone.java#dropAim` «standing still it lands underneath» |
 | P3 | Pipe Bomb, Aerosol: an explosion, visible, breaks walls, kills, including near the ground in a dip | 🔧 | `VFPV_Boom.lua#at` `VFPV_Boom.lua#breach` `Blast.java` «two booms are two explosions» «a blast against a wall opens it» «a drone in a dip, a hand under nought» |
-| P4 | Kamikaze: explodes where it hit, the drone is gone | ✅ 27.11 `62fe9e3` | `Drone.java#blowUp` «live, it goes off where it hit» |
+| P4 | Kamikaze: explodes where it hit, the drone is gone | ✅ 27.11 `91a019f` | `Drone.java#blowUp` «live, it goes off where it hit» |
 | P5 | Molotov: lit — 15 s, red camera, timer | 🔧 | `Payload.java` `Drone.java#dropOrLight` «lit, a knock breaks it» |
 | P6 | Firecracker, smoke, Flame Trap | ❔ | `Payload.java` `VFPV_Boom.lua#at` «a firecracker cares for its fuse» |
 | P7 | Noise Maker, Alarm Clock, Siren: switch up (F on the keyboard) — in 5 s it sounds straight off the drone, down — goes quiet; the batteries have only a minute of ringing in all: switch off — the rest is kept, flat — no more ringing; you can leave it and walk away; they draw zombies off | 🔧 27.11: it rang endlessly if switched on again — now it goes flat | `Payload.java` «an alarm made live rings in five seconds» «and then its battery is flat and it is quiet» `VFPV_Boom.lua#ring` «rings for a minute and does not go off» |
-| P8 | Heavier with a load | ✅ 27.11 `62fe9e3` | «with a pipe bomb on it climbs slower» |
+| P8 | Heavier with a load | ✅ 27.11 `91a019f` | «with a pipe bomb on it climbs slower» |
 | P9 | Payload key (unbound by default): on the ground it hangs the load, in flight it makes it live, does not lose it | 🔧 | `VFPV_OSD.lua#nextPayload` «F6 hangs it on the ground and makes it live in the air» |
-| P10 | One switch for everything: Kamikaze — makes it live, explodes on impact; Drop (Lifter) — releases, and the load is already active (burning, ringing); position 1 — off, 3 — on | ✅ 25.11 `7899f85` | `Drone.java#oneSwitch` `Drone.java#oneControl` `Drone.java#payloadSwitch` «: a switch left up at take-off lets nothing go» «: and it leaves live» |
+| P10 | One switch for everything: Kamikaze — makes it live, explodes on impact; Drop (Lifter) — releases, and the load is already active (burning, ringing); position 1 — off, 3 — on | ✅ 25.11 `5943161` | `Drone.java#oneSwitch` `Drone.java#oneControl` `Drone.java#payloadSwitch` «: a switch left up at take-off lets nothing go» «: and it leaves live» |
 | P11 | Live as soon as you flick, and right after take-off: only no closer than 1 square (1 m) to the pilot; never goes live by itself without a press | 🔧 18.12 | `Drone.java#payloadFromPilot` `Drone.java#armNear` «: up lets it go» «: a switch left up at take-off lets nothing go» |
 | P12 | A dropped Noise Maker, Alarm Clock or Siren lies on the floor and can be picked up | ❔ | `VFPV_Boom.lua#at` «and dropped it lies there» |
 
@@ -193,7 +193,7 @@ In the last column: `File#function` is what the build watches, «quotes» are a 
 
 | # | What should happen | In game | Watched by |
 |---|---|---|---|
-| G1 | The goggles go on, right-click raises and lowers | ✅ 27.11 `62fe9e3` | `VFPV_Wear.lua#swap` `VFPVDrone_gear.txt` «models, textures, worn things and items are named» |
+| G1 | The goggles go on, right-click raises and lowers | ✅ 27.11 `91a019f` | `VFPV_Wear.lua#swap` `VFPVDrone_gear.txt` «models, textures, worn things and items are named» |
 | G2 | Controller around the neck and in the hands, sits on the jacket and the chest rig | ❔ | `VFPV_Wear.lua#swap` `VFPVDrone_gear.txt` |
 | G3 | Take-off waits for the goggles to come down; without the transmitter on you it does not take off and says what is missing | 🔧 08.12: without goggles it now takes off (G9). 27.11: before, it took off at once without gear | `VFPV_Wear.lua#missing` «with no controller it does not go at all, and says so» |
 | G4 | Pilot animations: standing, sitting, in an armchair; lying — only on top of Viewpoint Advanced Movement | 🔧 08.12: the drone button was pressed repeatedly — the drone flew while the character stood without a pose: a press while the goggles are still coming off reverses the same pose. 08.12: sneaking, the transmitter hung at the belt, not in the hands — in the _sneak clips the Prop1 bone stayed where the belt is; `tools/sneak_props.py` puts it into the hands from the standing clips, the build checks. 06.12: sneaking (C) the hands went behind the back to the transmitter at the hips — _sneak clips from the modeller: hands in front of the chest, the transmitter in the hands while sneaking, the strap taken off for that time. 27.11: the clips move only arms, hands and head, the body is live from the game; not a single frame from TIS or VPAM; no more lying poses of our own | `VFPV_Wear.lua#animEvent` `VFPV_Wear.lua#update` `VFPV_Wear.lua#crouch` `FPV_PilotActive_sneak.x` `FPV_PilotIdle_sneak.x` `FPV_Start_sneak.x` `FPV_Stop_sneak.x` «crouched at the radio» «animations have the mesh the game asks for» «on, flying, off, and it ends» «in again while the goggles come off» `VFPV_Wear.lua#out` |
@@ -207,7 +207,7 @@ In the last column: `File#function` is what the build watches, «quotes» are a 
 
 | # | What should happen | In game | Watched by |
 |---|---|---|---|
-| R1 | F10 opens at once, with no freeze and no calibration | ✅ 24.11 `2e0e545` | `VFPV_Setup.lua#toggle` `VFPV_Setup.lua#isKeyConsumed` «the setup window drew all ten of its pages» |
+| R1 | F10 opens at once, with no freeze and no calibration | ✅ 24.11 `35b3a5a` | `VFPV_Setup.lua#toggle` `VFPV_Setup.lua#isKeyConsumed` «the setup window drew all ten of its pages» |
 | R2 | The window is tidy, the font readable, the rates curves visible | 🔧 | `VFPV_Setup.lua#frame` `VFPV_Setup.lua#curve` `VFPV_Setup.lua#ratesPage` |
 | R3 | The sticks move in F10 | 🔧 | `VFPV_Setup.lua#sticks` `VFPV_Setup.lua#stickBox` |
 | R4 | Binding: click a row, move a control, it is assigned; Esc cancels | 🔧 | `VFPV_Setup.lua#onBind` `Radio.java#catchBinding` `Radio.java#cancelBinding` «arm binding finished» |
@@ -244,7 +244,7 @@ In the last column: `File#function` is what the build watches, «quotes» are a 
 
 | # | What should happen | In game | Watched by |
 |---|---|---|---|
-| T1 | Drone builds switch | ✅ 24.11 `2e0e545` | `VFPV_Debug.lua#build` `Drone.java#applySpec` |
+| T1 | Drone builds switch | ✅ 24.11 `35b3a5a` | `VFPV_Debug.lua#build` `Drone.java#applySpec` |
 | T2 | Weather switches | 🔧 | `VFPV_Debug.lua#weather` |
 | T3 | Collision zones are visible | 🔧 | `VFPV_Debug.lua#draw` `Overlay.java` «a point straight ahead lands in the middle» |
 | T4 | View from outside, endless battery, drone with a bomb | ❔ | `VFPV_Debug.lua#watchToggle` `VFPV_Debug.lua#endlessToggle` `VFPV_Debug.lua#bomber` |
@@ -288,7 +288,7 @@ Never once run in multiplayer: everything below is checked by tests only.
 |---|---|---|---|
 | I1 | Subscribed and you fly: vanilla Viewpoint, nothing to configure | ❔ | `Entry.java` `settings.properties` «Viewpoint accepts the settings file» |
 | I2 | The settings in Viewpoint match those in the mod | ❔ | `settings.properties` «settings read with a fallback» |
-| I3 | Together with the DLSS mod | ✅ 23.11 `8b06715` | `Entry.java` |
+| I3 | Together with the DLSS mod | ✅ 23.11 `1cbbcaa` | `Entry.java` |
 | I4 | Own names, so as not to be confused with other mods: the whole mod has the VFPV prefix (items, recipes, Lua files, translations, models, icons, sounds; animations and Java — as they were). After the renaming everything is in place: drones and parts in loot, recipes in the menu, icons and models, sounds, translation, profession. An old save loses the mod's items | ❔ | «models, textures, worn things and items are named and all there» «every name they call is defined or a known global» |
 | I5 | Together with Project Crossed (Workshop 3850167515): Crossed's infected and gangs go to the drone's noise just like ordinary zombies (in a thunderstorm too); if Crossed interrupted the flight (the pilot was grabbed, executed, shot), the picture returns to the pilot, nothing hangs | ❔ | `VFPV_OSD.lua#VFPVDrone.motorNoise` |
 

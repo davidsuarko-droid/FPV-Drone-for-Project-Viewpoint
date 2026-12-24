@@ -938,48 +938,48 @@ that opens the same window. The DEBUG section — hidden behind a setting, absen
 **Order.** First a working single-player version goes to the Workshop, then multiplayer.
 
 **What to finish before the Workshop.** Checked against the code and commits 02.12.2026: struck through is done.
-- ~~Keyboard like in a shooter~~ (0.5.210, 3aa5cf3: WASD, Space/C, mouse, LMB/F — fire, Arm is automatic);
+- ~~Keyboard like in a shooter~~ (0.5.210, fd3f28a: WASD, Space/C, mouse, LMB/F — fire, Arm is automatic);
   the radio stays real. Next — an understandable drone setup.
-- ~~Models for Dropper~~ — Delivery 7" in flight, in hand and on the floor (46aeae0, d01a997).
-- ~~Tinywhoop: its own physics~~ — 1S 300 mAh, 30 g, flies like a Tinywhoop (bd3df3d, 33c62a0); glass
-  breaks by mass times speed, the Tinywhoop bounces off (4b61c8d).
+- ~~Models for Dropper~~ — Delivery 7" in flight, in hand and on the floor (7d3052c, 51bfbbb).
+- ~~Tinywhoop: its own physics~~ — 1S 300 mAh, 30 g, flies like a Tinywhoop (78aeca3, 96668ef); glass
+  breaks by mass times speed, the Tinywhoop bounces off (ba72206).
   **Open:** the player needs to find out somehow that the 5" breaks glass and the Tinywhoop doesn't.
-- ~~Collisions with cars~~ — the drone hits cars and a car knocks it down, on the roof it rides along (efe24d9).
-- ~~Wind: lower the coefficient~~ — 0.4 of the weather instead of 0.8, no more than 5 m/s (4b61c8d).
+- ~~Collisions with cars~~ — the drone hits cars and a car knocks it down, on the roof it rides along (a823cf9).
+- ~~Wind: lower the coefficient~~ — 0.4 of the weather instead of 0.8, no more than 5 m/s (ba72206).
 - ~~Battery: thrust until the end of the pack~~ — sag compensation as in Betaflight, thrust goes away around 3 V
-  per cell (4b61c8d).
+  per cell (ba72206).
 - **Open, to decide:** settings — F10 (also opens from the radio) or a section in the game settings.
 - Walking the character while holding the radio is a feature of the radio, kept. From the keyboard the character
-  stands still (2aaf336).
+  stands still (43db0c7).
 
 **From the maintainer's check 27.11 (evening).**
 - ~~3D dropped~~ — removed from the settings page, the code stayed (`allow3D=true` in the settings file brings it back).
-  The main modes are Angle and Acro (dd2ca74).
-- ~~Softer 5"~~ — rates 640/640/560, centre 150 (4b61c8d), then rates the way the maintainer flies (8df6089).
-- ~~Lifter: its own model~~ — Delivery 7" (46aeae0); ~~windows by mass~~ (4b61c8d); ~~Tinywhoop 1S~~ (bd3df3d).
+  The main modes are Angle and Acro (c52298c).
+- ~~Softer 5"~~ — rates 640/640/560, centre 150 (ba72206), then rates the way the maintainer flies (ca0af0a).
+- ~~Lifter: its own model~~ — Delivery 7" (7d3052c); ~~windows by mass~~ (ba72206); ~~Tinywhoop 1S~~ (78aeca3).
   **Open, not found in commits:** bigger propellers on the Lifter.
-- ~~A lying drone as an item~~ — right-click "Fly …", from the floor it flies with its own build and sound (33c62a0, 0d06577).
+- ~~A lying drone as an item~~ — right-click "Fly …", from the floor it flies with its own build and sound (96668ef, 93c184c).
   **Open, not found in commits:** a Tinywhoop can't be picked up from the floor into the inventory — check whether it still happens.
-- ~~Drone in hand not visible~~ — poses and hand attachment for all builds (6d0c298, d01a997, f5b9123).
+- ~~Drone in hand not visible~~ — poses and hand attachment for all builds (b0a91f3, 51bfbbb, 67096d0).
 - **Open:** the Payload switch suddenly became reversed (up — live). Not touched after 27.11;
   a flight log where it repeats is needed.
 - Wall-sized windows: you can only fly into the middle, the bottom is wall. Rare, left as is.
 - Goggles are raised without animation — no big deal, an accessory.
-- ~~Boards of one color, icons~~ — own icons for goggles, radio, boards, builds, Kamikaze (46aeae0,
-  584dc42). Only the long-range antenna has none of its own.
-- ~~Kamikaze — tape the charge on~~ (7ce2eb7, right-click the charge or the drone).
-- ~~Charges from the player's game, not from the mod~~ — `Vanilla.java`, Molotov too (46aeae0, c57c6e1).
-- ~~Quick takeoff from the backpack~~ — X: throw, goggles, radio, camera (d5e2d5d, 6240fb5).
+- ~~Boards of one color, icons~~ — own icons for goggles, radio, boards, builds, Kamikaze (7d3052c,
+  de1366d). Only the long-range antenna has none of its own.
+- ~~Kamikaze — tape the charge on~~ (0f54f94, right-click the charge or the drone).
+- ~~Charges from the player's game, not from the mod~~ — `Vanilla.java`, Molotov too (7d3052c, 5a9fde4).
+- ~~Quick takeoff from the backpack~~ — X: throw, goggles, radio, camera (0e0729a, eb01a57).
 
 **From the maintainer's check 04.12.**
-- ~~The world did not load (MakeVFPVAntenna item not found)~~ — "/*" in the header of parts.txt (d74c00c).
-- ~~528 errors in the log~~ — percent signs in translations (6850c61). ~~Link 25 % next to the character~~ — the edge
-  of the world by the game's squares (6850c61).
-- ~~Own camera and FOV for each drone type~~, ~~"Disconnect Transmitter" on the radio~~ (3b85ca6).
-- ~~Space did not go up~~ — Advanced Movement hides Space from the game (121d29a).
-- ~~Tinywhoop on a battery, charging uses the game's car battery charger~~ (28abeb4). The 5" magazine is "Young Technician:
+- ~~The world did not load (MakeVFPVAntenna item not found)~~ — "/*" in the header of parts.txt (7485aec).
+- ~~528 errors in the log~~ — percent signs in translations (f80e996). ~~Link 25 % next to the character~~ — the edge
+  of the world by the game's squares (f80e996).
+- ~~Own camera and FOV for each drone type~~, ~~"Disconnect Transmitter" on the radio~~ (24710b2).
+- ~~Space did not go up~~ — Advanced Movement hides Space from the game (25174f9).
+- ~~Tinywhoop on a battery, charging uses the game's car battery charger~~ (abd9b5e). The 5" magazine is "Young Technician:
   The Quadcopter"; **open:** the modeler's cover still says "FPV PRO 5-INCH".
-- ~~"Fly …" connected the old drone~~ — Java remembered the connected one, the mod didn't (84a4e7a). Instead of
+- ~~"Fly …" connected the old drone~~ — Java remembered the connected one, the mod didn't (799d9e0). Instead of
   "Fly" there is now "Connect Transmitter: …" (3 s), X is takeoff: hand → connected → bag; the radio's
   tooltip says what it is connected to; disconnecting is also 3 s. The whoops share one camera and antenna.
   Descend is on Ctrl. 724 errors — the "%" in the charge tooltip, the game reads it through getText a second time.
