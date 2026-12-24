@@ -51,7 +51,7 @@ def block(text, name):
 
 
 def rows(text):
-    return re.findall(r'^\| ([А-Я]\d+) \| (.+?) \| (.+?) \| (.*?) \|\s*$', text, re.M)
+    return re.findall(r'^\| ([A-Z]\d+) \| (.+?) \| (.+?) \| (.*?) \|\s*$', text, re.M)
 
 
 def main():
