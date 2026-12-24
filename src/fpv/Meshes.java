@@ -27,7 +27,7 @@ import java.util.concurrent.Executors;
 /**
  * The shapes a model pack draws in place of the game's tiles, as something to fly into.
  *
- * DVD 08.12.2026: "пролетать под столами, между щелями перил; если врезался — врезался". A tile
+ * DVD 08.12.2026: "fly under tables, between the bars of a railing; if you hit it, you hit it". A tile
  * says a table fills its square to the height of its top, and a railing is a wall a metre
  * high from post to post. With "6282 3D models for Viewpoint" installed the pilot sees the real
  * legs and the real bars, and flying into air that looks empty is the one thing a flight model
@@ -278,8 +278,8 @@ final class Meshes {
     }
 
     // ---- a shape off the sprite's own picture, for what the pack has no model of (DVD
-    // 11.12.2026: "можно ли это сделать универсальным? у всех моделей есть часть с пустотой и
-    // часть где что-то есть" - the scaffolding's upper railings, from no pack at all).
+    // 11.12.2026: "can this be made universal? every model has a part that is empty and
+    // a part where there is something" - the scaffolding's upper railings, from no pack at all).
 
     /**
      * Traced pictures by sprite, null where there was nothing to trace. Asked and filled on the

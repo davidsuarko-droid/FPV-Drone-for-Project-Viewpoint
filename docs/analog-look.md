@@ -1,151 +1,154 @@
-# Аналоговая картинка: почему она такая и как её собрать
+# The analog picture: why it looks like that and how to build it
 
-Задача — не «насыпать шума», а повторить конкретный тракт: дешёвая камера с широким
-объективом, передатчик 5.8 ГГц с частотной модуляцией, очки. Каждая заметная черта картинки
-берётся из конкретного места этого тракта, и если понимать откуда, фильтр собирается из
-нескольких честных слоёв вместо кучи подогнанных на глаз эффектов.
+The task is not to “sprinkle some noise” but to reproduce a specific signal chain: a cheap camera
+with a wide lens, a frequency-modulated 5.8 GHz transmitter, goggles. Every noticeable trait of the
+picture comes from a specific place in this chain, and if you understand where from, the filter is
+assembled from a few honest layers instead of a pile of effects tuned by eye.
 
-## Объектив: рыбий глаз и виньетка
+## Lens: fisheye and vignette
 
-У аналоговых FPV-камер объектив 2.1–2.5 мм, это 150–170° по диагонали. Отсюда сразу две вещи.
+Analog FPV cameras have a 2.1–2.5 mm lens, which is 150–170° diagonally. Two things follow at once.
 
-**Бочкообразная дисторсия.** Прямые гнутся наружу от центра, сильнее к краям. Стандартная
-модель — ряд по радиусу: `r' = r * (1 + k1*r² + k2*r⁴)`, где `r` — расстояние от центра кадра в
-долях полуширины. Для такого объектива `k1` примерно 0.10–0.25, `k2` мало и часто не нужен.
-Наш FOV уже 135, так что геометрию мы частично и так имеем; нужна именно кривизна.
+**Barrel distortion.** Straight lines bend outwards from the centre, more towards the edges. The
+standard model is a series in radius: `r' = r * (1 + k1*r² + k2*r⁴)`, where `r` is the distance from
+the frame centre as a fraction of the half-width. For such a lens `k1` is about 0.10–0.25, `k2` is small
+and often unnecessary. Our FOV is already 135, so we partly have the geometry as it is; what we need
+is the curvature itself.
 
-**Виньетка.** Малый объектив теряет свет к краям по закону примерно `cos⁴` от угла. Отсюда же
-скруглённые тёмные углы на обоих образцах — это не рамка, это объектив.
+**Vignette.** A small lens loses light towards the edges roughly by a `cos⁴` law of the angle. That
+is also where the rounded dark corners on both samples come from: it is not a frame, it is the lens.
 
-## Камера: откуда берётся цвет
+## Camera: where the colour comes from
 
-То, что пилот описывает как «насыщенные красные и оранжевые», — это не стилизация, а повадки
-сенсора:
+What the pilot describes as “saturated reds and oranges” is not a stylisation but the sensor's
+habits:
 
-- **Автоматическое усиление без тормозов.** Камера тянет экспозицию по центру кадра, поэтому
-  небо выбивается в белое начисто, а тени уходят в чёрное. На первом образце это видно прямо:
-  небо белое, деталей в нём нет вообще.
-- **Тёплый сдвиг.** Баланс белого у дешёвых сенсоров уезжает в тепло, а красный канал обычно
-  усилен сильнее прочих.
-- **Насыщенность по красному и оранжевому.** Композитный сигнал несёт цвет отдельной
-  поднесущей с узкой полосой, и красно-оранжевая часть переживает её лучше сине-зелёной: синева
-  заметно блёкнет, а тёплое остаётся.
+- **Unrestrained automatic gain.** The camera sets exposure by the centre of the frame, so the sky
+  blows out to pure white and shadows sink into black. This is plain to see on the first sample: the
+  sky is white, with no detail in it at all.
+- **Warm shift.** The white balance on cheap sensors drifts warm, and the red channel is usually
+  amplified more than the others.
+- **Saturation in red and orange.** The composite signal carries colour on a separate narrow-band
+  subcarrier, and the red-orange part survives it better than the blue-green: blues fade noticeably
+  while warm colours remain.
 
-Рецепт: поднять экспозицию и дать светам выбиться, сдвинуть баланс в тепло, поднять
-насыщенность тёплой части и приспустить холодную, поджать тени.
+Recipe: raise the exposure and let the highlights blow out, shift the balance warm, raise the
+saturation of the warm part and lower the cold one, crush the shadows a bit.
 
-## Передатчик: почему шум не «снег»
+## Transmitter: why the noise is not “snow”
 
-Самая частая ошибка — сыпать равномерный попиксельный снег. В аналоговом FPV шум другой,
-потому что модуляция частотная и ошибается не точка, а **участок строки**:
+The most common mistake is to scatter uniform per-pixel snow. In analog FPV the noise is different,
+because the modulation is frequency modulation and what goes wrong is not a dot but a **stretch of a
+line**:
 
-- **Чёрточки и штрихи по горизонтали** — именно они видны на втором образце: демодулятор
-  промахивается на отрезке строки, и получается чёрная или белая чёрточка в несколько пикселей
-  длиной. Это главный признак аналогового FPV, а не зерно.
-- **Цветная рябь отдельно от яркости.** Цвет едет на поднесущей, и шум в ней даёт
-  зелёно-пурпурные пятна, не связанные с яркостной картинкой.
-- **Срыв синхронизации.** На провале сигнала строки сдвигаются по горизонтали — кадр «рвётся»
-  полосами, а на сильном провале уезжает целиком.
-- **Полосы помех**, медленно ползущие по кадру, от чужих передатчиков и моторов.
-- **Полная потеря** — не чёрный экран, а стена шума: приёмник слушает пустой эфир.
+- **Horizontal dashes and streaks** — exactly what is visible on the second sample: the demodulator
+  misses on a segment of a line, and you get a black or white dash a few pixels long. This is the
+  main sign of analog FPV, not grain.
+- **Colour ripple separate from luminance.** Colour rides on a subcarrier, and noise in it gives
+  green-magenta blotches unrelated to the luminance picture.
+- **Loss of sync.** When the signal dips, lines shift horizontally: the frame “tears” into bands,
+  and in a deep dip it slides off altogether.
+- **Interference bars** slowly crawling across the frame, from other transmitters and motors.
+- **Total loss** is not a black screen but a wall of noise: the receiver is listening to empty air.
 
-Важно: всё это зависит не только от расстояния. Главный враг — **препятствия между антеннами**
-и ориентация самой антенны: дрон, повернувшийся к пилоту боком, теряет сигнал сильнее, чем
-улетевший вдвое дальше. Как считать препятствия лучом — в `docs/references.md`.
+Important: all this depends on more than distance. The main enemy is **obstacles between the
+antennas** and the orientation of the antenna itself: a drone turned side-on to the pilot loses more
+signal than one that has flown twice as far. How to count obstacles with a ray is in
+`docs/references.md`.
 
-## Цвет: что аналоговый тракт делает с ним на самом деле
+## Colour: what the analog chain actually does to it
 
-Это и есть самая интересная часть, и она почти вся про нехватку полосы.
+This is the most interesting part, and it is almost all about lack of bandwidth.
 
-**У цвета полосы в семь раз меньше, чем у яркости.** В композитном сигнале яркость занимает
-около 4 МГц, а цвет едет на поднесущей с полосой примерно 0.6. Отсюда три следствия, которые и
-делают картинку узнаваемой:
+**Colour has seven times less bandwidth than luminance.** In a composite signal luminance takes about
+4 MHz, while colour rides on a subcarrier with a bandwidth of about 0.6. Three consequences follow,
+and they are what make the picture recognisable:
 
-- цвет **размазывается вбок** куда сильнее, чем детали яркости: красная вывеска тянет за собой
-  розовый след вправо на десяток пикселей;
-- мелкая цветная деталь **сереет** — на неё просто не хватает полосы;
-- резкая граница яркости рождает **ложный цвет**: полосатый забор или решётка идут радужной
-  рябью. Это называется перекрёстным цветом, и именно он выдаёт аналог мгновенно.
+- colour **smears sideways** far more than luminance detail: a red sign drags a pink trail a dozen
+  pixels to the right;
+- fine coloured detail **turns grey**: there is simply not enough bandwidth for it;
+- a sharp luminance edge gives rise to **false colour**: a striped fence or a grille shimmers with a
+  rainbow ripple. This is called cross-colour, and it is what gives analog away instantly.
 
-**Цвет умирает раньше яркости.** При слабом сигнале первым разваливается не изображение, а
-насыщенность: картинка сначала выцветает почти в чёрно-белую и только потом тонет в шуме. Для
-нас это подарок — связь становится видна цветом, а не только рябью.
+**Colour dies before luminance.** On a weak signal the first thing to fall apart is not the image but
+the saturation: the picture first fades almost to black and white and only then drowns in noise. For
+us that is a gift: the link becomes visible through colour, not just ripple.
 
-**Оттенок уезжает при ошибке фазы.** NTSC за это и прозвали Never The Same Colour: цвета
-плывут в сторону зелени или пурпура целыми участками кадра.
+**Hue drifts on phase error.** This is what earned NTSC the name Never The Same Colour: colours
+drift towards green or magenta in whole areas of the frame.
 
-**Шум в цвете — пятнами, а не точками.** Узкая полоса сглаживает шум по горизонтали, поэтому
-цветной мусор крупный и вялый, в отличие от мелкого яркостного зерна.
+**Noise in colour comes in blotches, not dots.** The narrow band smooths the noise horizontally, so
+the colour garbage is large and sluggish, unlike the fine luminance grain.
 
-Рецепт, если до цвета удастся дотянуться: насыщенность падает с качеством связи раньше всего,
-тёплый сдвиг постоянный, света выбиты, цвет размазан вбок на несколько пикселей, по краям
-яркостных границ лёгкая радуга, цветной шум крупными пятнами.
+Recipe, if we manage to reach the colour: saturation falls with link quality before anything else, a
+constant warm shift, blown highlights, colour smeared sideways by a few pixels, a slight rainbow
+along luminance edges, colour noise in large blotches.
 
-## Что ещё выдаёт аналог, кроме шума
+## What else gives analog away besides noise
 
-Разбор по приметам, с пометкой, дотягиваемся мы до каждой или нет. Накладываемый проход не
-видит картинку, поэтому всё геометрическое и всё, что зависит от яркости пикселя, ему недоступно
-— но половина примет к ним и не относится.
+A breakdown by telltale signs, marking whether we can reach each one or not. An overlay pass does not
+see the picture, so everything geometric and everything that depends on pixel brightness is out of
+its reach — but half of the signs are not of that kind.
 
-| Примета | Откуда | Можем? |
+| Sign | Where it comes from | Can we? |
 |---|---|---|
-| **Кадр 4:3** | аналоговые камеры снимают 4:3, в широких очках по бокам чёрные поля | **да, даром** |
-| **Чересстрочность** | кадр идёт двумя полями, чётные и нечётные строки по очереди, 50-60 полей в секунду | **да**, как строчная структура |
-| **Мягкость** | полоса сигнала режет мелкую деталь | нет, нужна картинка |
-| **Выпадения строк, рябь, срыв** | частотная модуляция | **да**, уже сделано |
-| **Полные провалы на доли секунды** | антенна встала в ноль поляризации | **да** |
-| **Виньетка** | объектив 2.1 мм | **да**, уже сделано |
-| **Желе** | роллинг-шаттер: строки читаются сверху вниз, вибрация сдвигает их по-разному | нет, геометрия |
-| **Бочка объектива** | 150-170 градусов | нет, геометрия |
-| **Качание автоусиления** | камера тянет экспозицию по центру кадра: наводишься на небо — кадр темнеет и за полсекунды возвращается | **да, косвенно**: мы знаем, куда смотрит камера, и можем темнить, когда она поднята в небо |
-| **Выбитые света, тёплый сдвиг, выцветание при слабом сигнале** | сенсор и узкая полоса цвета | только через снипет (ниже) |
+| **4:3 frame** | analog cameras shoot 4:3, in wide goggles there are black margins at the sides | **yes, for free** |
+| **Interlacing** | the frame comes as two fields, even and odd lines in turn, 50-60 fields per second | **yes**, as a line structure |
+| **Softness** | signal bandwidth cuts off fine detail | no, needs the picture |
+| **Line dropouts, ripple, tearing** | frequency modulation | **yes**, already done |
+| **Total dropouts for fractions of a second** | the antenna hit a polarisation null | **yes** |
+| **Vignette** | the 2.1 mm lens | **yes**, already done |
+| **Jello** | rolling shutter: lines are read top to bottom, vibration shifts them differently | no, geometry |
+| **Barrel distortion** | 150-170 degrees | no, geometry |
+| **Auto-gain swing** | the camera sets exposure by the frame centre: point at the sky and the frame darkens and comes back within half a second | **yes, indirectly**: we know where the camera is looking and can darken when it is raised to the sky |
+| **Blown highlights, warm shift, fading on a weak signal** | the sensor and the narrow colour band | only through a snippet (below) |
 
-Главное из этого списка: **4:3 и чересстрочность дают больше узнавания, чем любой шум**, и обе
-бесплатны. Зритель опознаёт аналог по форме кадра и строчной структуре раньше, чем успевает
-заметить зерно.
+The main thing from this list: **4:3 and interlacing give more recognition than any noise**, and both
+are free. A viewer identifies analog by the frame shape and line structure before having time to
+notice the grain.
 
-## Чем до цвета можно дотянуться
+## How we can reach the colour
 
-Накладываемый проход цвета кадра не видит — Viewpoint отдаёт ему только глубину, нормали и
-альбедо. Но у аддонов есть второй путь: **снипеты**. `AddonSnippets.add(SnippetPoint.COLOUR_END,
-...)` вставляет кусок GLSL в конец собственного шейдера Viewpoint, где цвет ещё на руках, а
-`AddonShaders.values().declare(...)` даёт uniform, который можно менять каждый кадр. То есть
-снипет собирается один раз при загрузке, а включается и гаснет **существующим uniform** — без
-пересборки и без рывка, то есть требование про мгновенное переключение выполняется.
+The overlay pass does not see the frame's colour: Viewpoint gives it only depth, normals and albedo.
+But addons have a second way: **snippets**. `AddonSnippets.add(SnippetPoint.COLOUR_END, ...)`
+inserts a piece of GLSL at the end of Viewpoint's own shader, where the colour is still at hand, and
+`AddonShaders.values().declare(...)` gives a uniform that can be changed every frame. That is, the
+snippet is compiled once at load, and is turned on and off by an **existing uniform** — with no
+recompilation and no hitch, so the requirement for instant switching is met.
 
-Чего не хватает, чтобы это написать: имени переменной с цветом в точке вставки. Проверяльщик
-снипетов пускает только имена вида `uX`, `vX`, `aX`, `vp_*` и `addon_*`, а в самом шейдере цвет
-лежит в `color`, которое под это не подходит, — значит хост подставляет его под другим именем.
-Один вопрос автору Viewpoint, и путь открыт.
+What is missing to write this: the name of the variable holding the colour at the insertion point.
+The snippet checker only lets through names of the form `uX`, `vX`, `aX`, `vp_*` and `addon_*`, but
+in the shader itself the colour lives in `color`, which does not fit — so the host must be passing it
+in under another name. One question to the Viewpoint author, and the way is open.
 
-## Как этим управлять
+## How to drive it
 
-Одно число `q` — качество связи от 0 до 1 — правит всеми слоями сразу, и отдельно от него
-`qDrop`, резкость падения: срыв должен быть грубее медленного угасания. Раскладка каналов взята
-из разбора ArmaFPV (там же, в `references.md`): цвет, зерно, размытие, хроматическая аберрация,
-радиальное размытие, «мокрая плёнка».
+A single number `q`, link quality from 0 to 1, drives all the layers at once, and separately from it
+`qDrop`, the sharpness of the fall: a breakup must be rougher than a slow fade. The channel layout
+comes from the ArmaFPV analysis (again in `references.md`): colour, grain, blur, chromatic
+aberration, radial blur, “wet film”.
 
-## Что уже написано другими
+## What others have already written
 
-Готового фильтра именно для аналогового FPV в открытом виде не нашлось — есть общие ретро-эффекты,
-из которых подходящее придётся собирать:
+No ready-made open filter specifically for analog FPV turned up — there are general retro effects,
+from which the suitable parts have to be assembled:
 
-- [Lost Signal VHS](https://modrinth.com/shader/lost-signal-vhs) — **MIT**, и по сути ближе всех:
-  разрывы трекинга, шум головки, выпадения РЧ, режимы NTSC и PAL. Написан под Minecraft, но
-  интересна в нём именно сигнальная часть.
-- [Analog CRT Shader](https://godotshaders.com/shader/crt-video-like-shader/) — дисторсия с
-  выбором бочки, зерно с частотой кадров, виньетка. Проверить лицензию на странице.
+- [Lost Signal VHS](https://modrinth.com/shader/lost-signal-vhs) — **MIT**, and in essence the
+  closest of all: tracking tears, head noise, RF dropouts, NTSC and PAL modes. Written for
+  Minecraft, but the interesting part is precisely the signal one.
+- [Analog CRT Shader](https://godotshaders.com/shader/crt-video-like-shader/) — distortion with
+  selectable barrel, grain at frame rate, vignette. Check the licence on the page.
 - [CRT + VHS Effects](https://godotshaders.com/shader/crt-vhs-effects-compatibility-mode-safe/) —
-  шум, виньетка, строчки, бочка/подушка.
-- [VHS Shader](https://godotshaders.com/shader/vhs-shader/) — вертикальное дрожание и размазывание
-  цвета.
-- [VCR Analog Distortions](https://godotshaders.com/shader/vcr-analog-distortions/) — **CC BY-NC-SA**,
-  то есть некоммерческая: брать код нельзя, если мод уйдёт в Steam. Годится только как образец.
+  noise, vignette, scanlines, barrel/pincushion.
+- [VHS Shader](https://godotshaders.com/shader/vhs-shader/) — vertical jitter and colour smearing.
+- [VCR Analog Distortions](https://godotshaders.com/shader/vcr-analog-distortions/) —
+  **CC BY-NC-SA**, that is, non-commercial: the code must not be taken if the mod goes to Steam. Good
+  only as a reference.
 
-## Наше ограничение, которое надо решить до кода
+## Our limitation, to be resolved before writing code
 
-Наш OSD рисует игра поверх сцены, а шейдер Viewpoint работает по сцене. Значит фильтр ляжет
-**под** цифры, и они останутся стерильно чистыми на рябящем фоне — а на образце рябь лежит и на
-них, потому что в аналоговом тракте OSD вшит в видеосигнал камерой. Либо рисовать OSD внутри
-того же прохода, либо портить его отдельно теми же средствами: своим зерном, своими выпадениями
-строк и дрожанием по тому же `q`.
+The game draws our OSD on top of the scene, while the Viewpoint shader works on the scene. So the
+filter will land **under** the digits, and they will stay perfectly clean on a rippling background —
+whereas on the sample the ripple lies on them too, because in the analog chain the camera burns the
+OSD into the video signal. Either draw the OSD inside the same pass, or spoil it separately by the
+same means: with its own grain, its own line dropouts and jitter driven by the same `q`.

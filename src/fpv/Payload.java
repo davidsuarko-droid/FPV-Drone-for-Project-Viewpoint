@@ -60,8 +60,8 @@ final class Payload {
     static final double KG = 0.3;
 
     /**
-     * How long an alarm rings in all before its battery is flat (DVD 27.11.2026: "не бесконечно
-     * звонит, на какое-то время, а потом типа разряжается"). Switched off it keeps what is left;
+     * How long an alarm rings in all before its battery is flat (DVD 27.11.2026: "it does not ring
+     * forever, for some time, and then it sort of runs flat"). Switched off it keeps what is left;
      * switched on again it rings on that, and once it is gone the switch does nothing.
      */
     static final double RINGS = 60;

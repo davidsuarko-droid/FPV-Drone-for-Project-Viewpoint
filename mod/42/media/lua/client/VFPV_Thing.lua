@@ -143,8 +143,8 @@ local function remember()
     md.fpvLast = lastId
 end
 
---- Named for what hangs under it: 5" дрон с коктейлем Молотова, and plain again without
---- (DVD 27.11.2026). The grammar is in UI.json, the game's own names would read "с Коктейль".
+--- Named for what hangs under it: 5" drone with a Molotov cocktail, and plain again without
+--- (DVD 27.11.2026). The grammar is in UI.json, the game's own names would not decline in Russian.
 function VFPVDrone.rename(item, kind)
     if not item or not item.setName then return end
     local short = string.gsub(item:getFullType(), "^Base%.", "")
@@ -546,7 +546,7 @@ local PLACE_AHEAD, PLACE_SIDE = 0.30, 0.10
 
 --- How the drone that goes up next leaves the pilot, for the animation to play first: from the
 --- hands or the bag it is crouched down with and put on the floor, a Tinywhoop as a 5" (DVD
---- 08.12.2026: it went up off the palm, "сделай такой же, как остальных"). Nil when it is lying
+--- 08.12.2026: it went up off the palm, "make it the same as the others"). Nil when it is lying
 --- somewhere already.
 function VFPVDrone.nextLaunch(p)
     if ((VFPVDroneJ.parkedAt and VFPVDroneJ.parkedAt()) or "") ~= "" then return nil end
@@ -714,7 +714,7 @@ VFPVDrone.FLASH_TIME = VFPVDrone.PAIR_TIME * 10
 --- down (VFPV_Thing_Server.lua, flash). Then it is connected to, as after ISVFPVPair.
 ---
 --- At one on the floor the pilot goes to it and crouches over it, as the game does for anything
---- picked up off the floor (DVD 08.12.2026: "присели и что-то там делаем"); from the bag, standing.
+--- picked up off the floor (DVD 08.12.2026: "crouched, doing something there"); from the bag, standing.
 local function crouchAt(a)
     if not a.sq then return end
     pcall(function() a.character:faceLocation(a.sq:getX(), a.sq:getY()) end)

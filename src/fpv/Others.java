@@ -100,7 +100,7 @@ final class Others {
         } else {
             // From where it is drawn this instant, going the way it is drawn going - not from the
             // last word. Word early or late then bends the path instead of making the drone jump
-            // back or stand and wait (DVD 08.12.2026: "со стороны очень дёрганно").
+            // back or stand and wait (DVD 08.12.2026: "very jerky from the outside").
             o.before = at(owner, o, now);
             o.gap = Math.max(0.05, Math.min(1, now - last.at));
         }

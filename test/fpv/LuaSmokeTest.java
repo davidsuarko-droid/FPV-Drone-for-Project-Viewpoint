@@ -609,7 +609,7 @@ public final class LuaSmokeTest {
                 + "if __car2 == 0 then print('carFacts gave ' .. tostring(modded)) end", "car");
         check("a car is told to the flight model as a box turned by its nose, with its speed", is("__car", 1));
         check("and a mod's car by the box it really collides with", is("__car2", 1));
-        // A charge taped to the drone and taken off again (DVD 27.11.2026): "какое то колво скотча + предмет".
+        // A charge taped to the drone and taken off again (DVD 27.11.2026): "some amount of tape + the item".
         run("local function list(t) return { size = function() return #t end, get = function(_, i) return t[i + 1] end } end "
                 + "local tape = { uses = 3 } tape.getCurrentUses = function() return tape.uses end tape.UseAndSync = function() tape.uses = tape.uses - 1 end "
                 + "local removed, added local box = { DoRemoveItem = function(_, it) removed = it end } "

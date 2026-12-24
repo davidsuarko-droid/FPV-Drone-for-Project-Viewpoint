@@ -20,7 +20,7 @@
 VFPVHook = VFPVHook or { fn = {}, added = {} }
 
 --- The right-click menus: what the mod puts in one goes to its top. Added after the game's own,
---- under all of them, it was lost (DVD 06.12.2026: "Подключить" and the pack, too far down).
+--- under all of them, it was lost (DVD 06.12.2026: "Connect Transmitter" and the pack, too far down).
 local MENUS = { OnFillInventoryObjectContextMenu = true, OnFillWorldObjectContextMenu = true }
 
 --- Options past the first `from` to the top of the menu, in the order they were added.

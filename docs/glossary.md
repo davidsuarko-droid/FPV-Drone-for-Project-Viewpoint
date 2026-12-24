@@ -1,189 +1,190 @@
-# Глоссарий
+# Glossary
 
-**Правило (решение DVD).** Все игровые термины пишем только на английском и только в том виде,
-в котором они записаны здесь. Объяснения пишем по-русски. Если появляется новый термин — сначала
-добавляем его сюда, и только потом используем в коде, текстах и сообщениях. Синонимы и русские
-варианты не используем.
+**Rule (DVD's decision).** All game terms are written only in English and only in the form
+they are written here. Everything in the repository is written in English (DVD's decision, 24.12.2026);
+Russian stays only in the mod's own Russian translation (`mod/42/media/lua/shared/Translate/RU`) and
+in the Workshop description. If a new term appears, we add it here first, and only then use it in
+code, texts and messages. We do not use synonyms or Russian variants.
 
-Это относится к интерфейсу, к коду, к документам и к письмам между агентами. Сам интерфейс —
-заголовки страниц, подсказки, подписи кнопок — по-русски; английскими в нём остаются только
-термины из этого файла.
+This applies to the interface, to the code, to the documents and to messages between agents. In the
+interface itself — page titles, hints, button labels — the terms from this file are used exactly as
+written here, in the Russian translation too.
 
-Почему правило такое жёсткое: мы дважды подряд наступили на одно и то же. Сначала придумали свои
-слова («дальнолёт», «грузовик», «тяжеловоз») — таких слов нет ни в одном конфигураторе и ни на
-одном форуме. Потом перевели чужие в кириллицу («ВУП», «ЛИФТЕР», «Арм») — и они перестали быть и
-русскими, и узнаваемыми сразу. Обе ямы выглядели как аккуратность.
+Why the rule is so strict: we made the same mistake twice in a row. First we invented our own
+words ("dalnolyot", "gruzovik", "tyazhelovoz") — no configurator and no forum has such words. Then
+we transliterated other people's words into Cyrillic ("VUP", "LIFTER", "Arm") — and they were
+neither Russian nor instantly recognisable. Both mistakes looked like being careful.
 
-Колонка **статус**: «есть» — работает в моде; «план» — записано в ROADMAP, кода нет; «нет» — не
-делаем.
-
----
-
-## Классы дронов
-
-Класс задаёт **Frame**. Отдельного поля «класс» нигде нет: строка, которой сборка описывается
-физике, названий не знает — поэтому её никогда не придётся переводить.
-
-| термин | что это | статус |
-|---|---|---|
-| **Whoop** | самый маленький дрон, 65–85 мм, с защитой пропеллеров. Для полётов внутри домов | есть на стенде |
-| **Cinewhoop** | дрон на 3 дюйма с защитой пропеллеров. Для съёмки вблизи и как приманка | есть на стенде |
-| **5"** | основной дрон на 5 дюймов. Скорость, трюки, разбивание окон, один Payload | есть |
-| **Long Range** | дрон на 7 дюймов для дальних полётов. Разведка, экономный расход батареи. **На паузе**: ломается не наша модель, а сама игра — в квартале от персонажа начинаются баги, и пока Viewpoint не умеет уносить картинку так далеко, классу некуда летать | на паузе |
-| **Lifter** | тяжёлый дрон на 7–10 дюймов. Перевозка и Drop тяжёлого груза | есть на стенде |
-
-## Имена моделей
-
-Решение DVD, 2026-11-25. Пишем только так, латиницей и без переводов: в Blender, в файлах, в коде и в текстах.
-
-| термин | что это | статус |
-|---|---|---|
-| **Tablas** | Whoop из пухлой бело-синей баночки от обезболивающих | модель есть |
-| **PillBody** | Whoop из длинной тонкой оранжевой полупрозрачной баночки от антидепрессантов | модель есть |
-| **Bleatley** | дрон 5" с корпусом из канистры отбеливателя, камерой-фонариком и ручкой сверху | модель есть |
-| **Delivery** | тяжёлый дрон класса Lifter для сброса бомб. Сейчас это боевая 5" модель с ножками и Claw на деталях Bleatley | модель есть |
-| **Goggles** | FPV-очки из защитных очков с экраном от телевизора | модель есть |
-| **Controller** | пульт на основе рации, с экраном от пейджера и слотами для картриджей | модель есть |
-
-Таблица «старое имя файла → новое»: `NAMES.md` в папке моделей (вне репозитория).
-
-## Груз
-
-| термин | что это | статус |
-|---|---|---|
-| **Frame** | рама, основа дрона. Задаёт класс | план как предмет |
-| **Payload** | груз, подвешенный на дрон: граната, молотов, будильник и тому подобное | есть состояние, предмета нет |
-| **Drop** | отцепление Payload в полёте. Возможен **только** для груза в Claw | план |
-| **Claw** | клещи под рамой: замок, который держит Payload и отпускает его по команде. Есть только у боевой рамы. Груз в Claw можно сбросить в полёте | план |
-| **примотанный груз** | не термин, а второй способ носить Payload: примотать скотчем сверху. Клещи не нужны, рама любая — хоть Whoop. Сбросить в полёте нельзя: дрон прилетает, садится, и груз остаётся там вместе с дроном или без него. Вес всё равно считается | план |
-| **Release** | предохранитель замка груза: чтобы случайный щелчок стика не сделал Drop. **Не** взведение заряда — заряд взводится самим сбросом | план |
-| **Arming Wire** | предохранительная шпилька: остаётся на раме, и Payload уходит боевым. Поэтому пилот взводит Release, а не заряд | объяснение |
-| **Impact Fuse** | ударный взрыватель: срабатывает от удара, и только если удар достаточно сильный. Слабое касание даёт неразорвавшийся Payload. В ванильной игре такого нет — это будет наша логика | план |
-| **Timer Fuse** | ванильный взрыватель по таймеру | есть в игре |
-| **Remote Fuse** | ванильный радиовзрыватель. Радиус считается **от игрока**, не от дрона | есть в игре |
-| **Sensor Fuse** | ванильная мина с датчиком движения | есть в игре |
-| **CCIP** | прицел сброса: метка в картинке, куда Payload упадёт, если сделать Drop сейчас. Payload уходит со скоростью дрона, поэтому Drop делается **до** цели | есть |
-| **Target** | точка, по которой целишься. Ставится под CCIP и остаётся висеть в картинке, пока не снимешь — иначе «попал или нет» не на что мерить | есть |
-| **Miss Distance** | на сколько метров Payload упал мимо Target | есть |
-| **Dud** | Payload, который упал слишком мягко и не сработал. Ударному взрывателю нужна скорость удара | план |
+The **status** column: "in" (works in the mod), "planned" (written in the ROADMAP, no code), "no"
+(we are not doing it).
 
 ---
 
-## Роли на пульте
+## Drone classes
 
-| термин | что это | статус |
+The class is set by the **Frame**. There is no separate "class" field anywhere: the string that
+describes a build to the physics knows no names — so it will never have to be translated.
+
+| term | what it is | status |
 |---|---|---|
-| **Throttle** | тяга моторов, 0 до 1 по всему ходу стика, без центра. Тяга идёт **квадратом**: половина стика — четверть тяги | есть |
-| **Roll** | наклон влево-вправо | есть |
-| **Pitch** | наклон вперёд-назад | есть |
-| **Yaw** | поворот вокруг себя | есть |
-| **Arm** | включить моторы. Без этого стики до моторов не доходят вообще. Не проходит с поднятым Throttle — это предохранитель, а не прихоть | есть |
-| **Disarm** | выключить моторы. Работает и в воздухе: моторы встают за 30 мс, дрон падает. Это аварийная остановка | есть |
-| **Mode** | трёхпозиционный тумблер: низ Angle, середина Acro, верх 3D | есть |
-| **Drone Out** | вызвать дрон и убрать обратно | есть |
-| **Camera Tilt** | куда смотрит камера на раме, 0–60°. Дрон от этого не поворачивается | есть |
+| **Whoop** | the smallest drone, 65–85 mm, with prop guards. For flying inside houses | in, on the bench |
+| **Cinewhoop** | a 3-inch drone with prop guards. For close-up filming and as a lure | in, on the bench |
+| **5"** | the main 5-inch drone. Speed, tricks, smashing windows, one Payload | in |
+| **Long Range** | a 7-inch drone for long flights. Scouting, economical on battery. **On hold**: it is not our model that breaks but the game itself — a block away from the character, bugs start, and until Viewpoint can carry the picture that far, the class has nowhere to fly | on hold |
+| **Lifter** | a heavy 7–10-inch drone. Carries heavy loads and Drops them | in, on the bench |
 
-## Режимы полёта
+## Model names
 
-| термин | что это | статус |
+DVD's decision, 2026-11-25. We write them only like this, in Latin letters and without translations: in Blender, in files, in code and in texts.
+
+| term | what it is | status |
 |---|---|---|
-| **Acro** | стик задаёт **скорость вращения**. Отпустил — дрон остался в том положении, в котором был. Так летают все, кто умеет | есть |
-| **Angle** | стик задаёт **угол наклона**, дрон сам возвращается в горизонт. Проще, но потолок наклона 55° — быстро не полетишь | есть |
-| **3D** | винты крутятся в обе стороны, Throttle считается **от середины** стика: середина — моторы стоят, низ — полная тяга вниз. По умолчанию выключен настройкой: включив не разобравшись, дрон срывается с места при Arm | есть, выключен |
-| **Turtle** | перевернуться, лёжа на спине. Нужен реверс винтов, а он живёт только внутри 3D | нет |
-| **Horizon** | помесь Acro и Angle | нет |
+| **Tablas** | a Whoop made from a chubby white-and-blue painkiller bottle | model exists |
+| **PillBody** | a Whoop made from a long thin translucent orange antidepressant bottle | model exists |
+| **Bleatley** | a 5" drone with a body made from a bleach jug, a flashlight camera and a handle on top | model exists |
+| **Delivery** | a heavy Lifter-class drone for dropping bombs. For now it is a combat 5" model with legs and a Claw, built from Bleatley parts | model exists |
+| **Goggles** | FPV goggles made from safety glasses with a screen from a TV | model exists |
+| **Controller** | a transmitter based on a walkie-talkie, with a screen from a pager and slots for cartridges | model exists |
 
-## Чувствительность стиков
+The "old file name → new" table: `NAMES.md` in the models folder (outside the repository).
 
-| термин | что это | статус |
+## Load
+
+| term | what it is | status |
 |---|---|---|
-| **Rates** | насколько быстро дрон вращается при полном стике, °/с. Поосевые: Roll, Pitch, Yaw отдельно, по умолчанию 700 | есть |
-| **Actual Rates** | та форма кривой, которую под этим именем считает Betaflight. Единственная, которую мы реализуем, и мы так и говорим | есть |
-| **Centre Sensitivity** | крутизна кривой у середины стика, °/с: дрон спокойный у центра и злой на упоре. По умолчанию 210 | есть |
-| **Expo** | насколько кривая выгнута между центром и упором, 0–1. По умолчанию 0.57 | есть |
-| **Deadband** | сколько хода у центра стика игнорируется, чтобы дрон не ехал от шума пульта. По умолчанию 0.03 | есть |
-| **Throttle Curve** | mid / expo / limit для Throttle | нет |
+| **Frame** | the frame, the base of the drone. Sets the class | planned as an item |
+| **Payload** | a load hung on the drone: a grenade, a Molotov, an alarm clock and the like | state is in, no item |
+| **Drop** | releasing the Payload in flight. Possible **only** for a load in the Claw | planned |
+| **Claw** | pincers under the frame: a latch that holds the Payload and releases it on command. Only the combat frame has it. A load in the Claw can be dropped in flight | planned |
+| **taped-on load** | not a term but the second way to carry a Payload: tape it on top. No pincers needed, any frame will do — even a Whoop. It cannot be dropped in flight: the drone arrives, lands, and the load stays there with the drone or without it. The weight still counts | planned |
+| **Release** | the safety on the load latch: so that an accidental flick of a stick does not cause a Drop. **Not** arming the charge — the charge is armed by the drop itself | planned |
+| **Arming Wire** | a safety pin: it stays on the frame, and the Payload leaves live. That is why the pilot arms the Release, not the charge | explanation |
+| **Impact Fuse** | an impact fuse: it goes off on a hit, and only if the hit is hard enough. A light touch leaves the Payload unexploded. The vanilla game has nothing like it — this will be our logic | planned |
+| **Timer Fuse** | the vanilla timer fuse | in the game |
+| **Remote Fuse** | the vanilla radio fuse. The range is measured **from the player**, not from the drone | in the game |
+| **Sensor Fuse** | the vanilla mine with a motion sensor | in the game |
+| **CCIP** | the drop sight: a mark in the picture where the Payload will fall if you Drop now. The Payload leaves at the drone's speed, so the Drop is made **before** the target | in |
+| **Target** | the point you are aiming at. It is placed under the CCIP and stays in the picture until you remove it — otherwise there is nothing to measure "hit or miss" against | in |
+| **Miss Distance** | by how many metres the Payload missed the Target | in |
+| **Dud** | a Payload that fell too softly and did not go off. An impact fuse needs impact speed | planned |
 
 ---
 
-## Сборка и физика
+## Roles on the transmitter
 
-| термин | что это | статус |
+| term | what it is | status |
 |---|---|---|
-| **TWR** | максимальная тяга, делённая на вес. **Отношение**, не ньютоны. Отсюда неочевидное: удвоить массу, оставив TWR, значит удвоить и тягу — такой дрон летит **быстрее**. Настоящая тяжёлая батарея оставляет те же моторы, то есть снижает TWR | есть |
-| **Hover Throttle** | сколько Throttle нужно, чтобы висеть: ровно 1/√TWR. При TWR 9 — 33% | есть |
-| **S** (3S, 4S, 6S) | сколько элементов в батарее. Один — 3.7 В номинала, 4.2 В заряженный. 6S — это **другой дрон**, а не тот же с долгим полётом: тяга считается от номинального напряжения | есть |
-| **mAh** | ёмкость батареи. 2600 — большая батарея на хорошей сборке | есть |
-| **Sag** | падение напряжения под нагрузкой. Тяга идёт **квадратом** напряжения, поэтому просевшая батарея тянет заметно хуже | есть |
-| **ESC** | регулятор оборотов мотора | есть |
-| **ESC Cutoff** | ESC снимает питание, когда напряжение провалилось. Падает за 0.05 с, возвращается 1.5 с. Выглядит как «дрон упал при живом заряде» | есть |
-| **Peukert** | чем сильнее разряжаешь, тем меньше ёмкости получаешь. Поэтому время полёта нельзя считать делением | есть |
-| **Propwash** | тряска, когда дрон падает через собственный поток воздуха | есть |
-| **Ground Effect** | у самой земли воздух возвращается, и дрон всплывает. Работает в пределах 15 см | есть |
-| **Drag** | сопротивление воздуха. У нас один множитель на три сразу: по осям корпуса, по плоскости винтов и общий | есть |
-| **Hit Radius** | наше слово, не из хобби: радиус, которым дрон задевает стены, метры. Collision View рисует его зелёной рамкой. **Уже настоящего размаха нарочно**: 3D-модель 5" честно достаёт 0.174 (моторы в 0.11 м от центра на диагонали 220 мм плюс 0.064 м лопасти), а сталкивается он на 0.15. Причины: масштаб самой игры читается теснее, чем заявлен; этот радиус никто никогда не видит (в дрон не стреляют, картинка изнутри); и прощающий корпус — это то, из-за чего щель интересно пролететь. У Whoop и Cinewhoop мерится кольцо, а не лопасть, поэтому они шире своих винтов. Модель при этом остаётся настоящей: уменьшать её незачем | есть |
+| **Throttle** | motor thrust, 0 to 1 over the whole stick travel, no centre. Thrust is the **square** of the stick: half stick is a quarter of the thrust | in |
+| **Roll** | tilt left and right | in |
+| **Pitch** | tilt forward and back | in |
+| **Yaw** | turn on the spot | in |
+| **Arm** | turn the motors on. Without it the sticks do not reach the motors at all. It is refused with the Throttle up — that is a safety, not a whim | in |
+| **Disarm** | turn the motors off. Works in the air too: the motors stop in 30 ms, the drone falls. It is an emergency stop | in |
+| **Mode** | a three-position switch: down Angle, middle Acro, up 3D | in |
+| **Drone Out** | deploy the drone and recall it | in |
+| **Camera Tilt** | where the camera on the frame looks, 0–60°. The drone does not turn because of it | in |
 
-## Видео и очки
+## Flight modes
 
-| термин | что это | статус |
+| term | what it is | status |
 |---|---|---|
-| **OSD** | цифры поверх картинки: высота, скорость, заряд, режим | есть |
-| **FOV** | насколько широко смотрит объектив, в градусах, от левого края экрана до правого. У аналоговых камер широко | есть |
-| **Fisheye** | «рыбий глаз»: середина крупно, края загибаются | есть |
-| **VTX** | видеопередатчик на дроне. Задаёт дальность связи | план как деталь |
-| **Link** | качество картинки, 0–100%. Считается от расстояния **и** от стен между дроном и пилотом | есть |
-| **TVL** | резкость аналоговой камеры в ТВ-линиях. Чем больше, тем подробнее картинка | план |
-| **Home** | точка взлёта. От неё OSD считает стрелку и расстояние: стрелка показывает, где стоит пилот, а не куда повёрнут дрон | есть |
-| **Band** | группа видеоканалов VTX: A, B, E, F, Raceband. Два дрона в воздухе на одном Band и Channel глушат друг друга | план |
-| **Channel** | номер видеоканала внутри Band, 1–8 | план |
+| **Acro** | the stick sets the **rotation speed**. Let go — the drone stays in the attitude it was in. This is how everyone who can fly flies | in |
+| **Angle** | the stick sets the **tilt angle**, the drone returns to level by itself. Simpler, but the tilt limit is 55°, so you will not fly fast | in |
+| **3D** | the props spin in both directions, Throttle is measured **from the middle** of the stick: middle — motors stopped, bottom — full thrust down. Off by default in the settings: switched on without understanding it, the drone shoots off on Arm | in, off |
+| **Turtle** | flip back over from lying on its back. Needs prop reversal, and that lives only inside 3D | no |
+| **Horizon** | a mix of Acro and Angle | no |
+
+## Stick sensitivity
+
+| term | what it is | status |
+|---|---|---|
+| **Rates** | how fast the drone rotates at full stick, °/s. Per axis: Roll, Pitch, Yaw separately, 700 by default | in |
+| **Actual Rates** | the curve shape that Betaflight computes under this name. The only one we implement, and we say so | in |
+| **Centre Sensitivity** | the steepness of the curve near the stick centre, °/s: the drone is calm at the centre and aggressive at full stick. 210 by default | in |
+| **Expo** | how much the curve bends between the centre and full stick, 0–1. 0.57 by default | in |
+| **Deadband** | how much travel around the stick centre is ignored so that the drone does not drift from transmitter noise. 0.03 by default | in |
+| **Throttle Curve** | mid / expo / limit for Throttle | no |
 
 ---
 
-## Звук и поиск упавшего
+## Build and physics
 
-Три разных слова, которые легко слить в одно: железка, выключатель и то, что срабатывает само.
-
-| термин | что это | статус |
+| term | what it is | status |
 |---|---|---|
-| **Buzzer** | пищалка на дроне. Железка; без неё два слова ниже ничего не значат | план |
-| **Beeper** | выключатель, который включает Buzzer по команде пилота. Без очков это тот же орган, что Drop: сбрасывать на земле нечего | есть |
-| **Lost Model Beacon** | Buzzer, который начинает пищать сам, когда связь потеряна или дрон долго не двигается. Для этого и нужен: упавший дрон ищут на звук | план |
+| **TWR** | maximum thrust divided by weight. A **ratio**, not newtons. Hence the non-obvious part: doubling the mass while keeping TWR means doubling the thrust too — such a drone flies **faster**. A real heavier battery keeps the same motors, so it lowers TWR | in |
+| **Hover Throttle** | how much Throttle is needed to hover: exactly 1/√TWR. At TWR 9 it is 33% | in |
+| **S** (3S, 4S, 6S) | how many cells are in the battery. One is 3.7 V nominal, 4.2 V charged. 6S is a **different drone**, not the same one with a longer flight time: thrust is calculated from the nominal voltage | in |
+| **mAh** | battery capacity. 2600 is a big battery on a good build | in |
+| **Sag** | voltage drop under load. Thrust goes with the **square** of the voltage, so a sagged battery gives noticeably less thrust | in |
+| **ESC** | the motor speed controller | in |
+| **ESC Cutoff** | the ESC cuts power when the voltage has collapsed. Drops in 0.05 s, comes back in 1.5 s. Looks like "the drone fell with charge still left" | in |
+| **Peukert** | the harder you discharge, the less capacity you get. So flight time cannot be worked out by division | in |
+| **Propwash** | the shaking when the drone falls through its own airflow | in |
+| **Ground Effect** | right at the ground the air comes back, and the drone floats up. Works within 15 cm | in |
+| **Drag** | air resistance. We have one multiplier for all three at once: along the body axes, in the prop plane and overall | in |
+| **Hit Radius** | our word, not from the hobby: the radius at which the drone touches walls, in metres. Collision View draws it as a green outline. **Narrower than the real span on purpose**: the 5" 3D model honestly reaches 0.174 (motors 0.11 m from the centre on a 220 mm diagonal plus a 0.064 m blade), but it collides at 0.15. Reasons: the scale of the game itself reads tighter than stated; nobody ever sees this radius (nobody shoots at the drone, the picture is from inside); and a forgiving body is what makes a gap interesting to fly through. On Whoop and Cinewhoop the ring is measured, not the blade, so they are wider than their props. The model stays real: there is no reason to shrink it | in |
 
-## Наши инструменты
+## Video and goggles
 
-| термин | что это | статус |
+| term | what it is | status |
 |---|---|---|
-| **Debug Bench** | страница ОТЛАДКА в окне настройки: Collision View, сборки, Marks, погода, свежая батарея, снять краш | есть |
-| **Collision View** | рамки того, что игра считает препятствием, нарисованные поверх картинки матрицами самого Viewpoint. F3 в полёте. Красный стена, голубой стекло, жёлтый проходимо, розовый лестница, зелёный сам дрон | есть |
-| **Spec** | описание сборки для физики: `twr=9;cells=4;capacity=2600;`. Названий классов не знает | есть |
-| **Predict** | ответ физики на вопрос «что даст эта сборка»: скорость, время полёта, Hover Throttle. Экран **не считает** это сам, иначе две модели разойдутся | есть |
-| **Black Box** | запись полёта в `Zomboid/fpv-flight.csv`: десять строк в секунду плюс события. По нему разбираются поломки | есть |
-| **Marks** | до четырёх мест на карте, куда можно прыгнуть на земле. Лежат в `Zomboid/fpv-debug.cfg` | есть |
-| **Checks** | автоматический разбор тракта управления: что сломано, почему и что делать | есть |
+| **OSD** | numbers over the picture: altitude, speed, charge, mode | in |
+| **FOV** | how wide the lens sees, in degrees, from the left edge of the screen to the right. Wide on analog cameras | in |
+| **Fisheye** | the fisheye lens look: the middle is large, the edges curve | in |
+| **VTX** | the video transmitter on the drone. Sets the link range | planned as a part |
+| **Link** | picture quality, 0–100%. Calculated from the distance **and** from the walls between the drone and the pilot | in |
+| **TVL** | the sharpness of an analog camera in TV lines. The more, the more detailed the picture | planned |
+| **Home** | the takeoff point. The OSD works out the arrow and the distance from it: the arrow shows where the pilot is standing, not where the drone is pointing | in |
+| **Band** | a group of VTX video channels: A, B, E, F, Raceband. Two drones in the air on the same Band and Channel jam each other | planned |
+| **Channel** | the video channel number inside a Band, 1–8 | planned |
 
 ---
 
-## Что НЕ термины
+## Sound and finding a downed drone
 
-Правило требует, чтобы термин из интерфейса лежал в этом файле. Обратное тоже полезно записать:
-есть слова, которые в интерфейсе есть, а терминами не являются, и переводить их английскими
-значит делать вид, что они откуда-то узнаваемы.
+Three different words that are easy to merge into one: the piece of hardware, the switch and the thing that triggers by itself.
 
-- **Названия пресетов Rates** — НОВИЧОК, ЗАВОДСКИЕ, ТРЮКИ, РЕЗКО, СЪЁМКА. Ни один конфигуратор не
-  поставляет именованных пресетов: совпадать не с чем и узнавать нечего. Это часть интерфейса,
-  значит по-русски. Сами величины внутри них — Rates, Centre Sensitivity, Expo — термины и
-  остаются английскими.
-- **Названия страниц и разделов** окна настройки — УПРАВЛЕНИЕ, ПРОВЕРКИ, СОСТОЯНИЕ, ОТЛАДКА,
-  и группы ПУЛЬТ · ОСТАЁТСЯ и ДРОН · РАСХОДНИК. Интерфейс, не термины. Исключение одно: страница
-  **Rates** названа термином, потому что она названа ровно той величиной, которую настраивает.
-- **Подписи действий** — назначить, инверсия, сохранить, закрыть, запомнить, прыгнуть.
+| term | what it is | status |
+|---|---|---|
+| **Buzzer** | a small sounder on the drone. Hardware; without it the two words below mean nothing | planned |
+| **Beeper** | the switch that turns the Buzzer on at the pilot's command. Without goggles it is the same control as Drop: there is nothing to drop on the ground | in |
+| **Lost Model Beacon** | a Buzzer that starts beeping by itself when the link is lost or the drone has not moved for a long time. That is what it is for: a downed drone is found by sound | planned |
 
-## Единицы
+## Our tools
 
-- **метры** — высота, расстояние, размах. Клетка игры по горизонтали — примерно метр, этаж 2.45 м.
-- **км/ч** — скорость. В модели считается в м/с, на экран идёт в км/ч.
-- **°/с** — скорость вращения (Rates).
-- **миллиомы** — внутреннее сопротивление батареи (`packR` в настройках).
-- **mAh** — ёмкость.
-- **проценты** — заряд, Link, влага, доли моторов.
-- `nan` в диагностике значит «посчиталось в не-число», а не ноль.
+| term | what it is | status |
+|---|---|---|
+| **Debug Bench** | the DEBUG page in the setup window: Collision View, builds, Marks, weather, a fresh battery, clearing a crash | in |
+| **Collision View** | outlines of what the game counts as an obstacle, drawn over the picture with Viewpoint's own matrices. F3 in flight. Red wall, light blue glass, yellow passable, pink stairs, green the drone itself | in |
+| **Spec** | the description of a build for the physics: `twr=9;cells=4;capacity=2600;`. Knows no class names | in |
+| **Predict** | the physics' answer to "what will this build give": speed, flight time, Hover Throttle. The screen **does not compute** this itself, otherwise the two models would drift apart | in |
+| **Black Box** | a flight recording in `Zomboid/fpv-flight.csv`: ten lines a second plus events. Failures are analysed from it | in |
+| **Marks** | up to four places on the map you can jump to while on the ground. Stored in `Zomboid/fpv-debug.cfg` | in |
+| **Checks** | an automatic analysis of the input chain: what is broken, why and what to do | in |
+
+---
+
+## What is NOT a term
+
+The rule requires that a term from the interface be in this file. The reverse is also worth writing
+down: there are words that are in the interface but are not terms, and treating them as such means
+pretending they are recognisable from somewhere.
+
+- **Names of Rates presets** — BEGINNER, STOCK, TRICKS, SHARP, FILMING. No configurator ships named
+  presets: there is nothing to match and nothing to recognise. It is part of the interface, so it is
+  translated. The values inside them — Rates, Centre Sensitivity, Expo — are terms and stay as they
+  are.
+- **Names of pages and sections** of the setup window — CONTROLS, CHECKS, STATUS, DEBUG, and the
+  groups TRANSMITTER · STAYS and DRONE · CONSUMABLE. Interface, not terms. There is one exception:
+  the **Rates** page is named with a term, because it is named after exactly the value it sets.
+- **Action labels** — bind, invert, save, close, remember, jump.
+
+## Units
+
+- **metres** — altitude, distance, span. A game square is horizontally about a metre, a floor is 2.45 m.
+- **km/h** — speed. The model counts in m/s, the screen shows km/h.
+- **°/s** — rotation speed (Rates).
+- **milliohms** — internal resistance of the battery (`packR` in the settings).
+- **mAh** — capacity.
+- **percent** — charge, Link, wetness, motor shares.
+- `nan` in diagnostics means "computed into not-a-number", not zero.

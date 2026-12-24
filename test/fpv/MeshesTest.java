@@ -21,8 +21,8 @@ import java.util.List;
 import java.util.Set;
 
 /**
- * The model pack's shapes as something to fly into (DVD 08.12.2026: "пролетать под столами,
- * между щелями перил; если врезался — врезался").
+ * The model pack's shapes as something to fly into (DVD 08.12.2026: "fly under tables,
+ * between the bars of a railing; if you hit it, you hit it").
  *
  * Two halves. The placement is held against Viewpoint's own code on the classpath - ObjReader
  * reads the file, PackBind turns it - because a shape a few centimetres off what the pilot sees

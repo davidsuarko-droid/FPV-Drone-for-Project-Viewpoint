@@ -34,7 +34,7 @@ You do this once: ordinary updates do not ask again.
 - **Or the keyboard:** see the table below.
 - **500 Hz flight model:** motors mixed like a flight controller, a pack that sags and runs out, cold, rain, gusting wind, ground effect, propwash. How and why: [docs/physics.md](docs/physics.md).
 - **The world is solid:** walls, windows and doors are where the game keeps them. Fly through a doorway, or fast enough into glass and take the pane with you.
-- **Crashes cost something:** hard hits wear the drone, water makes it worse. Mend it with a screwdriver and electronics scrap; Electrical decides how well it goes.
+- **Crashes cost something:** hard hits wear the drone, water makes it worse. Mend it with a screwdriver and scrap electronics; Electrical decides how well it goes.
 
 | Key | Action |
 |---|---|
@@ -50,7 +50,7 @@ You do this once: ordinary updates do not ask again.
 
 - **Build it:** tiny whoops, a 5" and a 7" from parts, with Electrical and three magazines ("Tiny Copters You Can Build" and two harder ones).
 - **Find it:** whoops in shops and among toys, rarely a 5" in a garage.
-- **Start with it:** the **Drone Pilot** profession has a 5", the goggles and the radio from day one.
+- **Start with it:** the **Drone Pilot** occupation has a 5", the goggles and the radio from day one.
 
 <img src="docs/github/img/b4_payloads.png" alt="Payloads" width="100%">
 
@@ -88,8 +88,8 @@ libraries; if it does not, set `PZ_DIR` to the game's folder.
 .\build.ps1 -Install   # also copy the mod to %USERPROFILE%\Zomboid\mods\ViewpointFPVDrone
 ```
 
-How the pieces fit together: [CONTRIBUTING.md](CONTRIBUTING.md) and [docs/how-it-works.md](docs/how-it-works.md)
-(the developer docs are in Russian). What works and what has been checked in the game: [CHECKLIST.md](CHECKLIST.md).
+How the pieces fit together: [CONTRIBUTING.md](CONTRIBUTING.md) and [docs/how-it-works.md](docs/how-it-works.md).
+What works and what has been checked in the game: [CHECKLIST.md](CHECKLIST.md).
 
 ## License
 

@@ -1585,7 +1585,7 @@ public final class QuadTest {
     }
 
     /**
-     * Its own air (DVD 08.12.2026: "врезаться в свой же воздух"): the vortex ring on a punch out
+     * Its own air (DVD 08.12.2026: "fly into our own air"): the vortex ring on a punch out
      * of a dive, gone when flying out sideways or dropping on idle; the wake left behind; the
      * ceiling pulling it up; the ground's reach going with the size of the propeller.
      */

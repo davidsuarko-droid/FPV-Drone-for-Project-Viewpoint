@@ -65,9 +65,9 @@ def save(clip, frames):
 def window():
     import tkinter as tk, winsound
     names = slides()
-    top = tk.Tk(); top.title('FPV: клипы для гайда'); top.attributes('-topmost', True)
+    top = tk.Tk(); top.title('FPV: clips for the guide'); top.attributes('-topmost', True)
     box = tk.Listbox(top, height=len(names), width=34, font=('Segoe UI', 12), exportselection=False)
-    said = tk.StringVar(value='Выбери слайд и нажми «Записать»')
+    said = tk.StringVar(value='Pick a slide and press Record')
 
     def fill(at=0):
         box.delete(0, 'end')
@@ -80,16 +80,16 @@ def window():
     def work(at, clip, seconds):
         try:
             for left in range(WAIT, 0, -1):
-                say(f'{clip}: вернись в игру, {left}…'); time.sleep(1)
+                say(f'{clip}: back to the game, {left}…'); time.sleep(1)
             winsound.Beep(880, 150)
             frames = record(seconds)
             winsound.Beep(660, 120); winsound.Beep(660, 120)
             if black(frames):
-                say('Кадры чёрные: включи в игре режим окна без рамки')
+                say('The frames are black: set the game to borderless window')
             else:
-                say(f'{clip}: готово, {len(frames)} кадров, {save(clip, frames) / 1e6:.1f} МБ. Видно после перезапуска игры')
+                say(f'{clip}: done, {len(frames)} frames, {save(clip, frames) / 1e6:.1f} MB. Shows after the game restarts')
         except Exception as e:
-            say(f'Не вышло: {e}')
+            say(f'Failed: {e}')
         top.after(0, fill, at); top.after(0, lambda: go.config(state='normal'))
 
     def press():
@@ -98,8 +98,8 @@ def window():
 
     length = tk.IntVar(value=3)
     box.pack(padx=12, pady=(12, 6)); fill()
-    tk.Scale(top, from_=2, to=8, orient='horizontal', variable=length, label='секунд', length=300).pack()
-    go = tk.Button(top, text='Записать', font=('Segoe UI', 13), command=press); go.pack(pady=6)
+    tk.Scale(top, from_=2, to=8, orient='horizontal', variable=length, label='seconds', length=300).pack()
+    go = tk.Button(top, text='Record', font=('Segoe UI', 13), command=press); go.pack(pady=6)
     tk.Label(top, textvariable=said, wraplength=310, justify='left').pack(padx=12, pady=(0, 12))
     top.mainloop()
 

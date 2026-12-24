@@ -115,7 +115,7 @@ public final class InputTest {
 
     /**
      * The floor item stands on whatever of it reaches lowest: a Delivery's legs, not a 5"'s
-     * belly (DVD 05.12.2026: "ножки застряют в земле").
+     * belly (DVD 05.12.2026: "the legs get stuck in the ground").
      */
     private static void legsStandOnTheFloor() {
         String was = Airframe.frame;

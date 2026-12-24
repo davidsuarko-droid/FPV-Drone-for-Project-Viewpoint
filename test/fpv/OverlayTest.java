@@ -200,7 +200,7 @@ public final class OverlayTest {
                 && Others.look(w.split(";")[1]).frame().equals("tablas") && "red".equals(Others.look(w.split(";")[1]).motor()));
     }
 
-    /** DVD 08.12.2026, on the echo: "со стороны очень дёрганно перемещаемся". */
+    /** DVD 08.12.2026, on the echo: "seen from outside we move very jerkily". */
     private static void othersFlySmoothlyOnUnevenWord() {
         Others.all.clear();
         String going = "1,0,0,0,1,10,0,0";                       // ten squares a second east

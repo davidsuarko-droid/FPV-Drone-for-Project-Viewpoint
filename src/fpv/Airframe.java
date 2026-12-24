@@ -231,7 +231,7 @@ final class Airframe {
      * A frame's mesh as a box in drone space, propellers included - across, along, up, each low
      * then high - and the scale its floor item is drawn at. Null when the mesh cannot be read.
      * The floor item has to stand on what reaches lowest, and that differs: a Delivery's legs
-     * hang 8.5 cm under it where a 5" has a centimetre (DVD 05.12.2026: "ножки застряют в земле").
+     * hang 8.5 cm under it where a 5" has a centimetre (DVD 05.12.2026: "the legs get stuck in the ground").
      */
     static double[] box(String f) {
         try {
@@ -341,7 +341,7 @@ final class Airframe {
 
     /**
      * Drawn bigger than it flies, so what hangs low - the Delivery's legs, a whoop's ducts - went
-     * into the floor the drone stands on at 4 cm (DVD 27.11.2026: "ножки в земле"). Lifted along
+     * into the floor the drone stands on at 4 cm (DVD 27.11.2026: "legs in the ground"). Lifted along
      * its own up by what reaches below that, so it stands on them.
      */
     private static float[] stand(String f, float[] body, float scale) {

@@ -140,20 +140,20 @@ def main():
         out = sys.argv[sys.argv.index('--svg') + 1]
         os.makedirs(out, exist_ok=True)
         xs = [i / 100 for i in range(0, 41)]
-        chart(os.path.join(out, 'ground-ceiling.svg'), 'Подпор земли и потолка, 5"', 'расстояние, см', 'тяга ×',
-              [('земля, у нас', [(x * 100, ground_ours(x, r5)) for x in xs]),
-               ('земля, Cheeseman-Bennett', [(x * 100, min(1.5, ground_cheeseman(x + RIM_UP, r5))) for x in xs]),
-               ('потолок, Sanchez-Cuevas', [(x * 100, ceiling(x + RIM_UP, r5)) for x in xs])],
+        chart(os.path.join(out, 'ground-ceiling.svg'), 'Ground and ceiling effect, 5"', 'distance, cm', 'thrust ×',
+              [('ground, ours', [(x * 100, ground_ours(x, r5)) for x in xs]),
+               ('ground, Cheeseman-Bennett', [(x * 100, min(1.5, ground_cheeseman(x + RIM_UP, r5))) for x in xs]),
+               ('ceiling, Sanchez-Cuevas', [(x * 100, ceiling(x + RIM_UP, r5)) for x in xs])],
               (0, 40), (0.95, 1.35))
         sinks = [i / 10 for i in range(0, 181)]
-        chart(os.path.join(out, 'vortex-ring.svg'), 'Вихревое кольцо, 5" в висении', 'снижение вдоль оси, м/с',
-              'глубина 0..1', [('%d м/с вбок' % s, [(d, vrs(d, s, vh5)) for d in sinks]) for s in (0, 3, 5, 6)],
+        chart(os.path.join(out, 'vortex-ring.svg'), 'Vortex ring state, hovering 5"', 'descent along the thrust axis, m/s',
+              'depth 0..1', [('%d m/s sideways' % s, [(d, vrs(d, s, vh5)) for d in sinks]) for s in (0, 3, 5, 6)],
               (0, 18), (0, 1.05))
         ts = [i / 50 for i in range(0, 151)]
-        chart(os.path.join(out, 'wake-puff.svg'), 'Клуб следа: скорость потока', 'возраст, с', 'м/с',
+        chart(os.path.join(out, 'wake-puff.svg'), 'Wake puff: flow velocity', 'age, s', 'm/s',
               [(n, [(t, induced_v(m * G, rotor_r(m)) * math.exp(-t / wake_tau(rotor_r(m), induced_v(m * G, rotor_r(m)))))
                     for t in ts]) for n, m in craft[:2]] +
-              [('5" при ветре 4 м/с', [(t, vh5 * math.exp(-t / wake_tau(r5, vh5, wind=4))) for t in ts])],
+              [('5" in a 4 m/s wind', [(t, vh5 * math.exp(-t / wake_tau(r5, vh5, wind=4))) for t in ts])],
               (0, 3), (0, 8))
         print('\ncharts in ' + out)
 

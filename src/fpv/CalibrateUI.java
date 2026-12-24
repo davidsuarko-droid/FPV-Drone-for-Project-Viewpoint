@@ -27,19 +27,19 @@ import java.nio.file.Paths;
 import javax.swing.*;
 
 /**
- * Окно настройки аппаратуры, как в симуляторах: слева список функций с выбором оси или кнопки и
- * галочкой инверсии, справа стики и сырой ввод со всех осей и кнопок.
+ * The radio's setup window, as in the simulators: on the left the functions, each with its axis or
+ * button and an invert box, on the right the sticks and the raw input of every axis and button.
  *
- * Запускается вне игры и пишет Zomboid/fpv-radio.cfg. Читает каналы через тот же GLFW, что и сам
- * мод, поэтому номера осей совпадают с тем, что увидит дрон. Игру перезапускать не нужно: в её
- * настройках (Delete → Addons → FPV Drone → Transmitter) есть кнопка перечитать файл.
+ * Runs outside the game and writes Zomboid/fpv-radio.cfg. It reads the channels through the same
+ * GLFW as the mod, so the axis numbers are the ones the drone will see. No need to restart the
+ * game: its settings (Delete → Add-ons → FPV Drone → Transmitter) have a button to re-read the file.
  *
- * Всё держится на одном таймере в потоке интерфейса: там же опрашивается GLFW, так что никакой
- * многопоточности и гонок тут нет.
+ * It all hangs on one timer in the interface thread, and GLFW is polled there too, so there is no
+ * threading here and nothing to race.
  */
 public final class CalibrateUI {
     private static final String[] NAMES = {
-        "Газ", "Крен", "Тангаж", "Рыскание", "Арм / Дизарм", "Режим (акро)", "Очки (вкл / выкл дрон)"
+        "Throttle", "Roll", "Pitch", "Yaw", "Arm / Disarm", "Mode (Acro)", "Drone Out (deploy / recall)"
     };
     private static final int THROTTLE = 0, ROLL = 1, PITCH = 2, YAW = 3, ARM = 4, MODE = 5, GOGGLES = 6;
 
@@ -47,7 +47,7 @@ public final class CalibrateUI {
     private final JComboBox<String>[] pick = new JComboBox[NAMES.length];
     private final JCheckBox[] invert = new JCheckBox[NAMES.length];
     private final Bar[] value = new Bar[NAMES.length];
-    private final JLabel device = new JLabel("ищу аппаратуру...");
+    private final JLabel device = new JLabel("looking for a transmitter...");
     private final JLabel note = new JLabel(" ");
     private Bar[] rawAxis = new Bar[0];
     private JPanel rawAxisBox, rawButtonBox;
@@ -63,8 +63,8 @@ public final class CalibrateUI {
     private void start(String[] args) {
         if (!glfwInit()) {
             JOptionPane.showMessageDialog(null,
-                    "Не удалось запустить GLFW.\nЗапускай через calibrate.ps1 - нужна Java игры.",
-                    "FPV-дрон", JOptionPane.ERROR_MESSAGE);
+                    "GLFW did not start.\nRun it through calibrate.ps1: it needs the game's Java.",
+                    "FPV Drone", JOptionPane.ERROR_MESSAGE);
             return;
         }
         if (args.length > 0) {
@@ -72,7 +72,7 @@ public final class CalibrateUI {
         }
         load();
 
-        JFrame frame = new JFrame("FPV-дрон - настройка аппаратуры");
+        JFrame frame = new JFrame("FPV Drone: transmitter setup");
         frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         frame.setLayout(new BorderLayout(8, 8));
         frame.add(header(), BorderLayout.NORTH);
@@ -86,11 +86,11 @@ public final class CalibrateUI {
         new Timer(20, e -> tick()).start();
     }
 
-    // ---------------------------------------------------------------- вид
+    // ---------------------------------------------------------------- view
 
     private JComponent header() {
         JPanel p = new JPanel(new FlowLayout(FlowLayout.LEFT, 10, 8));
-        JLabel title = new JLabel("Аппаратура управления:");
+        JLabel title = new JLabel("Transmitter:");
         title.setFont(title.getFont().deriveFont(Font.BOLD, 15f));
         p.add(title);
         device.setFont(device.getFont().deriveFont(15f));
@@ -121,7 +121,7 @@ public final class CalibrateUI {
             grid.add(pick[i], c);
 
             c.gridx = 2;
-            invert[i] = new JCheckBox("Инвертировать");
+            invert[i] = new JCheckBox("Invert");
             invert[i].addActionListener(e -> { if (!filling) apply(row); });
             grid.add(invert[i], c);
 
@@ -139,7 +139,7 @@ public final class CalibrateUI {
         p.setBorder(BorderFactory.createEmptyBorder(4, 4, 4, 10));
 
         JPanel top = new JPanel(new BorderLayout());
-        top.add(label("Стики (режим 2)"), BorderLayout.NORTH);
+        top.add(label("Sticks (mode 2)"), BorderLayout.NORTH);
         sticks.setPreferredSize(new Dimension(360, 190));
         top.add(sticks, BorderLayout.CENTER);
         p.add(top, BorderLayout.NORTH);
@@ -148,31 +148,31 @@ public final class CalibrateUI {
         rawAxisBox = new JPanel();
         rawAxisBox.setLayout(new BoxLayout(rawAxisBox, BoxLayout.Y_AXIS));
         rawButtonBox = new JPanel(new GridLayout(0, 5, 4, 4));
-        raw.add(titled("Оси (как есть)", new JScrollPane(rawAxisBox)));
-        raw.add(titled("Кнопки", new JScrollPane(rawButtonBox)));
+        raw.add(titled("Axes (raw)", new JScrollPane(rawAxisBox)));
+        raw.add(titled("Buttons", new JScrollPane(rawButtonBox)));
         p.add(raw, BorderLayout.CENTER);
         return p;
     }
 
     private JComponent footer() {
         JPanel p = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 8));
-        JButton sweep = new JButton("Калибровка краёв (10 с)");
+        JButton sweep = new JButton("Calibrate the ends (10 s)");
         sweep.addActionListener(e -> {
             for (int i = 0; i < Radio.CHANNELS; i++) {
                 radio.min[i] = radio.raw[i]; radio.max[i] = radio.raw[i]; radio.mid[i] = radio.raw[i];
             }
             sweepUntil = System.currentTimeMillis() + 10000;
         });
-        JButton centre = new JButton("Запомнить центр");
+        JButton centre = new JButton("Record center");
         centre.addActionListener(e -> {
             System.arraycopy(radio.raw, 0, radio.mid, 0, Radio.CHANNELS);
             radio.mid[radio.chThrottle] = (radio.min[radio.chThrottle] + radio.max[radio.chThrottle]) * 0.5f;
-            note.setText("центр запомнен");
+            note.setText("center recorded");
         });
-        JButton save = new JButton("Сохранить");
+        JButton save = new JButton("Save");
         save.addActionListener(e -> save());
-        JButton reload = new JButton("Загрузить из файла");
-        reload.addActionListener(e -> { load(); fill(); note.setText("загружено из файла"); });
+        JButton reload = new JButton("Load from file");
+        reload.addActionListener(e -> { load(); fill(); note.setText("loaded from the file"); });
         p.add(sweep); p.add(centre); p.add(save); p.add(reload);
         p.add(Box.createHorizontalStrut(14));
         p.add(note);
@@ -193,13 +193,13 @@ public final class CalibrateUI {
         return l;
     }
 
-    // ---------------------------------------------------------------- работа
+    // ---------------------------------------------------------------- work
 
     private void tick() {
         radio.poll();
         device.setText(radio.connected()
-                ? radio.name + "   -   осей: " + radio.count + ", кнопок: " + radio.buttonCount
-                : "аппаратура не найдена - включи на ней режим USB Joystick");
+                ? radio.name + "   -   axes: " + radio.count + ", buttons: " + radio.buttonCount
+                : "no transmitter found - set it to USB Joystick mode");
         if (rawAxis.length != radio.count || rawButton.length != radio.buttonCount) rebuildRaw();
         if (pick[0].getItemCount() != 1 + radio.count + radio.buttonCount) { fillChoices(); fill(); }
 
@@ -209,8 +209,8 @@ public final class CalibrateUI {
                 if (radio.raw[i] > radio.max[i]) radio.max[i] = radio.raw[i];
             }
             long left = (sweepUntil - System.currentTimeMillis() + 999) / 1000;
-            note.setText(left > 0 ? "крути все стики и щёлкай тумблерами... " + left + " с"
-                    : "края записаны - теперь нажми «Запомнить центр»");
+            note.setText(left > 0 ? "circle all the sticks and flick the switches... " + left + " s"
+                    : "ends recorded - now press \"Record center\"");
             if (left <= 0) sweepUntil = 0;
         }
 
@@ -244,7 +244,7 @@ public final class CalibrateUI {
         rawAxisBox.removeAll();
         for (int i = 0; i < radio.count; i++) {
             JPanel row = new JPanel(new BorderLayout(6, 0));
-            JLabel l = new JLabel("Ось " + (i + 1));
+            JLabel l = new JLabel("Axis " + (i + 1));
             l.setPreferredSize(new Dimension(54, 18));
             rawAxis[i] = new Bar(true);
             rawAxis[i].setPreferredSize(new Dimension(150, 18));
@@ -268,14 +268,14 @@ public final class CalibrateUI {
         filling = true;
         for (JComboBox<String> box : pick) {
             box.removeAllItems();
-            box.addItem("нет");
-            for (int i = 0; i < radio.count; i++) box.addItem("Ось " + (i + 1));
-            for (int i = 0; i < radio.buttonCount; i++) box.addItem("Кнопка " + (i + 1));
+            box.addItem("none");
+            for (int i = 0; i < radio.count; i++) box.addItem("Axis " + (i + 1));
+            for (int i = 0; i < radio.buttonCount; i++) box.addItem("Button " + (i + 1));
         }
         filling = false;
     }
 
-    /** Поставить в выпадающие списки то, что сейчас в настройках. */
+    /** Puts what the settings hold now into the drop-down lists. */
     private void fill() {
         filling = true;
         setPick(THROTTLE, radio.chThrottle, 0);
@@ -304,7 +304,7 @@ public final class CalibrateUI {
         if (index < pick[row].getItemCount()) pick[row].setSelectedIndex(index);
     }
 
-    /** Взять то, что выбрано в строке, и положить в настройки. */
+    /** Takes what is picked in the row and puts it into the settings. */
     private void apply(int row) {
         int index = pick[row].getSelectedIndex();
         int channel = -1, button = 0;
@@ -324,10 +324,10 @@ public final class CalibrateUI {
             case GOGGLES: radio.chToggle = channel; radio.toggleButton = button; break;
             default: break;
         }
-        note.setText("изменено - не забудь «Сохранить»");
+        note.setText("changed - do not forget to Save");
     }
 
-    // ---------------------------------------------------------------- файл
+    // ---------------------------------------------------------------- file
 
     private static Path file() {
         String env = System.getenv("ZOMBOID_FOLDER");
@@ -342,7 +342,7 @@ public final class CalibrateUI {
             if (!f.exists()) return;
             radio.load(new String(Files.readAllBytes(f.toPath()), StandardCharsets.UTF_8));
         } catch (Exception e) {
-            note.setText("не удалось прочитать файл: " + e);
+            note.setText("could not read the file: " + e);
         }
     }
 
@@ -351,9 +351,9 @@ public final class CalibrateUI {
             Path p = file();
             Files.createDirectories(p.getParent());
             Files.write(p, radio.save().getBytes(StandardCharsets.UTF_8));
-            note.setText("сохранено: " + p + "   (в игре: Delete → Addons → FPV Drone → Re-read)");
+            note.setText("saved: " + p + "   (in the game: Delete → Add-ons → FPV Drone → Re-read)");
         } catch (Exception e) {
-            note.setText("не удалось сохранить: " + e);
+            note.setText("could not save: " + e);
         }
     }
 
@@ -366,9 +366,9 @@ public final class CalibrateUI {
         }
     }
 
-    // ---------------------------------------------------------------- рисование
+    // ---------------------------------------------------------------- drawing
 
-    /** Полоска 0..1 с отметкой центра. */
+    /** A bar from 0 to 1 with the centre marked. */
     private static final class Bar extends JComponent {
         private final boolean centred;
         private double v;
@@ -389,7 +389,7 @@ public final class CalibrateUI {
         }
     }
 
-    /** Два квадрата, как на экране симулятора: слева газ и рыскание, справа крен и тангаж. */
+    /** Two squares, as on a simulator's screen: throttle and yaw on the left, roll and pitch on the right. */
     private static final class Sticks extends JComponent {
         private double throttle, yaw, roll, pitch;
         void set(double throttle, double yaw, double roll, double pitch) {

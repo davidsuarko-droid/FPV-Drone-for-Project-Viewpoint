@@ -19,7 +19,7 @@
      printed list of the period stayed readable.
 
      The leaders are not decoration. The first build of this screen put each column at a guessed
-     offset, and "Drone Out, выставить и убрать" ran straight over the channel beside it - a name
+     offset, and "Drone Out, put out and away" (in Russian) ran straight over the channel beside it - a name
      written in two languages has no width you can guess in advance. A leader measures what is
      actually there and fills what is left, so the thing cannot come apart again.
 
@@ -42,7 +42,7 @@ local PAGE_GUIDE, PAGE_KEYS, PAGE_NEWS, PAGE_ROAD = 7, 8, 9, 10
 
 --- The sections. Five at the top, each with one of the mod's own item icons (DVD 05.12.2026,
 --- after Cheat Menu); the transmitter's six pages fold under CONTROL and are only listed while
---- one of them is open (DVD 16.12.2026, after Press F: "перегружено").
+--- one of them is open (DVD 16.12.2026, after Press F: "overloaded").
 local SECTIONS = {
     { page = PAGE_GUIDE,   key = "UI_VFPV_PageGuide",   icon = "VFPVGoggles" },
     { page = PAGE_CONTROL, key = "UI_VFPV_PageControl", icon = "VFPVController", head = "radio" },
@@ -264,8 +264,8 @@ local function keyName(id)
     return name and tostring(name) or "-"
 end
 
---- A binding's label, the short part: "Drone Out" of "Drone Out · ...", "вперёд" of
---- "клавиатура: вперёд".
+--- A binding's label, the short part: "Drone Out" of "Drone Out · ...", "forward" of
+--- "keyboard: forward".
 local function keyLabel(id)
     local s = getText("UI_optionscreen_binding_" .. id)
     local dot = string.find(s, " · ", 1, true)
@@ -1124,7 +1124,7 @@ function VFPVSetup:onRateSave()
         if VFPVDroneJ.rateSave(name) == true then self:rateSay("UI_VFPV_RatesSaved", name)
         else self:rateSay("UI_VFPV_RatesFull") end
     end
-    -- Saving over a profile that is there asks first (DVD 05.12.2026: "Спросить сначала").
+    -- Saving over a profile that is there asks first (DVD 05.12.2026: "Ask first").
     if VFPVDroneJ.rateExists(name) == true then
         self:confirm(getText("UI_VFPV_RatesReplace", name), save)
     else
@@ -1144,8 +1144,8 @@ end
 function VFPVSetup:onRateKind(k) VFPVDroneJ.rateType(k - 1) end
 function VFPVSetup:onRateStep(arg) self.numEdit = nil VFPVDroneJ.rateStep(arg[1], arg[2], arg[3]) end
 
---- A number pressed: it opens for typing where it stands (DVD 08.12.2026: "выделяешь цифру и
---- пишешь"). Enter keeps it, a press anywhere else lets it go unchanged.
+--- A number pressed: it opens for typing where it stands (DVD 08.12.2026: "you select the number and
+--- type"). Enter keeps it, a press anywhere else lets it go unchanged.
 function VFPVSetup:onNumberEdit(arg)
     self.numEdit = { id = arg[4], axis = arg[1], col = arg[2] }
     self.numTyped = arg[3]
@@ -1419,11 +1419,11 @@ function VFPVSetup:statePage(diag)
 end
 
 --- The bench in five parts, each its own entry under it in the menu on the left (DVD 05.12.2026:
---- "вкладыши категории", and 18.12.2026: like УПРАВЛЕНИЕ, with pictures).
+--- "category tabs", and 18.12.2026: like CONTROLS, with pictures).
 local FW_DEBUG = BOX_W - 24
 
--- What the give tab hands out, as pictures (DVD 18.12.2026: "с дронами, с иконками, какого
--- выдать, куда выдать", and then "не сразу все предметы ... по частям по порядку"). A drone is
+-- What the give tab hands out, as pictures (DVD 18.12.2026: "with the drones, with icons, which one
+-- to give, where to give it", and then "not all the items at once ... in parts, in order"). A drone is
 -- picked on its card, and under the cards its build is laid out as it goes: what is looted, then
 -- what is made of it, each part a click. The drones in VFPVDebug.GROUND's order.
 local GIVE_DRONES = {
@@ -1556,8 +1556,8 @@ function VFPVSetup:onDebugTab(i)
     self.page, self.debugTab = PAGE_DEBUG, i
 end
 
--- The four other parts of the bench as tiles (DVD 18.12.2026: "по-дизайнерски ... не сплошной
--- текст"): a picture, what it does, a line on what for, and a switch where it is one. A head
+-- The four other parts of the bench as tiles (DVD 18.12.2026: "properly designed ... not a wall of
+-- text"): a picture, what it does, a line on what for, and a switch where it is one. A head
 -- starts a new row under its own rule.
 local BUILD_ICON = { UI_VFPV_BuildStock = "Base.VFPVBleatley", UI_VFPV_BuildWhoop = "Base.VFPVTablas",
                      UI_VFPV_BuildHeavy = "Base.VFPVDelivery7" }

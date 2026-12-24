@@ -114,7 +114,7 @@ VFPVDebug.builds = {
     -- about 3.5 V. Predict: 30 km/h in angle, four and a half minutes. Drag 0.6: the rotor
     -- drag now goes with the mass (Quad.ROTOR_DRAG_MASS), so the body's is most of what is left.
     --
-    -- Then stronger (DVD 09.12.2026: "очень слабый... иногда ему тяги не хватает"): thrust six
+    -- Then stronger (DVD 09.12.2026: "very weak... at times it is short of thrust"): thrust six
     -- times its weight, as a good 1S whoop has, a lean of 60 and drag 0.45 - predict 44 km/h in
     -- angle where it was 30, which is what the small ones really do.
     { key = "UI_VFPV_BuildWhoop",
@@ -202,7 +202,7 @@ function VFPVDebug.build(i)
     -- Heavy is the Delivery's and lets its charge go: kept as "Stock", it was never taken off,
     -- and a Kamikaze flown after a Delivery dropped its bomb instead of going off with it
     -- (DVD 06.12.2026). Only the drones there are: the homemade 5" and the cinewhoop had no
-    -- item behind them and went (DVD 09.12.2026: "какие-то устаревшие").
+    -- item behind them and went (DVD 09.12.2026: "kind of outdated").
     VFPVDrone.flownAs = b.key
     VFPVDebug.setDropper(b.key == "UI_VFPV_BuildHeavy")
     -- Asked rather than worked out here: the screen has no model of its own, and this is the
@@ -267,15 +267,15 @@ end
 --- everything there is to try, in one press, instead of an hour of looting.
 VFPVDebug.GROUND = { "Base.VFPVBleatley", "Base.VFPVTablas", "Base.VFPVPillBody", "Base.VFPVDelivery7" }
 
---- One drone of the pilot's choosing into the bag, ready to fly (DVD 09.12.2026: "каждого дрона
---- отдельно себе в инвентарь"), rather than the whole box "give" hands over.
+--- One drone of the pilot's choosing into the bag, ready to fly (DVD 09.12.2026: "each drone
+--- separately into my inventory"), rather than the whole box "give" hands over.
 function VFPVDebug.giveDrone(i, floor)
     local t = VFPVDebug.GROUND[i]
     if t then VFPVDebug.give(t, floor) end
 end
 
---- One thing, into the bag or onto the floor at the character's feet (DVD 18.12.2026: "куда
---- выдать"). On the floor a drone is a drone lying there, to be picked up or flown from there.
+--- One thing, into the bag or onto the floor at the character's feet (DVD 18.12.2026: "where
+--- to give it"). On the floor a drone is a drone lying there, to be picked up or flown from there.
 function VFPVDebug.give(t, floor, n)
     local p = getPlayer()
     if not p then return end

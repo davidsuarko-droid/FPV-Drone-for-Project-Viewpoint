@@ -1,381 +1,384 @@
-# Крафты и лут FPV-дронов: что есть и что обсудить
+# FPV drone crafting and loot: what exists and what to discuss
 
-> **Устарело в части рецептов, уровней и лута:** с 0.5.294 действует [crafts-v2.md](crafts-v2.md) (решения от 30.11.2026). Справочник ID ниже по-прежнему верен.
+> **Outdated as to recipes, levels and loot:** since 0.5.294 [crafts-v2.md](crafts-v2.md) applies (decisions of 30.11.2026). The ID reference below is still correct.
 
-Сборка 0.5.290, 28.11.2026. Ниже всё, что сейчас лежит в моде, и мои соображения. В игре ещё
-ничего не проверено, а все цифры — моя первая прикидка, их можно смело менять.
+Build 0.5.290, 28.11.2026. Below is everything that is currently in the mod, and my thoughts. Nothing
+has been checked in the game yet, and all the numbers are my first estimate, feel free to change them.
 
-Где это лежит в коде, если понадобится:
-- рецепты — `mod/42/media/scripts/VFPVDrone_recipes.txt`;
-- лут — `mod/42/media/lua/server/Items/VFPV_Distributions.lua`;
-- что делается после крафта (без аккумулятора, вернуть заряд) — `mod/42/media/lua/client/VFPV_Craft.lua`.
+Where this lives in the code, if needed:
+- recipes — `mod/42/media/scripts/VFPVDrone_recipes.txt`;
+- loot — `mod/42/media/lua/server/Items/VFPV_Distributions.lua`;
+- what happens after crafting (without a battery, give the charge back) — `mod/42/media/lua/client/VFPV_Craft.lua`.
 
-## Коротко о моде, для того, кто не в курсе
+## The mod in short, for those not in the know
 
-Мод для Project Zomboid (B42): FPV-дроны, на которых летаешь от первого лица в очках, с пультом.
-Есть четыре дрона:
+A mod for Project Zomboid (B42): FPV drones you fly in first person with goggles and a controller.
+There are four drones:
 
-| Дрон | Что это | Аккумулятор |
+| Drone | What it is | Battery |
 |---|---|---|
-| **Bleatley 5"** | основной, быстрый; на него приматывают бомбу (камикадзе) | 4S 1300 |
-| **Delivery 7"** | грузовой, носит заряд в клещах и сбрасывает | 6S 4000 |
-| **Tablas** | Tinywhoop, маленький и тихий, для разведки | 1S 300 |
-| **PillBody** | тоже Tinywhoop, другой корпус | 1S 300 |
+| **Bleatley 5"** | the main, fast one; a bomb gets taped to it (kamikaze) | 4S 1300 |
+| **Delivery 7"** | cargo, carries a charge in its Claw and drops it | 6S 4000 |
+| **Tablas** | Tinywhoop, small and quiet, for scouting | 1S 300 |
+| **PillBody** | also a Tinywhoop, a different body | 1S 300 |
 
-Кроме дронов есть очки, пульт, аккумуляторы и четыре платы FPV.
+Besides the drones there are goggles, a controller, batteries and four FPV modules.
 
-## Из чего мы исходили
+## What we started from
 
-Это решения из ROADMAP, на них опирается всё остальное:
+These are decisions from ROADMAP, everything else rests on them:
 
-- **Дрон собирается из нескольких деталей, а не из одного рецепта.** Настоящий FPV — это девять
-  позиций, и для игры это слишком много. Поэтому деталей четыре: рама, моторы (с винтами,
-  одним предметом), камера и антенна. Полётный контроллер, видеопередатчик и приёмник
-  изображает электронный лом.
-- **Навык даёт понимание, а не допуск.** Собрать дрон можно с первого уровня Электрики, уровень
-  для крафта не требуется. Зато сам рецепт закрыт: его надо узнать из журнала, изучить чужой
-  дрон или дорасти до Электрики 6.
-- **Внешне 1993 год, а летает как современный.** Рамы из труб, батарейки на скотче, но тяга
-  и время полёта — как у настоящего современного дрона. Поэтому самодельный аккумулятор из
-  батареек — условность, а не химия.
-- **Пульт и очки находятся или делаются один раз.** Это не расходник.
-- **Детали переставляются между дронами,** уцелевшие можно снять с разбитого.
+- **A drone is assembled from several parts, not from a single recipe.** Real FPV is nine items, and
+  that is too many for a game. So there are four parts: frame, motors (with propellers, as one item),
+  camera and antenna. The flight controller, video transmitter and receiver are represented by
+  scrap electronics.
+- **Skill gives understanding, not permission.** You can assemble a drone from level one of
+  Electrical, no level is required to craft. But the recipe itself is locked: you have to learn it
+  from a magazine, research someone else's drone or reach Electrical 6.
+- **It looks like 1993 but flies like a modern one.** Frames made of pipes, batteries held with tape,
+  but the thrust and flight time are those of a real modern drone. So a homemade battery pack made of
+  batteries is a convention, not chemistry.
+- **The controller and goggles are found or made once.** They are not consumables.
+- **Parts move between drones,** surviving ones can be taken off a crashed one.
 
-## Сборка дронов
+## Drone assembly
 
-Для любой сборки нужна отвёртка, она не тратится. Дрон получается **без аккумулятора**, его
-ставишь через ПКМ по дрону.
+Any assembly needs a screwdriver, it is not used up. The drone comes out **without a battery**, you
+put it in by right-clicking the drone.
 
-| Дрон | Что уходит | Время | Опыт Электрики |
+| Drone | What is used | Time | Electrical XP |
 |---|---|---|---|
-| Bleatley 5" | рама Bleatley, 4 мотора 5", FPV-камера, видеоантенна, 2 электронного лома, 1 провод | 300 | 15 |
-| Delivery 7" | рама Delivery, 4 мотора 7", FPV-камера, видеоантенна, 3 электронного лома, 1 провод | 400 | 20 |
-| Tablas | рама Tablas, 4 мотора Tinywhoop, камера Tinywhoop, антенна Tinywhoop, 1 электронный лом | 200 | 10 |
-| PillBody | рама PillBody, 4 мотора Tinywhoop, камера Tinywhoop, антенна Tinywhoop, 1 электронный лом | 200 | 10 |
+| Bleatley 5" | Bleatley frame, 4 5" motors, FPV camera, video antenna, 2 scrap electronics, 1 wire | 300 | 15 |
+| Delivery 7" | Delivery frame, 4 7" motors, FPV camera, video antenna, 3 scrap electronics, 1 wire | 400 | 20 |
+| Tablas | Tablas frame, 4 Tinywhoop motors, Tinywhoop camera, Tinywhoop antenna, 1 scrap electronics | 200 | 10 |
+| PillBody | PillBody frame, 4 Tinywhoop motors, Tinywhoop camera, Tinywhoop antenna, 1 scrap electronics | 200 | 10 |
 
-Время — в единицах игры; для сравнения, ванильный пульт ДУ делается за 50.
+Time is in game units; for comparison, the vanilla remote controller takes 50 to make.
 
-## Разборка дронов
+## Dismantling drones
 
-Нужна только отвёртка, изучать рецепт не надо.
+Only a screwdriver is needed, no recipe has to be learned.
 
-| Дрон | Что возвращается |
+| Drone | What you get back |
 |---|---|
-| Bleatley 5" | рама, 4 мотора, камера, антенна, 1 электронный лом |
-| Delivery 7" | рама, 4 мотора, камера, антенна, 2 электронного лома |
-| Tablas, PillBody | рама, 4 мотора, камера, антенна |
+| Bleatley 5" | frame, 4 motors, camera, antenna, 1 scrap electronics |
+| Delivery 7" | frame, 4 motors, camera, antenna, 2 scrap electronics |
+| Tablas, PillBody | frame, 4 motors, camera, antenna |
 
-Провод не возвращается. Аккумулятор, если стоял, уходит в инвентарь с тем зарядом, что был.
-Примотанная бомба тоже уходит в инвентарь. Цвета из меню «Внешний вид» при разборке
-теряются.
+The wire is not returned. The battery, if there was one, goes to the inventory with whatever charge it
+had. A taped-on bomb also goes to the inventory. Colours from the "Appearance" menu are lost on
+dismantling.
 
-## Детали
+## Parts
 
-### Рамы
+### Frames
 
-| Рама | Что уходит | Инструмент |
+| Frame | What is used | Tool |
 |---|---|---|
-| Bleatley 5" | 2 металлические трубы, изолента | отвёртка |
-| Delivery 7" | 3 металлические трубы, маленький лист металла, изолента | отвёртка |
-| Tablas, PillBody | пластиковый поднос или пластиковая разделочная доска, скотч или изолента | нож |
+| Bleatley 5" | 2 iron pipes, duct tape | screwdriver |
+| Delivery 7" | 3 iron pipes, small steel sheet, duct tape | screwdriver |
+| Tablas, PillBody | plastic tray or plastic cutting board, adhesive tape or duct tape | knife |
 
-### Моторы (сразу по 4 штуки, на один дрон)
+### Motors (4 at once, for one drone)
 
-| Моторы | Что уходит | Инструмент |
+| Motors | What is used | Tool |
 |---|---|---|
-| 5" | 2 электронного лома, 2 провода, 1 металлолом | отвёртка, плоскогубцы |
-| 7" | 3 электронного лома, 2 провода, 2 металлолома | отвёртка, плоскогубцы |
-| Tinywhoop | 1 электронный лом, 1 провод | плоскогубцы |
+| 5" | 2 scrap electronics, 2 wires, 1 scrap metal | screwdriver, pliers |
+| 7" | 3 scrap electronics, 2 wires, 2 scrap metal | screwdriver, pliers |
+| Tinywhoop | 1 scrap electronics, 1 wire | pliers |
 
-### Камеры и антенны
+### Cameras and antennas
 
-| Деталь | Что уходит | Инструмент |
+| Part | What is used | Tool |
 |---|---|---|
-| FPV-камера, камера Tinywhoop | фотоаппарат или одноразовый фотоаппарат, 1 электронный лом | отвёртка |
-| Видеоантенна (5" и 7") | провод (электрический или обычный), 1 электронный лом | плоскогубцы |
-| Антенна Tinywhoop (одна на Tablas и PillBody) | провод | плоскогубцы |
+| FPV camera, Tinywhoop camera | camera or disposable camera, 1 scrap electronics | screwdriver |
+| Video antenna (5" and 7") | wire (electrical wire or plain wire), 1 scrap electronics | pliers |
+| Tinywhoop antenna (one for Tablas and PillBody) | wire | pliers |
 
-## Аккумуляторы, пульт, очки
+## Batteries, controller, goggles
 
-Tinywhoop летает на обычной батарейке игры (DVD 04.12.2026). Аккумуляторы 5" и 7" собираются из
-обычных батареек и **выходят пустыми**: их заряжает автомобильная зарядка игры, как автомобильный
-аккумулятор (ПКМ по зарядке на полу → подключить, включить, нужно электричество).
+The Tinywhoop flies on an ordinary game battery (DVD 04.12.2026). The 5" and 7" batteries are built
+from ordinary batteries and **come out empty**: the game's car battery charger charges them, like a car
+battery (right-click the charger on the floor → connect, turn on, electricity is needed).
 
-| Что | Что уходит | Инструмент |
+| What | What is used | Tool |
 |---|---|---|
-| Аккумулятор 5" (4S) | 4 батарейки, провод, изолента | — |
-| Аккумулятор 7" (6S) | 6 батареек, провод, изолента | — |
-| Пульт | пульт от телевизора (или самодельный ванильный пульт V1–V3), радиопередатчик, 2 электронного лома | отвёртка |
-| Очки | лыжные, плавательные или защитные очки, радиоприёмник, 2 электронного лома, изолента | отвёртка |
+| 5" battery (4S) | 4 batteries, wire, duct tape | — |
+| 7" battery (6S) | 6 batteries, wire, duct tape | — |
+| Controller | TV remote (or a homemade vanilla remote controller V1–V3), radio transmitter, 2 scrap electronics | screwdriver |
+| Goggles | ski, swimming or safety goggles, radio receiver, 2 scrap electronics, duct tape | screwdriver |
 
-Платы FPV (зелёная, жёлтая, красная, синяя) не крафтятся, их можно только найти.
+FPV modules (green, yellow, red, blue) cannot be crafted, they can only be found.
 
-## Как открываются рецепты
+## How recipes are unlocked
 
-Разборка открыта всем. Всё остальное закрыто и открывается одним из трёх способов:
+Dismantling is open to everyone. Everything else is locked and is unlocked in one of three ways:
 
-- **Журнал «FPV своими руками»** учит все рецепты сразу.
-- **«Изучить» найденный дрон** (ванильная кнопка в ПКМ) открывает сборку именно этого дрона,
-  его раму, моторы, камеру, антенну и аккумулятор.
-- **Электрика 6** открывает рецепты сама.
+- **The "Tiny Copters You Can Build" magazine** teaches all the recipes at once.
+- **"Research" a found drone** (the vanilla right-click button) unlocks assembly of that particular
+  drone, its frame, motors, camera, antenna and battery.
+- **Electrical 6** unlocks the recipes by itself.
 
-## Лут
+## Loot
 
-Добавлено в ванильные списки лута, рядом с тем, что там уже лежит. Для масштаба: ванильный пульт
-ДУ в магазине электроники имеет вес 20, электронный журнал на стойке — 8. Чем больше вес, тем
-чаще попадается. Ползунок редкости лута в настройках мира действует и на наши вещи.
+Added to vanilla loot lists, next to what is already there. For scale: the vanilla remote controller
+in an electronics store has weight 20, the electronics magazine on a rack 8. The bigger the weight,
+the more often it turns up. The loot rarity slider in the world settings affects our things too.
 
-| Где | Что и с каким весом |
+| Where | What and with what weight |
 |---|---|
-| Магазин электроники, полки разного | аккумуляторы 5" — 4, 7" — 2; моторы 5" и вупа по 3, 7" — 1; FPV-камера 3, камера Tinywhoop 2; видеоантенна 3, антенна Tinywhoop 2; рамы: Bleatley 1, вупов по 0.5, Delivery 0.3; пульт 2, очки 2; платы по 1; готовые дроны: Tablas 1, PillBody 1, Bleatley 0.5, Delivery 0.2 |
-| Полки электроники в магазинах и в Gigamart | Tablas 1, PillBody 1, аккумулятор 5" 2, пульт 1, очки 1 |
-| Ящики с электроникой | моторы 5" и вупа по 2, 7" — 1; FPV-камера 2; видеоантенна 2; аккумуляторы 5" — 2, 7" — 1 |
-| Инструменты в гаражах | Bleatley 0.3, рама Bleatley 0.5, моторы 5" 0.5, аккумулятор 5" 1, пульт 0.3, очки 0.3, журнал 0.5 |
-| Ящики с игрушками и игрушки в Gigamart | Tablas 1, PillBody 1 |
-| Журналы в магазине электроники | журнал 4 |
-| Хобби-отдел книжного | журнал 2 |
-| Стойки со смешанными журналами | журнал 0.5 |
+| Electronics store, miscellaneous shelves | 5" batteries 4, 7" 2; 5" and whoop motors 3 each, 7" 1; FPV camera 3, Tinywhoop camera 2; video antenna 3, Tinywhoop antenna 2; frames: Bleatley 1, whoops 0.5 each, Delivery 0.3; controller 2, goggles 2; modules 1 each; finished drones: Tablas 1, PillBody 1, Bleatley 0.5, Delivery 0.2 |
+| Electronics shelves in stores and in Gigamart | Tablas 1, PillBody 1, 5" battery 2, controller 1, goggles 1 |
+| Electronics crates | 5" and whoop motors 2 each, 7" 1; FPV camera 2; video antenna 2; 5" batteries 2, 7" 1 |
+| Tools in garages | Bleatley 0.3, Bleatley frame 0.5, 5" motors 0.5, 5" battery 1, controller 0.3, goggles 0.3, magazine 0.5 |
+| Toy crates and toys in Gigamart | Tablas 1, PillBody 1 |
+| Magazines in the electronics store | magazine 4 |
+| Bookstore hobby section | magazine 2 |
+| Mixed magazine racks | magazine 0.5 |
 
-## Что мне самому кажется спорным
+## What I find debatable myself
 
-1. **Батарейки берутся любые, даже севшие.** Можно требовать хотя бы частично заряженные, но
-   аккумулятор всё равно выходит пустым, так что смысла немного.
-2. **Антенна вупа — из одного провода.** Слишком дёшево, но и деталь крошечная.
-3. **Моторы почти даром.** Электронного лома в игре много, а четыре мотора 5" стоят 2 лома,
-   2 провода и кусок металлолома. Можно добавить что-то редкое, например магниты из колонок.
-4. **Пульт требует радиопередатчик.** Его достают, разбирая рации, и в начале игры его может
-   не быть. Это хорошо, если пульт должен быть целью, и плохо, если хочется летать сразу.
-5. **Очки требуют радиоприёмник.** Похожая история, но приёмник найти проще.
-6. **Рамы 5" из труб тяжёлые.** Две металлические трубы весят 3 кг, а рама — 0.25 кг.
-   Можно брать алюминиевый лом или проволоку.
-7. **Нет требования к уровню Электрики вовсе.** Так задумано («навык — понимание, а не допуск»),
-   но тогда рецепт можно делать, едва прочитав журнал.
-8. **Журнал открывает сразу всё.** Можно разбить на два: «вупы» и «5"/7"».
-9. **Готовые дроны в магазинах.** Если они попадаются часто, крафт теряет смысл. Сейчас редко.
-10. **Сломанные детали.** Сейчас деталь всегда целая. Износ, погнутые винты и починка решены
-    на после релиза.
+1. **Any batteries are accepted, even dead ones.** We could require at least partly charged ones, but
+   the pack comes out empty anyway, so there is not much point.
+2. **The whoop antenna is made of a single wire.** Too cheap, but the part is tiny too.
+3. **Motors are almost free.** There is a lot of scrap electronics in the game, and four 5" motors
+   cost 2 scrap, 2 wires and a piece of scrap metal. We could add something rare, for example magnets
+   from speakers.
+4. **The controller requires a radio transmitter.** You get one by dismantling walkie-talkies, and
+   early in the game you may not have it. That is good if the controller should be a goal, and bad if
+   you want to fly straight away.
+5. **The goggles require a radio receiver.** A similar story, but a receiver is easier to find.
+6. **The 5" frames made of pipes are heavy.** Two iron pipes weigh 3 kg, while the frame is 0.25 kg.
+   We could take aluminum scrap or wire.
+7. **There is no Electrical level requirement at all.** That is intended ("skill is understanding, not
+   permission"), but then the recipe can be made right after reading the magazine.
+8. **The magazine unlocks everything at once.** It could be split in two: "whoops" and "5"/7"".
+9. **Finished drones in stores.** If they turn up often, crafting loses its point. Right now they are
+   rare.
+10. **Broken parts.** Right now a part is always intact. Wear, bent propellers and repair are deferred
+    until after release.
 
-## Что ещё не сделано вокруг крафта
+## What is not yet done around crafting
 
-- Своя иконка и модель журнала (сейчас ванильные).
-- Описание деталей, которое растёт с навыком: на низкой Электрике «моторчик», на высокой — что
-  он даёт тяге (идея из ROADMAP, в коде её нет).
-- Снять уцелевшие детали с разбитого дрона: сейчас дрон после краша остаётся целым предметом.
+- A magazine icon and model of our own (currently vanilla).
+- A part description that grows with skill: at low Electrical "a little motor", at high what it gives
+  to thrust (an idea from ROADMAP, not in the code).
+- Taking surviving parts off a crashed drone: currently a drone stays a whole item after a crash.
 
-## Справочник: предметы и их ID
+## Reference: items and their IDs
 
-Чтобы обсуждать рецепты, нужно знать, что в игре вообще есть. Ниже наши предметы и ванильные,
-из которых имеет смысл что-то делать. ID — то, что пишется в рецепте (`Base.ElectronicsScrap`),
-название — как предмет зовётся в русской игре. Списки выгружены из файлов установленной игры
-(Build 42), так что все ID настоящие.
+To discuss recipes you need to know what there is in the game at all. Below are our items and the
+vanilla ones it makes sense to make something from. The ID is what goes into a recipe
+(`Base.ElectronicsScrap`), the name is what the item is called in the English game. The lists are
+dumped from the files of the installed game (Build 42), so all IDs are real.
 
-### Где искать самому
+### Where to look yourself
 
-- **Все ванильные предметы:** `ProjectZomboid/media/scripts/generated/items/*.txt` в папке игры
-  (Steam → ПКМ по игре → Управление → Просмотреть локальные файлы). Каждый предмет там — блок
-  `item ИмяПредмета { ... }` с весом, категорией и тегами.
-- **Ванильные рецепты:** `media/scripts/generated/recipes/*.txt`, например электрика —
-  `recipes_electrical.txt`, пульты и ловушки — `recipes_traps.txt`. Удобно подсматривать, как
-  игра сама балансирует похожие вещи.
-- **Русские названия:** `media/lua/shared/Translate/RU/ItemName.json`.
-- **Списки лута:** `media/lua/server/Items/ProceduralDistributions.lua`, каждый список —
-  `ИмяСписка = { items = { "Предмет", вес, ... } }`.
-- **В игре:** в режиме отладки (параметр запуска `-debug`) есть меню «Items List» со всеми
-  предметами, поиском и кнопкой «выдать».
-- **Вики:** pzwiki.net, раздел Items (но она может отставать от Build 42).
+- **All vanilla items:** `ProjectZomboid/media/scripts/generated/items/*.txt` in the game folder
+  (Steam → right-click the game → Manage → Browse local files). Each item there is a block
+  `item ItemName { ... }` with weight, category and tags.
+- **Vanilla recipes:** `media/scripts/generated/recipes/*.txt`, for example electrics in
+  `recipes_electrical.txt`, remotes and traps in `recipes_traps.txt`. Handy for seeing how the game
+  itself balances similar things.
+- **English names:** `media/lua/shared/Translate/EN/ItemName.json`.
+- **Loot lists:** `media/lua/server/Items/ProceduralDistributions.lua`, each list is
+  `ListName = { items = { "Item", weight, ... } }`.
+- **In the game:** in debug mode (launch option `-debug`) there is an "Items List" menu with all
+  items, search and a "give" button.
+- **Wiki:** pzwiki.net, the Items section (but it may lag behind Build 42).
 
-### Наши предметы
+### Our items
 
-| ID | Название в игре | Вес, кг |
+| ID | In-game name | Weight, kg |
 |---|---|---|
-| `Base.VFPVGoggles` | Очки FPV | 0.4 |
-| `Base.VFPVController` | Пульт FPV | 0.7 |
+| `Base.VFPVGoggles` | FPV Goggles | 0.4 |
+| `Base.VFPVController` | FPV Controller | 0.7 |
 | `Base.VFPVTablas` | Tinywhoop Tablas | 0.05 |
 | `Base.VFPVPillBody` | Tinywhoop PillBody | 0.05 |
-| `Base.VFPVModuleGreen` | Плата FPV (зелёная) | 0.02 |
-| `Base.VFPVModuleYellow` | Плата FPV (жёлтая) | 0.02 |
-| `Base.VFPVModuleRed` | Плата FPV (красная) | 0.02 |
-| `Base.VFPVModuleBlue` | Плата FPV (синяя) | 0.02 |
-| `Base.VFPVPack5` | Аккумулятор 5" дрона (4S 1300) | 0.2 |
-| `Base.VFPVPack7` | Аккумулятор Delivery 7" (6S 4000) | 0.6 |
-| `Base.VFPVBleatley` | 5" дрон Bleatley | 0.65 |
-| `Base.VFPVMagazine` | Журнал «FPV своими руками» | 0.5 |
-| `Base.VFPVDelivery7` | 7" дрон Delivery | 1.4 |
-| `Base.VFPVMotor5` | Мотор 5" | 0.03 |
-| `Base.VFPVMotor7` | Мотор 7" | 0.05 |
-| `Base.VFPVMotorWhoop` | Мотор Tinywhoop | 0.01 |
-| `Base.VFPVCamera` | FPV-камера | 0.02 |
-| `Base.VFPVCameraWhoop` | Камера Tinywhoop | 0.01 |
-| `Base.VFPVAntenna` | Видеоантенна | 0.01 |
-| `Base.VFPVAntennaWhoop` | Антенна Tinywhoop | 0.01 |
-| `Base.VFPVFrameBleatley` | Рама Bleatley | 0.25 |
-| `Base.VFPVFrameDelivery7` | Рама Delivery 7" | 0.5 |
-| `Base.VFPVFrameTablas` | Рама Tablas | 0.02 |
-| `Base.VFPVFramePillBody` | Рама PillBody | 0.02 |
+| `Base.VFPVModuleGreen` | FPV Module (Green) | 0.02 |
+| `Base.VFPVModuleYellow` | FPV Module (Yellow) | 0.02 |
+| `Base.VFPVModuleRed` | FPV Module (Red) | 0.02 |
+| `Base.VFPVModuleBlue` | FPV Module (Blue) | 0.02 |
+| `Base.VFPVPack5` | 5" Drone Battery (4S 1300) | 0.2 |
+| `Base.VFPVPack7` | Delivery 7" Battery (6S 4000) | 0.6 |
+| `Base.VFPVBleatley` | Bleatley 5" Drone | 0.65 |
+| `Base.VFPVMagazine` | Tiny Copters You Can Build | 0.5 |
+| `Base.VFPVDelivery7` | Delivery 7" Drone | 1.4 |
+| `Base.VFPVMotor5` | Electric Motor | 0.03 |
+| `Base.VFPVMotor7` | 7" Motor (old) | 0.05 |
+| `Base.VFPVMotorWhoop` | Tinywhoop Motor | 0.01 |
+| `Base.VFPVCamera` | FPV Camera | 0.02 |
+| `Base.VFPVCameraWhoop` | Tinywhoop Camera | 0.01 |
+| `Base.VFPVAntenna` | Video Antenna | 0.01 |
+| `Base.VFPVAntennaWhoop` | Tinywhoop Antenna | 0.01 |
+| `Base.VFPVFrameBleatley` | Bleatley Frame | 0.25 |
+| `Base.VFPVFrameDelivery7` | Delivery 7" Frame | 0.5 |
+| `Base.VFPVFrameTablas` | Tablas Frame | 0.02 |
+| `Base.VFPVFramePillBody` | PillBody Frame | 0.02 |
 
 
-### Ванильные списки лута, куда мы кладём вещи
+### Vanilla loot lists we put things into
 
-`ElectronicStoreMisc` (магазин электроники, разное), `StoreShelfElectronics` (полки электроники
-в магазинах), `GigamartHouseElectronics` (электроника в Gigamart), `CrateElectronics` (ящики с
-электроникой), `GarageTools` (инструменты в гаражах), `CrateToys` и `GigamartToys` (игрушки),
-`ElectronicStoreMagazines` (журналы в магазине электроники), `BookstoreHobbies` (хобби-отдел
-книжного), `MagazineRackMixed` (стойки с журналами). Других списков в игре сотни: военные склады
-(`ArmyStorageElectronics`), компьютерные магазины (`ElectronicStoreComputers`), радиомагазин
-(`ElectronicStoreHAMRadio`) и так далее — их имена в `ProceduralDistributions.lua`.
+`ElectronicStoreMisc` (electronics store, miscellaneous), `StoreShelfElectronics` (electronics
+shelves in stores), `GigamartHouseElectronics` (electronics in Gigamart), `CrateElectronics`
+(electronics crates), `GarageTools` (tools in garages), `CrateToys` and `GigamartToys` (toys),
+`ElectronicStoreMagazines` (magazines in the electronics store), `BookstoreHobbies` (bookstore hobby
+section), `MagazineRackMixed` (magazine racks). There are hundreds of other lists in the game: army
+storage (`ArmyStorageElectronics`), computer stores (`ElectronicStoreComputers`), radio store
+(`ElectronicStoreHAMRadio`) and so on — their names are in `ProceduralDistributions.lua`.
 
-### Ванильные предметы, из которых можно крафтить
+### Vanilla items to craft from
 
-#### Электроника (категория Electronics, без лампочек и генераторов)
+#### Electronics (category Electronics, without light bulbs and generators)
 
-| ID | Название в игре | Вес, кг | Теги |
+| ID | In-game name | Weight, kg | Tags |
 |---|---|---|---|
-| `Base.Battery` | Батарейка | 0.1 |  |
-| `Base.HairDryer` | Фен для волос | 1.0 | miscelectronic |
-| `Base.CordlessPhone` | Беспроводной телефон | 1.0 | miscelectronic |
-| `Base.Earbuds` | Наушники-вкладыши | 0.1 | miscelectronic |
-| `Base.Headphones` | Наушники | 0.3 | miscelectronic |
-| `Base.HomeAlarm` | Домашняя сигнализация | 1.0 |  |
-| `Base.Pager` | Пейджер | 0.1 | miscelectronic |
-| `Base.Remote` | Пульт от телевизора | 0.5 | tvremote |
-| `Base.Speaker` | Динамик | 1.5 |  |
-| `Base.VideoGame` | Портативная игровая консоль | 0.8 | miscelectronic |
-| `Base.Amplifier` | Усилитель | 0.3 |  |
-| `Base.BatteryBox` | Коробка - Батарейки | 1.0 |  |
-| `Base.ElectricWire` | Электрические провода | 0.1 |  |
-| `Base.ElectronicsScrap` | Электронные детали | 0.1 |  |
-| `Base.MotionSensor` | Датчик движения | 0.3 |  |
-| `Base.RadioReceiver` | Радиоприемник | 0.1 |  |
-| `Base.RadioTransmitter` | Радиопередатчик | 0.1 |  |
-| `Base.Receiver` | Приёмник | 0.1 |  |
-| `Base.RemoteCraftedV1` | Пульт дистанционного управления ближнего действия | 0.4 |  |
-| `Base.RemoteCraftedV2` | Пульт дистанционного управления среднего действия | 0.4 |  |
-| `Base.RemoteCraftedV3` | Пульт дистанционного управления дальнего действия | 0.4 |  |
-| `Base.TimerCrafted` | Импровизированный таймер | 0.5 |  |
-| `Base.TriggerCrafted` | Импровизированный детонатор | 0.2 |  |
-| `Base.ScannerModule` | Модуль сканера | 0.1 |  |
-| `Base.Microphone` | Микрофон | 0.5 | miscelectronic |
-| `Base.PowerBar` | Сетевой фильтр | 2.0 |  |
-| `Base.HairIron` | Выпрямитель для волос | 1.0 | miscelectronic |
-| `Base.CDplayer` | CD-плеер | 0.8 | usesbattery |
+| `Base.Battery` | Battery | 0.1 |  |
+| `Base.HairDryer` | Hair Dryer | 1.0 | miscelectronic |
+| `Base.CordlessPhone` | Cordless Phone | 1.0 | miscelectronic |
+| `Base.Earbuds` | Earbuds | 0.1 | miscelectronic |
+| `Base.Headphones` | Headphones | 0.3 | miscelectronic |
+| `Base.HomeAlarm` | Home Alarm | 1.0 |  |
+| `Base.Pager` | Pager | 0.1 | miscelectronic |
+| `Base.Remote` | TV Remote | 0.5 | tvremote |
+| `Base.Speaker` | Speaker | 1.5 |  |
+| `Base.VideoGame` | Handheld Game Console | 0.8 | miscelectronic |
+| `Base.Amplifier` | Amplifier | 0.3 |  |
+| `Base.BatteryBox` | Box of Batteries | 1.0 |  |
+| `Base.ElectricWire` | Electrical Wire | 0.1 |  |
+| `Base.ElectronicsScrap` | Scrap Electronics | 0.1 |  |
+| `Base.MotionSensor` | Motion Sensor | 0.3 |  |
+| `Base.RadioReceiver` | Radio Receiver | 0.1 |  |
+| `Base.RadioTransmitter` | Radio Transmitter | 0.1 |  |
+| `Base.Receiver` | Receiver | 0.1 |  |
+| `Base.RemoteCraftedV1` | Remote Controller (Short-Range) | 0.4 |  |
+| `Base.RemoteCraftedV2` | Remote Controller (Medium-Range) | 0.4 |  |
+| `Base.RemoteCraftedV3` | Remote Controller (Long-Range) | 0.4 |  |
+| `Base.TimerCrafted` | Timer - Crafted | 0.5 |  |
+| `Base.TriggerCrafted` | Crafted Trigger | 0.2 |  |
+| `Base.ScannerModule` | Scanner Module | 0.1 |  |
+| `Base.Microphone` | Microphone | 0.5 | miscelectronic |
+| `Base.PowerBar` | Power Bar | 2.0 |  |
+| `Base.HairIron` | Hair Iron | 1.0 | miscelectronic |
+| `Base.CDplayer` | CD Player | 0.8 | usesbattery |
 
-#### Камеры, очки, рации, радио вне категории Electronics
+#### Cameras, goggles, walkie-talkies, radios outside the Electronics category
 
-| ID | Название в игре | Вес, кг | Теги |
+| ID | In-game name | Weight, kg | Tags |
 |---|---|---|---|
-| `Base.Glasses_SafetyGoggles` | Защитные очки | 0.1 |  |
-| `Base.Glasses_Shooting` | Стрелковые очки | 0.1 |  |
-| `Base.Glasses_SkiGoggles` | Горнолыжные очки | 0.1 |  |
-| `Base.Glasses_SwimmingGoggles` | Плавательные очки | 0.1 |  |
-| `Base.Glasses_OldWeldingGoggles` | Старые сварочные очки | 0.1 | weldingmask |
-| `Base.Camera` | Фотоаппарат | 0.8 | camera |
-| `Base.CameraDisposable` | Одноразовый фотоаппарат | 0.5 | camera |
-| `Base.CameraExpensive` | Профессиональный фотоаппарат | 0.8 | camera |
-| `Base.WalkieTalkie1` | Портативная рация «Toys-R-Mine» | 1.0 | usesbattery |
-| `Base.WalkieTalkie2` | Портативная рация «ValuTech» | 1.0 | usesbattery |
-| `Base.WalkieTalkie3` | Портативная рация «Premium Technologies» | 1.0 | usesbattery |
-| `Base.WalkieTalkie4` | Тактическая портативная рация | 1.25 | usesbattery |
-| `Base.WalkieTalkie5` | Военная портативная рация | 1.5 | usesbattery |
-| `Base.WalkieTalkieMakeShift` | Импровизированная портативная рация | 5.0 | usesbattery |
-| `Base.ManPackRadio` | Военная переносная радиостанция | 15.0 | usesbattery;wearable |
-| `Base.HamRadio1` | Станция радиосвязи «Premium Technologies» | 15.0 | usesbattery |
-| `Base.HamRadio2` | Военная станция радиосвязи | 15.0 | usesbattery |
-| `Base.HamRadioMakeShift` | Импровизированная станция радиосвязи | 15.0 | usesbattery |
-| `Base.RadioBlack` | Радио «ValuTech» | 1.5 | usesbattery |
-| `Base.RadioMakeShift` | Импровизированное радио | 1.5 | usesbattery |
-| `Base.RadioRed` | Радио «Premium Technologies» | 1.5 | usesbattery |
+| `Base.Glasses_SafetyGoggles` | Safety Goggles | 0.1 |  |
+| `Base.Glasses_Shooting` | Shooting Glasses | 0.1 |  |
+| `Base.Glasses_SkiGoggles` | Ski Goggles | 0.1 |  |
+| `Base.Glasses_SwimmingGoggles` | Swimming Goggles | 0.1 |  |
+| `Base.Glasses_OldWeldingGoggles` | Old Welding Goggles | 0.1 | weldingmask |
+| `Base.Camera` | Camera | 0.8 | camera |
+| `Base.CameraDisposable` | Disposable Camera | 0.5 | camera |
+| `Base.CameraExpensive` | High-end Camera | 0.8 | camera |
+| `Base.WalkieTalkie1` | Toys-R-Mine Walkie Talkie | 1.0 | usesbattery |
+| `Base.WalkieTalkie2` | ValuTech Walkie Talkie | 1.0 | usesbattery |
+| `Base.WalkieTalkie3` | Premium Tech. Walkie Talkie | 1.0 | usesbattery |
+| `Base.WalkieTalkie4` | Tactical Walkie Talkie | 1.25 | usesbattery |
+| `Base.WalkieTalkie5` | US Army Walkie Talkie | 1.5 | usesbattery |
+| `Base.WalkieTalkieMakeShift` | Makeshift Walkie Talkie | 5.0 | usesbattery |
+| `Base.ManPackRadio` | US ARMY COMM. Manpack Radio | 15.0 | usesbattery;wearable |
+| `Base.HamRadio1` | Premium Technologies Ham Radio | 15.0 | usesbattery |
+| `Base.HamRadio2` | US ARMY COMM. Ham Radio | 15.0 | usesbattery |
+| `Base.HamRadioMakeShift` | Makeshift Ham Radio | 15.0 | usesbattery |
+| `Base.RadioBlack` | ValuTech Radio | 1.5 | usesbattery |
+| `Base.RadioMakeShift` | Makeshift Radio | 1.5 | usesbattery |
+| `Base.RadioRed` | Premium Technologies Radio | 1.5 | usesbattery |
 
-#### Материалы и хлам: металл, провода, ленты, клей, пластик
+#### Materials and junk: metal, wires, tapes, glue, plastic
 
-| ID | Название в игре | Вес, кг | Теги |
+| ID | In-game name | Weight, kg | Tags |
 |---|---|---|---|
-| `Base.Woodglue` | Столярный клей | 1.0 | glue |
-| `Base.DuctTape` | Изолента | 0.5 | tape;inferiorbinding;simpleweaponbinding |
-| `Base.Epoxy` | Эпоксидная смола | 0.5 | epoxy |
-| `Base.Glue` | Клей | 0.5 | glue |
-| `Base.Wire` | Проволока | 1.0 | wire |
-| `Base.CopperSheet` | Медный лист | 2.0 |  |
-| `Base.SmallCopperSheet` | Маленький медный лист | 0.5 |  |
-| `Base.CopperScrap` | Медный лом | 0.5 |  |
-| `Base.AluminumScrap` | Алюминиевый лом | 0.5 | scrapaluminum |
-| `Base.BrassScrap` | Латунный лом | 0.5 |  |
-| `Base.IronScrap` | Железный лом | 0.5 | smeltableironsmall |
-| `Base.SteelScrap` | Стальной лом | 0.5 | smeltablesteelsmall |
-| `Base.Screws` | Винты | 0.05 |  |
-| `Base.ScrewsBox` | Упаковка - Винты | 2.0 |  |
-| `Base.ScrewsCarton` | Коробка - Винты | 20.0 |  |
-| `Base.Pipe` | Пластиковая трубка | 1.0 |  |
-| `Base.DuctTapeBox` | Коробка - Изолента | 5.0 |  |
-| `Base.BarbedWire` | Колючая проволока | 1.0 |  |
-| `Base.BarbedWireStack` | Связка колючей проволоки | 10.0 |  |
-| `Base.WireStack` | Связка проволоки | 10.0 |  |
-| `Base.PlasticTray` | Пластиковый поднос | 1.0 | isfirefuel |
-| `Base.ScrapMetal` | Металлолом | 1.0 | smeltableironsmall |
-| `Base.SmallSheetMetal` | Маленький стальной лист | 0.5 | smeltablesteelsmall;smallsheetmetal |
-| `Base.Aluminum` | Алюминиевая фольга | 0.1 | aluminum |
-| `Base.AluminumFragments` | Алюминиевые осколки | 0.1 | aluminum |
-| `Base.RubberBand` | Резинка | 0.1 | fitswallet |
-| `Base.Scotchtape` | Скотч | 0.3 | tape |
-| `Base.AdhesiveTapeBox` | Упаковка - Скотч | 3.0 |  |
-| `Base.LeadPipe` | Свинцовая труба | 1.5 | nomaintenancexp;killanimal |
-| `Base.MetalBar` | Стальной прут | 1.5 | nomaintenancexp;killanimal;smeltablesteelmediumplus |
-| `Base.MetalPipe` | Металлическая труба | 1.5 | nomaintenancexp;killanimal;smeltableironmediumplus |
-| `Base.MetalPipe_Broken` | Сломанная металлическая труба | 1.0 | nomaintenancexp;killanimal;smeltableironmedium |
-| `Base.SteelBarHalf` | Половина стального бруска | 1.0 | steelmaterial;barstockhalf;nomaintenancexp;smeltablesteelmedium |
-| `Base.SteelRodHalf` | Половина стального прута | 0.75 | steelmaterial;nomaintenancexp;smeltablesteelsmall |
-| `Base.SteelBar` | Стальной брусок | 2.0 | steelmaterial;barstock;nomaintenancexp;smeltablesteellarge |
+| `Base.Woodglue` | Wood Glue | 1.0 | glue |
+| `Base.DuctTape` | Duct Tape | 0.5 | tape;inferiorbinding;simpleweaponbinding |
+| `Base.Epoxy` | Epoxy | 0.5 | epoxy |
+| `Base.Glue` | Glue | 0.5 | glue |
+| `Base.Wire` | Wire | 1.0 | wire |
+| `Base.CopperSheet` | Copper Sheet | 2.0 |  |
+| `Base.SmallCopperSheet` | Copper Sheet - Small | 0.5 |  |
+| `Base.CopperScrap` | Copper Scrap | 0.5 |  |
+| `Base.AluminumScrap` | Aluminum Scrap | 0.5 | scrapaluminum |
+| `Base.BrassScrap` | Brass Scrap | 0.5 |  |
+| `Base.IronScrap` | Iron Scrap | 0.5 | smeltableironsmall |
+| `Base.SteelScrap` | Steel Scrap | 0.5 | smeltablesteelsmall |
+| `Base.Screws` | Screws | 0.05 |  |
+| `Base.ScrewsBox` | Box of Screws | 2.0 |  |
+| `Base.ScrewsCarton` | Carton of Screws | 20.0 |  |
+| `Base.Pipe` | Plastic Pipe | 1.0 |  |
+| `Base.DuctTapeBox` | Box of Duct Tape | 5.0 |  |
+| `Base.BarbedWire` | Barbed Wire | 1.0 |  |
+| `Base.BarbedWireStack` | Barbed Wire Bundle | 10.0 |  |
+| `Base.WireStack` | Wire Bundle | 10.0 |  |
+| `Base.PlasticTray` | Plastic Tray | 1.0 | isfirefuel |
+| `Base.ScrapMetal` | Scrap Metal | 1.0 | smeltableironsmall |
+| `Base.SmallSheetMetal` | Steel Sheet - Small | 0.5 | smeltablesteelsmall;smallsheetmetal |
+| `Base.Aluminum` | Aluminum Foil | 0.1 | aluminum |
+| `Base.AluminumFragments` | Aluminum Fragments | 0.1 | aluminum |
+| `Base.RubberBand` | Rubber Band | 0.1 | fitswallet |
+| `Base.Scotchtape` | Adhesive Tape | 0.3 | tape |
+| `Base.AdhesiveTapeBox` | Box of Adhesive Tape | 3.0 |  |
+| `Base.LeadPipe` | Lead Pipe | 1.5 | nomaintenancexp;killanimal |
+| `Base.MetalBar` | Steel Rod | 1.5 | nomaintenancexp;killanimal;smeltablesteelmediumplus |
+| `Base.MetalPipe` | Iron Pipe | 1.5 | nomaintenancexp;killanimal;smeltableironmediumplus |
+| `Base.MetalPipe_Broken` | Broken Iron Pipe | 1.0 | nomaintenancexp;killanimal;smeltableironmedium |
+| `Base.SteelBarHalf` | Steel Bar Half | 1.0 | steelmaterial;barstockhalf;nomaintenancexp;smeltablesteelmedium |
+| `Base.SteelRodHalf` | Steel Rod Half | 0.75 | steelmaterial;nomaintenancexp;smeltablesteelsmall |
+| `Base.SteelBar` | Steel Bar | 2.0 | steelmaterial;barstock;nomaintenancexp;smeltablesteellarge |
 
-#### Инструменты: теги для рецепта
+#### Tools: recipe tags
 
-В рецепте инструмент пишут тегом, например `item 1 tags[base:screwdriver] mode:keep` — подходит любой предмет с этим тегом, и он не тратится.
+In a recipe a tool is written as a tag, for example `item 1 tags[base:screwdriver] mode:keep` — any item with that tag fits, and it is not used up.
 
-| Тег | Сколько предметов | Примеры |
+| Tag | How many items | Examples |
 |---|---|---|
-| `base:screwdriver` | 5 | Многофункциональный нож (`Handiknife`), Мультитул (`Multitool`), Отвёртка (`Screwdriver`), Отвёртка (`Screwdriver_Old`) |
-| `base:pliers` | 3 | Плоскогубцы по металлу (`MetalworkingPliers`), Плоскогубцы (`Pliers`), Мультитул (`Multitool`) |
-| `base:sharpknife` | 29 | Опасная бритва (`StraightRazor`), Острый камень (`SharpedStone`), Мачете (`Machete`), Мачете из металлолома (`Machete_Crude`) |
-| `base:scissors` | 5 | Медицинские ножницы (`ScissorsBluntMedical`), Безопасные ножницы (`ScissorsBlunt`), Мультитул (`Multitool`), Ножницы (`Scissors`) |
-| `base:saw` | 3 | Грубая пила (`CrudeSaw`), Пила (`GardenSaw`), Ножовка (`Saw`) |
-| `base:smallsaw` | 1 | Маленькая ножовка (`SmallSaw`) |
-| `base:hammer` | 6 | Молоток с круглым бойком (`BallPeenHammer`), Молоток с круглым бойком (`BallPeenHammerForged`), Молоток-гвоздодёр (`Hammer`), Молоток-гвоздодёр (`HammerForged`) |
-| `base:wrench` | 2 | Трещоточный ключ (`Ratchet`), Гаечный ключ (`Wrench`) |
-| `base:blowtorch` | 1 | Пропановая горелка (`BlowTorch`) |
-| `base:weldingmask` | 2 | Старые сварочные очки (`Glasses_OldWeldingGoggles`), Сварочная маска (`WeldingMask`) |
+| `base:screwdriver` | 5 | Handiknife (`Handiknife`), Multitool (`Multitool`), Screwdriver (`Screwdriver`), Screwdriver (`Screwdriver_Old`) |
+| `base:pliers` | 3 | Metalworking Pliers (`MetalworkingPliers`), Pliers (`Pliers`), Multitool (`Multitool`) |
+| `base:sharpknife` | 29 | Straight Razor (`StraightRazor`), Sharp Flint Flake (`SharpedStone`), Machete (`Machete`), Scrap Metal Chopper (`Machete_Crude`) |
+| `base:scissors` | 5 | Medical Shears (`ScissorsBluntMedical`), Safety Scissors (`ScissorsBlunt`), Multitool (`Multitool`), Scissors (`Scissors`) |
+| `base:saw` | 3 | Simple Wood Saw (`CrudeSaw`), Wood Saw (`GardenSaw`), Hacksaw (`Saw`) |
+| `base:smallsaw` | 1 | Small Hacksaw (`SmallSaw`) |
+| `base:hammer` | 6 | Ball-peen Hammer (`BallPeenHammer`), Ball-peen Hammer (`BallPeenHammerForged`), Claw Hammer (`Hammer`), Claw Hammer (`HammerForged`) |
+| `base:wrench` | 2 | Ratchet Wrench (`Ratchet`), Wrench (`Wrench`) |
+| `base:blowtorch` | 1 | Welding Torch (`BlowTorch`) |
+| `base:weldingmask` | 2 | Old Welding Goggles (`Glasses_OldWeldingGoggles`), Welder Mask (`WeldingMask`) |
 
-#### Взрывчатка (то, что можно примотать к дрону)
+#### Explosives (what can be taped to a drone)
 
-| ID | Название в игре | Вес, кг | Теги |
+| ID | In-game name | Weight, kg | Tags |
 |---|---|---|---|
-| `Base.Aerosolbomb` | Аэрозольная бомба | 1.5 |  |
-| `Base.AerosolbombRemote` | Аэрозольная бомба с дистанционным управлением | 1.5 |  |
-| `Base.AerosolbombSensorV1` | Аэрозольная бомба с датчиком ближнего действия | 1.5 |  |
-| `Base.AerosolbombSensorV2` | Аэрозольная бомба с датчиком среднего действия | 1.5 |  |
-| `Base.AerosolbombSensorV3` | Аэрозольная бомба с датчиком дальнего действия | 1.5 |  |
-| `Base.AerosolbombTriggered` | Аэрозольная бомба с таймером | 1.5 |  |
-| `Base.FlameTrap` | Напалмовая бомба | 1.5 |  |
-| `Base.FlameTrapRemote` | Напалмовая бомба с дистанционным управлением | 1.5 |  |
-| `Base.FlameTrapSensorV1` | Напалмовая бомба с датчиком ближнего действия | 1.5 |  |
-| `Base.FlameTrapSensorV2` | Напалмовая бомба с датчиком среднего действия | 1.5 |  |
-| `Base.FlameTrapSensorV3` | Напалмовая бомба с датчиком дальнего действия | 1.5 |  |
-| `Base.FlameTrapTriggered` | Напалмовая бомба с таймером | 1.5 |  |
-| `Base.NoiseTrap` | Генератор шума | 1.5 |  |
-| `Base.NoiseTrapRemote` | Генератор шума с дистанционным управлением | 1.5 |  |
-| `Base.NoiseTrapSensorV1` | Генератор шума с датчиком ближнего действия | 1.5 |  |
-| `Base.NoiseTrapSensorV2` | Генератор шума с датчиком среднего действия | 1.5 |  |
-| `Base.NoiseTrapSensorV3` | Генератор шума с датчиком дальнего действия | 1.5 |  |
-| `Base.NoiseTrapTriggered` | Генератор шума с таймером | 1.5 |  |
-| `Base.PipeBomb` | Трубчатая бомба | 1.5 |  |
-| `Base.PipeBombRemote` | Трубчатая бомба с дистанционным управлением | 1.5 |  |
-| `Base.PipeBombSensorV1` | Трубчатая бомба с датчиком ближнего действия | 1.5 |  |
-| `Base.PipeBombSensorV2` | Трубчатая бомба с датчиком среднего действия | 1.5 |  |
-| `Base.PipeBombSensorV3` | Трубчатая бомба с датчиком дальнего действия | 1.5 |  |
-| `Base.PipeBombTriggered` | Трубчатая бомба с таймером | 1.5 |  |
-| `Base.SmokeBomb` | Дымовая шашка | 1.5 |  |
-| `Base.SmokeBombRemote` | Дымовая шашка с дистанционным управлением | 1.5 |  |
-| `Base.SmokeBombSensorV1` | Дымовая шашка с датчиком ближнего действия | 1.5 |  |
-| `Base.SmokeBombSensorV2` | Дымовая шашка с датчиком среднего действия | 1.5 |  |
-| `Base.SmokeBombSensorV3` | Дымовая шашка с датчиком дальнего действия | 1.5 |  |
-| `Base.SmokeBombTriggered` | Дымовая шашка с таймером | 1.5 |  |
-| `Base.Firecracker` | Петарды | 0.1 |  |
-| `Base.Firecracker_Crafted` | Импровизированные петарды | 0.1 |  |
-| `Base.Molotov` | Коктейль Молотова | 1.5 |  |
+| `Base.Aerosolbomb` | Aerosol Bomb | 1.5 |  |
+| `Base.AerosolbombRemote` | Remote Aerosol Bomb | 1.5 |  |
+| `Base.AerosolbombSensorV1` | Aerosol Bomb with Short-Range Sensor | 1.5 |  |
+| `Base.AerosolbombSensorV2` | Aerosol Bomb with Medium-Range Sensor | 1.5 |  |
+| `Base.AerosolbombSensorV3` | Aerosol Bomb with Long-Range Sensor | 1.5 |  |
+| `Base.AerosolbombTriggered` | Aerosol Bomb with Timer | 1.5 |  |
+| `Base.FlameTrap` | Fire Bomb | 1.5 |  |
+| `Base.FlameTrapRemote` | Remote Fire Bomb | 1.5 |  |
+| `Base.FlameTrapSensorV1` | Fire Bomb with Short-Range Sensor | 1.5 |  |
+| `Base.FlameTrapSensorV2` | Fire Bomb with Medium-Range Sensor | 1.5 |  |
+| `Base.FlameTrapSensorV3` | Fire Bomb with Long-Range Sensor | 1.5 |  |
+| `Base.FlameTrapTriggered` | Fire Bomb with Timer | 1.5 |  |
+| `Base.NoiseTrap` | Noise Maker | 1.5 |  |
+| `Base.NoiseTrapRemote` | Remote Noise Generator | 1.5 |  |
+| `Base.NoiseTrapSensorV1` | Noise Generator with Short-Range Sensor | 1.5 |  |
+| `Base.NoiseTrapSensorV2` | Noise Generator with Medium-Range Sensor | 1.5 |  |
+| `Base.NoiseTrapSensorV3` | Noise Generator with Long-Range Sensor | 1.5 |  |
+| `Base.NoiseTrapTriggered` | Noise Generator with Timer | 1.5 |  |
+| `Base.PipeBomb` | Pipe Bomb | 1.5 |  |
+| `Base.PipeBombRemote` | Remote Pipe Bomb | 1.5 |  |
+| `Base.PipeBombSensorV1` | Pipe Bomb with Short-Range Sensor | 1.5 |  |
+| `Base.PipeBombSensorV2` | Pipe Bomb with Medium-Range Sensor | 1.5 |  |
+| `Base.PipeBombSensorV3` | Pipe Bomb with Long-Range Sensor | 1.5 |  |
+| `Base.PipeBombTriggered` | Pipe Bomb with Timer | 1.5 |  |
+| `Base.SmokeBomb` | Smoke Bomb | 1.5 |  |
+| `Base.SmokeBombRemote` | Remote Smoke Bomb | 1.5 |  |
+| `Base.SmokeBombSensorV1` | Smoke Bomb with Short-Range Sensor | 1.5 |  |
+| `Base.SmokeBombSensorV2` | Smoke Bomb with Medium-Range Sensor | 1.5 |  |
+| `Base.SmokeBombSensorV3` | Smoke Bomb with Long-Range Sensor | 1.5 |  |
+| `Base.SmokeBombTriggered` | Smoke Bomb with Timer | 1.5 |  |
+| `Base.Firecracker` | Firecrackers | 0.1 |  |
+| `Base.Firecracker_Crafted` | Firecracker - Crafted | 0.1 |  |
+| `Base.Molotov` | Molotov Cocktail | 1.5 |  |

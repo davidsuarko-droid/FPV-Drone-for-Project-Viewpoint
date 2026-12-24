@@ -1,33 +1,33 @@
-# Как проверить мод за 5 минут
+# How to check the mod in 5 minutes
 
-1. `.\build.ps1 -Install` кладёт мод в `%USERPROFILE%\Zomboid\mods\ViewpointFPVDrone`. Игру перед этим закрыть.
-2. Скопировать `tools\FPV Drone Test.cfg` в `%USERPROFILE%\Zomboid\Sandbox Presets`: зомби нет, старт в полдень,
-   стенд в F10 включён.
-3. Запустить игру, включить **FPV Drone for Project Viewpoint** вместе с ZombieBuddy и Viewpoint, разрешить его, когда
-   спросит ZombieBuddy, и перезапустить игру.
-4. Новая игра → Sandbox → пресет **FPV Drone Test**, точка старта открытая.
-5. `Delete` → **Add-ons** → **FPV Drone** → включить и принять. Один раз.
+1. `.\build.ps1 -Install` puts the mod into `%USERPROFILE%\Zomboid\mods\ViewpointFPVDrone`. Close the game first.
+2. Copy `tools\FPV Drone Test.cfg` into `%USERPROFILE%\Zomboid\Sandbox Presets`: no zombies, start at noon,
+   the bench in F10 is on.
+3. Start the game, enable **FPV Drone for Project Viewpoint** together with ZombieBuddy and Viewpoint, approve it when
+   ZombieBuddy asks, and restart the game.
+4. New game → Sandbox → preset **FPV Drone Test**, a spawn point out in the open.
+5. `Delete` → **Add-ons** → **FPV Drone** → turn it on and accept. Needed only once.
 
-## Первый полёт
+## First flight
 
-| Шаг | Что делать |
+| Step | What to do |
 |---|---|
-| 1 | Взять дрон, очки, пульт и заряженную банку: профессия «Дроновод» или стенд (`F10`). |
-| 2 | С пультом: `F10` → «Управление», назначить каналы и пройти калибровку. Без пульта ничего настраивать не надо. |
-| 3 | `X` — взлёт. Клавиатура: `W A S D` — движение, `Пробел` / `Ctrl` — вверх и вниз, мышь или стрелки — поворот. |
-| 4 | С пультом: арм — тумблером или газ внизу полсекунды, висение — около трети газа. `F7` — режим полёта. |
-| 5 | `X` ещё раз — посадка и возврат к персонажу. |
+| 1 | Take a drone, goggles, a transmitter and a charged pack: the "Drone Pilot" occupation or the bench (`F10`). |
+| 2 | With a transmitter: `F10` → CONTROLS, bind the channels and go through calibration. Without a transmitter nothing needs setting up. |
+| 3 | `X` — takeoff. Keyboard: `W A S D` — movement, `Space` / `Ctrl` — up and down, mouse or arrows — turning. |
+| 4 | With a transmitter: arm with a switch or by holding the throttle down for half a second; hover is at about a third of the throttle. `F7` — flight mode. |
+| 5 | `X` again — landing and return to the character. |
 
-Что проверять и что уже проверено — в [CHECKLIST.md](CHECKLIST.md).
+What to check and what has already been checked is in [CHECKLIST.md](CHECKLIST.md).
 
-## Если что-то не так
+## If something is wrong
 
 ```powershell
 Select-String -Path "$env:USERPROFILE\Zomboid\console.txt" -Pattern "FPVDrone|fpv-drone" | Select-Object -Last 40
 ```
 
-| Симптом | Куда смотреть |
+| Symptom | Where to look |
 |---|---|
-| Клавиши молчат, `X` показывает подсказку | аддон не включён: шаг 5 |
-| В логе нет `[FPVDrone]` | мод не включён или его не разрешили в ZombieBuddy |
-| Странный полёт | приложить `Zomboid\fpv-flight.csv`: там последний полёт, в `-1`…`-4` четыре предыдущих |
+| The keys do nothing, `X` shows a hint | the addon is not switched on: step 5 |
+| No `[FPVDrone]` in the log | the mod is not enabled or was not approved in ZombieBuddy |
+| Strange flight | attach `Zomboid\fpv-flight.csv`: the last flight is there, `-1`…`-4` hold the four before it |

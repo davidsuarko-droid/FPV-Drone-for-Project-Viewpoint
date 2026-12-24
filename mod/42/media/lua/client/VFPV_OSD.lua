@@ -683,7 +683,7 @@ function VFPVOsd:render()
     local w, h = self.width, self.height
     -- Over the drone's picture and nothing else. Flying is not enough: the drone is up a moment
     -- before the camera is its own, and in that moment the readings sat over the pilot seen from
-    -- behind, then a hitch, then the drone (DVD 05.12.2026: "эту игру камерой не надо"). So once
+    -- behind, then a hitch, then the drone (DVD 05.12.2026: "no need for this camera play"). So once
     -- the goggles are down and until the view has gone over, static and nothing else - for three
     -- seconds at most, so a camera that never comes cannot leave the screen covered.
     -- Goggles still going on (eyes 0): the pilot's own picture, the animation, nothing drawn.
@@ -773,8 +773,8 @@ function VFPVOsd:render()
         end
     end
 
-    -- No readings at all, the picture alone (DVD 09.12.2026: "иногда хочется и без худа
-    -- полетать"). What is in front of the lens stays: the glass, the fire, the picture coming in.
+    -- No readings at all, the picture alone (DVD 09.12.2026: "sometimes I want to fly
+    -- without the HUD"). What is in front of the lens stays: the glass, the fire, the picture coming in.
     if VFPVDrone.hudOff then self:feedIn(w, h) return end
 
     local function put(text, x, y, size, bad)
@@ -866,7 +866,7 @@ function VFPVOsd:render()
     -- The pack's own voltage is not drawn, on purpose. It is real and it is useful - four
     -- times 3.9 is 15.6, and a pack reading 11.7 has lost a cell - but it was the ninth line in
     -- this corner, and a corner with nine lines in it is not read, it is skimmed. It goes back
-    -- when the pilot can place things themselves; see ROADMAP, "OSD, который собирают сами".
+    -- when the pilot can place things themselves; see ROADMAP, "An OSD you assemble yourself".
     put(string.format("%.0fA", T.amps), x0 + bw + r * 0.5, by + bh * 0.1 + step, r)
     put(string.format("%.0fMAH", T.mah), x0 + bw + r * 0.5, by + bh * 0.1 + step * 2, r)
     local mins = minutesLeft(T.leftMah, T.amps, frameSeconds, (T.mah or 0) - startMah, T.time,
@@ -946,7 +946,7 @@ function VFPVOsd:render()
         --
         -- It spent a version in the left column under the mode, on two lines with a word each,
         -- and that is how the left column came to be nine lines deep - which is the whole of
-        -- what "перенагрузили" meant. The top left had just been emptied by moving the mode
+        -- what "overloaded" meant. The top left had just been emptied by moving the mode
         -- out of it; the lens fits there without crowding anything, and the degree mark does
         -- the work the word CAM used to do.
         -- Whole degrees and a whole field of view.
@@ -1023,7 +1023,7 @@ function VFPVOsd:render()
     if windMs >= 0.3 then
         local hard = windMs > 7
         -- The arrow is the icon. That is how a forecast writes wind - an arrow and a number,
-        -- no word and no picture of a gust ("↓ 13 км/ч"), while the temperature beside it
+        -- no word and no picture of a gust ("↓ 13 km/h"), while the temperature beside it
         -- carries °C - and a drawn gust turned out to read as three smudges at this size. The
         -- arrow goes to the left of the number, where the forecast puts it, so every line in
         -- the column still ends flush at the right edge.
@@ -1362,7 +1362,7 @@ function VFPVDrone.keyboardSticks()
     rightWas = right
 end
 
--- ---------------------------------------------------------------- звук
+-- ---------------------------------------------------------------- sound
 
 local wasCrashed = false
 
@@ -1415,7 +1415,7 @@ end
 --- own ceiling and the answer goes in the log, where it can be read against the flight.
 local saidMaxWind = false
 
---- The server's say (sandbox, DVD 09.12.2026: "реалистичный по умолчанию, можно выключить"):
+--- The server's say (sandbox, DVD 09.12.2026: "realistic by default, can be turned off"):
 --- how much of the wind, how fast a pack runs down, how often a wet motor misses, by number.
 local SERVER_WIND, SERVER_DRAIN, SERVER_RAIN = { 1, 0.5, 0 }, { 1, 0.5, 1.5 }, { 1, 0.5, 0 }
 function VFPVDrone.serverRules()
@@ -1498,7 +1498,7 @@ end
 
 --- Does what stands here stand on legs, with air under its top? Only a table does. A bed is
 --- as low as one and the game calls it see-through and solid the same way, and it is a block
---- down to the floor (DVD 08.12.2026: "сбоку я пролетаю сквозь неё").
+--- down to the floor (DVD 08.12.2026: "from the side I fly through it").
 function VFPVDrone.onLegs(sq)
     local legs = false
     pcall(function()
@@ -1668,7 +1668,7 @@ local function squareFacts(sq, hasWindow, ax, ay)
     -- square and would otherwise brick up the opening.
     -- A staircase in the way - which is the same staircase that is floor from above.
     --
-    -- One sloped surface read two ways, which is what "считать диагональ" means. Where the
+    -- One sloped surface read two ways, which is what "count the diagonal" means. Where the
     -- step is at or below the drone, it is floor, and pushLevels sends it as the floor under
     -- the drone. Where it is above the drone by more than a stride, the drone is looking at
     -- the side of a staircase, and the side of a staircase is a wall.
@@ -1683,7 +1683,7 @@ local function squareFacts(sq, hasWindow, ax, ay)
     -- over your head by more than a metre is the underside of the staircase, and under a
     -- staircase there is room: in the recording the drone sat at 4.97 metres with the step at
     -- 6.92 - two metres over its head - and the square was still a wall, so it hung there
-    -- scraping. "Снова застряю" is that. Between a stride and a metre and a third is a riser
+    -- scraping. "I get stuck again" is that. Between a stride and a metre and a third is a riser
     -- you are about to fly into; above that is a ceiling you fly under.
     local rampM = rampSurface(sq, ax, ay)
     local overhead = rampM and (rampM - droneHeightM()) or 0
@@ -1712,7 +1712,7 @@ end
 --- Is the wall between two squares only a gable - the triangle under the end of a pitched roof?
 ---
 --- The game calls it a wall like any other, floor to ceiling, so over a garage there stood one
---- straight up into the sky (DVD 11.12.2026: "упираюсь в невидимую стенку", over a roof; the
+--- straight up into the sky (DVD 11.12.2026: "I run into an invisible wall", over a roof; the
 --- recording stopped dead at 4.5 metres, two over the garage, on the line of its
 --- walls_exterior_roofs_05). ponytail: flown through whole, because its slope is not known here;
 --- give it a height when the roof's shape is. A real wall on the same line keeps the line a wall.
@@ -1779,8 +1779,8 @@ local function edgeFacts(a, b)
     return f
 end
 
---- The model pack's shapes in place of the tiles (DVD 08.12.2026: "пролетать под столами, между
---- щелями перил; если врезался — врезался"). This side says what stands on a square and what each
+--- The model pack's shapes in place of the tiles (DVD 08.12.2026: "fly under tables, between
+--- the bars of a railing; if you hit it, you hit it"). This side says what stands on a square and what each
 --- thing blocks; fpv.Drone.meshFacts decides, and only once fpv.Meshes has read the pack.
 ---
 --- What a thing blocks belongs to its sprite and never changes, so it is asked once a sprite. The
@@ -1841,7 +1841,7 @@ function VFPVDrone.meshRolesOf(spr)
     end)
     meshRoles[name] = r
     -- Once a sprite: what the drone will fly straight through and why - no model in the pack and
-    -- nothing in the game's own rules - so the next "насквозь" comes with its name.
+    -- nothing in the game's own rules - so the next "right through" comes with its name.
     if r == 0 and VFPVDrone.meshSolidByShape(name) then print("[FPVDrone] no shape, flown through: " .. name) end
     return r, name
 end
@@ -1993,7 +1993,7 @@ end
 
 --- And only the slab that flight leads to: a Tinywhoop off the bottom of a flight climbs a storey
 --- in under half a second, and the ceiling over the next storey up was let go as a "landing" (DVD
---- 09.12.2026: "ещё круче пролетаю сквозь потолок"; the recording: the ceiling at 4.90 gone over
+--- 09.12.2026: "now I fly through the ceiling even better"; the recording: the ceiling at 4.90 gone over
 --- steps at 1.6 m).
 function VFPVDrone.isLanding(me, slab, msSinceStairs, top)
     return msSinceStairs < 500 and me < slab and slab - me <= 0.45
@@ -2305,7 +2305,7 @@ local function pushSolidMap()
 
     -- What the model pack drew on them, on every square: a pole or the builders' scaffolding
     -- blocks nothing in the game, so asking only where the tiles said solid never saw them (DVD
-    -- 09.12.2026: "столбы насквозь"). meshPiece remembers a square, so this is not 25 reads a
+    -- 09.12.2026: "right through the posts"). meshPiece remembers a square, so this is not 25 reads a
     -- frame. After worldFacts, which forgets the last frame's. Without the pack too, for the
     -- fences traced off their pictures; only not while the pack is still being read, or what
     -- it draws would be remembered as undrawn.

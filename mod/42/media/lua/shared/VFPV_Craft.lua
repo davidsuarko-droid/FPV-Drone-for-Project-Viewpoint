@@ -13,7 +13,7 @@
 
      The game calls these by name when a recipe is done, with the recipe's data and the crafter.
      A drone put together has no pack yet; one taken apart hands its pack (with what was left in
-     it) and the charge taped to it to the pilot, as "Снять аккумулятор" and "Отмотать" do.
+     it) and the charge taped to it to the pilot, as "Remove Battery" and "Remove" do.
 ]]
 
 require "TimedActions/ISBaseTimedAction"

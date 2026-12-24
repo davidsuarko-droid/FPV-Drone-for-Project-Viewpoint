@@ -1,259 +1,270 @@
-# Сброс зарядов с дрона
+# Dropping charges from a drone
 
-Рабочий документ: всё, что нужно знать до того, как писать первую строчку. Ванильный API игры -
-проверен по коду игры, имена методов настоящие. Чужой опыт - прочитан по первоисточникам
-(журнал изменений в мастерской, исходники на GitHub, описания и комментарии). Код чужой нам не
-нужен - нужны решения и чужие грабли.
+A working document: everything you need to know before writing the first line. The game's vanilla API
+is verified against the game code, the method names are real. Other people's experience is read from
+primary sources (the Workshop change log, sources on GitHub, descriptions and comments). We do not
+need other people's code — we need their solutions and the mistakes they already made.
 
-Зачем это вообще и как балансируется - в [ROADMAP.md](../ROADMAP.md), раздел «Боевое
-применение». Коротко: своей взрывчатки мы не делаем, в игре уже есть целая линейка, и дрон
-только доставляет её туда, куда не дойти. После подрыва дрон кончился - это и есть цена.
+Why this exists at all and how it is balanced is in [ROADMAP.md](../ROADMAP.md), section "Combat use". In short: we
+make no explosives of our own, the game already has a whole line of them,
+and the drone only delivers it where you cannot walk. After the detonation the drone is finished —
+that is the price.
 
-## Что игра уже умеет: ванильный путь
+## What the game can already do: the vanilla path
 
-Проверено по коду игры, не по памяти. Ванильный путь целиком существует, своего взрывного
-кода не нужно ни строчки.
+Verified against the game code, not from memory. The vanilla path exists in full, not a single line of
+our own explosion code is needed.
 
-Полезная нагрузка — обычный предмет из инвентаря, все весят **1.5 кг**:
+The payload is an ordinary inventory item, all weigh **1.5 kg**:
 
-| Предмет | Что делает |
+| Item | What it does |
 |---|---|
-| `PipeBomb` | взрыв 90, радиус 7 |
-| `Aerosolbomb` | взрыв 70, радиус 6 |
-| `FlameTrap` | огонь, радиус 6, без взрыва |
-| `SmokeBomb` | дым 5, шум 10 |
-| `NoiseTrap` | шум 17 на 30 секунд — приманка |
+| `PipeBomb` | explosion 90, radius 7 |
+| `Aerosolbomb` | explosion 70, radius 6 |
+| `FlameTrap` | fire, radius 6, no explosion |
+| `SmokeBomb` | smoke 5, noise 10 |
+| `NoiseTrap` | noise 17 for 30 seconds — a decoy |
 
-У каждого три варианта взрывателя, и они отличаются только этим: `...Triggered` — таймер (по
-умолчанию 10 с), `...Remote` — радиовзрыватель (`CanBeRemote`), `...SensorV1/2/3` — датчик
-движения на 3/4/6 клеток.
+Each has three fuse variants, and they differ only in that: `...Triggered` — a timer (10 s by
+default), `...Remote` — a radio fuse (`CanBeRemote`), `...SensorV1/2/3` — a motion sensor for 3/4/6
+tiles.
 
-Чем это ставится и чем взрывается:
+What places it and what detonates it:
 
-- `item:setExplosionTimer(сек)` / `getExplosionTimer()` — запал. Больше нуля — предмет можно
-  положить как заряд.
-- `item:getSensorRange()` — больше нуля, значит это мина с датчиком, а не с таймером.
-- `item:canBeRemote()`, `getRemoteControlID()`, `setRemoteControlID(id)` — привязка к пульту,
-  ровно как в ванильном меню.
-- `IsoTrap.new(персонаж, предмет, cell, square)` и `trap:place()` — это и есть «положить заряд
-  на клетку». Больше ничего не требуется: отсчёт идёт от установки (`ISPlaceTrap.lua`).
-- `IsoTrap.triggerRemote(игрок, id, радиус)` — подрыв по радио.
+- `item:setExplosionTimer(sec)` / `getExplosionTimer()` — the fuse. Above zero — the item can be
+  placed as a charge.
+- `item:getSensorRange()` — above zero means it is a mine with a sensor, not with a timer.
+- `item:canBeRemote()`, `getRemoteControlID()`, `setRemoteControlID(id)` — linking to a remote,
+  exactly as in the vanilla menu.
+- `IsoTrap.new(character, item, cell, square)` and `trap:place()` — that is "put the charge on
+  a tile". Nothing more is required: the countdown runs from placement (`ISPlaceTrap.lua`).
+- `IsoTrap.triggerRemote(player, id, radius)` — detonation by radio.
 
-**Одна найденная проблема, и она на решение DVD.** `triggerRemote` считает радиус **от игрока**,
-а не от дрона. Значит заряд, увезённый за сто метров, ванильным пультом не взорвётся: честного
-способа подорвать его в момент сброса нет. Поэтому:
+**One problem found, and it is for DVD to decide.** `triggerRemote` measures the radius **from the
+player**, not from the drone. So a charge carried a hundred metres away will not be detonated by the
+vanilla remote: there is no legitimate way to set it off at the moment of the drop. Therefore:
 
-1. **Первая версия — только таймер.** Запал ставится до вылета (или кнопкой на пульте), дрон
-   сбрасывает, уходит, бахает. Это работает целиком на ванильных правилах и ничего не ломает.
-2. Радиовзрыватель — **позже и как модуль**: «ретранслятор» в сборке дрона, который и объясняет,
-   почему пульт вдруг достаёт на сто метров. Это ровно та же логика, что и усилители связи, и
-   встаёт в линейку модулей без вранья.
-3. Датчик движения работает и так: посадил дрон с миной в коридоре и ушёл — радиус от заряда,
-   игрок не при чём.
+1. **The first version is timer only.** The fuse is set before take-off (or by a button on the
+   controller), the drone drops it, leaves, boom. This works entirely on vanilla rules and breaks
+   nothing.
+2. The radio fuse — **later and as a module**: a "repeater" in the drone build, which also explains
+   why the remote suddenly reaches a hundred metres. It is exactly the same logic as the link
+   boosters, and it fits into the line of modules without cheating.
+3. The motion sensor works as it is: land the drone with the mine in a corridor and leave — the radius
+   is from the charge, the player has nothing to do with it.
 
-Как это летает:
+How it flies:
 
-- Нагрузка берётся из инвентаря **при взлёте** (в воздухе её взять негде) и уходит из инвентаря
-  так же, как в `ISPlaceTrap`: `inventory:Remove(item)`.
-- 1.5 кг на 650 граммов дрона — это больше, чем настоящий пятидюймовый квадрокоптер поднимает.
-  И пусть: тяговооружённость падает с девяти к одному до двух с половиной, и груженый дрон
-  становится свиньёй в управлении. Это и есть цена, её не надо придумывать отдельно —
-  `Quad.mass` уже всё это считает.
-- Сброс — кнопка или канал на пульте (`chDrop` / `dropButton`, рядом с `chArm`). Нужна защита
-  от случайного нажатия: отдельный тумблер «боевой», как на настоящем борте.
-- Заряд **падает**, а не телепортируется. Точка падения — баллистическая, от скорости и высоты;
-  время падения `sqrt(2h/g)`, и за это время дрон успевает уйти. Клетка — та, что под точкой
-  падения, этажом ниже дрона (этажи мы уже умеем считать).
-- В OSD — метка точки сброса, пока груз на борту: это и интересно, и честно, и настоящие
-  бомберы так и выглядят.
-- После сброса дрон подскакивает: масса ушла мгновенно. Мелочь, которую видно.
+- The load is taken from the inventory **at take-off** (there is nowhere to take it from in the air)
+  and leaves the inventory the same way as in `ISPlaceTrap`: `inventory:Remove(item)`.
+- 1.5 kg on 650 grams of drone is more than a real five-inch quadcopter lifts. So be it:
+  thrust-to-weight drops from nine-to-one to two and a half to one, and the loaded drone becomes a pig to
+  handle. That is the price, there is no need to invent it separately — `Quad.mass` already computes
+  all of it.
+- The drop is a button or a channel on the controller (`chDrop` / `dropButton`, next to `chArm`).
+  Protection against an accidental press is needed: a separate "combat" switch, as on a real aircraft.
+- The charge **falls**, it does not teleport. The point of impact is ballistic, from speed and height;
+  the fall time is `sqrt(2h/g)`, and in that time the drone manages to leave. The tile is the one under
+  the impact point, a floor below the drone (we can already count floors).
+- In the OSD, a drop-point marker while the load is aboard: it is both interesting and honest, and
+  real bombers look just like that.
+- After the drop the drone jumps up: the mass left instantly. A small thing that shows.
 
-Готово, когда: нашёл в игре `PipeBombTriggered`, взлетел с ним, увидел на экране метку и вес,
-положил заряд в нужное окно, улетел и услышал взрыв.
+Done when: found a `PipeBombTriggered` in the game, took off with it, saw the marker and the weight
+on screen, put the charge in the right window, flew away and heard the explosion.
 
-## Чужой опыт: три мода, которые это уже прошли
+## Other people's experience: three mods that have already been through this
 
-Прочитано по первоисточникам (журнал изменений в мастерской, исходники на GitHub, описания и
-комментарии), а не по памяти. Код чужой нам не нужен — нужны решения и чужие грабли.
+Read from primary sources (the Workshop change log, sources on GitHub, descriptions and comments), not
+from memory. We do not need other people's code — we need their solutions and the mistakes they already made.
 
-**Mavic 3 drop mod (Arma 3)** — самый близкий аналог: обычный дрон, к которому подвешивают
-готовый боеприпас, и кнопка сброса.
+**Mavic 3 drop mod (Arma 3)** — the closest analogue: an ordinary drone with a ready-made munition
+hung under it, and a drop button.
 
-- Подвеска — из инвентаря, через меню действий **рядом с дроном**, то есть до вылета. Снять
-  обратно тоже можно. До двух штук.
-- Сброс — на **свою клавишу**, которую игрок назначает сам (у них по умолчанию Ctrl+H). То есть
-  никакого «сброс на той же кнопке, что и что-то ещё».
-- Поддерживаются **только боеприпасы с ударным взрывателем**. Это их выбор: подвесил, сбросил,
-  рвануло от удара. Таймеров нет.
-- **Грузоподъёмность 750 грамм** на дрон весом около килограмма — то есть предел чуть меньше
-  массы самого аппарата.
-- Вес заряда учитывается и в полёте дрона, и в полёте самого заряда после сброса.
-- Влияние ветра на падающий заряд — **отдельный коэффициент в настройках**, и описан он честно:
-  чем выше, тем «легче» заряд и больше разброс.
-- В последнем обновлении: **сброшенный заряд забирает с собой вертикальную скорость дрона**.
-  Без этого дрон на снижении обгоняет собственную бомбу.
+- Loading is from the inventory, through the action menu **next to the drone**, that is, before
+  take-off. It can also be taken back off. Up to two pieces.
+- The drop is on **its own key**, which the player binds themselves (their default is Ctrl+H). That
+  is, no "drop on the same button as something else".
+- **Only munitions with an impact fuse** are supported. That is their choice: hung it, dropped it, it
+  went off on impact. No timers.
+- **Payload capacity 750 grams** on a drone weighing about a kilogram — that is, the limit is slightly
+  less than the mass of the craft itself.
+- The weight of the charge counts both in the drone's flight and in the flight of the charge after the
+  drop.
+- The effect of wind on the falling charge is a **separate coefficient in the settings**, and it is
+  described honestly: the higher it is, the "lighter" the charge and the greater the spread.
+- In the latest update: **the dropped charge takes the drone's vertical speed with it**. Without this
+  a descending drone overtakes its own bomb.
 
-Их список исправленных багов — это готовый чек-лист того, что сломается у нас:
+Their list of fixed bugs is a ready-made checklist of what will break for us:
 
-1. **Взрыв в воздухе, внутри дрона.** Чинили дважды, второй раз формулировка прямая: «взрыв
-   внутри движущегося дрона». Заряд появляется там, где дрон, и немедленно в него попадает.
-2. **Заряд терялся при снятии с полным инвентарём.** Снял с дрона — а положить некуда, и вещь
-   исчезла.
-3. **Боеприпасы исчезали из инвентаря** при подвеске.
-4. Отдельно: убийства гранатой **не зачислялись пилоту**, это добавляли специально.
-5. И они **откатили свои правки ванильных гранат** — трогать базовые предметы оказалось плохой
-   идеей. У нас это уже правило: мод мастерской не меняет ваниль.
+1. **Explosion in mid-air, inside the drone.** Fixed twice, the second time the wording is direct:
+   "explosion inside a moving drone". The charge appears where the drone is and immediately hits it.
+2. **The charge was lost when removed with a full inventory.** Took it off the drone — nowhere to put
+   it, and the thing disappeared.
+3. **Munitions disappeared from the inventory** when attached.
+4. Separately: grenade kills **were not credited to the pilot**, this was added specially.
+5. And they **rolled back their edits to vanilla grenades** — touching the base items turned out to be
+   a bad idea. For us this is already a rule: a Workshop mod does not change vanilla.
 
-**FPV-Drone-Crocus-Enhanced (открытые исходники)** — дрон-камикадзе, и у него интересен сам
-порядок действий при подрыве:
+**FPV-Drone-Crocus-Enhanced (open source)** — a kamikaze drone, and what is interesting about it is
+the very order of actions at detonation:
 
-1. Боевая часть — **свойство варианта дрона** (противотанковый или противопехотный), а не
-   отдельная подвешенная вещь: по типу дрона выбирается, что именно взорвать.
-2. Боеприпас создаётся в точке дрона и **разворачивается по его осям** — для кумулятивного
-   заряда направление удара имеет значение.
-3. Взрыву **назначается хозяин** (пилот и оператор), иначе убийства ничьи.
-4. **Дрон удаляется, и только потом боеприпас подрывается.** Вот это и есть настоящее лечение
-   «взрыва внутри дрона»: не отключать столкновение на доли секунды, а убрать то, во что
-   можно попасть. У нас дрон-камикадзе и так кончился — значит убирать его надо *до* взрыва, а
-   не после.
-5. И подрыв ждёт, пока назначение хозяина разойдётся по сети. Для нас это про мультиплеер:
-   сначала владелец, потом взрыв.
+1. The warhead is a **property of the drone variant** (anti-tank or anti-personnel), not a separately
+   attached item: the drone type determines what exactly to blow up.
+2. The munition is created at the drone's position and **rotated to its axes** — for a shaped charge
+   the direction of the strike matters.
+3. The explosion is **assigned an owner** (the pilot and operator), otherwise the kills are nobody's.
+4. **The drone is removed, and only then is the munition detonated.** This is the real cure for
+   "explosion inside the drone": not switching collision off for a fraction of a second, but removing
+   the thing that can be hit. Our kamikaze drone is finished anyway — so it has to be removed *before*
+   the explosion, not after.
+5. And the detonation waits until the owner assignment spreads over the network. For us this is about
+   multiplayer: first the owner, then the explosion.
 
-**Ukraine FPV Drone** — семь вариантов дронов, и для нас важны две вещи:
+**Ukraine FPV Drone** — seven drone variants, and two things matter to us:
 
-- Дрон лежит **предметом в инвентаре**, а не надевается как рюкзак, и **боевая часть меняется
-  там же, в инвентаре** — то есть нагрузка это конфигурация дрона, а не отдельный объект в
-  мире. Это ближе к нашему крафту модулями, чем подвеска из первого мода.
-- Есть варианты **на оптоволокне** — связь, которую нельзя заглушить, но длина катушки
-  ограничена. Готовая идея в нашу линейку усилителей: не «мощнее передатчик», а «вообще другой
-  канал», с другой ценой — катушка кончается.
-- Из комментариев: у них живая жалоба, что **ударный взрыватель не срабатывает при слабом
-  касании**. То есть порог скорости для ударного взрывателя — настоящая проблема, которую надо
-  подбирать. У нас такой порог уже есть и уже выверен — на стекле.
+- The drone lies as an **item in the inventory**, not worn like a backpack, and the **warhead is
+  changed right there, in the inventory** — that is, the load is a configuration of the drone, not a
+  separate object in the world. This is closer to our crafting with modules than the loading from the
+  first mod.
+- There are **fibre-optic** variants — a link that cannot be jammed, but the length of the spool is
+  limited. A ready-made idea for our line of boosters: not "a more powerful transmitter" but "an
+  altogether different channel", with a different price — the spool runs out.
+- From the comments: they have an open complaint that **the impact fuse does not fire on a light
+  touch**. That is, the speed threshold for an impact fuse is a real problem that has to be tuned. We
+  already have such a threshold and it is already calibrated — on glass.
 
-## Что из этого берём, в наших терминах
+## What we take from this, in our terms
 
-- **Нагрузка — часть массы дрона.** Это уже работает: `Quad.mass` считает всё. 1.5 кг ванильной
-  бомбы на 650 граммов дрона — это тяговооружённость с девяти к одному до двух с половиной, и
-  это и есть цена. Искусственный предел грузоподъёмности **не нужен**: пачка и масса наказывают
-  сами. Их 750 грамм держим в голове как ориентир, а не как правило.
-- **После сброса дрон подскакивает** — масса ушла мгновенно. Специально делать ничего не надо,
-  это выйдет само, и это будет видно.
-- **Ударного взрывателя в Project Zomboid нет.** Ваниль даёт таймер, радио и датчик движения.
-  Значит сброс — таймер (первая версия), мина-растяжка — датчик, а камикадзе — подрыв в момент
-  краша, которым у нас и так занимается `crash()`, знающий скорость удара. Порог скорости брать
-  по образцу стекла.
-- **Хозяин взрыва.** `IsoTrap.new(персонаж, предмет, cell, square)` принимает персонажа — это и
-  есть их «назначить хозяина». Убийства пойдут пилоту, если передавать игрока, а не nil.
-- **Не ставить заряд под дроном и не рвать сразу.** Их баг, починенный дважды. У нас это решает
-  баллистика: точка падения считается от скорости и высоты, время падения — из высоты, и за это
-  время дрон уходит. Для камикадзе — сначала убрать дрона, потом взрыв.
-- **Полный инвентарь.** Снять нагрузку с дрона некуда — положить под ноги, а не потерять. И
-  взять нагрузку при вылете только если она действительно ушла из инвентаря.
-- **Своя клавиша сброса**, отдельная от всего остального, плюс тумблер «боевой» от случайного
-  нажатия.
-- **Ветер сносит падающий заряд.** Ветер у нас есть, стрелка в OSD тоже. Коэффициент разброса
-  — отдельной настройкой, как у них, и названный честно: больше коэффициент — больше разброс.
-
----
-
-## Прогрессия: как это открывается по навыку
-
-Записано со слов DVD. Смысл: одна и та же вещь проходит три ступени, и на каждой она
-становится не мощнее, а **управляемее**. Это ровно то, из чего получается прокачка без цифр
-в профиле.
-
-### Шум
-
-1. **Скотч и будильник.** Приматываешь, заводишь, летишь куда надо, оставляешь. Зомби идут на
-   звук. **Дрон теряешь** — он остался там вместе с будильником.
-2. **Будильник подключён к пульту.** Включить и выключить кнопкой с радиомастера. Дрон
-   становится **многоразовым**: привёл зомби, выключил, улетел домой.
-3. **Клещи.** Можно сбросить будильник в толпу и уйти, не садясь.
-
-### Бомбы
-
-1. **Камикадзе без контроля.** Заряд примотан, взрыв при столкновении, и выключить его нельзя.
-   Прилетел — рвануло. Это дёшево и это первое, что игрок сможет собрать.
-2. **Камикадзе с контролем.** Кнопка «активировать» и «снять»: в OSD надпись `BOMB` горит
-   красным, когда заряд боевой. Пока не активирован — удар не рвёт.
-3. **Клещи.** Сброс с прицелом (CCIP), дрон уходит целым.
-
-### Кнопка на пульте — многозадачная
-
-Решение DVD: один канал, а что он делает, зависит от того, что подвешено. Будильник — включает и
-выключает звонок. Заряд — активирует и снимает. Клещи — отдельная кнопка сброса, её мешать с
-активацией нельзя: иначе однажды сбросишь невзведённое или подорвёшь под собой.
-
-### При сбросе запускается то, что умеет предмет
-
-Сброшенный груз начинает **своё ванильное поведение**: у петарды зажигается шнур, у будильника
-начинается отсчёт до звонка, у заряда с таймером — таймер. То есть активация перед сбросом это не
-наша выдумка, а то, что в игре уже есть (`setExplosionTimer`, `CanBeRemote`, `SensorRange`).
+- **The load is part of the drone's mass.** This already works: `Quad.mass` computes everything.
+  A 1.5 kg vanilla bomb on 650 grams of drone takes thrust-to-weight from nine-to-one to two and
+  a half to one, and that is the price. An artificial payload limit is **not needed**: the pack and the mass
+  punish on their own. We keep their 750 grams in mind as a reference point, not as a rule.
+- **After the drop the drone jumps up** — the mass left instantly. Nothing needs to be done specially,
+  it will come out by itself, and it will show.
+- **There is no impact fuse in Project Zomboid.** Vanilla gives a timer, radio and a motion sensor. So
+  a drop is a timer (first version), a tripwire mine is a sensor, and a kamikaze is detonation at the
+  moment of the crash, which `crash()` already handles for us, knowing the impact speed. Model the
+  speed threshold on the one for glass.
+- **The owner of the explosion.** `IsoTrap.new(character, item, cell, square)` accepts a character —
+  that is their "assign an owner". Kills will go to the pilot if we pass the player and not nil.
+- **Do not place the charge under the drone and do not blow it at once.** Their bug, fixed twice. For
+  us ballistics solves this: the point of impact is computed from speed and height, the fall time from
+  height, and in that time the drone leaves. For a kamikaze — remove the drone first, then explode.
+- **Full inventory.** Nowhere to put a load taken off the drone — put it at your feet, do not lose it.
+  And take a load along at launch only if it really left the inventory.
+- **Its own drop key**, separate from everything else, plus a "combat" switch against an accidental
+  press.
+- **Wind carries the falling charge.** We have wind, and the arrow in the OSD too. The spread
+  coefficient goes in a separate setting, as theirs does, and honestly named: higher coefficient —
+  more spread.
 
 ---
 
-## Три защиты, которых DVD опасается сам, и как их сделать
+## Progression: how it unlocks with skill
 
-Его слова: «при столкновении взрыв не контролируется особо, тут надо аккуратно, может быть из-за
-пинга и прочего из-за нашего бага человек просто себе подорвёт что-то». Это настоящий риск, и он
-решается не аккуратностью, а механикой.
+Written down from DVD's words. The point: one and the same thing goes through three stages, and at
+each it becomes not more powerful but **more controllable**. That is exactly what makes progression
+without numbers in a profile.
 
-1. **Две защиты, и они закрывают разные беды. СДЕЛАНО, 0.5.144.**
+### Noise
 
-   **По времени, 10 секунд с момента взятия управления.** Это просьба DVD его словами: в момент
-   появления дрона игра может подвиснуть, связь — отвалиться, наш код — сбойнуть, и если заряд в
-   эту секунду боевой, человек подрывает себя за чужую ошибку. Расстояние тут не помогает, потому
-   что подвисло — а время помогает.
+1. **Tape and an alarm clock.** You tape it on, wind it, fly where needed, leave it. Zombies go to the
+   sound. **You lose the drone** — it stayed there with the alarm clock.
+2. **The alarm clock is wired to the controller.** Turn it on and off with a button on the
+   RadioMaster. The drone becomes **reusable**: brought the zombies, switched it off, flew home.
+3. **Claw.** You can drop the alarm clock into the crowd and leave without landing.
 
-   **По расстоянию — и оно НАРОЧНО маленькое.** Нужна потому, что дрон живёт в мире: к
-   припаркованному дрону можно подойти, подключиться — и стоять рядом с боевым зарядом. Время
-   этот случай не закрывает.
+### Bombs
 
-   Но радиус именно небольшой, и это решение DVD с хорошим обоснованием: подорвать себя человек
-   **должен** иметь возможность. Защита убирает беды, которые наши — подвисание, обрыв, наш баг, —
-   и оставляет те, которые его: полетел назад на себя, забыл, что висит снизу, не рассчитал стену.
-   Он может себя подорвать. Он не должен иметь оснований свалить это на нас.
+1. **Kamikaze without control.** The charge is taped on, explodes on collision, and it cannot be
+   switched off. Arrived — boom. It is cheap and it is the first thing the player will be able to
+   build.
+2. **Kamikaze with control.** An "activate" and "deactivate" button: in the OSD the `BOMB` label glows red when
+   the charge is live. Until activated, an impact does not set it off.
+3. **Claw.** A drop with a sight (CCIP), the drone leaves intact.
 
-   И радиус **растёт со ступенью**, потому что это и есть то, что покупается лучшим железом:
-   у примотанного заряда нет ничего, кроме скотча, а у настоящего замка свои предохранители.
+### The button on the controller is multi-purpose
 
-   | ступень | радиус | почему |
+DVD's decision: one channel, and what it does depends on what is attached. An alarm clock — turns the
+ringing on and off. A charge — activates and deactivates. Claw — a separate drop button, it must not be mixed
+with activation: otherwise one day you drop an inactive one or blow one up under yourself.
+
+### On a drop, whatever the item can do starts
+
+The dropped load begins **its own vanilla behaviour**: a firecracker's fuse lights, an alarm clock
+starts counting down to the ring, a charge with a timer starts its timer. That is, activation before the
+drop is not our invention but something already in the game (`setExplosionTimer`, `CanBeRemote`,
+`SensorRange`).
+
+---
+
+## Three safeguards for what DVD themselves worries about, and how to build them
+
+In their words: "on collision the explosion isn't really controlled, you have to be careful here,
+maybe because of ping and such, because of our bug, a person just blows themselves up".
+This is a real risk, and it is solved not by care but by mechanics.
+
+1. **Two safeguards, and they cover different troubles. DONE, 0.5.144.**
+
+   **By time, 10 seconds from the moment of taking control.** This is DVD's request in their words: at
+   the moment the drone appears the game may hitch, the link may drop, our code may glitch, and if the
+   charge is live in that second, the person blows themselves up for someone else's mistake. Distance
+   does not help here, because the game froze; time does.
+
+   **By distance — and it is DELIBERATELY small.** Needed because the drone lives in the world: you
+   can walk up to a parked drone, connect — and stand next to a live charge. Time does not cover this
+   case.
+
+   But the radius is indeed small, and this is DVD's decision with a good justification: a person
+   **must** be able to blow themselves up. The safeguard removes the troubles that are ours — a hitch,
+   a disconnect, our bug — and keeps those that are theirs: flew back at themselves, forgot what hangs
+   underneath, misjudged a wall. They can blow themselves up. They must have no grounds to blame it on
+   us.
+
+   And the radius **grows with the stage**, because that is what better hardware buys: a taped-on
+   charge has nothing but the tape, while a real lock has its own safeties.
+
+   | stage | radius | why |
    |---|---|---|
-   | скотч, без контроля | **1 м** (одна клетка, DVD 18.12) | ничего, кроме скотча; риск на пилоте |
-   | с выключателем | 5 м | можно снять боевое, значит меньше случайностей |
-   | клещи | 10 м | полноценный замок с предохранителем |
+   | tape, no control | **1 m** (one tile, DVD 18.12) | nothing but the tape; the risk is on the pilot |
+   | with a switch | 5 m | the live state can be turned off, so fewer accidents |
+   | Claw | 10 m | a full lock with a safety |
 
-   Задаётся из описания сборки ключом `armNear`, по умолчанию 1 м; задержки после взлёта нет (DVD 18.12). То есть прокачка двигает
-   настоящее число в физике, а не галочку в профиле.
+   Set from the build description with the key `armNear`, 1 m by default; there is no delay after
+   take-off (DVD 18.12). That is, progression moves a real number in the physics, not a checkbox in a
+   profile.
 
-   В очках под надписью `BOMB` стоит причина отказа: `SAFE 7S` или `SAFE 8M`. Переключатель,
-   который молча не работает, читается как сломанный, поэтому он говорит, чего ждёт.
+   In the goggles, under the `BOMB` label, is the reason for refusal: `SAFE 7S` or `SAFE 8M`. A switch
+   that silently does not work reads as broken, so it says what it is waiting for.
 
-   Где это живёт в коде: `Drone.payloadFromPilot` — путь, по которому приходит команда пилота.
-   Сам `Drone.payload` остался простым: `land()` и `crash()` ставят состояние напрямую, и правильно
-   делают. Первый вариант стоял внутри сеттера и сделал состояние непроверяемым в тестах — в
-   юнит-тесте нет кадра, значит и часы полёта, и расстояние нули, и боевым не стать никогда. Это
-   была не упавшая проверка, а защита не на своём месте.
-2. **Порог скорости удара.** У нас уже есть `crash()`, который знает скорость удара, и `SMASH_KPH`
-   = 28 км/ч для стекла. Взрыв по тому же принципу: мягко коснулся — не сработало (и это
-   честный `Dud`, о котором жалуются игроки украинского мода), врезался по-настоящему — рвануло.
-   Тогда ступень 1 ощущается физикой, а не лотереей.
-3. **Снятие при укладке.** Уже сделано: убранный дрон теряет боевое состояние, груз остаётся.
-   То же правило закрывает «забыл, что он боевой, и достал его в доме».
+   Where this lives in the code: `Drone.payloadFromPilot` is the path the pilot's command arrives by.
+   `Drone.payload` itself stayed simple: `land()` and `crash()` set the state directly, and rightly
+   so. The first version sat inside the setter and made the state untestable — a unit test has no
+   frame, so both the flight clock and the distance are zero, and it can never become live. This was
+   not a failed check but a safeguard in the wrong place.
+2. **An impact speed threshold.** We already have `crash()`, which knows the impact speed, and
+   `SMASH_KPH` = 28 km/h for glass. The explosion works on the same principle: touched softly — did not
+   fire (and that is an honest `Dud`, the one players of the Ukrainian mod complain about), slammed in
+   for real — boom. Then stage 1 is felt as physics, not as a lottery.
+3. **Deactivation when packed away.** Already done: a put-away drone loses the live state, the load
+   stays. The same rule covers "forgot it was live and took it out indoors".
 
-## Что к этому добавляю от себя
+## What I add to this myself
 
-- **Камера живёт после того, как дрон оставили.** Это уже есть в планах («оставленный дрон»), и в
-   сочетании с будильником даёт механику, которая не стоит нам почти ничего: посадил дрон с
-   будильником, отошёл, включил звонок с пульта — и **смотришь через его камеру**, как на звук
-   идёт толпа. Разведка и приманка одним предметом.
-- **Самая лёгкая приманка не требует крафта вообще.** Наручные часы с будильником весят 0.1 против
-   1.5 у крафтового заряда, то есть на полёте не сказываются совсем (груз 1.5 роняет
-   тяговооружённость 5" с 9 до 2.7). Это естественная нулевая ступень перед скотчем с будильником.
-- **Петарда — громче всего и почти ничего не весит.** Шум 80 против 17 у NoiseTrap, вес 0.1. Зато
-   мгновенная: хлопок «все сюда» против долгой приманки на 30 секунд.
-- **Брак у самодельного взрывателя.** На низком навыке — выше доля несработавших. Порог скорости
-   удара для этого уже есть, добавлять новых систем не надо: низкий навык просто поднимает порог.
-- **Предупреждение в OSD при возврате боевым.** Если дрон летит к пилоту с активированным
-   зарядом — надпись мигает. Ничего не запрещаем, просто говорим вслух.
+- **The camera lives on after the drone is left.** This is already in the plans ("the abandoned
+  drone"), and combined with the alarm clock it gives a mechanic that costs us almost nothing: landed
+  the drone with the alarm clock, walked away, switched the ringing on from the controller — and you
+  **watch through its camera** as the crowd heads for the sound. Scouting and decoy in one item.
+- **The lightest decoy needs no crafting at all.** A wristwatch with an alarm weighs 0.1 against 1.5
+  for a crafted charge, that is, it does not affect flight at all (a 1.5 load drops the
+  thrust-to-weight of the 5" from 9 to 2.7). This is a natural stage zero before tape with an alarm
+  clock.
+- **A firecracker is the loudest of all and weighs almost nothing.** Noise 80 against 17 for
+  NoiseTrap, weight 0.1. But it is instant: a bang of "everyone over here" versus a long 30-second
+  decoy.
+- **Faults in a homemade fuse.** At low skill — a higher share of failures to fire. The impact speed
+  threshold for this already exists, no new systems need adding: low skill simply raises the threshold.
+- **A warning in the OSD on returning live.** If the drone flies towards the pilot with an activated
+  charge — the label blinks. We forbid nothing, we just say it out loud.

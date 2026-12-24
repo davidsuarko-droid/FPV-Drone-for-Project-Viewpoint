@@ -1,403 +1,419 @@
-# Бриф для 3D: что нужно от модели и почему
+# 3D brief: what is needed from the model and why
 
-Этот файл — канал связи с сессией, которая делает модель в Blender. Я его пополняю, она его
-читает. Писем по одному больше не пишем: решения копятся здесь, и здесь же видно, какое из них
-чем обосновано.
+This file is the channel of communication with the session that builds the model in Blender. I add
+to it, that session reads it. We no longer write one-off letters: decisions pile up here, and here
+you can also see what each of them rests on.
 
-Пометки: **решено** — решение DVD или вывод из проверенного; **проверено** — я читал файлы игры
-или наш код; **предположение** — мои знания, не замер; **ждём** — нужен ответ DVD или замер
-в игре.
+Markers: **decided** — DVD's decision or a conclusion from something verified; **verified** — I read
+the game files or our code; **assumption** — my own knowledge, not a measurement; **waiting** — needs
+an answer from DVD or a measurement in the game.
 
-Имена вещей — только из [glossary.md](glossary.md). Новый термин сначала туда, потом в работу.
+Names of things come only from [glossary.md](glossary.md). A new term goes there first, then into
+the work.
 
 ---
 
-## 1. Что делаем первым
+## 1. What we do first
 
-**решено, уточнено DVD.** Два класса, по порядку:
+**decided, refined by DVD.** Two classes, in this order:
 
-1. **5"** — первый, модель уже есть. Он носит Payload в клещах.
-2. **Whoop** — после него: собирается проще, но клещей у него не будет никогда, только
-   примотанный груз.
+1. **5"** — first, the model already exists. It carries the Payload in the Claw.
+2. **Whoop** — after it: simpler to build, but it will never have a Claw, only a taped-on load.
 
-(Раньше в этом брифе стояло наоборот — это была моя ошибка чтения, DVD поправил.)
+(This brief used to have it the other way round — that was my misreading, DVD corrected it.)
 
-И довод сильнее модели: **физика настроена именно на 5"**. Месяц правок — тяга 9 к 1, 190 км/ч,
-висение на 33% газа, просадка пакета, отсечка ESC, пропвош, экран земли, ветер, перегрев моторов —
-всё это подгонялось и проверялось в полёте на пятидюймовом. Остальные классы это та же модель с
-другими числами: они посчитаны, но **ни один из них ещё не летал**. То есть для 5" у нас настройка,
-а для Whoop и Cinewhoop пока предсказание. Отсюда и порядок: сначала довести до конца цепочку
-предмет - крафт - Payload - Drop на том классе, где физике верим, и только потом добавлять те,
-где её ещё надо проверить.
+And an argument stronger than the model: **the physics is tuned specifically for the 5"**. A month
+of fixes — 9 to 1 thrust, 190 km/h, hovering at 33% throttle, pack sag, ESC cutoff, propwash, ground
+effect, wind, motor overheating — all of it was fitted and checked in flight on the five-inch. The
+other classes are the same model with different numbers: they are calculated, but **not one of them
+has flown yet**. So for the 5" we have tuning, while for Whoop and Cinewhoop it is still a
+prediction. Hence the order: first finish the chain item - craft - Payload - Drop on the class where
+we trust the physics, and only then add the ones where it still has to be checked.
 
-**Cinewhoop** — после них, он целится в съёмку. **Long Range на паузе**: ломается не наша модель,
-а сама игра — в квартале от персонажа начинаются баги, и Viewpoint пока не умеет уносить картинку
-так далеко. Раму лонгрейнджа **не удалять**, вернёмся.
+**Cinewhoop** — after those, it is aimed at filming. **Long Range is on pause**: it is not our model
+that breaks but the game itself — a city block away from the character bugs begin, and Viewpoint
+cannot yet carry the picture that far. **Do not delete** the long-range frame, we will come back.
 
-## 2. Форматы и файлы
+## 2. Formats and files
 
-**проверено по файлам игры:**
+**verified against the game files:**
 
-- Меши: `media/models_X/<Имя>.X` или `.fbx`; есть и свой текстовый формат игры в `media/models/`.
-  `.obj` игра не читает вовсе — запись про `.obj` в ROADMAP была неверной и исправлена.
-- Объявление: `model Имя { mesh = ..., texture = ..., scale = ..., attachment world { offset =
-  x y z, rotate = x y z } }`. То есть **ориентацию и масштаб правит скрипт**, а не экспорт.
-- Текстуры — `.png`. Ванильные предметы 256 и 512.
-- Загрузчик — старая обвязка assimp (jassimp). В ней **нет шага пересчёта единиц**, поэтому
-  `UnitScaleFactor` из FBX никто не читает, а к игровым размерам меш приводит строка `scale`.
+- Meshes: `media/models_X/<Name>.X` or `.fbx`; there is also the game's own text format in
+  `media/models/`. The game does not read `.obj` at all — the `.obj` entry in ROADMAP was wrong and
+  has been fixed.
+- Declaration: `model Name { mesh = ..., texture = ..., scale = ..., attachment world { offset =
+  x y z, rotate = x y z } }`. That is, **orientation and scale are set by the script**, not by the
+  export.
+- Textures are `.png`. Vanilla items use 256 and 512.
+- The loader is an old assimp wrapper (jassimp). It has **no unit conversion step**, so nobody reads
+  `UnitScaleFactor` from the FBX, and the `scale` line is what brings the mesh to game size.
 
-**решено:** экспортировать в метрах и не перевыгружать ради масштаба. Если меш приедет мельче,
-в скрипте будет `scale = 100` — одна строка, которую видно с первого взгляда в игре.
+**decided:** export in metres and do not re-export for the sake of scale. If the mesh arrives
+smaller, the script will have `scale = 100` — one line, visible at first glance in the game.
 
-**решено, правила по уже выгруженным файлам:**
+**decided, rules for the files already exported:**
 
-- `variants/*_discs` **не использовать**: один материал с альфой на весь дрон сортируется неверно,
-  батарея просвечивает сквозь корпус. Раскрученные винты = `variants/drone_*_noprops.fbx`
-  (непрозрачный) плюс `fpv_drone_discs.fbx` отдельной моделью с `fpv_drone_alpha.png`.
-- Текстуры обновлять **парой** с FBX: развёртка менялась.
-- Оси: нос `+Y`, верх `+Z`, FBX с forward `-Z`, up `Y`. Записано в `parts.json`, и больше не
-  обсуждается: в игре это правится строкой `rotate`.
+- **Do not use** `variants/*_discs`: a single material with alpha over the whole drone sorts
+  incorrectly, the battery shows through the body. Spun-up props = `variants/drone_*_noprops.fbx`
+  (opaque) plus `fpv_drone_discs.fbx` as a separate model with `fpv_drone_alpha.png`.
+- Update textures **as a pair** with the FBX: the UV unwrap changed.
+- Axes: nose `+Y`, up `+Z`, FBX with forward `-Z`, up `Y`. Recorded in `parts.json`, and no longer
+  up for discussion: in the game this is corrected by the `rotate` line.
 
-## 3. Производительность
+## 3. Performance
 
-**решено.** В мире: **один склеенный непрозрачный меш на дрон плюс один меш дисков**. Детали из
-`parts/` остаются для экрана сборки, крафта и будущих поломок — это другая задача, а не дубликат.
+**decided.** In the world: **one merged opaque mesh per drone plus one mesh of discs**. The parts in
+`parts/` remain for the assembly screen, crafting and future breakage — that is a different job, not
+a duplicate.
 
-Почему так: 20 дронов по 1500 треугольников — это 30 тысяч, для любой видеокарты ничто. А 20
-дронов по 20 деталей — это 400 отдельных отрисовок, и вот это дорого именно в этом движке
-(*предположение*: общее знание про отрисовку, не замер).
+Why: 20 drones at 1500 triangles is 30 thousand, nothing for any graphics card. But 20 drones with 20
+parts each is 400 separate draw calls, and that is what is expensive in this engine specifically
+(*assumption*: general knowledge about rendering, not a measurement).
 
-**Диски рисуются на любой дистанции** (решение DVD: по ним дрон узнаётся). Я предлагал не рисовать
-их дальше 10–15 м — не принято, и это значит, что проход прозрачности мой: рисую после
-непрозрачного, без записи глубины; если сортировка поедет — дизеринг вместо сглаженной альфы.
-**LOD не нужен**: на 1500 треугольниках экономить нечего.
+**The discs are drawn at any distance** (DVD's decision: a drone is recognised by them). I proposed
+not drawing them beyond 10–15 m — not accepted, and that means the transparency pass is mine: I draw
+after the opaque pass, without depth writes; if sorting goes wrong — dithering instead of smooth
+alpha. **No LOD needed**: at 1500 triangles there is nothing to save.
 
-Диск не анимирован — просто круг, которым лопасти сменяются при раскрутке. Честный разгон потом
-можно привязать к оборотам: доли каждого мотора в телеметрии уже есть.
+The disc is not animated — just a circle that replaces the blades at spin-up. A proper spin-up can
+later be tied to the revs: each motor's share is already in the telemetry.
 
-## 4. Геометрия боевой рамы
+## 4. Geometry of the combat frame
 
-**решено:**
+**decided:**
 
-| что | значение |
+| what | value |
 |---|---|
-| центр рамы над землёй на ножках | **0.085 м** |
-| батарея | **сверху** (у фристайла и рейсинга она сверху, снизу носят только лонгрейнджи и лифтеры) |
-| гоночная версия с батареей снизу | сохраняется как отдельная рама |
-| точка подвеса `payload_mount` | `x = 0, y = 0` — ровно под центром |
-| самый тяжёлый Payload, на который строить | **0.7 кг** (молотов), а не 1.5 |
-| клещи | створки вдоль Y, раскрытие ~40°, строить под груз **54 мм** |
-| максимальная толщина груза в клещах | **72 мм** (земля на −85 мм, площадка `z = -0.0125`) |
+| frame center above the ground on legs | **0.085 m** |
+| battery | **on top** (freestyle and racing have it on top, only long-rangers and lifters carry it underneath) |
+| racing version with the battery underneath | kept as a separate frame |
+| suspension point `payload_mount` | `x = 0, y = 0` — exactly under the center |
+| heaviest Payload to build for | **0.7 kg** (molotov), not 1.5 |
+| Claw | jaws along Y, opening ~40°, build for a **54 mm** load |
+| maximum load thickness in the Claw | **72 mm** (ground at −85 mm, plate `z = -0.0125`) |
 
-Почему подвес строго по центру: Payload весит около 0.7 кг против 0.65 у дрона, то есть
-**примерно столько же, сколько сам дрон**. При смещении в плане дрон обязан висеть постоянно наклонённым, чтобы его уравновесить.
+Why the suspension is strictly in the center: the Payload weighs about 0.7 kg against the drone's
+0.65, that is, **about as much as the drone itself**. With an offset in plan view the drone would have
+to hang permanently tilted to balance it.
 
-Почему 0.085: при 0.070 баллон и дымовуха висят в 3–6 мм от земли — на картинке это читается как
-«лежат на ней», а на склоне пройдут сквозь. При 0.085 у них 18–21 мм, и дрон не на ходулях.
+Why 0.085: at 0.070 the aerosol can and the smoke bomb hang 3–6 mm above the ground — in the picture
+this reads as "resting on it", and on a slope they would go through. At 0.085 they have 18–21 mm, and
+the drone is not on stilts.
 
-Груз висит **жёстко** (маятник под квадрокоптером резонирует с управлением, и в физике его нет),
-**вдоль носа**, хвостом назад — чтобы не попадал в кадр камеры.
+The load hangs **rigidly** (a pendulum under a quadcopter resonates with the control loop, and there
+is none in the physics), **along the nose**, tail backwards — so that it does not get into the camera
+frame.
 
-**Для физики ничего из этой геометрии не считается**: ни клещей, ни зазора в модели нет. Это
-вопрос вида и того, не пролезет ли груз сквозь землю.
+**None of this geometry counts for the physics**: there is no Claw and no clearance in the model.
+This is a matter of looks and of whether the load goes through the ground.
 
-## 5. Два способа носить Payload
+## 5. Two ways to carry a Payload
 
-**решено.** Это две разные механики:
+**decided.** These are two different mechanics:
 
-- **В клещах, под рамой** — сброс в полёте (Drop). Нужна боевая рама с ножками и подвесом. Бомбы.
-- **Примотан скотчем сверху** — сброса нет: прилетел, сел, оставил. Рама **любая, хоть Whoop**.
-  Шум и отвлечение. Сверху габариты ничем не ограничены, ванильный будильник вешается как есть.
+- **In the Claw, under the frame** — released in flight (Drop). Needs the combat frame with legs and
+  suspension. Bombs.
+- **Taped on top** — no release: fly there, land, leave it. **Any frame, even a Whoop**. Noise and
+  distraction. On top the dimensions are not limited by anything, a vanilla alarm clock goes on as is.
 
-Второй способ работает с первого класса, то есть приманка появится в игре задолго до бомб.
+The second way works from the first class, so the decoy will appear in the game long before the
+bombs.
 
-От модели по этому: площадка сверху и пара витков скотча или стяжек. Не срочно.
+From the model for this: a plate on top and a couple of turns of tape or zip ties. Not urgent.
 
-## 6. Размеры ванильных грузов
+## 6. Sizes of vanilla loads
 
-**проверено**, но калибровка **относительная**: я написал разборщик бинарного FBX, прочитал
-вершины мешей игры, умножил на `scale` из скриптов, а линейкой взял батарейку — её меш несомненно
-AA (отношение 3.45 против настоящих 3.48), а настоящая AA 50.5 мм. Отсюда 17.73 мм на игровую
-единицу. Сверка на двух известных предметах: баллон вышел 128×54 мм (настоящий 130–200 на 45–65),
-будильник 103 мм (настоящий около ста).
+**verified**, but the calibration is **relative**: I wrote a binary FBX parser, read the vertices of
+the game's meshes, multiplied by the `scale` from the scripts, and used the battery as a ruler — its
+mesh is without doubt an AA (ratio 3.45 against a real 3.48), and a real AA is 50.5 mm. That gives
+17.73 mm per game unit. Cross-check on two known objects: the aerosol can came out 128×54 mm (real ones
+are 130–200 by 45–65), the alarm clock 103 mm (a real one is about a hundred).
 
-### Вес в Zomboid — не масса. Моя ошибка, исправлено 24.11.2026
+### Weight in Zomboid is not mass. My mistake, fixed 24.11.2026
 
-Я брал `Weight = 1.5` из скрипта предмета и считал килограммами. Это неверно: в этой игре
-вес — условная величина «сколько занимает в руках». Проверка на предметах с известной массой:
-молоток 1.5 при 0.6 кг, топор 3.0 при 2.3, пистолет 1.5 при 0.9, кувалда 6.0 при 4, пустая банка
-0.2 при 0.05. Отношение гуляет от 0.25 до 0.77 — шкалы нет вовсе.
+I took `Weight = 1.5` from the item script and treated it as kilograms. That is wrong: in this game
+weight is an abstract "how much it takes up in your hands". A check on items with known mass:
+a hammer 1.5 at 0.6 kg, an axe 3.0 at 2.3, a pistol 1.5 at 0.9, a sledgehammer 6.0 at 4, an empty
+can 0.2 at 0.05. The ratio wanders from 0.25 to 0.77 — there is no scale at all.
 
-**Решение DVD:** «у нас же бомбы не самые тяжёлые, не ракетные — гранаты, молотов, бутылка».
-В физику идёт **настоящая масса**, игровой вес остаётся игре.
+**DVD's decision:** "our bombs aren't the heaviest, they're not rockets — grenades, a molotov,
+a bottle". The **real mass** goes into the physics, the game weight stays with the game.
 
-Что это меняет для полёта на нашем пятидюймовом (650 г, тяга 4):
+What this changes for flight on our five-inch (650 g, thrust 4):
 
-| груз | масса | TWR с грузом | висит на |
+| load | mass | TWR with load | hovers at |
 |---|---|---|---|
-| Firecracker | 0.03 кг | 3.8 | 51% |
+| Firecracker | 0.03 kg | 3.8 | 51% |
 | WristWatch | 0.05 | 3.7 | 52% |
 | AlarmClock2 | 0.25 | 2.9 | 59% |
 | AerosolBomb | 0.45 | 2.4 | 65% |
 | PipeBomb, SmokeBomb | 0.55 | 2.2 | 68% |
 | FlameTrap | 0.60 | 2.1 | 69% |
 | Molotov | 0.70 | 1.9 | 72% |
-| два молотова | 1.40 | 1.5 | 82%, висеть уже не может |
+| two molotovs | 1.40 | 1.5 | 82%, can no longer hover |
 
-То есть боевая рама уносит **любой** ванильный заряд, и усиливать её не надо. Граница — два заряда
-сразу, и это хорошая граница: она есть, но до неё надо дойти.
+That is, the combat frame carries **any** vanilla charge, and it does not need reinforcing. The limit
+is two charges at once, and it is a good limit: it exists, but you have to get to it.
 
-| предмет | габариты, мм | поперёк | в клещи 72 мм |
+| item | dimensions, mm | across | into the 72 mm Claw |
 |---|---|---|---|
-| PipeBomb | 29 × 29 × 103 | 29 | да, зазор 43 мм |
-| SmokeBomb | 51 × 51 × 170 | 51 | да, зазор 21 мм |
-| FlameTrap | 51 × 51 × 144 | 51 | да, зазор 21 мм |
-| AerosolBomb | 46 × 54 × 128 | 54 | да, зазор 18 мм |
-| NoiseMaker | 90 × 103 × 109 | 103 | нет — приматывается сверху |
-| Firecracker | 4 × 21 × 31 | 21 | да, с большим запасом |
-| Battery | 15 × 15 × 50 | 15 | (линейка для сверки) |
+| PipeBomb | 29 × 29 × 103 | 29 | yes, 43 mm clearance |
+| SmokeBomb | 51 × 51 × 170 | 51 | yes, 21 mm clearance |
+| FlameTrap | 51 × 51 × 144 | 51 | yes, 21 mm clearance |
+| AerosolBomb | 46 × 54 × 128 | 54 | yes, 18 mm clearance |
+| NoiseMaker | 90 × 103 × 109 | 103 | no — taped on top |
+| Firecracker | 4 × 21 × 31 | 21 | yes, with plenty to spare |
+| Battery | 15 × 15 × 50 | 15 | (ruler for cross-checking) |
 
-### Решение DVD (24.11.2026): размеры подстраиваем под функционал
+### DVD's decision (24.11.2026): sizes are fitted to the function
 
-Дословно: «Если что-то не влезает в клещи, это игровой момент, просто подстроим под то, что
-нам надо, главное функционал».
+In their words: "If something doesn't fit in the Claw, that's a game thing, we'll just adjust it to
+what we need, what matters is the function".
 
-То есть **таблица ниже больше не ворота, а справка**. Если какой-то груз нужен в клещах по
-геймплею, он там будет: либо раздвинем створки, либо уменьшим его меш под подвесом, либо
-просто не станем считать зазор. В физике клещей нет вовсе, так что платить за это нечем.
+So **the table below is no longer a gate but a reference**. If some load is needed in the Claw for
+gameplay, it will be there: we either spread the jaws, or shrink its mesh under the suspension, or
+simply do not count the clearance. There is no Claw in the physics at all, so this costs
+nothing.
 
-Что **не** подстраивается: массы. 1.5 кг у бомбы против 0.1 у часов — это то, что меняет полёт
-(тяговооружённость падает с 9 до 2.7), и вот они остаются ванильными. Правило простое: что видно —
-подстраиваем, что чувствуется в руках — нет.
+What is **not** adjusted: masses. 1.5 kg for a bomb against 0.1 for a watch is what changes the
+flight (thrust-to-weight drops from 9 to 2.7), and those stay vanilla. The rule is simple: what you
+see we adjust, what you feel in your hands we do not.
 
-Зазоры здесь уже от ножек **85 мм**. Раньше в этой таблице стояли 28/6/6/3 мм — то был
-предел 57 мм от ножек 70 мм, которые мы уже подняли; поправку нашла сессия модели.
+The clearances here are already from **85 mm** legs. This table used to say 28/6/6/3 mm — that was
+a 57 mm limit from 70 mm legs, which we have since raised; the model session found the correction.
 
-**Абсолютный масштаб не подтверждён** — между грузами эти числа надёжны, а в метрах игры их
-подтвердит только взгляд в игре.
+**Absolute scale is not confirmed** — between loads these numbers are reliable, but only a look in
+the game will confirm them in game metres.
 
-### Чем шуметь: полный список, проверено по скриптам игры
+### What to make noise with: the full list, verified against the game scripts
 
-Вопрос DVD «какой будильник имеешь в виду» вскрыл, что шумящих предметов три разных сорта, и
-самый полезный для дрона — не тот, про который я писал.
+DVD's question "which alarm clock do you mean" revealed that there are three different sorts of noisy
+items, and the most useful one for a drone is not the one I wrote about.
 
-| предмет | вес | как срабатывает | крафт |
+| item | weight | how it triggers | craft |
 |---|---|---|---|
-| `WristWatch_*` (18 штук) | **0.1** | будильник на заданное время | не нужен |
-| `Pocketwatch` | **0.2** | будильник на заданное время | не нужен |
-| `AlarmClock2` | 1.0 | будильник на заданное время | не нужен |
-| `NoiseTrap` | 1.5 | таймер, шум 17 на 30 с | нужен |
-| `NoiseTrapRemote` | 1.5 | **по радио**, шум 17 на 30 с | нужен |
-| `NoiseTrapSensorV1/2/3` | 1.5 | датчик движения, радиус 3/4/6 | нужен |
-| `Firecracker` | **0.1** | срабатывает сразу, шум **80** | не нужен (есть и крафтовый) |
+| `WristWatch_*` (18 of them) | **0.1** | alarm at a set time | not needed |
+| `Pocketwatch` | **0.2** | alarm at a set time | not needed |
+| `AlarmClock2` | 1.0 | alarm at a set time | not needed |
+| `NoiseTrap` | 1.5 | timer, noise 17 for 30 s | needed |
+| `NoiseTrapRemote` | 1.5 | **by radio**, noise 17 for 30 s | needed |
+| `NoiseTrapSensorV1/2/3` | 1.5 | motion sensor, radius 3/4/6 | needed |
+| `Firecracker` | **0.1** | goes off at once, noise **80** | not needed (there is a crafted one too) |
 
-Почему это важно для дрона: Payload 1.5 роняет тяговооружённость 5" с 9 до 2.7, а часы весом 0.1
-не роняют почти ничего — дрон с ними летает как пустой. То есть **самая дешёвая приманка ещё и
-самая лёгкая**: примотал часы с будильником, улетел, оставил. А NoiseTrapRemote стоит своих 1.5 кг
-только тем, что момент выбираешь ты, а не заведённое время.
+Why this matters for a drone: a 1.5 Payload drops the thrust-to-weight of the 5" from 9 to 2.7, while
+a watch weighing 0.1 drops almost nothing — a drone flies with it as if empty. So **the cheapest
+decoy is also the lightest**: tape on a watch with an alarm, fly off, leave it. And NoiseTrapRemote
+is worth its 1.5 kg only because you choose the moment, not a preset time.
 
-Отдельного предмета «сирена» в игре нет: вся семья NoiseTrap построена на будильнике, а наручные
-часы и карманные — это тип `alarmclock`, то есть у них свой будильник.
+There is no separate "siren" item in the game: the whole NoiseTrap family is built on an alarm clock,
+and wristwatches and pocket watches are of type `alarmclock`, so they have their own alarm.
 
-**предположение**: звенят ли наручные часы, лежа на земле, а не надетые, — не проверял. Для
-`AlarmClock2` поставленного на землю это точно работает.
+**assumption**: whether a wristwatch rings lying on the ground rather than worn — I have not checked.
+For an `AlarmClock2` placed on the ground it definitely works.
 
-Шум, **проверено по скриптам**: петарда шумит на 80 и весит 0.1 — самый лёгкий груз оказался самым
-громким и на полёте почти не сказывается. NoiseTrap шумит на 17, зато 30 секунд, и есть версия с
-радиоподрывом (`NoiseTrapRemote`). Отдельного предмета «сирена» в игре нет, вся семья построена
-на будильнике.
+Noise, **verified against the scripts**: a firecracker makes noise 80 and weighs 0.1 — the lightest
+load turned out to be the loudest and barely affects flight. NoiseTrap makes noise 17, but for 30
+seconds, and there is a radio-triggered version (`NoiseTrapRemote`). There is no separate "siren"
+item in the game, the whole family is built on an alarm clock.
 
-## 7. Винты
+## 7. Propellers
 
-**решено:** направление **props out** — сверху передний правый и задний левый по часовой, передний
-левый и задний правый против. Мусор тогда летит от камеры, а не в неё, и пропвош чище. Порядок
-совпадает с моторами в модели полёта (мотор 1 — передний правый, дальше по кругу).
+**decided:** direction is **props out** — seen from above, front right and rear left clockwise, front
+left and rear right counter-clockwise. Debris then flies away from the camera, not into it, and
+propwash is cleaner. The order matches the motors in the flight model (motor 1 is front right, then
+around the circle).
 
-Наклон лопастей должен соответствовать направлению: записать в `parts.json` недостаточно,
-геометрию надо зеркалить (сделано).
+The blade pitch must match the direction: writing it into `parts.json` is not enough, the geometry
+has to be mirrored (done).
 
-Перекраска (чёрный, оранжевый, зелёный, красный) — **одна модель, разные текстуры**: в скриптах
-игры `texture` отдельной строкой. Копировать меш незачем.
+Recolouring (black, orange, green, red) is **one model, different textures**: in the game scripts
+`texture` is a separate line. No need to copy the mesh.
 
-## 8. Массы
+## 8. Masses
 
-**решено** (числа игры, не химии): сильный вариант **650 г**, слабый **550 г**.
+**decided** (game numbers, not chemistry): the strong variant **650 g**, the weak one **550 g**.
 
-| деталь | масса |
+| part | mass |
 |---|---|
-| рама (стальные трубы, пластина из канистры) | 200 г |
-| мотор × 4 | 33 г каждый |
-| винт × 4 | 5 г каждый |
-| полётник с регуляторами (внутри корпуса) | 30 г |
-| VTX с антенной | 15 г |
-| камера | 10 г |
-| приёмник | 3 г |
-| батарейка | 25 г штука (8 штук = 200, 4 штуки = 100) |
-| провода, стяжки, винтики, скотч | 40 г |
+| frame (steel tubes, a plate cut from a canister) | 200 g |
+| motor × 4 | 33 g each |
+| propeller × 4 | 5 g each |
+| flight controller with ESCs (inside the body) | 30 g |
+| VTX with antenna | 15 g |
+| camera | 10 g |
+| receiver | 3 g |
+| battery | 25 g apiece (8 of them = 200, 4 of them = 100) |
+| wires, zip ties, screws, tape | 40 g |
 
-650 — ровно та масса, с которой летает эталонный 5", то есть код и модель сошлись без правок.
+650 is exactly the mass the reference 5" flies with, so the code and the model agreed without any
+changes.
 
-**Батарейки остаются пальчиковыми.** Период-корректная химия 1993 года (никель-кадмий из
-шуруповёрта) была просчитана и отклонена DVD: 12 элементов, 700 г батареи, две минуты полёта и
-дрон 1.2 кг, который никуда не доберётся. Правило DVD: дроны в игре на уровне современных, а 1993
-год — это внешность, а не характеристики.
+**The batteries stay AA.** Period-correct chemistry of 1993 (nickel-cadmium from a cordless
+screwdriver) was calculated and rejected by DVD: 12 cells, 700 g of battery, two minutes of flight
+and a 1.2 kg drone that would not get anywhere. DVD's rule: drones in the game are on the level of
+modern ones, and 1993 is the looks, not the specs.
 
-## 9. Рисование на дроне
+## 9. Drawing on the drone
 
-**решено, но после бомб.** Техника есть: Viewpoint умеет создавать текстуру на ходу
-(`Gpu.texture(w,h)` и `upload(int[])`), *проверено по API*. Ограничение: в ванильном рендере
-текстура задаётся **на модель, а не на экземпляр**, то есть на полу и в инвентаре своя картинка у
-каждого дрона не выйдет, пока дрон не рисуем мы сами.
+**decided, but after the bombs.** The technique exists: Viewpoint can create a texture on the fly
+(`Gpu.texture(w,h)` and `upload(int[])`), *verified against the API*. Limitation: in the vanilla
+renderer a texture is set **per model, not per instance**, so on the floor and in the inventory each
+drone will not get its own picture until we draw the drone ourselves.
 
-Отсюда два шага:
+Hence two steps:
 
-1. **Набор готовых рисунков**, 8–12 штук, каждый — запись `model` с тем же мешем накладки и своей
-   текстурой. Работает везде и синхронизируется бесплатно: по сети летит номер, а не картинка.
-2. **Свободное рисование** — хранить **штрихи, а не пиксели** (цвет, толщина, точки): 256×128 RGBA
-   это 128 КБ, а штрихи — сотни байт, они кладутся в данные предмета и переживают сохранение.
+1. **A set of ready-made drawings**, 8–12 of them, each a `model` entry with the same overlay mesh and
+   its own texture. Works everywhere and syncs for free: a number goes over the network, not
+   a picture.
+2. **Free drawing** — store **strokes, not pixels** (colour, thickness, points): 256×128 RGBA is
+   128 KB, while strokes are hundreds of bytes, they go into the item data and survive saving.
 
-Зона **одна**, 2:1, **на боку** (сверху теперь батарея).
+**One** zone, 2:1, **on the side** (the battery is now on top).
 
-## 10. Чего я жду от модели
+## 10. What I am waiting for from the model
 
-- **ждём**: внешний радиус кольца защиты для Whoop — по нему я поставлю Hit Radius, сейчас там
-  0.08 по прикидке.
-- **ждём**: массы деталей в `parts.json` по таблице выше.
-- **ждём**: подтверждение, что центр рамы на ножках встал на 0.085 — я внесу в код высоту камеры
-  (0.085 + 0.055 = 0.140 м).
-- Не нужно: отдельные меши под 0/1/2/3/4 луча. В физике нет поломки отдельного луча или мотора,
-  подключать некуда.
-- Не нужно: своя модель Payload. У всех ванильных грузов есть меши в `media/models_X/WorldItems`.
-  От модели нужна только подвеска.
+- **waiting**: outer radius of the Whoop's guard ring — I will set Hit Radius from it, it is
+  currently 0.08 by guesswork.
+- **waiting**: part masses in `parts.json` per the table above.
+- **waiting**: confirmation that the frame center on legs landed at 0.085 — I will put the camera
+  height into the code (0.085 + 0.055 = 0.140 m).
+- Not needed: separate meshes for 0/1/2/3/4 arms. The physics has no breakage of an individual arm or
+  motor, there is nowhere to plug them in.
+- Not needed: our own Payload model. All vanilla loads have meshes in `media/models_X/WorldItems`.
+  From the model only the suspension is needed.
 
-## 11. Открытые вопросы
+## 11. Open questions
 
-- Переварит ли игра FBX из Blender и в каком масштабе — решается одним запуском.
-- Альфа на диске в игре — тоже одним запуском.
-- Покажет ли игра меш, который двигается каждый кадр.
-- Как именно синхронизируются данные предметов в мультиплеере.
+- Whether the game will digest an FBX from Blender and at what scale — settled by a single launch.
+- Alpha on the disc in the game — also a single launch.
+- Whether the game will show a mesh that moves every frame.
+- How exactly item data is synchronised in multiplayer.
 
-## 12. Замечания от модели (2026-11-24)
+## 12. Notes from the model (2026-11-24)
 
-- **проверено расчётом**: предел 57 мм относился к ножкам 70 мм. При земле −85 мм и площадке
-  −12.5 мм предел около **72 мм**, запас до земли: PipeBomb 43, SmokeBomb и FlameTrap 21, AerosolBomb
-  18 мм. Столбец «зазор» в разделе 6 (28, 6, 3 мм) тоже для 70 мм.
-- **решено**: диски видны и вдали (см. раздел 3). **проверено**: ножки 85 мм и клещи под 54 мм ещё
-  НЕ построены: мост к Blender не работает. На диске версия с ножками 70 мм, клещи под 32 мм.
-- **уточнение к разделу 9**: зона рисования боевой версии сейчас на скошенном переде банки,
-  22×11 мм, 2:1 (`TOP_decal_front`). На боку мешают скотч, резинки и провода. Решать DVD.
-- **ждём DVD**: массы 650/550 г. В `parts.json` они не вписаны: подтверждения от DVD у меня нет.
-- **ждём**: внешний радиус кольца Whoop. Tiny Whoop не начат, референсы в
-  папке моделей, `refs\tiny_whoop`.
-- Примотка сверху у боевой ляжет поверх батареи (её верх на z = +38 мм).
-- **готово, построено и выгружено (2026-11-24, вечер)**, строка выше про «НЕ построены» устарела:
-  - центр рамы на ножках **0.085 м** (проверено по вершинам FBX, низ −85.0 мм);
-  - боевая: `variants/drone_combat_{strong_2row,weak_1row}_{props,noprops,noprops_open}.fbx`,
-    1496/1380/1380 и 1280/1164/1164 треугольников; `_open` = клещи раскрыты на 35°;
-  - не боевая с батареей сверху: `variants/drone_top_{strong_2row,weak_1row}_{props,noprops}.fbx`,
-    1402/1286 и 1186/1070. Старая с батареей снизу оставлена как есть;
-  - диски общие: `fpv_drone_discs.fbx`. Детали в `parts/`: `top_*`, `decal_front`, `leg_*`, `clamp_plate`, `jaw_*`.
-- **проверено расчётом**: клещи без касаний раскрываются до **35°** (с 40° задевают пластину), груз 54 мм
-  проходит уже с 16°. Прошу в разделе 4 считать раскрытие 35°, а не 40°.
-- **проверено расчётом**: PipeBomb 29 мм клещами к площадке не прижать (створки жёсткие). Он лежит в сомкнутых
-  клещах (−15°), центр груза z ≈ **−0.048 м**, до земли около 22 мм. Нужна своя высота для тонкого груза;
-  числа в `parts.json` → `combat.thin_payload`.
-- В игре ничего из этого не проверено. Не закоммичено.
-- **готово, DVD принял, выгружено**: Tiny Whoop. Всё описано в `models_X/fpv/whoop_parts.json`.
-  `variants/whoop_props.fbx` (1430 треугольников), `variants/whoop_noprops.fbx` (1282) + `whoop_discs.fbx` (132, с альфой).
-  Кольцо: внешний радиус **22.5 мм**, центры моторов (±43.7, ±22.3) мм, винт 36 мм. Самая дальняя точка от центра
-  **71.3 мм**, габарит 132 × 100 × 75 мм, низ z = −27.5 мм. Масса не задана, решать разработчику.
-  Для сборки по частям: 25 деталей `parts/whoop_*`, порядок в `assembly_order`.
-- **готово, DVD принял, выгружено**: второй Whoop, оранжевая баночка. Всё в `models_X/fpv/whoop_orange_parts.json`.
-  `variants/whoop_orange_props.fbx` (1490), `variants/whoop_orange_noprops.fbx` (1342) + `whoop_orange_discs.fbx` (132), стадии
-  `stages/whoop_orange_stage_*`, детали `parts/whoop_orange_*`; винты и диски те же, `parts/whoop_prop_*`, `whoop_disc_*`.
-  Центры моторов (±33.6, ±26) мм, кольцо 22.5 мм, самая дальняя точка **64.8 мм**, габарит 112 × 111 × 62 мм, низ z = −19 мм. Масса не задана.
-  **Обновлена текстура `fpv_drone.png`**: оранжевый пластик на месте, где раньше были плитки дисков (диски берут `fpv_drone_alpha.png`,
-  проверено по UV всех 111 прежних файлов). Пластик непрозрачный намеренно. В игре не проверено.
-- **готово**: цвета винтов и дисков для Whoop и 5": black, grey, white, blue, green, red, orange. Файлы `textures/fpv/fpv_prop_<цвет>.png`
-  и `fpv_disc_<цвет>.png` (256). Меши те же, меняется только `texture`. **Решение DVD: цвет выбирает игрок.** Один цвет на
-  дрон: `noprops` + винты `parts/*_prop_*` или диски (`whoop_discs` / `fpv_drone_discs`) с этой текстурой.
-  Проверено в Blender на винтах и дисках 5" и Whoop, в игре не проверено.
-  У 5" то же самое: цвета и порядок сборки (батарея снизу, сверху, боевая) в `parts.json` → `colors`, `assembly_order`. В склеенных
-  `drone_*_props` цвет зашит (передний левый оранжевый, остальные чёрные), для выбора цвета брать `noprops` + винты.
-- **готово**: стадии сборки (склеенная модель на каждый шаг) для 5" с батареей сверху, боевой и Whoop. Списки файлов по порядку:
-  `parts.json` → `stages`, `whoop_parts.json` → `stages`. Шаги 01–06 у всех 5" общие. Последние два шага = `noprops`, затем `props`.
-  Проверено в Blender и по файлам, в игре нет.
-- **вписано**: массы 650/550 г и разбивка из раздела 8 в `parts.json` → `mass_g` (DVD: «про массу это к разработчику»).
-  Ножек и клещей боевой в разбивке нет, их масса не задана.
-- **готово, DVD принял, выгружено**: аналоговые очки, `models_X/fpv/gear/`, текстура `textures/fpv/fpv_gear.png` (512, непрозрачная).
-  - Надетые: `fpv_goggles_{m,f}_{closed,open}.fbx`, 3282/3342 треугольника. Для ClothingItem: `m_Static=true`, `m_AttachBone=Bip01_Head`, `m_` и `f_` модели, как у
-    ванильных `Glasses_SafetyGoggles`. **Оси и масштаб сделаны в точности как у рабочих модов из мастерской** (вершины 0.01, Lcl Scaling 100, Rot −90 X; X вверх,
-    Y вперёд в пространстве кости). В игре не проверено.
-  - Предмет на земле: `fpv_goggles_item_{closed,open}.fbx`, в метрах, как дроны.
-  - **Решение DVD: игрок сам поднимает и опускает экран.** Поэтому две модели; нужен пункт меню (предложение: как ванильные предметы с `ClothingItemExtra`).
-  - Посадка сделана по головам ваниль + Tomb's Player Body, М и Ж. Примерено с 10 ванильными шапками (М): в бини батарейки торчат на 8 мм, шляпы с полями заходят на коробку.
-    Предложение: BodyLocation, который ваниль уже исключает с FULL_HAT и очками (`MASK_EYES`). Решать разработчику.
-- **готово, DVD принял, выгружено**: пульт и платы-модули, `models_X/fpv/gear/`, всё описано в `gear.json`.
-  - Предмет: `fpv_radio.fbx` (4014). По частям: `fpv_radio_base` + стики `_stick_l/_r` + модули `_slot_*` (точки в `gear.json`).
-  - На шее: `fpv_radio_worn_{m,f}{,_jacket,_vest}.fbx` (~4230), жёсткая модель для `Bip01_Spine1`, без весов. Посадки: без верхней одежды, поверх курток, поверх жилетов
-    и пуховиков. Примерено на ванильной одежде в T-позе. **Вопрос**: умеет ли игра выбирать модель по надетой одежде; если нет, брать `_jacket`.
-    **Не проверено**: работает ли статика на кости позвоночника (у ванили на ней только вещи с весами), движения, рюкзаки, разгрузка. Если нужна модель с весами, скажите.
-  - **Решение DVD**: платы игрок находит и собирает отдельно. Предметы `fpv_module_{green,yellow,red,blue}.fbx` (124–238), у каждой своя текстура `fpv_module_<цвет>.png` (128).
-  - Текстура `fpv_gear.png` обновлена (изменилось только место плат модулей).
-- **идея DVD, не обязательно**: персонаж держит пульт в руках, и стики с пальцами двигаются так же, как стики игрока. «Если это много оптимизации, не тратиться».
-  Что есть от модели: левый и правый стик — отдельные детали с точкой вращения в центре гнезда, ход до ±20°. В скелете есть `Bip01_L/R_Finger0` и `Finger1`.
-  **Вопрос разработчику**: умеет ли игра двигать деталь предмета в руке и кости пальцев из кода; если нет, хватит одной позы «держит пульт» без движения пальцев.
-- **заменено (2026-11-24, ночь)**: надетые очки и пульт теперь облегчённые: очки 2217/2265, пульт с ремнём 1849–1881 (было 3282 и 4230). Имена файлов те же.
-  У ремня исправлена спина: лежит кругом по шее, под воротником. Предметы на земле и в руках остались подробными (3282 и 4014).
-  Для сравнения, посчитано по файлам: ванильная одежда обычно ~200, самая тяжёлая 1566; одежда модов из мастерской DVD: половина до 495, десятая часть от 4342, максимум 49596.
-- **добавлено**: четвёртая посадка пульта `fpv_radio_worn_{m,f}_rig.fbx` (1841/1837): поверх разгрузок, ALICE и пончо. Проверено в Blender по 328 моделям одежды
-  из модов DVD (заход пульта в одежду не больше 3 мм): `_jacket` подходит 244, `_rig` 315. На тонкой одежде `_rig` держит пульт далеко от тела, брать только с разгрузкой.
-  Ремень на пышных куртках и парках кое-где ныряет в одежду, там нужна посадка толще. Полные шлемы и маски с очками лучше запретить вместе.
-- **готово**: 32 вида очков и пульта, `textures/fpv/fpv_gear_<палитра>_<износ>.png` (512, непрозрачные). Палитры: bleach, army, desert, black, rescue, medic, retro, scrap.
-  Износ: new, worn, rusty, dirty. Модели те же, меняется только текстура; `fpv_gear.png` = `bleach_new`. Список в `gear.json` → `palettes`.
-  **Решение DVD**: в игре ПКМ по предмету (пульт, очки), в меню просто перебирать вид; это ничего не стоит. Обычно это делают через `textureChoices` в ClothingItem (надетое)
-  и отдельные `model` на предмет (на полу и в руках): так ли это в этой версии, проверьте. Проверено в Blender, в игре нет.
-- **изменено по слову DVD**: у дронов цвет не меняется (5" из банки отбеливателя, Whoop из баночек таблеток, другой цвет выглядит странно). Остаётся только износ,
-  4 вида: `fpv_drone.png` (новый), `fpv_drone_worn.png`, `fpv_drone_rusty.png`, `fpv_drone_dirty.png`. Одна картинка подходит всем дронам, деталям и стадиям.
-  Файлы `fpv_drone_<палитра>_<износ>.png` не использовать. Палитры остаются только у очков и пульта.
-- **готово, DVD принял, выгружено**: винты в кадре очков («как в FPV-симуляторах»). `models_X/fpv/view/`, всё описано в `view.json`.
-  16 моделей: `{drone,whoop}_view_{prop,slow,mid,fast}_{cw,ccw}.fbx` (244–332 треугольника), центр в ступице. cw на FR и RL, ccw на FL и RR. Текстуры `fpv_view_prop_<цвет>.png`
-  (1024x512, RGBA), 7 цветов, одна на все модели цвета. Нужны только передние винты, у Whoop вместе с `parts/whoop[_orange]_guard_fl/fr`.
-  **Место** (решение DVD: ближе и ниже, чем честный объектив): рисовать винты сдвинутыми так, чтобы `eye_m` из `view.json` попал в камеру; саму камеру двигать не нужно.
-  Винты остаются с рамой при наклоне камеры: при 35° их почти не видно, так и надо. Проверено в Blender по формулам `Fisheye.java` (120°, 0.7), не в игре.
-  **Нужно от разработчика**: настоящее смешивание (alpha blending). С отбрасыванием точек (`hash`) полупрозрачный диск выглядит как снег. Диски не крутить с честной скоростью, рябит.
-- **изменено**: точка винтов 5" в кадре, `view/view.json` -> `eye_m.drone` = (0, 0.074, 0.030). Решение DVD: винты видны только по краям кадра, при наклоне камеры 35° почти не видны.
-  Четыре `*_view_prop_*.fbx` перезаписаны (сглажены).
-- **готово, DVD принял, выгружено**: дроны на рюкзаках игры. `models_X/fpv/back/` (15 FBX, 1682–2678 треугольников) + `back.json`, текстура `fpv_back.png` (1024x512) и `_worn`, `_rusty`, `_dirty`.
-  **Решение DVD**: свои рюкзаки не делать, использовать игровые; все три дрона носятся сразу.
-  - 11 рюкзаков игры: 5" на своём креплении (`drone_on_<рюкзак>.fbx`), 2 Whoop на верёвочках с карабином (`hang_whoop`, `hang_whoop_orange`). 5 портфелей и сумок: 5" висит на верёвке (`hang_drone`).
-    Любой другой (модовый) рюкзак: `drone_on_universal`, числа `default`; для 16 модовых из сборки DVD есть готовые числа (`mod_bags`, только М).
-  - Как вешать: как ванильный спальник (`AttachmentsProvided` + `ISHotbarAttachDefinition` + `AttachedLocations` + `attachment` на `Bip01_BackPack` у `MaleBody`/`FemaleBody`). Числа М и Ж разные. Вещь так привязана к рюкзаку
-    в любой позе, лёжа тоже (просьба DVD, мод ViewpointAdvancedMovement). Оси в `back.json` проверены, углы `rotate_guess` нет: крутить в редакторе креплений.
-  - Модель у дрона на рюкзаке другая, чем на полу и в руке. **Вопрос**: как подменить модель при надевании.
-  - **Просьба DVD**: псевдофизика для красоты, дроны качаются при ходьбе. Числа и формулы: `back.json` -> `sway`, рабочий код `fpv_drone_model/back_sway.py`. **Вопрос**: можно ли двигать привязанную вещь каждый кадр; если нет, висят неподвижно.
-  - Проверено в Blender настоящими анимациями (шаг, бег, присед, низкий присед, ползком, лёжа), М и Ж, на голом теле: заход в тело только лёжа, до 23 мм. Лёжа на спине дроны у сумок уходят под пол. В игре не проверено.
-  - Не сделано: боевой 5", 5" с одним рядом батарей и с другими цветами винтов на рюкзаке (в модели винты зашиты: передний левый оранжевый, остальные чёрные).
-- **готово, DVD принял, выгружено**: анимации пилота. 40 файлов `anims_X/Bob/FPV/VFPV_*.x` (только скелет) и 40 узлов `AnimSets/player/actions/VFPV_*.xml`.
-  8 движений: `FPV_GogglesDown`, `FPV_GogglesUp`, `FPV_RadioTake`, `FPV_RadioPut`, `FPV_PilotIdle` и `FPV_PilotActive` (петли полёта), `FPV_Start` (очки + пульт), `FPV_Stop`. Секунды и события: `gear.json` -> `pilot_animations`.
-  - Запуск: `PerformingAction` = имя движения (`setActionAnim`). Позу игра выбирает сама по условиям: стоя, `sitonground`, `sittingonfurniture`, `VPAM_Prone` (лёжа, `VPAM_ProneBack` на спине; без Advanced Movement не срабатывает).
-  - Маска как у ванильной книги (`Bip01_Spine` 0.5, `Bip01_Spine1`, `Prop1/2`): ноги остаются от ходьбы. Просьба DVD: в полёте персонаж может ходить.
-  - События `FPV_goggles_closed/_open` (сменить модель очков), `FPV_radio_in_hands` / `FPV_radio_on_strap` (сменить пульт). **Пульт в полёте остаётся на ремне** (кость Spine1), меняется модель:
-    стоя `fpv_radio_pilot_{m,f}{,_jacket,_vest,_rig}`, сидя и на спине `fpv_radio_lap_*` (16 новых FBX в `gear/`). **Лёжа на животе** пульт в руке: предмет на `Bip01_Prop1` (X вправо, Y верх, Z от пилота, размер 0.75 сцены = 0.58 в единицах кости), надетый скрыть.
-  - Движения для вида, к стикам не привязаны (решение DVD: привязка не обязательна).
-  - Проверено в Blender: М и Ж, ходьба, бег, низкий присед, сидя, лёжа, рюкзаки. Руки стоят под пульт на голом теле и в куртке; поверх разгрузки (`_rig`) пульт на 7 см дальше, ладони его не достают.
-  - **Не проверено в игре** ничего, в том числе: подхватываются ли `.x` без сетки из `42/media`, держится ли действие всю длину полёта и можно ли при этом ходить (книга так умеет), смена позы прямо в полёте.
-  - Неподвижная поза-основа в `*_prone` и `*_back` снята с анимаций Viewpoint Advanced Movement (ноги и таз маской всё равно не видны). Решите, нужно ли перед публикацией спросить автора.
+- **verified by calculation**: the 57 mm limit applied to 70 mm legs. With the ground at −85 mm and
+  the plate at −12.5 mm the limit is about **72 mm**, clearance to the ground: PipeBomb 43, SmokeBomb
+  and FlameTrap 21, AerosolBomb 18 mm. The clearance column in section 6 (28, 6, 3 mm) is also for
+  70 mm.
+- **decided**: the discs are visible at a distance too (see section 3). **verified**: the 85 mm legs
+  and the Claw for 54 mm are NOT built yet: the Blender bridge is not working. On disk is the version
+  with 70 mm legs, Claw for 32 mm.
+- **refinement to section 9**: the drawing zone of the combat version is currently on the bevelled
+  front of the jug, 22×11 mm, 2:1 (`TOP_decal_front`). On the side, tape, rubber bands and wires get
+  in the way. For DVD to decide.
+- **waiting for DVD**: masses 650/550 g. They are not entered in `parts.json`: I have no confirmation
+  from DVD.
+- **waiting**: outer radius of the Whoop ring. Tiny Whoop is not started, the references are in the
+  models folder, `refs\tiny_whoop`.
+- A load taped on top of the combat drone will sit over the battery (its top is at z = +38 mm).
+- **done, built and exported (2026-11-24, evening)**, the line above about "NOT built" is obsolete:
+  - frame center on legs **0.085 m** (verified against the FBX vertices, bottom −85.0 mm);
+  - combat: `variants/drone_combat_{strong_2row,weak_1row}_{props,noprops,noprops_open}.fbx`,
+    1496/1380/1380 and 1280/1164/1164 triangles; `_open` = Claw opened to 35°;
+  - non-combat with the battery on top: `variants/drone_top_{strong_2row,weak_1row}_{props,noprops}.fbx`,
+    1402/1286 and 1186/1070. The old one with the battery underneath is left as is;
+  - shared discs: `fpv_drone_discs.fbx`. Parts in `parts/`: `top_*`, `decal_front`, `leg_*`, `clamp_plate`, `jaw_*`.
+- **verified by calculation**: the Claw opens without touching up to **35°** (from 40° it hits the
+  plate), a 54 mm load passes from 16° already. Please count the opening as 35°, not 40°, in section 4.
+- **verified by calculation**: a 29 mm PipeBomb cannot be pressed against the plate by the Claw (the
+  jaws are rigid). It lies in the closed Claw (−15°), load center z ≈ **−0.048 m**, about 22 mm to
+  the ground. A thin load needs its own height; the numbers are in `parts.json` → `combat.thin_payload`.
+- None of this has been checked in the game. Not committed.
+- **done, accepted by DVD, exported**: Tiny Whoop. Everything is described in `models_X/fpv/whoop_parts.json`.
+  `variants/whoop_props.fbx` (1430 triangles), `variants/whoop_noprops.fbx` (1282) + `whoop_discs.fbx` (132, with alpha).
+  Ring: outer radius **22.5 mm**, motor centers (±43.7, ±22.3) mm, propeller 36 mm. Farthest point from the center
+  **71.3 mm**, size 132 × 100 × 75 mm, bottom z = −27.5 mm. Mass not set, for the developer to decide.
+  For part-by-part assembly: 25 parts `parts/whoop_*`, order in `assembly_order`.
+- **done, accepted by DVD, exported**: the second Whoop, the orange pill bottle. Everything is in `models_X/fpv/whoop_orange_parts.json`.
+  `variants/whoop_orange_props.fbx` (1490), `variants/whoop_orange_noprops.fbx` (1342) + `whoop_orange_discs.fbx` (132), stages
+  `stages/whoop_orange_stage_*`, parts `parts/whoop_orange_*`; propellers and discs are the same, `parts/whoop_prop_*`, `whoop_disc_*`.
+  Motor centers (±33.6, ±26) mm, ring 22.5 mm, farthest point **64.8 mm**, size 112 × 111 × 62 mm, bottom z = −19 mm. Mass not set.
+  **Updated texture `fpv_drone.png`**: orange plastic where the disc tiles used to be (the discs take `fpv_drone_alpha.png`,
+  verified against the UVs of all 111 previous files). The plastic is opaque on purpose. Not checked in the game.
+- **done**: propeller and disc colours for Whoop and 5": black, grey, white, blue, green, red, orange. Files `textures/fpv/fpv_prop_<colour>.png`
+  and `fpv_disc_<colour>.png` (256). The meshes are the same, only `texture` changes. **DVD's decision: the player picks the colour.** One colour per
+  drone: `noprops` + propellers `parts/*_prop_*` or discs (`whoop_discs` / `fpv_drone_discs`) with this texture.
+  Checked in Blender on the propellers and discs of the 5" and Whoop, not checked in the game.
+  The 5" is the same: colours and assembly order (battery underneath, on top, combat) in `parts.json` → `colors`, `assembly_order`. In the merged
+  `drone_*_props` the colour is baked in (front left orange, the rest black), for colour choice take `noprops` + propellers.
+- **done**: assembly stages (a merged model for each step) for the 5" with the battery on top, the combat one and the Whoop. File lists in order:
+  `parts.json` → `stages`, `whoop_parts.json` → `stages`. Steps 01–06 are common to all 5". The last two steps = `noprops`, then `props`.
+  Checked in Blender and by files, not in the game.
+- **entered**: masses 650/550 g and the breakdown from section 8 into `parts.json` → `mass_g` (DVD: "the mass thing is for the developer").
+  The combat drone's legs and Claw are not in the breakdown, their mass is not set.
+- **done, accepted by DVD, exported**: analog goggles, `models_X/fpv/gear/`, texture `textures/fpv/fpv_gear.png` (512, opaque).
+  - Worn: `fpv_goggles_{m,f}_{closed,open}.fbx`, 3282/3342 triangles. For ClothingItem: `m_Static=true`, `m_AttachBone=Bip01_Head`, `m_` and `f_` models, as in
+    vanilla `Glasses_SafetyGoggles`. **Axes and scale are done exactly as in working Workshop mods** (vertices 0.01, Lcl Scaling 100, Rot −90 X; X up,
+    Y forward in bone space). Not checked in the game.
+  - Item on the ground: `fpv_goggles_item_{closed,open}.fbx`, in metres, like the drones.
+  - **DVD's decision: the player raises and lowers the screen themselves.** Hence two models; a menu entry is needed (suggestion: like vanilla items with `ClothingItemExtra`).
+  - The fit is made to vanilla heads + Tomb's Player Body, M and F. Tried with 10 vanilla hats (M): in a beanie the batteries stick out by 8 mm, brimmed hats overlap the box.
+    Suggestion: a BodyLocation that vanilla already excludes with FULL_HAT and glasses (`MASK_EYES`). For the developer to decide.
+- **done, accepted by DVD, exported**: controller and module boards, `models_X/fpv/gear/`, everything is described in `gear.json`.
+  - Item: `fpv_radio.fbx` (4014). In parts: `fpv_radio_base` + sticks `_stick_l/_r` + modules `_slot_*` (points in `gear.json`).
+  - Around the neck: `fpv_radio_worn_{m,f}{,_jacket,_vest}.fbx` (~4230), a rigid model for `Bip01_Spine1`, no weights. Fits: without outerwear, over jackets, over vests
+    and puffer jackets. Tried on vanilla clothing in T-pose. **Question**: can the game choose a model by the clothing worn; if not, take `_jacket`.
+    **Not checked**: whether a static mesh on a spine bone works (vanilla only has weighted things on it), movements, backpacks, load-bearing gear. If a weighted model is needed, say so.
+  - **DVD's decision**: the player finds and collects the boards separately. Items `fpv_module_{green,yellow,red,blue}.fbx` (124–238), each with its own texture `fpv_module_<colour>.png` (128).
+  - Texture `fpv_gear.png` updated (only the place of the module boards changed).
+- **DVD's idea, optional**: the character holds the controller in their hands, and the sticks with the fingers move the same way the player's sticks do. "If it's a lot of optimisation, don't bother".
+  What the model provides: left and right stick are separate parts with a pivot in the center of the socket, travel up to ±20°. The skeleton has `Bip01_L/R_Finger0` and `Finger1`.
+  **Question for the developer**: can the game move a part of a held item and finger bones from code; if not, a single "holding the controller" pose without finger movement will do.
+- **replaced (2026-11-24, night)**: the worn goggles and controller are now lightened: goggles 2217/2265, controller with strap 1849–1881 (were 3282 and 4230). Same file names.
+  The back of the strap is fixed: it lies around the neck, under the collar. The items on the ground and in the hands stayed detailed (3282 and 4014).
+  For comparison, counted from files: vanilla clothing is usually ~200, the heaviest 1566; clothing from DVD's Workshop mods: half are up to 495, a tenth are from 4342, maximum 49596.
+- **added**: a fourth controller fit `fpv_radio_worn_{m,f}_rig.fbx` (1841/1837): over load-bearing vests, ALICE and ponchos. Checked in Blender against 328 clothing models
+  from DVD's mods (controller sinks into clothing by no more than 3 mm): `_jacket` suits 244, `_rig` 315. On thin clothing `_rig` holds the controller far from the body, use only with load-bearing gear.
+  On puffy jackets and parkas the strap dips into the clothing in places, a thicker fit is needed there. Full helmets and masks are better forbidden together with the goggles.
+- **done**: 32 looks for the goggles and controller, `textures/fpv/fpv_gear_<palette>_<wear>.png` (512, opaque). Palettes: bleach, army, desert, black, rescue, medic, retro, scrap.
+  Wear: new, worn, rusty, dirty. Same models, only the texture changes; `fpv_gear.png` = `bleach_new`. List in `gear.json` → `palettes`.
+  **DVD's decision**: in the game, right-click the item (controller, goggles) and just cycle through the looks in the menu; this costs nothing. This is usually done via `textureChoices` in ClothingItem (worn)
+  and a separate `model` per item (on the floor and in hands): check whether that is so in this version. Checked in Blender, not in the game.
+- **changed at DVD's request**: the drones' colour does not change (the 5" is made of a bleach jug, the Whoops of pill bottles, another colour looks strange). Only wear remains,
+  4 looks: `fpv_drone.png` (new), `fpv_drone_worn.png`, `fpv_drone_rusty.png`, `fpv_drone_dirty.png`. One picture fits all drones, parts and stages.
+  Do not use the `fpv_drone_<palette>_<wear>.png` files. Palettes remain only for the goggles and controller.
+- **done, accepted by DVD, exported**: propellers in the goggle view ("like in FPV simulators"). `models_X/fpv/view/`, everything is described in `view.json`.
+  16 models: `{drone,whoop}_view_{prop,slow,mid,fast}_{cw,ccw}.fbx` (244–332 triangles), center at the hub. cw on FR and RL, ccw on FL and RR. Textures `fpv_view_prop_<colour>.png`
+  (1024x512, RGBA), 7 colours, one for all models of a colour. Only the front propellers are needed, on the Whoop together with `parts/whoop[_orange]_guard_fl/fr`.
+  **Placement** (DVD's decision: closer and lower than the true lens position): draw the propellers shifted so that `eye_m` from `view.json` lands in the camera; the camera itself does not need moving.
+  The propellers stay with the frame when the camera tilts: at 35° they are barely visible, as it should be. Checked in Blender using the formulas from `Fisheye.java` (120°, 0.7), not in the game.
+  **Needed from the developer**: real blending (alpha blending). With point discard (`hash`) a semi-transparent disc looks like snow. Do not spin the discs at true speed, it flickers.
+- **changed**: the 5" propeller point in frame, `view/view.json` -> `eye_m.drone` = (0, 0.074, 0.030). DVD's decision: the propellers are visible only at the edges of the frame, barely visible at 35° camera tilt.
+  The four `*_view_prop_*.fbx` are overwritten (smoothed).
+- **done, accepted by DVD, exported**: drones on the game's backpacks. `models_X/fpv/back/` (15 FBX, 1682–2678 triangles) + `back.json`, texture `fpv_back.png` (1024x512) and `_worn`, `_rusty`, `_dirty`.
+  **DVD's decision**: do not make our own backpacks, use the game's; all three drones are carried at once.
+  - 11 game backpacks: the 5" on its own mount (`drone_on_<backpack>.fbx`), 2 Whoops on little cords with a carabiner (`hang_whoop`, `hang_whoop_orange`). 5 briefcases and bags: the 5" hangs on a rope (`hang_drone`).
+    Any other (modded) backpack: `drone_on_universal`, numbers `default`; for 16 modded ones from DVD's mod setup there are ready numbers (`mod_bags`, M only).
+  - How to hang: like the vanilla sleeping bag (`AttachmentsProvided` + `ISHotbarAttachDefinition` + `AttachedLocations` + `attachment` on `Bip01_BackPack` of `MaleBody`/`FemaleBody`). M and F numbers differ. The thing is thus attached to the backpack
+    in any pose, lying down too (DVD's request, mod ViewpointAdvancedMovement). The axes in `back.json` are verified, the `rotate_guess` angles are not: adjust in the attachment editor.
+  - The model of a drone on a backpack differs from the one on the floor and in the hand. **Question**: how to swap the model when putting it on.
+  - **DVD's request**: pseudo-physics for looks, the drones sway while walking. Numbers and formulas: `back.json` -> `sway`, working code `fpv_drone_model/back_sway.py`. **Question**: can an attached thing be moved every frame; if not, they hang still.
+  - Checked in Blender with real animations (walk, run, sneak, low sneak, crawl, lying), M and F, on a bare body: sinking into the body only when lying, up to 23 mm. Lying on the back, the drones on the bags go under the floor. Not checked in the game.
+  - Not done: the combat 5", the 5" with one row of batteries and with other propeller colours on the backpack (the propellers are baked into the model: front left orange, the rest black).
+- **done, accepted by DVD, exported**: pilot animations. 40 files `anims_X/Bob/FPV/VFPV_*.x` (skeleton only) and 40 nodes `AnimSets/player/actions/VFPV_*.xml`.
+  8 movements: `FPV_GogglesDown`, `FPV_GogglesUp`, `FPV_RadioTake`, `FPV_RadioPut`, `FPV_PilotIdle` and `FPV_PilotActive` (flight loops), `FPV_Start` (goggles + controller), `FPV_Stop`. Seconds and events: `gear.json` -> `pilot_animations`.
+  - Launch: `PerformingAction` = movement name (`setActionAnim`). The game picks the pose itself by conditions: standing, `sitonground`, `sittingonfurniture`, `VPAM_Prone` (lying, `VPAM_ProneBack` on the back; does not fire without Advanced Movement).
+  - The mask is like the vanilla book's (`Bip01_Spine` 0.5, `Bip01_Spine1`, `Prop1/2`): the legs keep the walking animation. DVD's request: the character can walk during flight.
+  - Events `FPV_goggles_closed/_open` (swap the goggles model), `FPV_radio_in_hands` / `FPV_radio_on_strap` (swap the controller). **The controller stays on the strap in flight** (Spine1 bone), the model changes:
+    standing `fpv_radio_pilot_{m,f}{,_jacket,_vest,_rig}`, sitting and on the back `fpv_radio_lap_*` (16 new FBX in `gear/`). **Lying on the belly** the controller is in the hand: an item on `Bip01_Prop1` (X right, Y up, Z away from the pilot, scene size 0.75 = 0.58 in bone units), hide the worn one.
+  - The movements are for looks, not tied to the sticks (DVD's decision: tying them is not required).
+  - Checked in Blender: M and F, walking, running, low sneak, sitting, lying, backpacks. The hands are positioned for the controller on a bare body and in a jacket; over load-bearing gear (`_rig`) the controller is 7 cm farther, the palms do not reach it.
+  - **Nothing checked in the game**, including: whether `.x` without a mesh get picked up from `42/media`, whether the action holds for the whole flight and whether you can walk during it (the book can), changing pose right in flight.
+  - The still base pose in `*_prone` and `*_back` is taken from the Viewpoint Advanced Movement animations (the legs and pelvis are not visible through the mask anyway). Decide whether the author should be asked before publishing.
 
-## Что ждёт моделера (DVD, 2026-11-25; сейчас занят, передать, когда освободится)
+## What awaits the modeller (DVD, 2026-11-25; currently busy, pass on when free)
 
-- **Каждый дрон в руке**: Bleatley, Tablas, PillBody (потом Delivery). Одна рука, вторая свободна: 5" не тяжёлый. Место и поворот в ладони
-  (`attachment Bip01_Prop2` у `VFPVBleatleyHeld`, сейчас нули) и поза пальцев, М и Ж. Пальцы не должны попадать в винты.
-- **Вылет с ладони, только Whoop**: «будто бабочку из руки выпускаем». Поднял ладонь, раскрыл, Whoop взлетел, рука опустилась. Событие
-  в клипе, когда дрон оторвался: по нему мод убирает дрон из руки и пускает настоящий. Дальше идёт в `FPV_PilotActive` (пульт уже на ремне).
-- **5" взлетает с пола**: присел, поставил перед собой, выпрямился. Событие, когда дрон на полу.
-- Обратное: поднять с пола 5"; поймать Whoop на ладонь — по желанию.
-- **Анимации без сетки игра не грузила ни одной**: `No materials remaining`, все 40. Ей нужны материал и сетка с костями, хватает
-  треугольника. С 2026-11-25 его пишет сам `anims/export.py`: полная выгрузка моделера совпала с модом побайтно (40 файлов, с его слов).
-  Старые файлы в `anims/out` ещё без сетки: из них не переносить, выгрузить заново (или `tools/anim_mesh.py`; забудешь — поймает SeamTest).
-  После этого все 40 загрузились кодом игры вне игры, 45 костей, как у `Bob_IdleReadBook`.
+- **Each drone in the hand**: Bleatley, Tablas, PillBody (later Delivery). One hand, the other free: the 5" is not heavy. Position and rotation in the palm
+  (`attachment Bip01_Prop2` on `VFPVBleatleyHeld`, currently zeros) and finger pose, M and F. The fingers must not get into the propellers.
+- **Take-off from the palm, Whoop only**: "like releasing a butterfly from your hand". Raise the palm, open it, the Whoop takes off, the hand comes down. An event
+  in the clip at the moment the drone leaves: on it the mod removes the drone from the hand and launches the real one. Then it goes into `FPV_PilotActive` (controller already on the strap).
+- **The 5" takes off from the floor**: crouch, put it down in front, straighten up. An event when the drone is on the floor.
+- The reverse: pick the 5" up from the floor; catch the Whoop on the palm — optional.
+- **The game did not load a single one of the animations without a mesh**: `No materials remaining`, all 40. It needs a material and a mesh with bones, a single
+  triangle is enough. Since 2026-11-25 `anims/export.py` writes it itself: the modeller's full export matched the mod byte for byte (40 files, according to the modeller).
+  The old files in `anims/out` still have no mesh: do not carry them over from there, export again (or `tools/anim_mesh.py`; if you forget, SeamTest will catch it).
+  After this all 40 were loaded by the game's code outside the game, 45 bones, like `Bob_IdleReadBook`.
 
-## Имена моделей (2026-11-25)
+## Model names (2026-11-25)
 
-Tablas, PillBody, Bleatley, Delivery, Goggles, Controller: см. `docs/glossary.md`. В папке моделей файлы и объекты Blender уже переименованы, в моде пока старые имена: таблица `NAMES.md` там же, полный список `names_map.json`.
+Tablas, PillBody, Bleatley, Delivery, Goggles, Controller: see `docs/glossary.md`. In the models folder the files and Blender objects are already renamed, the mod still has the old names: table `NAMES.md` in the same place, full list `names_map.json`.

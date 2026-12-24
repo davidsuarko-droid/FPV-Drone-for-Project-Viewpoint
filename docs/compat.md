@@ -1,48 +1,48 @@
-# С чем мод совместим
+# What the mod is compatible with
 
-Для страницы в мастерской. Три степени, и писать на странице можно только две верхние.
+For the Workshop page. Three grades, and only the top two may be written on the page.
 
-- **Связка**: мод знает о другом моде и что-то с ним делает.
-- **Играл DVD**: стоит в его сборке, вместе работает.
-- **По коду**: прочитано, причин для спора не видно, в игре не проверено.
+- **Integration**: the mod knows about the other mod and does something with it.
+- **Played by DVD**: it is in their mod list and the two work together.
+- **By code**: read through, no reason for a conflict found, not checked in the game.
 
-| Мод | ID мастерской | Степень | Что именно |
+| Mod | Workshop ID | Grade | What exactly |
 |---|---|---|---|
-| Project Viewpoint | 3809306528 | нужен | камера, рисование модели, взрыва и линзы |
-| ZombieBuddy | 3619862853 | нужен | Java в Lua |
-| Deep Snow | 3841675458 | связка, в игре не проверено | глубина снега, тропы, след посадки |
-| Viewpoint Advanced Movement | 3812702301 | связка, в игре не проверено | позы пилота лёжа: `VPAM_Prone`, `VPAM_ProneBack` |
-| Authentic Z, Tomb's Wardrobe, ALICE, Haven | разные | по коду | у моделера есть числа для 16 рюкзаков, пока берётся общее место |
-| Rax's Cheat Menu | 3815818643 | конфликт снят | держит F6, наша Payload теперь без клавиши |
-| Rax's SimBuilding | 3834974729 | играл DVD до 17.12 | сейчас выключен |
-| Viewpoint - Right Click Fix | 3819018807 | играл DVD | |
-| OldPoint | 3815999052 | связка, в игре не проверено | вид сверху: в очках он уходит, после полёта возвращается с тем же поворотом; без очков вид сверху висит над дроном |
-| Viewpoint Immersive Camera Motion (Bodycam) | 3818432217 | связка, в игре не проверено | пока очки показывают дрон, он на паузе: его крен от мыши, шаги и линза были поверх камеры дрона (DVD 08.12) |
-| Viewpoint - Classic Third-Person Camera | 3812702301 | играл DVD до 17.12 | сейчас выключен; лежит в одном предмете мастерской с Advanced Movement |
-| Viewpoint Placement Fix | 3816521966 | играл DVD | |
-| Viewpoint TV Screens | 3836586936 | играл DVD | |
-| 6336 3D models for Viewpoint [42.23] (раньше 6282) | 3837839594 | необязательный, связка, в игре не проверено | с ним дрон сталкивается с настоящей 3D-формой перил, столов, заборов: можно пролетать между стойками и под столом. Без него всё летает, просто такие предметы — сплошной блок, как их видит сама игра. Необязателен, потому что дрону он не нужен, а стоит не у всех (DVD 08.12) |
-| ViewpointDLSS | 3839225283 | играл DVD | fisheye копирует готовый кадр; с апскейлером середина мягче |
-| True Weathers & Lighting | 3813908957 | по коду | погода берётся у игры |
-| Louisville Jump | — | играл DVD до 17.12 | сейчас выключен, папка в Zomboid\mods пустая — похоже, битая ссылка |
-| Project Viewpoint ADS | 3812612054 | играл DVD | включён вместе с дроном 17.12 |
-| True Ballistics | 3812864848 | играл DVD | включён вместе с дроном 17.12 |
-| Radial Cursor | 3821900767 | играл DVD | включён вместе с дроном 17.12 |
-| Drive-By Shooting | 3826176290 | играл DVD | включён вместе с дроном 17.12 |
-| Voxel Lamp Fix | 3841378359 | играл DVD | включён вместе с дроном 17.12 |
-| Horse Solid | 3820421584 | играл DVD | включён вместе с дроном 17.12 |
-| Viewpoint Foraging | 3814994364 | играл DVD | включён вместе с дроном 17.12 |
-| Fletcher Viewpoint | 3813857786 | играл DVD | включён вместе с дроном 17.12 |
-| Knox Lens | — | играл DVD | включён вместе с дроном 17.12 |
+| Project Viewpoint | 3809306528 | required | the camera; draws the model, the explosion and the lens |
+| ZombieBuddy | 3619862853 | required | Java to Lua |
+| Deep Snow | 3841675458 | integration, not checked in game | snow depth, trails, landing mark |
+| Viewpoint Advanced Movement | 3812702301 | integration, not checked in game | the pilot's prone poses: `VPAM_Prone`, `VPAM_ProneBack` |
+| Authentic Z, Tomb's Wardrobe, ALICE, Haven | various | by code | the modeller has numbers for 16 backpacks, for now one shared position is used |
+| Rax's Cheat Menu | 3815818643 | conflict removed | uses F6; our Payload no longer has a key |
+| Rax's SimBuilding | 3834974729 | played by DVD until 17.12 | currently disabled |
+| Viewpoint - Right Click Fix | 3819018807 | played by DVD | |
+| OldPoint | 3815999052 | integration, not checked in game | top-down view: with the goggles on it goes away, after the flight it returns with the same rotation; without goggles the top-down view hangs above the drone |
+| Viewpoint Immersive Camera Motion (Bodycam) | 3818432217 | integration, not checked in game | while the goggles show the drone, it is paused: its mouse roll, footsteps and lens were being added on top of the drone camera (DVD 08.12) |
+| Viewpoint - Classic Third-Person Camera | 3812702301 | played by DVD until 17.12 | currently disabled; shares a Workshop item with Advanced Movement |
+| Viewpoint Placement Fix | 3816521966 | played by DVD | |
+| Viewpoint TV Screens | 3836586936 | played by DVD | |
+| 6336 3D models for Viewpoint [42.23] (formerly 6282) | 3837839594 | optional, integration, not checked in game | with it the drone collides with the real 3D shape of railings, tables, fences: you can fly between posts and under a table. Without it everything still flies; such objects are just a solid block, the way the game itself sees them. Optional because the drone does not need it and not everyone has it (DVD 08.12) |
+| ViewpointDLSS | 3839225283 | played by DVD | fisheye copies the finished frame; with an upscaler the middle is softer |
+| True Weathers & Lighting | 3813908957 | by code | the weather is taken from the game |
+| Louisville Jump | — | played by DVD until 17.12 | currently disabled, the folder in Zomboid\mods is empty — looks like a broken link |
+| Project Viewpoint ADS | 3812612054 | played by DVD | enabled together with the drone on 17.12 |
+| True Ballistics | 3812864848 | played by DVD | enabled together with the drone on 17.12 |
+| Radial Cursor | 3821900767 | played by DVD | enabled together with the drone on 17.12 |
+| Drive-By Shooting | 3826176290 | played by DVD | enabled together with the drone on 17.12 |
+| Voxel Lamp Fix | 3841378359 | played by DVD | enabled together with the drone on 17.12 |
+| Horse Solid | 3820421584 | played by DVD | enabled together with the drone on 17.12 |
+| Viewpoint Foraging | 3814994364 | played by DVD | enabled together with the drone on 17.12 |
+| Fletcher Viewpoint | 3813857786 | played by DVD | enabled together with the drone on 17.12 |
+| Knox Lens | — | played by DVD | enabled together with the drone on 17.12 |
 
-«Играл DVD» значит: мод включён в его списке (сверено 17.12.2026) и на спор он не жаловался. Отдельно каждый не проверялся.
+"Played by DVD" means: the mod is enabled in their list (checked 17.12.2026) and they have not complained of a conflict. They were not tested one by one.
 
-Наши клавиши: X, запятая, точка, F7, F8, F9, F10. С игрой общие X (затвор: с пушкой в руках дрон не взлетает) и F10 (снимок экрана). Меняются
-в настройках игры, раздел `[FPV Drone]`.
+Our keys: X, comma, period, F7, F8, F9, F10. Shared with the game are X (racking a gun: with a gun in hand the drone does not take off) and F10 (screenshot). They can be changed
+in the game options, `[FPV Drone]` section.
 
-## Замечено, не разобрано
+## Noticed, not investigated
 
-- **Модовые машины теряют детали** (капот и прочее), когда к ним подлетаешь на дроне (DVD 18.12.2026).
-  Без дрона, по словам DVD, такого нет. Скорее всего, игра решает, какие части машины рисовать,
-  по расстоянию до персонажа, а не до камеры: дрон показывает то, что персонаж видеть не должен.
-  Не проверено, после релиза.
+- **Modded cars lose parts** (the hood and so on) when you fly up to them on the drone (DVD 18.12.2026).
+  Without the drone, according to DVD, this does not happen. Most likely the game decides which parts of a car
+  to draw by the distance to the character, not to the camera: the drone shows what the character is not supposed to see.
+  Not checked; left for after the release.

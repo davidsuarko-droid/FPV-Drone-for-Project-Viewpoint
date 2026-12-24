@@ -1,202 +1,211 @@
-# Крафты FPV-дронов, версия 2: что меняем
+# FPV drone crafting, version 2: what we change
 
-Дополнение к `crafts.md` (сборка 0.5.290). Итог обсуждения от 30.11.2026. Всё, чего здесь нет,
-остаётся как в `crafts.md`.
+A supplement to `crafts.md` (build 0.5.290). The outcome of the discussion of 30.11.2026. Everything
+not here stays as in `crafts.md`.
 
-Метки в квадратных скобках:
-- [да] — решение Давида;
-- [предложено] — предложено в обсуждении, Давид не возражал; можно делать, но цифры правятся после теста;
-- [проверить] — не проверено в коде игры, разработчик проверяет сам перед реализацией.
+Tags in square brackets:
+- [yes] — DVD's decision;
+- [proposed] — proposed in the discussion, DVD did not object; can be done, but the numbers get corrected after testing;
+- [check] — not verified in the game code, the developer verifies it themselves before implementing.
 
-ID ванильных предметов и веса лута ниже взяты из файлов установленной игры (B42,
+The vanilla item IDs and loot weights below are taken from the files of the installed game (B42,
 `media/scripts/generated/items`, `media/lua/server/Items/ProceduralDistributions.lua`).
 
-## 1. Общие решения
+## 1. General decisions
 
-- [да] Управление и физика близки к настоящему FPV, чтобы у игрока рос реальный навык пилотирования.
-  Это заменяет старую заметку «дроны из хлама специально слабее».
-- [да] Крафт привязан к уровням Электрики: сначала вупы, потом 5", потом Delivery. Цель: дать
-  Электрике смысл после 5-го уровня, где ваниль почти ничего нового не даёт.
-- [да] Сначала полёт, потом бомбы. Камикадзе — не отдельный дрон, а бомба на 5". Баланс камикадзе
-  держится на цене: дрон сгорает вместе с бомбой, а 5" стоит ощутимо (поход на вечер, а не гринд
-  на неделю). Delivery многоразовый, поэтому он самый поздний.
-- [да] Рецепты повторяют канонический вид дронов: Bleatley из бутылки отбеливателя и труб, вупы из
-  баночек таблеток и проволоки, камера из фонарика, аккумулятор из батареек на изоленте с резинкой.
-- [да] Цвета и винты — не крафт, только меню «Внешний вид», как сейчас.
-- [предложено] Пульт и очки не теряются при взрыве дрона, взрывается только сам дрон с аккумулятором.
+- [yes] Controls and physics are close to real FPV, so that the player builds a real piloting skill.
+  This replaces the old note "junk drones are deliberately weaker".
+- [yes] Crafting is tied to Electrical levels: whoops first, then the 5", then the Delivery. The goal:
+  give Electrical a point after level 5, where vanilla gives almost nothing new.
+- [yes] Flight first, then bombs. A kamikaze is not a separate drone but a bomb on a 5". Kamikaze
+  balance rests on price: the drone burns up with the bomb, and a 5" costs a noticeable amount (an
+  evening's outing, not a week's grind). The Delivery is reusable, so it comes last.
+- [yes] Recipes repeat the canonical look of the drones: Bleatley from a bleach bottle and pipes,
+  whoops from pill bottles and wire, the camera from a flashlight, the battery pack from batteries
+  held by duct tape with a rubber band.
+- [yes] Colours and propellers are not crafting, only the "Appearance" menu, as now.
+- [proposed] The controller and goggles are not lost when the drone explodes, only the drone itself
+  with its battery blows up.
 
-## 2. Открытие рецептов (по образцу ванильного детонатора)
+## 2. Unlocking recipes (modelled on the vanilla detonator)
 
-Ванильный образец, `recipes_traps.txt`, `MakeRemoteControllerV1`:
+The vanilla sample, `recipes_traps.txt`, `MakeRemoteControllerV1`:
 `NeedToBeLearn = true`, `SkillRequired = Electricity:2`, `AutoLearnAny = Electricity:8`,
-`xpAward = Electricity:6`. Делаем так же. [да: схема «журнал + минимальный уровень + сам открывается
-на высоком уровне»]
+`xpAward = Electricity:6`. We do the same. [yes: the scheme "magazine + minimum level + unlocks by
+itself at a high level"]
 
-[да] Вместо одного журнала три: базовый, продвинутый и секретный.
+[yes] Instead of one magazine, three: basic, advanced and secret.
 
-| Что | Минимум Электрики | Чем открывается | Сам открывается на |
+| What | Minimum Electrical | Unlocked by | Unlocks by itself at |
 |---|---|---|---|
-| Tablas, PillBody и их детали | 1 | базовый журнал (частый) | 3 |
-| Bleatley 5" и его детали, мотор из фена | 3 | продвинутый журнал (средний) | 6 |
-| Delivery 7" и его детали | 5 | секретный журнал (редкий) | 8 |
+| Tablas, PillBody and their parts | 1 | basic magazine (common) | 3 |
+| Bleatley 5" and its parts, the motor from a hair dryer | 3 | advanced magazine (medium) | 6 |
+| Delivery 7" and its parts | 5 | secret magazine (rare) | 8 |
 
-Журнал только учит рецепт, уровень всё равно нужен: нашёл секретный журнал рано — жди Электрики 5.
-Названия журналов придумывает разработчик в духе 1993 года. «Изучить» найденный дрон открывает его
-рецепты, как сейчас, но минимальный уровень всё равно нужен. Разборка дронов открыта всем, как сейчас.
+A magazine only teaches the recipe, the level is still needed: found the secret magazine early —
+wait for Electrical 5. The developer invents the magazine titles in the spirit of 1993. "Research" on
+a found drone unlocks its recipes, as now, but the minimum level is still needed. Dismantling drones
+is open to everyone, as now.
 
-## 3. Моторы
+## 3. Motors
 
-- [да] Мотор — отдельный предмет. Главный источник — фен.
-- [да] Новый рецепт «Разобрать фен»: отвёртка (keep), 1 `Base.HairDryer` → 2 мотора, 1 электронный лом,
-  немного опыта Электрики. Сделать по образцу ванильного `DismantleMiscElectronics`
-  (`recipes_electrical.txt`, `xpAward = Electricity:2`). Минимальный уровень как у Bleatley.
-- [предложено] Один общий мотор для 5" и 7" (сейчас это `VFPVMotor5`; его можно переименовать в
-  «Электромотор»). `VFPVMotor7` тогда не нужен; разработчик решает, убрать или оставить для совместимости
-  сохранений.
-- [предложено] Моторы вупа (`VFPVMotorWhoop`, 4 шт.) — разбор 1 пейджера или 1 CD-плеера
-  (`Base.Pager`, `Base.CDplayer`). Пейджер редкий (сумма весов лута 43), поэтому нужна замена.
-- Фен попадается средне (сумма весов 235, 17 списков), в ваниле ни на что не нужен.
+- [yes] A motor is a separate item. The main source is a hair dryer.
+- [yes] A new recipe "Take the Motor Out of a Hair Dryer": screwdriver (keep), 1 `Base.HairDryer` → 2
+  motors, 1 scrap electronics, a little Electrical XP. Model it on the vanilla
+  `DismantleMiscElectronics` (`recipes_electrical.txt`, `xpAward = Electricity:2`). Minimum level as
+  for the Bleatley.
+- [proposed] One common motor for 5" and 7" (currently this is `VFPVMotor5`; it can be renamed to
+  "Electric Motor"). `VFPVMotor7` is then not needed; the developer decides whether to remove it or
+  keep it for save compatibility.
+- [proposed] Whoop motors (`VFPVMotorWhoop`, 4 pcs) — dismantling 1 pager or 1 CD player
+  (`Base.Pager`, `Base.CDplayer`). The pager is rare (total loot weight 43), so a substitute is needed.
+- The hair dryer turns up at a medium rate (total weight 235, 17 lists), in vanilla it is good for
+  nothing.
 
-## 4. Рецепты
+## 4. Recipes
 
-Время и опыт — как в `crafts.md`, если не сказано другое.
+Time and XP are as in `crafts.md`, unless said otherwise.
 
-### Tablas и PillBody
+### Tablas and PillBody
 
-| Деталь | Что уходит | Инструмент |
+| Part | What is used | Tool |
 |---|---|---|
-| Рама Tablas | 1 `Base.Pills` (обезболивающее), `Base.Wire` (проволока на защиту винтов, часть), изолента | плоскогубцы |
-| Рама PillBody | 1 `Base.PillsAntiDep`, `Base.Wire` (часть), изолента | плоскогубцы |
-| 4 мотора вупа | 1 `Base.Pager` или 1 `Base.CDplayer`, 1 `Base.ElectricWire` | отвёртка |
-| Камера вупа | 1 `Base.PenLight` или 1 `Base.CameraDisposable`, 1 электронный лом | отвёртка |
-| Антенна вупа | 1 провод | плоскогубцы |
-| Аккумулятор 1S | 1 `Base.Battery`, изолента | — |
-| Сборка | как в `crafts.md` | отвёртка |
+| Tablas frame | 1 `Base.Pills` (painkillers), `Base.Wire` (wire for the prop guard, part of it), duct tape | pliers |
+| PillBody frame | 1 `Base.PillsAntiDep`, `Base.Wire` (part), duct tape | pliers |
+| 4 whoop motors | 1 `Base.Pager` or 1 `Base.CDplayer`, 1 `Base.ElectricWire` | screwdriver |
+| Whoop camera | 1 `Base.PenLight` or 1 `Base.CameraDisposable`, 1 scrap electronics | screwdriver |
+| Whoop antenna | 1 wire | pliers |
+| 1S battery | 1 `Base.Battery`, duct tape | — |
+| Assembly | as in `crafts.md` | screwdriver |
 
-[да] Tablas делаем из обезболивающего (`Pills`). Его в игре очень много, поэтому оно и есть «частое и
-дешёвое», как положено детали вупа. `Pills` и `PillsAntiDep` — расходуемые (`drainable`), пустой
-баночки не остаётся, рецепт съедает пачку с остатком. То, что в игре обезболивающее выглядит пачкой,
-а дрон сделан из баночки, закрываем строчкой в описании рецепта или рамы, например «Таблетки высыпал,
-баночку пустил на раму».
+[yes] We make the Tablas from painkillers (`Pills`). There are a great many of them in the game, so
+they are exactly "common and cheap", as a whoop part should be. `Pills` and `PillsAntiDep` are
+consumables (`drainable`), no empty bottle is left, the recipe eats the pack with whatever remains.
+The fact that in the game painkillers look like a pack while the drone is made from a bottle we cover
+with a line in the recipe or frame description, for example "Poured the pills out, used the bottle for
+the frame".
 
 ### Bleatley 5"
 
-| Деталь | Что уходит | Инструмент |
+| Part | What is used | Tool |
 |---|---|---|
-| Рама | 1 пустая `Base.Bleach`, 2 `Base.MetalPipe`, изолента | отвёртка |
-| 4 мотора | 2 фена через рецепт разбора (раздел 3) | — |
-| Камера | 1 `Base.HandTorch` (корпус), 1 фотоаппарат любой (`Camera`, `CameraDisposable`, `CameraExpensive`), 1 электронный лом | отвёртка |
-| Антенна | 1 провод, 1 электронный лом | плоскогубцы |
-| Аккумулятор 4S | 4 `Base.Battery`, 1 `Base.RubberBand`, изолента | — |
-| Сборка | рама, 4 мотора, камера, антенна, 2 электронного лома, 1 провод | отвёртка |
+| Frame | 1 empty `Base.Bleach`, 2 `Base.MetalPipe`, duct tape | screwdriver |
+| 4 motors | 2 hair dryers via the dismantling recipe (section 3) | — |
+| Camera | 1 `Base.HandTorch` (housing), 1 camera of any kind (`Camera`, `CameraDisposable`, `CameraExpensive`), 1 scrap electronics | screwdriver |
+| Antenna | 1 wire, 1 scrap electronics | pliers |
+| 4S battery | 4 `Base.Battery`, 1 `Base.RubberBand`, duct tape | — |
+| Assembly | frame, 4 motors, camera, antenna, 2 scrap electronics, 1 wire | screwdriver |
 
-Итого на один 5": 2 фена, бутылка, 2 трубы, фонарик, фотоаппарат, около 4 лома, около 3 проводов,
-4 батарейки, резинка, изолента. Редкого нет, но собирать по нескольким домам. [предложено]
+Total for one 5": 2 hair dryers, a bottle, 2 pipes, a flashlight, a camera, about 4 scrap, about 3
+wires, 4 batteries, a rubber band, duct tape. Nothing rare, but you have to gather from several
+houses. [proposed]
 
-[проверить] `Bleach` в B42 — ёмкость с жидкостью (`component FluidContainer`). В ванильных рецептах есть
-флаг `flags[IsEmpty]` (например, `recipes_baking.txt`), но там он стоит на противнях. Проверить, работает
-ли он на бутылке с жидкостью. Если нет — принимать любую бутылку и выливать содержимое, или оставить
-без требования пустоты.
+[check] `Bleach` in B42 is a container with liquid (`component FluidContainer`). Vanilla recipes have
+the flag `flags[IsEmpty]` (for example, `recipes_baking.txt`), but there it is on baking trays. Check
+whether it works on a bottle with liquid. If not — accept any bottle and pour out the contents, or
+drop the emptiness requirement.
 
 ### Delivery 7"
 
-| Деталь | Что уходит | Инструмент |
+| Part | What is used | Tool |
 |---|---|---|
-| Рама | 3 `Base.MetalPipe`, 1 `Base.SmallSheetMetal`, изолента | отвёртка |
-| 4 мотора | те же моторы из фена (2 фена) + 1 `Base.Speaker` (магниты) в сборке | — |
-| Камера | как у 5" | отвёртка |
-| Антенна | 1 `Base.RadioTransmitter`, 1 провод | плоскогубцы |
-| Аккумулятор 6S | 6 `Base.Battery`, 1 `Base.RubberBand`, изолента | — |
-| Сборка | как в `crafts.md`, плюс 1 динамик | отвёртка |
+| Frame | 3 `Base.MetalPipe`, 1 `Base.SmallSheetMetal`, duct tape | screwdriver |
+| 4 motors | the same motors from a hair dryer (2 hair dryers) + 1 `Base.Speaker` (magnets) in assembly | — |
+| Camera | as for the 5" | screwdriver |
+| Antenna | 1 `Base.RadioTransmitter`, 1 wire | pliers |
+| 6S battery | 6 `Base.Battery`, 1 `Base.RubberBand`, duct tape | — |
+| Assembly | as in `crafts.md`, plus 1 speaker | screwdriver |
 
-Радиопередатчик редкий (сумма весов 74) — ещё один естественный тормоз для Delivery. [предложено]
+The radio transmitter is rare (total weight 74) — one more natural brake on the Delivery. [proposed]
 
-### Пульт, очки, станция
+### Controller, goggles, station
 
-Без изменений, как в `crafts.md`.
+No changes, as in `crafts.md`.
 
-## 5. Лут
+## 5. Loot
 
-- [предложено] Готовые Bleatley и Delivery убрать из магазинов электроники (`ElectronicStoreMisc`):
-  это самоделки, в 1993 году их не продавали. Оставить изредка в `GarageTools`.
-- [предложено] Вупы в игрушках (`CrateToys`, `GigamartToys`) оставить: игрушечные вертолётики в 1993
-  году правдоподобны.
-- [предложено] Готовые моторы в магазинах уменьшить, раз главный источник теперь фен.
-- [да] Журналы: базовый — где сейчас журнал, с тем же весом; продвинутый — в 2–3 раза реже;
-  секретный — заметно реже продвинутого. [предложено: точные веса подбирает разработчик]
+- [proposed] Remove finished Bleatley and Delivery from electronics stores (`ElectronicStoreMisc`):
+  these are homemade, they were not sold in 1993. Leave them occasionally in `GarageTools`.
+- [proposed] Keep whoops among toys (`CrateToys`, `GigamartToys`): toy helicopters in 1993 are
+  plausible.
+- [proposed] Reduce ready-made motors in stores, since the main source is now the hair dryer.
+- [yes] Magazines: basic — where the magazine is now, with the same weight; advanced — 2–3 times
+  rarer; secret — noticeably rarer than the advanced one. [proposed: the developer picks the exact
+  weights]
 
-## 6. Опыт Электрики
+## 6. Electrical XP
 
-[да] Опыт даём за то, что сделано руками. За сам полёт опыта Электрики нет: полёт качает навык игрока,
-а не персонажа. Масштаб берём из ванили: ремонт генератора даёт 5 опыта за каждый кусок электронного
-лома. Точные числа подбирает разработчик.
+[yes] We give XP for what is done by hand. Flight itself gives no Electrical XP: flight trains the
+player's skill, not the character's. We take the scale from vanilla: repairing a generator gives 5 XP
+for each piece of scrap electronics. The developer picks the exact numbers.
 
-| Действие | Сколько опыта |
+| Action | How much XP |
 |---|---|
-| Разбор фена, пейджера, CD-плеера | немного, как ванильный разбор электроники (`xpAward = Electricity:2`) |
-| Сборка деталей (рама, камера, антенна) | немного |
-| Сборка аккумулятора | чуть-чуть, это частое действие |
-| Сборка дрона | вуп мало, 5" средне, Delivery больше всех |
-| Ремонт дрона | главный постоянный источник, 5 за каждый кусок лома (раздел 7) |
+| Dismantling a hair dryer, pager, CD player | a little, like vanilla electronics dismantling (`xpAward = Electricity:2`) |
+| Assembling parts (frame, camera, antenna) | a little |
+| Assembling a battery | a tiny bit, it is a frequent action |
+| Assembling a drone | whoop little, 5" medium, Delivery the most |
+| Repairing a drone | the main constant source, 5 for each piece of scrap (section 7) |
 
-## 7. Простая починка до релиза
+## 7. Simple repair before release
 
-[да] Состояние дрона падает после полётов и крашей (износ делаем щадящим).
-[да] Починка: ПКМ по дрону в инвентаре → «Починить». Нужна отвёртка (keep) и электронный лом
-(`Base.ElectronicsScrap`). Каждый кусок лома восстанавливает часть состояния, около 10%, и даёт
-около 5 опыта Электрики. По образцу ванильного ремонта генератора.
-[да] Привязка к навыку: чем выше Электрика, тем больше чинит один кусок лома (например, 10% на
-низком уровне и до 20% на высоком; цифры подбирает разработчик).
-[да] Навык Обслуживание (Maintenance) не нужен для починки. Он делает то же, что в ваниле с оружием:
-чем он выше, тем медленнее дрон изнашивается от полётов.
+[yes] A drone's condition drops after flights and crashes (we keep wear gentle).
+[yes] Repair: right-click the drone in the inventory → "Repair". Needs a screwdriver (keep) and
+scrap electronics (`Base.ElectronicsScrap`). Each piece of scrap restores part of the condition, about
+10%, and gives about 5 Electrical XP. Modelled on the vanilla generator repair.
+[yes] Tie to the skill: the higher Electrical, the more one piece of scrap repairs (for example, 10%
+at a low level and up to 20% at a high one; the developer picks the numbers).
+[yes] The Maintenance skill is not needed for repair. It does the same as with weapons in vanilla:
+the higher it is, the slower the drone wears out from flights.
 
-## 8. Что не делаем до релиза
+## 8. What we do not do before release
 
-[да] Подробная система деталей: окно осмотра дрона как у машины, состояние каждой детали (например,
-левый передний мотор 100%), снятие и замена деталей без перекрафта всего дрона, ремонт каждой детали
-с опытом Электрики. Это первое обновление после релиза.
+[yes] A detailed part system: a drone inspection window like the car's, the condition of each part
+(for example, left front motor 100%), removing and replacing parts without recrafting the whole drone,
+repair of each part with Electrical XP. This is the first update after release.
 
-Тоже после релиза: качество деталей (плохие, стандартные, хорошие винты и аккумуляторы), картриджи
-по уровням, снятие деталей с разбитого дрона, GPS-зависание вупа.
+Also after release: part quality (bad, standard, good propellers and batteries), cartridges by level,
+removing parts from a crashed drone, GPS hover for the whoop.
 
-## 9. Как Давиду это проверить
+## 9. How DVD can check this
 
-Нужен запуск игры с параметром `-debug`. В отладке есть меню «Items List» (выдать предмет) и окно
-навыков (поставить уровень Электрики). Разработчик добавляет в мод, если ещё нет, отладочную кнопку
-«Выдать набор для крафта» на каждый дрон, чтобы не искать предметы вручную.
+The game has to be launched with the `-debug` option. Debug mode has the "Items List" menu (give an
+item) and a skills window (set the Electrical level). The developer adds to the mod, if not there yet,
+a debug button "Give crafting kit" for each drone, so as not to search for items by hand.
 
-Отмечай в тест-логе: что проверял, да/нет, что увидел.
+Note in the test log: what you checked, yes/no, what you saw.
 
-1. Новый персонаж, Электрика 0. Взять базовый журнал. Рецепт вупа виден, но не делается, пока
-   Электрика ниже 1. Ожидание: рецепт серый с подписью о навыке.
-2. Электрика 1. Выдать набор для Tablas. Собрать по шагам: рама, моторы из пейджера, камера, антенна,
-   аккумулятор, сборка. Ожидание: каждая деталь делается, Электрика растёт, дрон без аккумулятора,
-   аккумулятор пустой.
-3. То же с CD-плеером вместо пейджера и с PillBody.
-4. Электрика 2 без продвинутого журнала. Рецепт 5" недоступен. Поставить Электрику 6 без журнала.
-   Ожидание: рецепт 5" открылся сам.
-5. Разобрать фен. Ожидание: 2 мотора, 1 лом, немного опыта Электрики.
-6. Собрать Bleatley целиком. Отдельно проверить бутылку отбеливателя: полная бутылка принимается или нет
-   (смотри раздел 4).
-7. Электрика 3 с секретным журналом: Delivery недоступен. Электрика 5 с секретным журналом: доступен.
-   Электрика 8 без журнала: открылся сам. Продвинутый журнал Delivery не открывает.
-8. Собрать Delivery, проверить радиопередатчик и динамик.
-9. Камикадзе: примотать бомбу к 5", взорвать. Ожидание: пропал дрон с аккумулятором, пульт и очки
-   остались.
-10. Разобрать каждый дрон. Ожидание: детали как в `crafts.md`, моторы возвращаются.
-11. Лут: в отладке открыть несколько магазинов электроники и гаражей. Ожидание: готовых 5" и 7" в
-    магазинах нет, журналы попадаются.
-12. Износ: полетать на 5" несколько батарей и разбиться пару раз. Ожидание: состояние дрона падает,
-    и щадяще, без моментального развала. С высоким Обслуживанием падает медленнее.
-13. Починка на Электрике 1: ПКМ по дрону → «Починить» с отвёрткой и ломом. Ожидание: один кусок
-    лома даёт около 10% состояния и опыт Электрики. На высокой Электрике один кусок чинит больше.
-    Без отвёртки или без лома пункт недоступен.
-14. Опыт: собрать по одному дрону каждого вида и сравнить прирост Электрики. Ожидание: Delivery
-    даёт больше всех, вуп меньше всех, за полёт опыт Электрики не растёт.
-15. Мультиплеер: то же самое на сервере с другом. Рецепты видны, крафт и починка проходят,
-    предметы и состояние дрона одинаковые у обоих.
+1. New character, Electrical 0. Take the basic magazine. The whoop recipe is visible but cannot be
+   made while Electrical is below 1. Expected: the recipe is greyed out with a note about the skill.
+2. Electrical 1. Give the Tablas kit. Assemble step by step: frame, motors from a pager, camera,
+   antenna, battery, assembly. Expected: every part gets made, Electrical grows, the drone is without
+   a battery, the battery is empty.
+3. The same with a CD player instead of a pager and with the PillBody.
+4. Electrical 2 without the advanced magazine. The 5" recipe is unavailable. Set Electrical 6 without
+   a magazine. Expected: the 5" recipe unlocked by itself.
+5. Take apart a hair dryer. Expected: 2 motors, 1 scrap, a little Electrical XP.
+6. Assemble a whole Bleatley. Separately check the bleach bottle: whether a full bottle is accepted or
+   not (see section 4).
+7. Electrical 3 with the secret magazine: the Delivery is unavailable. Electrical 5 with the secret
+   magazine: available. Electrical 8 without a magazine: unlocked by itself. The advanced magazine
+   does not unlock the Delivery.
+8. Assemble a Delivery, check the radio transmitter and the speaker.
+9. Kamikaze: tape a bomb to a 5", blow it up. Expected: the drone with its battery is gone, the
+   controller and goggles remain.
+10. Dismantle every drone. Expected: parts as in `crafts.md`, the motors come back.
+11. Loot: in debug mode open several electronics stores and garages. Expected: no finished 5" and 7"
+    in stores, magazines turn up.
+12. Wear: fly the 5" for several batteries and crash a couple of times. Expected: the drone's
+    condition drops, and gently, without falling apart at once. With high Maintenance it drops slower.
+13. Repair at Electrical 1: right-click the drone → "Repair" with a screwdriver and scrap. Expected:
+    one piece of scrap gives about 10% condition and Electrical XP. At high Electrical one piece
+    repairs more. Without a screwdriver or without scrap the entry is unavailable.
+14. XP: assemble one drone of each kind and compare the Electrical gain. Expected: the Delivery gives
+    the most, the whoop the least, flight gives no Electrical XP.
+15. Multiplayer: the same on a server with a friend. Recipes are visible, crafting and repair go
+    through, items and drone condition are the same for both.
 
-## 10. Открытые вопросы
+## 10. Open questions
 
-Нет. [да] Два фена на 5" (один фен даёт 2 мотора) и три журнала решены. Если при тесте что-то окажется
-слишком дорогим или дешёвым, меняются только цифры.
+None. [yes] Two hair dryers per 5" (one dryer gives 2 motors) and three magazines are decided. If
+during testing something turns out too expensive or too cheap, only the numbers change.

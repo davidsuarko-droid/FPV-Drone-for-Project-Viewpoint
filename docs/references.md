@@ -1,106 +1,108 @@
-# Чужие FPV-моды: что оттуда стоит взять
+# Other people's FPV mods: what is worth taking from them
 
-Две открытые работы, прочитанные целиком по исходникам (ноябрь 2026).
+Two open projects, read in full from source (November 2026).
 
-## Чьё это и что можно брать
+## Whose it is and what may be taken
 
-| Проект | Что это | Лицензия | Что нам можно |
+| Project | What it is | Licence | What we may use |
 |---|---|---|---|
-| [Sam-DarkBall-Mods/ArmaFPV](https://github.com/Sam-DarkBall-Mods/ArmaFPV) | FPV-дроны для Arma 3, SQF, 42 функции | **GPL-2.0** | только идеи и подходы |
-| [hammerill/libfpv](https://github.com/hammerill/libfpv) | «FPV-дрон в любую игру», C++: сервер симуляции, клиент, OSD, рендер | **GPL-3.0-or-later ИЛИ MIT** | по MIT — и код, с указанием авторства |
-| [AJ92/SimITL](https://github.com/AJ92/SimITL) | симулятор Betaflight SITL, откуда взяты пресеты libfpv | GPL-3.0 | только идеи |
+| [Sam-DarkBall-Mods/ArmaFPV](https://github.com/Sam-DarkBall-Mods/ArmaFPV) | FPV drones for Arma 3, SQF, 42 functions | **GPL-2.0** | ideas and approaches only |
+| [hammerill/libfpv](https://github.com/hammerill/libfpv) | “An FPV drone in any game”, C++: simulation server, client, OSD, renderer | **GPL-3.0-or-later OR MIT** | under MIT, the code too, with attribution |
+| [AJ92/SimITL](https://github.com/AJ92/SimITL) | Betaflight SITL simulator, where libfpv's presets came from | GPL-3.0 | ideas only |
 
-Важно: ассеты и пресеты libfpv (`assets/presets/`) — **GPL-3.0**, даже когда код берётся
-по MIT. Числа конкретных квадов оттуда копировать нельзя; физические факты (кВ мотора,
-диаметр винта) — можно, это факты, а не чужая работа.
+Important: libfpv's assets and presets (`assets/presets/`) are **GPL-3.0**, even when the code is
+taken under MIT. The numbers for specific quads must not be copied from there; physical facts (motor
+kV, prop diameter) may be, they are facts, not somebody else's work.
 
-Мод сам под GPL-3.0-or-later, а ArmaFPV под GPL-2.0 без «или новее»: смешивать их нельзя.
-Из ArmaFPV берём только логику, пересказанную своими словами и написанную заново.
+The mod itself is under GPL-3.0-or-later, while ArmaFPV is under GPL-2.0 without “or later”: they
+cannot be mixed. From ArmaFPV we take only the logic, retold in our own words and written anew.
 
-## Физика: чего у нас нет (по убыванию пользы)
+## Physics: what we lack (most useful first)
 
-> Список составлен в ноябре 2026. С тех пор сделаны сопротивление винтов, рыскание от моментов,
-> нагрев моторов и подпор земли по размеру винта. Как модель устроена сейчас — в
+> This list was compiled in November 2026. Since then rotor drag, yaw from torques, motor heating
+> and ground effect scaled by rotor size have been done. For how the model works now, see
 > [`physics.md`](physics.md).
 
-### 1. Сопротивление винтов (rotor drag) — главное
+### 1. Rotor drag: the main one
 
-`PhysicsParams.rotorDragFactor` в libfpv. У нас только **квадратичное** сопротивление
-корпуса, а у настоящего квада большая часть торможения приходится на винты: сила примерно
-**линейна по скорости** и растёт с оборотами. Это объясняет обе противоположные жалобы
-пилота за один день — «сильно заносит» на малой скорости и «энергия гаснет, не разогнаться»
-на большой: один квадратичный член не может быть прав в обоих концах сразу. Линейный член
-чинит оба и убирает нужду крутить `dragScale` вслепую.
+`PhysicsParams.rotorDragFactor` in libfpv. We have only **quadratic** body drag, while on a real
+quad most of the braking comes from the rotors: a force roughly **linear in speed** that grows with
+rpm. This explains both of the pilot's opposite complaints from a single day — “it drifts badly” at
+low speed and “the energy dies, I can't build up speed” at high speed: a single quadratic term cannot
+be right at both ends at once. A linear term fixes both and removes the need to twiddle `dragScale`
+blindly.
 
-Для сравнения чисел: у их 5-дюймового рейсера `frameDragArea.x = 0.0092` м² при
-`frameDragConstant = 1.2`, то есть 0.0068·v² Н. У нас `dragX = 0.016` — в 2.4 раза больше,
-потому что мой единственный член пытается отработать и за винты тоже.
+To compare numbers: their 5-inch racer has `frameDragArea.x = 0.0092` m² with
+`frameDragConstant = 1.2`, that is 0.0068·v² N. We have `dragX = 0.016`, 2.4 times more, because our
+only term is trying to do the rotors' job as well.
 
-### 2. Рыскание от реакции винтов
+### 2. Yaw from rotor reaction
 
-`quadMotorDir[4]` (1 = по часовой, -1 = против) и `quadMotorPos[4]`. Рыскание на кваде
-создаётся не тягой, а разницей **моментов сопротивления** винтов — поэтому оно слабее и
-медленнее крена, и зависит от газа: на нулевом газу квад почти не рыскает. У нас все три оси
-получают одинаковые 700°/с, чего в жизни не бывает.
+`quadMotorDir[4]` (1 = clockwise, -1 = counterclockwise) and `quadMotorPos[4]`. Yaw on a quad is
+produced not by thrust but by a difference in the rotors' **drag torques**, so it is weaker and
+slower than roll, and depends on throttle: at zero throttle a quad barely yaws. All three of our
+axes get the same 700°/s, which never happens in real life.
 
-### 3. Инерция винта вместо `motorTau`
+### 3. Prop inertia instead of `motorTau`
 
-`propInertia`, `propMaxRpm`. Задержка раскрутки у них не задана руками, а получается сама из
-момента инерции винта и момента мотора. Наш `motorTau = 0.030` — подгонка под тот же эффект.
+`propInertia`, `propMaxRpm`. Their spool-up delay is not set by hand but falls out of the prop's
+moment of inertia and the motor torque. Our `motorTau = 0.030` is a tuned stand-in for the same
+effect.
 
-### 4. Разброс моторов
+### 4. Motor variance
 
-`motorVariance = [0.96, 0.99, 0.974, 1.0]`. Настоящий квад никогда не висит идеально ровно,
-его всегда чуть уводит. Четыре числа — и дрон оживает.
+`motorVariance = [0.96, 0.99, 0.974, 1.0]`. A real quad never hovers perfectly level, it always
+drifts off a little. Four numbers and the drone comes alive.
 
-### 5. Тепловая модель моторов
+### 5. Motor thermal model
 
-`motorRth`, `motorCth`, `motorMaxT` — обмотки греются по ваттам и при перегреве сгорают.
-Геймплейно: долго висеть на полном газу нельзя, зависание дороже полёта.
+`motorRth`, `motorCth`, `motorMaxT`: the windings heat up with the watts dissipated and burn out when overheated.
+For gameplay: you cannot sit at full throttle for long, hovering costs more than flying.
 
-### 6. Тензор инерции по осям
+### 6. Per-axis inertia tensor
 
-`quadInvInertia` (у рейсера 770 / 430 / 770): по тангажу и крену одинаково, по рысканию вдвое
-тяжелее. У нас один скаляр `maxAngAcc` на все оси.
+`quadInvInertia` (770 / 430 / 770 for the racer): the same for pitch and roll, twice as heavy for
+yaw. We have a single scalar `maxAngAcc` for all axes.
 
-### 7. Шум гироскопа и гармоники рамы
+### 7. Gyro noise and frame harmonics
 
-`gyroBaseNoiseAmp/Freq`, `frameHarmonic1/2Amp/Freq`. Нам полезно вдвойне: и как дрожание в
-картинке, и как источник для звука — у нас гармоники сейчас взяты из головы.
+`gyroBaseNoiseAmp/Freq`, `frameHarmonic1/2Amp/Freq`. Doubly useful to us: as jitter in the picture
+and as a source for the sound — our harmonics are currently made up out of thin air.
 
 ### 8. Ground effect
 
-`maxGroundEffectDist = 0.042` м у их рейсера против наших 0.45 м. Наше значение, похоже,
-завышено на порядок.
+`maxGroundEffectDist = 0.042` m on their racer against our 0.45 m. Our value seems to be an order of
+magnitude too high.
 
-## Геймплей: готовые рецепты из ArmaFPV
+## Gameplay: ready-made recipes from ArmaFPV
 
-### Связь по лучу, а не по радиусу
+### Link by ray, not by radius
 
-`fn_fpv_getSignal.sqf` считает **препятствия между пилотом и дроном** трассировкой луча и
-роняет сигнал по их числу. Это ровно то, что пилот просил («чтобы в домах связь чуть
-пропадала»), и честнее нашего простого радиуса. У них же: ретрансляторы как предметы в мире
-(+2500 м к дальности) и глушилки, которые связь убивают. Обе вещи — готовая основа для
-предметов и для PvP.
+`fn_fpv_getSignal.sqf` counts the **obstacles between the pilot and the drone** by ray tracing and
+drops the signal by their number. This is exactly what the pilot asked for (“have the link fade a
+bit inside houses”), and more honest than our simple radius. They also have repeaters as items in
+the world (+2500 m of range) and jammers that kill the link. Both are a ready basis for items and
+for PvP.
 
-### Аналоговый фильтр как набор каналов
+### Analog filter as a set of channels
 
-`fn_fpv_ppfx_*.sqf`: качество сигнала `q` от 0 до 1 правит шестью независимыми эффектами —
-цвет, зерно, размытие, хроматическая аберрация, радиальное размытие, «мокрая» плёнка. Отдельно
-считается `qDrop` — резкое падение качества даёт более грубый срыв, чем медленное. Контекст
-эффекта: высота над землёй, расстояние, предел дальности, факт и сила глушения. Это готовая
-раскладка для нашего фильтра под `shaders`-разрешение Viewpoint.
+`fn_fpv_ppfx_*.sqf`: signal quality `q` from 0 to 1 drives six independent effects — colour, grain,
+blur, chromatic aberration, radial blur, “wet” film. Separately, `qDrop` is computed: a sharp fall
+in quality gives a rougher breakup than a slow one. The effect's context: height above ground,
+distance, range limit, whether and how strongly it is jammed. This is a ready-made layout for our
+filter under Viewpoint's `shaders` permission.
 
-### Прочее, что у них есть
+### Other things they have
 
-Сборка и разборка дрона в поле, перенос в рюкзаке, потеря очков за потерянный дрон,
-обработчик уничтожения, настройки предельной дальности через CBA.
+Assembling and disassembling the drone in the field, carrying it in a backpack, losing the goggles
+for a lost drone, a destruction handler, maximum range settings via CBA.
 
-## Что из этого стоит сделать и в каком порядке
+## What of this is worth doing and in what order
 
-1. **Rotor drag** — один линейный член, чинит две жалобы сразу и снимает вопрос с `dragScale`.
-2. **Рыскание от моментов винтов** — пилот уже заметил, что «обратная орбита тяжелее».
-3. **Разброс моторов** — четыре числа, заметно оживляет.
-4. Связь трассировкой луча — когда дойдём до предметов и дальности.
-5. Аналоговый фильтр по их раскладке каналов.
-6. Тепло моторов и тензор инерции — когда всё остальное встанет.
+1. **Rotor drag**: one linear term, fixes two complaints at once and settles the question of
+   `dragScale`.
+2. **Yaw from rotor torques**: the pilot has already noticed that “the reverse orbit is harder”.
+3. **Motor variance**: four numbers, noticeably livelier.
+4. Link by ray tracing: when we get to items and range.
+5. Analog filter following their channel layout.
+6. Motor heat and inertia tensor: once everything else is in place.

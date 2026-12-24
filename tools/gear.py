@@ -66,7 +66,7 @@ GEAR = 'fpv/fpv_gear'
 model('VFPVGogglesOpen', 'fpv/gear/Goggles_item_open', GEAR, 0.9)
 model('VFPVGogglesDown', 'fpv/gear/Goggles_item_closed', GEAR, 0.9)
 model('VFPVController', 'fpv/gear/Controller', GEAR, 0.9)
-# A Tinywhoop as big as a real 65 mm one, 9 cm across (DVD 09.12.2026: "как настоящий"); it
+# A Tinywhoop as big as a real 65 mm one, 9 cm across (DVD 09.12.2026: "like a real one"); it
 # used to be drawn at 1.1 like the 5" and looked bigger than it.
 WHOOP = {'Tablas': 0.385, 'PillBody': 0.454}
 model('VFPVTablasParked', 'fpv/variants/Tablas_props', 'fpv/fpv_drone', WHOOP['Tablas'])

@@ -287,7 +287,7 @@ end
 -- ---------------------------------------------------------------- on the backpack
 
 --- The hotbar's slots, one for every place on every kind of bag. Named by the bag and what goes
---- there - "Школьный рюкзак: 5\" дрон" - not "Bleatley on Bleatley" (DVD 27.11.2026). Added once:
+--- there - "Schoolbag: 5\" Drone" - not "Bleatley on Bleatley" (DVD 27.11.2026). Added once:
 --- the bench can read this file again.
 --- Words the game has not loaded yet (a file read again mid-game, before a restart) fall back
 --- to these rather than show their keys.

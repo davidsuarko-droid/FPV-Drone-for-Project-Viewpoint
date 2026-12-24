@@ -145,8 +145,8 @@ public final class Drone {
     private static boolean noCrash;
     // Half what it was: raised when the wind was held steady by a cheat, and with the weather
     // changing it blew even the big drone about at 5 m/s (DVD 27.11.2026).
-    // A fifth: at the 0.4 it was, a 3 m/s breeze shoved the drone about (DVD 09.12.2026: "как-то
-    // он прям очень ускоряется"). The slider in the settings still goes to all of it.
+    // A fifth: at the 0.4 it was, a 3 m/s breeze shoved the drone about (DVD 09.12.2026: "it
+    // really speeds up somehow"). The slider in the settings still goes to all of it.
     private static double windScale = 0.2;
     private static boolean allow3D = false;
     // The view to come back to. Left null on purpose: naming an enum constant here would make
@@ -484,7 +484,7 @@ public final class Drone {
      * Pixels this frame as a turn in degrees a second, straight to the quad and smoothed over a
      * twentieth of a second. It went in as a yaw stick, through the rates' expo and clipped at
      * a full stick, and small moves did nearly nothing while a little more jumped: the turn
-     * came in steps (DVD 09.12.2026: "как будто ровно на 15 градусов", it wants to be free).
+     * came in steps (DVD 09.12.2026: "as if by exactly 15 degrees", it wants to be free).
      */
     private static double mouseDps;
     static double mouseTurn(double px, double dt) {
@@ -1152,8 +1152,8 @@ public final class Drone {
         meshSeen = null;                // meshFacts follows in the same tick, or the tiles rule
     }
 
-    // ---- the model pack's shapes in place of the tiles (DVD 08.12.2026: "пролетать под
-    // столами, между щелями перил; если врезался — врезался"). See Meshes.
+    // ---- the model pack's shapes in place of the tiles (DVD 08.12.2026: "fly under
+    // tables, between the bars of a railing; if you hit it, you hit it"). See Meshes.
 
     /** What Lua says of each object: blocks its square, its north line, its west line. */
     static final int MESH_SQUARE = 1, MESH_NORTH = 2, MESH_WEST = 4;
@@ -1438,7 +1438,7 @@ public final class Drone {
     /**
      * How near a wall or a solid square the drone may come: its own radius, but never under the
      * camera's. Shrunk to a real 65 mm Tinywhoop the radius was 4.5 cm, and the lens went into
-     * the wall and showed the room behind it (DVD 09.12.2026: "смотреть сквозь стены"). The model
+     * the wall and showed the room behind it (DVD 09.12.2026: "seeing through walls"). The model
      * pack's shapes - a hoop, a railing, a table leg - still take the drone's own radius, which
      * is where being small is the point.
      */
@@ -2771,7 +2771,7 @@ public final class Drone {
                 // A glide, not a shove. This is a safety net and nothing else now: Lua never
                 // offers a floor more than a stride over the drone, so the only way to be
                 // deep under one is a hitch in the frame rate. At four metres a second the
-                // net was itself the complaint - "всё ещё выталкивает вверх".
+                // net was itself the complaint - "it still pushes me up".
                 quad.pos[2] += Math.min(lift, 1.2 * frameDt);
             } else {
                 quad.pos[2] += lift;
@@ -2898,8 +2898,8 @@ public final class Drone {
      * The cars near the drone, as Lua saw them this tick: centre x, y and heading x, y in
      * squares (y south), half width, half length, base and roof in metres over the world, and
      * velocity x, y in m/s. A car is not on the square map - it is a box turned by its heading
-     * and moving - so it is asked about on its own (DVD 27.11.2026: "врезаться в машину; машина
-     * с игроком сбивает дрон").
+     * and moving - so it is asked about on its own (DVD 27.11.2026: "to crash into a car; a car
+     * with a player in it knocks the drone down").
      */
     private static double[][] cars = new double[0][];
 
@@ -2995,7 +2995,7 @@ public final class Drone {
             // And a scrape along the surface, as hard as the hit was. It was 15 per cent of the
             // speed every frame it touched: held against a wall at an angle that is nothing left
             // in a second, and the drone stuck in walls and corners instead of sliding off them
-            // (DVD 09.12.2026: "иногда застряю в стенах"). Friction goes with how hard it is
+            // (DVD 09.12.2026: "sometimes I get stuck in walls"). Friction goes with how hard it is
             // pressed, so a brush keeps its way and a crash still loses it.
             double ax = quad.vel[0] - fx * (quad.vel[0] * fx + quad.vel[1] * fy);
             double ay = quad.vel[1] - fy * (quad.vel[0] * fx + quad.vel[1] * fy);
@@ -3263,7 +3263,7 @@ public final class Drone {
 
     /**
      * Flown without the goggles under OldPoint's overhead view, the drone in the middle of it
-     * (DVD 11.12.2026: "чтобы он был в центре в режиме олдпоинт"). OldPoint hangs its camera off
+     * (DVD 11.12.2026: "so that it is in the centre in OldPoint mode"). OldPoint hangs its camera off
      * Viewpoint's eye - CameraDrawing.position is Frame.eye plus its own orbit - so holding a
      * camera at the drone moves the whole overhead view onto it, and OldPoint still has the
      * angle, the height and the cut-away. No view lock: first person would take it down.

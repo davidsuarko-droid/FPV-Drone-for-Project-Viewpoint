@@ -75,14 +75,14 @@ def span(rows, header, name):
 
 def summarise(rows, header, n):
     secs = span(rows, header, 'seconds')[1]
-    print(f'\n  Полёт {n}: {secs:.0f} с, {len(rows)} строк')
+    print(f'\n  Flight {n}: {secs:.0f} s, {len(rows)} rows')
     for name, label, fmt in (
-            ('kph', 'скорость', '{:.0f} км/ч'),
-            ('heightM', 'высота над полом', '{:.1f} м'),
-            ('soc', 'заряд', '{:.0f}%'),
-            ('hottestC', 'мотор', '{:.0f} C'),
-            ('signal', 'сигнал', '{:.0f}%'),
-            ('amps', 'ток', '{:.0f} A')):
+            ('kph', 'speed', '{:.0f} km/h'),
+            ('heightM', 'height over floor', '{:.1f} m'),
+            ('soc', 'charge', '{:.0f}%'),
+            ('hottestC', 'motor', '{:.0f} C'),
+            ('signal', 'signal', '{:.0f}%'),
+            ('amps', 'current', '{:.0f} A')):
         lo, hi = span(rows, header, name)
         if lo != lo:
             continue
@@ -96,33 +96,33 @@ def complaints(rows, header, events):
     for i, r in enumerate(rows):
         if any(v == 'nan' for v in r[NUMERIC_FROM:]):
             bad = [header[j] for j, v in enumerate(r) if v == 'nan']
-            found.append(f'строка {i + 2}: не число в {", ".join(bad)} — '
-                         f'это доходит до позы камеры и чернит экран')
+            found.append(f'row {i + 2}: not a number in {", ".join(bad)} - '
+                         f'it reaches the camera pose and blacks the screen out')
             break
 
     for name, limit, why in (
-            ('hottestC', 90, 'мотор за порогом потери тяги'),
-            ('kph', 220, 'скорость выше всего, что модель должна давать'),
+            ('hottestC', 90, 'the motor is past where it loses thrust'),
+            ('kph', 220, 'faster than anything the model should give'),
             ('clearance', 98.9, None)):
         lo, hi = span(rows, header, name)
         if hi == hi and hi > limit and why:
-            found.append(f'{name} доходил до {hi:.0f} — {why}')
+            found.append(f'{name} reached {hi:.0f} - {why}')
 
     lo, _ = span(rows, header, 'heightM')
     if lo == lo and lo < -50:
-        found.append(f'высота уходила до {lo:.0f} м — дрон проваливался сквозь мир')
+        found.append(f'height went down to {lo:.0f} m - the drone fell through the world')
 
     volts = [number(r, header, 'volts') for r in rows]
     volts = [v for v in volts if v == v and v > 0]
     if volts and min(volts) < 9.6:
-        found.append(f'напряжение падало до {min(volts):.1f} В — ниже, чем переживает пакет')
+        found.append(f'voltage fell to {min(volts):.1f} V - lower than a pack survives')
 
     # A frame that took half a second: the game stalled, and the clock used to count it whole.
     times = [number(r, header, 'seconds') for r in rows]
     gaps = [(b - a, i) for i, (a, b) in enumerate(zip(times, times[1:])) if b - a > 0.5]
     if gaps:
         worst, where = max(gaps)
-        found.append(f'{len(gaps)} провалов кадра, худший {worst:.1f} с на строке {where + 2}')
+        found.append(f'{len(gaps)} frame gaps, the worst {worst:.1f} s at row {where + 2}')
 
     # Something that stopped moving while the drone did not: a reading that froze.
     moving = [r for r in rows if number(r, header, 'kph') > 5]
@@ -130,7 +130,7 @@ def complaints(rows, header, events):
         for name in ('worldX', 'worldY', 'yaw', 'volts'):
             vals = {r[header.index(name)] for r in moving}
             if len(vals) == 1:
-                found.append(f'{name} не менялся за весь полёт, хотя дрон летел — замерло')
+                found.append(f'{name} never changed in the whole flight though the drone flew - frozen')
 
     # Scraping a wall at walking pace is what flying indoors is; it is not a finding. Only
     # hits that would have broken something are worth counting.
@@ -138,7 +138,7 @@ def complaints(rows, header, events):
             and re.search(r'at (\d+) km/h', e[4])
             and int(re.search(r'at (\d+) km/h', e[4]).group(1)) > 25]
     if len(hard) > 15:
-        found.append(f'{len(hard)} ударов быстрее 25 км/ч — многовато для одного вылета')
+        found.append(f'{len(hard)} hits faster than 25 km/h - a lot for one flight')
 
     return found
 
@@ -154,12 +154,12 @@ def console(path):
             elif re.search(r'\b(ERROR|Exception|error)\b', line) and 'FPV' in line:
                 errors.append(line.rstrip())
     if errors:
-        print(f'\n  Ошибки игры про нас: {len(errors)}')
+        print(f'\n  Game errors about us: {len(errors)}')
         for line in errors[:10]:
             print('    ' + line[-160:])
     warns = [l for l in ours if 'WARN' in l or 'ERROR' in l]
     if warns:
-        print(f'\n  Наши предупреждения: {len(warns)}')
+        print(f'\n  Our warnings: {len(warns)}')
         seen = set()
         for line in warns:
             key = line.split(']', 1)[-1][:60]
@@ -177,13 +177,13 @@ def main():
         log_path = sys.argv[2]
 
     if not os.path.exists(csv_path):
-        print(f'записи нет: {csv_path}')
-        print('включается галочкой "Write a flight recording" на странице настроек Viewpoint')
+        print(f'no recording: {csv_path}')
+        print('turn on "Write a flight recording" on the Viewpoint settings page')
         return 1
 
     header, states, events = read(csv_path)
     size = os.path.getsize(csv_path) / 1024
-    print(f'{csv_path}  ({size:.0f} КБ, {len(states)} строк, {len(events)} событий)')
+    print(f'{csv_path}  ({size:.0f} KB, {len(states)} rows, {len(events)} events)')
 
     for n, rows in enumerate(flights(states, header), 1):
         summarise(rows, header, n)
@@ -192,7 +192,7 @@ def main():
             print(f'    !! {line}')
 
     if events:
-        print('\n  События:')
+        print('\n  Events:')
         for e in events:
             try:
                 when = float(e[2])
@@ -200,7 +200,7 @@ def main():
                 when = 0.0
             kind = e[3] if len(e) > 3 else '?'
             what = e[4] if len(e) > 4 else ''
-            print(f'    {when:7.1f} с  {kind:<8} {what}')
+            print(f'    {when:7.1f} s  {kind:<8} {what}')
 
     console(log_path)
     return 0

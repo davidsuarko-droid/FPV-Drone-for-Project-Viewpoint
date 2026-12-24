@@ -1,53 +1,53 @@
-# Как устроен мод внутри
+# How the mod works inside
 
-Что где лежит и какие правила держать — в [CONTRIBUTING.md](../CONTRIBUTING.md), физика — в
-[physics.md](physics.md). Здесь то, что не видно из кода с первого взгляда.
+What lives where and which rules to keep is in [CONTRIBUTING.md](../CONTRIBUTING.md); the physics is in
+[physics.md](physics.md). This file covers what is not obvious from the code at first glance.
 
-## Как это устроено
+## How it is put together
 
-Две части, обе собираются из одного дерева `src/`:
+Two parts, both built from one `src/` tree:
 
-- `mod/42/media/java/client/FPVDrone.jar` — грузит ZombieBuddy. Физика (`Quad`), аппаратура
-  (`Radio`), связка с камерой (`Drone`), мост в Lua (`Main`, таблица `VFPVDroneJ`).
-- `mod/42/media/viewpoint/addons/fpv-drone/FPVDroneAddon.jar` — аддон Viewpoint, одна точка
-  входа `fpvaddon.Entry`: отдаёт контекст в `fpv.Drone` и строит страницу настроек.
-- `mod/42/media/lua/client/VFPV_OSD.lua` — OSD, клавиши, звук пропеллеров, подача в физику
-  позиции игрока / ветра / «тут стена», сохранение калибровки.
+- `mod/42/media/java/client/FPVDrone.jar` — loaded by ZombieBuddy. Physics (`Quad`), radio gear
+  (`Radio`), the camera link (`Drone`), the bridge into Lua (`Main`, table `VFPVDroneJ`).
+- `mod/42/media/viewpoint/addons/fpv-drone/FPVDroneAddon.jar` — the Viewpoint addon, one entry
+  point `fpvaddon.Entry`: hands the context to `fpv.Drone` and builds the settings page.
+- `mod/42/media/lua/client/VFPV_OSD.lua` — OSD, keys, propeller sound, feeding the physics the
+  player's position / wind / "there is a wall here", saving the calibration.
 
-**Почему Java-часть вообще не знает про игру.** Классы Build 42 собраны под Java 25, а JDK на
-машине 21 — компилятор их просто не читает. Поэтому всё игровое ушло в Lua (она и так крутится
-в игровом потоке), а GLFW берётся по имени через reflection. Побочный эффект приятный: из
-рендер-потока Viewpoint мы не трогаем мир вообще, то есть нечему падать на подмене чанков.
+**Why the Java part knows nothing about the game at all.** Build 42 classes are compiled for Java 25, and the JDK on
+the machine is 21 — the compiler simply cannot read them. So everything game-related went into Lua (which runs
+in the game thread anyway), and GLFW is looked up by name through reflection. A pleasant side effect: from
+Viewpoint's render thread we do not touch the world at all, so there is nothing to crash on a chunk swap.
 
-**Единицы.** Игра считает x на восток, y на юг, z этажами; Viewpoint рендерит этаж как
-2.4494896 м, тайл ≈ 1 м. Физика внутри — метры в правой тройке (восток, север, верх),
-пересчёт только на границе.
+**Units.** The game counts x to the east, y to the south, z in floors; Viewpoint renders a floor as
+2.4494896 m, a tile ≈ 1 m. The physics inside is metres in a right-handed frame (east, north, up),
+conversion only at the boundary.
 
-**Лупы и лимит камеры.** Viewpoint не принимает |тангаж| > 89°, то есть «нос строго в зенит»
-выразить нельзя. Всё остальное — можно, включая полёт вверх ногами (это просто крен 180°, а
-крен не ограничен). Через верхнюю точку atan2 сам переворачивает курс и крен на 180°, что при
-тангаже 89° отличается от соседнего кадра всего на 2°, поэтому луп визуально непрерывный.
-В последнем градусе у зенита курс и крен перестают разделяться — там держится последняя
-хорошая пара (нос проводит в этой зоне 2.5 мс на 800 °/с). Проверено тестом: максимальный
-шаг взгляда между кадрами 12°, то есть ровно рейт, без рывков.
+**Loops and the camera limit.** Viewpoint does not accept |pitch| > 89°, so "nose straight at the zenith"
+cannot be expressed. Everything else can, including flying upside down (that is just a roll of 180°, and
+roll is not limited). Going over the top, atan2 itself flips heading and roll by 180°, which at
+a pitch of 89° differs from the neighbouring frame by only 2°, so a loop is visually continuous.
+In the last degree near the zenith heading and roll stop being separable — there the last
+good pair is held (the nose spends 2.5 ms in this zone at 800 °/s). Checked by a test: the maximum
+view step between frames is 12°, that is exactly the rate, without jerks.
 
-## Про конкретную аппаратуру
+## About a specific radio
 
-`tools/probe-radio.ps1` читает аппаратуру мимо игры (только чтение, 30 с сэмплов, сводка по
-осям) — удобно, чтобы понять, что именно она отдаёт:
+`tools/probe-radio.ps1` reads the radio bypassing the game (read only, 30 s of samples, a per-axis
+summary) — handy for understanding what exactly it outputs:
 
 ```powershell
 powershell -NoProfile -File tools\probe-radio.ps1 30
 ```
 
-Пульт, на котором мод проверяется, — RadioMaster T8 Lite (VID 0x03EB / PID 0x6200, имя
-`RADIOMASTER SIM`, замер 30.11.2026). Он объявляет **8 осей** (16 бит, 988..2012 мкс) и **8 кнопок**,
-и все тумблеры приходят **осями** CH5–CH8; кнопки при этом не приходят. Старый `probe-radio.ps1`
-видел только 4–6 осей: winmm отдаёт не больше шести, в игре GLFW видит все восемь. На других
-пультах тумблер может приехать и **кнопкой** (EdgeTX: всё, что в микшере выше CH8), поэтому arm
-и режим привязываются и к кнопке (`armButton` / `modeButton` в настройках, 0 = брать с канала).
-Экран калибровки показывает и каналы, и кнопки живыми полосками — щёлкнул тумблером, увидел, что
-шевельнулось.
+The transmitter the mod is tested on is a RadioMaster T8 Lite (VID 0x03EB / PID 0x6200, name
+`RADIOMASTER SIM`, measured 30.11.2026). It declares **8 axes** (16 bit, 988..2012 µs) and **8 buttons**,
+and all the switches arrive as **axes** CH5–CH8; no buttons arrive at all. The old `probe-radio.ps1`
+saw only 4–6 axes: winmm gives no more than six; in the game GLFW sees all eight. On other
+transmitters a switch may also arrive as a **button** (EdgeTX: everything above CH8 in the mixer), which is why arm
+and mode can be bound to a button too (`armButton` / `modeButton` in the settings, 0 = take from the channel).
+The calibration screen shows both channels and buttons as live bars — you flick a switch and see what
+moved.
 
-Какой канал за что отвечает (AETR или TAER) — зависит от модели в аппаратуре, поэтому дефолт
-AETR, а порядок меняется в настройках без пересборки.
+Which channel does what (AETR or TAER) depends on the model in the radio, so the default is
+AETR, and the order is changed in the settings without rebuilding.

@@ -23,7 +23,7 @@ package fpv;
  * What each effect is, why it is here and where its numbers come from: docs/physics.md.
  *
  * Units: SI. Frame ENU, right handed: X east, Y north, Z up (the game's y axis points south,
- * so Drone flips it at the boundary). Body: x forward, y right, z up; thrust along body +z.
+ * so Drone flips it at the boundary). Body: x forward, y left, z up; thrust along body +z.
  * Angles out (vpYaw/vpPitch/vpRoll) are degrees in Viewpoint's convention:
  * yaw 0 = east and grows towards the game's +y, pitch+ = nose up, roll+ = right side down.
  */
@@ -65,8 +65,8 @@ public final class Quad {
     /** Room up to the ceiling from the centre, metres; Drone keeps it fed. Infinite outdoors. */
     public double overhead = Double.POSITIVE_INFINITY;
 
-    // ---- the air the quad has thrown down (DVD 08.12.2026: "дрон же режет воздух и создает
-    // такую типо линию и еще мы можем врезаться в свой же воздух"). Puffs of moving air left
+    // ---- the air the quad has thrown down (DVD 08.12.2026: "the drone cuts the air and makes
+    // a kind of line, and we can also fly into our own air"). Puffs of moving air left
     // behind along the way: each sinks, drifts with the wind, spreads and slows, and a quad
     // flying back through one loses lift and is shaken.
     private static final int PUFFS = 128;
@@ -82,7 +82,7 @@ public final class Quad {
     private double washT;                               // the lift coming and going in churned air
 
     private double thrustNow;           // the thrust the motors are actually making
-    /** What each of the four motors is being asked for, 0 to 1. Front right first, going round. */
+    /** What each of the four motors is being asked for, 0 to 1. Rear right first, going round. */
     public final double[] motor = new double[4];
     /** Winding temperature of each motor, Celsius. */
     public final double[] motorC = { 20, 20, 20, 20 };
@@ -125,7 +125,7 @@ public final class Quad {
     // ---- battery (4S 2200 mAh)
     public int cells = 4;
     // A 4S 2200, not the 1300 a freestyle five inch races on: about seven minutes rather than four
-    // (DVD 08.12.2026: "батарейки посильнее, быстро разряжаются"). ponytail: the 80 g it weighs
+    // (DVD 08.12.2026: "stronger batteries, they run down fast"). ponytail: the 80 g it weighs
     // over a 1300 is not in `mass` - the drone flies as it did, only longer.
     public double capacityMah = 2200;
     public double maxAmps = 85;         // at full throttle, fresh pack
@@ -459,7 +459,7 @@ public final class Quad {
      *
      * It falls flat, the way a thing tipped on an edge does: slow to start, quickest as it lands.
      * It used to swing level at one even rate and stop dead, which in the goggles was the camera
-     * being straightened by a hand (DVD 09.12.2026: "должен как бы упасть").
+     * being straightened by a hand (DVD 09.12.2026: "it should sort of fall").
      */
     private double tipping;
     private double kickDeg = 140;            // how hard the corner of a missed beat drops                  // radians a second it is falling over at

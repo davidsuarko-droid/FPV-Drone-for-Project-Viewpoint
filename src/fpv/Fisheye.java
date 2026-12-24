@@ -270,8 +270,8 @@ public final class Fisheye {
             "}");
 
     /**
-     * The camera and the radio, worked out from what an analogue feed is (DVD 08.12.2026: "смотри
-     * реальные референсы"). The camera sends composite video - brightness with the colour on a
+     * The camera and the radio, worked out from what an analogue feed is (DVD 08.12.2026: "look at
+     * real references"). The camera sends composite video - brightness with the colour on a
      * subcarrier, and a sync pulse before every line - and the transmitter sends that as FM. So:
      *   - the picture is soft, softer along a line than down it; colour softer still and a touch
      *     late; the camera's sharpening leaves a faint halo round an edge;
@@ -351,7 +351,7 @@ public final class Fisheye {
             "    float shift = (hash(vec2(line, field)) - 0.5) * (0.25 * on + 7.0 * bad * bad)",
             "                + wave(line * 0.05 + uTime * 3.0, 7.0) * 9.0 * bad * bad;",
             "    float tear = floor(line / (8.0 + 24.0 * hash(vec2(floor(uTime * 7.0), 1.0))));",
-            "    // The hum bar (DVD 08.12.2026: \"шум аналоговой камеры, который проходит сверху вниз\"):",
+            "    // The hum bar (DVD 08.12.2026: \"the analogue camera's noise that runs top to bottom\"):",
             "    // the camera's and the transmitter's mains of slightly different beat, a soft band",
             "    // rolling down the picture every few seconds; in it the lines waver and the picture",
             "    // breathes a little lighter. Stronger as the link weakens.",
@@ -370,14 +370,14 @@ public final class Fisheye {
             "        shift += (hash(vec2(tear, field + 3.0)) - 0.35) * 70.0;",
             "    vec2 s = lens(vUv + vec2(shift * px / uRes.x, 0.0));",
             "",
-            "    // 2. The camera's signal. Brightness is soft (DVD 08.12.2026: \"слегка размытость, как в",
-            "    // аналоговой камере\"): some 600 lines across, less than the screen has, and softer",
+            "    // 2. The camera's signal. Brightness is soft (DVD 08.12.2026: \"slightly blurred, as in",
+            "    // an analogue camera\"): some 600 lines across, less than the screen has, and softer",
             "    // along the line than down it - with the faint halo the camera's own sharpening leaves",
             "    // round an edge. Colour softer still, and late.",
             "    vec2 dx = vec2(px / uRes.x, 0.0), dy = vec2(0.0, px / uRes.y);",
             "    vec3 c0 = pic(s);",
             "    float y0 = dot(c0, LUMA);",
-            "    // DVD, the same day: more - \"как будто на старую камеру смотрим\". Some 400 lines.",
+            "    // DVD, the same day: more - \"as if watching an old camera\". Some 400 lines.",
             "    float h1 = (lum(s - 1.8 * dx) + lum(s + 1.8 * dx)) * 0.5;",
             "    float h2 = (lum(s - 3.8 * dx) + lum(s + 3.8 * dx)) * 0.5;",
             "    float v1 = (lum(s - 1.6 * dy) + lum(s + 1.6 * dy)) * 0.5;",

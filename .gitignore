@@ -2,8 +2,8 @@ out/
 *.class
 .claude/
 
-# Секреты: ключи, токены, пароли, сертификаты. В репозиторий не попадает ничего из этого.
-# Если файл нужен как образец — назвать его .example и добавить сюда отрицанием.
+# Secrets: keys, tokens, passwords, certificates. None of it goes into the repository.
+# A file needed as a sample: name it .example and add it here as an exception.
 .env
 .env.*
 !.env.example

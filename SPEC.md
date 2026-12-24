@@ -1,103 +1,103 @@
-# FPV Drone — спецификация
+# FPV Drone — specification
 
-Документ, которого нам не хватало. Здесь — договорённости, которые нельзя нарушать, и список
-граблей, на которые мы уже наступили. Любая правка должна этому соответствовать; если правка
-требует изменить договорённость — меняем её здесь и перечитываем всё, что от неё зависит.
+The document we were missing. Here are the agreements that must not be broken, and the list of
+pitfalls we have already hit. Any change must conform to this; if a change
+requires changing an agreement, we change it here and reread everything that depends on it.
 
-## 1. Из чего состоит мод
+## 1. What the mod consists of
 
-| Кусок | Где | Чем занимается |
+| Piece | Where | What it does |
 |---|---|---|
-| `fpv.Quad` | `src/fpv/Quad.java` | Физика. Ничего не знает ни об игре, ни о Viewpoint. Тестируется отдельно. |
-| `fpv.Radio` | `src/fpv/Radio.java` | Аппаратура через GLFW: каналы, калибровка, назначение, кнопки. Игру не трогает. |
-| `fpv.Drone` | `src/fpv/Drone.java` | Связка: камера Viewpoint, настройки, мир, телеметрия. |
-| `fpv.GamePad` | `src/fpv/GamePad.java` | Отвязывает пульт от персонажа на время полёта. |
-| `fpv.Main` | `src/fpv/Main.java` | Мост в Lua (`VFPVDroneJ`), вся Lua-сторона ходит только сюда. |
-| `fpvaddon.Entry` | `src/fpvaddon/Entry.java` | Точка входа аддона Viewpoint + страница настроек. |
-| `VFPV_OSD.lua` | `mod/.../lua/client` | OSD, клавиши, звук, подача мира в физику. |
-| `VFPV_Setup.lua` | `mod/.../lua/client` | Экран настройки аппаратуры (F10). |
-| `fpv.CalibrateUI` | `src/fpv/CalibrateUI.java` | То же окно вне игры (`calibrate.ps1`). |
+| `fpv.Quad` | `src/fpv/Quad.java` | Physics. Knows nothing about the game or about Viewpoint. Tested separately. |
+| `fpv.Radio` | `src/fpv/Radio.java` | Radio gear through GLFW: channels, calibration, binding, buttons. Does not touch the game. |
+| `fpv.Drone` | `src/fpv/Drone.java` | The glue: Viewpoint camera, settings, world, telemetry. |
+| `fpv.GamePad` | `src/fpv/GamePad.java` | Detaches the transmitter from the character for the duration of a flight. |
+| `fpv.Main` | `src/fpv/Main.java` | The bridge into Lua (`VFPVDroneJ`), the whole Lua side calls only this. |
+| `fpvaddon.Entry` | `src/fpvaddon/Entry.java` | The entry point of the Viewpoint addon + the settings page. |
+| `VFPV_OSD.lua` | `mod/.../lua/client` | OSD, keys, sound, feeding the world into the physics. |
+| `VFPV_Setup.lua` | `mod/.../lua/client` | The radio setup screen (F10). |
+| `fpv.CalibrateUI` | `src/fpv/CalibrateUI.java` | The same window outside the game (`calibrate.ps1`). |
 
-Два jar-а: `FPVDrone.jar` грузит ZombieBuddy (он виден и Lua, и аддону), `FPVDroneAddon.jar`
-грузит Viewpoint — в нём только `Entry`, который зовёт `fpv.Drone`.
+Two jars: `FPVDrone.jar` is loaded by ZombieBuddy (it is visible to both Lua and the addon), `FPVDroneAddon.jar`
+is loaded by Viewpoint — it holds only `Entry`, which calls `fpv.Drone`.
 
-## 2. Координаты и знаки — единственный источник правды
+## 2. Coordinates and signs — the single source of truth
 
-Здесь мы ошибались трижды. Прежде чем менять знак где угодно, перечитать.
+We got this wrong three times. Before changing a sign anywhere, reread this.
 
-- **Игра**: `x` на восток, `y` на юг, `z` этажами. Этаж = **2.4494896 м**, тайл ≈ **1 м**.
-- **Физика**: метры, правая тройка **восток, север, верх**. Значит `Y = -y_игры`.
-- **Тело дрона**: `x` вперёд, `y` вправо, `z` вверх. Тяга по `+z` тела.
-- **Угловые скорости тела**: `p` кладёт **левый** бок вниз, `q` опускает **нос**, `r` поворачивает
-  вид **влево**. Стики названы так, как их видит пилот, поэтому у `p` и `r` стоит минус.
-- **`euler()`** читает обратно: `roll+` правый бок вниз, `pitch+` нос вверх.
-- **Камера Viewpoint**: `pose(x, y, z, yaw, pitch, roll)` — координаты игры, углы **в градусах**,
-  `yaw 0` на восток и растёт к `+y` игры, `pitch+` нос вверх, `roll+` правый бок вниз.
-  **`|pitch| > 89` бросает исключение.**
-- У вертикали курс и крен неразделимы. Там курс берётся из направления «верха картинки», крен
-  обнуляется, тангаж зажимается в ±89. Не замораживать прошлые значения: вид залипает и переворот
-  «не доводится».
+- **Game**: `x` east, `y` south, `z` in floors. A floor = **2.4494896 m**, a tile ≈ **1 m**.
+- **Physics**: metres, a right-handed frame **east, north, up**. So `Y = -y_game`.
+- **Drone body**: `x` forward, `y` right, `z` up. Thrust along the body's `+z`.
+- **Body angular rates**: `p` puts the **left** side down, `q` lowers the **nose**, `r` turns the
+  view **left**. The sticks are named the way the pilot sees them, so `p` and `r` carry a minus.
+- **`euler()`** reads back: `roll+` right side down, `pitch+` nose up.
+- **Viewpoint camera**: `pose(x, y, z, yaw, pitch, roll)` — game coordinates, angles **in degrees**,
+  `yaw 0` points east and grows towards the game's `+y`, `pitch+` nose up, `roll+` right side down.
+  **`|pitch| > 89` throws an exception.**
+- At the vertical, heading and roll are inseparable. There the heading is taken from the direction of the "top of
+  the picture", roll is zeroed, pitch is clamped to ±89. Do not freeze previous values: the view sticks and a
+  flip "does not finish".
 
-## 3. Потоки
+## 3. Threads
 
-- `Drone.onFrame` зовёт Viewpoint из **своего потока рендера**. Там живут физика, опрос
-  аппаратуры и поза камеры.
-- **Мир игры оттуда не трогаем.** Всё игровое подаёт Lua из игрового потока: позиция пилота,
-  ветер, карта твёрдых тайлов 3×3, звук, шум для зомби.
-- Java-часть **не импортирует классы игры**: Build 42 собран под Java 25, наш JDK 21 их не читает.
-  Единственные исключения — через reflection по имени (`GLFW`, `JoypadManager`, `GameWindow`).
+- `Drone.onFrame` is called by Viewpoint from **its own render thread**. The physics, the polling of the
+  radio gear and the camera pose live there.
+- **We do not touch the game world from there.** Everything game-related is fed by Lua from the game thread: the pilot's
+  position, wind, a 3×3 map of solid tiles, sound, noise for zombies.
+- The Java part **does not import game classes**: Build 42 is compiled for Java 25, our JDK 21 cannot read them.
+  The only exceptions are through reflection by name (`GLFW`, `JoypadManager`, `GameWindow`).
 
-## 4. Кто кого перебивает в настройках
+## 4. Who overrides whom in the settings
 
-1. `fpv-radio.cfg` — источник правды для **каналов, краёв, центров, направлений и тумблеров**.
-2. Настройки аддона: номер канала `0` означает «как в калибровке», а если калибровка или F10 уже
-   назначили каналы, номера каналов со страницы не применяются вовсе: старое число там перебивало
-   Mode на 8-й оси при каждом запуске. Галочки `Invert` применяются
-   **поверх** калибровки (XOR), чтобы перекалибровка их не стирала.
-3. Клавиатура командует армом и режимом до тех пор, пока соответствующий канал или кнопка
-   **реально не пошевелится**: у радио больше осей, чем занято, и пустой канал не должен держать
-   дрон в дизарме.
+1. `fpv-radio.cfg` is the source of truth for **channels, ends, centres, directions and switches**.
+2. Addon settings: channel number `0` means "as in calibration", and if calibration or F10 have already
+   assigned channels, the channel numbers from the page are not applied at all: an old number there overrode
+   Mode on the 8th axis at every launch. The `Invert` checkboxes are applied
+   **on top of** calibration (XOR), so that recalibration does not wipe them.
+3. The keyboard controls arm and mode until the corresponding channel or button
+   **actually moves**: a radio has more axes than are in use, and an empty channel must not keep
+   the drone disarmed.
 
-## 5. Грабли Project Zomboid и Viewpoint
+## 5. Project Zomboid and Viewpoint pitfalls
 
-Всё это проверено на собственной шкуре в этом проекте.
+All of this was learned the hard way in this project.
 
-1. **Аддоны Viewpoint сканируются один раз при старте игры.** Мод, включённый в уже запущенной
-   игре, не появится в списке.
-2. **`description` в `addon.properties` — не длиннее 128 символов**, иначе аддон отвергается.
-3. **Нужны разрешения**: `permissions=camera` для захвата камеры. Остальные имена: `combat`,
+1. **Viewpoint addons are scanned once at game start.** A mod enabled in an already running
+   game will not appear in the list.
+2. **`description` in `addon.properties` must be no longer than 128 characters**, otherwise the addon is rejected.
+3. **Permissions are needed**: `permissions=camera` for capturing the camera. The other names: `combat`,
    `draw`, `models`, `shaders`, `lua`, `vram`.
-4. **Lua-файлы игра читает не в UTF-8.** Русский текст в коде превращается в мусор; всё, что
-   показывается, идёт через `Translate/<язык>/UI.json` и `getText`.
-5. **`string.gmatch` с шаблоном, способным совпасть с пустотой, не завершается** в Kahlua. OSD
-   рисуется в главном потоке, поэтому такой шаблон вешает всю игру. В сборке стоит проверка.
-6. **Мёртвую зону оси игра перечитывает из контроллера при каждом чтении** — писать её в
-   `JoypadManager$Joypad` бесполезно, только в сам `Controller`.
-7. **Номер оси `-1` в полях джойстика роняет игру** каждый кадр (выход за границы массива).
-8. **Steam Input подменяет аппаратуру Xbox-геймпадом**: другое имя, другое число осей, другой
-   порядок. Калибровка хранит имя устройства, мод выбирает его же.
-9. Файл наборов модов — `Zomboid/Lua/pz_modlist_settings.cfg`, строка вида `Имя:мод1;мод2;`.
-   Без имени перед двоеточием импорт молча пропускается.
+4. **The game does not read Lua files as UTF-8.** Russian text in the code turns into garbage; everything that
+   is shown goes through `Translate/<language>/UI.json` and `getText`.
+5. **`string.gmatch` with a pattern that can match the empty string does not terminate** in Kahlua. The OSD is
+   drawn on the main thread, so such a pattern hangs the whole game. The build has a check.
+6. **The game rereads the axis dead zone from the controller on every read** — writing it into
+   `JoypadManager$Joypad` is useless, only into the `Controller` itself.
+7. **Axis number `-1` in the joystick fields crashes the game** every frame (array out of bounds).
+8. **Steam Input replaces the radio with an Xbox gamepad**: a different name, a different number of axes, a different
+   order. Calibration stores the device name, and the mod picks that same one.
+9. The file with mod presets is `Zomboid/Lua/pz_modlist_settings.cfg`, a line of the form `Name:mod1;mod2;`.
+   Without a name before the colon the import is silently skipped.
 
-## 6. Что обязано оставаться верным
+## 6. What must stay true
 
-Эти утверждения проверяются тестами (`QuadTest` — 138 проверок, `WorldRulesTest` — 28,
-`SeamTest` — 6) и должны пережить любую правку:
+These statements are checked by tests (`QuadTest` — 138 checks, `WorldRulesTest` — 28,
+`SeamTest` — 6) and must survive any change:
 
-- висение на трети стика при тяговооружённости 9:1 (тяга растёт как квадрат газа);
-- полный стик даёт ровно тот рейт, что в настройках, кривая монотонна и симметрична;
-- стики: вправо — правый бок вниз, от себя — нос вниз, вправо рысканием — вид вправо;
-- angle держит лимит наклона и выравнивается при отпускании;
-- наклон камеры поднимает вид и не трогает курс и крен;
-- переворот не рвёт картинку: шаг вида между кадрами равен рейту, а не 180°;
-- хитбокс: диск 15 см, карта тайлов читается в правильную сторону;
-- резкое вращение стоит высоты, у земли подпирает, моторы раскручиваются не мгновенно;
-- пропвош трясёт при быстром снижении и не трясёт, когда выключен;
-- банка садится за разумное время, напряжение проседает под током.
+- hovering at a third of the stick with a thrust-to-weight ratio of 9:1 (thrust grows as the square of throttle);
+- full stick gives exactly the rate set in the settings, the curve is monotonic and symmetric;
+- sticks: right — right side down, push forward — nose down, yaw right — view right;
+- angle holds the tilt limit and levels out when released;
+- camera tilt raises the view and does not touch heading and roll;
+- a flip does not tear the picture: the view step between frames equals the rate, not 180°;
+- hitbox: a 15 cm disc, the tile map is read the right way round;
+- a sharp rotation costs altitude, the ground holds it up when close, motors do not spin up instantly;
+- propwash shakes on a fast descent and does not shake when switched off;
+- the battery drains in a reasonable time, voltage sags under current.
 
-## 7. Как проверять
+## 7. How to check
 
-- Физика, правила мира и шов — `build.ps1` (собирает, прогоняет все три набора).
-- Аппаратура — `calibrate.ps1` (окно вне игры) или `F10` в игре (привязка каналов).
-- В игре — пресет песочницы `FPV Drone Test` (без зомби), см. `TESTING.md`.
-- Любая странность начинается с `console.txt`: всё помечено `[FPVDrone]`.
+- Physics, world rules and the seam — `build.ps1` (builds, runs all three sets).
+- Radio gear — `calibrate.ps1` (a window outside the game) or `F10` in the game (channel binding).
+- In the game — the sandbox preset `FPV Drone Test` (no zombies), see `TESTING.md`.
+- For anything odd, start with `console.txt`: everything is tagged `[FPVDrone]`.

@@ -183,8 +183,8 @@ final class Overlay {
         // These two are the same square almost always and different exactly when the drone has
         // just crossed a line, because the facts are gathered on the game thread and the drone
         // moves on the render thread. Drawn from the drone's square, every box jumped a whole
-        // square sideways on the frames that mattered most - which is "коллизии отображаются
-        // криво" and made the view untrustworthy precisely when it was being read.
+        // square sideways on the frames that mattered most - which is "collisions are drawn
+        // crooked" and made the view untrustworthy precisely when it was being read.
         int reach = Drone.BLOCK / 2;
         for (int dy = -reach; dy <= reach; dy++) {
             for (int dx = -reach; dx <= reach; dx++) {

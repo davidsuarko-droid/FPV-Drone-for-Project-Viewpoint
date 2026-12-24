@@ -28,7 +28,7 @@ import java.util.Locale;
 
 /**
  * Rates: stick to turn rate, the four ways Betaflight offers, in named profiles the pilot keeps
- * (DVD 05.12.2026: "разные варианты типо actual, betaflight", saved, named and picked in F10).
+ * (DVD 05.12.2026: "different kinds, like actual, betaflight", saved, named and picked in F10).
  *
  * Each profile has one type and three numbers per axis, in the units Betaflight Configurator
  * shows them in, so a profile copied off a real quad lands in the same place:
@@ -40,7 +40,7 @@ import java.util.Locale;
  *
  * Kept in Zomboid/fpv-rates.cfg, one profile a line. The numbers being edited are a working copy:
  * they fly at once, and reach the file only when the pilot saves them under a name (DVD 05.12.2026:
- * "написать текст, потом сохранить профиль"; edits "летят сразу, в файл - только по Сохранить").
+ * "type the text, then save the profile"; edits "fly at once, into the file only on Save").
  */
 public final class Rates {
     public static final String[] TYPES = { "betaflight", "actual", "kiss", "quick" };
@@ -355,7 +355,7 @@ public final class Rates {
     }
 
     /**
-     * A number typed in (DVD 08.12.2026: "выделяешь цифру и пишешь"): kept inside the range the
+     * A number typed in (DVD 08.12.2026: "you select the number and type"): kept inside the range the
      * configurator allows and rounded to its step, so 0.123 is 0.12 and ten clicks of 0.01 do not
      * come out at 0.0999999. Not a number changes nothing.
      */

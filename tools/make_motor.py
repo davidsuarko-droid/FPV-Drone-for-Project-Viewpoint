@@ -13,8 +13,8 @@ def spec(x,fn):
     X=np.fft.rfft(x); f=np.fft.rfftfreq(len(x),1/SR); return np.fft.irfft(X*fn(f),len(x))
 lp=lambda hi,o=2:(lambda f:1/np.sqrt(1+(f/hi)**(2*o))); bp=lambda lo,hi:(lambda f:(1/np.sqrt(1+(lo/np.maximum(f,1))**4))*(1/np.sqrt(1+(f/hi)**4)))
 def motor(f0=317.,secs=4.,spread=.030,bright=3000,body=.17,air=.62,whine=.030,slope=1.15,blades=3,seed=1,wob=.011):
-    """четыре мотора: у каждого свой тон и медленное плавание; низ вала даёт тело, шум лопастей - воздух"""
-    n=int(SR*secs); t=np.arange(n)/SR; r=np.random.default_rng(seed); out=np.zeros(n); rd=lambda f:np.round(f*secs)/secs      # целое число периодов = петля без щелчка
+    """four motors, each with its own tone and slow drift; the shaft's low tone gives body, blade noise gives air"""
+    n=int(SR*secs); t=np.arange(n)/SR; r=np.random.default_rng(seed); out=np.zeros(n); rd=lambda f:np.round(f*secs)/secs      # a whole number of periods = a loop without a click
     for m,(d,g) in enumerate(zip((0,spread,-spread*.8,spread*.55),(1,.72,.72,.6))):
         f=rd(f0*(1+d)); ph=2*np.pi*f*t
         for k in(1,2,3,5): ph+=2*np.pi*f*wob/k*np.sin(2*np.pi*k/secs*t+r.uniform(0,6.28))*secs/(2*np.pi*k)*r.uniform(.5,1)

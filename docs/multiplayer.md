@@ -1,120 +1,125 @@
-# Мультиплеер: что есть, что ломается, по этапам
+# Multiplayer: what is there, what breaks, stage by stage
 
-DVD 07.12.2026: «чтобы наш мод работал целиком: в одиночке работает — чтоб работал и на сервере».
-Ни разу не запускали на сервере. Всё ниже проверено тестами и чтением кода игры (B42,
-`projectzomboid.jar` через `javap`), не игрой.
+DVD 07.12.2026: "I want our mod to work as a whole: if it works in single player, it should work on a server too".
+It has never been run on a server. Everything below is checked by tests and by reading the game's code (B42,
+`projectzomboid.jar` via `javap`), not in the game.
 
-## Как устроена сеть в B42 — что выяснили
+## How networking works in B42 — what we found out
 
-**Главное правило игры:** мир меняет сервер. Клиент меняет только у себя, если игра сама не
-отправляет это на сервер. Что она отправляет сама, а что нет — проверено по байткоду:
+**The main rule of the game:** the server changes the world. A client changes only its own side unless the game
+itself sends the change to the server. What it sends by itself and what it does not was checked in the bytecode:
 
-| Что делаем | Отправляет ли игра сама с клиента | Значит для нас |
+| What we do | Does the game send it from the client by itself | What it means for us |
 |---|---|---|
-| Шум для зомби (`addSound`, `WorldSoundManager.addSound`) | **да** (`GameClient.sendWorldSound`) | шум винтов и стекла уже работает у всех |
-| Разбить окно (`window:smashWindow()`) | **да** (`GameClient.smashWindow`) | стекло, разбитое дроном, разбито у всех |
-| Убрать вещь с пола (`transmitRemoveItemFromSquare`, `removeWorldObject`) | **нет**: на клиенте только у себя (рассылает `GameServer.RemoveItemFromMap`, по номеру объекта на клетке) | снимает с пола сервер; клиент сам не трогает — иначе слово сервера снимет не то |
-| Поменять вещь в своей сумке (`item:syncItemFields()`) | **да**: износ, имя, modData — сервер ставит их своей копии (`SyncItemFieldsPacket.processServer`) | банка, заряд, ремонт, раскраска в сумке — одной строкой |
-| Бомба (`IsoTrap:place()`) | **нет**: на клиенте сразу выходит | взрыв надо делать на сервере |
-| Взрыв (`IsoTrap:triggerExplosion()`) на клиенте | нет, урон и огонь не на сервере | то же |
-| Вещь на пол (`AddWorldInventoryItem`) | **нет**: рассылает только сервер | сброшенное и севший дрон — на сервере |
-| Вещи в инвентаре (`AddItem`, `DoRemoveItem`, `setCondition`, modData) | нет | действия — по образцу игры, см. этап 2 |
-| Стартовые вещи (`OnNewGame`) | игра даёт их только на сервере (`SpawnItems.lua`: `if isClient() then return end`) | так же сделан набор дроновода |
+| Noise for zombies (`addSound`, `WorldSoundManager.addSound`) | **yes** (`GameClient.sendWorldSound`) | the noise of props and glass already works for everyone |
+| Smash a window (`window:smashWindow()`) | **yes** (`GameClient.smashWindow`) | glass broken by a drone is broken for everyone |
+| Remove an item from the floor (`transmitRemoveItemFromSquare`, `removeWorldObject`) | **no**: on a client only locally (`GameServer.RemoveItemFromMap` broadcasts it, by the object's number on the square) | the server takes it off the floor; the client does not touch it itself — otherwise the server's message would remove the wrong thing |
+| Change an item in your own bag (`item:syncItemFields()`) | **yes**: wear, name, modData — the server applies them to its copy (`SyncItemFieldsPacket.processServer`) | the pack, charge, repair, painting in the bag — in one line |
+| Bomb (`IsoTrap:place()`) | **no**: on a client it returns at once | the explosion has to be made on the server |
+| Explosion (`IsoTrap:triggerExplosion()`) on a client | no, damage and fire are not on the server | same |
+| Item onto the floor (`AddWorldInventoryItem`) | **no**: only the server broadcasts it | a dropped item and a landed drone — on the server |
+| Items in the inventory (`AddItem`, `DoRemoveItem`, `setCondition`, modData) | no | actions — the way the game does them, see stage 2 |
+| Starting items (`OnNewGame`) | the game gives them only on the server (`SpawnItems.lua`: `if isClient() then return end`) | the drone pilot's kit is done the same way |
 
-Ванильные действия B42 лежат в `shared/TimedActions` и делятся на две части: `perform()` — у
-клиента (анимация, звук), `complete()` — на сервере (вещи, состояние, `sendAddItemToContainer`,
-`syncItemFields`). В одиночке выполняются обе. Наши действия пока только клиентские.
+Vanilla B42 actions live in `shared/TimedActions` and split into two parts: `perform()` — on the
+client (animation, sound), `complete()` — on the server (items, state, `sendAddItemToContainer`,
+`syncItemFields`). In single player both run. Our actions are client-only for now.
 
-## Этапы
+## Stages
 
-### 0. Видно и слышно чужой дрон — сделано (0.5.360–0.5.362)
+### 0. Seeing and hearing another player's drone — done (0.5.360–0.5.362)
 
-Модель, наклон, винты, раскраска, заряд; плавно. Сервер шлёт только тем, кто рядом (60 клеток —
-10 раз в секунду, 150 — 2 раза, дальше ничего), проверяет числа и частоту, ставит владельца
-сам. Эхо сети в F10 — проверка одному. Чеклист N1–N5.
+Model, tilt, props, painting, charge; smoothly. The server sends only to those nearby (60 squares —
+10 times a second, 150 — 2 times, beyond that nothing), checks the numbers and the rate, sets the owner
+itself. The network echo in F10 is a way to check it alone. Checklist N1–N5.
 
-### 1. Взрывы и стартовый набор — сделано (этот коммит)
+### 1. Explosions and the starting kit — done (this commit)
 
-- `VFPV_Boom.lua` теперь в `shared`, его читает и сервер. Взрыв делится на две части:
-  `VFPVBoom.show` — картинка, вспышка, звон, у каждого клиента рядом; `VFPVBoom.world` — бомба
-  игры, проломы, сброшенная вещь, только на сервере (в одиночке — обе здесь же).
-- Клиент показывает свой взрыв сразу и отправляет `boom` серверу. Сервер проверяет: такой вид
-  есть, не чаще 200 мс, не дальше 40 клеток от пилота или от того места, где его дрон был в
-  последние 15 с. Потом делает взрыв в мире и рассылает `boom` тем, кто рядом (до 150 клеток).
-- Сирена, будильник и шумелка звенят у всех рядом. Шум для зомби даёт только пилот, игра сама
-  передаёт его серверу. Пищалка (Beeper) — так же, командой `beep`.
-- Набор дроновода выдаёт сервер, клиент — нет.
-- Чеклист N6, D24.
+- `VFPV_Boom.lua` is now in `shared`, the server reads it too. An explosion splits into two parts:
+  `VFPVBoom.show` — picture, flash, ringing, on every client nearby; `VFPVBoom.world` — the game's
+  bomb, breaches, the dropped item, only on the server (in single player both run here).
+- The client shows its own explosion at once and sends `boom` to the server. The server checks: the kind
+  exists, no more often than every 200 ms, no farther than 40 squares from the pilot or from the place where
+  their drone was in the last 15 s. Then it makes the explosion in the world and broadcasts `boom` to those
+  nearby (up to 150 squares).
+- The siren, alarm clock and noise maker ring for everyone nearby. Only the pilot makes the noise for zombies,
+  the game passes it to the server itself. The Beeper — the same way, with the `beep` command.
+- The server hands out the drone pilot's kit, the client does not.
+- Checklist N6, D24.
 
-### 2. Дрон как вещь на сервере — идёт
+### 2. The drone as an item on the server — in progress
 
-**2а. Посадка и подбор — сделано.** `server/VFPV_Thing_Server.lua`: клиент говорит, сервер делает.
-`up` (из сумки в воздух), `lift` (с пола в воздух), `land` (на пол), `back` (вышел в полёте — в
-сумку), `lost` (дрона нет). Что в воздухе — записано у сервера (ModData): посадку он принимает
-только для этого дрона этого пилота, того же вида и не менее изношенного; в modData — только
-простые значения. Сел там, где у сервера нет клеток (далеко от всех игроков), — посадка ждёт и
-кладётся, когда клетка появится (раз в секунду). Клиент держит у себя копию севшего, чтобы
-взлететь, пока сервер её не положил, и сам «одевает» серверную копию: модель по сети не идёт.
-Повороты лежащего — `syncExtendedPlacement`, как у игры. В одиночке — всё как было. Чеклист N7.
+**2a. Landing and picking up — done.** `server/VFPV_Thing_Server.lua`: the client says, the server does.
+`up` (from the bag into the air), `lift` (from the floor into the air), `land` (onto the floor), `back` (quit
+in flight — into the bag), `lost` (the drone is gone). What is in the air is recorded on the server (ModData): it
+accepts a landing only for that drone of that pilot, of the same kind and no less worn; only simple values go
+into modData. If it lands where the server has no squares (far from all players), the landing waits and the drone is
+put down when the square appears (once a second). The client keeps a copy of the landed drone, so as to take
+off before the server has put it down, and "dresses" the server's copy itself: the model does not go over the
+network. The rotation of an item lying on the floor is `syncExtendedPlacement`, as in the game. In single player everything
+is as before. Checklist N7.
 
-**2б. Банка, заряд, ремонт — сделано.** `VFPV_Pack`, `VFPV_Tape`, `VFPV_Craft` переехали в `shared`:
-рецепт сборки и разборки на сервере выполняет сервер (`ISHandcraftAction:complete`) и зовёт их
-там. Действие на клиенте в сети не меняет вещи само, а просит сервер (`VFPVDrone.ask`: `pack`,
-`tape`, `repair`); сервер проверяет (дрон его или лежит в 3 клетках, банка того вида, заряда ещё
-нет, лом и отвёртка есть) и делает то же, что в одиночке, со своими копиями, выдаёт и забирает
-вещи (`sendAddItemToContainer`, `sendRemoveItemFromContainer`) и говорит, каким дрон стал
-(`drone` → `VFPVDrone.told`): хозяину сумки или всем рядом с полом. Клиент сам называет и
-одевает дрон и отправляет имя своей копии на сервер (`syncItemFields`). Ремонт в сети — один кусок
-за клик. Чеклист N8.
+**2b. Pack, charge, repair — done.** `VFPV_Pack`, `VFPV_Tape`, `VFPV_Craft` moved to `shared`:
+on a server the assembly and disassembly recipe is run by the server (`ISHandcraftAction:complete`), which calls
+them there. In a network game an action on the client does not change the item itself but asks the server
+(`VFPVDrone.ask`: `pack`, `tape`, `repair`); the server checks (the drone is theirs or lies within 3 squares,
+the pack is of that kind, there is no charge yet, there is scrap and a screwdriver) and does the same as in
+single player with its own copies, gives and takes items (`sendAddItemToContainer`,
+`sendRemoveItemFromContainer`) and says what the drone has become (`drone` → `VFPVDrone.told`): to the owner of
+the bag, or to everyone nearby if it is on the floor. The client names and dresses the drone itself and sends its copy's name
+to the server (`syncItemFields`). Repair over the network — one piece per click. Checklist N8.
 
-**2в. Раскраска, очки и пульт — сделано.** `VFPV_Looks` в `shared`: красит сервер (`paint`), только
-краски, что есть, корпус — только у Delivery. Очки вверх-вниз и пульт в руки и обратно — смена
-одной надетой вещи на другую: делает сервер (`swap`), как игра делает капюшон
-(`ISClothingExtraAction:complete`: вещи, `sendClothing`, `syncVisuals`), и только эти четыре пары.
-Чеклист N9.
+**2c. Painting, goggles and transmitter — done.** `VFPV_Looks` in `shared`: the server paints (`paint`), only
+with paints that exist, the body — only on Delivery. Goggles up and down, and the transmitter into the hands and
+back, are a swap of one worn item for another: the server does it (`swap`), the way the game does a hood
+(`ISClothingExtraAction:complete`: items, `sendClothing`, `syncVisuals`), and only these four pairs.
+Checklist N9.
 
-**2г. Свой дрон — сделано.** Сервер пишет на дрон, чей он (`fpvPilot`, имя игрока) — при взлёте и
-посадке. Чужой дрон не летает: поиск ближайшего его пропускает, из сумки он не взлетает, сервер не
-поднимает его ни с пола (`lift`), ни из сумки (`up`). Взять его руками можно, как любую вещь, а
-летать — после перепрошивки (DVD 08.12.2026): «Перепрошить на себя» в меню дрона, 30 секунд против
-3 у подключения (`ISVFPVFlash`); сервер сам засекает время от начала (`flash`, не меньше 25 с) и
-только тогда пишет нового пилота. В одиночке — как было. Чеклист N10.
+**2d. Your own drone — done.** The server writes on the drone who owns it (`fpvPilot`, the player's name) — at
+takeoff and landing. Someone else's drone does not fly: the search for the nearest one skips it, it does not
+take off from the bag, the server lifts it neither from the floor (`lift`) nor from the bag (`up`). You can
+pick it up by hand, like any item, but fly it only after re-flashing (DVD 08.12.2026): "Re-flash to your
+transmitter" in the drone's menu, 30 seconds against 3 for connecting (`ISVFPVFlash`); the server itself times
+it from the start (`flash`, at least 25 s) and only then writes the new pilot. In single player — as before.
+Checklist N10.
 
-**2д. Что забыли — сделано.**
-- Пилот погиб в полёте — дрон падает и ложится, как при выходе клавишей (`OnPlayerDeath` →
-  `VFPVDroneJ.land()`). Раньше на сервере он пропадал. Чеклист N11.
-- Взрыв: кого ранить, решает игра сама — её бомба смотрит `IsoPlayer.getSafety`, зоны без PvP и
-  настройки сервера (проверено по байткоду `IsoTrap.drawCircleExplosion`), а владелец бомбы —
-  пилот. Наши проломы стен в чужом сейфхаусе не делаются (`SafeHouse.getSafeHouse`,
-  `playerAllowed` — как у кувалды игры). Огонь и сама бомба в сейфхаусе — как у игры. Чеклист N12.
-- Чужие дроны одеты сразу: раз в секунду клиент одевает дроны на полу в 12 клетках и в руках и на
-  спине у других игроков (`VFPVDrone.dressNear`). Чеклист N13.
-- Сервер не берёт позицию дрона дальше 300 клеток от пилота (мир вокруг игрока — 72 клетки), а
-  взрыв разрешён только рядом с ней: раньше взломанный клиент мог назвать любую точку. Чеклист N14.
-- Слоты дрона на рюкзаке только у клиента — так же, как у самой игры (`ISAttachItemHotbar:perform`
-  вешает у клиента, `complete` пустой): не дыра.
+**2e. What had been forgotten — done.**
+- If the pilot dies in flight, the drone falls and stays down, as when exiting with the key (`OnPlayerDeath` →
+  `VFPVDroneJ.land()`). Before, on a server it vanished. Checklist N11.
+- Explosion: the game itself decides whom to hurt — its bomb looks at `IsoPlayer.getSafety`, non-PvP zones and
+  server settings (checked in the bytecode of `IsoTrap.drawCircleExplosion`), and the bomb's owner is the
+  pilot. Our wall breaches are not made in someone else's safehouse (`SafeHouse.getSafeHouse`,
+  `playerAllowed` — as with the game's sledgehammer). Fire and the bomb itself in a safehouse behave as in the
+  game. Checklist N12.
+- Other players' drones are dressed at once: once a second the client dresses drones on the floor within 12
+  squares and in the hands and on the backs of other players (`VFPVDrone.dressNear`). Checklist N13.
+- The server does not accept a drone position farther than 300 squares from the pilot (the world around a player
+  is 72 squares), and an explosion is allowed only near it: before, a hacked client could name any point.
+  Checklist N14.
+- The drone's slots on the backpack exist only on the client — the same as in the game itself
+  (`ISAttachItemHotbar:perform` attaches on the client, `complete` is empty): not a hole.
 
-Не проверено без сервера: видят ли другие анимации пилота (наши действия — только у клиента) и
-пульт на ремне, пока пилот присел (снимается только у себя).
+Not checked without a server: whether others see the pilot's animations (our actions are client-only) and
+the transmitter on the belt while the pilot is crouched (it is removed only locally).
 
-Этап 2 закончен кодом и тестами. Не проверено на настоящем сервере ничего.
+Stage 2 is finished in code and tests. Nothing has been checked on a real server.
 
-### 3. Проверка на сервере
+### 3. Testing on a server
 
-- Тестовый сервер DVD (Германия, SSH): мод в `Zomboid/mods`, Viewpoint и ZombieBuddy там же,
-  список модов в конфиге сервера. Сначала один клиент с эхом (N5), потом второй игрок.
-- Две игры на одном компьютере — только без Steam (`-nosteam`) и сервер тоже без Steam;
-  тяжело (около 19 ГБ памяти), запасной вариант.
+- DVD's test server (Germany, SSH): the mod in `Zomboid/mods`, Viewpoint and ZombieBuddy there too,
+  the mod list in the server config. First one client with the echo (N5), then a second player.
+- Two games on one computer — only without Steam (`-nosteam`) and with the server without Steam too;
+  heavy (about 19 GB of memory), a fallback option.
 
-### 4. По желанию, после
+### 4. Optional, later
 
-- Столкновения дронов друг с другом.
-- Метка чужого дрона на экране очков.
-- Перехват упавшего чужого дрона (Bind), глушилки — уже в ROADMAP.
-- Разделённый экран (до 4 игроков на одном компьютере): `Drone`, `Quad`, `Radio` —
-  синглтоны, летать сможет только первый. Отдельная большая работа.
+- Drones colliding with each other.
+- A marker for someone else's drone on the goggles screen.
+- Capturing someone else's downed drone (Bind), jammers — already in the ROADMAP.
+- Split screen (up to 4 players on one computer): `Drone`, `Quad`, `Radio` are
+  singletons, only the first will be able to fly. A separate large job.
 
-## Что не нужно чинить
+## What does not need fixing
 
-- Шум винтов для зомби и стекло, разбитое пролётом, — игра передаёт сама (таблица выше).
-  Старая запись об этом в аудите снята.
+- The prop noise for zombies and glass broken by flying through — the game passes them on itself (table above).
+  The old audit entry about this has been removed.
