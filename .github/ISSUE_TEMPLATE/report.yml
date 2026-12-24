@@ -1,0 +1,34 @@
+name: Something broke, or a check from the game
+description: A bug, or "this row of the checklist works / does not work"
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What you did, what you expected, what you saw. For a check, the row number from CHECKLIST.md (for example D9).
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Mod version
+      placeholder: 0.6.494
+    validations:
+      required: true
+  - type: dropdown
+    id: mode
+    attributes:
+      label: Where
+      options: [Single player, Server, Not in the game (build, docs)]
+    validations:
+      required: true
+  - type: input
+    id: controls
+    attributes:
+      label: Keyboard or transmitter
+      placeholder: keyboard / RadioMaster ...
+  - type: textarea
+    id: log
+    attributes:
+      label: Log and other mods
+      description: The lines around the error from Zomboid/console.txt, and your other Viewpoint mods. Look through the log first, it can hold your user name.

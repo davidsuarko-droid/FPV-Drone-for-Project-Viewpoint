@@ -21,7 +21,7 @@ import java.util.List;
 import java.util.Set;
 
 /**
- * The model pack's shapes as something to fly into (DVD 08.12.2026: "fly under tables,
+ * The model pack's shapes as something to fly into (08.12.2026: "fly under tables,
  * between the bars of a railing; if you hit it, you hit it").
  *
  * Two halves. The placement is held against Viewpoint's own code on the classpath - ObjReader
@@ -167,7 +167,7 @@ public final class MeshesTest {
     private static final int FENCE = WorldRules.BLOCKED | WorldRules.HOPPABLE;
 
     /**
-     * DVD's own railing (08.12.2026): a rail at a metre on posts a metre apart, along the north
+     * The maintainer's own railing (08.12.2026): a rail at a metre on posts a metre apart, along the north
      * line of the square. As a tile it is a wall a metre high from post to post.
      */
     private static void betweenThePostsFlies() throws Exception {

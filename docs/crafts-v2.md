@@ -4,8 +4,8 @@ A supplement to `crafts.md` (build 0.5.290). The outcome of the discussion of 30
 not here stays as in `crafts.md`.
 
 Tags in square brackets:
-- [yes] — DVD's decision;
-- [proposed] — proposed in the discussion, DVD did not object; can be done, but the numbers get corrected after testing;
+- [yes] — the maintainer's decision;
+- [proposed] — proposed in the discussion, the maintainer did not object; can be done, but the numbers get corrected after testing;
 - [check] — not verified in the game code, the developer verifies it themselves before implementing.
 
 The vanilla item IDs and loot weights below are taken from the files of the installed game (B42,
@@ -167,7 +167,7 @@ repair of each part with Electrical XP. This is the first update after release.
 Also after release: part quality (bad, standard, good propellers and batteries), cartridges by level,
 removing parts from a crashed drone, GPS hover for the whoop.
 
-## 9. How DVD can check this
+## 9. How the maintainer can check this
 
 The game has to be launched with the `-debug` option. Debug mode has the "Items List" menu (give an
 item) and a skills window (set the Electrical level). The developer adds to the mod, if not there yet,

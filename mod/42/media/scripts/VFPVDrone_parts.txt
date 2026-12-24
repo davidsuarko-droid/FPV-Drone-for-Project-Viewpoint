@@ -1,5 +1,5 @@
 /*
- * FPV Drone for Project Viewpoint - the drone's parts as items of their own (DVD 28.11.2026).
+ * FPV Drone for Project Viewpoint - the drone's parts as items of their own (28.11.2026).
  * Made by the modeller (the .fbx files in items/, own geometry); this file is written by a script from the list
  * by tools - not by hand. Colours are the drone's own (its Looks menu), not the parts'.
  */

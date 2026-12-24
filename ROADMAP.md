@@ -13,7 +13,7 @@ This is where we keep getting stuck, and it has to be fixed not one symptom at a
 - [x] The radio does not move the character during flight
 - [x] The camera does not stick near the vertical, a flip completes
 - [ ] **Audit of the sign chain from channel to camera** — as a separate task, see below
-- [ ] The mode switch works (right now it does not respond)
+- [ ] The mode switch works (fixed, waits for a check in the game: CHECKLIST F6)
 
 Done when: in acro the drone flies straight with sticks centered, a 180 completes, the view does not jerk,
 the switch is visible in the OSD.
@@ -25,15 +25,15 @@ the switch is visible in the OSD.
 
 ## Next
 
-### After the 0.6 release (DVD 18.12.2026)
+### After the 0.6 release (18.12.2026)
 
 - **Keys as a picture:** a drawn keyboard with the mod's keys highlighted and labeled; reassign one in the game settings and the highlight moves. Decided: in 0.7, not for the release.
 - **Clearer radio checks:** under each line of the "Checks" page, a sentence on what it means and what to do if it is red.
-- **Don't confuse frames with drones:** frames currently blend in with finished drones, DVD gets mixed up.
+- **Don't confuse frames with drones:** frames currently blend in with finished drones and are easy to mix up.
 - **Car parts from mods** disappear when you look from the drone: the game draws them by distance to the character (docs/compat.md).
 - **Roof shape:** through compatibility with Fix Rooftop for Viewpoint (it has its own 3D roof models), read it like a model pack. We don't touch vanilla roofs, the main thing is not to fly through walls.
 - **The roof over the hospital hall** (Louisville, around 12945, 2088, level 3): from below the drone flies right through it, from above it holds. In the flight log the ceiling there is 9999, that is, there is none at all. Since 0.6.454, on every floor change a `[FPVDrone] roof ...` line is written to console.txt with what the ceiling was decided from: that is what to ask testers for, together with the location.
-- **Style of the F10 window:** DVD finds the green terminal text not the most stylish (18.12); think about another design, maybe in the spirit of magazine covers.
+- **Style of the F10 window:** the maintainer finds the green terminal text not the most stylish (18.12); think about another design, maybe in the spirit of magazine covers.
 - **Noise by place and flying style:** right now the hearing radius depends only on throttle and drone type (VFPV_OSD.lua#motorNoise). Needed: high up — quieter for the ground, inside a building — muffled outside, low at full throttle — louder. Build on how the game itself muffles sound (as with a gunshot). Check whether zombies on the ground hear a sound placed at the drone's level in the sky.
 
 
@@ -61,11 +61,11 @@ Night flying with a headlight. In multiplayer — the picture for a partner.
 
 ## Big plans
 
-Written down from DVD's words. The order within the section follows what will be needed first.
+Written down from the maintainer's words. The order within the section follows what will be needed first.
 
 ### Everything lives in the radio: controls, progression, modules
 
-Written down from DVD's words, and this decision changes what is written about modules below — read these two
+Written down from the maintainer's words, and this decision changes what is written about modules below — read these two
 sections together.
 
 **The rule everything follows from: the drone is a consumable, the radio is progress.**
@@ -75,7 +75,7 @@ built up again, and the player starts flying carefully: doesn't go into windows,
 doesn't try things. That is exactly the opposite of what the mod exists for. So everything that
 accumulates lives **in the radio**, and the drone is easy to make and lost without regrets.
 
-DVD said it straight: not entirely realistic — but it is fun to play. So that is how we
+The maintainer said it straight: not entirely realistic — but it is fun to play. So that is how we
 leave it, and there is nothing to argue about.
 
 **The radio is one window, and everything is in it.** Right-click the RadioMaster in the inventory → "Transmitter setup" →
@@ -108,7 +108,7 @@ can already fly with it. Everything else — what exactly, we decide separately 
 
 ### How to help yourself with debugging
 
-Five pieces of outside advice brought in by DVD. Sorted by what we already have: two of them are
+Five pieces of outside advice brought in by the maintainer. Sorted by what we already have: two of them are
 new and needed, two are already done, one is a regression test, which is exactly what we are
 missing right now.
 
@@ -150,7 +150,7 @@ done, lives in `Zomboid/fpv-radio.cfg` — with the hardware, not with the world
 
 ### Which classes we do first, and why not Long Range
 
-DVD's decision. Two go first: **Whoop** (quicker and simpler to build, people start with it) and **5"** (later,
+The maintainer's decision. Two go first: **Whoop** (quicker and simpler to build, people start with it) and **5"** (later,
 and it carries a Payload). The rest waits.
 
 **Long Range is on pause, and the reason is not on our side.** You can't fly far: a block away from the character
@@ -180,7 +180,7 @@ model needs changing.
 
 ### Two ways to carry a Payload
 
-DVD's decision, and it removes several limitations at once that we had been discussing for an hour. Cargo is attached
+The maintainer's decision, and it removes several limitations at once that we had been discussing for an hour. Cargo is attached
 in two different ways, and these are different mechanics, not two kinds of one:
 
 **In the Claw, under the frame.** Pincers, a latch, release in flight. Needs a combat frame with legs (85 mm) and
@@ -204,21 +204,21 @@ bang, and a NoiseTrap is a long decoy.
 
 ### Filming: the drone as a camera
 
-DVD wants to shoot video with the drone — flights, drives with friends. The game is not what records video (OBS already
+The drone should be good for shooting video: flights, drives with friends. The game is not what records video (OBS already
 does), so what is needed from us is something else: a **clean picture**. A mode where the OSD is removed completely or
 reduced to a minimum, the camera is smoothed, the rates are soft — what the hobby calls cinematic. The Cinewhoop
 as a class aims right here.
 
 ### Launching from a car
 
-Also DVD's request: to deploy the drone while sitting in a car. What is known about this: the drone's position
+Also the maintainer's request: to deploy the drone while sitting in a car. What is known about this: the drone's position
 is counted from the launch point, and the Home arrow looks at the pilot, not at the start point — so a
 car that has driven off does not break the arrow. Something else needs checking: whether Viewpoint hands over the camera when
 the character is in a vehicle, and whether our taking the mouse and muting the gamepad axes gets in the way.
 
 ### Who it is for: a mod for beginners
 
-DVD's decision, and this is the topmost frame — above the rule about realism, because it explains why
+The maintainer's decision, and this is the topmost frame — above the rule about realism, because it explains why
 that rule is the way it is.
 
 **The controls are real, the physics is real, and the presentation is for beginners.** A person should not have to dig
@@ -232,11 +232,11 @@ with real knowledge behind it.
 
 ### The drone lives in the world, the radio connects to it
 
-DVD's decision, and it changes the design, not the looks. Right now a launch creates the drone at the pilot's position.
+The maintainer's decision, and it changes the design, not the looks. Right now a launch creates the drone at the pilot's position.
 The idea is different:
 
 - The drone is an **item in the world**: it lies, stands, is left somewhere in a house. It can be carried in a pocket
-  (Whoop and 5"), and DVD wants an **on-the-back** option — the one without pincers, just so it shows
+  (Whoop and 5"), and the maintainer wants an **on-the-back** option — the one without pincers, just so it shows
   that the person goes around with a drone.
 - **The radio connects to a specific drone**: after binding, the radio waves are tied to that one, and
   it can be launched from anywhere and to anywhere.
@@ -255,10 +255,10 @@ Payload works.
 
 ### Realism: where we are honest, and where on purpose we are not
 
-DVD's decision, written down after we spent half an hour on 1993 battery chemistry and
+The maintainer's decision, written down after we spent half an hour on 1993 battery chemistry and
 got a drone that was no fun to fly. The rule is simple and removes this whole class of arguments.
 
-**The drone must fly like a modern one — and no better.** DVD's clarification, and it is important: don't
+**The drone must fly like a modern one — and no better.** The maintainer's clarification, and it is important: don't
 exaggerate beyond a modern drone, but keep the drones of our 1993 **on a level** with
 modern ones. The bar is that a person who has flown modern simulators feels no difference;
 but there is no superdrone that doesn't exist in real life here either. Our reference 5" is just that:
@@ -281,8 +281,7 @@ the flight more like the flight of a drone — accuracy wins. Two different ques
 ### Drone parts: four items and four numbers
 
 Crafting must be **in the middle**: understandable to a person who knows nothing about building FPV, and not
-insulting to one who does. DVD said straight out that they don't know much about building themselves and
-rely on us here.
+insulting to one who does.
 
 A real build is a frame, four motors, four propellers, a flight controller with a stack of
 speed controllers, a video transmitter with an antenna, a camera, a receiver and a battery. Nine positions is not
@@ -312,7 +311,7 @@ Drone parts are **separate items**, not one recipe (the list above). A drone is 
 parts are moved between drones, after a crash the surviving ones are taken off the wreck.
 
 **The main constraint that must not be broken:** building must be **quick and not tedious**.
-DVD wants to fly, not grind, and the others on the server even more so. That means:
+The maintainer wants to fly, not grind, and the others on the server even more so. That means:
 - the first drone is built in one go, from what is lying around in a garage;
 - modules are made in batches (a recipe for several at once), not one at a time;
 - Electrical level affects quality (thrust, capacity, range), but **does not put up a wall** —
@@ -344,7 +343,7 @@ scripts, two rules from whoever made it, and they must not be forgotten:
   `fpv_drone_alpha.png`.
 - **Update textures together with the FBX**: the UV layout changed, and an old texture will land on the new mesh
   in the wrong places.
-- **Propeller discs are drawn at any distance** (DVD's decision: the drone is recognized by them). I proposed
+- **Propeller discs are drawn at any distance** (the maintainer's decision: the drone is recognized by them). I proposed
   not drawing them beyond 10-15 m to save the transparency pass — not accepted, and that
   means the transparency pass is on us: for twenty drones that is twenty semi-transparent objects
   that have to be drawn after the opaque ones and without writing to the depth buffer. If the sorting still
@@ -440,7 +439,7 @@ how fast, the mod picks the tilt and throttle itself, let go and it hovers. Whil
 the character does not hear the keys (`fpvaddon/Hands.java`, intercepting `getInputMode` through Viewpoint). Next
 the gamepad: easy flight and real Angle/Acro, switched with a button.
 
-**Device choice (DVD 27.11.2026), to be done together with the gamepad.** A list of what is connected right now
+**Device choice (27.11.2026), to be done together with the gamepad.** A list of what is connected right now
 (radios, gamepads, the keyboard is always there), and a choice of what to fly with, without pulling cables: both
 a radio and a gamepad are plugged in, and today you want the gamepad. Right now `Radio.choose` picks by score on its own (radio
 above gamepad, vJoy below everyone), by hand there is only the joystick number in the settings (`forceJid`). The choice
@@ -450,7 +449,7 @@ silently switching to another.
 The common part of all three is the same: one and the same `Quad`, only the stick sources differ.
 So it is important not to tie the physics to the radio — it is already not tied, and should stay that way.
 
-**Different radios (DVD 25.11.2026: optimize for all sorts of RadioMaster).** DVD's radio is a T8L:
+**Different radios (25.11.2026: optimize for all sorts of RadioMaster).** The maintainer's radio is a T8L:
 USB `03EB:6200`, name `RADIOMASTER SIM`. Measured 30.11.2026: declares 8 axes (988..2012 µs) and 8 buttons,
 the switches arrive as axes CH5–CH8, the buttons do not arrive; sticks at rest are exactly 1500 with no noise, throttle down
 995..1000; about 255 reports per second. Its calibration comes out exactly −1/0/1: nothing to fix.
@@ -573,7 +572,7 @@ of flying through rooms.
   drone — you have to bind it. This gives a reason to have several drones and choose which one to fly.
 
 ### Where to get the truth about real drones
-DVD has not flown a real drone and cannot check "by feel", so we take numbers not out of our
+We cannot check it "by feel" against a real drone, so we take numbers not out of our
 heads but from what is known about real quadcopters: Betaflight rates and curves,
 thrust-to-weight of 3–5:1 for 5-inch quads, hover at about half stick, battery sag under current,
 3–4 minutes per pack, altitude loss in a sharp rotation, ground effect, propwash. Each such
@@ -743,7 +742,7 @@ put on a knob (done). Next in line: mount release, return home, turning on the s
 
 **Models** — at the end, and fitted to the vanilla look, not on top of it.
 
-## Drone on the backpack (DVD's decision 25.11.2026: after the flight test)
+## Drone on the backpack (the maintainer's decision 25.11.2026: after the flight test)
 
 - The game's slots: `AttachmentsProvided` on the backpack, an entry in `ISHotbarAttachDefinition`, a place in
   `AttachedLocations.getGroup("Human")`, an `attachment` point on `MaleBody`/`FemaleBody`. That is how
@@ -752,12 +751,12 @@ put on a knob (done). Next in line: mount release, return home, turning on the s
 - From the modeler: points (bone, offset, rotation) for three backpack sizes and two bodies; a carabiner in
   one mesh with the Whoop; up to 1500 triangles.
 - Not checked: third person and shadow, other players, whether the points merge with the game's points.
-- DVD: a drone doesn't fit in a pocket, which is logical. So hang it on the backpack straight from the floor and from the bag, and
+- The maintainer: a drone doesn't fit in a pocket, which is logical. So hang it on the backpack straight from the floor and from the bag, and
   take it off the backpack straight into flight, without taking it in hand.
 - First "one drone" must be confirmed: crashed, picked up, took off, no copies.
 - Then too: the modeler's propellers for the view from the goggles (`models_X/fpv/view`) instead of discs.
 
-## Charges (DVD 25.11.2026)
+## Charges (25.11.2026)
 
 All nine are the game's own items. Numbers and timers are in `Payload.java`, what it does in the world is in `VFPV_Boom.lua`.
 
@@ -783,9 +782,9 @@ Next, in order:
 Models (when the modeler is free): a digital watch taped to a Speaker; hung
 Molotov, firecracker, Pipe Bomb, smoke bomb; an alarm clock in tape; an ignition activator.
 
-## Drone damage (DVD 25.11.2026; a proposal, not done, DVD decides the order)
+## Drone damage (25.11.2026; a proposal, not done, the maintainer decides the order)
 
-DVD's thought: the drone doesn't break in one go but loses condition. Right away — only a hard hit into a wall; a window
+The maintainer's thought: the drone doesn't break in one go but loses condition. Right away — only a hard hit into a wall; a window
 does little. Handling barely suffers, wear is visible, for example as a cracked screen. The goal is
 many flights on one drone. Batteries are swapped. Condition 0–100 % or in steps — whichever plays better.
 
@@ -814,14 +813,14 @@ on landing. Order: (1) one and the same item; (2) condition and picture; (3) bat
 
 Done for now: fire nearby quickly heats the motors and battery (above 90 °C thrust drops).
 
-## Model for Drop (DVD 25.11.2026)
+## Model for Drop (25.11.2026)
 
 Right now Drop and Kamikaze fly on the same Bleatley model. The modeler has Delivery parts (legs,
 plate, claws): a second mesh from `tools/mesh.py`, claws closed with cargo and open after the drop.
 A dropped Noise Maker, Alarm Clock and Siren lie on the floor as game items; the siren is for now just a Speaker,
 its own "watch taped to a Speaker" model is on the modeler's list.
 
-## Snow and beeper (DVD 25.11.2026)
+## Snow and beeper (25.11.2026)
 
 - **Deep Snow** (3841675458): no conflict, there is a tie-in. Depth from `DeepSnowJ.groundDepth` and
   `trailMult`, the landing track through `DeepSnowTrails.pack` (only where its server Lua is present).
@@ -830,9 +829,9 @@ its own "watch taped to a Speaker" model is on the modeler's list.
 - **Beeper**: the Drop control without goggles, or a key. Right now it always beeps; by plan the Buzzer is installed
   by crafting from a digital watch, without it there is no beep. Lost Model Beacon (on its own, when lost) — later.
 
-## Binding a drone (DVD's thoughts 25.11.2026, the order is a proposal, not done yet)
+## Binding a drone (the maintainer's thoughts 25.11.2026, the order is a proposal, not done yet)
 
-DVD's thought: right-click a lying drone, Controller in the inventory, a timed action bar with connection
+The maintainer's thought: right-click a lying drone, Controller in the inventory, a timed action bar with connection
 sounds, at the end a beep that zombies don't hear. From then on only that
 Controller controls this drone. We think ahead about a server, PvP and jammers.
 
@@ -852,7 +851,7 @@ loads; not checked on a server.
 **Server.** The pilot's client computes the flight, position and tilt go to the others. The server keeps
 "number — who is in the air" and drops other people's commands for that number.
 
-**Capture** (DVD's decision 25.11.2026: allowed, but takes longer): can't be intercepted in the air. A fallen and switched-off one can
+**Capture** (the maintainer's decision 25.11.2026: allowed, but takes longer): can't be intercepted in the air. A fallen and switched-off one can
 be re-bound by hand, taking longer than your own. As in real life: the receiver has a Bind button.
 
 **Two links, as in real life.** Control (915 MHz) and VTX video (5.8 GHz, Band and Channel). A video
@@ -865,21 +864,21 @@ any switched-on receiver nearby, like from a GSM phone: a quiet crackle. Play th
 `addSound` — zombies won't hear it. To an enemy pilot it is a sign that a drone is close.
 
 **Where to carry it.** Whoop — pocket, bag, backpack. 5" — hand, outside of a backpack, floor; not into a bag.
-DVD: a 5" is not heavy, one hand is enough (the `HEAVY_ITEM` tag does not fit). The bag ban is our own,
+The maintainer: a 5" is not heavy, one hand is enough (the `HEAVY_ITEM` tag does not fit). The bag ban is our own,
 together with step (1). The backpack slot is separate and already exists: one each for Bleatley, Tablas and PillBody,
 right-click the drone in the inventory or in the floor window → "Attach". No backpack — the menu says so.
 
-**Where it takes off from** (DVD): Whoop — from the palm, 5" — from the floor. Holding it in hand and taking off — first puts it down.
-A refinement for later, not urgent (DVD 27.11.2026): a Whoop is taken into the hand, the goggles are lowered, and it
-takes off straight from the palm. Needed: a palm point from a Blender pose (the Blender session makes holding poses)
+**Where it takes off from**: Whoop — from the palm, 5" — from the floor. Holding it in hand and taking off — first puts it down.
+A refinement for later, not urgent (27.11.2026): a Whoop is taken into the hand, the goggles are lowered, and it
+takes off straight from the palm. Needed: a palm point from a Blender pose (the modeler makes holding poses)
 and the palm as a temporary support until throttle is given. Right now the drone starts from the floor at your feet, 30 cm.
 Decided 27.11: Whoop — from the palm, hovers in front of the face; 5" — the character puts it on the ground; for the first
 seconds the drone holds level and altitude on its own until the pilot takes the throttle; no takeoff without goggles and radio.
-Animations of releasing from the palm and "put on the floor" go to the Blender session, after its current queue.
-Balance to discuss with DVD: batteries in the radio (drain slowly, without them there is no link); goggles
+Animations of releasing from the palm and "put on the floor" go to the modeler, after the current queue.
+Balance to discuss with the maintainer: batteries in the radio (drain slowly, without them there is no link); goggles
 need no charge.
 
-## DVD's ideas 05.12.2026 (not done yet, DVD decides the order)
+## The maintainer's ideas 05.12.2026 (not done yet, the maintainer decides the order)
 
 - **A handier battery swap.** Right now it is right-click "Remove Battery" and separately "Insert Battery". It would be nice to be
   faster: for example, a single "Swap Battery" with the fullest suitable battery from the inventory.
@@ -891,9 +890,9 @@ need no charge.
   in hand has no model with cargo. A model from the modeler is needed (claws clamped, charge inside), like
   VFPVBleatleyKamikaze for the 5".
 
-## Release: what before, what after (DVD 05.12.2026)
+## Release: what before, what after (05.12.2026)
 
-**Decided by DVD 05.12.** Drone breaking from hits — a sandbox option (breaks by default).
+**Decided by 05.12.** Drone breaking from hits — a sandbox option (breaks by default).
 Boards and the 7" motor — remove from loot, keep in the code. Settings — F10 and a button in the game settings
 that opens the same window. The DEBUG section — hidden behind a setting, absent by default.
 
@@ -901,17 +900,17 @@ that opens the same window. The DEBUG section — hidden behind a setting, absen
 - A first-steps window at the first drone, radio or goggles (X, WASD/Space/Ctrl, right-click to connect, F10).
 - A hint that the 5" breaks glass and the Tinywhoop doesn't (into the drone descriptions).
 - CHECKLIST bugs: R12 the F10 wizard goes wrong on some radios (RadioMaster first of all, Xbox
-  not yet). D9 works, C14 is rare and not for the release, DVD left the Payload switch as it is:
+  not yet). D9 works, C14 is rare and not for the release, the maintainer left the Payload switch as it is:
   SC in position 1 makes it live, in 3 safe (all 06.12).
 - The "Young Technician" magazine cover (currently "FPV PRO 5-INCH"), model and icon of the long-range
   antenna, readability of part icons — to the modeler.
 - The decisions above: sandbox option for breaking, boards and 7" motor out of loot, settings button in the game menu,
   DEBUG behind a setting.
-- Charging batteries with a car battery charger is not checked (DVD 05.12): Viewpoint does not draw the device standing
+- Charging batteries with a car battery charger is not checked (05.12): Viewpoint does not draw the device standing
   on the floor — that is on their side; "right-click fix for Viewpoint" is a separate mod. Check
   that charging works, and say in the description that it may not be visible on the floor.
 
-**DVD's ideas 06.12 — think through.**
+**The maintainer's ideas 06.12 — think through.**
 - Player reports: collect something during flights so a player can copy and send it,
   later straight to Discord. Not only crashes, but for improvement. Tied to flight recording
   (`fpv-flight.csv`) — decide together with `record.default`.
@@ -925,19 +924,16 @@ that opens the same window. The DEBUG section — hidden behind a setting, absen
   radio hardware. The world behind your back on Viewpoint's default settings.
 - README and mod description: remove what is untrue (F9 for arm, "50 % throttle"), personal paths in TESTING.
 - First release version, license and notices in the files.
-- Workshop description (on-screen cheat sheet, pictures, Discord link) — when DVD says so.
+- Workshop description (on-screen cheat sheet, pictures, Discord link) — when the maintainer says so.
 
 **After release.**
-- Multiplayer (single player first, DVD 27.11): whether others see the drone, crafting and explosions on a server.
+- Multiplayer (single player first, 27.11): whether others see the drone, crafting and explosions on a server.
 - Physics matched to Uncrashed: 5" thrust, propwash, ground effect.
 - Part wear 0–100, crooked builds, boards and the 7" motor put to use.
 - Bigger Lifter propellers; the drone drifts in the hand while walking; goggles without animation; wall-sized windows.
 - Right-click aim with Advanced Movement — their patch, not ours.
 
-**Before opening the repository (does not affect players).** Dead code, Calibrate on Swing,
-`tools/LouisvilleJump`, other people's pictures and shaders in docs, ROADMAP written from DVD's point of view, the email address in commits.
-
-## For the Workshop (DVD 27.11.2026)
+## For the Workshop (27.11.2026)
 
 **Order.** First a working single-player version goes to the Workshop, then multiplayer.
 
@@ -956,10 +952,10 @@ that opens the same window. The DEBUG section — hidden behind a setting, absen
 - Walking the character while holding the radio is a feature of the radio, kept. From the keyboard the character
   stands still (2aaf336).
 
-**From DVD's check 27.11 (evening).**
+**From the maintainer's check 27.11 (evening).**
 - ~~3D dropped~~ — removed from the settings page, the code stayed (`allow3D=true` in the settings file brings it back).
   The main modes are Angle and Acro (dd2ca74).
-- ~~Softer 5"~~ — rates 640/640/560, centre 150 (4b61c8d), then rates the way DVD flies (8df6089).
+- ~~Softer 5"~~ — rates 640/640/560, centre 150 (4b61c8d), then rates the way the maintainer flies (8df6089).
 - ~~Lifter: its own model~~ — Delivery 7" (46aeae0); ~~windows by mass~~ (4b61c8d); ~~Tinywhoop 1S~~ (bd3df3d).
   **Open, not found in commits:** bigger propellers on the Lifter.
 - ~~A lying drone as an item~~ — right-click "Fly …", from the floor it flies with its own build and sound (33c62a0, 0d06577).
@@ -975,7 +971,7 @@ that opens the same window. The DEBUG section — hidden behind a setting, absen
 - ~~Charges from the player's game, not from the mod~~ — `Vanilla.java`, Molotov too (46aeae0, c57c6e1).
 - ~~Quick takeoff from the backpack~~ — X: throw, goggles, radio, camera (d5e2d5d, 6240fb5).
 
-**From DVD's check 04.12.**
+**From the maintainer's check 04.12.**
 - ~~The world did not load (MakeVFPVAntenna item not found)~~ — "/*" in the header of parts.txt (d74c00c).
 - ~~528 errors in the log~~ — percent signs in translations (6850c61). ~~Link 25 % next to the character~~ — the edge
   of the world by the game's squares (6850c61).
@@ -998,7 +994,7 @@ that opens the same window. The DEBUG section — hidden behind a setting, absen
 - **Open:** where the player learns the recipes from: the 5" motor is "Take the Motor Out of a Hair Dryer" from the
   "Young Technician" magazine, vanilla dismantling of a hair dryer gives only scrap.
 
-**Physics, compared with Uncrashed (DVD 27.11, later — not now).** As of 02.12 nothing was touched
+**Physics, compared with Uncrashed (27.11, later — not now).** As of 02.12 nothing was touched
 except the wind.
 - Thrust is weak: the 5" currently has `twr=4`, a real freestyle one has 8–10. Hence the "sluggishness". High
   speed is not needed — raise thrust, and hold back horizontal acceleration with drag.
@@ -1008,27 +1004,18 @@ except the wind.
 - ~~Wind from the game~~: direction and strength come from the game's weather, and have from the start.
 - Crooked builds — no need. Parts with a 0–100 % condition (bent props and the like) — after release.
 
-**Still missing before release (DVD 27.11).**
+**Still missing before release (27.11).**
 - ~~No crafts at all~~ — there since 0.5.290 (28.11): assembling and dismantling drones, parts, batteries,
   station, radio and goggles from vanilla things; the "Tiny Copters You Can Build" magazine, "Research" on someone else's drone,
   by themselves at Electrical 6; loot in electronics stores, toy stores, garages (CHECKLIST D14–D18).
-  Recipe numbers and loot weights are a first estimate, until DVD plays.
+  Recipe numbers and loot weights are a first estimate, until the maintainer plays.
   Version 2 (30.11, docs/crafts-v2.md): three magazines and Electrical tiers, motors from a hair dryer, frames from
   pill bottles and bleach, wear and repair with scrap, craft kits on the bench (CHECKLIST D14–D20, T11).
   The magazines got their own floor model, covers and icons from the modeler (30.11, CHECKLIST D21);
   the long-range antenna still uses the model and icon of the ordinary antenna.
-- Polishing the keyboard from DVD's tests.
+- Polishing the keyboard from the maintainer's tests.
 
-## A player tester (DVD's idea 27.11.2026, for later)
-
-A separate session plays like a human: screen, mouse and keyboard through computer-use, does not read the code.
-It gets a one-page memo (launch, keys, what to try, "do weird things") and sends
-the main session a short report: did, expected, saw, the tail of `console.txt`, a screenshot. Run it
-when DVD is not at the computer. Only DVD checks flight by feel. Going through the logs and the black box
-after DVD's play is done by the main session. The first attempt (an autotest that studied the repository) was stopped by
-DVD: too much context.
-
-## Drawing on the drone with a marker (DVD's idea 28.11.2026)
+## Drawing on the drone with a marker (the maintainer's idea 28.11.2026)
 
 Right-click the drone → "Draw on the drone", if the character has something to draw with: the game's markers (MarkerBlack/Blue/Green/Red —
 a thick line), pens (Pen, BluePen, GreenPen, RedPen — thin), a pencil (grey), PenMultiColor and crayons
@@ -1038,11 +1025,11 @@ you have something to draw with. Strokes are stored in the drone item (as a shor
 Where it is visible: in flight from outside — Java draws the strokes into a texture and puts it on the decal spot (the 5" has
 parts/Bleatley_decal_top and _front). On the floor, in hand and on the backpack these are game models, you can't put your own picture there —
 there will be no drawing there (it can be shown in the tooltip). Tablas, PillBody and Delivery 7" need
-the same kind of decal spots from the 3D session. In multiplayer the strokes travel with the drone.
+the same kind of decal spots from the modeler. In multiplayer the strokes travel with the drone.
 
 Order: after the appearance menu (propeller and motor colors).
 
-## Derelict buildings with holes for drones (DVD's decision 28.11.2026, after loot and crafting)
+## Derelict buildings with holes for drones (the maintainer's decision 28.11.2026, after loot and crafting)
 
 Our own building "stories" in B42 (like the game's: a ruined house, barricades) at world generation: some derelict buildings
 get a breach in the roof or a floor, a collapsed staircase, broken upper windows, an open attic hatch.
@@ -1065,4 +1052,4 @@ update will no longer be necessary. The consent in Viewpoint stays: it must not 
 - Check in game: whether `VFPVDroneJ` is visible in Lua, the radio (GLFW) and the lens from the addon loader, `-Hot`,
   a clean profile without old consents.
 - Until then: two jars. Signing the jar (`.zbs`) lets the player "trust the author" once, and ZombieBuddy
-  no longer asks; DVD makes and keeps the key.
+  no longer asks; the maintainer makes and keeps the key.

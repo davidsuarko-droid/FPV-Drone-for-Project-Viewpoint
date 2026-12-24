@@ -24,7 +24,7 @@ import java.util.Map;
 import java.util.stream.Stream;
 
 /**
- * The mod's classes, swapped into the game while it runs (DVD 27.11.2026: no more closing the
+ * The mod's classes, swapped into the game while it runs (27.11.2026: no more closing the
  * game for every change). The game is started with a debug port open on this machine only
  * (ProjectZomboid64.json, -agentlib:jdwp ... address=127.0.0.1:5005); this attaches to it and
  * hands the JVM the new class files. Everything the drone holds stays as it was - only the code

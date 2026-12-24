@@ -9,7 +9,7 @@
 -- SPDX-License-Identifier: GPL-3.0-or-later
 -- With the linking exception in LICENSE-EXCEPTION.md (GPL section 7).
 
---[[ FPV Drone: what the crafts in VFPVDrone_recipes.txt do besides swapping items (DVD 28.11.2026).
+--[[ FPV Drone: what the crafts in VFPVDrone_recipes.txt do besides swapping items (28.11.2026).
 
      The game calls these by name when a recipe is done, with the recipe's data and the crafter.
      A drone put together has no pack yet; one taken apart hands its pack (with what was left in
@@ -51,7 +51,7 @@ function VFPVCraft.dismantled(data, character)
     end
 end
 
--- ---------------------------------------------------------------- wear and repair (DVD 30.11.2026)
+-- ---------------------------------------------------------------- wear and repair (30.11.2026)
 
 --- What a flight wore off (Drone.takeWear, points of 100), off the drone's condition. Maintenance
 --- makes it slower, as it does for a weapon: half at level 10. The fractions are kept for next time.
@@ -156,7 +156,7 @@ end
 -- ---------------------------------------------------------------- the bench: a kit for each drone
 
 --- Everything one drone is made of, from the game's own things up, with the tools and the magazine
---- that teaches it (DVD 30.11.2026: to try the crafts without looking for it all). The level of
+--- that teaches it (30.11.2026: to try the crafts without looking for it all). The level of
 --- Electricity is the debug skills window's business.
 VFPVCraft.KITS = {
     Tablas = { "Pills", "Wire", "DuctTape", "Pager", "ElectricWire", "ElectricWire", "PenLight", "ElectronicsScrap",

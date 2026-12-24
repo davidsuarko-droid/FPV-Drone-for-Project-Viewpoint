@@ -21,7 +21,7 @@ package fpv;
  * the dark and it is black, then lifts. Looking into a light, the rest of the frame goes milky.
  *
  * The picture underneath is whatever the player's own shaders made of the world, and that look
- * is theirs (DVD 08.12.2026: "so the look does not change much"). So the camera never settles
+ * is theirs (08.12.2026: "so the look does not change much"). So the camera never settles
  * anywhere of its own: once it has caught up the gain is 1 and the picture is exactly as it was.
  * Only the catching up shows - brighter than it should be for a moment after the light grew,
  * darker after it fell.

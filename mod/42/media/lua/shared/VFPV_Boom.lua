@@ -12,7 +12,7 @@
     damage, the noise and what it does to a crowd are exactly what the game says they are. The two
     things the game's does not do are done here: holes in walls, and Viewpoint's picture of it.
 
-    On a server (DVD 07.12.2026: explosions for everyone, not for the pilot alone) it comes in two:
+    On a server (07.12.2026: explosions for everyone, not for the pilot alone) it comes in two:
     what it does to the world (VFPVBoom.world) is the server's - a client's trap is a picture that
     hurts nobody, its holes would be put back - and what it looks and sounds like (VFPVBoom.show)
     is every client's near it. In a game of one both happen here. Shared for that: the server
@@ -61,7 +61,7 @@ end
 --- Holes. A corner piece is two walls in one object and goes as one.
 --- ponytail: what hangs on a wall stays hanging; the sledgehammer's way of taking it down is
 --- ISDestroyStuffAction.complete, when somebody minds.
---- Not in somebody else's safehouse (a server's, DVD 07.12.2026: no blowing up other players'
+--- Not in somebody else's safehouse (a server's, 07.12.2026: no blowing up other players'
 --- bases): the walls, doors and glass of a safehouse are opened only for those it lets in, the
 --- same test the game's sledgehammer makes. The game's own blast and fire are as the game has
 --- them; who gets hurt it decides itself (Safety, non-PvP zones), as the pilot set it off.

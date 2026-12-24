@@ -41,7 +41,7 @@ public final class Quad {
     public double twr = 4.0;            // max static thrust / weight at a full pack
     // Rates the way a flight controller states them, in any of Betaflight's four kinds: see
     // Rates. The drone flies the pilot's profile in use; a Quad made on its own (the tests) gets
-    // the standard one, which is what DVD flies: actual, 180 round the centre, 700 at full stick.
+    // the standard one, which is what the maintainer flies: actual, 180 round the centre, 700 at full stick.
     public Rates.Profile rates = Rates.Profile.standard();
     public double tauRate = 0.018;      // s, how fast the loop reaches the asked rate
     public double maxAngAcc = 180.0;    // rad/s^2, motor authority ceiling
@@ -65,7 +65,7 @@ public final class Quad {
     /** Room up to the ceiling from the centre, metres; Drone keeps it fed. Infinite outdoors. */
     public double overhead = Double.POSITIVE_INFINITY;
 
-    // ---- the air the quad has thrown down (DVD 08.12.2026: "the drone cuts the air and makes
+    // ---- the air the quad has thrown down (08.12.2026: "the drone cuts the air and makes
     // a kind of line, and we can also fly into our own air"). Puffs of moving air left
     // behind along the way: each sinks, drifts with the wind, spreads and slows, and a quad
     // flying back through one loses lift and is shaken.
@@ -118,14 +118,14 @@ public final class Quad {
      * further, above one it scrubs off sooner.
      */
     public double dragScale = 1.0;
-    public double maxLean = 70.0;       // deg, angle mode (DVD 08.12.2026: 55 leaned too little)
+    public double maxLean = 70.0;       // deg, angle mode (08.12.2026: 55 leaned too little)
     public double angleP = 7.0;         // 1/s, angle error to rate
     public double hoverVolts = 14.8;    // nominal pack voltage the thrust figure is rated at
 
     // ---- battery (4S 2200 mAh)
     public int cells = 4;
     // A 4S 2200, not the 1300 a freestyle five inch races on: about seven minutes rather than four
-    // (DVD 08.12.2026: "stronger batteries, they run down fast"). ponytail: the 80 g it weighs
+    // (08.12.2026: "stronger batteries, they run down fast"). ponytail: the 80 g it weighs
     // over a 1300 is not in `mass` - the drone flies as it did, only longer.
     public double capacityMah = 2200;
     public double maxAmps = 85;         // at full throttle, fresh pack
@@ -273,7 +273,7 @@ public final class Quad {
      * The flight controller makes up for the sag, as Betaflight's sag compensation does: a stick
      * gives what it gave on a full pack for as long as the pack has it to give. So the hover
      * stays where it was through the flight and the thrust holds to about three volts a cell,
-     * then goes - instead of the drone going soft from the first minute (DVD 27.11.2026, from
+     * then goes - instead of the drone going soft from the first minute (27.11.2026, from
      * a simulator and from a real three inch). What a tired pack loses is the top of the
      * stick, the punch, which is what a real one loses.
      */
@@ -459,7 +459,7 @@ public final class Quad {
      *
      * It falls flat, the way a thing tipped on an edge does: slow to start, quickest as it lands.
      * It used to swing level at one even rate and stop dead, which in the goggles was the camera
-     * being straightened by a hand (DVD 09.12.2026: "it should sort of fall").
+     * being straightened by a hand (09.12.2026: "it should sort of fall").
      */
     private double tipping;
     private double kickDeg = 140;            // how hard the corner of a missed beat drops                  // radians a second it is falling over at
@@ -691,7 +691,7 @@ public final class Quad {
             double risk = (wet - 0.55) / 0.45;
             misfire = Math.max(0, misfire - dt);
             // Soaked through it misses a beat about every second and drops the corner hard - the
-            // realistic setting, and DVD likes it (09.12.2026). The server's mild one misses every
+            // realistic setting, and the maintainer likes it (09.12.2026). The server's mild one misses every
             // two or three seconds, shorter and softer; off is never.
             boolean hard = misfires >= 1;
             if (misfire <= 0 && armed && misfires > 0 && noise.nextDouble() < risk * dt * (hard ? 1.5 : 0.6)) {
@@ -796,7 +796,7 @@ public final class Quad {
         // It goes with the thrust, so with the weight held up: rotorDrag is the 5"'s, and a lighter
         // quad has as much less of it as it is lighter. Taken as one number for every size, a 30 g
         // Tinywhoop met the 650 g quad's rotor drag and crawled - 6 km/h on the keys at a 30
-        // degree lean (DVD 27.11.2026, the black box).
+        // degree lean (27.11.2026, the black box).
         double load = thrustNow / Math.max(1e-6, mass * G);
         double inPlane = rotorDrag * dragScale * load * mass / ROTOR_DRAG_MASS;
         fbx += -inPlane * vbx;

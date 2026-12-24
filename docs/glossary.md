@@ -1,7 +1,7 @@
 # Glossary
 
-**Rule (DVD's decision).** All game terms are written only in English and only in the form
-they are written here. Everything in the repository is written in English (DVD's decision, 24.12.2026);
+**Rule (the maintainer's decision).** All game terms are written only in English and only in the form
+they are written here. Everything in the repository is written in English (the maintainer's decision, 24.12.2026);
 Russian stays only in the mod's own Russian translation (`mod/42/media/lua/shared/Translate/RU`) and
 in the Workshop description. If a new term appears, we add it here first, and only then use it in
 code, texts and messages. We do not use synonyms or Russian variants.
@@ -35,7 +35,7 @@ describes a build to the physics knows no names — so it will never have to be 
 
 ## Model names
 
-DVD's decision, 2026-11-25. We write them only like this, in Latin letters and without translations: in Blender, in files, in code and in texts.
+The maintainer's decision, 2026-11-25. We write them only like this, in Latin letters and without translations: in Blender, in files, in code and in texts.
 
 | term | what it is | status |
 |---|---|---|

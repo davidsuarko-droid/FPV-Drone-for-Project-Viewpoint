@@ -45,7 +45,7 @@ it gives.
 | Binding conflicts | PARTIAL | `Diag.checks()` | visible in the checks (`SAME_CHANNEL`), but a conflict can still be assigned |
 | Press/Release/Hold/Toggle | MISSING | — | a button is read only as a level; `Drone` computes the edge (`armSwitchWas`, `toggleWasOn`) |
 | Three-position switch | PARTIAL | `Radio.switchPos()` | as a channel, three real detents; as a button, two positions (see §5) |
-| Flight mode from a switch | **fixed** | `Radio.modePos()` | was broken: read only from a channel, but a switch can also arrive as a button (EdgeTX: above CH8 in the mixer; on DVD's T8L all switches are axes CH5–CH8) → `chMode = -1` → `switchPos` returned the middle → acro forever. This is the “mode switch does not respond” from ROADMAP |
+| Flight mode from a switch | **fixed** | `Radio.modePos()` | was broken: read only from a channel, but a switch can also arrive as a button (EdgeTX: above CH8 in the mixer; on the maintainer's T8L all switches are axes CH5–CH8) → `chMode = -1` → `switchPos` returned the middle → acro forever. This is the “mode switch does not respond” from ROADMAP |
 | ARM/DISARM | IMPLEMENTED | `Drone.arm()`, `armOnThrottleDown()`, `setArmed()` | arm by throttle down for 400 ms, switch on the edge, no arming with raised throttle, 3D counts “down” from the centre |
 | Reason for refusal | PARTIAL → **present** | `Drone.blockReason()` | one line, in the order of the frame's checks; silence before |
 | Acro/Angle/3D modes | IMPLEMENTED | `Drone.modeSwitch()`, `Quad.angleMode/mode3D` | no Horizon, no separate Crash/Recovery state (there is a `crashed` flag) |
@@ -83,7 +83,7 @@ calculation. Measured: climbing at +20.6 m/s, half a second after disarm -29 m/s
 correctly by accident: there a zero stick means no thrust anyway. Now `!armed` is a separate branch:
 `asked = 0`, `thr = 0`, a single check cures both thrust and current. Held by
 `InputTest.disarmStopsTheMotorsInEveryMode`; verified that without the fix it fails on current in
-3D. The physics session found it by measurement; the bug lived in our part.
+3D. It was found by measurement; the bug lived in the controller part.
 
 1. **Mode from a button did not work**: `Drone.sticks()` read `switchPos(chMode)`, and with a
    button switch `chMode = -1`. Added `Radio.modePos()`: button → two positions (angle/acro),

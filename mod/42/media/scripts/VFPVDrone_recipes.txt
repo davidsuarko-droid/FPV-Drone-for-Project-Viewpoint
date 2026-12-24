@@ -1,4 +1,4 @@
-/* FPV Drone: the crafts, version 2 (DVD 30.11.2026, docs/crafts.md and its v2 notes).
+/* FPV Drone: the crafts, version 2 (30.11.2026, docs/crafts.md and its v2 notes).
  *
  * A drone is put together from its parts: a frame, four motors, a camera, an antenna, and the
  * flight controller, video transmitter and receiver as electronics scrap and wire. It comes out
@@ -291,7 +291,7 @@ module Base
         }
     }
 
-    /* A hair dryer's motor (DVD 30.11.2026: the main source). Two of them make a 5"'s four. */
+    /* A hair dryer's motor (30.11.2026: the main source). Two of them make a 5"'s four. */
     craftRecipe DismantleForVFPVMotor
     {
         timedAction = DismantleElectrical,
@@ -413,7 +413,7 @@ module Base
         }
     }
 
-    /* The body is a plastic lunchbox (DVD 05.12.2026). It has to be emptied first, so nothing inside is lost. */
+    /* The body is a plastic lunchbox (05.12.2026). It has to be emptied first, so nothing inside is lost. */
     craftRecipe MakeVFPVFrameDelivery7
     {
         timedAction = Making,

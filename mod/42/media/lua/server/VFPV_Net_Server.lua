@@ -10,7 +10,7 @@
 -- With the linking exception in LICENSE-EXCEPTION.md (GPL section 7).
 
 --[[
-    Passing drone positions between players (DVD 07.12.2026: ten drones up at once, in
+    Passing drone positions between players (07.12.2026: ten drones up at once, in
     different places, and nobody loaded with what is far from them).
 
     The server does not simulate anything here - the drone is flown on its owner's machine - it

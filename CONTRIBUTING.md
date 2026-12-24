@@ -64,11 +64,13 @@ If the code and it diverge, that is a finding, and either of the two may be the 
 .\build.ps1 -Install   # the same and install into Zomboid\mods
 ```
 
-The build finds the game, Viewpoint and ZombieBuddy by itself. Installation works on an "all or
+You need the game with Viewpoint and ZombieBuddy installed, a JDK 21 or newer (`JAVA_HOME`, `PATH` or
+Program Files) and, for the last checks, Python 3. The build finds the game and the mods by itself. Installation works on an "all or
 nothing" basis: if the game holds even one file open, nothing is written — a half-done
 install (new Lua with an old jar) produces thousands of errors a minute.
 
-There are three sets of checks, and they are free — run them, not the game:
+There are eleven sets of checks in `test/fpv`, and they are free — run them, not the game. The three you will meet
+first:
 
 - `QuadTest` — the flight model: where it hovers, how it rotates, how the pack sags, how the motors heat up.
 - `WorldRulesTest` — what is passable: window sill, rail, fence, table, tabletop, glass.
@@ -76,8 +78,27 @@ There are three sets of checks, and they are free — run them, not the game:
   telemetry fields in Java matches the names in Lua. The telemetry string is positional, so a
   moved field silently shifts everything after it.
 
+The build stamps its version into five tracked files. Do not commit them, or every pull request will conflict
+with every other; put them back before you commit:
+
+```
+git checkout -- mod/42/mod.info mod/42/media/viewpoint/addons/fpv-drone/addon.properties "mod/*.jar"
+```
+
+and leave out of `src/fpv/Main.java` the `VERSION` and `BUILD` lines (if you changed nothing else there,
+`git checkout -- src/fpv/Main.java`). The maintainer rebuilds the jars after merging.
+
 `tools/MakeOsdPreview.java` draws the pilot's screen into a PNG without the game — a layout edit is visible in
 a second rather than after a restart.
+
+## Who decides, and how to report a check
+
+**The maintainer** ([davidsuarko-droid](https://github.com/davidsuarko-droid)) started the mod, decides what goes into it and flies every build. The notes in the
+code and the documents that say "the maintainer" or carry only a date are their decisions and reports from the game.
+
+The ✅ in [CHECKLIST.md](CHECKLIST.md) is set only by the maintainer. Your check still helps, most of all on the rows marked
+❔ and 🔧: open an [issue](../../issues) with the row number, the mod version (F10 shows it), single player or server,
+and what you saw. "D9 works on 0.6.494, single player" is a complete report.
 
 ## If you are editing the mod
 

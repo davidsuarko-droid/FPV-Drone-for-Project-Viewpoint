@@ -21,7 +21,7 @@
 VFPVDrone = VFPVDrone or {}
 
 local TYPE = "Base.VFPVBleatley"        -- what the bench's own is made as
---- Every drone there is to fly, and the bench's build it flies as (DVD 27.11.2026: a Tablas put
+--- Every drone there is to fly, and the bench's build it flies as (27.11.2026: a Tablas put
 --- down was not a drone at all - nothing could fly it, pick it for flying, or sweep it away).
 local KINDS = { ["Base.VFPVBleatley"] = "UI_VFPV_BuildStock", ["Base.VFPVTablas"] = "UI_VFPV_BuildWhoop",
                 ["Base.VFPVPillBody"] = "UI_VFPV_BuildWhoop", ["Base.VFPVDelivery7"] = "UI_VFPV_BuildHeavy" }
@@ -30,8 +30,8 @@ local FRAMES = { ["Base.VFPVBleatley"] = "bleatley", ["Base.VFPVTablas"] = "tabl
                  ["Base.VFPVPillBody"] = "pillbody", ["Base.VFPVDelivery7"] = "delivery7" }
 local function ours(item) return item and item.getFullType and KINDS[item:getFullType()] ~= nil end
 --- Someone else's drone, on a server: the pilot it last flew for is not this one (VFPV_Thing_Server
---- writes it down). Not flown, nor connected to (DVD 07.12.2026: players must not get each other's
---- drones by accident), until re-flashed, which takes long (ISVFPVFlash, DVD 08.12.2026). It can
+--- writes it down). Not flown, nor connected to (07.12.2026: players must not get each other's
+--- drones by accident), until re-flashed, which takes long (ISVFPVFlash, 08.12.2026). It can
 --- be picked up like any thing. In single player every drone is the player's.
 local function othersOn(item)
     if not isClient() then return false end
@@ -144,7 +144,7 @@ local function remember()
 end
 
 --- Named for what hangs under it: 5" drone with a Molotov cocktail, and plain again without
---- (DVD 27.11.2026). The grammar is in UI.json, the game's own names would not decline in Russian.
+--- (27.11.2026). The grammar is in UI.json, the game's own names would not decline in Russian.
 function VFPVDrone.rename(item, kind)
     if not item or not item.setName then return end
     local short = string.gsub(item:getFullType(), "^Base%.", "")
@@ -182,7 +182,7 @@ local function putDown(at)
     -- How full it came back, for the bag to show and for the pack when it comes off.
     if VFPVDroneJ.packSoc then item:getModData().fpvSoc = VFPVDroneJ.packSoc() end
     item:getModData().fpvPackDirty = nil
-    -- What the flight wore off it (DVD 30.11.2026): minutes in the air and crashes.
+    -- What the flight wore off it (30.11.2026): minutes in the air and crashes.
     if VFPVCraft and VFPVDroneJ.wear then VFPVCraft.wear(item, getPlayer(), VFPVDroneJ.wear()) end
     if VFPVPack then VFPVPack.describe(item) end
     if isClient() then
@@ -285,7 +285,7 @@ end
 VFPVDrone.want = nil
 
 --- The drone the pilot has: the one in the hands, else the one connected to, else the one flown
---- last, else the first. In the hand is the one meant: that is what holding it is for (DVD 04.12.2026).
+--- last, else the first. In the hand is the one meant: that is what holding it is for (04.12.2026).
 function VFPVDrone.mine(p)
     local first, last, hand, picked
     for kind in pairs(KINDS) do
@@ -308,7 +308,7 @@ end
 --- five inch builds are left as they are, and only a change of kind puts a build on.
 VFPVDrone.flownAs = "UI_VFPV_BuildStock"
 
---- The camera's tilt and lens, kept for each kind of drone (DVD 04.12.2026: set 35 on a 5" once
+--- The camera's tilt and lens, kept for each kind of drone (04.12.2026: set 35 on a 5" once
 --- and every 5" after has it, a Tinywhoop its own, a Delivery 7" its own). In the player's mod
 --- data as "tilt,fov", so a drone lost or taken apart takes none of it with it.
 local function camNow()
@@ -362,7 +362,7 @@ local function hangFrom(item)
     end
 end
 
---- Without a pack it does not go up, and says why; nor broken (DVD 30.11.2026: repair it first).
+--- Without a pack it does not go up, and says why; nor broken (30.11.2026: repair it first).
 local function noPack(p, item)
     if item.getCondition and item.getConditionMax and item:getCondition() <= 0 and item:getConditionMax() > 0 then
         pcall(function() p:setHaloNote(getText("UI_VFPV_Broken"), 255, 200, 120, 300) end)
@@ -387,7 +387,7 @@ end
 --- switch can send it up without asking the item again, so Java is told now.
 --- The models for what is on it: a 5" with a charge shows one on the floor and in the hand.
 --- The models a drone shows for what is on it and what is not: without its pack the strap or
---- tape is empty (DVD 28.11.2026), with a charge taped on a 5" shows it. Model names in the
+--- tape is empty (28.11.2026), with a charge taped on a 5" shows it. Model names in the
 --- item scripts are these with Parked (floor) or Held (hand) after them.
 local LOOKS = {
     ["Base.VFPVBleatley"] = { plain = "VFPVBleatley", charged = "VFPVBleatleyKamikaze", bare = "VFPVBleatleyBare" },
@@ -407,7 +407,7 @@ end
 
 --- The colours from the Looks menu as a model name's tail (tools/looks.py made the models):
 --- "" for the factory look, else _p<propellers>_m<motors>; one left at factory is black or grey.
---- A Delivery in another lunchbox has _b<body> first (DVD 06.12.2026, tools/looks.py).
+--- A Delivery in another lunchbox has _b<body> first (06.12.2026, tools/looks.py).
 function VFPVDrone.colorTail(item)
     local md = item and item:getModData()
     if not md then return "" end
@@ -426,7 +426,7 @@ function VFPVDrone.dress(item)
     end)
     -- A model already in the hands or on the back is built once and kept: the game itself asks
     -- for it again after changing one (FishingManager does it for a bent rod). Without this a
-    -- charge taped on showed only after the drone was put away and taken out (DVD 05.12.2026).
+    -- charge taped on showed only after the drone was put away and taken out (05.12.2026).
     pcall(function()
         local p = getPlayer()
         if not p then return end
@@ -435,7 +435,7 @@ function VFPVDrone.dress(item)
     end)
     -- One lying on the floor is drawn once into the square's picture and kept (B42's render
     -- chunks): the square is told it changed, as the game does for what it moves. Without this
-    -- a colour or a charge put on a drone on the floor did not show (DVD 06.12.2026).
+    -- a colour or a charge put on a drone on the floor did not show (06.12.2026).
     pcall(function()
         local w = item.getWorldItem and item:getWorldItem()
         if w then w:invalidateRenderChunkLevel(FBORenderChunk.DIRTY_ITEM_MODIFY) end
@@ -545,8 +545,8 @@ end
 local PLACE_AHEAD, PLACE_SIDE = 0.30, 0.10
 
 --- How the drone that goes up next leaves the pilot, for the animation to play first: from the
---- hands or the bag it is crouched down with and put on the floor, a Tinywhoop as a 5" (DVD
---- 08.12.2026: it went up off the palm, "make it the same as the others"). Nil when it is lying
+--- hands or the bag it is crouched down with and put on the floor, a Tinywhoop as a 5"
+--- (08.12.2026: it went up off the palm, "make it the same as the others"). Nil when it is lying
 --- somewhere already.
 function VFPVDrone.nextLaunch(p)
     if ((VFPVDroneJ.parkedAt and VFPVDroneJ.parkedAt()) or "") ~= "" then return nil end
@@ -562,7 +562,7 @@ end
 function VFPVDrone.sendUp(p, yaw, how)
     if ((VFPVDroneJ.parkedAt and VFPVDroneJ.parkedAt()) or "") ~= "" then
         -- The one lying connected goes up as what it is: its build, its model, its sound. It
-        -- used to keep whatever was flown before - a Tablas came back as a 5" (DVD 28.11.2026).
+        -- used to keep whatever was flown before - a Tablas came back as a 5" (28.11.2026).
         local obj = lying and lyingOn(getCell():getGridSquare(lying.x, lying.y, lying.z), lying.id)
         -- Far off its square is not loaded: what was written down of it says what it is.
         local item = obj and obj:getItem() or lying and lying.is and again(lying.is, lying.md)
@@ -624,7 +624,7 @@ function VFPVDrone.flyThis(item)
     if not item or VFPVDroneJ.flying() then return end
     VFPVDrone.want = idOf(item)
     -- Java may hold one connected that this side has no note of (lifted far off, a session
-    -- ago): asked only about `lying`, that one stayed and went up instead (DVD 04.12.2026).
+    -- ago): asked only about `lying`, that one stayed and went up instead (04.12.2026).
     local parked = ((VFPVDroneJ.parkedAt and VFPVDroneJ.parkedAt()) or "") ~= ""
     if (lying and lying.id ~= VFPVDrone.want) or (parked and not lying) then
         VFPVDroneJ.forget()
@@ -642,11 +642,11 @@ function VFPVDrone.inHand(p)
     return nil
 end
 
---- How long the pilot fiddles with the transmitter to connect or let go (DVD 04.12.2026: 3 s).
+--- How long the pilot fiddles with the transmitter to connect or let go (04.12.2026: 3 s).
 VFPVDrone.PAIR_TIME = 180
 
 --- From the transmitter's menu: let go of the drone it is connected to, lying wherever it is
---- (DVD 04.12.2026: one stuck far off, and a new one meant to go up). It stays there as a thing.
+--- (04.12.2026: one stuck far off, and a new one meant to go up). It stays there as a thing.
 function VFPVDrone.letGo()
     if VFPVDroneJ.flying() then return end
     VFPVDroneJ.forget()
@@ -654,7 +654,7 @@ function VFPVDrone.letGo()
     remember()
 end
 
---- From a drone's menu: pair the transmitter with this one and fly nothing yet (DVD 04.12.2026).
+--- From a drone's menu: pair the transmitter with this one and fly nothing yet (04.12.2026).
 --- X sends it up: one on a floor from where it lies, one in the bag out of it. A drone in the
 --- hands still goes before it. obj and sq when it lies on a floor.
 function VFPVDrone.connect(item, obj, sq)
@@ -707,14 +707,14 @@ function VFPVDrone.foreignNear(p)
     return false
 end
 
---- Re-flashing somebody else's drone to one's own transmitter: ten times connecting (DVD 08.12.2026).
+--- Re-flashing somebody else's drone to one's own transmitter: ten times connecting (08.12.2026).
 VFPVDrone.FLASH_TIME = VFPVDrone.PAIR_TIME * 10
 
 --- Long fiddling with the drone's receiver; the server times it too and only then writes the pilot
 --- down (VFPV_Thing_Server.lua, flash). Then it is connected to, as after ISVFPVPair.
 ---
 --- At one on the floor the pilot goes to it and crouches over it, as the game does for anything
---- picked up off the floor (DVD 08.12.2026: "crouched, doing something there"); from the bag, standing.
+--- picked up off the floor (08.12.2026: "crouched, doing something there"); from the bag, standing.
 local function crouchAt(a)
     if not a.sq then return end
     pcall(function() a.character:faceLocation(a.sq:getX(), a.sq:getY()) end)
@@ -789,7 +789,7 @@ function VFPVDrone.inventoryMenu(playerNum, context, items)
         local item = type(v) == "table" and v.items and v.items[1] or v
         if ours(item) then connectOption(context, item) return end
         if item and item.getFullType and RADIOS[item:getFullType()] then
-            -- Its own screen, the same one F10 opens (DVD 16.12.2026).
+            -- Its own screen, the same one F10 opens (16.12.2026).
             context:addOption(getText("UI_VFPV_OpenScreen"), nil,
                     function() if not VFPVSetup.instance then VFPVSetup.toggle() end end)
             local name = VFPVDrone.connectedTo(getPlayer())

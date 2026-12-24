@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""The drones' models in every colour of propeller and motor (DVD 28.11.2026: independent, 7 x 7).
+"""The drones' models in every colour of propeller and motor (28.11.2026: independent, 7 x 7).
 
     python tools/looks.py      writes mod/42/media/scripts/VFPVDrone_looks.txt
 
@@ -18,7 +18,7 @@ LOOKS = ['VFPVBleatley', 'VFPVBleatleyKamikaze', 'VFPVBleatleyBare', 'VFPVTablas
          'VFPVPillBody', 'VFPVPillBodyBare', 'VFPVDelivery7', 'VFPVDelivery7Bare',
          'VFPVDelivery7Charged']
 WANTED = set(l + s for l in LOOKS for s in ('Parked', 'Held'))
-# The Delivery's lunchbox in the game's other two colours (DVD 06.12.2026): the modeller's
+# The Delivery's lunchbox in the game's other two colours (06.12.2026): the modeller's
 # <mesh>_<body> has the lid's UV on that colour's square of the same atlas. <model>_b<body>, then
 # the propeller and motor colours after it, as VFPVDrone.colorTail names them.
 BODIES = ['blue', 'pink']

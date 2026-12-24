@@ -19,7 +19,7 @@ package fpv;
  * than a thumb on a key. Let go of everything and it brakes and hangs where it is.
  *
  * Not a radio pilot's mode and it does not try to be: a key is on or off, and flying a real quad
- * with on and off sticks is no fun at all (DVD 26.11.2026).
+ * with on and off sticks is no fun at all (26.11.2026).
  */
 final class Assist {
 
@@ -41,7 +41,7 @@ final class Assist {
     /** Sticks for this frame. Ahead, aside and up are -1..1; right and up are positive. */
     void fly(Quad q, double ahead, double aside, double up, double dt) {
         q.angleMode = true;
-        // Low down and asked to go somewhere, it gets up first (DVD 27.11.2026: on the ground W only
+        // Low down and asked to go somewhere, it gets up first (27.11.2026: on the ground W only
         // leaned it where it stood, and only Space ever took it off). Half a metre, then held.
         if (q.clearance < 0.5 && up <= 0 && (Math.abs(ahead) > 0.05 || Math.abs(aside) > 0.05)) up = 0.5;
         double[] e = q.euler();
@@ -52,7 +52,7 @@ final class Assist {
         dragAlong = Math.max(-4, Math.min(4, dragAlong + 0.8 * offAlong * dt));
         dragAcross = Math.max(-4, Math.min(4, dragAcross + 0.8 * offAcross * dt));
         // Held back - asked to go and not getting any faster, a headwind - it may lean further, as far
-        // as the airframe's angle mode, and comes back to LEAN once it is moving (DVD 28.11.2026: a
+        // as the airframe's angle mode, and comes back to LEAN once it is moving (28.11.2026: a
         // 30 g Tinywhoop at a flat 30 degrees could not get upwind).
         double gained = Double.isNaN(lastSpeed) || dt <= 0 ? 0 : (Math.hypot(along, across) - lastSpeed) / dt;
         lastSpeed = Math.hypot(along, across);

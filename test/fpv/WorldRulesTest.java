@@ -119,7 +119,7 @@ public final class WorldRulesTest {
         check("at the edge of its top there is not", WorldRules.squareBlocks(TRANS, 0.75, 0.70));
         check("and on it there is", !WorldRules.squareBlocks(TRANS, 0.75, 0.79));
         check("over a table there is room again", !WorldRules.squareBlocks(TRANS, 0.75, 1.1));
-        // DVD 08.12.2026: "the bed: I can land on top, but from the side I fly through it".
+        // 08.12.2026: "the bed: I can land on top, but from the side I fly through it".
         check("a bed is as low as a table but has no legs: from the side it is in the way",
                 WorldRules.squareBlocks(TRANS, -0.64, 0.2) && WorldRules.squareBlocks(TRANS, -0.64, 0.5));
         check("and on it there is room, as on a table", !WorldRules.squareBlocks(TRANS, -0.64, 0.66)

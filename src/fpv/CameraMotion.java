@@ -7,7 +7,7 @@ import java.lang.reflect.Method;
  * Viewpoint Immersive Camera Motion (Bodycam, workshop 3818432217) turns Viewpoint's view after it is
  * built: sway from the mouse, a step from the pilot's feet, a chest mount below the eye, its own lens.
  * Through the goggles the view is the drone's, so its switch is held off while the drone is seen and
- * given back after. DVD 08.12.2026: the mouse tilted the drone, walking made it step.
+ * given back after. 08.12.2026: the mouse tilted the drone, walking made it step.
  *
  * Its Settings.enabled is what it checks every frame; LiveOptions copies Viewpoint's settings window
  * into Settings only when a value there changes, so a forgotten lastSig makes it copy them all again.
@@ -55,7 +55,7 @@ final class CameraMotion {
      * puts it back after (3 = overhead).
      *
      * Putting it back is asked a quarter of a second after the drone has let go, and again every
-     * quarter second until it holds, for a second and a half (DVD 11.12.2026: off the goggles it
+     * quarter second until it holds, for a second and a half (11.12.2026: off the goggles it
      * came back in third person). Asked in the same frame, it went up and was knocked straight
      * back down: the log has Viewpoint's own hand-back, first person then third, in the very next
      * two frames. A refusal (paused, a window open) does not count against the second and a half.

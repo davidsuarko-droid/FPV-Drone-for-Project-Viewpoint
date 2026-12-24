@@ -27,7 +27,7 @@ import viewpoint.api.render.DrawPoint;
  * It used to be a pass of its own laid over the top, which could only paint specks: Viewpoint
  * does not hand an addon the finished colour, so it never had the picture to work with. The lens
  * has its own copy of the picture, and now the whole analogue look is worked out there
- * (DVD 08.12.2026). Nothing here when not flying: not a single instruction spent.
+ * (08.12.2026). Nothing here when not flying: not a single instruction spent.
  */
 final class Film {
     /** Registers the pass. Called once, when the addon starts. */

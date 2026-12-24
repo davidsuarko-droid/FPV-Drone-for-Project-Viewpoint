@@ -40,7 +40,7 @@ What places it and what detonates it:
   a tile". Nothing more is required: the countdown runs from placement (`ISPlaceTrap.lua`).
 - `IsoTrap.triggerRemote(player, id, radius)` — detonation by radio.
 
-**One problem found, and it is for DVD to decide.** `triggerRemote` measures the radius **from the
+**One problem found, and it is for the maintainer to decide.** `triggerRemote` measures the radius **from the
 player**, not from the drone. So a charge carried a hundred metres away will not be detonated by the
 vanilla remote: there is no legitimate way to set it off at the moment of the drop. Therefore:
 
@@ -164,7 +164,7 @@ the very order of actions at detonation:
 
 ## Progression: how it unlocks with skill
 
-Written down from DVD's words. The point: one and the same thing goes through three stages, and at
+Written down from the maintainer's words. The point: one and the same thing goes through three stages, and at
 each it becomes not more powerful but **more controllable**. That is exactly what makes progression
 without numbers in a profile.
 
@@ -187,7 +187,7 @@ without numbers in a profile.
 
 ### The button on the controller is multi-purpose
 
-DVD's decision: one channel, and what it does depends on what is attached. An alarm clock — turns the
+The maintainer's decision: one channel, and what it does depends on what is attached. An alarm clock — turns the
 ringing on and off. A charge — activates and deactivates. Claw — a separate drop button, it must not be mixed
 with activation: otherwise one day you drop an inactive one or blow one up under yourself.
 
@@ -200,7 +200,7 @@ drop is not our invention but something already in the game (`setExplosionTimer`
 
 ---
 
-## Three safeguards for what DVD themselves worries about, and how to build them
+## Three safeguards the maintainer asked for, and how to build them
 
 In their words: "on collision the explosion isn't really controlled, you have to be careful here,
 maybe because of ping and such, because of our bug, a person just blows themselves up".
@@ -208,7 +208,7 @@ This is a real risk, and it is solved not by care but by mechanics.
 
 1. **Two safeguards, and they cover different troubles. DONE, 0.5.144.**
 
-   **By time, 10 seconds from the moment of taking control.** This is DVD's request in their words: at
+   **By time, 10 seconds from the moment of taking control.** This is the maintainer's request in their words: at
    the moment the drone appears the game may hitch, the link may drop, our code may glitch, and if the
    charge is live in that second, the person blows themselves up for someone else's mistake. Distance
    does not help here, because the game froze; time does.
@@ -217,7 +217,7 @@ This is a real risk, and it is solved not by care but by mechanics.
    can walk up to a parked drone, connect — and stand next to a live charge. Time does not cover this
    case.
 
-   But the radius is indeed small, and this is DVD's decision with a good justification: a person
+   But the radius is indeed small, and this is the maintainer's decision with a good justification: a person
    **must** be able to blow themselves up. The safeguard removes the troubles that are ours — a hitch,
    a disconnect, our bug — and keeps those that are theirs: flew back at themselves, forgot what hangs
    underneath, misjudged a wall. They can blow themselves up. They must have no grounds to blame it on
@@ -228,12 +228,12 @@ This is a real risk, and it is solved not by care but by mechanics.
 
    | stage | radius | why |
    |---|---|---|
-   | tape, no control | **1 m** (one tile, DVD 18.12) | nothing but the tape; the risk is on the pilot |
+   | tape, no control | **1 m** (one tile, 18.12) | nothing but the tape; the risk is on the pilot |
    | with a switch | 5 m | the live state can be turned off, so fewer accidents |
    | Claw | 10 m | a full lock with a safety |
 
    Set from the build description with the key `armNear`, 1 m by default; there is no delay after
-   take-off (DVD 18.12). That is, progression moves a real number in the physics, not a checkbox in a
+   take-off (18.12). That is, progression moves a real number in the physics, not a checkbox in a
    profile.
 
    In the goggles, under the `BOMB` label, is the reason for refusal: `SAFE 7S` or `SAFE 8M`. A switch

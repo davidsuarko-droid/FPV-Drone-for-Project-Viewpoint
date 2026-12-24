@@ -40,9 +40,9 @@
 local PAGE_CONTROL, PAGE_RATES, PAGE_CHECKS, PAGE_STATE, PAGE_DEBUG, PAGE_WIZARD = 1, 2, 3, 4, 5, 6
 local PAGE_GUIDE, PAGE_KEYS, PAGE_NEWS, PAGE_ROAD = 7, 8, 9, 10
 
---- The sections. Five at the top, each with one of the mod's own item icons (DVD 05.12.2026,
+--- The sections. Five at the top, each with one of the mod's own item icons (05.12.2026,
 --- after Cheat Menu); the transmitter's six pages fold under CONTROL and are only listed while
---- one of them is open (DVD 16.12.2026, after Press F: "overloaded").
+--- one of them is open (16.12.2026, after Press F: "overloaded").
 local SECTIONS = {
     { page = PAGE_GUIDE,   key = "UI_VFPV_PageGuide",   icon = "VFPVGoggles" },
     { page = PAGE_CONTROL, key = "UI_VFPV_PageControl", icon = "VFPVController", head = "radio" },
@@ -107,7 +107,7 @@ local ROAD = {
 }
 
 --- The control page in three tabs. All ten roles on one page ran off the bottom of the window,
---- Drop over the key bar (DVD 05.12.2026).
+--- Drop over the key bar (05.12.2026).
 local TABS = { "UI_VFPV_SecAxes", "UI_VFPV_SecFlight", "UI_VFPV_TabCamera" }
 
 --- The roles, in the order a pilot sets them up. `id` is what bind() and flip() take, `sec`
@@ -138,7 +138,7 @@ local ROLES = {
 -- colour anywhere in this file - when something is wrong it goes bright and gets a marker, which
 -- is what the hardware of the period left you.
 
--- The colours of the Workshop cover (DVD 18.12.2026): its orange sky for the ink, the sun for the
+-- The colours of the Workshop cover (18.12.2026): its orange sky for the ink, the sun for the
 -- bright, the silhouettes for the ground. Was phosphor green until then.
 local INK  = { 0.922, 0.471, 0.157 }
 local HI   = { 1.000, 0.839, 0.627 }
@@ -375,7 +375,7 @@ function VFPVSetup:positions(x, y, labels, at)
 end
 
 --- An on/off switch: a slot with the knob at one end. "[X]" at the end of a row said nothing
---- about what it switched (DVD 05.12.2026), so it goes with its word in front of it.
+--- about what it switched (05.12.2026), so it goes with its word in front of it.
 function VFPVSetup:switch(x, y, on)
     local w, h = 26, LINE - 7
     local c = on and HI or INK
@@ -667,7 +667,7 @@ function VFPVSetup:nav(diag)
             -- The page you are on is solid inverse video; the one under the pointer is only half
             -- lit. Drawing both the same way made it look as though two sections were open at
             -- once. A heading whose group is open is only bright: its page is lit below it.
-            -- No line under the name saying what is inside: DVD did not like them (05.12.2026).
+            -- No line under the name saying what is inside: the maintainer did not like them (05.12.2026).
             if self.page == s.page and not s.head and (not s.tab or s.tab == (self.debugTab or 1)) then
                 self:drawRect(x, y, w, h, 1, INK[1], INK[2], INK[3])
                 self:icon(s.icon, x + 4, y + 3, 20, BG)
@@ -694,7 +694,7 @@ function VFPVSetup:nav(diag)
     end
 
     -- The transmitter itself, under its own pages and only with them open: everywhere else it
-    -- was one more thing to read (DVD 16.12.2026).
+    -- was one more thing to read (16.12.2026).
     if open ~= "radio" then return end
     y = y + 14
     self:rule(NAV_X + 6, NAV_W - 12, y, getText("UI_VFPV_GroupRadio"))
@@ -1124,7 +1124,7 @@ function VFPVSetup:onRateSave()
         if VFPVDroneJ.rateSave(name) == true then self:rateSay("UI_VFPV_RatesSaved", name)
         else self:rateSay("UI_VFPV_RatesFull") end
     end
-    -- Saving over a profile that is there asks first (DVD 05.12.2026: "Ask first").
+    -- Saving over a profile that is there asks first (05.12.2026: "Ask first").
     if VFPVDroneJ.rateExists(name) == true then
         self:confirm(getText("UI_VFPV_RatesReplace", name), save)
     else
@@ -1144,7 +1144,7 @@ end
 function VFPVSetup:onRateKind(k) VFPVDroneJ.rateType(k - 1) end
 function VFPVSetup:onRateStep(arg) self.numEdit = nil VFPVDroneJ.rateStep(arg[1], arg[2], arg[3]) end
 
---- A number pressed: it opens for typing where it stands (DVD 08.12.2026: "you select the number and
+--- A number pressed: it opens for typing where it stands (08.12.2026: "you select the number and
 --- type"). Enter keeps it, a press anywhere else lets it go unchanged.
 function VFPVSetup:onNumberEdit(arg)
     self.numEdit = { id = arg[4], axis = arg[1], col = arg[2] }
@@ -1172,7 +1172,7 @@ function VFPVSetup:onRateDelete()
     if r then self:setTypedName(r.names[r.active] or "") end
 end
 
---- Rates, set here (DVD 05.12.2026: kinds like Actual and Betaflight, and profiles to keep, name
+--- Rates, set here (05.12.2026: kinds like Actual and Betaflight, and profiles to keep, name
 --- and pick). The numbers fly as they are pressed; a name typed and Save keep them, and the load
 --- cell opens a list of what is kept, the way a dropdown does anywhere in the game.
 function VFPVSetup:ratesPage(diag)
@@ -1254,7 +1254,7 @@ function VFPVSetup:ratesPage(diag)
         self:sayRight(string.format("%d", r.axes[a][4]), CX + CW, y, true)
         y = y + LINE + 6
     end
-    -- The throttle curve under them, in Betaflight's own words (DVD 08.12.2026).
+    -- The throttle curve under them, in Betaflight's own words (08.12.2026).
     local THR_COLS = { "Thr Mid", "Thr Expo", "Thr Limit" }
     for c = 1, 3 do
         self:say(THR_COLS[c], CX + NAME_W + (c - 1) * CELL_W + 22, y, false, 0.75)
@@ -1418,11 +1418,11 @@ function VFPVSetup:statePage(diag)
     if status ~= "" then self:say(status, CX, y + LINE + 4, false, 0.85) end
 end
 
---- The bench in five parts, each its own entry under it in the menu on the left (DVD 05.12.2026:
+--- The bench in five parts, each its own entry under it in the menu on the left (05.12.2026:
 --- "category tabs", and 18.12.2026: like CONTROLS, with pictures).
 local FW_DEBUG = BOX_W - 24
 
--- What the give tab hands out, as pictures (DVD 18.12.2026: "with the drones, with icons, which one
+-- What the give tab hands out, as pictures (18.12.2026: "with the drones, with icons, which one
 -- to give, where to give it", and then "not all the items at once ... in parts, in order"). A drone is
 -- picked on its card, and under the cards its build is laid out as it goes: what is looted, then
 -- what is made of it, each part a click. The drones in VFPVDebug.GROUND's order.
@@ -1556,7 +1556,7 @@ function VFPVSetup:onDebugTab(i)
     self.page, self.debugTab = PAGE_DEBUG, i
 end
 
--- The four other parts of the bench as tiles (DVD 18.12.2026: "properly designed ... not a wall of
+-- The four other parts of the bench as tiles (18.12.2026: "properly designed ... not a wall of
 -- text"): a picture, what it does, a line on what for, and a switch where it is one. A head
 -- starts a new row under its own rule.
 local BUILD_ICON = { UI_VFPV_BuildStock = "Base.VFPVBleatley", UI_VFPV_BuildWhoop = "Base.VFPVTablas",

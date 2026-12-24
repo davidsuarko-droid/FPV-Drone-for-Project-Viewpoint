@@ -43,7 +43,7 @@ local HANDS = 3                 -- squares: a drone worked on is walked up to fi
 local FAR = 150                 -- squares: who is told how a drone on a floor is now, as VFPV_Net_Server
 local RETRY = 1000              -- ms between looks for the square a landing waits for
 --- A drone of somebody else's is made one's own (fpvPilot) only after this long at it: the client's
---- ISVFPVFlash is 30 s, and a client that says it is done sooner is not believed (DVD 08.12.2026:
+--- ISVFPVFlash is 30 s, and a client that says it is done sooner is not believed (08.12.2026:
 --- taking one is allowed, but re-flashing it takes far longer than connecting).
 local FLASH_MS = 25000
 VFPVThingServer.flashing = VFPVThingServer.flashing or {}
@@ -118,7 +118,7 @@ local function onFloor(sq, id, kind)
 end
 
 --- The charge a client says went off or was dropped, against what the server itself has seen taped to
---- that pilot's drone (DVD 23.12.2026): the one in the air, the one just lost, the one put down last.
+--- that pilot's drone (23.12.2026): the one in the air, the one just lost, the one put down last.
 --- Spent once. An alarm ringing does nothing to the world and is not asked about. The bench sends
 --- drones up with charges that were never items: whoever has the bench on a server may.
 VFPVThingServer.gone = VFPVThingServer.gone or {}

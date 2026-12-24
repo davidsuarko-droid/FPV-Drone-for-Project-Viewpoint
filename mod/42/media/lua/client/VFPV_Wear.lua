@@ -51,7 +51,7 @@ local function goggles(p, down)
     else VFPVWear.swap(p, "Base.VFPVGogglesDown", "Base.VFPVGoggles") end
 end
 
---- Crouched at the radio (DVD 06.12.2026, the modeller's _sneak clips): the body leans 35 degrees
+--- Crouched at the radio (06.12.2026, the modeller's _sneak clips): the body leans 35 degrees
 --- and the hands stay upright before the chest, so a transmitter on the strap - fixed to the
 --- spine - was down at the hips and the arms went round behind to it. Crouched, the worn one is
 --- taken off and the one in the hands is drawn on Bip01_Prop1, where the clips hold it.
@@ -74,9 +74,9 @@ function ISVFPVPilot:waitToStart() return false end
 
 --- Three parts: on, flying for as long as it lasts, and off. Each is a name in AnimSets/player/actions.
 ---
---- Before "on", how the drone leaves the pilot (DVD 27.11.2026, the modeller's FPV_Place5): crouched
---- down with and set on the floor, then goggles and radio as always - a Tinywhoop too (DVD
---- 08.12.2026: off the palm was its own way). The drone goes up on the clip's own event, or at its
+--- Before "on", how the drone leaves the pilot (27.11.2026, the modeller's FPV_Place5): crouched
+--- down with and set on the floor, then goggles and radio as always - a Tinywhoop too
+--- (08.12.2026: off the palm was its own way). The drone goes up on the clip's own event, or at its
 --- end if the event never comes.
 local outAt          -- when the drone goes up, and how: see VFPVWear.out
 local LAUNCH = {
@@ -96,7 +96,7 @@ function ISVFPVPilot:start()
 end
 
 --- What is thrown or put down is drawn in the hand that has it until it is let go: the action's
---- own hands would otherwise be empty from the first frame (DVD 27.11.2026).
+--- own hands would otherwise be empty from the first frame (27.11.2026).
 function ISVFPVPilot:handHolds()
     pcall(function()
         if self.launch.side == "L" then self:setOverrideHandModels(nil, self.launch.item)
@@ -125,7 +125,7 @@ function ISVFPVPilot:letGo()
     self.lowHand = false
     pcall(function() self:setOverrideHandModels(nil, nil) end)
     -- Up it goes, and the picture stays the character's until the goggles come down: put it down,
-    -- take the radio, goggles on, and the camera is in the drone (DVD 05.12.2026). The goggles
+    -- take the radio, goggles on, and the camera is in the drone (05.12.2026). The goggles
     -- show nothing of the drone until then - see "eyes" in VFPV_OSD.lua.
     pcall(function() VFPVDroneJ.eyes(false) end)
     if outAt then
@@ -230,7 +230,7 @@ function ISVFPVPilot:new(p, launch)
     o.stopOnWalk, o.stopOnRun, o.stopOnAim = false, false, false
     o.maxTime = -1
     -- A flight has no end to fill a bar towards, and Viewpoint draws the bar mid-screen, under the
-    -- crosshair of the goggles: an empty box in the picture (DVD 27.11.2026).
+    -- crosshair of the goggles: an empty box in the picture (27.11.2026).
     o.useProgressBar = false
     return o
 end
@@ -238,8 +238,8 @@ end
 --- Goggles on first, if there are any: the view goes to the drone when they are down.
 local GOGGLES_MS = 900
 
---- What is missing to fly, as a UI key, or nil: a controller on (DVD 27.11.2026). The goggles are
---- not: without them the drone flies seen from outside (DVD 08.12.2026), see VFPVWear.bare.
+--- What is missing to fly, as a UI key, or nil: a controller on (27.11.2026). The goggles are
+--- not: without them the drone flies seen from outside (08.12.2026), see VFPVWear.bare.
 function VFPVWear.missing(p)
     if not (VFPVWear.worn(p, "Base.VFPVController") or VFPVWear.worn(p, "Base.VFPVControllerHeld")) then return "UI_VFPV_NeedController" end
     return nil
@@ -259,10 +259,10 @@ function VFPVWear.out(go, how)
         print("[FPVDrone] not going up: " .. missing)
         return
     end
-    -- Pressed again while the goggles are still going on: one launch is enough (DVD 28.11.2026:
+    -- Pressed again while the goggles are still going on: one launch is enough (28.11.2026:
     -- a second press went into the drone before the animation was over).
     if VFPVWear.action and outAt then return end
-    -- Back in while the goggles are still coming off (DVD 08.12.2026: pressed again and again, the
+    -- Back in while the goggles are still coming off (08.12.2026: pressed again and again, the
     -- drone flew and the pilot stood with empty hands - the old pose ran out under the new flight):
     -- the same pose turns round and puts them on again.
     local a = VFPVWear.action
@@ -287,7 +287,7 @@ end
 -- ---------------------------------------------------------------- on the backpack
 
 --- The hotbar's slots, one for every place on every kind of bag. Named by the bag and what goes
---- there - "Schoolbag: 5\" Drone" - not "Bleatley on Bleatley" (DVD 27.11.2026). Added once:
+--- there - "Schoolbag: 5\" Drone" - not "Bleatley on Bleatley" (27.11.2026). Added once:
 --- the bench can read this file again.
 --- Words the game has not loaded yet (a file read again mid-game, before a restart) fall back
 --- to these rather than show their keys.
@@ -344,7 +344,7 @@ local dressed
 function VFPVWear.backpack(p)
     local bag, kind = VFPVWear.bag(p)
     -- Dressed once the hotbar is there to show it: a bag seen before the hotbar was built kept its
-    -- slots out of it until something else refreshed it (DVD 28.11.2026: no slots until X).
+    -- slots out of it until something else refreshed it (28.11.2026: no slots until X).
     if bag and dressed ~= bag and getPlayerHotbar(p:getPlayerNum()) then
         dressed = bag
         local list = ArrayList.new()
@@ -393,7 +393,7 @@ end
 
 local slow = 0
 -- The slots on the bag the moment the character is there, not a quarter second later: the
--- hotbar is built then, and a slot that came after it was not there (DVD 28.11.2026).
+-- hotbar is built then, and a slot that came after it was not there (28.11.2026).
 VFPVHook.on("OnCreatePlayer", "VFPV_Wear.OnCreatePlayer", function(_, p) if p then pcall(VFPVWear.backpack, p) end end)
 VFPVHook.on("OnGameStart", "VFPV_Wear.OnGameStart", function() local p = getPlayer() if p then pcall(VFPVWear.backpack, p) end end)
 

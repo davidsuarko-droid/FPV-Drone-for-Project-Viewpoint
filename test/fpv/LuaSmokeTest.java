@@ -356,7 +356,7 @@ public final class LuaSmokeTest {
         check("with nowhere to hang it the menu says a backpack is needed, and only then", is("__menu", 1));
 
         // A charge taped on a drone in the hands shows at once: the game builds a held model once
-        // and keeps it, so the hands are asked to build theirs again (DVD 05.12.2026).
+        // and keeps it, so the hands are asked to build theirs again (05.12.2026).
         run("local gp = getPlayer local md, world, held, hands, back = { fpvCharge = 2 }, nil, nil, 0, 0 "
                 + "local d = { getFullType = function() return 'Base.VFPVBleatley' end, getModData = function() return md end, "
                 + "  setWorldStaticModel = function(_, m) world = m end, setStaticModel = function(_, m) held = m end, "
@@ -368,7 +368,7 @@ public final class LuaSmokeTest {
         check("a charge taped on a drone in the hands shows on it at once: " + rawget.invoke(env, "__dressed"),
                 "VFPVBleatleyKamikazeParked VFPVBleatleyKamikazeHeld 1 0".equals(rawget.invoke(env, "__dressed")));
 
-        // One lying on the floor is redrawn: B42 keeps a square's picture until told (DVD 06.12.2026).
+        // One lying on the floor is redrawn: B42 keeps a square's picture until told (06.12.2026).
         run("local md, flags = { fpvPropColor = 'red' }, nil FBORenderChunk = { DIRTY_ITEM_MODIFY = 16 } "
                 + "local d = { getFullType = function() return 'Base.VFPVTablas' end, getModData = function() return md end, "
                 + "  setWorldStaticModel = function() end, setStaticModel = function() end, getAttachedSlot = function() return -1 end, "
@@ -376,7 +376,7 @@ public final class LuaSmokeTest {
                 + "VFPVDrone.dress(d) __floor = flags", "floor");
         check("a drone lying on the floor shows a new colour or charge at once", is("__floor", 16));
 
-        // The Delivery's build lets its charge go; a 5" flown after it has to be one again (DVD 06.12.2026).
+        // The Delivery's build lets its charge go; a 5" flown after it has to be one again (06.12.2026).
         run("local function as(k) for i, b in ipairs(VFPVDebug.builds) do if b.key == k then VFPVDebug.build(i) end end end "
                 + "as('UI_VFPV_BuildHeavy') __heavy = VFPVDrone.flownAs == 'UI_VFPV_BuildHeavy' and 1 or 0 "
                 + "as('UI_VFPV_BuildStock')", "heavy");
@@ -418,7 +418,7 @@ public final class LuaSmokeTest {
         check("without goggles it flies seen from outside: the drone's eyes stay shut all the way: " + rawget.invoke(env, "__seeing"),
                 "false".equals(rawget.invoke(env, "__seeing")));
         check("down they go, and up again with the transmitter on its strap", is("__down", 1) && is("__up", 1));
-        // How it leaves the pilot (DVD 27.11.2026): the clip first, and up on its event, once.
+        // How it leaves the pilot (27.11.2026): the clip first, and up on its event, once.
         run("local p = { getModData = function() return {} end, getWornItems = function() return { size = function() return 0 end } end } "
                 + "local was, player = VFPVWear.missing, getPlayer VFPVWear.missing = function() return nil end local bareWas = VFPVWear.bare VFPVWear.bare = function() return false end getPlayer = function() return p end "
                 + "local now = 1000 local clock = getTimestampMs getTimestampMs = function() return now end "
@@ -443,7 +443,7 @@ public final class LuaSmokeTest {
                 is("__launch", 1));
         check("on, flying, off, and it ends: " + rawget.invoke(env, "__anims"),
                 "FPV_Start FPV_PilotActive FPV_Stop ".equals(rawget.invoke(env, "__anims")) && is("__completed", 1));
-        // In again while the goggles are still coming off (DVD 08.12.2026: pressed again and again, the
+        // In again while the goggles are still coming off (08.12.2026: pressed again and again, the
         // drone flew and the pilot stood with empty hands): the same pose turns round, and lasts.
         run("local p = { getModData = function() return {} end, getWornItems = function() return { size = function() return 0 end } end } "
                 + "local was, player = VFPVWear.missing, getPlayer VFPVWear.missing = function() return nil end local bareWas = VFPVWear.bare VFPVWear.bare = function() return false end getPlayer = function() return p end "
@@ -481,7 +481,7 @@ public final class LuaSmokeTest {
         check("each drone has its own motors, and changes them when it is another drone", is("__motors", 1));
         check("and over the wire too", is("__wire", 1));
 
-        // What goes over the wire, and how often (DVD 07.12.2026: ten in the air, not a flood).
+        // What goes over the wire, and how often (07.12.2026: ten in the air, not a flood).
         run("local send, client, clock, J = sendClientCommand, isClient, getTimestampMs, VFPVDroneJ "
                 + "local sent, heard, left = {}, nil, nil local now = 0 "
                 + "isClient = function() return true end getTimestampMs = function() return now end "
@@ -506,7 +506,7 @@ public final class LuaSmokeTest {
         check("a drone standing still is told once a second, a moving one ten times, its look when it changes, "
                 + "and another's reaches the Java side to be drawn", is("__pace", 1));
 
-        // The echo (DVD 07.12.2026): no second player, so one's own drone comes back as another's.
+        // The echo (07.12.2026): no second player, so one's own drone comes back as another's.
         run("local send, client, clock, J = sendClientCommand, isClient, getTimestampMs, VFPVDroneJ "
                 + "local sent, heard, left = 0, nil, nil local now = 5000 "
                 + "isClient = function() return false end getTimestampMs = function() return now end "
@@ -567,7 +567,7 @@ public final class LuaSmokeTest {
                 + "local nothing = put == nil VFPVBoom.at(5.5, 5.5, -0.03, 108) local lies = put ~= nil and plays == 3 "
                 + "getWorld, getCell = world, cell __ring = (loop and again and other and nothing and lies) and 1 or 0", "ring");
         check("an alarm goes on ringing, and dropped it lies there", is("__ring", 1));
-        // On a server (DVD 07.12.2026: explosions for everyone): the client shows it and asks the
+        // On a server (07.12.2026: explosions for everyone): the client shows it and asks the
         // server, which does it to the world; somebody else's alarm rings here, the zombies told once.
         run("__traps, __lights, __blasts = 0, 0, 0 "
                 + "local send, client, add, world = sendClientCommand, isClient, addSound, getWorld local asked, noise = nil, 0 "
@@ -609,7 +609,7 @@ public final class LuaSmokeTest {
                 + "if __car2 == 0 then print('carFacts gave ' .. tostring(modded)) end", "car");
         check("a car is told to the flight model as a box turned by its nose, with its speed", is("__car", 1));
         check("and a mod's car by the box it really collides with", is("__car2", 1));
-        // A charge taped to the drone and taken off again (DVD 27.11.2026): "some amount of tape + the item".
+        // A charge taped to the drone and taken off again (27.11.2026): "some amount of tape + the item".
         run("local function list(t) return { size = function() return #t end, get = function(_, i) return t[i + 1] end } end "
                 + "local tape = { uses = 3 } tape.getCurrentUses = function() return tape.uses end tape.UseAndSync = function() tape.uses = tape.uses - 1 end "
                 + "local removed, added local box = { DoRemoveItem = function(_, it) removed = it end } "
@@ -636,7 +636,7 @@ public final class LuaSmokeTest {
                 + "if __tape == 0 then print('tape: ', offered, can, has, on, offOffered, off) end", "tape");
         check("a pipe bomb is taped on with two goes of tape, and comes off back into the bag", is("__tape", 1));
         // The pack: off with what was left in it, on again, filled in a station where there is power,
-        // and the Battery Charger mod's station takes it too (DVD 28.11.2026).
+        // and the Battery Charger mod's station takes it too (28.11.2026).
         run("local function drain(t) local it, md = { delta = 1 }, {} it.getFullType = function() return t end it.getModData = function() return md end "
                 + "  it.getCurrentUsesFloat = function() return it.delta end it.setUsedDelta = function(_, v) it.delta = v end "
                 + "  it.setTooltip = function(_, x) it.tip = x end it.getContainer = function() return { DoRemoveItem = function() end } end return it end "
@@ -668,7 +668,7 @@ public final class LuaSmokeTest {
                 + "if __pack == 0 then print('pack:', off, said, battery, on, friends, steps, fast) end", "pack");
         check("a pack comes off with what it had, a Tinywhoop's is the game's battery, goes back on, and the Battery Charger takes it; the car charger fills ours in an hour",
                 is("__pack", 1));
-        // The Looks menu (DVD 28.11.2026): colours on the drone, offered from the menu, factory again.
+        // The Looks menu (28.11.2026): colours on the drone, offered from the menu, factory again.
         run("local md = {} local floor local drone = { getFullType = function() return 'Base.VFPVTablas' end, getModData = function() return md end, "
                 + "  setWorldStaticModel = function(_, m) floor = m end, setStaticModel = function() end } "
                 + "local names = {} local function menu() local m = {} m.addOption = function(_, name) local o = { name = name } names[#names + 1] = name return o end "
@@ -681,7 +681,7 @@ public final class LuaSmokeTest {
                 + "__looks = (offered and red and painted and half and factory) and 1 or 0 if __looks == 0 then print('looks:', #names, offered, red, painted, half, factory, floor) end", "looks");
         check("the Looks menu offers seven colours and the factory look for propellers and motors, and the drone wears them", is("__looks", 1));
         // Crouched at the radio its hands hold it upright, so the strap's comes off and one is drawn
-        // in them; up again, the worn one goes back on as it now is (DVD 06.12.2026).
+        // in them; up again, the worn one goes back on as it now is (06.12.2026).
         run("local radio = { getFullType = function() return 'Base.VFPVControllerHeld' end, getBodyLocation = function() return 'fpvdrone:strap' end } "
                 + "local worn = { radio } local low, hand, back = true, nil, nil "
                 + "local p = { isSneaking = function() return low end, "
@@ -693,7 +693,7 @@ public final class LuaSmokeTest {
                 + "low = false a:crouch() local up = #worn == 1 and worn[1] == radio and back == 'fpvdrone:strap' and hand == nil "
                 + "__crouch = (down and up) and 1 or 0 if __crouch == 0 then print('crouch:', down, up, #worn, hand, back) end", "crouch");
         check("crouched at the radio, it is in the hands and off the strap; up again, back on", is("__crouch", 1));
-        // The drone pilot starts with the 5", a pack, goggles, radio and a screwdriver; nobody else does (DVD 06.12.2026).
+        // The drone pilot starts with the 5", a pack, goggles, radio and a screwdriver; nobody else does (06.12.2026).
         run("local got, who = {}, 'fpvdrone:dronepilot' CharacterProfession = { get = function(id) return id end } "
                 + "local p = { getDescriptor = function() return { isCharacterProfession = function(_, x) return x == who end } end, "
                 + "  getInventory = function() return { AddItem = function(_, t) got[#got + 1] = t end } end } "
@@ -704,14 +704,14 @@ public final class LuaSmokeTest {
                 + "__kit = (kit and other) and 1 or 0 __kitServer = onClient and 1 or 0", "kit");
         check("the drone pilot starts with the 5\" and the gear, an electrician without", is("__kit", 1));
         check("and on a server it is the server that gives it, not the client", is("__kitServer", 1));
-        // The mod's right-click options go to the top of the menu, not under the game's (DVD 06.12.2026).
+        // The mod's right-click options go to the top of the menu, not under the game's (06.12.2026).
         run("local ctx = { options = { { id = 1, name = 'Grab' }, { id = 2, name = 'Walk to' } } } "
                 + "ctx.addOption = function(self, n) local o = { id = #self.options + 1, name = n } self.options[#self.options + 1] = o return o end "
                 + "VFPVHook.on('OnFillWorldObjectContextMenu', 'test.lift', function(_, c) c:addOption('Fly') c:addOption('Pack') end) "
                 + "__handlers[#__handlers].fn(0, ctx, {}, false) local o = ctx.options "
                 + "__lift = (o[1].name == 'Fly' and o[2].name == 'Pack' and o[3].name == 'Grab' and o[4].name == 'Walk to' and o[3].id == 3) and 1 or 0", "lift");
         check("the mod's options are at the top of a right-click menu, the game's under them", is("__lift", 1));
-        // The Delivery's lunchbox, green, blue or pink (DVD 06.12.2026): offered on it alone, and worn.
+        // The Delivery's lunchbox, green, blue or pink (06.12.2026): offered on it alone, and worn.
         run("local md = {} local floor, flies local drone = { getFullType = function() return 'Base.VFPVDelivery7' end, getModData = function() return md end, "
                 + "  setWorldStaticModel = function(_, m) floor = m end, setStaticModel = function() end } "
                 + "local names = {} local function menu() local m = {} m.addOption = function(_, name) local o = { name = name } names[#names + 1] = name return o end "
@@ -722,7 +722,7 @@ public final class LuaSmokeTest {
                 + "VFPVLooks.paint(drone, 'body', nil) local green = floor == 'VFPVDelivery7Parked_pred_mgrey' "
                 + "__box = (offered and pink and both and green) and 1 or 0 if __box == 0 then print('box:', #names, offered, pink, both, green, floor) end", "box");
         check("a Delivery's lunchbox is green, blue or pink from the Looks menu, and the drone wears it", is("__box", 1));
-        // The crafts (DVD 28.11.2026): put together without a pack; taken apart, the pack with what
+        // The crafts (28.11.2026): put together without a pack; taken apart, the pack with what
         // was left in it and the charge taped on go to the pilot. And the loot goes into the lists.
         run("local function drain(t) local it, md = { delta = 1 }, {} it.getFullType = function() return t end it.getModData = function() return md end "
                 + "  it.getCurrentUsesFloat = function() return it.delta end it.setUsedDelta = function(_, v) it.delta = v end "
@@ -742,7 +742,7 @@ public final class LuaSmokeTest {
                 + "__craft = (bare and back and nothing) and 1 or 0 if __craft == 0 then print('craft:', bare, back, nothing, made.floor) end", "craft");
         check("a drone put together has no pack, and one taken apart gives back its pack and its charge", is("__craft", 1));
         // Wear goes slower with Maintenance; a repair takes one piece of scrap a go, puts back more
-        // with Electricity, never past whole, and teaches Electricity (DVD 30.11.2026).
+        // with Electricity, never past whole, and teaches Electricity (30.11.2026).
         run("local lv = { M = 10, E = 4 } Perks = { Maintenance = 'M', Electricity = 'E' } local xp = 0 addXp = function(_, perk, n) if perk == 'E' then xp = xp + n end end "
                 + "local p = { getPerkLevel = function(_, k) return lv[k] end } "
                 + "local cond, md = 90, {} local drone = { getModData = function() return md end, getCondition = function() return cond end, getConditionMax = function() return 100 end, setCondition = function(_, c) cond = c end } "
@@ -770,7 +770,7 @@ public final class LuaSmokeTest {
                 + "__loot = (found and shop[1] == 'Remote' and #shop % 2 == 0 and #ProceduralDistributions.list.GarageTools.items > 0) and 1 or 0", "loot");
         check("the drones and their parts go into the game's loot lists, after what is there, two by two", is("__loot", 1));
 
-        // The server's relay (DVD 07.12.2026: ten drones at once, and nothing for those far off).
+        // The server's relay (07.12.2026: ten drones at once, and nothing for those far off).
         run("local function man(name, x) return { getUsername = function() return name end, getX = function() return x end, getY = function() return 0 end } end "
                 + "local A, B, C, D, E = man('A', 0), man('B', 30), man('C', 100), man('D', 500), man('E', 300) "
                 + "getOnlinePlayers = function() local l = { A, B, C, D, E } return { size = function() return #l end, get = function(_, i) return l[i + 1] end } end "
@@ -819,7 +819,7 @@ public final class LuaSmokeTest {
                 + "from its pilot and no one else, its look once, too fast and not numbers dropped, a pilot near by their own drone, "
                 + "and back to the pilot only for the echo, and nothing from a drone further from its pilot than the world goes",
                 is("__relay", 1));
-        // The bench reads a file again while the game runs (DVD 27.11.2026): its hooks are not doubled,
+        // The bench reads a file again while the game runs (27.11.2026): its hooks are not doubled,
         // and the game's event calls the code that was read last.
         run("__before = #__handlers", "count");
         run(Files.readString(root.resolve("mod/42/media/lua/shared/VFPV_Tape.lua"), StandardCharsets.UTF_8), "VFPV_Tape again");
@@ -827,7 +827,7 @@ public final class LuaSmokeTest {
                 + "for _, h in ipairs(__handlers) do if h.name == 'OnFillInventoryObjectContextMenu' then h.fn(0, {}, {}) end end "
                 + "VFPVTape.inventoryMenu = was __reread = (#__handlers == __before and got) and 1 or 0", "reread");
         check("a file read again is not hooked in twice, and the newest code answers", is("__reread", 1));
-        // Flying on the keyboard the character stays where it is, and walks again after (DVD 27.11.2026).
+        // Flying on the keyboard the character stays where it is, and walks again after (27.11.2026).
         run("local J, fl, kb = VFPVDroneJ, VFPVDroneJ.flying, VFPVDroneJ.keyboardMode "
                 + "local function tick() for _, h in ipairs(__handlers) do if h.name == 'OnTick' then pcall(h.fn) end end end "
                 + "J.flying = function() return true end J.keyboardMode = function() return true end tick() "
@@ -922,7 +922,7 @@ public final class LuaSmokeTest {
                 // the bench
                 "made = 0 fly = true at = '' VFPVDebug.bombing = true tick() ok('the bench leaves mine alone', onFloor() == 1)",
                 "fly = false at = '30.5,30.5,0,0,0,0,0,0' tick() ok('and puts its own down', onFloor() == 2 and made == 1)",
-                // a Tinywhoop on the floor and a 5\" in the bag, picked from the menu (DVD 27.11.2026)
+                // a Tinywhoop on the floor and a 5\" in the bag, picked from the menu (27.11.2026)
                 "local build, built = VFPVDebug.build, nil VFPVDebug.build = function(i) built = VFPVDebug.builds[i].key end",
                 "local wear = VFPVWear.out VFPVWear.out = function(go) go() end",
                 "local whoop, five = newItem('Base.VFPVTablas'), newItem() square(9, 9, 0):AddWorldInventoryItem(whoop, 0.5, 0.5) bag = { five }",
@@ -945,7 +945,7 @@ public final class LuaSmokeTest {
                 "ok('and is a 5\" again', built == 'UI_VFPV_BuildStock')",
                 "fly = false at = '' tick() built = nil bag = { newItem() } VFPVDrone.sendUp(p, 0) tick() ok('a 5\" after a 5\" keeps its build', built == nil)",
                 "fly = false at = '' tick()",
-                // Java remembers one connected that this side has no note of: the hand still wins (DVD 04.12.2026)
+                // Java remembers one connected that this side has no note of: the hand still wins (04.12.2026)
                 "VFPVDrone.letGo() bag = { five } at = '9.5,9.5,0,0,0,0,0,0' p.getPrimaryHandItem = function() return five end",
                 "VFPVDrone.goOut() p.getPrimaryHandItem = function() return nil end",
                 "ok('the one in the hand goes even when only Java remembers one connected', fly and #bag == 0)",
@@ -970,13 +970,13 @@ public final class LuaSmokeTest {
                 "ok('and lands as one', keptMid and square(60, 60, 0).on[1]:getItem():getFullType() == 'Base.VFPVTablas' and square(60, 60, 0).on[1]:getItem():getModData().fpvId == far:getModData().fpvId)",
                 "gone = {} tick() ok('with none left where it lay', onFloor() == before)",
                 "square(60, 60, 0).on = {} tick() at = '' tick() bag = {}",
-                // named for what hangs under it, and plain again without (DVD 27.11.2026)
+                // named for what hangs under it, and plain again without (27.11.2026)
                 "local named = newItem() bag = { named } VFPVDrone.sendUp(p, 0) tick() J.loadKind = function() return 4 end",
                 "fly = false at = '40.5,40.5,0,0,0,0,0,0' tick() ok('landed with a Molotov it is named for it', named.name ~= nil and named.name ~= 'name of Base.VFPVBleatley' and named.custom == true)",
                 "VFPVDrone.sendUp(p, 0) tick() J.loadKind = function() return 0 end",
                 "fly = false at = '41.5,40.5,0,0,0,0,0,0' tick() ok('and plain again without', named.name == 'name of Base.VFPVBleatley' and named.custom == false)",
                 "VFPVDrone.sendUp(p, 0) tick() fly = false at = '' tick() J.loadKind = nil",
-                // a 5\" in the hand goes from the floor (DVD 27.11.2026), and a Tinywhoop too (08.12.2026)
+                // a 5\" in the hand goes from the floor (27.11.2026), and a Tinywhoop too (08.12.2026)
                 "local up local palm = newItem('Base.VFPVPillBody') bag = { palm } p.isPrimaryHandItem = function(_, i) return i == palm end",
                 "J.launchFromHand = function(x, y, z, yaw, u) fly = true up = { x, y, u } end",
                 "local whoopHow = VFPVDrone.nextLaunch(p) ok('the whoop in the hand is put down on the floor too', whoopHow and whoopHow.kind == 'place5' and whoopHow.item == palm)",
@@ -995,7 +995,7 @@ public final class LuaSmokeTest {
                 "local fed bare:getModData().fpvNoPack = nil bare:getModData().fpvSoc = 0.4 bare:getModData().fpvPackDirty = true J.packTo = function(v) fed = v end",
                 "VFPVDrone.sendUp(p, 0) tick() ok('a pack put on goes up with its own charge', fly and fed == 0.4 and not bare:getModData().fpvPackDirty)",
                 "fly = false at = '' tick() J.packTo = nil",
-                // worn by flying and crashing, and not up again broken (DVD 30.11.2026)
+                // worn by flying and crashing, and not up again broken (30.11.2026)
                 "local broke = newItem() broke.getCondition = function() return 0 end broke.getConditionMax = function() return 100 end bag = { broke } VFPVDrone.sendUp(p, 0) tick()",
                 "ok('broken it does not go up', not fly and #bag == 1)",
                 "local worn, cond = newItem(), 100 worn.getCondition = function() return cond end worn.getConditionMax = function() return 100 end worn.setCondition = function(_, c) cond = c end bag = { worn }",
@@ -1246,7 +1246,7 @@ public final class LuaSmokeTest {
                 "w.page = 9 w:render() hit('toRoad') __road = w.page",
                 "w.page = 5",
                 "w:render()",
-                // The bench is on five tabs (DVD 05.12.2026, the give tab 18.12): each button is on exactly one, and
+                // The bench is on five tabs (05.12.2026, the give tab 18.12): each button is on exactly one, and
                 // pressing it means opening that tab first, the way a pilot would.
                 "local function onTab(id)",
                 "  local found = 0",
@@ -1267,7 +1267,7 @@ public final class LuaSmokeTest {
                 "getPlayer().getInventory = function() return { AddItem = function(_, t) got[#got + 1] = t end } end",
                 "for i = 1, 4 do onTab('droneB' .. i) end",
                 // And a click lands on it: the first target under its middle is that button, and
-                // it is inside the window (DVD 09.12.2026: the 5" never came).
+                // it is inside the window (09.12.2026: the 5" never came).
                 "__clicks = ''",
                 "for t = 1, 5 do hit('dbg' .. t) w:render() for _, h in ipairs(w.hits) do if h.id:find('^drone') then",
                 "  local cx, cy = h.x + h.w / 2, h.y + h.h / 2 local first",
@@ -1300,7 +1300,7 @@ public final class LuaSmokeTest {
                 "w:render()",
                 "w:onKeyRelease(Keyboard.KEY_DELETE)",
                 // Ten roles on three tabs: each tab shows its own and none of the others', so the
-                // page no longer runs off the bottom of the window (DVD 05.12.2026).
+                // page no longer runs off the bottom of the window (05.12.2026).
                 "local bound = 0",
                 "for t = 1, 3 do hit('tab' .. t) w:render() for id = 0, 9 do if w:press('bind' .. id) then bound = bound + 1 end end end",
                 "if bound ~= 10 then error('the tabs show ' .. bound .. ' bind rows between them, not 10') end",
@@ -1308,7 +1308,7 @@ public final class LuaSmokeTest {
                 "for id = 0, 3 do hit('flip' .. id) end",
                 "hit('centre'); hit('ends'); hit('save')",
                 "for i = 1, 4 do w:render(); hit('key' .. i) end",
-                // Rates (DVD 05.12.2026): a name typed and Save, asking before it replaces one;
+                // Rates (05.12.2026): a name typed and Save, asking before it replaces one;
                 // a load cell whose list drops open and takes the press; delete; four kinds; nine
                 // numbers each between a minus and a plus. Every press goes to Java.
                 "local calls, jw = {}, {}",
@@ -1322,7 +1322,7 @@ public final class LuaSmokeTest {
                 "w.page = 2 w:render()",
                 "local first = w:typedName()",
                 "hit('rkind2') hit('r11p') hit('r33m')",
-                // A number pressed opens for typing (DVD 08.12.2026); Enter sends it, comma or % and all.
+                // A number pressed opens for typing (08.12.2026); Enter sends it, comma or % and all.
                 "hit('r11n') if not (w.numEdit and w.numEdit.id == 'r11') then error('pressing a number does not open it') end",
                 "w:render() w:commitNumber('1,5') hit('t3n')",
                 "if w.numTyped ~= '90' then error('the throttle limit opens as ' .. tostring(w.numTyped)) end",
@@ -1343,7 +1343,7 @@ public final class LuaSmokeTest {
                 "for i = 1, 4 do w:render(); hit('device'); seen[i] = VFPVDroneJ.pickedDevice() end",
                 "__devices = table.concat(seen, '>')",
                 "__gone = VFPVSetup.nextDevice('Unplugged', 'EdgeTX|')",
-                // On a server the bench is only for those the server lets teleport (DVD 08.12.2026,
+                // On a server the bench is only for those the server lets teleport (08.12.2026,
                 // the closed beta): not in the list, not by its key, not drawn when asked for.
                 "local function bench()",
                 "  local nav, key, drawn = false, false, false",
@@ -1366,7 +1366,7 @@ public final class LuaSmokeTest {
                 "local alone, sand = bench(), SandboxVars SandboxVars = { VFPVDrone = {} } local off = bench()",
                 "local debug = getDebug getDebug = function() return true end local dev = bench() getDebug, SandboxVars = debug, sand",
                 "__bench = alone .. ' ' .. player .. ' ' .. admin .. ' ' .. off .. ' ' .. dev",
-                // The give tab lays out the picked drone's build part by part (DVD 18.12.2026):
+                // The give tab lays out the picked drone's build part by part (18.12.2026):
                 // every tab drawn, every drone picked, and the 7"'s parts all there to click.
                 "w.page = 5",
                 "for tab = 1, 5 do w.debugTab = tab for pick = 1, 4 do w.giveFor = pick w:render() end end",
@@ -1537,7 +1537,7 @@ public final class LuaSmokeTest {
         check("and none of it is written across the line below", is("__rows", 1));
 
         // The readings over the drone's picture only, and that picture coming in through a
-        // moment of static (DVD 05.12.2026: the pilot seen from behind with the whole OSD on).
+        // moment of static (05.12.2026: the pilot seen from behind with the whole OSD on).
         run(String.join("\n",
                 "local was, ready, draw, clock = VFPVDroneJ.telemetry, VFPVGlyph.ready, VFPVGlyph.draw, getTimestampMs",
                 "local names, vals = {'" + String.join("','", Drone.fieldNames()) + "'}, {}",
@@ -1568,7 +1568,7 @@ public final class LuaSmokeTest {
                 "VFPVDroneJ.telemetry, VFPVGlyph.ready, VFPVGlyph.draw, getTimestampMs = was, ready, draw, clock"), "feed");
         check("goggles going on: nothing drawn; down: only static until the picture is the drone's, then the readings and static gone in half a second, never covered past three seconds: " + rawget.invoke(env, "__feed"),
                 "0 bare 0 covered on snow 0 covered 0 0".equals(rawget.invoke(env, "__feed")));
-        // The readings off, to just fly (DVD 09.12.2026): no glyph, no line of text, no horizon; the
+        // The readings off, to just fly (09.12.2026): no glyph, no line of text, no horizon; the
         // picture still comes in through its static; and the key brings them back.
         run(String.join("\n",
                 "local was, ready, draw, clock = VFPVDroneJ.telemetry, VFPVGlyph.ready, VFPVGlyph.draw, getTimestampMs",
@@ -1599,7 +1599,7 @@ public final class LuaSmokeTest {
         check("the HUD key takes every reading off the picture, which still comes in through static, and puts them back: "
                 + rawget.invoke(env, "__hudSaid"),
                 is("__hud", 1));
-        // The time left stays on screen (DVD 08.12.2026: "LEFT" counted for ten seconds and went).
+        // The time left stays on screen (08.12.2026: "LEFT" counted for ten seconds and went).
         // A pack brought back half used counts only this flight's draw; an emptied pack reads 0:00
         // in red rather than nothing; a draw that falls to almost nothing keeps the last answer.
         run(String.join("\n",
@@ -1644,7 +1644,7 @@ public final class LuaSmokeTest {
 
         // The link fades to the edge of the loaded world, felt on the game's own squares: a world
         // loaded 20 squares east is the 36-square feeler missing, 1 everywhere loaded, the 16 one
-        // missing right at the edge (DVD 04.12.2026, a link stuck at 25 %).
+        // missing right at the edge (04.12.2026, a link stuck at 25 %).
         run("local p = { getX = function() return 100 end, getY = function() return 50 end }\n"
           + "local function cell(edge) return { getGridSquare = function(_, x) return x < edge and {} or nil end } end\n"
           + "__ahead = VFPVDrone.worldAhead(cell(120), p, 101, 50) .. ' ' .. VFPVDrone.worldAhead(cell(1e9), p, 101, 50)"
@@ -1652,7 +1652,7 @@ public final class LuaSmokeTest {
         Object ahead = rawget.invoke(env, "__ahead");
         check("the link's world edge is felt on the game's squares: " + ahead, "0.5625 1 0.25".equals(String.valueOf(ahead)));
 
-        // Each kind of drone keeps its own camera tilt and lens (DVD 04.12.2026): what the 5" was
+        // Each kind of drone keeps its own camera tilt and lens (04.12.2026): what the 5" was
         // flown with is kept under its kind, and a Tinywhoop going up gets back what it had.
         run("local md = { fpvCamera = { UI_VFPV_BuildWhoop = '35.0,90.0' } }\n"
           + "local p = { getModData = function() return md end }\n"
@@ -1664,7 +1664,7 @@ public final class LuaSmokeTest {
         check("each kind of drone keeps its own camera tilt and lens: " + camera,
                 "25.0,100.0 10,-10 UI_VFPV_BuildWhoop".equals(String.valueOf(camera)));
 
-        // The transmitter's menu lets go of the drone it is connected to (DVD 04.12.2026: a new one
+        // The transmitter's menu lets go of the drone it is connected to (04.12.2026: a new one
         // meant to go up, the old one stuck far off), and only when one is connected.
         run("local was, flew = __parked, __flying __flying = false VFPVDrone.letGo() __parked = '1,2,0' local opts, forgot = {}, 0\n"
           + "VFPVDroneJ.forget = function() forgot = forgot + 1 end\n"
@@ -1682,7 +1682,7 @@ public final class LuaSmokeTest {
                 "1 UI_VFPV_OpenScreen true 0 1 nil".equals(String.valueOf(letGo)));
 
         // A key another mod hides from the game still flies the drone, read off the keyboard itself
-        // (DVD 04.12.2026: Advanced Movement keeps Space, its jump, from the game, and Space never climbed).
+        // (04.12.2026: Advanced Movement keeps Space, its jump, from the game, and Space never climbed).
         run("local was, up = isKeyDown, nil\n"
           + "isKeyDown = function() return false end\n"
           + "rawset(Keyboard, 'isKeyDown', function(k) return k == Keyboard.KEY_SPACE end)\n"
@@ -1693,7 +1693,7 @@ public final class LuaSmokeTest {
         check("Space flies the drone up even when another mod hides it from the game",
                 is("__hiddenUp", 1));
 
-        // X is the game's too: it racks the gun in the hands (DVD 23.12.2026).
+        // X is the game's too: it racks the gun in the hands (23.12.2026).
         run("local p, wasP, core, inst = getPlayer(), getPlayer, getCore, instanceof\n"
           + "local hand, aims, horse, went, landed, rack = nil, false, false, 0, 0, Keyboard.KEY_X\n"
           + "local me = setmetatable({ getPrimaryHandItem = function() return hand end, isAiming = function() return aims end,\n"
@@ -1723,14 +1723,14 @@ public final class LuaSmokeTest {
           + "VFPVHook.fn['VFPV_OSD.OnTick']() __rooted = p.blocked and 1 or 0 VFPVDroneJ.ready = ready", "rooted");
         check("with the addon gone in mid-flight the character walks again", is("__rooted", 0));
 
-        // Last, because it puts a pretend crafting game in the globals (DVD 02.12.2026).
+        // Last, because it puts a pretend crafting game in the globals (02.12.2026).
         run(Files.readString(root.resolve("test").resolve("fpv").resolve("selftest-check.lua"), StandardCharsets.UTF_8), "selftest-check");
         check("the crafts self-test walks every drone from its kit, catches a slow frame, and on a craft that cannot be done skips the rest of that drone only",
                 is("__selftest", 1));
 
         scripts(root.resolve("mod").resolve("42").resolve("media").resolve("scripts"));
 
-        // DVD 04.12.2026, 528 errors: "%1%." breaks the game's formatter (it leaves "%." alone and
+        // 04.12.2026, 528 errors: "%1%." breaks the game's formatter (it leaves "%." alone and
         // String.format chokes on it). A percent after an argument is "%1%%", as the game's own.
         java.util.Set<String> bad = new java.util.TreeSet<>();
         for (String lang : new String[] { "EN", "RU" }) {
@@ -1740,7 +1740,7 @@ public final class LuaSmokeTest {
         }
         check("no translation has a bare percent after an argument: " + bad, bad.isEmpty());
 
-        // DVD 04.12.2026, 724 more: what goes into an item's tooltip the game runs through getText a
+        // 04.12.2026, 724 more: what goes into an item's tooltip the game runs through getText a
         // second time, as the hover is drawn, and a "%" there - even "%%", already made "%" - breaks it.
         java.util.Set<String> hover = new java.util.TreeSet<>();
         for (String lang : new String[] { "EN", "RU" }) {
@@ -1751,7 +1751,7 @@ public final class LuaSmokeTest {
         }
         check("no text that goes into an item's tooltip has a percent sign: " + hover, hover.isEmpty());
 
-        // DVD 05.12.2026: a player finds out in the game what a thing is for and what it is made
+        // 05.12.2026: a player finds out in the game what a thing is for and what it is made
         // of. Every item but the boards (later) and the magazines (the game lists what they teach)
         // names its own tooltip, and it is there in both languages, with no percent sign.
         java.util.Set<String> untold = new java.util.TreeSet<>();
@@ -1782,7 +1782,7 @@ public final class LuaSmokeTest {
     }
 
     /**
-     * The scripts as the game reads them (DVD 04.12.2026: the world would not load, "MakeVFPVAntenna
+     * The scripts as the game reads them (04.12.2026: the world would not load, "MakeVFPVAntenna
      * item not found"). A "/*" inside a comment, as in "items/*.fbx", leaves the game's comment
      * stripper with the whole header still there, so VFPVDrone_parts.txt was a block called "/* *"
      * rather than module Base and none of its items were Base ones. So: through the game's own
@@ -1822,7 +1822,7 @@ public final class LuaSmokeTest {
         var ref = java.util.regex.Pattern.compile("Base\\.(VFPV\\w+)").matcher(all);
         while (ref.find()) if (!defined.contains(ref.group(1))) missing.add(ref.group(1));
         check("every Base.FPV thing the scripts name is an item in module Base, missing: " + missing, missing.isEmpty());
-        // DVD 04.12.2026: the packs charge in the game's own car battery charger, which takes what
+        // 04.12.2026: the packs charge in the game's own car battery charger, which takes what
         // is tagged a car battery - and nothing else of ours is, so no car takes a drone's pack.
         check("the 5\" and Delivery packs, and only they, are car batteries to the game's charger: " + carBatteries,
                 carBatteries.equals(java.util.Set.of("VFPVPack5", "VFPVPack7")));

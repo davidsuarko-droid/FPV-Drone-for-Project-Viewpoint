@@ -212,7 +212,7 @@ public final class SeamTest {
      * is not: the item is simply not drawn, and it is found by whoever wears it.
      */
     /**
-     * The crafts and the loot (DVD 28.11.2026). The game says nothing of a recipe that names an
+     * The crafts and the loot (28.11.2026). The game says nothing of a recipe that names an
      * item there is not, or of a loot list there is not: the recipe is never offered, the drone
      * never found. Nor of a recipe with no name in the menu, or a magazine that teaches nothing.
      */
@@ -276,7 +276,7 @@ public final class SeamTest {
         check("the magazine teaches all " + locked.size() + " crafts to learn, a drone its own, and what a craft calls is there" + (wrong.isEmpty() ? "" : " - " + wrong),
                 wrong.isEmpty() && locked.size() >= 15 && called.size() == 2);
         // Things the game uses up a bit at a time go in whole: without ItemCount "4 batteries" was
-        // four goes of one battery (DVD 30.11.2026).
+        // four goes of one battery (30.11.2026).
         List<String> partly = new ArrayList<>();
         java.util.regex.Matcher in = java.util.regex.Pattern.compile("(?m)^\\s*item \\d+ \\[([^\\]]+)\\](.*)$").matcher(recipes);
         while (in.find()) {
@@ -285,12 +285,12 @@ public final class SeamTest {
                     partly.add(whole);
         }
         check("batteries, pills, torches and the bleach bottle go in whole" + (partly.isEmpty() ? "" : " - PARTLY " + partly), partly.isEmpty());
-        // The Delivery's body is a lunchbox (DVD 05.12.2026): it goes in only emptied, or what is in it is lost.
+        // The Delivery's body is a lunchbox (05.12.2026): it goes in only emptied, or what is in it is lost.
         java.util.regex.Matcher box = java.util.regex.Pattern.compile("(?m)^\\s*item \\d+ \\[([^\\]]*Lunchbox[^\\]]*)\\](.*)$").matcher(recipes);
         int boxes = 0; boolean empty = true;
         while (box.find()) { boxes++; empty &= box.group(2).contains("IsEmpty"); }
         check("the Delivery's frame takes a lunchbox, and only an empty one", boxes == 1 && empty);
-        // The drone pilot (DVD 06.12.2026): knows the whoops, the 5", radio and goggles without a
+        // The drone pilot (06.12.2026): knows the whoops, the 5", radio and goggles without a
         // magazine, not the Delivery; registered under the name its script gives it.
         String prof = Files.readString(Path.of("mod", "42", "media", "scripts", "VFPVDrone_profession.txt"));
         java.util.regex.Matcher g = java.util.regex.Pattern.compile("GrantedRecipes = ([^,]+),").matcher(prof);
@@ -301,7 +301,7 @@ public final class SeamTest {
                 && granted.containsAll(List.of("MakeVFPVController", "MakeVFPVGoggles", "AssembleVFPVBleatley", "AssembleVFPVTablas"))
                 && !granted.contains("AssembleVFPVDelivery7")
                 && reg.contains("\"fpvdrone:dronepilot\"") && prof.contains("CharacterProfession = fpvdrone:dronepilot,"));
-        // And has the Electricity to make all of it from the start (DVD 06.12.2026: 3, for the 5").
+        // And has the Electricity to make all of it from the start (06.12.2026: 3, for the 5").
         java.util.regex.Matcher el = java.util.regex.Pattern.compile("XPBoosts = Electricity=(\\d+),").matcher(prof);
         int has = el.find() ? Integer.parseInt(el.group(1)) : 0, needs = 0;
         for (String r : granted) {
@@ -310,11 +310,11 @@ public final class SeamTest {
             if (k != null && k.find()) needs = Math.max(needs, Integer.parseInt(k.group(1)));
         }
         check("the drone pilot's Electricity " + has + " makes all it knows, up to " + needs, has >= needs && needs >= 3 && has < 5);
-        // Its own icon, the modeller's (DVD 06.12.2026: "That fits"), named by its path in the mod.
+        // Its own icon, the modeller's (06.12.2026: "That fits"), named by its path in the mod.
         java.util.regex.Matcher icon = java.util.regex.Pattern.compile("IconPathName = media/([^,]+),").matcher(prof);
         check("the drone pilot has its own icon, and it is there",
                 icon.find() && Files.isRegularFile(Path.of("mod", "42", "media").resolve(icon.group(1))));
-        // Three steps of Electricity (DVD 30.11.2026): each craft to learn asks a level and comes on
+        // Three steps of Electricity (30.11.2026): each craft to learn asks a level and comes on
         // its own higher up, and a magazine teaches no craft above its own step.
         Map<String, Integer> asks = new HashMap<>();
         List<String> steps = new ArrayList<>();
@@ -425,8 +425,8 @@ public final class SeamTest {
                 if (!x.contains("Material ") || !x.contains("SkinWeights {")) bare.add(p.getFileName().toString());
             }
         }
-        check(anims + " animations have the mesh the game asks for" + (bare.isEmpty() ? "" : " - BARE " + bare), bare.isEmpty() && anims >= 32);   // 32 since lying down went (DVD 27.11.2026)
-        // The Looks menu's colours (DVD 28.11.2026): VFPVDrone.dress and VFPV_Wear ask for <model>_p<prop>_m<motor>,
+        check(anims + " animations have the mesh the game asks for" + (bare.isEmpty() ? "" : " - BARE " + bare), bare.isEmpty() && anims >= 32);   // 32 since lying down went (27.11.2026)
+        // The Looks menu's colours (28.11.2026): VFPVDrone.dress and VFPV_Wear ask for <model>_p<prop>_m<motor>,
         // tools/looks.py writes them; every drone model and every one on a bag, in all 49.
         String thing = Files.readString(media.resolve(Path.of("lua", "client", "VFPV_Thing.lua")));
         Set<String> drones = new LinkedHashSet<>(), painted = new LinkedHashSet<>();
@@ -440,7 +440,7 @@ public final class SeamTest {
                 for (String m : colours) { tails++; if (!models.contains(n + "_p" + p + "_m" + m)) missing.add("model " + n + "_p" + p + "_m" + m); }
         seen += tails;
         check(drones.size() + " drones and " + (painted.size() - 2 * drones.size()) + " on bags in all 49 colours", drones.size() >= 9 && tails > 1000);
-        // A Delivery in a blue or pink lunchbox (DVD 06.12.2026): <model>_b<body>, then the 49 again.
+        // A Delivery in a blue or pink lunchbox (06.12.2026): <model>_b<body>, then the 49 again.
         int boxes = 0;
         for (String d : drones) {
             if (!d.startsWith("VFPVDelivery7")) continue;

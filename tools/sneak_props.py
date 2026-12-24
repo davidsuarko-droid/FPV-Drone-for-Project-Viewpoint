@@ -6,7 +6,7 @@
 
 Crouched, the radio is drawn on Bip01_Prop1 (VFPV_Wear.lua#crouch). In the standing clips the modeller
 moved that bone with the radio: on the strap at the chest, then in the hands. In the _sneak ones it was
-left at the strap, 20 cm under the hands (DVD 08.12.2026: "the transmitter is not in the hand, who knows where").
+left at the strap, 20 cm under the hands (08.12.2026: "the transmitter is not in the hand, who knows where").
 So for every key of Prop1 in a _sneak clip, the standing clip of the same name at the same share of its
 length says where the radio is: as near the right hand as there (held), or as near the chest (Spine1).
 Between the two it is blended by how far from the held place it is. Only Prop1's keys change.

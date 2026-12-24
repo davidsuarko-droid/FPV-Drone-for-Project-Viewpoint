@@ -100,7 +100,7 @@ public final class QuadTest {
                 Math.abs(q.pos[2] - 10) < 1.5);
 
         // And three quarters into the pack the same stick still hangs it: the thrust holds to
-        // the end of the pack, as on a flight controller with sag compensation (DVD 27.11).
+        // the end of the pack, as on a flight controller with sag compensation (27.11).
         Quad tired = fresh();
         tired.mah = tired.capacityMah * 0.75;
         tired.throttle = hover;
@@ -450,7 +450,7 @@ public final class QuadTest {
         check("open air pushes nowhere", !Drone.solidPush(10.5, 20.08, push));
 
         // Held against a wall at an angle for a second, as a pilot does rounding a corner: it
-        // slides along it (DVD 09.12.2026: stuck in walls). A wall to the east, flying north-east.
+        // slides along it (09.12.2026: stuck in walls). A wall to the east, flying north-east.
         Quad q = Drone.quad;
         double[] east = { -1, 0, 0.001 };
         for (int frame = 0; frame < 60; frame++) {
@@ -1475,7 +1475,7 @@ public final class QuadTest {
         // Half throttle is harder work than flying usually is, so this is the short end of
         // what the pack gives: hovering goes nearly three times as far.
         //
-        // The pack is a 4S 2200 (DVD 08.12.2026: a 1300's three to four minutes was too short a
+        // The pack is a 4S 2200 (08.12.2026: a 1300's three to four minutes was too short a
         // game), so the 1300's 2.5..5 minutes goes up by its size, 2200 / 1300.
         double minutes = q.capacityMah / q.mah;
         check("so the pack lasts 4..8.5 minutes at half throttle, got " + r(minutes) + " min",
@@ -1483,7 +1483,7 @@ public final class QuadTest {
     }
 
     /**
-     * A Tinywhoop on one cell (DVD 27.11.2026): a punch on a fresh pack sags it hard, as a 1S
+     * A Tinywhoop on one cell (27.11.2026): a punch on a fresh pack sags it hard, as a 1S
      * whoop does, but not into the ESC cut - and it still climbs. The spec is VFPV_Debug.lua's.
      */
     private static void aWhoopOnOneCell() {
@@ -1585,7 +1585,7 @@ public final class QuadTest {
     }
 
     /**
-     * Its own air (DVD 08.12.2026: "fly into our own air"): the vortex ring on a punch out
+     * Its own air (08.12.2026: "fly into our own air"): the vortex ring on a punch out
      * of a dive, gone when flying out sideways or dropping on idle; the wake left behind; the
      * ceiling pulling it up; the ground's reach going with the size of the propeller.
      */

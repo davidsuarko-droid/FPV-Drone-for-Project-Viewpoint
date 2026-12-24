@@ -93,7 +93,7 @@
    "dirty"
   ],
   "default": "fpv_gear.png = bleach_new",
-  "menu": "DVD decision: right click on the item, cycle through looks"
+  "menu": "the maintainer's decision: right click on the item, cycle through looks"
  },
  "pilot_animations": {
   "clips": {

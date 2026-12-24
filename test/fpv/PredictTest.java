@@ -59,7 +59,7 @@ public final class PredictTest {
         // longer of the two or the prediction has them the wrong way round.
         //
         // Four to eight and a half minutes, matching QuadTest: a 4S 2200 on a 650 gram five inch
-        // (DVD 08.12.2026: longer than the 1300 a freestyle quad races on).
+        // (08.12.2026: longer than the 1300 a freestyle quad races on).
         check("half throttle lasts 4..8.5 min, got " + r(p.get("halfMinutes")),
                 p.get("halfMinutes") > 4 && p.get("halfMinutes") < 8.5);
         check("a good build hovers, and hovering lasts longer than half throttle, "
@@ -78,7 +78,7 @@ public final class PredictTest {
                         + r(junk.get("hoverThrEnd")),
                 junk.get("canHover") == 0 && junk.get("hoverThrEnd") >= 0.999);
         // A good pack under sag compensation: the hover stays where it was to the end, which is
-        // the whole point of it (DVD 27.11.2026). The weak build above is where it does not.
+        // the whole point of it (27.11.2026). The weak build above is where it does not.
         check("on a good pack the hover holds to the end, " + r(p.get("hoverThrEnd"))
                         + " against " + r(p.get("hoverThr")),
                 Math.abs(p.get("hoverThrEnd") - p.get("hoverThr")) < 0.03);

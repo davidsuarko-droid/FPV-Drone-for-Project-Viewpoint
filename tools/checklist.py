@@ -56,11 +56,14 @@ def rows(text):
 
 def main():
     bad, files = [], {}
+    if git('ls-files') is None:
+        print('checklist: skipped, this is not a git clone')
+        return 0
     for p in git('ls-files', '--cached', '--others', '--exclude-standard', 'src', 'mod/42', 'tools/HotSwap.java').decode('utf-8').split('\n'):
         files.setdefault(os.path.basename(p), p)
     tests = ''.join(read(os.path.relpath(p, ROOT)) for p in glob.glob(os.path.join(ROOT, 'test/fpv/*.java')))
     table = rows(read('CHECKLIST.md'))
-    named, ids, now, again, count = set(), set(), [], [], {}
+    named, ids, now, again, gone, count = set(), set(), [], [], [], {}
     if len(table) < 60:
         bad.append('only %d rows read out of CHECKLIST.md' % len(table))
     for no, what, mark, watch in table:
@@ -74,8 +77,8 @@ def main():
             bad.append('%s: mark "%s"' % (no, mark))
             continue
         if seen and git('cat-file', '-e', seen.group(1) + '^{commit}') is None:
-            bad.append('%s: no commit %s' % (no, seen.group(1)))
-            continue
+            gone.append('%s %s' % (no, seen.group(1)))
+            seen = None     # the public history has other hashes: the rest of the row is still checked
         edited = changed = False
         for f, fn in re.findall(r'`([\w.]+?)(?:#(\w+))?`', watch):
             if f not in files:
@@ -105,6 +108,8 @@ def main():
         print('touched by this edit:\n' + '\n'.join(now))
     if again:
         print('confirmed, but the code has changed since - look again:\n' + '\n'.join(again))
+    if gone:
+        print('confirmed on a commit this history does not have: ' + ', '.join(gone))
     for b in bad:
         print('FAIL ' + b)
     return 1 if bad else 0

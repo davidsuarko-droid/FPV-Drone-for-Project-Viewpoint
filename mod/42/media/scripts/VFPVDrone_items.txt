@@ -68,9 +68,9 @@ module Base
         }
     }
 
-    /* A 5" with a charge taped under it, on the floor and in the hand (DVD 27.11.2026). The charge
+    /* A 5" with a charge taped under it, on the floor and in the hand (27.11.2026). The charge
      * in this mesh is the modeller's own tube, not the game's: the game's is drawn only in flight,
-     * read from the player's install. On the backpack the plain models stay - DVD's choice. */
+     * read from the player's install. On the backpack the plain models stay - the maintainer's choice. */
     model VFPVBleatleyKamikazeParked
     {
         mesh = fpv/variants/BleatleyKamikaze_props,
@@ -90,7 +90,7 @@ module Base
         }
     }
 
-    /* Without its pack (DVD 28.11.2026, VFPV_Pack.lua): the modeller's drones with the strap or the
+    /* Without its pack (28.11.2026, VFPV_Pack.lua): the modeller's drones with the strap or the
      * tape left empty, and the packs on their own. VFPVDrone.dress picks which a drone shows. */
     model VFPVBleatleyBareParked
     {
@@ -186,9 +186,9 @@ module Base
         scale = 0.9,
     }
 
-    /* The drone's pack, off the drone (DVD 28.11.2026): charged on its own, put back on. Its charge
+    /* The drone's pack, off the drone (28.11.2026): charged on its own, put back on. Its charge
      * is the game's own drainable bar, like its batteries' (VFPV_Pack.lua). Tagged a car battery, so
-     * the game's own car battery charger takes it (DVD 04.12.2026: no station of our own). A car
+     * the game's own car battery charger takes it (04.12.2026: no station of our own). A car
      * takes only its own types, not this tag. A Tinywhoop flies on the game's own battery.
      * UseDelta as the car battery's: the charger only ever adds whole steps (VFPV_Pack.lua, rescaled). */
     item VFPVPack5
@@ -241,7 +241,7 @@ module Base
         Researchablerecipes = AssembleVFPVBleatley;MakeVFPVFrameBleatley;DismantleForVFPVMotor;MakeVFPVCamera;MakeVFPVAntenna;MakeVFPVPack5,
     }
 
-    /* The three magazines (DVD 30.11.2026), one for each step of Electricity in VFPVDrone_recipes.txt.
+    /* The three magazines (30.11.2026), one for each step of Electricity in VFPVDrone_recipes.txt.
      * On the floor the modeller's own magazine (gear/VFPVMagazine), one mesh, a cover each; in the
      * hand the game's own Magazine, which is held and read the way every magazine is. */
     model VFPVMagazineGround { mesh = fpv/gear/VFPVMagazine, texture = fpv/VFPVMagazine, scale = 0.9, }
@@ -306,7 +306,7 @@ module Base
         Tooltip = Tooltip_VFPVAntennaLong,
     }
 
-    /* Delivery 7" (DVD 27.11.2026): the cargo drone, a charge in its jaws to let go of. It flies as
+    /* Delivery 7" (27.11.2026): the cargo drone, a charge in its jaws to let go of. It flies as
      * the bench's Lifter. On the floor and in the hand the same mesh, as the Bleatley is. */
     model VFPVDelivery7Parked
     {
@@ -327,7 +327,7 @@ module Base
         }
     }
 
-    /* With a charge in its jaws, the jaws shut on it (DVD 05.12.2026: the model did not change when
+    /* With a charge in its jaws, the jaws shut on it (05.12.2026: the model did not change when
      * a charge went on). One look for every charge, as the Bleatley Kamikaze has. */
     model VFPVDelivery7ChargedParked
     {

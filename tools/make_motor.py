@@ -3,7 +3,7 @@
 
     python tools/make_motor.py
 
-The modeller's (fpv_drone_model/sound_game/make.py), as it was when DVD accepted the sound; the same
+The modeller's (fpv_drone_model/sound_game/make.py), as it was when the maintainer accepted the sound; the same
 numbers give the same file. His also has one for a heavy drone, when there is one to fly.
 """
 import os, wave, numpy as np

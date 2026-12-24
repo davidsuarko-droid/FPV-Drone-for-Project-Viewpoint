@@ -9,9 +9,14 @@ $ErrorActionPreference = "Stop"
 $root = $PSScriptRoot
 
 # ---- tools and the jars we compile against
-$jdk = Get-ChildItem "C:\Program Files\Java\jdk-*\bin\javac.exe" -ErrorAction SilentlyContinue |
-       Sort-Object FullName -Descending | Select-Object -First 1
-if (-not $jdk) { throw "No JDK found under C:\Program Files\Java. A JDK 21 is needed to build." }
+$jdk = @("$env:JAVA_HOME\bin\javac.exe") + (Get-Command javac -ErrorAction SilentlyContinue).Source +
+       (Get-ChildItem "C:\Program Files\*\jdk-*\bin\javac.exe" -ErrorAction SilentlyContinue |
+        Sort-Object FullName -Descending).FullName |
+       # the installer's javapath holds javac without jar.exe beside it; "javac 21.0.4" is the version
+       Where-Object { $_ -and (Test-Path $_) -and (Test-Path (Join-Path (Split-Path $_) "jar.exe")) -and
+                      [int]((& $_ -version 2>&1) -replace '\D*(\d+).*', '$1') -ge 21 } |
+       Select-Object -First 1 | Get-Item
+if (-not $jdk) { throw "No JDK 21 or newer found: not in JAVA_HOME, not on PATH, not under C:\Program Files. Install one, for example from https://adoptium.net" }
 $javac = $jdk.FullName
 $jar = Join-Path $jdk.Directory "jar.exe"
 $java = Join-Path $jdk.Directory "java.exe"
@@ -31,7 +36,7 @@ foreach ($p in @($zbJar, $vpJar)) {
     if (-not $p -or -not (Test-Path $p)) { throw "Cannot find $p - are Project Zomboid, ZombieBuddy and Viewpoint installed?" }
 }
 
-# ---- -Hot: into the running game, no restart (DVD 27.11.2026)
+# ---- -Hot: into the running game, no restart (27.11.2026)
 #
 # The Java goes in through the debug port (tools/HotSwap.java), the Lua is copied over the
 # installed files for the bench's "reload Lua" button to read. No tests and no version stamp:
@@ -49,7 +54,7 @@ if ($Hot) {
     & $java --add-modules jdk.jdi "$root\tools\HotSwap.java" 5005 "$hotDir\zb" "$hotDir\addon"
     if ($LASTEXITCODE) { exit $LASTEXITCODE }
     # Both installs: with a Workshop copy present the game reads that one, and a reload of the
-    # other read the old Lua without a word (DVD 09.12.2026, the log).
+    # other read the old Lua without a word (09.12.2026, the log).
     $from = Join-Path $root "mod\42\media\lua"
     $n = 0
     foreach ($dest in @((Join-Path $env:USERPROFILE "Zomboid\mods\ViewpointFPVDrone\42\media\lua"),

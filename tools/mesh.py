@@ -182,7 +182,7 @@ def main():
             # The lunchbox's own sticker over the body, in flight only: UV onto the game's
             # PlasticLunchBox_Medic.png, which fpv.Airframe reads out of the player's install.
             mesh('delivery7.lid', 'parts/Delivery7_lid_medic.fbx')
-            # Blue and pink (DVD 06.12.2026): the body with its lid on that colour's square of
+            # Blue and pink (06.12.2026): the body with its lid on that colour's square of
             # the atlas, and a sticker cut for PlasticLunchBox_01 and _02, which share one layout.
             mesh('delivery7.lid_box', 'parts/Delivery7_lid.fbx')
             for c in ('blue', 'pink'):

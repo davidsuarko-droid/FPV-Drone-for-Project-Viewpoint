@@ -3,7 +3,7 @@
 
     python tools/workshop_vdf.py "change note"      (or --text: the page only - title, description, picture)
 
-Writes out/workshop.vdf. Then, logged in once by hand (DVD 18.12.2026):
+Writes out/workshop.vdf. Then, logged in once by hand (18.12.2026):
 
     C:\\steamcmd\\steamcmd.exe +login <name> +workshop_build_item <that file> +quit
 

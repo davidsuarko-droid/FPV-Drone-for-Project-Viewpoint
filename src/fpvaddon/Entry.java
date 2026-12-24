@@ -63,7 +63,7 @@ public final class Entry implements Addon {
            .section("Sticks")
            .setting("deadband").setting("maxLean").setting("mirrorRoll")
            .setting("modeSwitchCamera")
-           // ponytail: 3D is in the code and off the page (DVD 27.11.2026: Angle and Acro first);
+           // ponytail: 3D is in the code and off the page (27.11.2026: Angle and Acro first);
            // whoever wants it puts allow3D=true in the settings file, or back on this page.
            .section("Pack and link")
            .setting("cells").setting("packMah").setting("packR").setting("maxAmps")

@@ -22,7 +22,7 @@ module Base
         scale = 0.9,
     }
 
-    /* In the hands while crouched, on Bip01_Prop1 where the _sneak clips hold it (DVD 06.12.2026). */
+    /* In the hands while crouched, on Bip01_Prop1 where the _sneak clips hold it (06.12.2026). */
     model VFPVControllerHand
     {
         mesh = fpv/gear/Controller,
@@ -46,7 +46,7 @@ module Base
 
     /* In the hand: the same mesh and size as on the floor, its centre on the palm. The hand
      * bone in FPV_HoldWhoopR/L stands where the drone sits, X right, Y up, Z the nose, so no
-     * attachment offset is needed (the Blender session's hold clips, DVD 27.11.2026). */
+     * attachment offset is needed (the Blender session's hold clips, 27.11.2026). */
     model VFPVTablasHeld
     {
         mesh = fpv/variants/Tablas_props,

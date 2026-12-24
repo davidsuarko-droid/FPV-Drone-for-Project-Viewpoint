@@ -9,7 +9,7 @@
 -- SPDX-License-Identifier: GPL-3.0-or-later
 -- With the linking exception in LICENSE-EXCEPTION.md (GPL section 7).
 
---[[ FPV Drone: a charge taped to the drone, and taken off again (DVD 27.11.2026).
+--[[ FPV Drone: a charge taped to the drone, and taken off again (27.11.2026).
 
      Right click on a charge: "attach to <the 5" drone>". Right click on the drone: "attach a
      charge", and which one. It takes tape - a roll goes four times, a heavy charge takes two of

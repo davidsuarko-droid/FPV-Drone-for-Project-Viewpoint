@@ -1,6 +1,6 @@
 /*
- * The drone pilot (DVD 06.12.2026): flew FPV for the fun of it, built and mended their own 5".
- * Electricity 3 (DVD: enough for the 5"), well under an electrician's 5, but the whoops, the 5", the radio and the goggles
+ * The drone pilot (06.12.2026): flew FPV for the fun of it, built and mended their own 5".
+ * Electricity 3 (the maintainer: enough for the 5"), well under an electrician's 5, but the whoops, the 5", the radio and the goggles
  * are known without a magazine; the Delivery 7" is still the secret magazine's. Starts with the
  * 5" they flew, the goggles and the radio (VFPV_Start.lua). The Electrician learns none of it.
  */

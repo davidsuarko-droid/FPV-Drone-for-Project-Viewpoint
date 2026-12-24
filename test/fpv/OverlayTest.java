@@ -200,7 +200,7 @@ public final class OverlayTest {
                 && Others.look(w.split(";")[1]).frame().equals("tablas") && "red".equals(Others.look(w.split(";")[1]).motor()));
     }
 
-    /** DVD 08.12.2026, on the echo: "seen from outside we move very jerkily". */
+    /** 08.12.2026, on the echo: "seen from outside we move very jerkily". */
     private static void othersFlySmoothlyOnUnevenWord() {
         Others.all.clear();
         String going = "1,0,0,0,1,10,0,0";                       // ten squares a second east
@@ -256,7 +256,7 @@ public final class OverlayTest {
         return b;
     }
 
-    /** The exposure (DVD 08.12.2026): it follows the light and settles back to the picture as drawn. */
+    /** The exposure (08.12.2026): it follows the light and settles back to the picture as drawn. */
     private static void theCameraCatchesUpWithTheLight() {
         int w = 15, h = 8;
         double[] dim = Exposure.meter(grey(w, h, 0.2), w, h);
@@ -311,7 +311,7 @@ public final class OverlayTest {
 
     /**
      * Out of the bag the lens bent the pilot's own view and the props hung in the pilot's head
-     * before the goggles were down (DVD 08.12.2026). The lens, the analogue picture and the props
+     * before the goggles were down (08.12.2026). The lens, the analogue picture and the props
      * in front of the lens wait for the drone's own picture; the bench's view from outside reads
      * the numbers but is not looking through the drone.
      */
@@ -367,7 +367,7 @@ public final class OverlayTest {
     }
 
     /**
-     * No goggles: the pilot's eyes turn to the drone (DVD 08.12.2026). Viewpoint's way round -
+     * No goggles: the pilot's eyes turn to the drone (08.12.2026). Viewpoint's way round -
      * yaw grows towards the game's +y, the game's y is south - so a drone to the south of an
      * eye looking east is a quarter turn the positive way, one above is a positive pitch, and
      * the turn is always the short way round.

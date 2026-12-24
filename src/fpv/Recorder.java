@@ -57,7 +57,7 @@ public final class Recorder {
 
     private static final int QUEUE_LIMIT = 20000;
 
-    /** Flights kept, a file each: fpv-flight.csv is the newest, -1 the one before it (DVD 23.12.2026). */
+    /** Flights kept, a file each: fpv-flight.csv is the newest, -1 the one before it (23.12.2026). */
     private static final int KEEP = 5;
 
     /** Not a row: in the queue it says that what follows is another flight, for another file. */

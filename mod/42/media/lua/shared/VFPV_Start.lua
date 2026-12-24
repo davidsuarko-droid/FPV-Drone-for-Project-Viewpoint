@@ -3,7 +3,7 @@
 -- SPDX-License-Identifier: GPL-3.0-or-later
 -- With the linking exception in LICENSE-EXCEPTION.md (GPL section 7).
 
---[[ FPV Drone: what the drone pilot starts with (DVD 06.12.2026).
+--[[ FPV Drone: what the drone pilot starts with (06.12.2026).
 
      The profession is in registries.lua and scripts/VFPVDrone_profession.txt. A new character of
      it has the 5" they flew, a spare pack, the goggles and the radio, and the screwdriver they

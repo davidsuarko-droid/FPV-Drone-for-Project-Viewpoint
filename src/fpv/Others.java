@@ -17,7 +17,7 @@ import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * Other players' drones in the air, as word of them comes over the wire (DVD 07.12.2026).
+ * Other players' drones in the air, as word of them comes over the wire (07.12.2026).
  *
  * Each is flown on its own pilot's machine; here there is only what it last said: where it is, how
  * it leans, how fast its propellers go, and what it looks like. Word comes ten times a second
@@ -100,7 +100,7 @@ final class Others {
         } else {
             // From where it is drawn this instant, going the way it is drawn going - not from the
             // last word. Word early or late then bends the path instead of making the drone jump
-            // back or stand and wait (DVD 08.12.2026: "very jerky from the outside").
+            // back or stand and wait (08.12.2026: "very jerky from the outside").
             o.before = at(owner, o, now);
             o.gap = Math.max(0.05, Math.min(1, now - last.at));
         }

@@ -37,11 +37,11 @@
 --- switches are the scarce thing: the smaller radios have four.
 local BINDS = {
     -- X: it is what a quad looks like from above. The game racks a gun with it, so with one in
-    -- the hands it is the gun's: see handsWanted. F8 was too far from WASD (DVD 28.11.2026).
+    -- the hands it is the gun's: see handsWanted. F8 was too far from WASD (28.11.2026).
     { id = "FPV Drone Out",    key = Keyboard.KEY_X },
     { id = "FPV Arm",          key = Keyboard.KEY_F9 },
     { id = "FPV Flight Mode",  key = Keyboard.KEY_F7 },
-    -- The readings off and on, to just fly (DVD 09.12.2026). Between Mode and Arm, and the game
+    -- The readings off and on, to just fly (09.12.2026). Between Mode and Arm, and the game
     -- has nothing on it.
     { id = "FPV HUD",          key = Keyboard.KEY_F8 },
     -- On nothing. F6 is the game's fastest speed and other mods' menus, and a charge hung by
@@ -268,7 +268,7 @@ function VFPVOsd:onMouseDown() return false end
 -- Every button the game offers a window under the mouse, refused. The game asks the window first
 -- and takes anything but false - nil included - as "mine": the vanilla right-button handlers are
 -- empty, and empty is nil, so this full-screen window ate every right click in the game, flying
--- or not (DVD 08.12.2026: no right click on the ground or a window, all mods, single player).
+-- or not (08.12.2026: no right click on the ground or a window, all mods, single player).
 function VFPVOsd:onMouseUp() return false end
 function VFPVOsd:onRightMouseDown() return false end
 function VFPVOsd:onRightMouseUp() return false end
@@ -276,7 +276,7 @@ function VFPVOsd:onMouseWheel() return false end
 -- And it stays under every other window. The game counts the mouse as over a window only when no
 -- window above it covers the point, and a left click raises the window it reaches first (onFocus,
 -- vanilla: bringToTop). Raised, this one covers the whole screen, and the inventory under it never
--- had the mouse over it again: its left clicks did nothing (DVD 08.12.2026).
+-- had the mouse over it again: its left clicks did nothing (08.12.2026).
 function VFPVOsd:onFocus() end
 
 -- Betaflight green, and red when something is wrong.
@@ -683,7 +683,7 @@ function VFPVOsd:render()
     local w, h = self.width, self.height
     -- Over the drone's picture and nothing else. Flying is not enough: the drone is up a moment
     -- before the camera is its own, and in that moment the readings sat over the pilot seen from
-    -- behind, then a hitch, then the drone (DVD 05.12.2026: "no need for this camera play"). So once
+    -- behind, then a hitch, then the drone (05.12.2026: "no need for this camera play"). So once
     -- the goggles are down and until the view has gone over, static and nothing else - for three
     -- seconds at most, so a camera that never comes cannot leave the screen covered.
     -- Goggles still going on (eyes 0): the pilot's own picture, the animation, nothing drawn.
@@ -773,7 +773,7 @@ function VFPVOsd:render()
         end
     end
 
-    -- No readings at all, the picture alone (DVD 09.12.2026: "sometimes I want to fly
+    -- No readings at all, the picture alone (09.12.2026: "sometimes I want to fly
     -- without the HUD"). What is in front of the lens stays: the glass, the fire, the picture coming in.
     if VFPVDrone.hudOff then self:feedIn(w, h) return end
 
@@ -933,7 +933,7 @@ function VFPVOsd:render()
         local carrying = T.payload or 0
         if carrying >= 1 then
             -- A row of its own over the mode: white it hangs there, red it is live, and no more
-            -- said about it than that. DVD: no seconds under it.
+            -- said about it than that. The maintainer: no seconds under it.
             local row = by - step * 2 - r * 0.4 - big * 1.1
             put(VFPVDroneJ.payloadName(T.kind or 1), x0, row, big, carrying >= 2)
             -- The one clock there is: a wick, and it takes the drone with it.
@@ -1146,7 +1146,7 @@ end
 
 --- Static over everything, the way analogue goggles show a feed that has not locked yet: full while
 --- the picture is not the drone's, then fading out in under half a second, so it reads as "on" and
---- not as a fault (DVD 05.12.2026).
+--- not as a fault (05.12.2026).
 --- Not random: the bars move with the clock, as the glass flash does, so a replay is the same.
 VFPVOsd.FEED_MS = 450
 function VFPVOsd:static(w, h, a)
@@ -1189,7 +1189,7 @@ function VFPVDrone.goOut()
         if p then pcall(function() p:setHaloNote(getText("UI_VFPV_NoAddon"), 255, 200, 120, 600) end) end
         return
     end
-    -- A drone in the hands is the one meant (DVD 27.11.2026: with one lying connected, F8 sent
+    -- A drone in the hands is the one meant (27.11.2026: with one lying connected, F8 sent
     -- that one up instead). flyThis lets go of the lying one and comes back here.
     -- A stale pick from a menu does not outrank the hand; once picked, the same one is not again.
     local parked = ((VFPVDroneJ.parkedAt and VFPVDroneJ.parkedAt()) or "") ~= ""
@@ -1220,8 +1220,8 @@ end
 --- Whether the take-off key means something else right now, so that the drone stays down.
 ---
 --- X racks a gun, trots a horse (HorseMod) and calls off a throw (Advanced Throwables). A pilot
---- who wanted a round in the chamber and got goggles over their eyes is a dead pilot (DVD
---- 23.12.2026). Only while the key really is shared: moved elsewhere, it takes off gun or no gun.
+--- who wanted a round in the chamber and got goggles over their eyes is a dead pilot
+--- (23.12.2026). Only while the key really is shared: moved elsewhere, it takes off gun or no gun.
 local gunTold = false
 local function handsWanted(p, key)
     if not p then return false end
@@ -1309,7 +1309,7 @@ local function onKey(key)
     end
 end
 
---- A key held, asked of the keyboard itself as well as of the game (DVD 04.12.2026: Space never
+--- A key held, asked of the keyboard itself as well as of the game (04.12.2026: Space never
 --- climbed - Advanced Movement hides its jump key, Space, from the game's KeyboardState while it
 --- moves the character, and the game's isKeyDown said no).
 local function held(k)
@@ -1353,7 +1353,7 @@ function VFPVDrone.keyboardSticks()
     if click and not clickWas and not (VFPVSetup and VFPVSetup.instance) then VFPVDroneJ.fire() end
     clickWas = click
     -- The right button is the safety: on and off, under the same ten seconds and three metres as
-    -- the switch on a radio (DVD 28.11.2026). Left still drops or primes.
+    -- the switch on a radio (28.11.2026). Left still drops or primes.
     local right = false
     pcall(function() right = isMouseButtonDown(1) end)
     if right and not rightWas and not (VFPVSetup and VFPVSetup.instance) and (T.payload or 0) > 0 then
@@ -1415,7 +1415,7 @@ end
 --- own ceiling and the answer goes in the log, where it can be read against the flight.
 local saidMaxWind = false
 
---- The server's say (sandbox, DVD 09.12.2026: "realistic by default, can be turned off"):
+--- The server's say (sandbox, 09.12.2026: "realistic by default, can be turned off"):
 --- how much of the wind, how fast a pack runs down, how often a wet motor misses, by number.
 local SERVER_WIND, SERVER_DRAIN, SERVER_RAIN = { 1, 0.5, 0 }, { 1, 0.5, 1.5 }, { 1, 0.5, 0 }
 function VFPVDrone.serverRules()
@@ -1498,7 +1498,7 @@ end
 
 --- Does what stands here stand on legs, with air under its top? Only a table does. A bed is
 --- as low as one and the game calls it see-through and solid the same way, and it is a block
---- down to the floor (DVD 08.12.2026: "from the side I fly through it").
+--- down to the floor (08.12.2026: "from the side I fly through it").
 function VFPVDrone.onLegs(sq)
     local legs = false
     pcall(function()
@@ -1712,7 +1712,7 @@ end
 --- Is the wall between two squares only a gable - the triangle under the end of a pitched roof?
 ---
 --- The game calls it a wall like any other, floor to ceiling, so over a garage there stood one
---- straight up into the sky (DVD 11.12.2026: "I run into an invisible wall", over a roof; the
+--- straight up into the sky (11.12.2026: "I run into an invisible wall", over a roof; the
 --- recording stopped dead at 4.5 metres, two over the garage, on the line of its
 --- walls_exterior_roofs_05). ponytail: flown through whole, because its slope is not known here;
 --- give it a height when the roof's shape is. A real wall on the same line keeps the line a wall.
@@ -1779,7 +1779,7 @@ local function edgeFacts(a, b)
     return f
 end
 
---- The model pack's shapes in place of the tiles (DVD 08.12.2026: "fly under tables, between
+--- The model pack's shapes in place of the tiles (08.12.2026: "fly under tables, between
 --- the bars of a railing; if you hit it, you hit it"). This side says what stands on a square and what each
 --- thing blocks; fpv.Drone.meshFacts decides, and only once fpv.Meshes has read the pack.
 ---
@@ -1801,8 +1801,8 @@ local MESH_KEEP_TYPES = { "wall", "doorFrN", "doorFrW", "doorN", "doorW", "windo
                           "stairsBN", "stairsMN", "stairsTN", "stairsBW", "stairsMW", "stairsTW", "tree" }
 local meshRoles = {}
 
---- Drawn by the pack and blocking nothing in the game: still in the way, by its shape (DVD
---- 09.12.2026: a basketball hoop, poles and the builders' railings flown straight through). Not
+--- Drawn by the pack and blocking nothing in the game: still in the way, by its shape
+--- (09.12.2026: a basketball hoop, poles and the builders' railings flown straight through). Not
 --- what lies flat or is only paint - nothing to hit there - and not bushes and plants, which
 --- would catch the drone in every hedge.
 local MESH_SOFT = { "floors_", "floor_", "rugs_", "blends_", "overlay_", "object_snow_overlay",
@@ -1879,7 +1879,7 @@ function VFPVDrone.meshesOn()
     if meshWanted == nil then
         meshWanted = false
         -- Installed is enough. Viewpoint reads every model pack at the start of the game, for
-        -- every save, and draws it: DVD's save listed five mods, the pack not among them, and the
+        -- every save, and draws it: the maintainer's save listed five mods, the pack not among them, and the
         -- log had all five of its packages loaded and drawn (09.12.2026).
         -- ponytail: a pack installed but switched off in the main menu is read here and not drawn
         -- by Viewpoint; ask Viewpoint which packs it loaded if that ever matters.
@@ -1971,7 +1971,7 @@ local offStairs, stairsTop = -9999, nil
 
 --- A roof tile on this square. Over a carport or a porch the game calls the square under it
 --- outside, so neither a floor over it nor the covered-to-open line said "ceiling", and full
---- throttle went up through the roof and the wall beside it (DVD 09.12.2026, the recording:
+--- throttle went up through the roof and the wall beside it (09.12.2026, the recording:
 --- the ceiling 2.45 then none in the same square, at 90 per cent).
 function VFPVDrone.roofTile(sq)
     if not sq then return false end
@@ -1984,7 +1984,7 @@ function VFPVDrone.roofTile(sq)
             -- Or the ceiling B42 lays under a roof, on the storey over the top floor. Over a stairwell
             -- it is the only thing there: the hole is not a room, so it is "outside" like the roof
             -- storey over it, there is no covered-to-open line, and the drone flew up the stairs and
-            -- on through the ceiling (DVD 11.12.2026; the map: ceilings_01_0 over 2149,6088).
+            -- on through the ceiling (11.12.2026; the map: ceilings_01_0 over 2149,6088).
             if name and (name:sub(1, 6) == "roofs_" or name:sub(1, 9) == "ceilings_") then found = true return end
         end
     end)
@@ -1992,8 +1992,8 @@ function VFPVDrone.roofTile(sq)
 end
 
 --- And only the slab that flight leads to: a Tinywhoop off the bottom of a flight climbs a storey
---- in under half a second, and the ceiling over the next storey up was let go as a "landing" (DVD
---- 09.12.2026: "now I fly through the ceiling even better"; the recording: the ceiling at 4.90 gone over
+--- in under half a second, and the ceiling over the next storey up was let go as a "landing"
+--- (09.12.2026: "now I fly through the ceiling even better"; the recording: the ceiling at 4.90 gone over
 --- steps at 1.6 m).
 function VFPVDrone.isLanding(me, slab, msSinceStairs, top)
     return msSinceStairs < 500 and me < slab and slab - me <= 0.45
@@ -2063,7 +2063,7 @@ function VFPVDrone.pushLevels()
     end
     local ceilingM = roofed and not landing and slab or 9999
     -- What the ceiling was decided from, once a storey: a roof over the hospital's hall let the
-    -- drone up through it from inside and held it from above (DVD 18.12.2026), and the recording
+    -- drone up through it from inside and held it from above (18.12.2026), and the recording
     -- cannot say which of these it was.
     if lvl ~= lastRoofLvl then
         lastRoofLvl = lvl
@@ -2186,7 +2186,7 @@ end
 ---
 --- The box is the one the car really collides with, its physics chassis, round its centre of
 --- mass; a script without one has its extents. Both are in every vehicle script, a mod's as
---- much as the game's, so a car from any mod is a box here too (DVD 27.11.2026).
+--- much as the game's, so a car from any mod is a box here too (27.11.2026).
 local carAt, carAhead
 function VFPVDrone.carFacts(v)
     carAt = carAt or Vector3f.new()
@@ -2234,7 +2234,7 @@ local function pushCars()
 end
 
 --- How much world is left ahead of the drone, away from the pilot: 1, or the first of 16, 36 and
---- 64 squares out where the game has no square, over 64 (DVD 04.12.2026: Viewpoint's terrain knew
+--- 64 squares out where the game has no square, over 64 (04.12.2026: Viewpoint's terrain knew
 --- nothing 16 squares out and the link sat at 25 % next to the pilot). The link fades to it.
 function VFPVDrone.worldAhead(cell, p, wx, wy)
     if not (cell and p and wx) then return 1 end
@@ -2304,8 +2304,8 @@ local function pushSolidMap()
             table.concat(edges))
 
     -- What the model pack drew on them, on every square: a pole or the builders' scaffolding
-    -- blocks nothing in the game, so asking only where the tiles said solid never saw them (DVD
-    -- 09.12.2026: "right through the posts"). meshPiece remembers a square, so this is not 25 reads a
+    -- blocks nothing in the game, so asking only where the tiles said solid never saw them
+    -- (09.12.2026: "right through the posts"). meshPiece remembers a square, so this is not 25 reads a
     -- frame. After worldFacts, which forgets the last frame's. Without the pack too, for the
     -- fences traced off their pictures; only not while the pack is still being read, or what
     -- it draws would be remembered as undrawn.
@@ -2418,7 +2418,7 @@ local function cameraKeys()
     if tilt ~= 0 or fov ~= 0 then VFPVDroneJ.tweakCamera(tilt, fov) end
 end
 
---- Flying on the keyboard, WASD is the drone's and not the character's (DVD 27.11.2026: the
+--- Flying on the keyboard, WASD is the drone's and not the character's (27.11.2026: the
 --- character walked off while the drone was flown). fpvaddon.Hands meant to do this and is not
 --- reached in this build of the game; the game's own "do not move" is. Space, Ctrl and the left
 --- button are the drone's as well, and are the game's shove, aim and shot.
@@ -2428,7 +2428,7 @@ local function holdStill(p, hold)
         pcall(function() p:setIgnoreAimingInput(hold) p:setAuthorizeMeleeAction(not hold) end)
         VFPVDrone.heldStill = hold
         -- And the way it faced: the mouse is the drone's now, and turned the character as well
-        -- (DVD 28.11.2026: it leaned off at an angle while the drone was steered).
+        -- (28.11.2026: it leaned off at an angle while the drone was steered).
         VFPVDrone.facing = nil
         if hold then pcall(function() local f = p:getForwardDirection() VFPVDrone.facing = { f:getX(), f:getY() } end) end
     end
@@ -2513,7 +2513,7 @@ end
 --- Five motors' worth of noise, as far as the throttle says: zombies come to it, animals run from it.
 --- The plain addSound is heard by zombies only. The game's longest one has "it stresses animals" as
 --- its last word; the rest of it is what addSound itself passes. Wild ones hear it three times as far.
---- A whoop is the lure (DVD 08.12.2026): forty squares at a hover, sixty flat out - enough to walk a
+--- A whoop is the lure (08.12.2026): forty squares at a hover, sixty flat out - enough to walk a
 --- crowd off the house, not enough to call the town. A 5" is still six to forty six.
 function VFPVDrone.motorNoise(x, y, level, thr)
     local whoop = VFPVDrone.flownAs == "UI_VFPV_BuildWhoop"

@@ -4602,7 +4602,7 @@
   }
  },
  "sway": {
-  "note": "Pseudo physics for looks (DVD asked). Rope: damped pendulum around the carabiner in bag space, never closer to the bag than at rest, limited to a cone. Strapped drone: stiff spring, 3 degrees at most. Working code: back_sway.py next to this file. If the game cannot move an attached item every frame, leave them still.",
+  "note": "Pseudo physics for looks (the maintainer asked). Rope: damped pendulum around the carabiner in bag space, never closer to the bag than at rest, limited to a cone. Strapped drone: stiff spring, 3 degrees at most. Working code: back_sway.py next to this file. If the game cannot move an attached item every frame, leave them still.",
   "params": {
    "g": 7.1,
    "damp": 3.6,

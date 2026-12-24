@@ -115,7 +115,7 @@ public final class InputTest {
 
     /**
      * The floor item stands on whatever of it reaches lowest: a Delivery's legs, not a 5"'s
-     * belly (DVD 05.12.2026: "the legs get stuck in the ground").
+     * belly (05.12.2026: "the legs get stuck in the ground").
      */
     private static void legsStandOnTheFloor() {
         String was = Airframe.frame;
@@ -445,7 +445,7 @@ public final class InputTest {
     /** Whatever the radio sends is what it is laid out from. Arm, Payload, Mode, goggles, Drop. */
     private static void anyRadioIsLaidOut() {
         java.util.List<double[]> t8l = new java.util.ArrayList<>();
-        // DVD's: two latches, a button, three positions, and sticks all over the place.
+        // The maintainer's: two latches, a button, three positions, and sticks all over the place.
         for (double v = -1; v <= 1; v += 0.05) t8l.add(new double[] { 0, v, 0.016 });
         t8l.add(new double[] { 0, 0, 0.5 });
         for (double[] m : new double[][] { {4, 1, 1}, {4, -1, 1}, {5, 1, 0.2}, {5, -1, 0.5}, {5, 1, 0.2}, {5, -1, 0.5},
@@ -640,7 +640,7 @@ public final class InputTest {
         Drone.land();
     }
 
-    /** A parked car is a wall with a roof, a driven one knocks the drone down (DVD 27.11.2026). */
+    /** A parked car is a wall with a roof, a driven one knocks the drone down (27.11.2026). */
     private static void cars() throws Exception {
         // A car pointing east at 100,100: 0.9 wide each side, 2.2 long each way, roof at 1.4 m.
         double[] parked = { 100, 100, 1, 0, 0.9, 2.2, 0, 1.4, 0, 0 };
@@ -960,7 +960,7 @@ public final class InputTest {
         }
     }
 
-    /** A file a flight, the last five and no more (DVD 23.12.2026), and a restart costs none. */
+    /** A file a flight, the last five and no more (23.12.2026), and a restart costs none. */
     private static void theLastFiveFlightsAreKept() {
         try {
             java.nio.file.Path dir = java.nio.file.Files.createTempDirectory("fpv-five");
@@ -1262,7 +1262,7 @@ public final class InputTest {
 
     /**
      * The other three of Betaflight's curves, against numbers worked out by hand from rc.c, and
-     * the profiles: kept, named, read back from the file as they were left (DVD 05.12.2026).
+     * the profiles: kept, named, read back from the file as they were left (05.12.2026).
      */
     private static void rateKindsAndProfiles() throws Exception {
         double[][] bf = { { 1.0, 0.7, 0 }, { 1.0, 0.7, 0 }, { 1.0, 0.7, 0 } };
@@ -1286,7 +1286,7 @@ public final class InputTest {
             odd &= Math.abs(p.dps(0, 0.6) + p.dps(0, -0.6)) < 1e-9 && p.dps(0, 0) == 0;
         }
         check("every kind is still at centre and mirrors left to right", odd);
-        // Throttle curve (DVD 08.12.2026: "thortle, mid, ... expo"): Betaflight's Mid, Expo and Limit.
+        // Throttle curve (08.12.2026: "thortle, mid, ... expo"): Betaflight's Mid, Expo and Limit.
         Rates.Profile th = new Rates.Profile("t", Rates.ACTUAL, bf);
         boolean same = true;
         for (double x = 0; x <= 1.0001; x += 0.05) same &= near(th.throttle(x), x, 1e-12);

@@ -9,7 +9,7 @@
 -- SPDX-License-Identifier: GPL-3.0-or-later
 -- With the linking exception in LICENSE-EXCEPTION.md (GPL section 7).
 
---[[ FPV Drone: the Looks menu - the colour of the propellers and of the motors (DVD 28.11.2026).
+--[[ FPV Drone: the Looks menu - the colour of the propellers and of the motors (28.11.2026).
 
      A choice on the drone, not parts in the bag: right click, Appearance, a colour. It is the
      item's modData (fpvPropColor, fpvMotorColor; nil is the factory look) and goes up with it:
@@ -51,7 +51,7 @@ end
 
 local function colorName(c) return getText("UI_VFPV_Color_" .. c) end
 
---- The Delivery's body is a lunchbox, and the game has three (DVD 06.12.2026): green, which it is
+--- The Delivery's body is a lunchbox, and the game has three (06.12.2026): green, which it is
 --- made as, blue and pink. Green is nil, the factory look.
 VFPVLooks.BODIES = { "blue", "pink" }
 

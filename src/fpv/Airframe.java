@@ -80,7 +80,7 @@ final class Airframe {
     private static GpuProgram program;
     private static GpuTexture skin, blurSkin;
     private static Picture skinPicture, blurPicture;
-    /** The Looks menu's colours (DVD 28.11.2026): the propellers, still and spinning. */
+    /** The Looks menu's colours (28.11.2026): the propellers, still and spinning. */
     static final String[] COLOURS = { "black", "grey", "white", "blue", "green", "red", "orange" };
     /** The colour the pilot gave the propellers, or null for the factory look. From Lua. */
     static volatile String propColour;
@@ -147,7 +147,7 @@ final class Airframe {
         lidSkin.clear();
     }
 
-    /** The lunchbox the Delivery is made of, its picture out of the player's game (DVD 05.12.2026). */
+    /** The lunchbox the Delivery is made of, its picture out of the player's game (05.12.2026). */
     private static void readLid(AddonContext ctx) {
         for (Map.Entry<String, String> e : Vanilla.LIDS.entrySet()) {
             try {
@@ -231,7 +231,7 @@ final class Airframe {
      * A frame's mesh as a box in drone space, propellers included - across, along, up, each low
      * then high - and the scale its floor item is drawn at. Null when the mesh cannot be read.
      * The floor item has to stand on what reaches lowest, and that differs: a Delivery's legs
-     * hang 8.5 cm under it where a 5" has a centimetre (DVD 05.12.2026: "the legs get stuck in the ground").
+     * hang 8.5 cm under it where a 5" has a centimetre (05.12.2026: "the legs get stuck in the ground").
      */
     static double[] box(String f) {
         try {
@@ -341,7 +341,7 @@ final class Airframe {
 
     /**
      * Drawn bigger than it flies, so what hangs low - the Delivery's legs, a whoop's ducts - went
-     * into the floor the drone stands on at 4 cm (DVD 27.11.2026: "legs in the ground"). Lifted along
+     * into the floor the drone stands on at 4 cm (27.11.2026: "legs in the ground"). Lifted along
      * its own up by what reaches below that, so it stands on them.
      */
     private static float[] stand(String f, float[] body, float scale) {

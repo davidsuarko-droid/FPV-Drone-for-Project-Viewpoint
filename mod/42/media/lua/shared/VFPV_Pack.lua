@@ -9,14 +9,14 @@
 -- SPDX-License-Identifier: GPL-3.0-or-later
 -- With the linking exception in LICENSE-EXCEPTION.md (GPL section 7).
 
---[[ FPV Drone: the pack comes off the drone, is charged on its own and goes back on (DVD 28.11.2026).
+--[[ FPV Drone: the pack comes off the drone, is charged on its own and goes back on (28.11.2026).
 
      A drone item says how full its pack is (modData.fpvSoc, 0..1, written when it lands) or that
      it has none (fpvNoPack). A pack is a drainable item, like the game's own battery, and its
      charge is the game's own bar. Putting one on marks the drone fpvPackDirty, and VFPV_Thing
      hands the charge to Java before it next goes up.
 
-     A Tinywhoop flies on the game's own battery (DVD 04.12.2026: nothing of its own to guess at).
+     A Tinywhoop flies on the game's own battery (04.12.2026: nothing of its own to guess at).
      The 5" and Delivery packs are tagged car batteries, so the game's own car battery charger
      charges them; the Battery Charger mod's stations take them too.
 ]]
@@ -42,7 +42,7 @@ local function pct(soc) return math.floor((soc or 1) * 100 + 0.5) end
 
 --- A pack had a hundred steps of charge, and the car battery charger adds what the time since the
 --- last frame gives, cut down to whole steps: a frame is never worth a step, so it charged only by
---- luck, on a long frame (DVD 08.12.2026: "they take a long time to charge"; IsoCarBatteryCharger.update). It has
+--- luck, on a long frame (08.12.2026: "they take a long time to charge"; IsoCarBatteryCharger.update). It has
 --- the car battery's 100000 now (scripts/VFPVDrone_items.txt), and a save keeps steps, not the share:
 --- one from before is scaled up once. ponytail: a new one found at 0.1% or less goes up to its
 --- share times a thousand too - a pack that empty off the shelf is not worth a pass of its own.
@@ -184,7 +184,7 @@ function VFPVPack.befriendBatteryCharger()
     return true
 end
 
---- Full in a game hour on the car battery charger, not its six (DVD 08.12.2026: "no fun waiting
+--- Full in a game hour on the car battery charger, not its six (08.12.2026: "no fun waiting
 --- 8 hours"), which is what a LiPo takes at 1C anyway. The charger keeps its rate in the save,
 --- so it is set as a battery goes in: ours fast, anything else back to the game's own.
 VFPVPack.FAST, VFPVPack.GAME_RATE = 1.0, 1 / 6

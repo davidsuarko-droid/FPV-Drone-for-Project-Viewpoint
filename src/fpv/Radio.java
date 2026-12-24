@@ -345,7 +345,7 @@ public final class Radio {
     /**
      * What the pilot chose in the setup window: "" is whatever is found, as before; KEYBOARD is no
      * device at all, with the radio still plugged in; anything else is a device by its name, and
-     * nothing else flies the drone while it is away (DVD 27.11.2026: a radio and a gamepad both
+     * nothing else flies the drone while it is away (27.11.2026: a radio and a gamepad both
      * plugged in, and pulling a cable out to choose is no way to choose).
      */
     static final String KEYBOARD = "keyboard";
@@ -720,7 +720,7 @@ public final class Radio {
      * Whether it flies the drone, or the keys do. The one chosen by name or calibrated on flies at
      * once; anything else has to be touched first. vJoy answers with eight centred axes and nobody's
      * hands on them, and took the drone off the keyboard with the throttle stuck at half, so it
-     * never armed (DVD 27.11.2026).
+     * never armed (27.11.2026).
      */
     public boolean flies() {
         if (jid < 0) return false;
@@ -809,7 +809,7 @@ public final class Radio {
     /**
      * The channels came from F10 or its file, and the settings page's numbers no longer move them.
      * The page's Mode stayed on 6 from long ago and took the Mode off channel 8 at every start, so
-     * it had to be bound again in F10 each time (DVD 27.11.2026).
+     * it had to be bound again in F10 each time (27.11.2026).
      */
     public boolean fromFile;
 

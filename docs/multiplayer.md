@@ -1,6 +1,6 @@
 # Multiplayer: what is there, what breaks, stage by stage
 
-DVD 07.12.2026: "I want our mod to work as a whole: if it works in single player, it should work on a server too".
+07.12.2026: "I want our mod to work as a whole: if it works in single player, it should work on a server too".
 It has never been run on a server. Everything below is checked by tests and by reading the game's code (B42,
 `projectzomboid.jar` via `javap`), not in the game.
 
@@ -78,7 +78,7 @@ Checklist N9.
 **2d. Your own drone — done.** The server writes on the drone who owns it (`fpvPilot`, the player's name) — at
 takeoff and landing. Someone else's drone does not fly: the search for the nearest one skips it, it does not
 take off from the bag, the server lifts it neither from the floor (`lift`) nor from the bag (`up`). You can
-pick it up by hand, like any item, but fly it only after re-flashing (DVD 08.12.2026): "Re-flash to your
+pick it up by hand, like any item, but fly it only after re-flashing (08.12.2026): "Re-flash to your
 transmitter" in the drone's menu, 30 seconds against 3 for connecting (`ISVFPVFlash`); the server itself times
 it from the start (`flash`, at least 25 s) and only then writes the new pilot. In single player — as before.
 Checklist N10.
@@ -106,7 +106,7 @@ Stage 2 is finished in code and tests. Nothing has been checked on a real server
 
 ### 3. Testing on a server
 
-- DVD's test server (Germany, SSH): the mod in `Zomboid/mods`, Viewpoint and ZombieBuddy there too,
+- A dedicated test server: the mod in `Zomboid/mods`, Viewpoint and ZombieBuddy there too,
   the mod list in the server config. First one client with the echo (N5), then a second player.
 - Two games on one computer — only without Steam (`-nosteam`) and with the server without Steam too;
   heavy (about 19 GB of memory), a fallback option.

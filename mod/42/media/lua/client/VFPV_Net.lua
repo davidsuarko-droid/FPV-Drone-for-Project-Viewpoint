@@ -26,7 +26,7 @@
 
 VFPVNet = VFPVNet or {}
 
---- The echo (DVD 07.12.2026: no second player to look with). This client's own drone comes back
+--- The echo (07.12.2026: no second player to look with). This client's own drone comes back
 --- to it as someone else's, ECHO_EAST squares east of where it flies: through the server and
 --- back on a server, through the same functions without one. A bench switch, F10.
 VFPVNet.echo = VFPVNet.echo or false

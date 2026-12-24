@@ -307,6 +307,6 @@
   "worn": "fpv_drone_worn.png",
   "rusty": "fpv_drone_rusty.png",
   "dirty": "fpv_drone_dirty.png",
-  "note": "same meshes; DVD decision: bottles keep their real colors, drones change only by wear"
+  "note": "same meshes; the maintainer's decision: bottles keep their real colors, drones change only by wear"
  }
 }

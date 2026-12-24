@@ -494,7 +494,7 @@
    ],
    "wires_ties_screws_tape": 40
   },
-  "source": "docs/model-brief.md section 8 (developer, per DVD this is the developer's decision)",
+  "source": "the developer's decision",
   "combat_note": "legs and clamps are not in this breakdown"
  },
  "colors": {
@@ -618,7 +618,7 @@
   "worn": "fpv_drone_worn.png",
   "rusty": "fpv_drone_rusty.png",
   "dirty": "fpv_drone_dirty.png",
-  "note": "same meshes; DVD decision: bottles keep their real colors, drones change only by wear"
+  "note": "same meshes; the maintainer's decision: bottles keep their real colors, drones change only by wear"
  },
  "kamikaze": {
   "note": "Vanilla charge is NOT shipped: read it from the player's game. Transform maps the file's raw stored vertices (FBX Geometry 'Vertices' / .X mesh, BEFORE node Lcl/PreRotation and BEFORE any axis swap) to drone space: x right, y nose, z up, metres, frame centre 0,0,0. drone_point = matrix_3x4 @ [x,y,z,1] = position + R(rotation_xyz_deg, Blender XYZ euler) * (scale * raw). Harness = tape + igniter + wire, own mesh on fpv_drone.png, already in drone space (pivot 0,0,0), FBX Y up / forward -Z like the other parts.",

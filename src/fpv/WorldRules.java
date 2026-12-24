@@ -142,7 +142,7 @@ public final class WorldRules {
         if ((saw & TRANS) == 0) return false;
         if ((saw & CHAIR) != 0) return false;       // it has a shape of its own: chair()
         // A top below nought is a bed, a crate, a low cabinet: no legs, so nothing under it to
-        // fly through however low it is. Only a table is a table (DVD 08.12.2026).
+        // fly through however low it is. Only a table is a table (08.12.2026).
         double top = topM != 0 ? Math.abs(topM) : ASSUMED;
         if (topM >= 0 && top <= ON_LEGS) {
             // A table, a chair, a bench: only the top is in the way, and under it is air.

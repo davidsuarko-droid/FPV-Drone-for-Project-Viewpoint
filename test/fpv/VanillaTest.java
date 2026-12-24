@@ -58,7 +58,7 @@ public final class VanillaTest {
                 }
             }
         }
-        // The Delivery's lunchbox sticker (DVD 05.12.2026): the game's picture is there, and the
+        // The Delivery's lunchbox sticker (05.12.2026): the game's picture is there, and the
         // modeller's cover sits on the body, a little outside it, with its picture inside 0..1.
         check("the Delivery's lunchbox picture is the game's own and there", new File(game, Vanilla.LID).isFile());
         float[] lid = parts.get("delivery7.lid"), body = parts.get("delivery7.body");
@@ -73,7 +73,7 @@ public final class VanillaTest {
         boolean within = true;
         for (int k = 0; k < 3; k++) within &= lo[k] > blo[k] && hi[k] < bhi[k] && hi[k] - lo[k] > 0.02;
         check("the lunchbox sticker is a cover on the Delivery's body, its picture on it", inPicture && within);
-        // Blue and pink (DVD 06.12.2026): the game's two other lunchboxes are there, their sticker
+        // Blue and pink (06.12.2026): the game's two other lunchboxes are there, their sticker
         // has the green one's shape, and the body in them is the same body with only its lid's
         // picture elsewhere - the modeller's 48 faces.
         // The modeller's squares on the 512 atlas: blue at x 330, pink at 360, 29 x 22 from y 441.

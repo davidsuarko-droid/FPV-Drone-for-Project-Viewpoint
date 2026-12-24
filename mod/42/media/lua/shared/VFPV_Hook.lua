@@ -11,7 +11,7 @@
 
 --[[ FPV Drone: the game's events, so that a file read again is not hooked in twice.
 
-     The bench reads the mod's Lua again while the game runs (DVD 27.11.2026: no restart for
+     The bench reads the mod's Lua again while the game runs (27.11.2026: no restart for
      every change). A file that says Events.OnTick.Add(f) says it again when it is read again,
      and then f runs twice a tick, then three times. Here each hook has a name, is added to the
      game once, and calls whatever was last given under that name - the newest code.
@@ -20,7 +20,7 @@
 VFPVHook = VFPVHook or { fn = {}, added = {} }
 
 --- The right-click menus: what the mod puts in one goes to its top. Added after the game's own,
---- under all of them, it was lost (DVD 06.12.2026: "Connect Transmitter" and the pack, too far down).
+--- under all of them, it was lost (06.12.2026: "Connect Transmitter" and the pack, too far down).
 local MENUS = { OnFillInventoryObjectContextMenu = true, OnFillWorldObjectContextMenu = true }
 
 --- Options past the first `from` to the top of the menu, in the order they were added.

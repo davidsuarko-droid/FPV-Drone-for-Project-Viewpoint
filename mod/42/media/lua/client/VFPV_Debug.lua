@@ -29,9 +29,9 @@ VFPVDebug = VFPVDebug or {}
 
 --- Whether this player may have the bench at all. On a server it teleports and
 --- turns the weather and fills the pack, which is cheating for everyone else, and a teleport from
---- the client can get the player kicked: so only those the server lets teleport (DVD 08.12.2026,
+--- the client can get the player kicked: so only those the server lets teleport (08.12.2026,
 --- before the closed beta on his server).
---- Alone, a sandbox option, off (DVD 23.12.2026), or the game's own debug mode, which gives all of
+--- Alone, a sandbox option, off (23.12.2026), or the game's own debug mode, which gives all of
 --- this anyway and lets a save begun before the option have the bench.
 function VFPVDebug.allowed()
     if not (isClient and isClient()) then
@@ -109,12 +109,12 @@ VFPVDebug.builds = {
     -- the progression where it can be both a prize and a handful.
     { key = "UI_VFPV_BuildStock",
       spec = "mass=0.65;twr=4;drag=1.0;cells=4;capacity=2200;maxAmps=85;packR=14;maxLean=70;hitRadius=0.15;" },
-    -- Tinywhoop on one cell, as the real 65 mm ones fly (DVD 27.11.2026): 30 g with a 300 mAh
+    -- Tinywhoop on one cell, as the real 65 mm ones fly (27.11.2026): 30 g with a 300 mAh
     -- 1S pack, about 12 A on a punch and 55 mOhm in the pack and its plug, so a punch sags it to
     -- about 3.5 V. Predict: 30 km/h in angle, four and a half minutes. Drag 0.6: the rotor
     -- drag now goes with the mass (Quad.ROTOR_DRAG_MASS), so the body's is most of what is left.
     --
-    -- Then stronger (DVD 09.12.2026: "very weak... at times it is short of thrust"): thrust six
+    -- Then stronger (09.12.2026: "very weak... at times it is short of thrust"): thrust six
     -- times its weight, as a good 1S whoop has, a lean of 60 and drag 0.45 - predict 44 km/h in
     -- angle where it was 30, which is what the small ones really do.
     { key = "UI_VFPV_BuildWhoop",
@@ -128,7 +128,7 @@ VFPVDebug.builds = {
     -- gives 53 km/h in a lean, which is what a real lifter cruises at.
     { key = "UI_VFPV_BuildHeavy",
     -- Drag 2.1 since the rotor drag goes with the mass: the same 53 km/h as at 2.4 before.
-    -- It is the Delivery 7" now (DVD 27.11.2026), whose model reaches 0.238 m: 0.21, the same
+    -- It is the Delivery 7" now (27.11.2026), whose model reaches 0.238 m: 0.21, the same
     -- share of it as the 5"'s 0.15 of 0.174.
       spec = "mass=1.40;twr=4;drag=2.1;cells=6;capacity=4000;maxAmps=90;packR=10;maxLean=25;hitRadius=0.21;" },
     -- Long Range is not here on purpose. It is paused by the pilot: flying a block away from
@@ -201,8 +201,8 @@ function VFPVDebug.build(i)
     VFPVDrone = VFPVDrone or {}
     -- Heavy is the Delivery's and lets its charge go: kept as "Stock", it was never taken off,
     -- and a Kamikaze flown after a Delivery dropped its bomb instead of going off with it
-    -- (DVD 06.12.2026). Only the drones there are: the homemade 5" and the cinewhoop had no
-    -- item behind them and went (DVD 09.12.2026: "kind of outdated").
+    -- (06.12.2026). Only the drones there are: the homemade 5" and the cinewhoop had no
+    -- item behind them and went (09.12.2026: "kind of outdated").
     VFPVDrone.flownAs = b.key
     VFPVDebug.setDropper(b.key == "UI_VFPV_BuildHeavy")
     -- Asked rather than worked out here: the screen has no model of its own, and this is the
@@ -239,13 +239,13 @@ function VFPVDebug.park()
     VFPVDebug.note = getText("UI_VFPV_DebugParked")
 end
 
---- The mod's Lua read again, while the game runs (DVD 27.11.2026: no restart for every change).
+--- The mod's Lua read again, while the game runs (27.11.2026: no restart for every change).
 --- `build.ps1 -Hot` copies the changed files into the installed mod and swaps the Java in; this
 --- reads the Lua. Not in the air, and not VFPV_Thing: it keeps which item is the drone in the air
 --- and which one lies connected, and read again it would forget both. VFPV_Hook is what keeps the
 --- game's events from being hooked in twice.
 --- Each with its folder: Boom, Tape and Craft are shared, and asked for under client they were
---- never found - the reload said "11 of 11" short of three every time (DVD 09.12.2026, the log).
+--- never found - the reload said "11 of 11" short of three every time (09.12.2026, the log).
 VFPVDebug.RELOAD = { "client/VFPV_Glyphs", "client/VFPV_Net", "client/VFPV_Sound", "client/VFPV_Debug",
                     "client/VFPV_Setup", "client/VFPV_OSD", "shared/VFPV_Boom", "client/VFPV_Wear",
                     "shared/VFPV_Tape", "shared/VFPV_Craft", "client/VFPV_SelfTest" }
@@ -262,19 +262,19 @@ function VFPVDebug.reloadLua()
           .. (#bad > 0 and (" - " .. table.concat(bad, "; ")) or ""))
 end
 
---- A proving ground where the character stands (DVD 27.11.2026): every drone on the floor in a
+--- A proving ground where the character stands (27.11.2026): every drone on the floor in a
 --- row, every charge and tape beside them, the gear in the bag, and a car a few squares off -
 --- everything there is to try, in one press, instead of an hour of looting.
 VFPVDebug.GROUND = { "Base.VFPVBleatley", "Base.VFPVTablas", "Base.VFPVPillBody", "Base.VFPVDelivery7" }
 
---- One drone of the pilot's choosing into the bag, ready to fly (DVD 09.12.2026: "each drone
+--- One drone of the pilot's choosing into the bag, ready to fly (09.12.2026: "each drone
 --- separately into my inventory"), rather than the whole box "give" hands over.
 function VFPVDebug.giveDrone(i, floor)
     local t = VFPVDebug.GROUND[i]
     if t then VFPVDebug.give(t, floor) end
 end
 
---- One thing, into the bag or onto the floor at the character's feet (DVD 18.12.2026: "where
+--- One thing, into the bag or onto the floor at the character's feet (18.12.2026: "where
 --- to give it"). On the floor a drone is a drone lying there, to be picked up or flown from there.
 function VFPVDebug.give(t, floor, n)
     local p = getPlayer()

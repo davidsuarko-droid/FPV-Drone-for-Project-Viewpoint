@@ -70,7 +70,7 @@ Bézier curves through a new `thr_hover` point; we stay with the classic 4.5, be
 knows its Mid/Expo.
 
 **Numbers.** By default Actual 180 at the centre, 700 °/s at full stick (600 on yaw),
-expo 0.40: that is how DVD flies. The limits and step of each number are the same as in Betaflight
+expo 0.40: that is how the maintainer flies. The limits and step of each number are the same as in Betaflight
 Configurator. Profiles are stored in `Zomboid/fpv-rates.cfg`.
 
 **Tests.** `InputTest`: “betaflight 1.00 / 0.70”, “quick 200 / 670”, “throttle: Mid 0.5…”.
@@ -90,7 +90,7 @@ to 35 % of it away.
 > would be a hobby of its own. If someone needs one, `track` is replaced in one place.
 
 **Angle.** The stick angle is turned into a target lean, up to `maxLean = 70°`, and converted into
-an angular rate in proportion to `angleP = 7 1/s`. 55° felt weak (DVD, 08.12.2026).
+an angular rate in proportion to `angleP = 7 1/s`. 55° felt weak (08.12.2026).
 
 ### Yaw
 
@@ -362,7 +362,7 @@ is closer (`settle`).
 
 1. **What happens in real life and where the number comes from.** Find a source: a paper, a
    measurement, a blackbox. A number without a source is acceptable as a tuned one, but then say so
-   in the comment: “tuned to DVD's feel”, not “from physics”.
+   in the comment: “tuned to the maintainer's feel”, not “from physics”.
 2. **Code in `Quad.java`, without the game.** Need a fact from the world? Add a public field (like
    `clearance` or `overhead`), and `Drone.java` will fill it. Make a tuning knob a public field with
    a comment saying what it means in real life.
@@ -399,7 +399,7 @@ Not sure the effect is needed? A good question to ask: **will the pilot feel it 
 | Wake sink in flight | 1.3 m/s at 10 m/s | estimate | wing wake theory |
 | Pitch/induced speed 3.7 | — | estimate | — |
 | Throttle curve, idle 5.5 % | — | as in the firmware | [[13]](#s13) |
-| `tauRate`, `maxAngAcc`, `yawPower`, `motorTau`, `rotorDrag`, `drag*` | — | tuned | from DVD's flights and `fpv-flight.csv` recordings |
+| `tauRate`, `maxAngAcc`, `yawPower`, `motorTau`, `rotorDrag`, `drag*` | — | tuned | from the maintainer's flights and `fpv-flight.csv` recordings |
 
 Tuned values can and should be changed if it looks implausible in the goggles. Measurement and
 theory only with a new source.

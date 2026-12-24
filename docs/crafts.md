@@ -97,7 +97,7 @@ dismantling.
 
 ## Batteries, controller, goggles
 
-The Tinywhoop flies on an ordinary game battery (DVD 04.12.2026). The 5" and 7" batteries are built
+The Tinywhoop flies on an ordinary game battery (04.12.2026). The 5" and 7" batteries are built
 from ordinary batteries and **come out empty**: the game's car battery charger charges them, like a car
 battery (right-click the charger on the floor → connect, turn on, electricity is needed).
 

@@ -116,11 +116,11 @@
    -0.014,
    0.012
   ],
-  "note": "where the lens is relative to the props when drawing them in the goggles. The game camera itself need not move: draw the props shifted so that eye_m lands on the camera. Chosen for looks with DVD (closer and lower than the real lens)"
+  "note": "where the lens is relative to the props when drawing them in the goggles. The game camera itself need not move: draw the props shifted so that eye_m lands on the camera. Chosen for looks with the maintainer (closer and lower than the real lens)"
  },
  "whoop_guards": "draw parts/{Tablas|PillBody}_guard_fl and _fr (texture fpv_drone*.png) together with the props: the rings are what one sees in a whoop",
  "tested_camera": "lensFov 120, fisheye 0.7, camAngle 0/25/35/45, in Blender through the same formulas as Fisheye.java (view_fisheye.py); not in the game",
  "blending": "needs real alpha blending; with pixel discard (dither) it looks like TV snow. For blending draw back faces too, depth write off",
  "spin_visual": "do not spin the blurred discs at real rpm, it aliases: slow about 6 turns/s, mid about 3, fast about 1 with a little jitter. Suggestion, not tested in game",
- "tilt": "the camera tilts, the props stay with the frame: rotate them by -camAngle about the eye. DVD: props only at the edges of the picture. lensFov 120, fisheye 0.7: 0 deg = edges left and right, 25 = lower corners, 35 = almost gone, 45 = not seen"
+ "tilt": "the camera tilts, the props stay with the frame: rotate them by -camAngle about the eye. The maintainer: props only at the edges of the picture. lensFov 120, fisheye 0.7: 0 deg = edges left and right, 25 = lower corners, 35 = almost gone, 45 = not seen"
 }

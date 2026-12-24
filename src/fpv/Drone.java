@@ -66,13 +66,13 @@ public final class Drone {
     private static double flightSeconds;
     /**
      * What the drone has worn since it was last asked, in points of the item's condition (of 100):
-     * a little a minute with the motors running, more for each crash (DVD 30.11.2026: gently).
+     * a little a minute with the motors running, more for each crash (30.11.2026: gently).
      * Lua takes it off the item when it lands, less for a pilot good at Maintenance.
      */
     private static double wear;
     static final double WEAR_A_MINUTE = 0.3;
 
-    /** What a blow at this many m/s takes off: 4 at a jog, 23 at 72 km/h, 48 at 108 (DVD 23.12.2026). */
+    /** What a blow at this many m/s takes off: 4 at a jog, 23 at 72 km/h, 48 at 108 (23.12.2026). */
     static double blow(double mps) { return 3 + 0.05 * mps * mps; }
 
     private static double signal = 1;
@@ -144,8 +144,8 @@ public final class Drone {
     private static boolean modeSwitchPicksCamera = false;
     private static boolean noCrash;
     // Half what it was: raised when the wind was held steady by a cheat, and with the weather
-    // changing it blew even the big drone about at 5 m/s (DVD 27.11.2026).
-    // A fifth: at the 0.4 it was, a 3 m/s breeze shoved the drone about (DVD 09.12.2026: "it
+    // changing it blew even the big drone about at 5 m/s (27.11.2026).
+    // A fifth: at the 0.4 it was, a 3 m/s breeze shoved the drone about (09.12.2026: "it
     // really speeds up somehow"). The slider in the settings still goes to all of it.
     private static double windScale = 0.2;
     private static boolean allow3D = false;
@@ -324,7 +324,7 @@ public final class Drone {
     }
 
     /**
-     * A pack with this much left plugged in (DVD 28.11.2026: packs come off the drone, are charged
+     * A pack with this much left plugged in (28.11.2026: packs come off the drone, are charged
      * on their own and go back on). Resting, so at the voltage a pack that full rests at.
      */
     public static void packTo(double soc) {
@@ -428,7 +428,7 @@ public final class Drone {
      * This is for the 650 g five inch. What a pane feels is the blow, mass times speed, so a
      * heavier drone takes it slower and a light one has to be faster: the 1.4 kg Lifter at about
      * 13 km/h, a 100 g Tinywhoop not under 180 - which is never, so a whoop bounces off glass
-     * (DVD 27.11.2026).
+     * (27.11.2026).
      */
     public static final double SMASH_KPH = 28;
     private static final double SMASH_BLOW = 0.65 * SMASH_KPH / 3.6;   // kg m/s
@@ -452,7 +452,7 @@ public final class Drone {
     public static volatile double kbThrottle, kbRoll, kbPitch, kbYaw;
 
     /**
-     * The mouse, sideways, as the yaw stick on the keys (DVD 28.11.2026: the mouse turned nothing).
+     * The mouse, sideways, as the yaw stick on the keys (28.11.2026: the mouse turned nothing).
      * Viewpoint takes the cursor in first person - hides it and reads it itself - so the old way,
      * "how far from the middle, then put it back", saw nothing. The cursor's own position is read
      * here instead, as Viewpoint reads it, and only the change since the last frame counts.
@@ -484,7 +484,7 @@ public final class Drone {
      * Pixels this frame as a turn in degrees a second, straight to the quad and smoothed over a
      * twentieth of a second. It went in as a yaw stick, through the rates' expo and clipped at
      * a full stick, and small moves did nearly nothing while a little more jumped: the turn
-     * came in steps (DVD 09.12.2026: "as if by exactly 15 degrees", it wants to be free).
+     * came in steps (09.12.2026: "as if by exactly 15 degrees", it wants to be free).
      */
     private static double mouseDps;
     static double mouseTurn(double px, double dt) {
@@ -743,8 +743,8 @@ public final class Drone {
      * game can hitch, the connection can stall, something of ours can misfire - and if the
      * charge is live in that second, the player blows himself up for a fault that is not his.
      * Two seconds covers the hitch. It was ten, and then the switch was a switch that did nothing
-     * for ten seconds: DVD took it for lag. And two still read as lag, so now none: the charge
-     * hangs safe until the pilot himself flips it, and that is the protection (DVD 18.12.2026).
+     * for ten seconds: the maintainer took it for lag. And two still read as lag, so now none: the charge
+     * hangs safe until the pilot himself flips it, and that is the protection (18.12.2026).
      */
     public static final double ARM_DELAY = 0;
 
@@ -767,7 +767,7 @@ public final class Drone {
      * first drone has nothing but tape, while a proper release has its own safeties. Three metres
      * taped, five with a switch, ten on a rig with claws - set from the build spec as armNear.
      */
-    public static double armNear = 1;   // one tile (DVD 18.12.2026)
+    public static double armNear = 1;   // one tile (18.12.2026)
 
     /** How long until a charge may be made live, seconds; 0 when the wait is over. */
     public static double armWait() {
@@ -1152,7 +1152,7 @@ public final class Drone {
         meshSeen = null;                // meshFacts follows in the same tick, or the tiles rule
     }
 
-    // ---- the model pack's shapes in place of the tiles (DVD 08.12.2026: "fly under
+    // ---- the model pack's shapes in place of the tiles (08.12.2026: "fly under
     // tables, between the bars of a railing; if you hit it, you hit it"). See Meshes.
 
     /** What Lua says of each object: blocks its square, its north line, its west line. */
@@ -1438,7 +1438,7 @@ public final class Drone {
     /**
      * How near a wall or a solid square the drone may come: its own radius, but never under the
      * camera's. Shrunk to a real 65 mm Tinywhoop the radius was 4.5 cm, and the lens went into
-     * the wall and showed the room behind it (DVD 09.12.2026: "seeing through walls"). The model
+     * the wall and showed the room behind it (09.12.2026: "seeing through walls"). The model
      * pack's shapes - a hoop, a railing, a table leg - still take the drone's own radius, which
      * is where being small is the point.
      */
@@ -1846,7 +1846,7 @@ public final class Drone {
     }
 
     /**
-     * Set down on the floor where the pilot put it (DVD 27.11.2026: the 5" is put down in front of
+     * Set down on the floor where the pilot put it (27.11.2026: the 5" is put down in front of
      * the feet, FPV_Place5): standing on its belly there, not dropped from 30 cm.
      */
     public static synchronized void launchOn(double x, double y, double level, double yawDeg) {
@@ -1856,13 +1856,13 @@ public final class Drone {
     }
 
     /**
-     * Off the palm (DVD 27.11.2026): a Tinywhoop lifts from the hand and hangs in front of the face,
+     * Off the palm (27.11.2026): a Tinywhoop lifts from the hand and hangs in front of the face,
      * armed, holding itself level and at height until the pilot takes the throttle - nobody has the
      * sticks sorted the moment the goggles come down.
      */
     public static synchronized void launchFromHand(double x, double y, double level, double yawDeg, double upM) {
         // It leaves the hand nose first, as it was held, and turns round to put its camera on the
-        // pilot (DVD 27.11.2026: flying off, you see yourself) - a turn, not a jump.
+        // pilot (27.11.2026: flying off, you see yourself) - a turn, not a jump.
         launch(x, y, level, yawDeg);
         quad.pos[2] = upM;
         quad.updatePose();
@@ -2268,7 +2268,7 @@ public final class Drone {
         try {
             CameraMotion.hold(seeing());
             CameraMotion.holdOverhead(viewLock != null);          // the goggles' view, not the overhead anchor
-            // DVD 06.12.2026: out of the bag the picture went far back before the drone's came.
+            // 06.12.2026: out of the bag the picture went far back before the drone's came.
             // That is Viewpoint's own switch to and from the isometric view; who asked for it shows here.
             // ponytail: a log line, not a fix; goes once the cause is known.
             if (state.mode() != modeSeen) {
@@ -2412,7 +2412,7 @@ public final class Drone {
     static void payloadLatch(boolean live) {
         // Live only on a flick made in the air: with no wait after take-off any more, a latch
         // left up would otherwise go live by itself the moment the drone is a tile away, and
-        // the pilot asked for exactly that never to happen (DVD 18.12.2026).
+        // the pilot asked for exactly that never to happen (18.12.2026).
         boolean flicked = flying && latchWas != null && !latchWas && live;
         latchWas = flying ? live : null;
         if (payload == 0) return;
@@ -2574,7 +2574,7 @@ public final class Drone {
             quad.stickRoll = radio.axis(radio.chRoll);
             quad.stickPitch = radio.axis(radio.chPitch);
             quad.stickYaw = radio.axis(radio.chYaw);
-            // Through the profile's throttle curve: Mid, Expo, Limit (DVD 08.12.2026). Arming
+            // Through the profile's throttle curve: Mid, Expo, Limit (08.12.2026). Arming
             // still reads the stick itself - a limit must not make a raised stick look idle.
             quad.throttle = quad.rates.throttle(radio.throttle());
             // Only let the radio hold arming and the mode if it really sends them; a four axis
@@ -2626,7 +2626,7 @@ public final class Drone {
      * you lose the drone, and you turn round because the picture told you to.
      *
      * The feeling is done in Lua, on the game's own squares (FPV_OSD.lua, pushSolidMap): an
-     * unloaded square is nil there. It used to be Viewpoint's terrain height, which on DVD's
+     * unloaded square is nil there. It used to be Viewpoint's terrain height, which on the maintainer's
      * world on 04.12.2026 knew nothing sixteen squares out, and the link sat at 25 % next to the
      * pilot.
      */
@@ -2898,7 +2898,7 @@ public final class Drone {
      * The cars near the drone, as Lua saw them this tick: centre x, y and heading x, y in
      * squares (y south), half width, half length, base and roof in metres over the world, and
      * velocity x, y in m/s. A car is not on the square map - it is a box turned by its heading
-     * and moving - so it is asked about on its own (DVD 27.11.2026: "to crash into a car; a car
+     * and moving - so it is asked about on its own (27.11.2026: "to crash into a car; a car
      * with a player in it knocks the drone down").
      */
     private static double[][] cars = new double[0][];
@@ -2995,7 +2995,7 @@ public final class Drone {
             // And a scrape along the surface, as hard as the hit was. It was 15 per cent of the
             // speed every frame it touched: held against a wall at an angle that is nothing left
             // in a second, and the drone stuck in walls and corners instead of sliding off them
-            // (DVD 09.12.2026: "sometimes I get stuck in walls"). Friction goes with how hard it is
+            // (09.12.2026: "sometimes I get stuck in walls"). Friction goes with how hard it is
             // pressed, so a brush keeps its way and a crash still loses it.
             double ax = quad.vel[0] - fx * (quad.vel[0] * fx + quad.vel[1] * fy);
             double ay = quad.vel[1] - fy * (quad.vel[0] * fx + quad.vel[1] * fy);
@@ -3146,7 +3146,7 @@ public final class Drone {
     /**
      * Whether the pilot's goggles are down. A drone thrown or set down first hangs in the air
      * while the character still looks out of their own eyes, and the picture goes to the drone
-     * when the goggles come down (DVD 27.11.2026: take it out, throw it, goggles, radio, camera).
+     * when the goggles come down (27.11.2026: take it out, throw it, goggles, radio, camera).
      */
     private static volatile boolean eyesOn = true;
     /** Viewpoint's view is first person this frame: see onFrame. */
@@ -3155,7 +3155,7 @@ public final class Drone {
 
     /**
      * Flying without the goggles, the pilot's own eyes keep the drone in the middle of the
-     * picture (DVD 08.12.2026: both hands are on the radio, the mouse cannot follow it too).
+     * picture (08.12.2026: both hands are on the radio, the mouse cannot follow it too).
      * Viewpoint's look is turned by the gap, a fifth of a second to close it, so the view swings
      * after the drone the way a head does and the mouse can still be used against it.
      */
@@ -3195,7 +3195,7 @@ public final class Drone {
     /**
      * The picture is the drone's own camera: goggles down and the view gone over to it. The lens,
      * the analogue picture and the props in front of the lens belong to this and to nothing before
-     * it (DVD 08.12.2026: out of the bag the lens bent the pilot's own view first, then the props
+     * it (08.12.2026: out of the bag the lens bent the pilot's own view first, then the props
      * hung in the pilot's head, and only then was the drone standing on the floor). Until then the
      * drone is a thing on the floor, seen from outside like any other.
      */
@@ -3263,7 +3263,7 @@ public final class Drone {
 
     /**
      * Flown without the goggles under OldPoint's overhead view, the drone in the middle of it
-     * (DVD 11.12.2026: "so that it is in the centre in OldPoint mode"). OldPoint hangs its camera off
+     * (11.12.2026: "so that it is in the centre in OldPoint mode"). OldPoint hangs its camera off
      * Viewpoint's eye - CameraDrawing.position is Frame.eye plus its own orbit - so holding a
      * camera at the drone moves the whole overhead view onto it, and OldPoint still has the
      * angle, the height and the cut-away. No view lock: first person would take it down.
@@ -3340,7 +3340,7 @@ public final class Drone {
         add(b, "kind", payload > 0 ? charge.kind : 0);      // what hangs there, Payload.KINDS
         add(b, "fuse", payload > 0 ? charge.fuse : -1);     // seconds it has left, or -1
         add(b, "lit", payload > 0 && charge.lit() ? 1 : 0);
-        // Whose picture it is (DVD 05.12.2026: the pilot from behind with the whole OSD over him,
+        // Whose picture it is (05.12.2026: the pilot from behind with the whole OSD over him,
         // a hitch, then the drone): 0 the pilot's, goggles not down yet, so nothing of the drone
         // on it; 1 the drone's, readings over it; 2 goggles down but the view not gone over yet,
         // so static. The bench's view from outside counts as the drone's - it is there to read them.
