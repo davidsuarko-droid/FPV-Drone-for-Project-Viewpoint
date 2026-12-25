@@ -3,6 +3,7 @@
 
     python tools/siipi.py                     new messages of every ticket -> D:/Claude_games/siipi/tickets
     python tools/siipi.py --say roadmap FILE  put FILE's text in a channel (edits the bot's last message there)
+    python tools/siipi.py --post announcements FILE   the same as a new message
     python tools/siipi.py --check             the check, no network
 
 The bot's token is one line in siipi/token.txt, outside the repository, and is never printed.
@@ -106,11 +107,11 @@ def pull(call=call, download=download):
     return changed
 
 
-def say(name, text, call=call):
+def say(name, text, call=call, new=False):
     assert 0 < len(text) <= 2000, 'Discord takes 2000 characters, this is %d' % len(text)
     c, me = channel(name, call), call('GET', '/users/@me')['id']
     body = {'content': text, 'allowed_mentions': {'parse': []}, 'flags': 4}
-    mine = [m for m in call('GET', '/channels/%s/messages?limit=50' % c) if m['author']['id'] == me]
+    mine = [] if new else [m for m in call('GET', '/channels/%s/messages?limit=50' % c) if m['author']['id'] == me]
     if mine:
         call('PATCH', '/channels/%s/messages/%s' % (c, mine[0]['id']), body)
     else:
@@ -157,9 +158,12 @@ if __name__ == '__main__':
     sys.stdout.reconfigure(encoding='utf-8')
     if '--check' in sys.argv:
         check()
-    elif '--say' in sys.argv:
-        i = sys.argv.index('--say')
-        say(sys.argv[i + 1], io.open(sys.argv[i + 2], encoding='utf-8').read().strip())
+    elif '--who' in sys.argv:
+        print('the bot is', call('GET', '/users/@me')['username'])
+    elif '--say' in sys.argv or '--post' in sys.argv:
+        new = '--post' in sys.argv
+        i = sys.argv.index('--post' if new else '--say')
+        say(sys.argv[i + 1], io.open(sys.argv[i + 2], encoding='utf-8').read().strip(), new=new)
     else:
         for name, n, md in pull():
             print('%s: %d new - %s' % (name, n, md))
