@@ -4,6 +4,7 @@
 
 <p align="center">
   <a href="https://steamcommunity.com/sharedfiles/filedetails/?id=3857972119"><img src="https://img.shields.io/badge/Steam_Workshop-Subscribe-E85614?style=for-the-badge&logo=steam&logoColor=white" alt="Subscribe on the Steam Workshop"></a>
+  <a href="https://discord.gg/bGZqRVYPtx"><img src="https://img.shields.io/badge/Discord-Join-1C0E08?style=for-the-badge&logo=discord&logoColor=white" alt="Join the Discord"></a>
 </p>
 <p align="center">
   <img src="https://img.shields.io/badge/Project_Zomboid-Build_42-1C0E08?style=flat-square" alt="Project Zomboid Build 42">
@@ -76,7 +77,7 @@ Realism is on by default; turn it down towards arcade in the sandbox options, pa
 - Roofs aren't objects in the game, so the drone flies through them; indoors it is sometimes pushed up through the ceiling.
 - Poles and scaffolding are flown through for now.
 
-**Found a bug?** [Open an issue](../../issues) with what you were doing when it broke and attach `console.txt` (`C:\Users\<you>\Zomboid\console.txt` on Windows).
+**Found a bug?** Post it on [Discord](https://discord.gg/bGZqRVYPtx) or [open an issue](../../issues) with what you were doing when it broke and attach `console.txt` (`C:\Users\<you>\Zomboid\console.txt` on Windows).
 
 ## Building from source
 

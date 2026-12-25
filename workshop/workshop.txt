@@ -68,7 +68,7 @@ description=[*]Fast enough, the drone can slip through a thin ring or post.
 description=[*]Roofs aren't objects in the game, so the drone flies through them, and inside a building it is sometimes pushed up through the ceiling.
 description=[*]Poles and scaffolding are flown through for now.
 description=[/list]
-description=[b]Found a bug?[/b] Write in the comments what you were doing when it broke and attach [b]console.txt[/b] - C:\Users\YOUR NAME\Zomboid\console.txt.
+description=[b]Found a bug?[/b] Tell us on [url=https://discord.gg/bGZqRVYPtx]Discord[/url] and attach [b]console.txt[/b] from C:\Users\YOUR NAME\Zomboid.
 description=
 description=[hr][/hr]
 description=
@@ -118,8 +118,8 @@ description=[list]
 description=[*]Крыши пролетаются насквозь, изнутри дрон иногда выталкивает сквозь потолок.
 description=[*]Столбы и леса пока пролетаются насквозь.
 description=[/list]
-description=[b]Нашли баг?[/b] Напишите в комментариях, что делали, и приложите [b]console.txt[/b] - C:\Users\ИМЯ\Zomboid\console.txt.
+description=[b]Нашли баг?[/b] Пишите в [url=https://discord.gg/bGZqRVYPtx]Discord[/url] и приложите [b]console.txt[/b] из C:\Users\ИМЯ\Zomboid.
 description=
 description=Mod ID: ViewpointFPVDrone
 tags=Build 42;Misc;Multiplayer
-visibility=unlisted
+visibility=public
