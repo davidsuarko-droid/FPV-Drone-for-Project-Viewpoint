@@ -37,6 +37,24 @@ the switch is visible in the OSD.
 - **Noise by place and flying style:** right now the hearing radius depends only on throttle and drone type (VFPV_OSD.lua#motorNoise). Needed: high up — quieter for the ground, inside a building — muffled outside, low at full throttle — louder. Build on how the game itself muffles sound (as with a gunshot). Check whether zombies on the ground hear a sound placed at the drone's level in the sky.
 
 
+### PvP: measures and countermeasures (the maintainer's idea 25.12.2026, not done yet)
+
+A drone can already blow a player up. The other side has to have an answer, and each answer has to cost
+something. Comes after multiplayer has been checked on a real server.
+
+- **Hear it coming:** a switched-on radio or walkie-talkie nearby crackles when a drone is in the air. The game's own
+  radios, nothing new to craft; the zombies do not hear it.
+- **Watch the pilot's feed:** goggles on the same channel show the same picture. The answer: change the channel.
+- **Jam the video:** the pilot keeps control but flies blind.
+- **Jam the control:** the drone goes into failsafe. A jammer is built from the game's radio parts, eats battery, and is
+  itself heard on the radio, so it can be found.
+- **Shoot it down:** a hit on the drone in the air, first of all with a shotgun.
+- **Find the pilot:** they stand still in goggles and see nothing around them.
+- **Take the drone:** a fallen one can be bound to another radio, slower than your own.
+
+Details of the two links and of capture: "Binding a drone" below. Done when: on a server with two players an
+attack can be noticed, avoided and answered, and neither side wins every time.
+
 ### 3. Items and crafting (phase 2)
 Body, motors, flight controller, camera, VTX, goggles, radio, battery cells — as items that spawn.
 Assembly through crafting from Electrical 1, the level affects thrust-to-weight, capacity, range.
