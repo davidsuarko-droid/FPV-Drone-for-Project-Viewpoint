@@ -527,6 +527,10 @@ public final class InputTest {
         check("a zombie under the drone is in its picture", Drone.nearDrone(x + 5, y - 5, 0));
         check("one forty squares off is not", !Drone.nearDrone(x + 40, y, 0));
         check("nor one three floors up", !Drone.nearDrone(x, y, 3));
+        // Launched facing east: ahead is in the frame, behind and right under the drone are not.
+        check("ten squares ahead is in the frame", Drone.inFrame(x + 10, y));
+        check("ten squares behind is not in the frame", !Drone.inFrame(x - 10, y));
+        check("right under the drone is not in the frame", !Drone.inFrame(x + 1, y));
         Drone.land();
         check("and on the ground the drone sees nothing", !Drone.nearDrone(x, y, 0));
     }

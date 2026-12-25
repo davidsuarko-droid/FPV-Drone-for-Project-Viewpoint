@@ -28,6 +28,11 @@ public final class Sight {
     private static Method setAlpha, getX, getY, getZ;
     private static boolean broken;
 
+    /** One zombie at a time is watched for a missing body, and one report a session is enough. */
+    private static Object suspect;
+    private static long since;
+    private static boolean told;
+
     private Sight() {}
 
     @Hook.After(target = "zombie.characters.IsoZombie", method = "updateAlpha",
@@ -43,12 +48,44 @@ public final class Sight {
                 getZ = c.getMethod("getZ");
                 setAlpha = c.getMethod("setAlphaAndTarget", int.class, float.class);
             }
-            if (!fpv.Drone.nearDrone(((Number) getX.invoke(z)).doubleValue(),
-                    ((Number) getY.invoke(z)).doubleValue(), ((Number) getZ.invoke(z)).doubleValue())) return;
+            double x = ((Number) getX.invoke(z)).doubleValue(), y = ((Number) getY.invoke(z)).doubleValue();
+            if (!fpv.Drone.nearDrone(x, y, ((Number) getZ.invoke(z)).doubleValue())) return;
+            if (!told) watch(z, x, y, (Integer) call.arg(0));
             setAlpha.invoke(z, call.arg(0), 1f);
         } catch (Throwable t) {
             broken = true;
             fpv.Main.warn("zombies near the drone stay as the character sees them (" + t + ")");
+        }
+    }
+
+    /**
+     * Flames with nobody in them (19.12.2026, a tester's video): the game takes the model off a
+     * zombie it counts as unseen, and Viewpoint draws the fire without asking for a body. The
+     * alpha above should prevent that and did not, so a zombie two seconds in the middle of the
+     * picture without a model says in console.txt what the game thought of it.
+     */
+    private static void watch(Object z, double x, double y, int player) {
+        if (suspect != null && z != suspect && System.currentTimeMillis() - since < 5000) return;
+        try {
+            Class<?> c = z.getClass();
+            if (!(Boolean) c.getMethod("isSceneCulled").invoke(z) || !fpv.Drone.inFrame(x, y)) {
+                if (z == suspect) suspect = null;
+                return;
+            }
+            long now = System.currentTimeMillis();
+            if (z != suspect) { suspect = z; since = now; }
+            if (now - since < 2000) return;
+            told = true;
+            suspect = null;
+            Object legs = c.getField("legsSprite").get(z), def = legs.getClass().getField("def").get(legs);
+            fpv.Main.warn(String.format(java.util.Locale.ROOT, "a zombie in the drone's frame has no body: "
+                    + "%.0f squares from the launch point, alpha %s, sprite alpha %s, on fire %s, fake dead %s",
+                    fpv.Drone.fromLaunch(x, y), c.getMethod("getAlpha", int.class).invoke(z, player),
+                    def.getClass().getField("alpha").get(def), c.getMethod("isOnFire").invoke(z),
+                    c.getMethod("isFakeDead").invoke(z)));
+        } catch (Throwable t) {
+            told = true;
+            fpv.Main.warn("cannot tell why a zombie has no body (" + t + ")");
         }
     }
 }

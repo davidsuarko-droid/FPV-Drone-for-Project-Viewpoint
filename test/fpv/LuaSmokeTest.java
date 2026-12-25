@@ -250,6 +250,11 @@ public final class LuaSmokeTest {
         check("a zombie still works out its own alpha, updateAlpha(IFF), and can be given one",
                 alphaHook && zed.getMethod("setAlphaAndTarget", int.class, float.class) != null
                         && zed.getMethod("getX") != null && zed.getMethod("getZ") != null);
+        // The report on a zombie without a body reads these by name.
+        check("a zombie says whether its model is off, and why",
+                zed.getMethod("isSceneCulled") != null && zed.getMethod("isOnFire") != null
+                        && zed.getMethod("isFakeDead") != null && zed.getMethod("getAlpha", int.class) != null
+                        && zed.getField("legsSprite").getType().getField("def").getType().getField("alpha") != null);
         run("local was = VFPVDebug.ghost() VFPVDebug.ghostToggle() "
                 + "__ghost = (VFPVDebug.ghost() ~= was and getPlayer():isGhostMode() == VFPVDebug.ghost()) and 1 or 0 "
                 + "VFPVDebug.ghostToggle()", "ghost");

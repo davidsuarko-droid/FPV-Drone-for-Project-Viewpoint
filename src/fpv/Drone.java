@@ -2143,6 +2143,16 @@ public final class Drone {
         return dx * dx + dy * dy <= 30 * 30 && Math.abs(z - droneAltM() / LEVEL_M) <= 2;
     }
 
+    /** Well inside the picture, not at its edge: 3 to 25 squares off, within 30 degrees of the nose. */
+    public static boolean inFrame(double x, double y) {
+        if (!flying) return false;
+        double east = x - droneSquareX(), north = droneSquareY() - y, d = Math.hypot(east, north);
+        return d >= 3 && d <= 25 && Math.abs(quad.headingBearing(east, north)) <= 30;
+    }
+
+    /** Squares from the launch point, which is where the pilot stands. */
+    public static double fromLaunch(double x, double y) { return Math.hypot(x - homeX, y - homeY); }
+
     /**
      * Read the calibration file again, right now. The wizard outside the game writes it while
      * the game is running, and this is what saves a restart after every change: run it, press
