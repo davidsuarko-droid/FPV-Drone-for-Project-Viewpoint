@@ -68,7 +68,14 @@ public final class Sight {
         if (suspect != null && z != suspect && System.currentTimeMillis() - since < 5000) return;
         try {
             Class<?> c = z.getClass();
-            if (!(Boolean) c.getMethod("isSceneCulled").invoke(z) || !fpv.Drone.inFrame(x, y)) {
+            boolean culled = false, bare = false;
+            if (fpv.Drone.inFrame(x, y)) {
+                culled = (Boolean) c.getMethod("isSceneCulled").invoke(z);
+                // Viewpoint leaves a body out as well while its texture is still to be made.
+                Object model = c.getMethod("getModelInstance").invoke(z);
+                bare = model == null || model.getClass().getField("tex").get(model) == null;
+            }
+            if (!culled && !bare) {
                 if (z == suspect) suspect = null;
                 return;
             }
@@ -79,8 +86,9 @@ public final class Sight {
             suspect = null;
             Object legs = c.getField("legsSprite").get(z), def = legs.getClass().getField("def").get(legs);
             fpv.Main.warn(String.format(java.util.Locale.ROOT, "a zombie in the drone's frame has no body: "
-                    + "%.0f squares from the launch point, alpha %s, sprite alpha %s, on fire %s, fake dead %s",
-                    fpv.Drone.fromLaunch(x, y), c.getMethod("getAlpha", int.class).invoke(z, player),
+                    + "%.0f squares from the launch point, taken off by the game %s, no texture %s, alpha %s, "
+                    + "sprite alpha %s, on fire %s, fake dead %s",
+                    fpv.Drone.fromLaunch(x, y), culled, bare, c.getMethod("getAlpha", int.class).invoke(z, player),
                     def.getClass().getField("alpha").get(def), c.getMethod("isOnFire").invoke(z),
                     c.getMethod("isFakeDead").invoke(z)));
         } catch (Throwable t) {

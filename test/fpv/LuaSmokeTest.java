@@ -254,6 +254,7 @@ public final class LuaSmokeTest {
         check("a zombie says whether its model is off, and why",
                 zed.getMethod("isSceneCulled") != null && zed.getMethod("isOnFire") != null
                         && zed.getMethod("isFakeDead") != null && zed.getMethod("getAlpha", int.class) != null
+                        && zed.getMethod("getModelInstance").getReturnType().getField("tex") != null
                         && zed.getField("legsSprite").getType().getField("def").getType().getField("alpha") != null);
         run("local was = VFPVDebug.ghost() VFPVDebug.ghostToggle() "
                 + "__ghost = (VFPVDebug.ghost() ~= was and getPlayer():isGhostMode() == VFPVDebug.ghost()) and 1 or 0 "
