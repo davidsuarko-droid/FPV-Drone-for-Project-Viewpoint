@@ -16,6 +16,10 @@ GUILD = '1586040490178908281'
 FORUM = 'bug-reports'
 KEEP = {'.txt', '.log', '.png', '.jpg', '.jpeg', '.webp'}
 MAX = 25 * 1024 * 1024
+ASK = ('Thanks for the report! Could you attach console.txt? It already has the mod version and your radio in it.\n'
+       'Close the game first, then take it from `C:\\Users\\<you>\\Zomboid\\console.txt`.\n\n'
+       'Спасибо! Приложите, пожалуйста, console.txt: в нём уже есть версия мода и ваш пульт. '
+       'Закройте игру и возьмите файл по пути выше.')
 CDN = {'cdn.discordapp.com', 'media.discordapp.net'}
 
 
@@ -84,10 +88,12 @@ def pull(call=call, download=download):
             page = call('GET', '/channels/%s/messages?limit=100&after=%s' % (t['id'], last))
             if not page:
                 break
+            last = max(page, key=lambda m: int(m['id']))['id']
+            page = [m for m in page if not m['author'].get('bot')]     # its own words are not news
             page.sort(key=lambda m: int(m['id']))
             new += page
-            last = page[-1]['id']
         if not new:
+            seen[t['id']] = last
             continue
         folder = os.path.join(HOME, 'tickets', t['id'])
         os.makedirs(folder, exist_ok=True)
@@ -106,12 +112,16 @@ def pull(call=call, download=download):
                     f.write(data)
                 out.append('\n[%s: %s]\n' % (re.sub(r'[^\w.\- ]', '_', a['filename']), name))
         md = os.path.join(folder, 'ticket.md')
+        first = not os.path.exists(md)
         head = '' if os.path.exists(md) else '# %s\n\nAuthor: %s\n' % (t['name'], roles(t['owner_id'], call))
         with io.open(md, 'a', encoding='utf-8', newline='\n') as f:
             f.write(head + ''.join(out))
         seen[t['id']] = last
         with io.open(path, 'w', encoding='utf-8') as f:   # after each ticket: a break costs nothing
             json.dump(seen, f)
+        # asked once, when the ticket is first seen, and only here does the bot speak for itself
+        if first and not any(a['filename'].lower().endswith(('.txt', '.log', '.zip')) for m in new for a in m['attachments']):
+            call('POST', '/channels/%s/messages' % t['id'], {'content': ASK, 'allowed_mentions': {'parse': []}})
         changed.append((t['name'], len(new), md))
     return changed
 
@@ -158,8 +168,13 @@ def check():
     assert 'Author: Boxer\n' in io.open(got[0][2], encoding='utf-8').read()
     assert 'not taken: fix.exe' in io.open(got[0][2], encoding='utf-8').read()
     assert pull(fake, None) == []
+    assert not sent, 'console.txt was there, nothing to ask'
     msgs.append(msg(151))
-    assert pull(fake, None)[0][1] == 1
+    assert pull(fake, None)[0][1] == 1 and not sent
+    os.remove(os.path.join(HOME, 'seen.json')); os.remove(got[0][2]); msgs[:] = [msg(1)]
+    assert pull(fake, None) and len(sent) == 1 and 'console.txt' in sent.pop()[1]['content']
+    msgs.append(dict(msg(2), author={'username': 'Siipi', 'id': '8', 'bot': True}))
+    assert pull(fake, None) == [] and not sent, 'the bot answered itself'
     say('roadmap', 'hi', fake)
     assert sent[0][0] == 'POST' and sent[0][1]['allowed_mentions'] == {'parse': []}
     assert download('https://example.com/console.txt') is None
