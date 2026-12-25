@@ -118,6 +118,7 @@ In the last column: `File#function` is what the build watches, «quotes» are a 
 | S5 | Another player's drone is heard on a server | ❔ | `VFPV_Net.lua#mine` `VFPV_Net_Server.lua` «and over the wire too» |
 | S6 | Animals run from the motors; wild ones hear three times as far, farm ones get scared too | ❔ | `VFPV_OSD.lua#motorNoise` «and animals are told» «that tells animals is still the one» |
 | S7 | Zombies far from the character, in the drone's frame: move smoothly, not in jerks "10 times faster", do not vanish | 🔧 27.11: they ran in jerks and disappeared — the game counted them as unseen by the character; now they are visible around the drone | `Sight.java#alpha` `Drone.java#nearDrone` «a zombie under the drone is in its picture» «updateAlpha(IFF)» |
+| S8 | Burning zombies in the drone's frame, 30 m and more from the pilot: the bodies are seen inside the flames, they do not pop in and out | ❌ 19.12, build 0.6.467, Literally Shotai's video: 32 m from the pilot the flames are there, the bodies mostly are not; zombies not on fire next to them are seen. Cause not found | `Sight.java#alpha` |
 
 ## Model
 
