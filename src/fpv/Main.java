@@ -60,6 +60,13 @@ public final class Main {
 
     public static Boolean ready() { return attached; }
 
+    /** Whether the zombies near the drone need seen() this tick: see Drone.sightAt. */
+    public static Boolean unhooked() { return attached && Drone.unhooked(); }
+
+    public static void seen(Object zombies) {
+        try { Drone.seen((java.util.List<?>) zombies); } catch (Throwable t) { error("seen", t); }
+    }
+
     public static Boolean flying() {
         try { return attached && Drone.flying(); } catch (Throwable t) { return false; }
     }

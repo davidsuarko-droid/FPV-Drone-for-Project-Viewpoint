@@ -21,7 +21,8 @@ import viewpoint.api.patch.HookKind;
  * What the drone sees, the game counts as seen. The game fades out every zombie the character
  * cannot see, and one faded under 0.03 is animated a frame in several - so through the drone's
  * camera, far from the character, zombies vanished and ran in jumps, ten times too fast
- * (27.11.2026). Near the drone they are made seen, and so whole and smooth again.
+ * (27.11.2026). Near the drone they are made seen, and so whole and smooth again. While this hook
+ * is not in, Drone.seen does the same from the tick.
  */
 public final class Sight {
 
@@ -39,6 +40,7 @@ public final class Sight {
                 descriptor = "(IFF)V", kind = HookKind.OBSERVE)
     public static void alpha(HookCall call) {
         if (broken || !fpv.Drone.flying()) return;
+        fpv.Drone.sightAt = System.nanoTime();
         try {
             Object z = call.self();
             if (setAlpha == null) {

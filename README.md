@@ -25,7 +25,7 @@
 
 1. Subscribe to all three mods on the Workshop. Run ZombieBuddy's installer once (Step 2 on its page).
 2. Enable the mods in the game and approve FPV Drone when ZombieBuddy asks. Restart the game.
-3. In the game press `Delete` → **Add-ons** → **FPV Drone**, turn it on and accept. Without this step the keys do nothing.
+3. In the game press `Delete` → **Add-ons** → **FPV Drone**, turn it on and accept. Without this step the keys do nothing. If you did it in a running game, go out to the main menu and load the game again: Viewpoint finishes connecting an add-on there.
 
 You do this once: ordinary updates do not ask again.
 

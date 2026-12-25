@@ -2143,6 +2143,36 @@ public final class Drone {
         return dx * dx + dy * dy <= 30 * 30 && Math.abs(z - droneAltM() / LEVEL_M) <= 2;
     }
 
+    /**
+     * When fpvaddon.Sight last heard from the game. Viewpoint puts an addon's hooks in only at the
+     * main menu, on the loading screen, or paused with its window open (never in a running
+     * multiplayer game), and may suspend one later. An addon switched on in mid-game therefore
+     * flies, and Sight is silent: that is flames with nobody in them (Literally Shotai, 19.12.2026).
+     */
+    public static volatile long sightAt;
+    private static int sweeps;
+
+    static boolean unhooked() { return flying && System.nanoTime() - sightAt > 500_000_000L; }
+
+    /**
+     * Sight's work without its hook, once a tick from the game's own thread: the game takes some
+     * 2 to 6 percent off a zombie's alpha a frame, and the body only at nothing.
+     */
+    static void seen(java.util.List<?> zombies) throws ReflectiveOperationException {
+        boolean any = false;
+        for (Object z : zombies) {
+            Class<?> c = z.getClass();
+            if (!nearDrone(((Number) c.getMethod("getX").invoke(z)).doubleValue(),
+                           ((Number) c.getMethod("getY").invoke(z)).doubleValue(),
+                           ((Number) c.getMethod("getZ").invoke(z)).doubleValue())) continue;
+            c.getMethod("setAlphaAndTarget", float.class).invoke(z, 1f);
+            any = true;
+        }
+        if (any && ++sweeps == 60) Main.warn("Viewpoint has not put the drone's hooks in (live: "
+                + (ctx != null && ctx.hooksLive()) + "), so zombies near the drone are kept in sight from the tick; "
+                + "the main menu and back puts them in");
+    }
+
     /** Well inside the picture, not at its edge: 3 to 25 squares off, within 30 degrees of the nose. */
     public static boolean inFrame(double x, double y) {
         if (!flying) return false;

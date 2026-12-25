@@ -2453,6 +2453,8 @@ local function onTick()
     local p = getPlayer()
     if p then VFPVDroneJ.pilot(p:getX(), p:getY(), p:getZ(), playerYawDegrees(p)) end
 
+    if VFPVDroneJ.unhooked and VFPVDroneJ.unhooked() == true then VFPVDroneJ.seen(getCell():getZombieList()) end
+
     if VFPVDroneJ.takeAsked() == true and not VFPVDroneJ.flying() then VFPVDrone.goOut() end
     if p and VFPVDroneJ.blind and VFPVDroneJ.blind() == true then
         pcall(function() p:setHaloNote(getText("UI_VFPV_NoView"), 255, 200, 120, 600) end)

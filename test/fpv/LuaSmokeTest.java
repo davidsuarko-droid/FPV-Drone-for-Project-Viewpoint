@@ -249,6 +249,8 @@ public final class LuaSmokeTest {
                         new Class<?>[] { int.class, float.class, float.class }) && c == zed;
         check("a zombie still works out its own alpha, updateAlpha(IFF), and can be given one",
                 alphaHook && zed.getMethod("setAlphaAndTarget", int.class, float.class) != null
+                        && zed.getMethod("setAlphaAndTarget", float.class) != null
+                        && Class.forName("zombie.iso.IsoCell").getMethod("getZombieList") != null
                         && zed.getMethod("getX") != null && zed.getMethod("getZ") != null);
         // The report on a zombie without a body reads these by name.
         check("a zombie says whether its model is off, and why",

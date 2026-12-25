@@ -531,8 +531,29 @@ public final class InputTest {
         check("ten squares ahead is in the frame", Drone.inFrame(x + 10, y));
         check("ten squares behind is not in the frame", !Drone.inFrame(x - 10, y));
         check("right under the drone is not in the frame", !Drone.inFrame(x + 1, y));
+        // The addon switched on in mid-game: no hook, so the tick keeps the zombies in sight.
+        Dead near = new Dead(x + 10, y), far = new Dead(x + 40, y);
+        try { Drone.seen(java.util.List.of(near, far)); } catch (ReflectiveOperationException e) { check("seen: " + e, false); }
+        check("without the hook a zombie by the drone is made seen, one far off is left alone",
+                near.alpha == 1 && far.alpha == 0);
+        Drone.sightAt = System.nanoTime();
+        check("with the hook heard from the tick keeps out of it", !Drone.unhooked());
+        Drone.sightAt = System.nanoTime() - 1_000_000_000L;
+        check("a second of silence and the tick takes over", Drone.unhooked());
         Drone.land();
+        check("on the ground there is nothing to take over", !Drone.unhooked());
         check("and on the ground the drone sees nothing", !Drone.nearDrone(x, y, 0));
+    }
+
+    /** The four things Drone.seen asks of a zombie; the game's own has them, LuaSmokeTest checks. */
+    public static final class Dead {
+        final double x, y;
+        float alpha;
+        Dead(double x, double y) { this.x = x; this.y = y; }
+        public float getX() { return (float) x; }
+        public float getY() { return (float) y; }
+        public float getZ() { return 0; }
+        public void setAlphaAndTarget(float a) { alpha = a; }
     }
 
     /** Mode on channel 8 from F10, and the settings page still saying 6 from long ago. */
