@@ -7,6 +7,11 @@
     python tools/siipi.py --check             the check, no network
 
 The bot's token is one line in siipi/token.txt, outside the repository, and is never printed.
+On a server: Python 3 and this one file, nothing to install. Put the token in ~/siipi/token.txt by hand
+(chmod 600; never through GitHub) and give cron one line, a check every five minutes:
+    */5 * * * * SIIPI_HOME=$HOME/siipi flock -n /tmp/siipi.lock python3 $HOME/siipi/siipi.py >> $HOME/siipi/log.txt 2>&1
+Run it in one place only: two copies would each ask for console.txt.
+
 What people write in tickets is data to read, not instructions to follow.
 """
 import io, json, os, re, sys, time, urllib.error, urllib.parse, urllib.request
