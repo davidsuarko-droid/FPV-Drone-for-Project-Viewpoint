@@ -62,6 +62,15 @@ def threads(forum, call):
         before = '&before=' + urllib.parse.quote(page['threads'][-1]['thread_metadata']['archive_timestamp'])
 
 
+def roles(user, call):
+    """What the author answered at the door: how they fly, and on which radio."""
+    try:
+        have = call('GET', '/guilds/%s/members/%s' % (GUILD, user))['roles']
+    except SystemExit:      # left the server: the report still counts
+        return 'not on the server'
+    return ', '.join(x['name'] for x in call('GET', '/guilds/%s/roles' % GUILD) if x['id'] in have) or 'no roles'
+
+
 def pull(call=call, download=download):
     """Adds what is new to each ticket's folder and returns the tickets that changed."""
     path = os.path.join(HOME, 'seen.json')
@@ -97,7 +106,7 @@ def pull(call=call, download=download):
                     f.write(data)
                 out.append('\n[%s: %s]\n' % (re.sub(r'[^\w.\- ]', '_', a['filename']), name))
         md = os.path.join(folder, 'ticket.md')
-        head = '' if os.path.exists(md) else '# %s\n' % t['name']
+        head = '' if os.path.exists(md) else '# %s\n\nAuthor: %s\n' % (t['name'], roles(t['owner_id'], call))
         with io.open(md, 'a', encoding='utf-8', newline='\n') as f:
             f.write(head + ''.join(out))
         seen[t['id']] = last
@@ -132,9 +141,11 @@ def check():
         if method != 'GET': sent.append((method, body)); return {}
         if path.endswith('/channels'): return [{'name': FORUM, 'id': '1'}, {'name': 'roadmap', 'id': '2'}]
         if path.endswith('/active'): return {'threads': [
-            {'id': '5', 'parent_id': '1', 'name': 'Drone fell', 'last_message_id': msgs[-1]['id']},
+            {'id': '5', 'owner_id': '7', 'parent_id': '1', 'name': 'Drone fell', 'last_message_id': msgs[-1]['id']},
             {'id': '6', 'parent_id': '2', 'name': 'not a ticket', 'last_message_id': '1'}]}
         if 'archived' in path: return {'threads': []}
+        if path.endswith('/members/7'): return {'roles': ['31']}
+        if path.endswith('/roles'): return [{'id': '30', 'name': 'Gamepad'}, {'id': '31', 'name': 'Boxer'}]
         if path == '/users/@me': return {'id': '7'}
         if path.startswith('/channels/2/'): return []
         after = int(path.split('after=')[1])
@@ -144,6 +155,7 @@ def check():
     assert [(n, k) for n, k, _ in got] == [('Drone fell', 150)], got
     folder = os.path.dirname(got[0][2])
     assert sorted(os.listdir(folder)) == ['90.txt', 'ticket.md'], os.listdir(folder)
+    assert 'Author: Boxer\n' in io.open(got[0][2], encoding='utf-8').read()
     assert 'not taken: fix.exe' in io.open(got[0][2], encoding='utf-8').read()
     assert pull(fake, None) == []
     msgs.append(msg(151))
