@@ -12,6 +12,7 @@ import filecmp, io, os, re, shutil, subprocess, sys
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
 WS = os.path.join(os.environ['USERPROFILE'], 'Zomboid', 'Workshop', 'ViewpointFPVDrone')
 STEAM = 'C:/steamcmd'
+BOT = 'D:/Claude_games/siipi/siipi.py'         # the Discord bot, a project of its own
 PAGE = 'https://steamcommunity.com/sharedfiles/filedetails/?id=3857972119'
 
 
@@ -23,6 +24,9 @@ def same(a, b):
 
 
 def tool(*a): subprocess.run([sys.executable, os.path.join('tools', a[0])] + list(a[1:]), check=True)
+
+
+def bot(*a): subprocess.run([sys.executable, BOT] + list(a), check=True)
 
 
 def upload(note):
@@ -51,14 +55,14 @@ def main():
     print('GitHub: every commit up to now\n\nSteam %s, change note and Discord #announcements:\n%s\n\nDiscord #roadmap:\n%s'
           % (version, post, road))
     if '--send' not in sys.argv: return
-    tool('siipi.py', '--who')   # the bot has to answer before anything goes out
+    bot('--who')   # the bot has to answer before anything goes out
     # Steam last but Discord: nobody is told about a version that is not there yet
     tool('publish.py', '--push')
     upload(news.replace('**', ''))
     os.makedirs('out', exist_ok=True)
     io.open('out/news.md', 'w', encoding='utf-8').write(post)
-    tool('siipi.py', '--post', 'announcements', 'out/news.md')
-    tool('siipi.py', '--say', 'roadmap', 'docs/discord/roadmap.md')
+    bot('--post', 'announcements', 'out/news.md')
+    bot('--say', 'roadmap', 'docs/discord/roadmap.md')
 
 
 main()
